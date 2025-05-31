@@ -254,6 +254,7 @@ export default function AuthPage() {
                               <Input
                                 placeholder="+52 555 123 4567"
                                 {...field}
+                                value={field.value || ""}
                               />
                             </FormControl>
                             <FormMessage />

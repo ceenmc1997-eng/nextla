@@ -305,6 +305,8 @@ export class MemStorage implements IStorage {
       ...insertUser, 
       id,
       createdAt: new Date(),
+      rol: "usuario", // Por defecto todos son usuarios (clientes)
+      planMembresia: "gratuito", // Plan gratuito por defecto
       edad: null,
       peso: null,
       altura: null,
