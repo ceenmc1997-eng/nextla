@@ -1,0 +1,245 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 240 10% 96%; /* #F5F7FA */
+  --foreground: 240 10% 4%; /* #1A1A1B */
+  --muted: 240 5% 92%; /* #EBEEF1 */
+  --muted-foreground: 240 4% 46%; /* #6B7280 */
+  --popover: 240 10% 98%; /* #FAFBFC */
+  --popover-foreground: 240 10% 4%; /* #1A1A1B */
+  --card: 0 0% 100%; /* #FFFFFF */
+  --card-foreground: 240 10% 4%; /* #1A1A1B */
+  --border: 240 6% 90%; /* #E5E7EB */
+  --input: 240 6% 90%; /* #E5E7EB */
+  --primary: 261 83% 58%; /* #6366F1 */
+  --primary-foreground: 261 85% 98%; /* #F8FAFF */
+  --secondary: 328 86% 70%; /* #EC4899 */
+  --secondary-foreground: 328 85% 98%; /* #FEF7F7 */
+  --accent: 158 64% 52%; /* #10B981 */
+  --accent-foreground: 158 64% 98%; /* #F0FDF4 */
+  --destructive: 0 84% 60%; /* #EF4444 */
+  --destructive-foreground: 0 0% 98%; /* #FAFAFA */
+  --ring: 261 83% 58%; /* #6366F1 */
+  --radius: 0.75rem;
+  
+  /* Chart colors */
+  --chart-1: 261 83% 58%; /* #6366F1 */
+  --chart-2: 328 86% 70%; /* #EC4899 */
+  --chart-3: 158 64% 52%; /* #10B981 */
+  --chart-4: 43 96% 56%; /* #F59E0B */
+  --chart-5: 262 83% 58%; /* #8B5CF6 */
+  
+  /* Sidebar colors */
+  --sidebar-background: 0 0% 100%; /* #FFFFFF */
+  --sidebar-foreground: 240 10% 4%; /* #1A1A1B */
+  --sidebar-primary: 261 83% 58%; /* #6366F1 */
+  --sidebar-primary-foreground: 261 85% 98%; /* #F8FAFF */
+  --sidebar-accent: 240 5% 92%; /* #EBEEF1 */
+  --sidebar-accent-foreground: 240 10% 4%; /* #1A1A1B */
+  --sidebar-border: 240 6% 90%; /* #E5E7EB */
+  --sidebar-ring: 261 83% 58%; /* #6366F1 */
+}
+
+.dark {
+  --background: 240 10% 4%; /* #0F0F11 */
+  --foreground: 0 0% 98%; /* #FAFAFA */
+  --muted: 240 4% 16%; /* #27272A */
+  --muted-foreground: 240 5% 65%; /* #A1A1AA */
+  --popover: 240 10% 4%; /* #0F0F11 */
+  --popover-foreground: 0 0% 98%; /* #FAFAFA */
+  --card: 240 10% 4%; /* #0F0F11 */
+  --card-foreground: 0 0% 98%; /* #FAFAFA */
+  --border: 240 4% 16%; /* #27272A */
+  --input: 240 4% 16%; /* #27272A */
+  --primary: 261 83% 58%; /* #6366F1 */
+  --primary-foreground: 261 85% 98%; /* #F8FAFF */
+  --secondary: 328 86% 70%; /* #EC4899 */
+  --secondary-foreground: 328 85% 98%; /* #FEF7F7 */
+  --accent: 158 64% 52%; /* #10B981 */
+  --accent-foreground: 158 64% 98%; /* #F0FDF4 */
+  --destructive: 0 62% 30%; /* #991B1B */
+  --destructive-foreground: 0 0% 98%; /* #FAFAFA */
+  --ring: 261 83% 58%; /* #6366F1 */
+  
+  /* Sidebar dark colors */
+  --sidebar-background: 240 10% 4%; /* #0F0F11 */
+  --sidebar-foreground: 0 0% 98%; /* #FAFAFA */
+  --sidebar-primary: 261 83% 58%; /* #6366F1 */
+  --sidebar-primary-foreground: 261 85% 98%; /* #F8FAFF */
+  --sidebar-accent: 240 4% 16%; /* #27272A */
+  --sidebar-accent-foreground: 0 0% 98%; /* #FAFAFA */
+  --sidebar-border: 240 4% 16%; /* #27272A */
+  --sidebar-ring: 261 83% 58%; /* #6366F1 */
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  }
+}
+
+@layer utilities {
+  .gradient-primary {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+  }
+  
+  .gradient-accent {
+    background: linear-gradient(135deg, hsl(var(--accent)) 0%, hsl(var(--primary)) 100%);
+  }
+  
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+/* Estilos personalizados para mobile */
+.mobile-safe-area {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.mobile-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Animaciones personalizadas */
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
+}
+
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
+/* Scrollbar personalizado */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Estilos para gráficas */
+.chart-container {
+  position: relative;
+  height: 200px;
+  width: 100%;
+}
+
+/* Estilos para el timer de entrenamientos */
+.timer-circle {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+}
+
+.timer-progress {
+  stroke-dasharray: 276;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear;
+}
+
+/* Estilos para chat */
+.chat-bubble {
+  max-width: 75%;
+  word-wrap: break-word;
+  animation: fade-in 0.3s ease-out;
+}
+
+.chat-bubble-user {
+  margin-left: auto;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.chat-bubble-trainer {
+  margin-right: auto;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+}
+
+/* Efectos de hover para móvil */
+@media (hover: hover) {
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+  }
+}
+
+/* Estilos para cards de ejercicios */
+.exercise-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 100%);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Estilos para indicadores de progreso */
+.progress-ring {
+  transition: stroke-dashoffset 0.5s ease-in-out;
+}
+
+/* Estilos para notificaciones */
+.notification-badge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Estilos para estados de carga */
+.skeleton {
+  background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--background)) 50%, hsl(var(--muted)) 75%);
+  background-size: 200% 100%;
+  animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Responsive utilities adicionales */
+@media (max-width: 640px) {
+  .mobile-padding {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  
+  .mobile-text-sm {
+    font-size: 14px;
+  }
+  
+  .mobile-spacing {
+    margin-bottom: 16px;
+  }
+}

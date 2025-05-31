@@ -1,0 +1,231 @@
+import { pgTable, text, serial, integer, boolean, timestamp, json, decimal, varchar } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  password: text("password").notNull(),
+  nombre: text("nombre").notNull(),
+  rol: text("rol").notNull().default("usuario"), // "usuario" | "entrenador"
+  telefono: text("telefono"),
+  createdAt: timestamp("created_at").defaultNow(),
+  // Datos del formulario extendido
+  edad: integer("edad"),
+  peso: decimal("peso", { precision: 5, scale: 2 }),
+  altura: integer("altura"), // en cm
+  nivelActividad: text("nivel_actividad"), // "sedentario" | "ligero" | "moderado" | "activo" | "muy_activo"
+  objetivo: text("objetivo"), // "ganar_musculo" | "perder_peso" | "mantenimiento" | "resistencia"
+  experiencia: text("experiencia"), // "principiante" | "intermedio" | "avanzado"
+  entrenamientosPorSemana: integer("entrenamientos_por_semana"),
+  lesiones: text("lesiones"),
+  registroCompleto: boolean("registro_completo").default(false)
+});
+
+export const ejercicios = pgTable("ejercicios", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  descripcion: text("descripcion"),
+  instrucciones: text("instrucciones"),
+  parteCuerpo: text("parte_cuerpo").notNull(), // "pecho", "espalda", "hombros", "brazos", "piernas", "core", "cardio"
+  dificultad: text("dificultad").notNull(), // "principiante", "intermedio", "avanzado"
+  equipamiento: text("equipamiento"), // "casa", "gimnasio", "ambos"
+  duracion: integer("duracion"), // en segundos
+  repeticiones: integer("repeticiones"),
+  series: integer("series"),
+  descanso: integer("descanso"), // en segundos
+  imagenUrl: text("imagen_url"),
+  videoUrl: text("video_url"),
+  calorias: integer("calorias"),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const rutinas = pgTable("rutinas", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  descripcion: text("descripcion"),
+  dificultad: text("dificultad").notNull(),
+  duracionTotal: integer("duracion_total"), // en minutos
+  caloriasTotal: integer("calorias_total"),
+  imagenUrl: text("imagen_url"),
+  creadoPor: integer("creado_por").references(() => users.id),
+  esPublica: boolean("es_publica").default(false),
+  ejercicios: json("ejercicios").$type<Array<{
+    ejercicioId: number;
+    orden: number;
+    series: number;
+    repeticiones: number;
+    duracion: number;
+    descanso: number;
+  }>>(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const rutinaAsignada = pgTable("rutina_asignada", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  rutinaId: integer("rutina_id").references(() => rutinas.id).notNull(),
+  entrenadorId: integer("entrenador_id").references(() => users.id).notNull(),
+  fechaAsignacion: timestamp("fecha_asignacion").defaultNow(),
+  fechaInicio: timestamp("fecha_inicio"),
+  fechaFin: timestamp("fecha_fin"),
+  completada: boolean("completada").default(false),
+  progreso: json("progreso").$type<Array<{
+    fecha: string;
+    ejercicioId: number;
+    completado: boolean;
+    tiempo: number;
+    notas: string;
+  }>>()
+});
+
+export const dietas = pgTable("dietas", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  descripcion: text("descripcion"),
+  objetivoCaloriasdiarias: integer("objetivo_calorias_diarias"),
+  creadoPor: integer("creado_por").references(() => users.id),
+  comidas: json("comidas").$type<Array<{
+    tipo: "desayuno" | "almuerzo" | "merienda" | "cena";
+    nombre: string;
+    calorias: number;
+    proteinas: number;
+    carbohidratos: number;
+    grasas: number;
+    ingredientes: string[];
+    instrucciones: string;
+  }>>(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const dietaAsignada = pgTable("dieta_asignada", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  dietaId: integer("dieta_id").references(() => dietas.id).notNull(),
+  entrenadorId: integer("entrenador_id").references(() => users.id).notNull(),
+  fechaAsignacion: timestamp("fecha_asignacion").defaultNow(),
+  fechaInicio: timestamp("fecha_inicio"),
+  fechaFin: timestamp("fecha_fin"),
+  activa: boolean("activa").default(true)
+});
+
+export const progreso = pgTable("progreso", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  fecha: timestamp("fecha").defaultNow(),
+  peso: decimal("peso", { precision: 5, scale: 2 }),
+  porcentajeGrasa: decimal("porcentaje_grasa", { precision: 5, scale: 2 }),
+  masa_muscular: decimal("masa_muscular", { precision: 5, scale: 2 }),
+  fotos: json("fotos").$type<string[]>(),
+  notas: text("notas"),
+  medidas: json("medidas").$type<{
+    pecho?: number;
+    cintura?: number;
+    cadera?: number;
+    brazo?: number;
+    muslo?: number;
+  }>()
+});
+
+export const mensajes = pgTable("mensajes", {
+  id: serial("id").primaryKey(),
+  conversacionId: text("conversacion_id").notNull(), // formato: "usuario_id-entrenador_id"
+  remitenteId: integer("remitente_id").references(() => users.id).notNull(),
+  destinatarioId: integer("destinatario_id").references(() => users.id).notNull(),
+  mensaje: text("mensaje").notNull(),
+  leido: boolean("leido").default(false),
+  timestamp: timestamp("timestamp").defaultNow()
+});
+
+export const calendarioEventos = pgTable("calendario_eventos", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  titulo: text("titulo").notNull(),
+  descripcion: text("descripcion"),
+  tipo: text("tipo").notNull(), // "rutina", "dieta", "progreso", "cita"
+  fecha: timestamp("fecha").notNull(),
+  horaInicio: text("hora_inicio"),
+  horaFin: text("hora_fin"),
+  completado: boolean("completado").default(false),
+  relacionadoId: integer("relacionado_id"), // ID de rutina, dieta, etc.
+  recordatorio: boolean("recordatorio").default(true)
+});
+
+// Esquemas de inserción
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true
+});
+
+export const extendedUserSchema = insertUserSchema.extend({
+  edad: z.number().min(16).max(100),
+  peso: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0),
+  altura: z.number().min(100).max(250),
+  nivelActividad: z.enum(["sedentario", "ligero", "moderado", "activo", "muy_activo"]),
+  objetivo: z.enum(["ganar_musculo", "perder_peso", "mantenimiento", "resistencia"]),
+  experiencia: z.enum(["principiante", "intermedio", "avanzado"]),
+  entrenamientosPorSemana: z.number().min(1).max(7)
+});
+
+export const insertEjercicioSchema = createInsertSchema(ejercicios).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertRutinaSchema = createInsertSchema(rutinas).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertDietaSchema = createInsertSchema(dietas).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertProgresoSchema = createInsertSchema(progreso).omit({
+  id: true,
+  fecha: true
+});
+
+export const insertMensajeSchema = createInsertSchema(mensajes).omit({
+  id: true,
+  timestamp: true
+});
+
+export const loginSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres")
+});
+
+export const registerSchema = insertUserSchema.extend({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  confirmPassword: z.string()
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Las contraseñas no coinciden",
+  path: ["confirmPassword"]
+});
+
+// Tipos
+export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type ExtendedUser = z.infer<typeof extendedUserSchema>;
+export type LoginData = z.infer<typeof loginSchema>;
+export type RegisterData = z.infer<typeof registerSchema>;
+
+export type Ejercicio = typeof ejercicios.$inferSelect;
+export type InsertEjercicio = z.infer<typeof insertEjercicioSchema>;
+
+export type Rutina = typeof rutinas.$inferSelect;
+export type InsertRutina = z.infer<typeof insertRutinaSchema>;
+
+export type Dieta = typeof dietas.$inferSelect;
+export type InsertDieta = z.infer<typeof insertDietaSchema>;
+
+export type Progreso = typeof progreso.$inferSelect;
+export type InsertProgreso = z.infer<typeof insertProgresoSchema>;
+
+export type Mensaje = typeof mensajes.$inferSelect;
+export type InsertMensaje = z.infer<typeof insertMensajeSchema>;
+
+export type CalendarioEvento = typeof calendarioEventos.$inferSelect;
