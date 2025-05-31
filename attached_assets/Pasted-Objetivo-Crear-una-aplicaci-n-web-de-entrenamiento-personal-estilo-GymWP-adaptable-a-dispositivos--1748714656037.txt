@@ -1,0 +1,142 @@
+Objetivo: Crear una aplicación web de entrenamiento personal estilo GymWP, adaptable a dispositivos móviles, con funcionalidades de administración de rutinas, dietas y comunicación en tiempo real entre usuarios y entrenadores.
+
+📁 Estructura de la App
+🧍 Usuario Final (Cliente)
+
+    Registro y login con correo y contraseña.
+
+    Formulario inicial tipo MadMuscles (edad, peso, altura, actividad, objetivos), agrega imagenes cuadros llamativos etc, invita al usuario a continuar su registro.
+
+    Dashboard con:
+
+        Rutinas asignadas por el entrenador.
+
+        Listado general de ejercicios por parte del cuerpo y dificultad.
+
+        Dietas asignadas.
+
+        Progreso con gráficas.
+
+        Chat con su entrenador.
+
+🧑‍🏫 Entrenador (Administrador)
+
+    Crear usuarios (opcional, o solo aceptar registro).
+
+    Asignar rutinas personalizadas.
+
+    Asignar dietas personalizadas.
+
+    Visualizar progreso de usuarios.
+
+    Ver y responder mensajes de usuarios en chat.
+
+🚀 Tareas a Realizar
+🔐 1. Autenticación
+
+    Crear rutas de login y registro con email y contraseña.
+    No utilizar servicios de terceros para autologin, replit etc...
+
+    Usar JWT para proteger rutas.
+
+    Diferenciar entre usuario y entrenador.
+
+    Guardar usuarios en MongoDB con rol.
+
+🧾 2. Formulario tipo MadMuscles (registro extendido)
+
+    Paso a paso para ingresar:
+
+        Edad
+
+        Peso
+
+        Altura
+
+        Nivel de actividad
+
+        Objetivo (ganar músculo, bajar de peso, etc.)
+
+    Guardar estos datos en MongoDB.
+
+🖥️ 3. Dashboard
+
+    Vista separada por rol (usuario vs entrenador).
+
+    Usar React Router para navegación.
+
+    Mostrar:
+
+        Información personal
+
+        Rutinas asignadas
+
+        Dietas asignadas
+
+        Botón de chat
+
+🏋️‍♂️ 4. Rutinas
+
+    Entrenador puede:
+
+        Crear una rutina (nombre, imagen o video url, descripción, parte del cuerpo, dificultad).
+
+        Asignar a un usuario específico o grupo especifico de usuarios.
+
+    Usuario puede:
+
+        Ver sus rutinas asignadas.
+        Filtrar ejercicios por tipo. (Mostrar un cuerpo humano 3D con las partes del cuerpo seleccionabe y filtrar los ejercicios de esa parte del cuerpo)
+
+🥗 5. Dietas
+
+    Entrenador puede crear una dieta y asignarla a un usuario o  a un grupo de usuarios.
+
+    Dietas contienen:
+
+        Nombre
+
+        Descripción
+
+        Días o comidas sugeridas
+
+        Calendario
+
+
+6) Ejercicios / Dietas:
+
+Debe de contener un calendario diario, mensual, para que el usuario pueda ver que tiene rutinas, ejercicios y dietas asignadas ese dia o el calendario completo para que vea su planeacion.
+
+📊 7. Progreso y Gráficas
+
+    Generar gráficas con Chart.js:
+
+        Progreso de peso
+
+        Porcentaje de grasa, etc.
+
+    Registrar cambios en perfil del usuario, el usuario puede registrar sus cambios, podemos solicitar al usuario que cada 7 dias envie sus datos para validar sus cambios fisicos.
+
+💬 8. Chat en Tiempo Real
+
+    Usar Socket.IO
+
+    Usuario puede enviar mensajes a su entrenador.
+
+    Entrenador responde desde su panel.
+
+    Conversación uno a uno, con ID de usuario relacionado.
+
+    9. La app tiene que ser totalmente en español, adaotable a dispositivos moviles. Debe de ser una app version web movil. Todos los usuarios ingresan desde su celular.
+
+    10. desde el momento de la creacion del dashboard, la plataforma debe de ser siempre con datos reales, todo en tiempo real, nada debe de ser no real, todo se debe de alimentar en base al usuario y entrenador, para tener solo datos reales, graficas etc.
+
+    11. Utilizar un diseño profesional de apliacion, con efectos visuales, banners motivadores, mensajes de bienvenida a la app. 
+
+    12. Las rutinas de ejercicio o ejercicios deben como en Gymwp tener un boton que diga comenzar y cada ejercicio normalmente tiene una duracion o contador de tiempo que tiene que durar, descanso entre ejercicio de la rutina, repeticiones etc.
+
+    13. Genera rutinas prestablecidas por defecto para tener ya datos en nuestra app, genera rutinas de ejercicios mas utilizadas actualmente, genera igualmente ejercicios que se puedden hacer en casa y en gimnasio, de todas las partes de cuerpo y de todas las dificultades, con su descripciom, foto etc...
+
+    14. Debes de enfocarte principalmente en el dashboard, no debes de crear de momento la landing de la app. Enfocate en la parte funcional del dashboard de toda la app y sus secciones internas.
+
+    Importante: Toda la app en español.
