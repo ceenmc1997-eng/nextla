@@ -8,6 +8,7 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   nombre: text("nombre").notNull(),
   rol: text("rol").notNull().default("usuario"), // "usuario" | "entrenador"
+  planMembresia: text("plan_membresia").notNull().default("gratuito"), // "gratuito" | "basico" | "premium"
   telefono: text("telefono"),
   createdAt: timestamp("created_at").defaultNow(),
   // Datos del formulario extendido

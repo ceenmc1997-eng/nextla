@@ -92,6 +92,28 @@ export class MemStorage implements IStorage {
   }
 
   private initializeDefaultData() {
+    // Crear cuenta de entrenador por defecto
+    const trainerUser: User = {
+      id: 999,
+      email: "entrenador@nextlevelfitness.com",
+      password: "$2a$10$encrypted_default_password", // En producción esto sería hasheado
+      nombre: "Entrenador NextLevel",
+      rol: "entrenador",
+      planMembresia: "premium",
+      telefono: "+34 600 000 000",
+      createdAt: new Date(),
+      edad: 30,
+      peso: "75.0",
+      altura: 175,
+      nivelActividad: "muy_activo",
+      objetivo: "mantenimiento",
+      experiencia: "avanzado",
+      entrenamientosPorSemana: 6,
+      lesiones: null,
+      registroCompleto: true
+    };
+    this.users.set(999, trainerUser);
+    
     // Crear ejercicios predeterminados
     const ejerciciosDefault = [
       {

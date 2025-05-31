@@ -23,7 +23,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
             </svg>
           </div>
           <div>
-            <h1 className="text-lg font-bold text-foreground">FitTracker Pro</h1>
+            <h1 className="text-lg font-bold text-foreground">NextLevel Fitness</h1>
             <p className="text-xs text-muted-foreground">
               ¡Hola, {user.nombre.split(' ')[0]}!
             </p>

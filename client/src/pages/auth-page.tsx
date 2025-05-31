@@ -75,7 +75,7 @@ export default function AuthPage() {
             <div className="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
               <Dumbbell className="w-6 h-6" />
             </div>
-            <h1 className="text-3xl font-bold">FitTracker Pro</h1>
+            <h1 className="text-3xl font-bold">NextLevel Fitness</h1>
           </div>
           
           <h2 className="text-4xl lg:text-5xl font-bold mb-6 leading-tight">
@@ -261,27 +261,16 @@ export default function AuthPage() {
                         )}
                       />
 
-                      <FormField
-                        control={registerForm.control}
-                        name="rol"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Tipo de cuenta</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Selecciona tu rol" />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent>
-                                <SelectItem value="usuario">Usuario (Cliente)</SelectItem>
-                                <SelectItem value="entrenador">Entrenador Personal</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      {/* Plan de membresía - Solo mostrar información */}
+                      <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg border border-blue-200">
+                        <div className="flex items-center space-x-2 mb-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <span className="text-sm font-medium text-gray-900">Plan Gratuito</span>
+                        </div>
+                        <p className="text-xs text-gray-600 leading-relaxed">
+                          Acceso completo para pruebas: entrenamientos, ejercicios, dietas personalizadas y chat con entrenador.
+                        </p>
+                      </div>
 
                       <FormField
                         control={registerForm.control}
