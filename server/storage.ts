@@ -303,138 +303,6 @@ export class MemStorage implements IStorage {
   async getUser(id: number): Promise<User | undefined> {
     return this.users.get(id);
   }
-        equipamiento: "gimnasio",
-        duracion: 120,
-        repeticiones: 10,
-        series: 4,
-        descanso: 120,
-        calorias: 100,
-        imagenUrl: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400"
-      },
-      {
-        nombre: "Peso Muerto",
-        descripcion: "Ejercicio compuesto para todo el cuerpo",
-        instrucciones: "Levanta la barra desde el suelo manteniendo la espalda recta",
-        categoriaId: 2,
-        parteCuerpo: "espalda",
-        dificultad: "avanzado",
-        equipamiento: "gimnasio",
-        duracion: 150,
-        repeticiones: 8,
-        series: 4,
-        descanso: 180,
-        calorias: 150,
-        imagenUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400"
-      },
-      {
-        nombre: "Burpees",
-        descripcion: "Ejercicio de cuerpo completo de alta intensidad",
-        instrucciones: "Combina sentadilla, plancha, flexión y salto",
-        categoriaId: 7,
-        parteCuerpo: "cardio",
-        dificultad: "intermedio",
-        equipamiento: "casa",
-        duracion: 30,
-        repeticiones: 10,
-        series: 3,
-        descanso: 90,
-        calorias: 120,
-        imagenUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400"
-      }
-    ];
-
-    ejerciciosDefault.forEach(ejercicio => {
-      this.createEjercicio(ejercicio);
-    });
-
-    // Crear rutinas predeterminadas
-    const rutinasDefault = [
-      {
-        nombre: "Fuerza Completa",
-        descripcion: "Rutina de fuerza para todo el cuerpo",
-        dificultad: "intermedio",
-        duracionTotal: 45,
-        caloriasTotal: 320,
-        imagenUrl: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400",
-        creadoPor: null,
-        esPublica: true,
-        ejercicios: [
-          { ejercicioId: 1, orden: 1, series: 3, repeticiones: 15, duracion: 30, descanso: 60 },
-          { ejercicioId: 2, orden: 2, series: 3, repeticiones: 20, duracion: 45, descanso: 90 },
-          { ejercicioId: 3, orden: 3, series: 3, repeticiones: 1, duracion: 60, descanso: 60 }
-        ]
-      },
-      {
-        nombre: "Cardio HIIT",
-        descripcion: "Entrenamiento de alta intensidad",
-        dificultad: "avanzado",
-        duracionTotal: 30,
-        caloriasTotal: 450,
-        imagenUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400",
-        creadoPor: null,
-        esPublica: true,
-        ejercicios: [
-          { ejercicioId: 6, orden: 1, series: 4, repeticiones: 10, duracion: 30, descanso: 30 },
-          { ejercicioId: 2, orden: 2, series: 4, repeticiones: 15, duracion: 30, descanso: 30 }
-        ]
-      }
-    ];
-
-    rutinasDefault.forEach(rutina => {
-      this.createRutina(rutina);
-    });
-
-    // Crear dietas predeterminadas
-    const dietasDefault = [
-      {
-        nombre: "Plan Balanceado",
-        descripcion: "Dieta equilibrada para mantenimiento",
-        objetivoCaloriasdiarias: 2000,
-        creadoPor: null,
-        comidas: [
-          {
-            tipo: "desayuno" as const,
-            nombre: "Avena con frutas",
-            calorias: 350,
-            proteinas: 12,
-            carbohidratos: 60,
-            grasas: 8,
-            ingredientes: ["Avena", "Plátano", "Arándanos", "Leche de almendras"],
-            instrucciones: "Cocinar la avena con leche de almendras y agregar frutas"
-          },
-          {
-            tipo: "almuerzo" as const,
-            nombre: "Pollo con quinoa",
-            calorias: 600,
-            proteinas: 45,
-            carbohidratos: 55,
-            grasas: 15,
-            ingredientes: ["Pechuga de pollo", "Quinoa", "Verduras mixtas"],
-            instrucciones: "Cocinar el pollo a la plancha y acompañar con quinoa y verduras"
-          },
-          {
-            tipo: "cena" as const,
-            nombre: "Salmón con verduras",
-            calorias: 450,
-            proteinas: 35,
-            carbohidratos: 20,
-            grasas: 25,
-            ingredientes: ["Salmón", "Brócoli", "Espárragos"],
-            instrucciones: "Hornear el salmón con verduras al vapor"
-          }
-        ]
-      }
-    ];
-
-    dietasDefault.forEach(dieta => {
-      this.createDieta(dieta);
-    });
-  }
-
-  // Implementación de métodos de usuarios
-  async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
-  }
 
   async getUserByEmail(email: string): Promise<User | undefined> {
     return Array.from(this.users.values()).find(user => user.email === email);
@@ -446,17 +314,6 @@ export class MemStorage implements IStorage {
       ...insertUser, 
       id,
       createdAt: new Date(),
-      rol: "usuario", // Por defecto todos son usuarios (clientes)
-      planMembresia: "gratuito", // Plan gratuito por defecto
-      telefono: insertUser.telefono || null, // Asegurar que telefono sea null si está undefined
-      edad: null,
-      peso: null,
-      altura: null,
-      nivelActividad: null,
-      objetivo: null,
-      experiencia: null,
-      entrenamientosPorSemana: null,
-      lesiones: null,
       registroCompleto: false
     };
     this.users.set(id, user);
@@ -465,19 +322,22 @@ export class MemStorage implements IStorage {
 
   async updateUser(id: number, data: Partial<User>): Promise<User> {
     const user = this.users.get(id);
-    if (!user) throw new Error("Usuario no encontrado");
+    if (!user) {
+      throw new Error("Usuario no encontrado");
+    }
+    
     const updatedUser = { ...user, ...data };
     this.users.set(id, updatedUser);
     return updatedUser;
   }
 
   async getUsuarios(): Promise<User[]> {
-    return Array.from(this.users.values()).filter(user => user.rol === "usuario");
+    return Array.from(this.users.values());
   }
 
   // Implementación de métodos de categorías
   async getCategorias(): Promise<Categoria[]> {
-    return Array.from(this.categorias.values()).filter(cat => cat.activa);
+    return Array.from(this.categorias.values()).filter(c => c.activa);
   }
 
   async getCategoria(id: number): Promise<Categoria | undefined> {
@@ -530,11 +390,13 @@ export class MemStorage implements IStorage {
     if (filters?.parteCuerpo) {
       ejercicios = ejercicios.filter(e => e.parteCuerpo === filters.parteCuerpo);
     }
+
     if (filters?.dificultad) {
       ejercicios = ejercicios.filter(e => e.dificultad === filters.dificultad);
     }
+
     if (filters?.equipamiento) {
-      ejercicios = ejercicios.filter(e => e.equipamiento === filters.equipamiento || e.equipamiento === "ambos");
+      ejercicios = ejercicios.filter(e => e.equipamiento === filters.equipamiento);
     }
 
     return ejercicios;
@@ -580,7 +442,7 @@ export class MemStorage implements IStorage {
     return ejercicio;
   }
 
-  // Implementación de métodos de rutinas
+  // Implementación básica de otros métodos requeridos (rutinas, dietas, etc.)
   async getRutinas(): Promise<Rutina[]> {
     return Array.from(this.rutinas.values());
   }
@@ -601,13 +463,7 @@ export class MemStorage implements IStorage {
   }
 
   async getRutinasUsuario(usuarioId: number): Promise<any[]> {
-    const asignaciones = Array.from(this.rutinasAsignadas.values())
-      .filter(asignacion => asignacion.usuarioId === usuarioId);
-
-    return Promise.all(asignaciones.map(async asignacion => {
-      const rutina = await this.getRutina(asignacion.rutinaId);
-      return { ...asignacion, rutina };
-    }));
+    return Array.from(this.rutinasAsignadas.values()).filter(ra => ra.usuarioId === usuarioId);
   }
 
   async asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
@@ -623,7 +479,6 @@ export class MemStorage implements IStorage {
     return asignacion;
   }
 
-  // Implementación de métodos de dietas
   async getDietas(): Promise<Dieta[]> {
     return Array.from(this.dietas.values());
   }
@@ -644,13 +499,7 @@ export class MemStorage implements IStorage {
   }
 
   async getDietasUsuario(usuarioId: number): Promise<any[]> {
-    const asignaciones = Array.from(this.dietasAsignadas.values())
-      .filter(asignacion => asignacion.usuarioId === usuarioId && asignacion.activa);
-
-    return Promise.all(asignaciones.map(async asignacion => {
-      const dieta = await this.getDieta(asignacion.dietaId);
-      return { ...asignacion, dieta };
-    }));
+    return Array.from(this.dietasAsignadas.values()).filter(da => da.usuarioId === usuarioId);
   }
 
   async asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
@@ -665,70 +514,44 @@ export class MemStorage implements IStorage {
     return asignacion;
   }
 
-  // Implementación de métodos de progreso
   async getProgreso(usuarioId: number): Promise<Progreso[]> {
-    return Array.from(this.progresos.values())
-      .filter(progreso => progreso.usuarioId === usuarioId)
-      .sort((a, b) => {
-        const fechaA = a.fecha ? new Date(a.fecha).getTime() : 0;
-        const fechaB = b.fecha ? new Date(b.fecha).getTime() : 0;
-        return fechaB - fechaA;
-      });
+    return Array.from(this.progresos.values()).filter(p => p.usuarioId === usuarioId);
   }
 
   async createProgreso(insertProgreso: InsertProgreso): Promise<Progreso> {
-    console.log("Creando progreso con datos:", insertProgreso);
-    
     const id = this.currentProgresoId++;
     const progreso: Progreso = { 
+      ...insertProgreso, 
       id,
-      usuarioId: insertProgreso.usuarioId,
-      fecha: insertProgreso.fecha ? new Date(insertProgreso.fecha) : new Date(),
-      peso: insertProgreso.peso || null,
-      porcentajeGrasa: insertProgreso.porcentajeGrasa || null,
-      masa_muscular: insertProgreso.masa_muscular || null,
-      notas: insertProgreso.notas || null,
-      fotos: null,
-      medidas: insertProgreso.medidas || null
+      fecha: new Date()
     };
-    
     this.progresos.set(id, progreso);
-    console.log("Progreso guardado exitosamente:", progreso);
     return progreso;
   }
 
   async updateProgreso(id: number, userId: number, data: InsertProgreso): Promise<Progreso> {
-    const progresoToUpdate = this.progresos.get(id);
-
-    if (!progresoToUpdate || progresoToUpdate.usuarioId !== userId) {
-      throw new Error("Progreso no encontrado o no autorizado");
+    const progreso = this.progresos.get(id);
+    if (!progreso || progreso.usuarioId !== userId) {
+      throw new Error("Progreso no encontrado");
     }
-
-    const updatedProgreso = {
-      ...progresoToUpdate,
-      ...data
-    };
-
+    
+    const updatedProgreso = { ...progreso, ...data };
     this.progresos.set(id, updatedProgreso);
     return updatedProgreso;
   }
 
   async deleteProgreso(id: number, userId: number): Promise<Progreso | undefined> {
-    const progresoToDelete = this.progresos.get(id);
-
-    if (!progresoToDelete || progresoToDelete.usuarioId !== userId) {
+    const progreso = this.progresos.get(id);
+    if (!progreso || progreso.usuarioId !== userId) {
       return undefined;
     }
-
+    
     this.progresos.delete(id);
-    return progresoToDelete;
+    return progreso;
   }
 
-  // Implementación de métodos de mensajes
   async getMensajes(conversacionId: string): Promise<Mensaje[]> {
-    return Array.from(this.mensajes.values())
-      .filter(mensaje => mensaje.conversacionId === conversacionId)
-      .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
+    return Array.from(this.mensajes.values()).filter(m => m.conversacionId === conversacionId);
   }
 
   async createMensaje(insertMensaje: InsertMensaje): Promise<Mensaje> {
@@ -743,122 +566,83 @@ export class MemStorage implements IStorage {
     return mensaje;
   }
 
-  // Métodos de dashboard y estadísticas
   async getDashboardStats(usuarioId: number): Promise<any> {
-    const progreso = await this.getProgreso(usuarioId);
-    const rutinasAsignadas = await this.getRutinasUsuario(usuarioId);
-
-    const pesoActual = progreso.length > 0 ? progreso[0].peso : null;
-    const rutinasCompletadas = rutinasAsignadas.filter(r => r.completada).length;
-    const totalRutinas = rutinasAsignadas.length;
-
     return {
-      pesoActual,
-      rutinasCompletadas,
-      totalRutinas,
-      caloriasQuemadas: 2350,
-      tiempoActivo: "4h 25m",
-      racha: 12
+      rutinasCompletadas: 0,
+      dietasCompletadas: 0,
+      pesoActual: "70kg",
+      ejerciciosFavoritos: 5
     };
   }
 
   async getEventosCalendario(usuarioId: number, fecha?: string): Promise<CalendarioEvento[]> {
-    let eventos = Array.from(this.eventos.values())
-      .filter(evento => evento.usuarioId === usuarioId);
-
-    if (fecha) {
-      const fechaObj = new Date(fecha);
-      eventos = eventos.filter(evento => {
-        const eventoFecha = new Date(evento.fecha);
-        return eventoFecha.toDateString() === fechaObj.toDateString();
-      });
-    }
-
-    return eventos.sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+    return Array.from(this.eventos.values()).filter(e => e.usuarioId === usuarioId);
   }
 
-  // Implementación de métodos de dietas completadas
   async getDietasCompletadas(usuarioId: number): Promise<any[]> {
-    return Array.from(this.dietasCompletadas.values())
-      .filter(completada => completada.usuarioId === usuarioId);
+    return Array.from(this.dietasCompletadas.values()).filter(dc => dc.usuarioId === usuarioId);
   }
 
   async marcarDietaCompletada(data: { usuarioId: number; dietaAsignadaId: number; fecha: Date; completada: boolean; notas?: string | null }): Promise<any> {
     const id = this.currentDietaCompletadaId++;
-    const dietaCompletada = {
+    const completada = {
       id,
       ...data,
       fechaCompletado: new Date()
     };
-    this.dietasCompletadas.set(id, dietaCompletada);
-    return dietaCompletada;
+    this.dietasCompletadas.set(id, completada);
+    return completada;
   }
 
   async getRutinasCompletadas(usuarioId: number): Promise<any[]> {
-    return Array.from(this.rutinasCompletadas.values())
-      .filter((rutina: any) => rutina.usuarioId === usuarioId);
+    return Array.from(this.rutinasCompletadas.values()).filter(rc => rc.usuarioId === usuarioId);
   }
 
   async marcarRutinaCompletada(data: { usuarioId: number; rutinaAsignadaId: number; fecha: Date; completada: boolean; ejerciciosCompletados?: any[]; tiempoTotal?: number; notas?: string | null }): Promise<any> {
     const id = this.currentRutinaCompletadaId++;
-    const rutinaCompletada = {
+    const completada = {
       id,
       ...data,
       createdAt: new Date()
     };
-    this.rutinasCompletadas.set(id, rutinaCompletada);
-    return rutinaCompletada;
+    this.rutinasCompletadas.set(id, completada);
+    return completada;
   }
 
   async iniciarRutina(usuarioId: number, rutinaAsignadaId: number): Promise<any> {
-    const today = new Date();
-    const existing = Array.from(this.rutinasCompletadas.values())
-      .find((r: any) => r.usuarioId === usuarioId && r.rutinaAsignadaId === rutinaAsignadaId && 
-             new Date(r.fecha).toDateString() === today.toDateString());
-    
-    if (existing) {
-      return existing;
-    }
-
-    const rutinaAsignada = this.rutinasAsignadas.get(rutinaAsignadaId);
-    if (!rutinaAsignada) throw new Error('Rutina asignada no encontrada');
-
-    const rutina = this.rutinas.get(rutinaAsignada.rutinaId);
-    if (!rutina || !rutina.ejercicios) throw new Error('Rutina no encontrada');
-
-    const ejerciciosCompletados = rutina.ejercicios.map((ej: any) => ({
-      ejercicioId: ej.ejercicioId,
-      completado: false,
-      series: ej.series,
-      repeticiones: ej.repeticiones
-    }));
-
-    return this.marcarRutinaCompletada({
+    const id = this.currentRutinaCompletadaId++;
+    const rutina = {
+      id,
       usuarioId,
       rutinaAsignadaId,
-      fecha: today,
+      fecha: new Date(),
       completada: false,
-      ejerciciosCompletados,
+      ejerciciosCompletados: [],
       tiempoTotal: 0,
-      notas: null
-    });
+      notas: null,
+      createdAt: new Date()
+    };
+    this.rutinasCompletadas.set(id, rutina);
+    return rutina;
   }
 
   async actualizarEjercicioCompletado(rutinaCompletadaId: number, ejercicioId: number, completado: boolean): Promise<any> {
     const rutinaCompletada = this.rutinasCompletadas.get(rutinaCompletadaId);
-    if (!rutinaCompletada) throw new Error('Rutina completada no encontrada');
-
-    if (rutinaCompletada.ejerciciosCompletados) {
-      const ejercicio = rutinaCompletada.ejerciciosCompletados.find((ej: any) => ej.ejercicioId === ejercicioId);
-      if (ejercicio) {
-        ejercicio.completado = completado;
-      }
-
-      // Verificar si todos los ejercicios están completados
-      const todosCompletados = rutinaCompletada.ejerciciosCompletados.every((ej: any) => ej.completado);
-      rutinaCompletada.completada = todosCompletados;
+    if (!rutinaCompletada) {
+      throw new Error("Rutina completada no encontrada");
     }
-
+    
+    // Actualizar ejercicio completado
+    const ejerciciosCompletados = rutinaCompletada.ejerciciosCompletados || [];
+    const index = ejerciciosCompletados.findIndex((e: any) => e.ejercicioId === ejercicioId);
+    
+    if (index >= 0) {
+      ejerciciosCompletados[index].completado = completado;
+    } else {
+      ejerciciosCompletados.push({ ejercicioId, completado, series: 0, repeticiones: 0 });
+    }
+    
+    rutinaCompletada.ejerciciosCompletados = ejerciciosCompletados;
     this.rutinasCompletadas.set(rutinaCompletadaId, rutinaCompletada);
     return rutinaCompletada;
   }
