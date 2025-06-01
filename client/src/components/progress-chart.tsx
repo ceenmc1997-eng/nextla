@@ -549,7 +549,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <div className="h-64 flex items-center justify-center text-gray-500">
               <div className="text-center">
                 <Activity className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-                <p className="font-medium text-gray-400">Sin datos para mostrar</p>
+                <p className="font-medium text-gray-600">Sin datos para mostrar</p>
                 <p className="text-sm text-gray-500">Registra tu peso para ver la evolución</p>
               </div>
             </div>
@@ -669,7 +669,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           placeholder="75.5"
                           value={formData.peso}
                           onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
-                          className="h-12 text-lg font-bold border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-2 focus:ring-yellow-100 transition-all bg-gray-700 text-center shadow-inner text-white"
+                          className="h-12 text-lg font-bold border-2 border-gray-300 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-2 focus:ring-yellow-100 transition-all bg-white text-center shadow-inner text-gray-900"
                           required
                         />
                         <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-semibold text-gray-400">kg</span>
@@ -682,40 +682,40 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 {currentStep === 2 && (
                   <div className="space-y-4">
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold text-white">Composición corporal</Label>
-                      <div className="bg-blue-900/30 border border-blue-500/30 rounded-xl p-3">
+                      <Label className="text-sm font-bold text-gray-900">Composición corporal</Label>
+                      <div className="bg-blue-50 border border-blue-200 rounded-xl p-3">
                         <div className="flex items-center gap-2 mb-2">
                           <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
                             <span className="text-white text-xs font-bold">i</span>
                           </div>
-                          <p className="text-xs text-blue-300 font-medium">Solo si tienes báscula con bioimpedancia</p>
+                          <p className="text-xs text-blue-700 font-medium">Solo si tienes báscula con bioimpedancia</p>
                         </div>
-                        <p className="text-xs text-gray-400">Estos datos requieren equipo especializado como básculas InBody, Tanita o similares</p>
+                        <p className="text-xs text-gray-600">Estos datos requieren equipo especializado como básculas InBody, Tanita o similares</p>
                       </div>
                       
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-xs font-medium text-gray-300">% Grasa corporal</Label>
+                          <Label className="text-xs font-medium text-gray-700">% Grasa corporal</Label>
                           <div className="relative">
                             <Input
                               placeholder="18.5"
                               value={formData.porcentajeGrasa}
                               onChange={(e) => setFormData({ ...formData, porcentajeGrasa: e.target.value })}
-                              className="h-10 border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 text-center font-semibold text-white text-sm"
+                              className="h-10 border-2 border-gray-300 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-white text-center font-semibold text-gray-900 text-sm"
                             />
-                            <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-400">%</span>
+                            <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-500">%</span>
                           </div>
                         </div>
                         <div className="space-y-1">
-                          <Label className="text-xs font-medium text-gray-300">Masa muscular</Label>
+                          <Label className="text-xs font-medium text-gray-700">Masa muscular</Label>
                           <div className="relative">
                             <Input
                               placeholder="45.2"
                               value={formData.masa_muscular}
                               onChange={(e) => setFormData({ ...formData, masa_muscular: e.target.value })}
-                              className="h-10 border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 text-center font-semibold text-white text-sm"
+                              className="h-10 border-2 border-gray-300 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-white text-center font-semibold text-gray-900 text-sm"
                             />
-                            <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-400">kg</span>
+                            <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-500">kg</span>
                           </div>
                         </div>
                       </div>
