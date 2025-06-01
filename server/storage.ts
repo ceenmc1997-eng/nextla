@@ -848,4 +848,3 @@ export class MemStorage implements IStorage {
 
 // This line creates a new instance of the MemStorage class and assigns it to the storage constant.
 export const storage = new MemStorage();
-This code modifies the createMensaje method to include console logging for debugging purposes, specifically to track message storage.
