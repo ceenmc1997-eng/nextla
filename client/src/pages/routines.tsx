@@ -557,9 +557,17 @@ export default function RoutinesPage() {
           <TabsContent value="rutinas" className="space-y-4">
             {/* Lista de rutinas del día actual */}
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900">
-                Mis Rutinas para Hoy
-              </h3>
+              <div className="mb-6">
+                <div className="flex items-center mb-2">
+                  <Calendar className="w-5 h-5 mr-2 text-gray-700" />
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    Mis Rutinas para Hoy
+                  </h3>
+                </div>
+                <p className="text-sm text-gray-500">
+                  {format(new Date(), "EEEE d 'de' MMMM", { locale: es })}
+                </p>
+              </div>
 
               {rutinasDelDia.length === 0 ? (
                 <Card>
