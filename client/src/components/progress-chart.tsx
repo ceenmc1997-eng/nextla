@@ -139,6 +139,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const canAdd = canAddNewProgress();
   const canEditRecent = canEditRecentProgress();
   
+  // Show add new progress button if 15 days have passed and no today's progress
+  const shouldShowAddNewButton = canAdd && !todayProgress;
+  
   const daysUntilNext = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return 0;
 
@@ -800,15 +803,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <div className="space-y-4">
               {/* Today's progress status or recent progress editing */}
               {todayProgress ? (
-                <div className="bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border border-emerald-200 rounded-2xl p-5 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center shadow-lg">
-                        <Check className="w-6 h-6 text-white" />
+                <div className="bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                        <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                       </div>
-                      <div>
-                        <p className="font-bold text-emerald-900 text-lg">Progreso registrado</p>
-                        <p className="text-sm text-emerald-700 font-medium">
+                      <div className="min-w-0">
+                        <p className="font-bold text-emerald-900 text-base sm:text-lg">Progreso registrado</p>
+                        <p className="text-xs sm:text-sm text-emerald-700 font-medium break-words">
                           Hoy - {new Date(todayProgress.fecha).toLocaleDateString('es-ES', { 
                             weekday: 'short', 
                             month: 'short', 
@@ -817,18 +820,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         </p>
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 justify-end">
                       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                         <DialogTrigger asChild>
                           <Button 
                             size="sm"
-                            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg font-semibold px-4 py-2"
+                            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg font-semibold px-3 py-2 text-xs sm:text-sm"
                             onClick={() => {
                               setEditingProgress(todayProgress);
                             }}
                           >
-                            <Ruler className="w-4 h-4 mr-2" />
-                            Editar progreso
+                            <Ruler className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                            Editar
                           </Button>
                         </DialogTrigger>
 
@@ -946,15 +949,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 </div>
               ) : canEditRecent && recentEditableProgress ? (
-                <div className="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg">
-                        <Ruler className="w-6 h-6 text-white" />
+                <div className="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                        <Ruler className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                       </div>
-                      <div>
-                        <p className="font-bold text-amber-900 text-lg">Progreso disponible para editar</p>
-                        <p className="text-sm text-amber-700 font-medium">
+                      <div className="min-w-0">
+                        <p className="font-bold text-amber-900 text-base sm:text-lg">Progreso disponible para editar</p>
+                        <p className="text-xs sm:text-sm text-amber-700 font-medium break-words">
                           {new Date(recentEditableProgress.fecha).toLocaleDateString('es-ES', { 
                             weekday: 'long', 
                             month: 'short', 
@@ -966,18 +969,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         </p>
                       </div>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 justify-end">
                       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                         <DialogTrigger asChild>
                           <Button 
                             size="sm"
-                            className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg font-semibold px-4 py-2"
+                            className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg font-semibold px-3 py-2 text-xs sm:text-sm"
                             onClick={() => {
                               setEditingProgress(recentEditableProgress);
                             }}
                           >
-                            <Ruler className="w-4 h-4 mr-2" />
-                            Editar progreso
+                            <Ruler className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                            Editar
                           </Button>
                         </DialogTrigger>
                         
@@ -1094,16 +1097,143 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </div>
                   </div>
                 </div>
-              ) : !canAdd ? (
-                <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg">
-                        <Clock className="w-6 h-6 text-white" />
+              ) : shouldShowAddNewButton ? (
+                <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-2xl p-4 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                        <Plus className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                       </div>
-                      <div>
-                        <p className="font-bold text-amber-900 text-lg">Progreso en espera</p>
-                        <p className="text-sm text-amber-700 font-medium">
+                      <div className="min-w-0">
+                        <p className="font-bold text-blue-900 text-base sm:text-lg">¡Tiempo de nuevo progreso!</p>
+                        <p className="text-xs sm:text-sm text-blue-700 font-medium break-words">
+                          Han pasado 15 días, puedes registrar un nuevo progreso
+                        </p>
+                        <p className="text-xs text-blue-600 mt-1">
+                          Registra tus nuevas medidas y continúa tu evolución
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex justify-center sm:justify-end">
+                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            size="default"
+                            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg font-semibold px-4 py-3 text-sm"
+                            onClick={() => {
+                              setEditingProgress(null);
+                            }}
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Nuevo progreso
+                          </Button>
+                        </DialogTrigger>
+                        
+                        <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
+                          <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
+                            <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
+                              Nuevo Registro de Progreso
+                            </DialogTitle>
+                            <p className="text-gray-600 text-sm mb-4">
+                              Paso {currentStep} de {totalSteps}
+                            </p>
+                            <Progress value={progressPercent} className="h-2" />
+                          </DialogHeader>
+
+                          {/* Steps indicator */}
+                          <div className="px-6 py-4 bg-white flex-shrink-0">
+                            <div className="flex justify-center space-x-2">
+                              {steps.map((step, index) => {
+                                const StepIcon = step.icon;
+                                const isActive = currentStep === step.id;
+                                const isCompleted = currentStep > step.id;
+
+                                return (
+                                  <div
+                                    key={step.id}
+                                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                                      isCompleted
+                                        ? 'bg-green-500 text-white'
+                                        : isActive
+                                        ? `bg-gradient-to-r ${step.color} text-white`
+                                        : 'bg-gray-200 text-gray-400'
+                                    }`}
+                                  >
+                                    {isCompleted ? (
+                                      <Check className="w-5 h-5" />
+                                    ) : (
+                                      <StepIcon className="w-5 h-5" />
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
+                            <div className="flex-1 overflow-y-auto px-6 py-4">
+                              {renderStepContent()}
+                            </div>
+
+                            {/* Navigation buttons */}
+                            <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl flex-shrink-0">
+                              {currentStep > 1 && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={handlePrevious}
+                                  className="flex-1 h-12 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-semibold"
+                                >
+                                  <ChevronLeft className="w-4 h-4 mr-2" />
+                                  Anterior
+                                </Button>
+                              )}
+
+                              {currentStep < totalSteps ? (
+                                <Button
+                                  type="button"
+                                  onClick={handleNext}
+                                  className={`flex-1 h-12 font-semibold rounded-xl bg-gradient-to-r ${steps[currentStep - 1].color} hover:opacity-90 text-white shadow-lg`}
+                                >
+                                  Siguiente
+                                  <ChevronRight className="w-4 h-4 ml-2" />
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="submit"
+                                  disabled={addProgressMutation.isPending}
+                                  className="flex-1 h-12 font-bold rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg"
+                                >
+                                  {addProgressMutation.isPending ? (
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                      Guardando...
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center gap-2">
+                                      <Check className="w-4 h-4" />
+                                      Guardar progreso
+                                    </div>
+                                  )}
+                                </Button>
+                              )}
+                            </div>
+                          </form>
+                        </DialogContent>
+                      </Dialog>
+                    </div>
+                  </div>
+                </div>
+              ) : !canAdd ? (
+                <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                        <Clock className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-amber-900 text-base sm:text-lg">Progreso en espera</p>
+                        <p className="text-xs sm:text-sm text-amber-700 font-medium break-words">
                           Próximo registro disponible en {daysUntilNext()} día{daysUntilNext() !== 1 ? 's' : ''}
                         </p>
                         <p className="text-xs text-amber-600 mt-1">
@@ -1111,22 +1241,22 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         </p>
                       </div>
                     </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-bold text-amber-700">{daysUntilNext()}</div>
+                    <div className="text-center sm:text-right">
+                      <div className="text-xl sm:text-2xl font-bold text-amber-700">{daysUntilNext()}</div>
                       <div className="text-xs text-amber-600 font-medium">días restantes</div>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-2xl p-5 shadow-sm">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4">
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
-                        <Plus className="w-6 h-6 text-white" />
+                <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-2xl p-4 shadow-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+                        <Plus className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                       </div>
-                      <div>
-                        <p className="font-bold text-blue-900 text-lg">¡Momento perfecto!</p>
-                        <p className="text-sm text-blue-700 font-medium">
+                      <div className="min-w-0">
+                        <p className="font-bold text-blue-900 text-base sm:text-lg">¡Momento perfecto!</p>
+                        <p className="text-xs sm:text-sm text-blue-700 font-medium break-words">
                           Ya puedes registrar tu progreso de hoy
                         </p>
                         <p className="text-xs text-blue-600 mt-1">
@@ -1134,19 +1264,20 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         </p>
                       </div>
                     </div>
-                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                      <DialogTrigger asChild>
-                        <Button 
-                          size="default"
-                          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg font-semibold px-6 py-3"
-                          onClick={() => {
-                            setEditingProgress(null);
-                          }}
-                        >
-                          <Plus className="w-4 h-4 mr-2" />
-                          Registrar progreso
-                        </Button>
-                      </DialogTrigger>
+                    <div className="flex justify-center sm:justify-end">
+                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            size="default"
+                            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg font-semibold px-4 py-3 text-sm"
+                            onClick={() => {
+                              setEditingProgress(null);
+                            }}
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Registrar progreso
+                          </Button>
+                        </DialogTrigger>
                       
                       <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
                         <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
@@ -1323,9 +1454,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   ? 'from-orange-50 to-amber-50 border-orange-200'
                   : 'from-gray-50 to-slate-50 border-gray-200'
               }`}>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md ${
+                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shadow-md flex-shrink-0 ${
                       stats.trend === 'down' 
                         ? 'bg-gradient-to-br from-green-500 to-emerald-600' 
                         : stats.trend === 'up'
@@ -1333,22 +1464,22 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         : 'bg-gradient-to-br from-gray-500 to-slate-600'
                     }`}>
                       {stats.trend === 'up' ? (
-                        <TrendingUp className="w-5 h-5 text-white" />
+                        <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                       ) : stats.trend === 'down' ? (
-                        <TrendingDown className="w-5 h-5 text-white" />
+                        <TrendingDown className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                       ) : (
-                        <Minus className="w-5 h-5 text-white" />
+                        <Minus className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                       )}
                     </div>
-                    <div>
-                      <p className={`font-bold text-lg ${
+                    <div className="min-w-0">
+                      <p className={`font-bold text-base sm:text-lg break-words ${
                         stats.trend === 'down' ? 'text-green-900' : 
                         stats.trend === 'up' ? 'text-amber-900' : 
                         'text-gray-900'
                       }`}>
                         {stats.change > 0 ? '+' : ''}{stats.change.toFixed(1)} kg desde el inicio
                       </p>
-                      <p className={`text-sm ${
+                      <p className={`text-xs sm:text-sm break-words ${
                         stats.trend === 'down' ? 'text-green-700' : 
                         stats.trend === 'up' ? 'text-amber-700' : 
                         'text-gray-700'
@@ -1359,8 +1490,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       </p>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div className={`text-2xl font-bold ${
+                  <div className="text-center sm:text-right">
+                    <div className={`text-xl sm:text-2xl font-bold ${
                       stats.trend === 'down' ? 'text-green-700' : 
                       stats.trend === 'up' ? 'text-amber-700' : 
                       'text-gray-700'
