@@ -256,12 +256,12 @@ export default function ExercisesPage() {
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
       <MobileHeader user={user} />
       
-      <div className="pt-16 pb-20 px-4">
+      <div className="pt-20 pb-20 px-4">
         {/* Main View */}
         {currentView === 'main' && (
           <>
             {/* Header Banner - Estilo claro profesional */}
-            <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200 mb-6 mt-2">
+            <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200 mb-6">
               <div className="relative z-10">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
