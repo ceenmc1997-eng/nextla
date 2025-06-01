@@ -215,33 +215,22 @@ export default function Exercises() {
       {isMobile && <MobileHeader user={user} />}
 
       <main className="container mx-auto px-4 py-6">
-        <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary to-secondary py-16 md:py-24">
-          <div className="absolute bottom-0 left-0 w-full h-full pointer-events-none [mask-image:linear-gradient(to_top,transparent,50%,white)]">
-            <svg aria-hidden="true" className="absolute bottom-0 left-1/2 -translate-x-1/2 fill-white/5 opacity-50 h-[calc(100%+4rem)]" width="1200" height="400">
-              <defs>
-                <pattern id="grain" patternType="fractalsNoise" patternUnits="userSpaceOnUse" x="0" y="0" width="240" height="120">
-                  <fractalsNoise x="0" y="0" width="240" height="120" baseFrequency="0.9" numOctaves="1" result="noise">
-                  </fractalsNoise>
-                  <turbulance filterUnits="objectBoundingBox" numOctaves="1" seed="2" stitchTiles="stitch" type="fractalsNoise">
-                  </turbulance>
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill="url(#grain)"></rect>
-            </svg>
-          </div>
-
-          <div className="relative z-10 flex flex-col items-center gap-4 text-center">
-            <div className="flex items-center justify-center rounded-full bg-white/20 p-4 shadow-xl">
-              <Zap className="h-8 w-8 text-white" />
+        {/* Header Banner - Estilo claro profesional */}
+        <div className="bg-gradient-to-br from-orange-50 to-purple-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200">
+          <div className="relative z-10">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-2xl font-bold mb-2">Ejercicios</h1>
+                <p className="text-gray-600">
+                  {isTrainer
+                    ? "Gestiona la biblioteca de ejercicios"
+                    : "Explora los ejercicios disponibles para alcanzar tus metas"}
+                </p>
+              </div>
+              <div className="w-16 h-16 bg-orange-500 rounded-2xl flex items-center justify-center">
+                <Zap className="w-8 h-8 text-white" />
+              </div>
             </div>
-            <h1 className="font-heading text-4xl font-bold text-white md:text-5xl">
-              Ejercicios
-            </h1>
-            <p className="max-w-md text-sm text-white/80">
-              {isTrainer
-                ? "Gestiona la biblioteca de ejercicios."
-                : "Explora los ejercicios disponibles para alcanzar tus metas."}
-            </p>
           </div>
         </div>
 
