@@ -557,64 +557,7 @@ export default function ExercisesPage() {
               </div>
             </Card>
 
-            {/* Exercise Stats */}
-            <div className="grid grid-cols-2 gap-4">
-              <Card className="bg-white border-0 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
-                      <Target className="h-6 w-6 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-900 text-xl">{selectedExercise.series || 3}</p>
-                      <p className="text-sm text-gray-500">Series</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-white border-0 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
-                      <Timer className="h-6 w-6 text-green-600" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-900 text-xl">{selectedExercise.repeticiones || 15}</p>
-                      <p className="text-sm text-gray-500">Repeticiones</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-white border-0 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
-                      <Clock className="h-6 w-6 text-purple-600" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-900 text-xl">{selectedExercise.duracion || 30}</p>
-                      <p className="text-sm text-gray-500">Minutos</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card className="bg-white border-0 shadow-sm">
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-                      <Zap className="h-6 w-6 text-orange-600" />
-                    </div>
-                    <div>
-                      <p className="font-bold text-gray-900 text-xl">{selectedExercise.calorias || 180}</p>
-                      <p className="text-sm text-gray-500">Calorías</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
+            
 
             {/* Description */}
             <Card className="bg-white border-0 shadow-sm">
