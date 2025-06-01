@@ -31,8 +31,8 @@ export default function QuickStats({ userId }: QuickStatsProps) {
     );
   }
 
-  const currentWeight = progreso && progreso.length > 0 ? progreso[0].peso : null;
-  const previousWeight = progreso && progreso.length > 1 ? progreso[1].peso : null;
+  const currentWeight = progreso && Array.isArray(progreso) && progreso.length > 0 ? progreso[0].peso : null;
+  const previousWeight = progreso && Array.isArray(progreso) && progreso.length > 1 ? progreso[1].peso : null;
   const weightChange = currentWeight && previousWeight 
     ? (parseFloat(currentWeight) - parseFloat(previousWeight)).toFixed(1)
     : null;
@@ -60,7 +60,7 @@ export default function QuickStats({ userId }: QuickStatsProps) {
       icon: Weight,
       label: "Peso actual",
       value: currentWeight ? `${currentWeight} kg` : "Sin datos",
-      change: weightChange ? `${weightChange > 0 ? '+' : ''}${weightChange}kg` : "0kg",
+      change: weightChange ? `${parseFloat(weightChange) > 0 ? '+' : ''}${weightChange}kg` : "0kg",
       changeType: weightChange && parseFloat(weightChange) < 0 ? "positive" as const : "neutral" as const,
       gradient: "from-accent-500 to-accent-600"
     },

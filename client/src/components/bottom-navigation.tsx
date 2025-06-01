@@ -1,5 +1,6 @@
 import { Home, Calendar, TrendingUp, MessageCircle, User, Apple } from "lucide-react";
 import { useLocation } from "wouter";
+import { cn } from "@/lib/utils";
 
 interface BottomNavigationProps {
   currentPath: string;
