@@ -83,6 +83,7 @@ export interface IStorage {
 
   getConversacionesEntrenador(entrenadorId: number): Promise<any[]>;
   marcarMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void>;
+  iniciarConversacionConUsuario(entrenadorId: number, usuarioId: number, mensajeInicial: string): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -513,6 +514,26 @@ export class MemStorage implements IStorage {
       registroCompleto: false
     };
     this.users.set(id, user);
+
+    // Si no es entrenador, crear mensaje inicial automático del entrenador
+    if (insertUser.rol !== "entrenador") {
+      const entrenadorId = 999; // ID del entrenador principal
+      
+      // Initial trainer message
+      await this.iniciarConversacionConUsuario(
+        entrenadorId,
+        id,
+        `¡Hola ${insertUser.nombre}! Soy tu entrenador personal. Estoy aquí para ayudarte a alcanzar tus objetivos fitness.`
+      );
+
+      // Second trainer message based on user objective
+      await this.iniciarConversacionConUsuario(
+        entrenadorId,
+        id,
+        `He revisado tu perfil y veo que quieres ${insertUser.objetivo}. Te ayudaré a crear un plan personalizado.`
+      );
+    }
+
     return user;
   }
 
@@ -839,6 +860,21 @@ export class MemStorage implements IStorage {
     return Array.from(conversaciones.values()).sort((a, b) => 
       new Date(b.ultimoMensaje.fechaEnvio).getTime() - new Date(a.ultimoMensaje.fechaEnvio).getTime()
     );
+  }
+
+  async iniciarConversacionConUsuario(entrenadorId: number, usuarioId: number, mensajeInicial: string) {
+    const conversacionId = `${usuarioId}-${entrenadorId}`;
+
+    // Crear mensaje inicial del entrenador
+    const nuevoMensaje = await this.createMensaje({
+      conversacionId,
+      remitenteId: entrenadorId,
+      destinatarioId: usuarioId,
+      mensaje: mensajeInicial,
+      tipo: "texto"
+    });
+
+    return nuevoMensaje;
   }
 
   async marcarMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void> {

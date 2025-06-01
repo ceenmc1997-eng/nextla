@@ -489,6 +489,17 @@ export default function CoachPage() {
     }
   };
 
+  // Manejar parámetros de URL para conversaciones iniciadas por el entrenador
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const clienteId = urlParams.get('cliente');
+    
+    if (esEntrenador && clienteId) {
+      const conversacionId = `${clienteId}-${user?.id}`;
+      setConversacionSeleccionada(conversacionId);
+    }
+  }, [esEntrenador, user?.id]);
+
   // Si es entrenador y no hay conversación seleccionada, mostrar lista
   if (esEntrenador && !conversacionSeleccionada) {
     return (

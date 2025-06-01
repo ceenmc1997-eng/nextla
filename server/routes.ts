@@ -535,6 +535,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para que el entrenador inicie conversación con un usuario
+  app.post("/api/conversaciones/iniciar", requireTrainer, async (req, res) => {
+    try {
+      const { usuarioId, mensaje } = req.body;
+      
+      if (!usuarioId || !mensaje) {
+        return res.status(400).json({ message: "Usuario ID y mensaje son requeridos" });
+      }
+
+      const nuevoMensaje = await storage.iniciarConversacionConUsuario(
+        req.user.id, 
+        usuarioId, 
+        mensaje
+      );
+
+      // Crear notificación para el usuario
+      await storage.createNotificacion({
+        usuarioId: usuarioId,
+        tipo: "mensaje_entrenador",
+        titulo: "Nuevo mensaje de tu entrenador",
+        mensaje: `Tu entrenador te ha enviado un mensaje`,
+        leida: false,
+        accionUrl: `/coach?conversation=${usuarioId}-${req.user.id}`
+      });
+
+      // Notificar via WebSocket
+      if (clients.has(usuarioId)) {
+        const clientWs = clients.get(usuarioId);
+        if (clientWs && clientWs.readyState === WebSocket.OPEN) {
+          clientWs.send(JSON.stringify({
+            type: "new_message",
+            mensaje: nuevoMensaje,
+            conversacion: `${usuarioId}-${req.user.id}`
+          }));
+        }
+      }
+
+      res.status(201).json(nuevoMensaje);
+    } catch (error) {
+      console.error("Error iniciando conversación:", error);
+      res.status(500).json({ message: "Error al iniciar conversación" });
+    }
+  });
+
   // Ruta para subir archivos al chat
   app.post("/api/chat/upload", requireAuth, chatUpload.single('file'), async (req, res) => {
     try {

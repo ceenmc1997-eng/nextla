@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -88,10 +87,14 @@ export default function TrainerDashboard() {
     setLocation(`/coach?cliente=${clienteId}`);
   };
 
+  const handleIniciarChat = (clienteId: number, clienteNombre: string) => {
+        setLocation(`/coach?cliente=${clienteId}`);
+  };
+
   return (
     <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
-      
+
       <main className="pb-20">
         {/* Header con bienvenida */}
         <section className="px-4 py-6">
@@ -99,7 +102,7 @@ export default function TrainerDashboard() {
             <div className="relative z-10">
               <h2 className="text-2xl font-bold mb-2">¡Hola, {user.nombre}!</h2>
               <p className="text-blue-100 mb-4">Panel de Entrenador Personal</p>
-              
+
               <div className="grid grid-cols-2 gap-4">
                 <div className="bg-white bg-opacity-20 rounded-xl p-4">
                   <div className="flex items-center space-x-3">
@@ -112,7 +115,7 @@ export default function TrainerDashboard() {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="bg-white bg-opacity-20 rounded-xl p-4">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-white bg-opacity-30 rounded-full flex items-center justify-center">
@@ -126,7 +129,7 @@ export default function TrainerDashboard() {
                 </div>
               </div>
             </div>
-            
+
             <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
               <Award className="w-full h-full" />
             </div>
@@ -250,7 +253,7 @@ export default function TrainerDashboard() {
                 Ver todos
               </Button>
             </div>
-            
+
             <div className="space-y-3">
               {conversaciones.slice(0, 3).map((conv: any) => (
                 <Card key={conv.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => handleClientClick(conv.usuario.id)}>
@@ -331,38 +334,37 @@ export default function TrainerDashboard() {
             <div className="space-y-3">
               {/* Clientes activos primero */}
               {clientesActivos.slice(0, 5).map((cliente: any) => (
-                <Card key={cliente.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => handleClientClick(cliente.id)}>
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
+                    <div 
+                      key={cliente.id} 
+                      className="flex items-center justify-between p-3 bg-white rounded-lg border hover:shadow-md transition-shadow"
+                    >
                       <div className="flex items-center space-x-3">
-                        <div className="relative">
-                          <Avatar className="w-12 h-12">
-                            <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
-                              {cliente.nombre?.charAt(0)?.toUpperCase() || '?'}
-                              {cliente.apellido?.charAt(0)?.toUpperCase() || ''}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
-                        </div>
+                        <Avatar className="w-10 h-10">
+                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
+                            {cliente.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                          </AvatarFallback>
+                        </Avatar>
                         <div>
-                          <h4 className="font-semibold text-gray-900">{cliente.nombre} {cliente.apellido}</h4>
+                          <h4 className="font-medium text-gray-900">{cliente.nombre || 'Usuario'}</h4>
                           <p className="text-sm text-gray-500">{cliente.email}</p>
-                          {cliente.objetivo && (
-                            <p className="text-xs text-blue-600 font-medium mt-1">{cliente.objetivo}</p>
-                          )}
                         </div>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Badge className="bg-green-100 text-green-700 border-green-200">
-                          <CheckCircle className="w-3 h-3 mr-1" />
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleIniciarChat(cliente.id, cliente.nombre)}
+                          className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                        >
+                          <MessageCircle className="w-3 h-3 mr-1" />
+                          Chat
+                        </Button>
+                        <Badge variant="default" className="bg-green-100 text-green-700 border-green-200">
                           Activo
                         </Badge>
-                        <ChevronRight className="w-4 h-4 text-gray-400" />
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              ))}
+                  ))}
 
               {/* Clientes pendientes */}
               {clientesPendientes.slice(0, 2).map((cliente: any) => (
@@ -433,7 +435,7 @@ export default function TrainerDashboard() {
                     </div>
                   ))}
                 </div>
-                
+
                 <Button 
                   variant="ghost" 
                   className="w-full mt-3 text-blue-600 hover:text-blue-700"
