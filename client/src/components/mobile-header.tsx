@@ -1,4 +1,3 @@
-
 import { LogOut, User as UserIcon, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -21,8 +20,8 @@ interface MobileHeaderProps {
 // Función para obtener el saludo según la hora del día
 const getGreeting = () => {
   const hour = new Date().getHours();
-  if (hour < 12) return "Buenos días";
-  if (hour < 18) return "Buenas tardes";
+  if (hour >= 6 && hour < 12) return "Buenos días";
+  if (hour >= 12 && hour < 19) return "Buenas tardes";
   return "Buenas noches";
 };
 
@@ -54,10 +53,10 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
             </p>
           </div>
         </div>
-        
+
         <div className="flex items-center space-x-3">
           <NotificationBell />
-          
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full bg-gray-50 hover:bg-gray-100">
