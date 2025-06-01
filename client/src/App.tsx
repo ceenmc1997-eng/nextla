@@ -19,20 +19,28 @@ import Nutrition from "@/pages/nutrition";
 import Routines from "@/pages/routines";
 import Exercises from "@/pages/exercises";
 import CoachPage from "@/pages/coach";
+import { RoleRedirect } from "@/components/role-redirect";
 
 function Router() {
   return (
     <Switch>
+      {/* Rutas específicas del entrenador */}
+      <ProtectedRoute path="/trainer/dashboard" component={TrainerDashboardNew} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutinesPage} />
-      <ProtectedRoute path="/trainer" component={TrainerDashboard} />
-      <ProtectedRoute path="/" component={Dashboard} />
-      <ProtectedRoute path="/nutrition" component={Nutrition} />
-      <ProtectedRoute path="/routines" component={Routines} />
-      <ProtectedRoute path="/exercises" component={Exercises} />
-      <ProtectedRoute path="/coach" component={CoachPage} />
-      <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
-      <ProtectedRoute path="/progress" component={Progress} />
+      <ProtectedRoute path="/trainer" component={TrainerDashboardNew} />
+      
+      {/* Rutas específicas del usuario */}
+      <ProtectedRoute path="/user/dashboard" component={Dashboard} />
+      <ProtectedRoute path="/user/nutrition" component={Nutrition} />
+      <ProtectedRoute path="/user/routines" component={Routines} />
+      <ProtectedRoute path="/user/exercises" component={Exercises} />
+      <ProtectedRoute path="/user/coach" component={CoachPage} />
+      <ProtectedRoute path="/user/complete-registration" component={ExtendedRegistration} />
+      <ProtectedRoute path="/user/progress" component={Progress} />
+      
+      {/* Rutas generales */}
+      <ProtectedRoute path="/" component={RoleRedirect} />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>
