@@ -61,7 +61,11 @@ const ejercicioFormSchema = z.object({
 
 type View = 'main' | 'preview';
 
-export default function ExercisesPage() {
+interface ExercisesPageProps {
+  embedded?: boolean;
+}
+
+export default function ExercisesPage({ embedded = false }: ExercisesPageProps) {
   const [location, navigate] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -252,8 +256,8 @@ export default function ExercisesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
-      <MobileHeader user={user} />
+    <div className={embedded ? "space-y-6" : "min-h-screen bg-gradient-to-b from-gray-50 to-gray-100"}>
+      {!embedded && <MobileHeader user={user} />}
 
       <div className="pt-20 pb-20 px-4">
         {/* Main View */}
@@ -545,7 +549,7 @@ export default function ExercisesPage() {
               </div>
             </Card>
 
-            
+
 
             {/* Description */}
             <Card className="bg-white border-0 shadow-sm">
@@ -881,7 +885,7 @@ export default function ExercisesPage() {
                     </FormItem>
                   )}
                 />
-              </div>
+              </div>```python
 
               <FormField
                 control={exerciseForm.control}
@@ -918,7 +922,7 @@ export default function ExercisesPage() {
         </DialogContent>
       </Dialog>
 
-      <BottomNavigation currentPath={location} />
+      {!embedded && <BottomNavigation currentPath={location} />}
     </div>
   );
 }

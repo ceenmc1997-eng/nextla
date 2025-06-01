@@ -23,6 +23,7 @@ import { format, addDays, startOfWeek, isSameDay, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
+import Exercises from "@/pages/exercises";
 import { z } from "zod";
 
 interface RutinaWithDetails extends Rutina {
@@ -456,9 +457,10 @@ export default function RoutinesPage() {
         )}
 
         <Tabs defaultValue="calendario" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="calendario">Calendario</TabsTrigger>
             <TabsTrigger value="rutinas">Mis Rutinas</TabsTrigger>
+            <TabsTrigger value="ejercicios">Ejercicios</TabsTrigger>
           </TabsList>
 
           <TabsContent value="calendario" className="space-y-4">
@@ -661,6 +663,13 @@ export default function RoutinesPage() {
                   </Card>
                 ))
               )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="ejercicios" className="space-y-4">
+            {/* Usar el mismo componente de ejercicios pero sin header ni bottom navigation */}
+            <div className="exercises-embedded">
+              <Exercises embedded={true} />
             </div>
           </TabsContent>
         </Tabs>
