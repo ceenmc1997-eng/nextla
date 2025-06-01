@@ -194,13 +194,13 @@ export default function TrainerDashboard() {
         <section className="px-4 mb-6">
           <h3 className="text-lg font-bold text-gray-900 mb-4">Acciones Rápidas</h3>
           <div className="grid grid-cols-2 gap-4">
-            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setLocation("/routines")}>
+            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setLocation("/trainer/routines")}>
               <CardContent className="p-4 text-center">
                 <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-3">
                   <Plus className="w-6 h-6 text-blue-600" />
                 </div>
-                <h4 className="font-semibold text-sm mb-1 text-gray-900">Crear Rutina</h4>
-                <p className="text-xs text-gray-500">Nueva rutina personalizada</p>
+                <h4 className="font-semibold text-sm mb-1 text-gray-900">Gestionar Rutinas</h4>
+                <p className="text-xs text-gray-500">Crear y asignar rutinas</p>
               </CardContent>
             </Card>
 
