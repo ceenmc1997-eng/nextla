@@ -321,7 +321,7 @@ export default function TrainerDashboard() {
                     </div>
                   </CardContent>
                 </Card>
-              ))}
+              )) : null}
             </div>
           </section>
         )}
@@ -356,7 +356,7 @@ export default function TrainerDashboard() {
                 </Card>
               ))}
             </div>
-          ) : usuarios && usuarios.length > 0 ? (
+          ) : Array.isArray(usuarios) && usuarios.length > 0 ? (
             <div className="space-y-3">
               {/* Clientes activos primero */}
               {clientesActivos.slice(0, 5).map((cliente: any) => (
@@ -437,13 +437,13 @@ export default function TrainerDashboard() {
         </section>
 
         {/* Resumen de actividad reciente */}
-        {conversaciones && conversaciones.length > 0 && (
+        {Array.isArray(conversaciones) && conversaciones.length > 0 && (
           <section className="px-4 mb-6">
             <h3 className="text-lg font-bold text-gray-900 mb-4">Actividad Reciente</h3>
             <Card className="bg-white shadow-sm">
               <CardContent className="p-4">
                 <div className="space-y-3">
-                  {conversaciones.slice(0, 3).map((conv: any) => (
+                  {Array.isArray(conversaciones) ? conversaciones.slice(0, 3).map((conv: any) => (
                     <div key={conv.id} className="flex items-center space-x-3 py-2">
                       <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                       <div className="flex-1">
@@ -459,7 +459,7 @@ export default function TrainerDashboard() {
                       </div>
                       <Clock className="w-4 h-4 text-gray-400" />
                     </div>
-                  ))}
+                  )) : null}
                 </div>
 
                 <Button 
