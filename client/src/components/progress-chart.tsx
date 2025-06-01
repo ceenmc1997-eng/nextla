@@ -721,7 +721,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           )}
                         </Button>
                       </div>
-                  </form>
+                    </form>
                   </div>
                 </DialogContent>
               </Dialog>
@@ -774,7 +774,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         Editar progreso actual
                       </Button>
                     </DialogTrigger>
-                    <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto sm:max-w-lg mx-4 my-8 dialog-content-mobile">
+                    <DialogContent className="w-[90vw] max-w-lg mx-auto max-h-[85vh] overflow-y-auto">
                       <div className="space-y-6">
                         {/* Header del step */}
                         <div className="text-center space-y-4">
