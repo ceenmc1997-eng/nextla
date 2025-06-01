@@ -1,8 +1,11 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { MessageCircle } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 
 interface TrainerChatProps {
   userId: number;
@@ -11,14 +14,48 @@ interface TrainerChatProps {
 
 export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
   // En una implementación real, obtendrías el entrenador asignado al usuario
+  const trainerId = 1; // Asumiendo que el entrenador tiene ID 1
+
+  const { data: trainerStatus } = useQuery({
+    queryKey: ["/api/user/status", trainerId],
+    queryFn: async () => {
+      const res = await fetch(`/api/user/status/${trainerId}`, {
+        credentials: 'include'
+      });
+      if (!res.ok) {
+        throw new Error('Failed to fetch trainer status');
+      }
+      return res.json();
+    },
+    refetchInterval: 30000, // Actualizar cada 30 segundos
+  });
+
   const trainer = {
-    id: 1,
+    id: trainerId,
     name: "Carlos Mendoza",
     role: "Entrenador Personal",
-    isOnline: true,
+    isOnline: trainerStatus?.online || false,
+    lastSeen: trainerStatus?.lastSeen,
     lastMessage: "¡Excelente progreso esta semana! Recuerda mantener la hidratación y descansar bien. 💪",
     lastMessageTime: "Hace 2 horas",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"
+  };
+
+  const getStatusText = () => {
+    if (trainer.isOnline) {
+      return "En línea";
+    } else if (trainer.lastSeen) {
+      return `Última vez: ${formatDistanceToNow(new Date(trainer.lastSeen), { 
+        addSuffix: true, 
+        locale: es 
+      })}`;
+    } else {
+      return "Desconectado";
+    }
+  };
+
+  const getStatusColor = () => {
+    return trainer.isOnline ? "bg-green-500" : "bg-gray-400";
   };
 
   return (
@@ -32,9 +69,7 @@ export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
                   {trainer.name.split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
               </Avatar>
-              {trainer.isOnline && (
-                <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-accent rounded-full border-2 border-gray-800"></div>
-              )}
+              <div className={`absolute -bottom-1 -right-1 w-4 h-4 ${getStatusColor()} rounded-full border-2 border-gray-800`}></div>
             </div>
             <div>
               <h3 className="font-bold">{trainer.name}</h3>
@@ -42,11 +77,9 @@ export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            {trainer.isOnline && (
-              <Badge variant="secondary" className="bg-accent/20 text-accent border-accent/30">
-                En línea
-              </Badge>
-            )}
+            <Badge variant="secondary" className={`${trainer.isOnline ? 'bg-green-500/20 text-green-400 border-green-500/30' : 'bg-gray-500/20 text-gray-400 border-gray-500/30'}`}>
+              {getStatusText()}
+            </Badge>
           </div>
         </div>
 

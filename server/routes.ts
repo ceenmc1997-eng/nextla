@@ -642,6 +642,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
   
   const clients = new Map<number, WebSocket>();
+  const userStatus = new Map<number, { online: boolean; lastSeen: Date }>();
 
   wss.on("connection", (ws, req) => {
     let userId: number | null = null;
@@ -653,7 +654,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         if (message.type === "authenticate") {
           userId = message.userId;
           clients.set(userId, ws);
+          userStatus.set(userId, { online: true, lastSeen: new Date() });
           console.log(`Usuario ${userId} conectado al chat`);
+          
+          // Notificar a otros usuarios que este usuario está online
+          broadcastUserStatus(userId, true);
         }
         
         if (message.type === "chat_message" && userId) {
@@ -692,9 +697,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ws.on("close", () => {
       if (userId) {
         clients.delete(userId);
+        userStatus.set(userId, { online: false, lastSeen: new Date() });
         console.log(`Usuario ${userId} desconectado del chat`);
+        
+        // Notificar a otros usuarios que este usuario está offline
+        broadcastUserStatus(userId, false);
       }
     });
+  });
+
+  // Función para notificar cambios de estado de usuario
+  function broadcastUserStatus(userId: number, online: boolean) {
+    const statusMessage = {
+      type: "user_status_change",
+      userId: userId,
+      online: online,
+      lastSeen: userStatus.get(userId)?.lastSeen
+    };
+
+    clients.forEach((ws, clientUserId) => {
+      if (clientUserId !== userId && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify(statusMessage));
+      }
+    });
+  }
+
+  // Ruta para obtener estado de usuario
+  app.get("/api/user/status/:userId", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const status = userStatus.get(userId) || { online: false, lastSeen: null };
+      res.json(status);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener estado del usuario" });
+    }
   });
 
   return httpServer;

@@ -1,46 +1,33 @@
+
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import { 
-  MessageCircle, 
-  Send, 
-  Smile,
-  Paperclip,
-  MoreVertical,
-  ArrowLeft,
-  Image as ImageIcon,
-  File,
-  Check,
-  CheckCheck
-} from "lucide-react";
-import { format, isToday, isYesterday, formatDistanceToNow } from "date-fns";
-import { es } from "date-fns/locale";
 import { useAuth } from "@/hooks/use-auth";
 import { useWebSocket } from "@/hooks/use-websocket";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
-import { useLocation } from "wouter";
+import TrainerChat from "@/components/trainer-chat";
+import { 
+  ArrowLeft, 
+  Send, 
+  Paperclip, 
+  Smile, 
+  Check, 
+  CheckCheck,
+  Phone,
+  Video,
+  MoreVertical,
+  Download,
+  X
+} from "lucide-react";
+import { formatDistanceToNow, format, isToday, isYesterday } from "date-fns";
+import { es } from "date-fns/locale";
 import { apiRequest } from "@/lib/queryClient";
-
-interface Conversacion {
-  conversacionId: string;
-  usuario: {
-    id: number;
-    nombre: string;
-    apellido: string;
-    email: string;
-  };
-  ultimoMensaje: string;
-  fechaUltimoMensaje: string;
-  tipo: string;
-  archivoUrl?: string;
-  mensajesNoLeidos: number;
-}
 
 interface Mensaje {
   id: number;
@@ -56,6 +43,28 @@ interface Mensaje {
   leido: boolean;
 }
 
+interface Conversacion {
+  id: string;
+  usuario?: {
+    id: number;
+    nombre: string;
+    apellido: string;
+    email: string;
+  };
+  ultimoMensaje: string;
+  tipo: string;
+  fechaUltimoMensaje: string;
+  mensajesNoLeidos: number;
+}
+
+// Emojis comunes para el selector
+const commonEmojis = [
+  "😀", "😃", "😄", "😁", "😆", "😅", "🤣", "😂", "🙂", "🙃",
+  "😉", "😊", "😇", "🥰", "😍", "🤩", "😘", "😗", "😚", "😙",
+  "👍", "👎", "👌", "✌️", "🤞", "🤟", "🤘", "🤙", "👈", "👉",
+  "💪", "🙏", "🔥", "⭐", "🎉", "🎊", "❤️", "💯", "✅", "❌"
+];
+
 export default function CoachPage() {
   const { user } = useAuth();
   const [location] = useLocation();
@@ -64,6 +73,7 @@ export default function CoachPage() {
   const [conversacionSeleccionada, setConversacionSeleccionada] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -71,7 +81,7 @@ export default function CoachPage() {
   const esEntrenador = user?.rol === "entrenador";
   const conversationId = esEntrenador ? conversacionSeleccionada : `${user?.id}-1`;
 
-  const { sendMessage, lastMessage } = useWebSocket(user?.id);
+  const { sendMessage, lastMessage, userStatuses } = useWebSocket(user?.id);
 
   // Query para conversaciones (solo entrenadores)
   const { data: conversaciones, isLoading: loadingConversaciones } = useQuery({
@@ -83,6 +93,13 @@ export default function CoachPage() {
   const { data: messages, isLoading: loadingMessages } = useQuery({
     queryKey: ["/api/mensajes", conversationId],
     enabled: !!conversationId
+  });
+
+  // Query para estado del entrenador (solo usuarios)
+  const { data: trainerStatus } = useQuery({
+    queryKey: ["/api/user/status", 1], // ID del entrenador
+    enabled: !esEntrenador,
+    refetchInterval: 30000,
   });
 
   // Mutation para enviar mensajes
@@ -167,8 +184,8 @@ export default function CoachPage() {
 
         await sendMessageMutation.mutateAsync({
           conversacionId: conversationId,
-          destinatarioId,
-          mensaje: uploadResult.nombre || "Archivo adjunto",
+          destinatarioId: destinatarioId,
+          mensaje: message.trim() || null,
           tipo: uploadResult.tipo,
           archivoUrl: uploadResult.url,
           nombreArchivo: uploadResult.nombre,
@@ -177,8 +194,8 @@ export default function CoachPage() {
       } catch (error) {
         toast({
           title: "Error",
-          description: "No se pudo enviar el archivo",
-          variant: "destructive"
+          description: "No se pudo subir el archivo",
+          variant: "destructive",
         });
       }
     } else if (message.trim()) {
@@ -187,7 +204,7 @@ export default function CoachPage() {
 
       await sendMessageMutation.mutateAsync({
         conversacionId: conversationId,
-        destinatarioId,
+        destinatarioId: destinatarioId,
         mensaje: message.trim(),
         tipo: "texto"
       });
@@ -206,6 +223,11 @@ export default function CoachPage() {
     if (file) {
       setArchivoSeleccionado(file);
     }
+  };
+
+  const handleEmojiSelect = (emoji: string) => {
+    setMessage(prev => prev + emoji);
+    setShowEmojiPicker(false);
   };
 
   const formatMessageTime = (date: string) => {
@@ -230,6 +252,37 @@ export default function CoachPage() {
     }
   };
 
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const getTrainerStatus = () => {
+    if (!esEntrenador && trainerStatus) {
+      return {
+        online: trainerStatus.online,
+        lastSeen: trainerStatus.lastSeen
+      };
+    }
+    return { online: false, lastSeen: null };
+  };
+
+  const getStatusText = (online: boolean, lastSeen: string | null) => {
+    if (online) {
+      return "En línea";
+    } else if (lastSeen) {
+      return `Última vez: ${formatDistanceToNow(new Date(lastSeen), { 
+        addSuffix: true, 
+        locale: es 
+      })}`;
+    } else {
+      return "Desconectado";
+    }
+  };
+
   // Si es entrenador y no hay conversación seleccionada, mostrar lista
   if (esEntrenador && !conversacionSeleccionada) {
     return (
@@ -243,30 +296,35 @@ export default function CoachPage() {
           </div>
 
           {loadingConversaciones ? (
-            <div className="p-4 space-y-4">
+            <div className="p-4">
               {[...Array(5)].map((_, i) => (
-                <div key={i} className="animate-pulse flex items-center space-x-3 p-4 bg-white rounded-lg">
+                <div key={i} className="animate-pulse flex items-center space-x-3 p-3 border-b">
                   <div className="w-12 h-12 bg-gray-300 rounded-full"></div>
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-gray-300 rounded w-3/4"></div>
+                  <div className="flex-1">
+                    <div className="h-4 bg-gray-300 rounded w-3/4 mb-2"></div>
                     <div className="h-3 bg-gray-300 rounded w-1/2"></div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="p-4 space-y-2">
+            <div className="divide-y divide-gray-200">
               {conversaciones?.map((conv: Conversacion) => (
                 <div
-                  key={conv.conversacionId}
-                  onClick={() => setConversacionSeleccionada(conv.conversacionId)}
-                  className="flex items-center space-x-3 p-4 bg-white rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition-colors"
+                  key={conv.id}
+                  className="flex items-center space-x-3 p-4 hover:bg-gray-50 cursor-pointer"
+                  onClick={() => setConversacionSeleccionada(conv.id)}
                 >
-                  <Avatar className="w-12 h-12">
-                    <AvatarFallback className="bg-blue-100 text-blue-600">
-                      {conv.usuario?.nombre?.[0]}{conv.usuario?.apellido?.[0]}
-                    </AvatarFallback>
-                  </Avatar>
+                  <div className="relative">
+                    <Avatar className="w-12 h-12">
+                      <AvatarFallback className="bg-blue-100 text-blue-600">
+                        {conv.usuario?.nombre?.[0]}{conv.usuario?.apellido?.[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                    {userStatuses.get(conv.usuario?.id || 0)?.online && (
+                      <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+                    )}
+                  </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
@@ -282,6 +340,7 @@ export default function CoachPage() {
                       <p className="text-sm text-gray-600 truncate">
                         {conv.tipo === "imagen" ? "📷 Imagen" :
                          conv.tipo === "video" ? "🎥 Video" :
+                         conv.tipo === "documento" ? "📄 Documento" :
                          conv.ultimoMensaje}
                       </p>
                       {conv.mensajesNoLeidos > 0 && (
@@ -293,73 +352,98 @@ export default function CoachPage() {
                   </div>
                 </div>
               ))}
-
-              {conversaciones?.length === 0 && (
-                <div className="text-center py-12">
-                  <MessageCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-600">No hay conversaciones aún</p>
-                </div>
-              )}
             </div>
           )}
         </div>
 
-        <BottomNavigation currentPath={location} />
+        <BottomNavigation currentPath="/coach" />
       </div>
     );
   }
 
-  // Vista de chat individual
-  const conversacionActual = conversaciones?.find((c: Conversacion) => c.conversacionId === conversacionSeleccionada);
-  const headerTitle = esEntrenador && conversacionActual 
-    ? `${conversacionActual.usuario.nombre} ${conversacionActual.usuario.apellido}`
-    : "Mi Coach";
+  // Si no es entrenador, mostrar TrainerChat component primero
+  if (!esEntrenador && !conversationId) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <MobileHeader user={user} />
+        <TrainerChat 
+          userId={user?.id || 0} 
+          onOpenChat={() => {/* Esta función se manejará desde el componente padre */}} 
+        />
+        <BottomNavigation currentPath="/coach" />
+      </div>
+    );
+  }
+
+  // Vista del chat
+  const currentPath = location;
+  const trainerStatusData = getTrainerStatus();
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <MobileHeader user={user} />
-
-      <main className="pb-20 pt-4">
-        {/* Header del chat */}
-        <div className="bg-white border-b border-gray-200 p-4 flex items-center space-x-3 mx-4 rounded-lg mb-4">
-          {esEntrenador && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConversacionSeleccionada(null)}
-              className="rounded-full p-2"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-          )}
-
-          <Avatar className="w-10 h-10">
-            <AvatarFallback className="bg-blue-100 text-blue-600">
-              {esEntrenador && conversacionActual 
-                ? `${conversacionActual.usuario.nombre[0]}${conversacionActual.usuario.apellido[0]}`
-                : "CT"
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      {/* Header del chat */}
+      <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+        <div className="flex items-center space-x-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="rounded-full p-2"
+            onClick={() => {
+              if (esEntrenador) {
+                setConversacionSeleccionada(null);
+              } else {
+                window.history.back();
               }
-            </AvatarFallback>
-          </Avatar>
-
-          <div className="flex-1">
-            <h3 className="font-medium text-gray-900">{headerTitle}</h3>
-            <p className="text-xs text-green-600">En línea</p>
-          </div>
-
-          <Button variant="ghost" size="sm" className="rounded-full p-2">
-            <MoreVertical className="w-5 h-5" />
+            }}
+          >
+            <ArrowLeft className="w-5 h-5" />
           </Button>
+
+          <div className="flex items-center space-x-3">
+            <div className="relative">
+              <Avatar className="w-10 h-10">
+                <AvatarFallback className="bg-blue-100 text-blue-600">
+                  {esEntrenador ? "U" : "CM"}
+                </AvatarFallback>
+              </Avatar>
+              {!esEntrenador && (
+                <div className={`absolute -bottom-1 -right-1 w-3 h-3 ${trainerStatusData.online ? 'bg-green-500' : 'bg-gray-400'} rounded-full border-2 border-white`}></div>
+              )}
+            </div>
+            <div>
+              <h3 className="font-medium text-gray-900">
+                {esEntrenador ? "Usuario" : "Carlos Mendoza"}
+              </h3>
+              {!esEntrenador && (
+                <p className="text-xs text-gray-500">
+                  {getStatusText(trainerStatusData.online, trainerStatusData.lastSeen)}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
 
-        {/* Mensajes */}
-        <div className="px-4 pb-4 space-y-4" style={{ height: 'calc(100vh - 280px)', overflowY: 'auto' }}>
+        <div className="flex items-center space-x-2">
+          <Button variant="ghost" size="sm" className="rounded-full p-2">
+            <Phone className="w-4 h-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="rounded-full p-2">
+            <Video className="w-4 h-4" />
+          </Button>
+          <Button variant="ghost" size="sm" className="rounded-full p-2">
+            <MoreVertical className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+
+      {/* Mensajes */}
+      <div className="flex-1 px-4 py-4 space-y-4 overflow-y-auto bg-gray-50">
         {loadingMessages ? (
           <div className="space-y-4">
             {[...Array(8)].map((_, i) => (
               <div key={i} className={`flex ${i % 2 === 0 ? 'justify-start' : 'justify-end'}`}>
                 <div className="animate-pulse">
-                  <div className={`h-10 w-48 rounded-2xl ${i % 2 === 0 ? 'bg-gray-300' : 'bg-blue-300'}`}></div>
+                  <div className={`h-12 w-48 rounded-2xl ${i % 2 === 0 ? 'bg-gray-300' : 'bg-blue-300'}`}></div>
                 </div>
               </div>
             ))}
@@ -370,17 +454,18 @@ export default function CoachPage() {
               key={mensaje.id}
               className={`flex ${mensaje.remitenteId === user?.id ? 'justify-end' : 'justify-start'}`}
             >
-              <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
+              <div className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${
                 mensaje.remitenteId === user?.id
                   ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-900 border border-gray-200'
+                  : 'bg-white text-gray-900 border border-gray-200 shadow-sm'
               }`}>
                 {mensaje.tipo === "imagen" && mensaje.archivoUrl && (
                   <div className="mb-2">
                     <img 
                       src={mensaje.archivoUrl} 
                       alt={mensaje.nombreArchivo} 
-                      className="w-full h-40 object-cover rounded-lg"
+                      className="w-full max-w-xs rounded-lg cursor-pointer hover:opacity-90"
+                      onClick={() => window.open(mensaje.archivoUrl, '_blank')}
                     />
                   </div>
                 )}
@@ -390,18 +475,40 @@ export default function CoachPage() {
                     <video 
                       src={mensaje.archivoUrl} 
                       controls 
-                      className="w-full h-40 rounded-lg"
+                      className="w-full max-w-xs rounded-lg"
                     />
                   </div>
                 )}
 
+                {(mensaje.tipo === "documento" || (mensaje.archivoUrl && !["imagen", "video"].includes(mensaje.tipo))) && (
+                  <div className="mb-2 p-3 bg-black bg-opacity-10 rounded-lg">
+                    <div className="flex items-center space-x-2">
+                      <Paperclip className="w-4 h-4" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium truncate">{mensaje.nombreArchivo}</p>
+                        {mensaje.tamañoArchivo && (
+                          <p className="text-xs opacity-70">{formatFileSize(mensaje.tamañoArchivo)}</p>
+                        )}
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="p-1 h-auto"
+                        onClick={() => window.open(mensaje.archivoUrl, '_blank')}
+                      >
+                        <Download className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                )}
+
                 {mensaje.mensaje && (
-                  <p className="text-sm leading-relaxed break-words">
+                  <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">
                     {mensaje.mensaje}
                   </p>
                 )}
 
-                <div className={`flex items-center justify-between mt-1 space-x-2 ${
+                <div className={`flex items-center justify-between mt-2 space-x-2 ${
                   mensaje.remitenteId === user?.id ? 'text-blue-100' : 'text-gray-500'
                 }`}>
                   <span className="text-xs">
@@ -421,86 +528,92 @@ export default function CoachPage() {
       </div>
 
       {/* Archivo seleccionado preview */}
-        {archivoSeleccionado && (
-          <div className="px-4 py-2 bg-blue-50 border-t border-blue-200 mx-4 rounded-lg">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                  {archivoSeleccionado.type.startsWith('image/') ? 
-                    <ImageIcon className="w-4 h-4 text-blue-600" /> : 
-                    <File className="w-4 h-4 text-blue-600" />
-                  }
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-blue-900">{archivoSeleccionado.name}</p>
-                  <p className="text-xs text-blue-600">
-                    {(archivoSeleccionado.size / 1024 / 1024).toFixed(2)} MB
-                  </p>
-                </div>
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setArchivoSeleccionado(null)}
-                className="text-blue-600"
-              >
-                ✕
-              </Button>
+      {archivoSeleccionado && (
+        <div className="px-4 py-2 bg-blue-50 border-t border-blue-200">
+          <div className="flex items-center space-x-3">
+            <div className="flex-1">
+              <p className="text-sm font-medium text-blue-900">{archivoSeleccionado.name}</p>
+              <p className="text-xs text-blue-700">{formatFileSize(archivoSeleccionado.size)}</p>
             </div>
-          </div>
-        )}
-
-        {/* Input de mensaje */}
-        <div className="px-4 py-4 bg-white border-t border-gray-200 fixed bottom-16 left-0 right-0 z-10">
-          <div className="flex items-center space-x-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,video/*"
-              onChange={handleFileSelect}
-              className="hidden"
-            />
-
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="rounded-full flex-shrink-0"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Paperclip className="w-4 h-4" />
-            </Button>
-
-            <div className="flex-1 relative">
-              <Input
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Escribe un mensaje..."
-                className="pr-12 rounded-full border-gray-300 focus:border-blue-500"
-                disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
-              />
-              <Button
-                variant="ghost"
-                size="sm"
-                className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
-              >
-                <Smile className="w-4 h-4" />
-              </Button>
-            </div>
-
             <Button
-              onClick={handleSendMessage}
-              disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+              variant="ghost"
               size="sm"
-              className="rounded-full bg-blue-600 hover:bg-blue-700 text-white flex-shrink-0"
+              className="p-1 h-auto text-blue-600"
+              onClick={() => setArchivoSeleccionado(null)}
             >
-              <Send className="w-4 h-4" />
+              <X className="w-4 h-4" />
             </Button>
           </div>
         </div>
-      </main>
+      )}
 
-      <BottomNavigation currentPath={location} />
+      {/* Selector de emojis */}
+      {showEmojiPicker && (
+        <div className="px-4 py-2 bg-white border-t border-gray-200">
+          <div className="grid grid-cols-10 gap-2 max-h-32 overflow-y-auto">
+            {commonEmojis.map((emoji, index) => (
+              <button
+                key={index}
+                className="text-lg p-1 hover:bg-gray-100 rounded"
+                onClick={() => handleEmojiSelect(emoji)}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Input de mensaje */}
+      <div className="px-4 py-4 bg-white border-t border-gray-200">
+        <div className="flex items-end space-x-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="rounded-full flex-shrink-0 mb-1"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Paperclip className="w-4 h-4" />
+          </Button>
+
+          <div className="flex-1 relative">
+            <Input
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Escribe un mensaje..."
+              className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
+              disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+            >
+              <Smile className="w-4 h-4" />
+            </Button>
+          </div>
+
+          <Button
+            className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
+            onClick={handleSendMessage}
+            disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+          >
+            <Send className="w-4 h-4" />
+          </Button>
+        </div>
+      </div>
+
+      {!esEntrenador && <BottomNavigation currentPath={currentPath} />}
     </div>
   );
 }

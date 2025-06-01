@@ -11,6 +11,7 @@ export function useWebSocket(userId?: number) {
   const wsRef = useRef<WebSocket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const [lastMessage, setLastMessage] = useState<WebSocketMessage | null>(null);
+  const [userStatuses, setUserStatuses] = useState<Map<number, { online: boolean; lastSeen: Date }>>(new Map());
   const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
   const reconnectAttempts = useRef(0);
   const maxReconnectAttempts = 5;
@@ -42,6 +43,18 @@ export function useWebSocket(userId?: number) {
         try {
           const message = JSON.parse(event.data);
           setLastMessage(message);
+          
+          // Handle user status changes
+          if (message.type === "user_status_change") {
+            setUserStatuses(prev => {
+              const newMap = new Map(prev);
+              newMap.set(message.userId, {
+                online: message.online,
+                lastSeen: new Date(message.lastSeen)
+              });
+              return newMap;
+            });
+          }
         } catch (error) {
           console.error("Error parsing WebSocket message:", error);
         }
@@ -112,6 +125,7 @@ export function useWebSocket(userId?: number) {
     lastMessage,
     sendMessage,
     connect,
-    disconnect
+    disconnect,
+    userStatuses
   };
 }
