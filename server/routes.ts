@@ -788,7 +788,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { fecha } = req.query;
       const eventos = await storage.getEventosCalendario(req.user.id, fecha as string);
-      res.json(eventos);} catch (error) {
+      res.json(eventos);}```text
+      } catch (error) {
       res.status(500).json({ message: "Error al obtener eventos del calendario" });
     }
   });
@@ -1085,6 +1086,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error obteniendo conteo de mensajes no leídos:", error);
       res.status(500).json({ message: "Error al obtener conteo" });
+    }
+  });
+
+  // Crear nuevo progreso
+  app.post("/api/progreso", requireAuth, async (req, res) => {
+    try {
+      console.log("Datos recibidos para progreso:", req.body);
+      console.log("Usuario ID:", req.user.id);
+
+      const progresoData = insertProgresoSchema.parse({
+        ...req.body,
+        usuarioId: req.user.id
+      });
+
+      console.log("Datos validados:", progresoData);
+
+      const progreso = await storage.createProgreso(progresoData);
+
+      // Crear notificación de progreso
+      await storage.createNotificacion({
+        usuarioId: req.user!.id,
+        tipo: "progreso",
+        titulo: "Progreso registrado",
+        mensaje: `Has registrado un nuevo progreso con peso ${progresoData.peso}kg. ¡Excelente trabajo!`,
+        leida: false
+      });
+
+      // Notificar via WebSocket sobre la actualización de progreso
+      if (wss) {
+        const message = {
+          type: "progress_updated",
+          userId: req.user.id,
+          timestamp: new Date().toISOString()
+        };
+
+        wss.clients.forEach((client) => {
+          if (client.readyState === WebSocket.OPEN) { // OPEN state
+            try {
+              client.send(JSON.stringify(message));
+            } catch (error) {
+              console.error("Error sending WebSocket message:", error);
+            }
+          }
+        });
+      }
+
+      res.status(201).json(progreso);
+    } catch (error) {
+      console.error("Error al crear progreso:", error);
+      if (error instanceof z.ZodError) {
+        console.log("Errores de validación Zod:", error.errors);
+        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Error al registrar progreso" });
+      }
+    }
+  });
+
+  // Completar ejercicio
+  app.post("/api/rutinas/:rutinaId/ejercicios/:ejercicioId/completar", requireAuth, async (req, res) => {
+    try {
+      const { rutinaId, ejercicioId } = req.params;
+      const { series } = req.body;
+      const userId = req.user!.id;
+
+      await storage.completarEjercicio(userId, parseInt(rutinaId), parseInt(ejercicioId), series);
+
+      // Notificar via WebSocket sobre la finalización del ejercicio
+      if (wss) {
+        const message = {
+          type: "workout_completed",
+          userId: userId,
+          rutinaId: parseInt(rutinaId),
+          ejercicioId: parseInt(ejercicioId),
+          timestamp: new Date().toISOString()
+        };
+
+        wss.clients.forEach((client) => {
+          if (client.readyState === 1) { // OPEN state
+            try {
+              client.send(JSON.stringify(message));
+            } catch (error) {
+              console.error("Error sending WebSocket message:", error);
+            }
+          }
+        });
+      }
+
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error completing exercise:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
     }
   });
 

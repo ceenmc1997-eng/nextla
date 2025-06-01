@@ -1,22 +1,42 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Flame, Clock, Weight, Trophy } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useWebSocket } from "@/hooks/use-websocket";
+import { useEffect } from "react";
 
 interface QuickStatsProps {
   userId: number;
 }
 
 export default function QuickStats({ userId }: QuickStatsProps) {
+  const queryClient = useQueryClient();
+  const { lastMessage } = useWebSocket(userId);
+
   const { data: stats, isLoading } = useQuery({
     queryKey: ["/api/dashboard/stats", userId],
-    enabled: !!userId
+    enabled: !!userId,
+    refetchInterval: 30000 // Actualizar cada 30 segundos como fallback
   });
 
   const { data: progreso } = useQuery({
     queryKey: [`/api/progreso/${userId}`],
-    enabled: !!userId
+    enabled: !!userId,
+    refetchInterval: 30000 // Actualizar cada 30 segundos como fallback
   });
+
+  // Escuchar mensajes WebSocket para actualizaciones en tiempo real
+  useEffect(() => {
+    if (lastMessage) {
+      // Invalidar las queries cuando hay cambios relevantes
+      if (lastMessage.type === "progress_updated" || 
+          lastMessage.type === "stats_updated" ||
+          lastMessage.type === "workout_completed") {
+        queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats", userId] });
+        queryClient.invalidateQueries({ queryKey: [`/api/progreso/${userId}`] });
+      }
+    }
+  }, [lastMessage, queryClient, userId]);
 
   if (isLoading) {
     return (

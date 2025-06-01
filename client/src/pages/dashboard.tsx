@@ -330,38 +330,38 @@ export default function Dashboard() {
             </div>
             <h3 className="text-xl font-bold text-slate-800 leading-tight">Acciones Rápidas</h3>
           </div>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 gap-3">
             <Button 
               onClick={() => setLocation("/user/routines")}
-              className="h-28 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-4 border-0 transform hover:scale-105 transition-all duration-300 relative overflow-hidden p-4"
+              className="h-20 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white rounded-2xl shadow-lg hover:shadow-xl flex flex-col items-center justify-center gap-2 border-0 transform hover:scale-105 transition-all duration-300 relative overflow-hidden p-3"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
-              <Dumbbell className="w-8 h-8 relative z-10" />
-              <span className="text-base font-bold relative z-10 leading-tight text-center">Entrenar</span>
+              <Dumbbell className="w-6 h-6 relative z-10" />
+              <span className="text-sm font-bold relative z-10 leading-tight text-center">Entrenar</span>
             </Button>
             
             <Button 
               onClick={() => setLocation("/user/progress")}
-              className="h-28 bg-white border-2 border-purple-200 text-purple-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-4 transform hover:scale-105 transition-all duration-300 hover:border-purple-400 hover:bg-purple-50 p-4"
+              className="h-20 bg-white border-2 border-purple-200 text-purple-700 rounded-2xl shadow-lg hover:shadow-xl flex flex-col items-center justify-center gap-2 transform hover:scale-105 transition-all duration-300 hover:border-purple-400 hover:bg-purple-50 p-3"
             >
-              <Target className="w-8 h-8" />
-              <span className="text-base font-bold leading-tight text-center">Progreso</span>
+              <Target className="w-6 h-6" />
+              <span className="text-sm font-bold leading-tight text-center">Progreso</span>
             </Button>
             
             <Button 
               onClick={() => setLocation("/user/nutrition")}
-              className="h-28 bg-white border-2 border-emerald-200 text-emerald-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-4 transform hover:scale-105 transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-50 p-4"
+              className="h-20 bg-white border-2 border-emerald-200 text-emerald-700 rounded-2xl shadow-lg hover:shadow-xl flex flex-col items-center justify-center gap-2 transform hover:scale-105 transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-50 p-3"
             >
-              <Heart className="w-8 h-8" />
-              <span className="text-base font-bold leading-tight text-center">Nutrición</span>
+              <Heart className="w-6 h-6" />
+              <span className="text-sm font-bold leading-tight text-center">Nutrición</span>
             </Button>
             
             <Button 
               onClick={() => setLocation("/user/coach")}
-              className="h-28 bg-white border-2 border-orange-200 text-orange-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-4 transform hover:scale-105 transition-all duration-300 hover:border-orange-400 hover:bg-orange-50 p-4"
+              className="h-20 bg-white border-2 border-orange-200 text-orange-700 rounded-2xl shadow-lg hover:shadow-xl flex flex-col items-center justify-center gap-2 transform hover:scale-105 transition-all duration-300 hover:border-orange-400 hover:bg-orange-50 p-3"
             >
-              <Award className="w-8 h-8" />
-              <span className="text-base font-bold leading-tight text-center">Entrenador</span>
+              <Award className="w-6 h-6" />
+              <span className="text-sm font-bold leading-tight text-center">Entrenador</span>
             </Button>
           </div>
         </section>
