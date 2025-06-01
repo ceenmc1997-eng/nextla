@@ -381,7 +381,7 @@ export default function RoutinesPage() {
 
   // Obtener rutinas del día actual
   const rutinasDelDia = rutinasUsuario.filter((rutina: RutinaAsignada) => {
-    const today = format(selectedDate, 'EEEE', { locale: es }).toLowerCase();
+    const today = format(new Date(), 'EEEE', { locale: es }).toLowerCase();
     return rutina.diaSemana === today && rutina.activa;
   });
 
@@ -552,86 +552,17 @@ export default function RoutinesPage() {
           </TabsContent>
 
           <TabsContent value="rutinas" className="space-y-4">
-            {/* Calendario semanal */}
-            <Card>
-              <CardHeader>
-                <div className="flex items-center justify-between">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSelectedDate(addDays(selectedDate, -7))}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </Button>
-                  <CardTitle className="text-sm font-medium text-gray-900">
-                    {format(weekStart, "d 'de' MMMM", { locale: es })} - {format(addDays(weekStart, 6), "d 'de' MMMM", { locale: es })}
-                  </CardTitle>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setSelectedDate(addDays(selectedDate, 7))}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-7 gap-1">
-                  {weekDays.map((day) => {
-                    const dayName = format(day, 'EEEE', { locale: es }).toLowerCase();
-                    const rutinasDelDia = rutinasUsuario.filter((r: RutinaAsignada) => 
-                      r.diaSemana === dayName && r.activa
-                    );
-                    const isSelected = isSameDay(day, selectedDate);
-                    const hasCompletedRoutine = rutinasDelDia.some((r: RutinaAsignada) => 
-                      rutinaCompletadaHoy(r.id)?.completada
-                    );
-
-                    return (
-                      <button
-                        key={day.toString()}
-                        onClick={() => setSelectedDate(day)}
-                        className={`p-2 text-center rounded-lg transition-colors ${
-                          isSelected
-                            ? 'bg-blue-600 text-white'
-                            : hasCompletedRoutine
-                            ? 'bg-green-100 text-green-800 hover:bg-green-200'
-                            : rutinasDelDia.length > 0
-                            ? 'bg-orange-100 text-orange-800 hover:bg-orange-200'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                      >
-                        <div className="text-xs font-medium">
-                          {format(day, 'EEE', { locale: es })}
-                        </div>
-                        <div className="text-lg font-bold">
-                          {format(day, 'd')}
-                        </div>
-                        {rutinasDelDia.length > 0 && (
-                          <div className="flex justify-center mt-1">
-                            <div className={`w-2 h-2 rounded-full ${
-                              hasCompletedRoutine ? 'bg-green-500' : 'bg-orange-500'
-                            }`} />
-                          </div>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Lista de todas las rutinas asignadas */}
+            {/* Lista de rutinas del día actual */}
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-gray-900">
-                Rutinas para {format(selectedDate, "EEEE d 'de' MMMM", { locale: es })}
+                Mis Rutinas para Hoy
               </h3>
 
               {rutinasDelDia.length === 0 ? (
                 <Card>
                   <CardContent className="p-6 text-center">
                     <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600">No tienes rutinas asignadas para este día</p>
+                    <p className="text-gray-600">No tienes rutinas asignadas para hoy</p>
                     <p className="text-sm text-gray-500 mt-1">¡Perfecto día para descansar!</p>
                   </CardContent>
                 </Card>
