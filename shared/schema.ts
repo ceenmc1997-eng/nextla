@@ -23,11 +23,23 @@ export const users = pgTable("users", {
   registroCompleto: boolean("registro_completo").default(false)
 });
 
+export const categorias = pgTable("categorias", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull().unique(),
+  descripcion: text("descripcion"),
+  icono: text("icono").notNull(), // emoji icon
+  imagenUrl: text("imagen_url"), // custom uploaded image
+  color: text("color").notNull().default("bg-gray-100 text-gray-800"),
+  activa: boolean("activa").default(true),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
 export const ejercicios = pgTable("ejercicios", {
   id: serial("id").primaryKey(),
   nombre: text("nombre").notNull(),
   descripcion: text("descripcion"),
   instrucciones: text("instrucciones"),
+  categoriaId: integer("categoria_id").references(() => categorias.id).notNull(),
   parteCuerpo: text("parte_cuerpo").notNull(), // "pecho", "espalda", "hombros", "brazos", "piernas", "core", "cardio"
   dificultad: text("dificultad").notNull(), // "principiante", "intermedio", "avanzado"
   equipamiento: text("equipamiento"), // "casa", "gimnasio", "ambos"
@@ -189,6 +201,11 @@ export const extendedUserSchema = insertUserSchema.extend({
   entrenamientosPorSemana: z.number().min(1).max(7)
 });
 
+export const insertCategoriaSchema = createInsertSchema(categorias).omit({
+  id: true,
+  createdAt: true
+});
+
 export const insertEjercicioSchema = createInsertSchema(ejercicios).omit({
   id: true,
   createdAt: true
@@ -255,6 +272,9 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type ExtendedUser = z.infer<typeof extendedUserSchema>;
 export type LoginData = z.infer<typeof loginSchema>;
 export type RegisterData = z.infer<typeof registerSchema>;
+
+export type Categoria = typeof categorias.$inferSelect;
+export type InsertCategoria = z.infer<typeof insertCategoriaSchema>;
 
 export type Ejercicio = typeof ejercicios.$inferSelect;
 export type InsertEjercicio = z.infer<typeof insertEjercicioSchema>;

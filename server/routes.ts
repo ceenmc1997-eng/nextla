@@ -1,14 +1,48 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
-import { insertEjercicioSchema, insertRutinaSchema, insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
+import { insertCategoriaSchema, insertEjercicioSchema, insertRutinaSchema, insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar autenticación
   setupAuth(app);
+
+  // Configurar multer para subida de archivos
+  const uploadsDir = path.join(process.cwd(), 'uploads', 'categories');
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+
+  const storageConfig = multer.diskStorage({
+    destination: (req, file, cb) => {
+      cb(null, uploadsDir);
+    },
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      cb(null, 'category-' + uniqueSuffix + path.extname(file.originalname));
+    }
+  });
+
+  const upload = multer({ 
+    storage: storageConfig,
+    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+    fileFilter: (req, file, cb) => {
+      if (file.mimetype.startsWith('image/')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Solo se permiten archivos de imagen'));
+      }
+    }
+  });
+
+  // Servir archivos estáticos
+  app.use('/uploads', require('express').static(path.join(process.cwd(), 'uploads')));
 
   // Middleware para verificar autenticación
   const requireAuth = (req: any, res: any, next: any) => {
@@ -24,6 +58,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     next();
   };
+
+  // Rutas de categorías
+  app.get("/api/categorias", requireAuth, async (req, res) => {
+    try {
+      const categorias = await storage.getCategorias();
+      res.json(categorias);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener categorías" });
+    }
+  });
+
+  app.post("/api/categorias", requireTrainer, upload.single('imagen'), async (req, res) => {
+    try {
+      const categoriaData = insertCategoriaSchema.parse({
+        ...req.body,
+        imagenUrl: req.file ? `/uploads/categories/${req.file.filename}` : undefined
+      });
+      const categoria = await storage.createCategoria(categoriaData);
+      res.status(201).json(categoria);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Error al crear categoría" });
+      }
+    }
+  });
+
+  app.put("/api/categorias/:id", requireTrainer, upload.single('imagen'), async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const categoriaAnterior = await storage.getCategoria(id);
+      
+      const categoriaData = insertCategoriaSchema.parse({
+        ...req.body,
+        imagenUrl: req.file ? `/uploads/categories/${req.file.filename}` : categoriaAnterior?.imagenUrl
+      });
+      
+      const categoria = await storage.updateCategoria(id, categoriaData);
+      if (!categoria) {
+        return res.status(404).json({ message: "Categoría no encontrada" });
+      }
+
+      // Eliminar imagen anterior si se subió una nueva
+      if (req.file && categoriaAnterior?.imagenUrl) {
+        const oldImagePath = path.join(process.cwd(), categoriaAnterior.imagenUrl);
+        if (fs.existsSync(oldImagePath)) {
+          fs.unlinkSync(oldImagePath);
+        }
+      }
+
+      res.json(categoria);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Error al actualizar categoría" });
+      }
+    }
+  });
+
+  app.delete("/api/categorias/:id", requireTrainer, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const categoria = await storage.getCategoria(id);
+      
+      if (!categoria) {
+        return res.status(404).json({ message: "Categoría no encontrada" });
+      }
+
+      // Eliminar imagen asociada
+      if (categoria.imagenUrl) {
+        const imagePath = path.join(process.cwd(), categoria.imagenUrl);
+        if (fs.existsSync(imagePath)) {
+          fs.unlinkSync(imagePath);
+        }
+      }
+
+      await storage.deleteCategoria(id);
+      res.json({ message: "Categoría eliminada correctamente" });
+    } catch (error) {
+      res.status(500).json({ message: "Error al eliminar categoría" });
+    }
+  });
 
   // Rutas de ejercicios
   app.get("/api/ejercicios", requireAuth, async (req, res) => {

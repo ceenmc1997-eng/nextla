@@ -1,10 +1,10 @@
 import { 
-  users, ejercicios, rutinas, rutinaAsignada, dietas, dietaAsignada, 
+  users, categorias, ejercicios, rutinas, rutinaAsignada, dietas, dietaAsignada, 
   progreso, mensajes, calendarioEventos,
-  type User, type InsertUser, type Ejercicio, type InsertEjercicio,
-  type Rutina, type InsertRutina, type Dieta, type InsertDieta,
-  type Progreso, type InsertProgreso, type Mensaje, type InsertMensaje,
-  type CalendarioEvento
+  type User, type InsertUser, type Categoria, type InsertCategoria,
+  type Ejercicio, type InsertEjercicio, type Rutina, type InsertRutina, 
+  type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
+  type Mensaje, type InsertMensaje, type CalendarioEvento
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -20,6 +20,13 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, data: Partial<User>): Promise<User>;
   getUsuarios(): Promise<User[]>;
+
+  // Categorías
+  getCategorias(): Promise<Categoria[]>;
+  getCategoria(id: number): Promise<Categoria | undefined>;
+  createCategoria(categoria: InsertCategoria): Promise<Categoria>;
+  updateCategoria(id: number, categoria: InsertCategoria): Promise<Categoria | undefined>;
+  deleteCategoria(id: number): Promise<Categoria | undefined>;
 
   // Ejercicios
   getEjercicios(filters?: { parteCuerpo?: string; dificultad?: string; equipamiento?: string }): Promise<Ejercicio[]>;
@@ -71,6 +78,7 @@ export class MemStorage implements IStorage {
   sessionStore: session.SessionStore;
 
   private users: Map<number, User>;
+  private categorias: Map<number, Categoria>;
   private ejercicios: Map<number, Ejercicio>;
   private rutinas: Map<number, Rutina>;
   private rutinasAsignadas: Map<number, any>;
@@ -83,6 +91,7 @@ export class MemStorage implements IStorage {
   private eventos: Map<number, CalendarioEvento>;
 
   private currentUserId: number = 1;
+  private currentCategoriaId: number = 1;
   private currentEjercicioId: number = 1;
   private currentRutinaId: number = 1;
   private currentRutinaAsignadaId: number = 1;
@@ -97,6 +106,7 @@ export class MemStorage implements IStorage {
   constructor() {
     this.sessionStore = new MemoryStore({ checkPeriod: 86400000 });
     this.users = new Map();
+    this.categorias = new Map();
     this.ejercicios = new Map();
     this.rutinas = new Map();
     this.rutinasAsignadas = new Map();
@@ -157,12 +167,63 @@ export class MemStorage implements IStorage {
     };
     this.users.set(1000, testUser);
 
+    // Crear categorías predeterminadas
+    const categoriasDefault = [
+      {
+        nombre: "pecho",
+        descripcion: "Ejercicios para fortalecer el pecho",
+        icono: "💪",
+        color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
+      },
+      {
+        nombre: "espalda",
+        descripcion: "Ejercicios para fortalecer la espalda",
+        icono: "🏋️",
+        color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+      },
+      {
+        nombre: "hombros",
+        descripcion: "Ejercicios para fortalecer los hombros",
+        icono: "🤸",
+        color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
+      },
+      {
+        nombre: "brazos",
+        descripcion: "Ejercicios para fortalecer los brazos",
+        icono: "💪",
+        color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+      },
+      {
+        nombre: "piernas",
+        descripcion: "Ejercicios para fortalecer las piernas",
+        icono: "🦵",
+        color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
+      },
+      {
+        nombre: "core",
+        descripcion: "Ejercicios para fortalecer el core",
+        icono: "🎯",
+        color: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
+      },
+      {
+        nombre: "cardio",
+        descripcion: "Ejercicios cardiovasculares",
+        icono: "❤️",
+        color: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200"
+      }
+    ];
+
+    categoriasDefault.forEach(categoria => {
+      this.createCategoria(categoria);
+    });
+
     // Crear ejercicios predeterminados
     const ejerciciosDefault = [
       {
         nombre: "Flexiones de Pecho",
         descripcion: "Ejercicio básico para fortalecer pecho, hombros y tríceps",
         instrucciones: "Colócate en posición de plancha, baja el pecho hasta casi tocar el suelo y empuja hacia arriba",
+        categoriaId: 1,
         parteCuerpo: "pecho",
         dificultad: "principiante",
         equipamiento: "casa",
@@ -177,6 +238,7 @@ export class MemStorage implements IStorage {
         nombre: "Sentadillas",
         descripcion: "Ejercicio fundamental para fortalecer piernas y glúteos",
         instrucciones: "Pies separados al ancho de hombros, baja como si te sentaras en una silla invisible",
+        categoriaId: 5,
         parteCuerpo: "piernas",
         dificultad: "principiante",
         equipamiento: "casa",
@@ -191,6 +253,7 @@ export class MemStorage implements IStorage {
         nombre: "Plancha",
         descripcion: "Ejercicio isométrico para fortalecer el core",
         instrucciones: "Mantén el cuerpo recto apoyado en antebrazos y pies",
+        categoriaId: 6,
         parteCuerpo: "core",
         dificultad: "principiante",
         equipamiento: "casa",
@@ -205,6 +268,7 @@ export class MemStorage implements IStorage {
         nombre: "Press de Banca",
         descripcion: "Ejercicio con barra para desarrollar fuerza en el pecho",
         instrucciones: "Acostado en banco, baja la barra al pecho y empuja hacia arriba",
+        categoriaId: 1,
         parteCuerpo: "pecho",
         dificultad: "intermedio",
         equipamiento: "gimnasio",
@@ -219,6 +283,7 @@ export class MemStorage implements IStorage {
         nombre: "Peso Muerto",
         descripcion: "Ejercicio compuesto para todo el cuerpo",
         instrucciones: "Levanta la barra desde el suelo manteniendo la espalda recta",
+        categoriaId: 2,
         parteCuerpo: "espalda",
         dificultad: "avanzado",
         equipamiento: "gimnasio",
@@ -233,6 +298,7 @@ export class MemStorage implements IStorage {
         nombre: "Burpees",
         descripcion: "Ejercicio de cuerpo completo de alta intensidad",
         instrucciones: "Combina sentadilla, plancha, flexión y salto",
+        categoriaId: 7,
         parteCuerpo: "cardio",
         dificultad: "intermedio",
         equipamiento: "casa",
@@ -375,6 +441,54 @@ export class MemStorage implements IStorage {
 
   async getUsuarios(): Promise<User[]> {
     return Array.from(this.users.values()).filter(user => user.rol === "usuario");
+  }
+
+  // Implementación de métodos de categorías
+  async getCategorias(): Promise<Categoria[]> {
+    return Array.from(this.categorias.values()).filter(cat => cat.activa);
+  }
+
+  async getCategoria(id: number): Promise<Categoria | undefined> {
+    return this.categorias.get(id);
+  }
+
+  async createCategoria(insertCategoria: InsertCategoria): Promise<Categoria> {
+    const id = this.currentCategoriaId++;
+    const categoria: Categoria = { 
+      ...insertCategoria, 
+      id,
+      createdAt: new Date(),
+      activa: true
+    };
+    this.categorias.set(id, categoria);
+    return categoria;
+  }
+
+  async updateCategoria(id: number, data: InsertCategoria): Promise<Categoria | undefined> {
+    const categoria = this.categorias.get(id);
+    if (!categoria) {
+      return undefined;
+    }
+    
+    const updatedCategoria: Categoria = {
+      ...categoria,
+      ...data
+    };
+    
+    this.categorias.set(id, updatedCategoria);
+    return updatedCategoria;
+  }
+
+  async deleteCategoria(id: number): Promise<Categoria | undefined> {
+    const categoria = this.categorias.get(id);
+    if (!categoria) {
+      return undefined;
+    }
+    
+    // Marcar como inactiva en lugar de eliminar
+    categoria.activa = false;
+    this.categorias.set(id, categoria);
+    return categoria;
   }
 
   // Implementación de métodos de ejercicios
