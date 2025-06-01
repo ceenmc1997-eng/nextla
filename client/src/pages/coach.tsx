@@ -572,8 +572,8 @@ export default function CoachPage() {
               </div>
             ))}
           </div>
-        ) : (
-          messages?.map((mensaje: Mensaje) => (
+        ) : messages && Array.isArray(messages) && messages.length > 0 ? (
+          messages.map((mensaje: Mensaje) => (
             <div
               key={mensaje.id}
               className={`flex ${mensaje.remitenteId === user?.id ? 'justify-end' : 'justify-start'}`}
@@ -647,6 +647,10 @@ export default function CoachPage() {
               </div>
             </div>
           ))
+        ) : (
+          <div className="flex items-center justify-center h-full">
+            <p className="text-muted-foreground text-sm">No hay mensajes aún</p>
+          </div>
         )}
         <div ref={messagesEndRef} />
       </div>
