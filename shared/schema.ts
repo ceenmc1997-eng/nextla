@@ -186,7 +186,10 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
 export const insertProgresoSchema = createInsertSchema(progreso).omit({
   id: true
 }).extend({
-  fecha: z.string().optional()
+  fecha: z.string().optional(),
+  peso: z.string().optional(),
+  porcentajeGrasa: z.string().optional(),
+  masa_muscular: z.string().optional()
 });
 
 export const insertMensajeSchema = createInsertSchema(mensajes).omit({

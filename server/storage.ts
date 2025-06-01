@@ -492,7 +492,7 @@ export class MemStorage implements IStorage {
     const progreso: Progreso = { 
       id,
       usuarioId: insertProgreso.usuarioId,
-      fecha: new Date(),
+      fecha: insertProgreso.fecha ? new Date(insertProgreso.fecha) : new Date(),
       peso: insertProgreso.peso || null,
       porcentajeGrasa: insertProgreso.porcentajeGrasa || null,
       masa_muscular: insertProgreso.masa_muscular || null,

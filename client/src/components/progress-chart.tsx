@@ -233,9 +233,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
     const progressData = {
       usuarioId: userId,
-      peso: parseFloat(formData.peso),
-      porcentajeGrasa: formData.porcentajeGrasa && formData.porcentajeGrasa.trim() !== "" ? parseFloat(formData.porcentajeGrasa) : null,
-      masa_muscular: formData.masa_muscular && formData.masa_muscular.trim() !== "" ? parseFloat(formData.masa_muscular) : null,
+      peso: formData.peso,
+      porcentajeGrasa: formData.porcentajeGrasa && formData.porcentajeGrasa.trim() !== "" ? formData.porcentajeGrasa : null,
+      masa_muscular: formData.masa_muscular && formData.masa_muscular.trim() !== "" ? formData.masa_muscular : null,
       medidas: medidas,
       notas: formData.notas && formData.notas.trim() !== "" ? formData.notas : null,
       fecha: formData.fecha
