@@ -23,6 +23,7 @@ import { format, addDays, startOfWeek, isSameDay, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
+import { z } from "zod";
 
 interface RutinaWithDetails extends Rutina {
   ejerciciosDetalle?: Ejercicio[];
@@ -87,7 +88,7 @@ function ActiveWorkout({ rutina, rutinaCompletada, onClose, onComplete }: Active
       queryClient.setQueryData(['/api/rutinas/completadas'], (old: any) => 
         old?.map((r: any) => r.id === data.id ? data : r) || []
       );
-      
+
       if (data.completada) {
         toast({
           title: "¡Rutina completada!",
@@ -137,14 +138,14 @@ function ActiveWorkout({ rutina, rutinaCompletada, onClose, onComplete }: Active
               </div>
             </div>
           </div>
-          
+
           <div className="mt-4">
             <h1 className="text-xl font-bold">{rutina.rutina.nombre}</h1>
             <div className="flex items-center mt-2 text-sm opacity-90">
               <Target className="w-4 h-4 mr-1" />
               {ejerciciosCompletos}/{totalEjercicios} ejercicios completados
             </div>
-            
+
             <div className="mt-2 bg-white/20 rounded-full h-2">
               <div 
                 className="bg-white rounded-full h-2 transition-all duration-300"
@@ -176,7 +177,7 @@ function ActiveWorkout({ rutina, rutinaCompletada, onClose, onComplete }: Active
                           </div>
                           <h3 className="font-semibold text-gray-900">Ejercicio {index + 1}</h3>
                         </div>
-                        
+
                         <div className="grid grid-cols-3 gap-4 text-sm">
                           <div className="text-center p-2 bg-blue-50 rounded-lg">
                             <div className="font-semibold text-blue-700">{ejercicio.series}</div>
@@ -192,7 +193,7 @@ function ActiveWorkout({ rutina, rutinaCompletada, onClose, onComplete }: Active
                           </div>
                         </div>
                       </div>
-                      
+
                       <Checkbox
                         checked={isCompleted}
                         onCheckedChange={(checked) => {
@@ -214,6 +215,35 @@ function ActiveWorkout({ rutina, rutinaCompletada, onClose, onComplete }: Active
     </div>
   );
 }
+
+const categoriaFormSchema = z.object({
+  nombre: z.string().min(2, {
+    message: "Category name must be at least 2 characters.",
+  }),
+  descripcion: z.string().optional(),
+  icono: z.string().optional(),
+  imagenUrl: z.string().optional(),
+  color: z.string().optional(),
+});
+
+const ejercicioFormSchema = z.object({
+  nombre: z.string().min(2, {
+    message: "Exercise name must be at least 2 characters.",
+  }),
+  descripcion: z.string().optional(),
+  instrucciones: z.string().optional(),
+  categoriaId: z.number(),
+  parteCuerpo: z.string().optional(),
+  dificultad: z.enum(["principiante", "intermedio", "avanzado"]).default("principiante"),
+  equipamiento: z.string().optional(),
+  duracion: z.number().optional(),
+  repeticiones: z.number().optional(),
+  series: z.number().optional(),
+  descanso: z.number().optional(),
+  calorias: z.number().optional(),
+  imagenUrl: z.string().optional(),
+  videoUrl: z.string().optional(),
+});
 
 export default function RoutinesPage() {
   const { user } = useAuth();
@@ -316,6 +346,38 @@ export default function RoutinesPage() {
     },
   });
 
+  // Exercise forms
+  const categoryForm = useForm<z.infer<typeof categoriaFormSchema>>({
+    resolver: zodResolver(categoriaFormSchema),
+    defaultValues: {
+      nombre: "",
+      descripcion: "",
+      icono: "💪",
+      imagenUrl: "",
+      color: "bg-indigo-100 text-indigo-800"
+    },
+  });
+
+  const exerciseForm = useForm<z.infer<typeof ejercicioFormSchema>>({
+    resolver: zodResolver(ejercicioFormSchema),
+    defaultValues: {
+      nombre: "",
+      descripcion: "",
+      instrucciones: "",
+      categoriaId: 0,
+      parteCuerpo: "",
+      dificultad: "principiante",
+      equipamiento: "",
+      duracion: 0,
+      repeticiones: 0,
+      series: 0,
+      descanso: 0,
+      calorias: 0,
+      imagenUrl: "",
+      videoUrl: ""
+    },
+  });
+
   // Obtener rutinas del día actual
   const rutinasDelDia = rutinasUsuario.filter((rutina: RutinaAsignada) => {
     const today = format(selectedDate, 'EEEE', { locale: es }).toLowerCase();
@@ -352,7 +414,7 @@ export default function RoutinesPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
-      
+
       <main className="pb-20">
         <div className="p-4">
           <div className="max-w-md mx-auto space-y-6">
@@ -474,7 +536,7 @@ export default function RoutinesPage() {
               <h3 className="text-lg font-semibold text-gray-900">
                 Rutinas para {format(selectedDate, "EEEE d 'de' MMMM", { locale: es })}
               </h3>
-              
+
               {rutinasDelDia.length === 0 ? (
                 <Card>
                   <CardContent className="p-6 text-center">
@@ -486,7 +548,7 @@ export default function RoutinesPage() {
               ) : (
                 rutinasDelDia.map((rutina: RutinaAsignada) => {
                   const completada = rutinaCompletadaHoy(rutina.id);
-                  
+
                   return (
                     <Card key={rutina.id} className={`${completada?.completada ? 'bg-green-50 border-green-200' : ''}`}>
                       <CardContent className="p-4">
@@ -501,9 +563,9 @@ export default function RoutinesPage() {
                                 </Badge>
                               )}
                             </div>
-                            
+
                             <p className="text-sm text-gray-600 mb-3">{rutina.rutina.descripcion}</p>
-                            
+
                             <div className="flex items-center gap-4 text-xs text-gray-500">
                               <div className="flex items-center">
                                 <Clock className="w-3 h-3 mr-1" />
@@ -518,7 +580,7 @@ export default function RoutinesPage() {
                               </Badge>
                             </div>
                           </div>
-                          
+
                           <div className="ml-4">
                             {completada?.completada ? (
                               <div className="text-center">
@@ -566,7 +628,7 @@ export default function RoutinesPage() {
                         <div className="flex-1">
                           <h4 className="font-semibold text-gray-900 mb-1">{rutina.rutina.nombre}</h4>
                           <p className="text-sm text-gray-600 mb-2">{rutina.rutina.descripcion}</p>
-                          
+
                           <div className="flex items-center gap-4 text-xs text-gray-500 mb-2">
                             <div className="flex items-center">
                               <Calendar className="w-3 h-3 mr-1" />
@@ -581,12 +643,12 @@ export default function RoutinesPage() {
                               {rutina.rutina.ejercicios?.length || 0} ejercicios
                             </div>
                           </div>
-                          
+
                           <Badge variant="outline" className="text-xs">
                             {rutina.rutina.dificultad}
                           </Badge>
                         </div>
-                        
+
                         {rutina.rutina.imagenUrl && (
                           <img 
                             src={rutina.rutina.imagenUrl} 
@@ -605,7 +667,7 @@ export default function RoutinesPage() {
           </div>
         </div>
       </main>
-      
+
       <BottomNavigation currentPath="/routines" />
     </div>
   );
