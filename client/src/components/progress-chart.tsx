@@ -108,6 +108,27 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     }
   });
 
+  const deleteProgressMutation = useMutation({
+    mutationFn: async (progressId: number) => {
+      const res = await apiRequest("DELETE", `/api/progreso/${progressId}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/progreso/${userId}`] });
+      toast({
+        title: "¡Progreso eliminado!",
+        description: "El registro de progreso ha sido eliminado exitosamente."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar el progreso. Inténtalo de nuevo.",
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.peso) {
@@ -228,6 +249,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       fecha: new Date().toISOString().split('T')[0]
     });
     setIsDialogOpen(true);
+  };
+
+  const handleDeleteProgress = () => {
+    if (weeklyStatus.recentProgress) {
+      deleteProgressMutation.mutate(weeklyStatus.recentProgress.id);
+    }
   };
 
   const getStepTitle = () => {
@@ -398,34 +425,41 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <h3 className="text-xl font-bold text-foreground mb-3">Progreso de Peso</h3>
             <div className="flex flex-col gap-3 sm:flex-row">
               {!weeklyStatus.canCreateNew && weeklyStatus.recentProgress && (
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  onClick={handleEditProgress}
-                  className="w-full sm:w-auto border-orange-500 text-orange-600 hover:bg-orange-50 flex items-center justify-center gap-2"
-                >
-                  <Plus className="w-4 h-4" />
-                  Editar progreso
-                </Button>
-              )}
-              
-              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogTrigger asChild>
+                <>
                   <Button 
                     size="sm" 
-                    onClick={weeklyStatus.canCreateNew ? handleNewProgress : () => {}}
-                    disabled={!weeklyStatus.canCreateNew}
-                    className={`w-full sm:w-auto flex items-center justify-center gap-2 ${weeklyStatus.canCreateNew 
-                      ? 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700' 
-                      : 'bg-gray-400 cursor-not-allowed'
-                    }`}
+                    variant="outline" 
+                    onClick={handleEditProgress}
+                    className="w-full sm:w-auto border-orange-500 text-orange-600 hover:bg-orange-50 flex items-center justify-center gap-2"
                   >
                     <Plus className="w-4 h-4" />
-                    <span className="text-sm">
-                      {weeklyStatus.canCreateNew ? "Registrar progreso" : `Espera ${weeklyStatus.daysRemaining} días`}
-                    </span>
+                    Editar progreso
                   </Button>
-                </DialogTrigger>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    onClick={handleDeleteProgress}
+                    disabled={deleteProgressMutation.isPending}
+                    className="w-full sm:w-auto border-red-500 text-red-600 hover:bg-red-50 flex items-center justify-center gap-2"
+                  >
+                    <Plus className="w-4 h-4 rotate-45" />
+                    {deleteProgressMutation.isPending ? "Eliminando..." : "Eliminar progreso"}
+                  </Button>
+                </>
+              )}
+              
+              {weeklyStatus.canCreateNew && (
+                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      size="sm" 
+                      onClick={handleNewProgress}
+                      className="w-full sm:w-auto flex items-center justify-center gap-2 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span className="text-sm">Registrar progreso</span>
+                    </Button>
+                  </DialogTrigger>
                 <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto sm:max-w-lg mx-4 my-8 dialog-content-mobile">
                   <div className="space-y-6">
                     {/* Header del step */}
@@ -759,18 +793,29 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   <h4 className="font-medium text-amber-900 mb-1">
                     Ya registraste tu progreso esta semana
                   </h4>
-                  <p className="text-sm text-amber-700 mb-2">
+                  <p className="text-sm text-amber-700 mb-3">
                     Registraste tu progreso el {new Date(weeklyStatus.recentProgress.fecha).toLocaleDateString('es-ES')}. 
                     Podrás registrar uno nuevo en {weeklyStatus.daysRemaining} día(s).
                   </p>
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
-                    onClick={handleEditProgress}
-                    className="border-amber-500 text-amber-700 hover:bg-amber-100"
-                  >
-                    Editar progreso actual
-                  </Button>
+                  <div className="flex gap-2">
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      onClick={handleEditProgress}
+                      className="border-amber-500 text-amber-700 hover:bg-amber-100"
+                    >
+                      Editar progreso
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      onClick={handleDeleteProgress}
+                      disabled={deleteProgressMutation.isPending}
+                      className="border-red-500 text-red-700 hover:bg-red-100"
+                    >
+                      {deleteProgressMutation.isPending ? "Eliminando..." : "Eliminar"}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -794,7 +839,219 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             </div>
           ) : (
             <>
-              
+              {/* Visualización del cuerpo humano 3D realista */}
+              <div className="mb-6 bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50 rounded-3xl p-8 border border-slate-200/50 shadow-xl">
+                <h4 className="text-center text-lg font-semibold text-gray-800 mb-6 tracking-wide">Análisis Corporal 3D</h4>
+                <div className="flex justify-center items-center">
+                  <div className="relative">
+                    {/* Cuerpo humano SVG ultra realista */}
+                    <div className="human-body-container relative">
+                      <svg width="160" height="280" viewBox="0 0 160 280" className="drop-shadow-2xl">
+                        {/* Definiciones de gradientes y filtros avanzados */}
+                        <defs>
+                          {/* Gradientes para piel realista */}
+                          <linearGradient id="skinGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#fdbcb4" />
+                            <stop offset="30%" stopColor="#fcaca4" />
+                            <stop offset="70%" stopColor="#f4978e" />
+                            <stop offset="100%" stopColor="#e8857a" />
+                          </linearGradient>
+                          
+                          {/* Gradientes para músculos definidos */}
+                          <linearGradient id="muscleHighlight" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#e8b4cb" />
+                            <stop offset="50%" stopColor="#d4a4c7" />
+                            <stop offset="100%" stopColor="#c494c3" />
+                          </linearGradient>
+                          
+                          {/* Sombras internas para profundidad */}
+                          <radialGradient id="innerShadow" cx="30%" cy="30%">
+                            <stop offset="0%" stopColor="rgba(255,255,255,0.3)" />
+                            <stop offset="70%" stopColor="rgba(0,0,0,0.1)" />
+                            <stop offset="100%" stopColor="rgba(0,0,0,0.3)" />
+                          </radialGradient>
+                          
+                          {/* Gradiente para abdominales */}
+                          <linearGradient id="absGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stopColor="#f0a5a5" />
+                            <stop offset="50%" stopColor="#e89595" />
+                            <stop offset="100%" stopColor="#e08585" />
+                          </linearGradient>
+                          
+                          {/* Filtros de sombra y brillo */}
+                          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                            <feMerge> 
+                              <feMergeNode in="coloredBlur"/>
+                              <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                          </filter>
+                          
+                          <filter id="innerGlow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="1" result="blur"/>
+                            <feOffset in="blur" dx="1" dy="1" result="offset"/>
+                            <feMerge>
+                              <feMergeNode in="offset"/>
+                              <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                          </filter>
+                        </defs>
+                        
+                        {/* Sombra base del cuerpo */}
+                        <ellipse cx="80" cy="270" rx="45" ry="8" fill="rgba(0,0,0,0.15)" />
+                        
+                        {/* CABEZA Y CUELLO */}
+                        {/* Cuello */}
+                        <rect x="75" y="35" width="10" height="15" fill="url(#skinGradient)" rx="5" />
+                        
+                        {/* Cabeza con forma más realista */}
+                        <ellipse cx="80" cy="28" rx="18" ry="22" fill="url(#skinGradient)" filter="url(#innerGlow)" />
+                        
+                        {/* Detalles faciales básicos */}
+                        <circle cx="75" cy="25" r="1.5" fill="#4a5568" />
+                        <circle cx="85" cy="25" r="1.5" fill="#4a5568" />
+                        <path d="M 77 32 Q 80 34 83 32" stroke="#4a5568" strokeWidth="1" fill="none" />
+                        
+                        {/* TORSO SUPERIOR */}
+                        {/* Hombros con anatomía realista */}
+                        <ellipse cx="65" cy="55" rx="12" ry="8" fill="url(#muscleHighlight)" transform="rotate(-15 65 55)" />
+                        <ellipse cx="95" cy="55" rx="12" ry="8" fill="url(#muscleHighlight)" transform="rotate(15 95 55)" />
+                        
+                        {/* Pecho con músculos pectorales */}
+                        <ellipse cx="70" cy="65" rx="15" ry="12" fill="url(#muscleHighlight)" />
+                        <ellipse cx="90" cy="65" rx="15" ry="12" fill="url(#muscleHighlight)" />
+                        
+                        {/* Torso principal con forma anatómica */}
+                        <path d="M 60 50 Q 55 70 58 100 Q 60 120 65 140 L 95 140 Q 100 120 102 100 Q 105 70 100 50 Q 90 45 80 45 Q 70 45 60 50 Z" 
+                              fill="url(#skinGradient)" filter="url(#innerGlow)" />
+                        
+                        {/* Abdominales definidos */}
+                        <rect x="72" y="85" width="16" height="8" rx="4" fill="url(#absGradient)" opacity="0.8" />
+                        <rect x="74" y="95" width="12" height="6" rx="3" fill="url(#absGradient)" opacity="0.7" />
+                        <rect x="76" y="103" width="8" height="5" rx="2" fill="url(#absGradient)" opacity="0.6" />
+                        
+                        {/* Línea del abdomen */}
+                        <line x1="80" y1="85" x2="80" y2="110" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+                        
+                        {/* BRAZOS */}
+                        {/* Brazo izquierdo (derecho desde la perspectiva del cuerpo) */}
+                        {/* Bíceps */}
+                        <ellipse cx="45" cy="75" rx="8" ry="18" fill="url(#muscleHighlight)" filter="url(#innerGlow)" />
+                        {/* Antebrazo */}
+                        <ellipse cx="42" cy="105" rx="6" ry="16" fill="url(#skinGradient)" />
+                        {/* Mano */}
+                        <ellipse cx="40" cy="125" rx="4" ry="6" fill="url(#skinGradient)" />
+                        
+                        {/* Brazo derecho (izquierdo desde la perspectiva del cuerpo) */}
+                        {/* Bíceps */}
+                        <ellipse cx="115" cy="75" rx="8" ry="18" fill="url(#muscleHighlight)" filter="url(#innerGlow)" />
+                        {/* Antebrazo */}
+                        <ellipse cx="118" cy="105" rx="6" ry="16" fill="url(#skinGradient)" />
+                        {/* Mano */}
+                        <ellipse cx="120" cy="125" rx="4" ry="6" fill="url(#skinGradient)" />
+                        
+                        {/* ZONA MEDIA */}
+                        {/* Cintura con curva natural */}
+                        <path d="M 65 140 Q 70 150 75 160 L 85 160 Q 90 150 95 140" 
+                              fill="url(#skinGradient)" stroke="rgba(0,0,0,0.1)" strokeWidth="1" />
+                        
+                        {/* PIERNAS */}
+                        {/* Muslos con cuádriceps definidos */}
+                        <ellipse cx="70" cy="185" rx="10" ry="25" fill="url(#muscleHighlight)" filter="url(#innerGlow)" />
+                        <ellipse cx="90" cy="185" rx="10" ry="25" fill="url(#muscleHighlight)" filter="url(#innerGlow)" />
+                        
+                        {/* Definición de cuádriceps */}
+                        <ellipse cx="67" cy="180" rx="4" ry="15" fill="url(#absGradient)" opacity="0.6" />
+                        <ellipse cx="73" cy="180" rx="4" ry="15" fill="url(#absGradient)" opacity="0.6" />
+                        <ellipse cx="87" cy="180" rx="4" ry="15" fill="url(#absGradient)" opacity="0.6" />
+                        <ellipse cx="93" cy="180" rx="4" ry="15" fill="url(#absGradient)" opacity="0.6" />
+                        
+                        {/* Pantorrillas */}
+                        <ellipse cx="69" cy="225" rx="7" ry="18" fill="url(#skinGradient)" />
+                        <ellipse cx="91" cy="225" rx="7" ry="18" fill="url(#skinGradient)" />
+                        
+                        {/* Músculos de la pantorrilla */}
+                        <ellipse cx="69" cy="220" rx="4" ry="12" fill="url(#muscleHighlight)" opacity="0.7" />
+                        <ellipse cx="91" cy="220" rx="4" ry="12" fill="url(#muscleHighlight)" opacity="0.7" />
+                        
+                        {/* Pies con forma anatómica */}
+                        <ellipse cx="66" cy="250" rx="8" ry="4" fill="url(#skinGradient)" />
+                        <ellipse cx="94" cy="250" rx="8" ry="4" fill="url(#skinGradient)" />
+                        
+                        {/* Detalles adicionales */}
+                        {/* Clavículas */}
+                        <line x1="65" y1="58" x2="95" y2="58" stroke="rgba(0,0,0,0.2)" strokeWidth="1" />
+                        
+                        {/* Líneas de definición muscular */}
+                        <path d="M 58 70 Q 65 75 72 70" stroke="rgba(0,0,0,0.15)" strokeWidth="1" fill="none" />
+                        <path d="M 88 70 Q 95 75 102 70" stroke="rgba(0,0,0,0.15)" strokeWidth="1" fill="none" />
+                      </svg>
+                      
+                      {/* Indicadores de progreso mejorados */}
+                      <div className="absolute top-12 -right-8">
+                        <div className="w-4 h-4 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full animate-pulse shadow-lg border-2 border-white">
+                          <div className="w-2 h-2 bg-white rounded-full absolute top-1 left-1"></div>
+                        </div>
+                      </div>
+                      <div className="absolute top-20 -left-8">
+                        <div className="w-4 h-4 bg-gradient-to-r from-blue-400 to-cyan-500 rounded-full animate-pulse shadow-lg border-2 border-white" style={{animationDelay: '0.5s'}}>
+                          <div className="w-2 h-2 bg-white rounded-full absolute top-1 left-1"></div>
+                        </div>
+                      </div>
+                      <div className="absolute top-32 -right-8">
+                        <div className="w-4 h-4 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full animate-pulse shadow-lg border-2 border-white" style={{animationDelay: '1s'}}>
+                          <div className="w-2 h-2 bg-white rounded-full absolute top-1 left-1"></div>
+                        </div>
+                      </div>
+                      <div className="absolute bottom-24 -left-8">
+                        <div className="w-4 h-4 bg-gradient-to-r from-orange-400 to-red-500 rounded-full animate-pulse shadow-lg border-2 border-white" style={{animationDelay: '1.5s'}}>
+                          <div className="w-2 h-2 bg-white rounded-full absolute top-1 left-1"></div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Información de progreso con diseño mejorado */}
+                    <div className="absolute -top-4 left-1/2 transform -translate-x-1/2 text-xs bg-gradient-to-r from-purple-500 to-pink-500 text-white px-3 py-1 rounded-full shadow-lg font-medium">
+                      💪 Masa Muscular
+                    </div>
+                    <div className="absolute top-16 -left-20 text-xs bg-gradient-to-r from-blue-500 to-cyan-500 text-white px-3 py-1 rounded-full shadow-lg font-medium">
+                      💪 Bíceps
+                    </div>
+                    <div className="absolute top-28 -right-20 text-xs bg-gradient-to-r from-emerald-500 to-green-500 text-white px-3 py-1 rounded-full shadow-lg font-medium">
+                      🏋️ Pecho
+                    </div>
+                    <div className="absolute top-40 -left-20 text-xs bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-3 py-1 rounded-full shadow-lg font-medium">
+                      📏 Cintura
+                    </div>
+                    <div className="absolute bottom-20 -left-20 text-xs bg-gradient-to-r from-orange-500 to-red-500 text-white px-3 py-1 rounded-full shadow-lg font-medium">
+                      🦵 Muslos
+                    </div>
+                    <div className="absolute bottom-32 -right-20 text-xs bg-gradient-to-r from-teal-500 to-blue-500 text-white px-3 py-1 rounded-full shadow-lg font-medium">
+                      ⚖️ Peso Total
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Leyenda de zonas musculares */}
+                <div className="mt-6 grid grid-cols-2 gap-3 text-xs">
+                  <div className="flex items-center gap-2 bg-white/60 rounded-lg p-2 backdrop-blur-sm">
+                    <div className="w-3 h-3 bg-gradient-to-r from-pink-400 to-rose-400 rounded-full shadow-sm"></div>
+                    <span className="text-gray-700 font-medium">Músculos</span>
+                  </div>
+                  <div className="flex items-center gap-2 bg-white/60 rounded-lg p-2 backdrop-blur-sm">
+                    <div className="w-3 h-3 bg-gradient-to-r from-amber-400 to-orange-400 rounded-full shadow-sm"></div>
+                    <span className="text-gray-700 font-medium">Definición</span>
+                  </div>
+                  <div className="flex items-center gap-2 bg-white/60 rounded-lg p-2 backdrop-blur-sm">
+                    <div className="w-3 h-3 bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full shadow-sm"></div>
+                    <span className="text-gray-700 font-medium">Medidas</span>
+                  </div>
+                  <div className="flex items-center gap-2 bg-white/60 rounded-lg p-2 backdrop-blur-sm">
+                    <div className="w-3 h-3 bg-gradient-to-r from-purple-400 to-indigo-400 rounded-full shadow-sm"></div>
+                    <span className="text-gray-700 font-medium">Progreso</span>
+                  </div>
+                </div>
+              </div>
 
               {/* Gráfico de líneas */}
               <div className="h-48 mb-6">
