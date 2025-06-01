@@ -24,7 +24,7 @@ function Router() {
   return (
     <Switch>
       <ProtectedRoute path="/" component={Dashboard} />
-      <ProtectedRoute path="/trainer" component={TrainerDashboardNew} />
+      <ProtectedRoute path="/trainer" component={TrainerDashboard} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutinesPage} />
       <ProtectedRoute path="/nutrition" component={Nutrition} />

@@ -23,18 +23,22 @@ async function hashPassword(password: string) {
 
 async function comparePasswords(supplied: string, stored: string) {
   if (!stored || !stored.includes('.')) {
+    console.log('Invalid stored password format');
     return false;
   }
   
   const [hashed, salt] = stored.split(".");
   if (!hashed || !salt) {
+    console.log('Missing hash or salt');
     return false;
   }
   
   try {
     const hashedBuf = Buffer.from(hashed, "hex");
     const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-    return timingSafeEqual(hashedBuf, suppliedBuf);
+    const match = timingSafeEqual(hashedBuf, suppliedBuf);
+    console.log('Password comparison result:', match);
+    return match;
   } catch (error) {
     console.error('Error comparing passwords:', error);
     return false;
