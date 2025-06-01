@@ -63,7 +63,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
                 <Settings className="w-5 h-5 text-gray-600" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56 bg-white border-gray-200 mt-2" align="end" sideOffset={8} forceMount style={{ zIndex: 9999 }}>
+            <DropdownMenuContent className="w-56 bg-white border-gray-200" align="end" sideOffset={4} forceMount>
               <div className="flex items-center justify-start gap-2 p-3">
                 <div className="flex flex-col space-y-1 leading-none">
                   <p className="font-medium text-gray-900">{user.nombre}</p>
