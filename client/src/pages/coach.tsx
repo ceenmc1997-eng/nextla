@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -19,9 +18,6 @@ import {
   Smile, 
   Check, 
   CheckCheck,
-  Phone,
-  Video,
-  MoreVertical,
   Download,
   X
 } from "lucide-react";
@@ -422,22 +418,59 @@ export default function CoachPage() {
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="flex items-center space-x-2">
-          <Button variant="ghost" size="sm" className="rounded-full p-2">
-            <Phone className="w-4 h-4" />
+      {/* Input de mensaje */}
+      <div className="px-4 py-4 bg-white border-t border-gray-200">
+        <div className="flex items-end space-x-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
+
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="rounded-full flex-shrink-0 mb-1"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            <Paperclip className="w-4 h-4" />
           </Button>
-          <Button variant="ghost" size="sm" className="rounded-full p-2">
-            <Video className="w-4 h-4" />
-          </Button>
-          <Button variant="ghost" size="sm" className="rounded-full p-2">
-            <MoreVertical className="w-4 h-4" />
+
+          <div className="flex-1 relative">
+            <Input
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              onKeyPress={handleKeyPress}
+              placeholder="Escribe un mensaje..."
+              className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
+              disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+            />
+            <Button
+              variant="ghost"
+              size="sm"
+              className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
+              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+            >
+              <Smile className="w-4 h-4" />
+            </Button>
+          </div>
+
+          <Button
+            className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
+            onClick={handleSendMessage}
+            disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+          >
+            <Send className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
       {/* Mensajes */}
-      <div className="flex-1 px-4 py-4 space-y-4 overflow-y-auto bg-gray-50">
+      <div className={`flex-1 px-4 py-4 space-y-4 overflow-y-auto bg-gray-50 ${!esEntrenador ? 'pb-32' : ''}`} style={{ maxHeight: !esEntrenador ? 'calc(100vh - 200px)' : 'calc(100vh - 140px)' }}>
         {loadingMessages ? (
           <div className="space-y-4">
             {[...Array(8)].map((_, i) => (
@@ -563,55 +596,6 @@ export default function CoachPage() {
           </div>
         </div>
       )}
-
-      {/* Input de mensaje */}
-      <div className="px-4 py-4 bg-white border-t border-gray-200">
-        <div className="flex items-end space-x-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,video/*,.pdf,.doc,.docx,.txt"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="rounded-full flex-shrink-0 mb-1"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Paperclip className="w-4 h-4" />
-          </Button>
-
-          <div className="flex-1 relative">
-            <Input
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Escribe un mensaje..."
-              className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
-              disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
-              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-            >
-              <Smile className="w-4 h-4" />
-            </Button>
-          </div>
-
-          <Button
-            className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
-            onClick={handleSendMessage}
-            disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
-          >
-            <Send className="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
 
       {!esEntrenador && <BottomNavigation currentPath={currentPath} />}
     </div>
