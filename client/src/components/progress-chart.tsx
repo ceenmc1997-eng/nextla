@@ -559,18 +559,24 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
       {/* Botón de agregar nuevo progreso */}
       {canAddNewProgress() && (
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          setIsDialogOpen(open);
-          if (!open) resetForm();
-        }}>
-          <DialogTrigger asChild>
-            <Button 
-              className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 shadow-lg h-14 rounded-2xl font-semibold"
-            >
-              <Plus className="w-5 h-5 mr-2" />
-              Registrar Nuevo Peso
-            </Button>
-          </DialogTrigger>
+        <Button 
+          onClick={() => {
+            setIsEditMode(false);
+            setEditingProgress(null);
+            setIsDialogOpen(true);
+          }}
+          className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 shadow-lg h-14 rounded-2xl font-semibold"
+        >
+          <Plus className="w-5 h-5 mr-2" />
+          Registrar Nuevo Peso
+        </Button>
+      )}
+
+      {/* Dialog para formularios */}
+      <Dialog open={isDialogOpen} onOpenChange={(open) => {
+        setIsDialogOpen(open);
+        if (!open) resetForm();
+      }}>
           
           <DialogContent className="w-[95vw] max-w-lg max-h-[85vh] overflow-hidden rounded-3xl border-0 shadow-2xl bg-gray-800 text-white">
             <div className="max-h-[85vh] overflow-y-auto">
@@ -824,8 +830,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               </form>
             </div>
           </DialogContent>
-        </Dialog>
-      )}
+      </Dialog>
 
       {/* Mensaje cuando no se puede agregar nuevo progreso */}
       {!canAddNewProgress() && hasData && (
