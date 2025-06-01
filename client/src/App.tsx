@@ -23,10 +23,10 @@ import CoachPage from "@/pages/coach";
 function Router() {
   return (
     <Switch>
-      <ProtectedRoute path="/" component={Dashboard} />
-      <ProtectedRoute path="/trainer" component={TrainerDashboard} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutinesPage} />
+      <ProtectedRoute path="/trainer" component={TrainerDashboard} />
+      <ProtectedRoute path="/" component={Dashboard} />
       <ProtectedRoute path="/nutrition" component={Nutrition} />
       <ProtectedRoute path="/routines" component={Routines} />
       <ProtectedRoute path="/exercises" component={Exercises} />

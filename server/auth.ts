@@ -22,12 +22,19 @@ async function hashPassword(password: string) {
 }
 
 async function comparePasswords(supplied: string, stored: string) {
+  console.log('=== PASSWORD COMPARISON DEBUG ===');
+  console.log('Supplied password:', supplied);
+  console.log('Stored hash:', stored);
+  
   if (!stored || !stored.includes('.')) {
     console.log('Invalid stored password format');
     return false;
   }
   
   const [hashed, salt] = stored.split(".");
+  console.log('Extracted hash:', hashed);
+  console.log('Extracted salt:', salt);
+  
   if (!hashed || !salt) {
     console.log('Missing hash or salt');
     return false;
@@ -36,8 +43,10 @@ async function comparePasswords(supplied: string, stored: string) {
   try {
     const hashedBuf = Buffer.from(hashed, "hex");
     const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+    console.log('Generated hash from supplied password:', suppliedBuf.toString("hex"));
     const match = timingSafeEqual(hashedBuf, suppliedBuf);
     console.log('Password comparison result:', match);
+    console.log('=== END PASSWORD DEBUG ===');
     return match;
   } catch (error) {
     console.error('Error comparing passwords:', error);
