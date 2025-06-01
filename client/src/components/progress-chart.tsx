@@ -180,27 +180,46 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   };
 
   const handleEditRecent = () => {
-    if (!hasData) return;
+    console.log('handleEditRecent called');
+    console.log('hasData:', hasData);
+    console.log('progreso:', progreso);
+    
+    if (!hasData) {
+      console.log('No data available');
+      return;
+    }
+    
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const mostRecent = sortedProgreso[0];
+    
+    console.log('Most recent:', mostRecent);
 
     setEditingProgress(mostRecent);
     setIsEditMode(true);
+    setCurrentStep(1); // Asegurar que empiece en el primer paso
 
     const medidas = mostRecent.medidas || {};
-    setFormData({
+    const newFormData = {
       peso: mostRecent.peso || "",
       porcentajeGrasa: mostRecent.porcentajeGrasa || "",
       masa_muscular: mostRecent.masa_muscular || "",
-      brazo: medidas.brazo || "",
-      pecho: medidas.pecho || "",
-      cintura: medidas.cintura || "",
-      cadera: medidas.cadera || "",
-      muslo: medidas.muslo || "",
+      brazo: medidas.brazo?.toString() || "",
+      pecho: medidas.pecho?.toString() || "",
+      cintura: medidas.cintura?.toString() || "",
+      cadera: medidas.cadera?.toString() || "",
+      muslo: medidas.muslo?.toString() || "",
       notas: mostRecent.notas || ""
-    });
+    };
+    
+    console.log('Setting form data:', newFormData);
+    setFormData(newFormData);
 
-    setSelectedDate(mostRecent.fecha);
+    // Convertir fecha a formato YYYY-MM-DD
+    const fechaStr = typeof mostRecent.fecha === 'string' ? mostRecent.fecha : new Date(mostRecent.fecha).toISOString().split('T')[0];
+    console.log('Setting selected date:', fechaStr);
+    setSelectedDate(fechaStr);
+    
+    console.log('Opening dialog');
     setIsDialogOpen(true);
   };
 
