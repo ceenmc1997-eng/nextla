@@ -651,7 +651,7 @@ export default function CoachPage() {
             </div>
             <div>
               <h3 className="font-medium text-gray-900">
-                {esEntrenador ? "Usuario" : "Carlos Mendoza"}
+                {esEntrenador ? "Usuario" : "Entrenador NextLevel"}
               </h3>
               {!esEntrenador && (
                 <p className="text-xs text-gray-500">

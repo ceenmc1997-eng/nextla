@@ -82,8 +82,8 @@ export default function ChatModal({ isOpen, onClose, userId }: ChatModalProps) {
 
   const trainer = {
     id: trainerId,
-    name: "Carlos Mendoza",
-    role: "Entrenador Personal",
+    name: "Entrenador NextLevel",
+    role: "Entrenador Personal Certificado",
     isOnline: true,
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"
   };

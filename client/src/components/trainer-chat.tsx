@@ -32,8 +32,8 @@ export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
 
   const trainer = {
     id: trainerId,
-    name: "Carlos Mendoza",
-    role: "Entrenador Personal",
+    name: "Entrenador NextLevel",
+    role: "Entrenador Personal Certificado",
     isOnline: trainerStatus?.online || false,
     lastSeen: trainerStatus?.lastSeen,
     lastMessage: "¡Excelente progreso esta semana! Recuerda mantener la hidratación y descansar bien. 💪",

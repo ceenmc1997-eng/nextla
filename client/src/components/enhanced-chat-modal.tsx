@@ -244,6 +244,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
             <div>
               <h3 className="font-medium text-sm">Entrenador NextLevel</h3>
               <div className="flex items-center space-x-1">
+                <p className="text-xs text-gray-500">entrenador@nextlevelfitness.com</p>
                 <Badge variant={isConnected ? "default" : "secondary"} className="text-xs px-1 py-0">
                   {isConnected ? "En línea" : "Desconectado"}
                 </Badge>
