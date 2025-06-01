@@ -422,6 +422,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Datos validados:", progresoData);
 
       const progreso = await storage.createProgreso(progresoData);
+      
+      // Crear notificación de progreso
+      await storage.createNotificacion({
+        usuarioId: req.user!.id,
+        tipo: "progreso",
+        titulo: "Progreso registrado",
+        mensaje: `Has registrado un nuevo progreso con peso ${progresoData.peso}kg. ¡Excelente trabajo!`,
+        leida: false
+      });
+      
       res.status(201).json(progreso);
     } catch (error) {
       console.error("Error al crear progreso:", error);
@@ -677,6 +687,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         usuarioId: userId,
         fecha: new Date(data.fecha)
       });
+      
+      // Crear notificación de rutina completada
+      await storage.createNotificacion({
+        usuarioId: userId,
+        tipo: "rutina_completada",
+        titulo: "¡Rutina completada!",
+        mensaje: "Has completado exitosamente tu rutina de entrenamiento. ¡Felicitaciones por tu dedicación!",
+        leida: false
+      });
+      
       res.json(rutina);
     } catch (error) {
       console.error("Error al completar rutina:", error);

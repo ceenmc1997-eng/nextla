@@ -1,5 +1,5 @@
 
-import { Bell, LogOut, User as UserIcon, Settings } from "lucide-react";
+import { LogOut, User as UserIcon, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
+import { NotificationBell } from "@/components/notifications";
 import type { User } from "@shared/schema";
 
 interface MobileHeaderProps {
@@ -55,14 +56,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
         </div>
         
         <div className="flex items-center space-x-3">
-          <Button
-            variant="ghost"
-            size="sm"
-            className="relative h-10 w-10 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-600"
-          >
-            <Bell className="w-5 h-5" />
-            <span className="absolute -top-1 -right-1 h-3 w-3 bg-blue-500 rounded-full"></span>
-          </Button>
+          <NotificationBell />
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

@@ -892,6 +892,8 @@ export class MemStorage implements IStorage {
       id: this.currentNotificacionId++,
       ...insertNotificacion,
       leida: insertNotificacion.leida ?? false,
+      accionUrl: insertNotificacion.accionUrl ?? null,
+      metadata: insertNotificacion.metadata ?? null,
       createdAt: new Date()
     };
     
