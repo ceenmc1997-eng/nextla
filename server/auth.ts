@@ -56,7 +56,15 @@ export function setupAuth(app: Express) {
 
   passport.use(
     new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
+      console.log('Login attempt for email:', email);
       const user = await storage.getUserByEmail(email);
+      console.log('User found:', user ? 'Yes' : 'No');
+      if (user) {
+        console.log('Stored password hash:', user.password);
+        const passwordMatch = await comparePasswords(password, user.password);
+        console.log('Password match:', passwordMatch);
+      }
+      
       if (!user || !(await comparePasswords(password, user.password))) {
         return done(null, false);
       } else {
