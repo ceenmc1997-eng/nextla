@@ -737,19 +737,25 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               </div>
             </div>
 
-            {/* Status and Actions Section */}
+            {/* Professional Status and Actions Section */}
             <div className="space-y-4">
               {/* Today's progress status or waiting alert */}
               {todayProgress ? (
-                <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-4 shadow-sm">
+                <div className="bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border border-emerald-200 rounded-2xl p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center shadow-md">
-                        <Check className="w-5 h-5 text-white" />
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center shadow-lg">
+                        <Check className="w-6 h-6 text-white" />
                       </div>
                       <div>
-                        <p className="font-semibold text-green-900">Progreso de hoy completado</p>
-                        <p className="text-sm text-green-700">Peso: {todayProgress.peso} kg</p>
+                        <p className="font-bold text-emerald-900 text-lg">Progreso registrado</p>
+                        <p className="text-sm text-emerald-700 font-medium">
+                          Hoy - {new Date(todayProgress.fecha).toLocaleDateString('es-ES', { 
+                            weekday: 'short', 
+                            month: 'short', 
+                            day: 'numeric' 
+                          })} • Peso: {todayProgress.peso} kg
+                        </p>
                       </div>
                     </div>
                     <div className="flex gap-2">
@@ -757,10 +763,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         <DialogTrigger asChild>
                           <Button 
                             size="sm"
-                            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg"
+                            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg font-semibold px-4 py-2"
                           >
                             <Ruler className="w-4 h-4 mr-2" />
-                            Editar
+                            Editar progreso
                           </Button>
                         </DialogTrigger>
 
@@ -878,37 +884,53 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 </div>
               ) : !canAdd ? (
-                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-md">
-                      <Clock className="w-5 h-5 text-white" />
+                <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg">
+                        <Clock className="w-6 h-6 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-amber-900 text-lg">Progreso en espera</p>
+                        <p className="text-sm text-amber-700 font-medium">
+                          Próximo registro disponible en {daysUntilNext()} día{daysUntilNext() !== 1 ? 's' : ''}
+                        </p>
+                        <p className="text-xs text-amber-600 mt-1">
+                          Recomendamos esperar 15 días entre registros para obtener mejores resultados
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <p className="font-semibold text-amber-900">Siguiente progreso disponible</p>
-                      <p className="text-sm text-amber-700">En {daysUntilNext()} días - Espera 15 días entre registros</p>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-amber-700">{daysUntilNext()}</div>
+                      <div className="text-xs text-amber-600 font-medium">días restantes</div>
                     </div>
                   </div>
                 </div>
               ) : (
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 shadow-sm">
+                <div className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border border-blue-200 rounded-2xl p-5 shadow-sm">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center shadow-md">
-                        <Plus className="w-5 h-5 text-white" />
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                        <Plus className="w-6 h-6 text-white" />
                       </div>
                       <div>
-                        <p className="font-semibold text-blue-900">¡Registra tu progreso!</p>
-                        <p className="text-sm text-blue-700">Puedes agregar un nuevo registro hoy</p>
+                        <p className="font-bold text-blue-900 text-lg">¡Momento perfecto!</p>
+                        <p className="text-sm text-blue-700 font-medium">
+                          Ya puedes registrar tu progreso de hoy
+                        </p>
+                        <p className="text-xs text-blue-600 mt-1">
+                          Registra tus medidas y observa tu evolución
+                        </p>
                       </div>
                     </div>
                     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                       <DialogTrigger asChild>
                         <Button 
-                          size="sm"
-                          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg"
+                          size="default"
+                          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg font-semibold px-6 py-3"
                         >
                           <Plus className="w-4 h-4 mr-2" />
-                          Registrar
+                          Registrar progreso
                         </Button>
                       </DialogTrigger>
                       
@@ -1012,111 +1034,131 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
           {hasData ? (
             <div className="space-y-6">
-              {/* Progress Statistics */}
-              <div className="grid grid-cols-1 gap-4">
-                {/* Weight Summary Row */}
-                <div className="grid grid-cols-2 gap-3">
-                  {/* Current Weight */}
-                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
-                    <div className="text-center">
-                      <p className="text-xs text-blue-700 mb-1 font-medium">Peso Actual</p>
-                      <p className="text-xl font-bold text-blue-900">{stats.current} kg</p>
-                      {todayProgress && (
-                        <p className="text-xs text-blue-600 mt-1">
-                          Hoy
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Initial Weight */}
-                  <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
-                    <div className="text-center">
-                      <p className="text-xs text-purple-700 mb-1 font-medium">Peso Inicial</p>
-                      <p className="text-xl font-bold text-purple-900">{stats.initial} kg</p>
-                      <p className="text-xs text-purple-600 mt-1">
-                        Inicio
-                      </p>
-                    </div>
+              {/* Compact Progress Statistics */}
+              <div className="grid grid-cols-3 gap-3">
+                {/* Current Weight - Smaller */}
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200 shadow-sm">
+                  <div className="text-center">
+                    <p className="text-xs text-blue-700 mb-1 font-medium">Peso Actual</p>
+                    <p className="text-lg font-bold text-blue-900">{stats.current} kg</p>
+                    <p className="text-xs text-blue-600 mt-1">
+                      {todayProgress ? 'Hoy' : 'Último'}
+                    </p>
                   </div>
                 </div>
 
-                {/* Change Summary Row */}
-                <div className="grid grid-cols-2 gap-3">
-                  {/* Absolute Change */}
-                  <div className={`bg-gradient-to-r rounded-xl p-3 border ${
-                    stats.trend === 'down' 
-                      ? 'from-green-50 to-green-100 border-green-200' 
-                      : stats.trend === 'up'
-                      ? 'from-orange-50 to-orange-100 border-orange-200'
-                      : 'from-gray-50 to-gray-100 border-gray-200'
-                  }`}>
-                    <div className="text-center">
-                      <div className="flex items-center justify-center gap-1 mb-1">
-                        {stats.trend === 'up' ? (
-                          <TrendingUp className="w-3 h-3 text-orange-600" />
-                        ) : stats.trend === 'down' ? (
-                          <TrendingDown className="w-3 h-3 text-green-600" />
-                        ) : (
-                          <Minus className="w-3 h-3 text-gray-600" />
-                        )}
-                        <p className={`text-xs font-medium ${
-                          stats.trend === 'down' ? 'text-green-700' : 
-                          stats.trend === 'up' ? 'text-orange-700' : 
-                          'text-gray-700'
-                        }`}>
-                          Cambio
-                        </p>
-                      </div>
-                      <p className={`text-xl font-bold ${
+                {/* Initial Weight - Smaller */}
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200 shadow-sm">
+                  <div className="text-center">
+                    <p className="text-xs text-purple-700 mb-1 font-medium">Peso Inicial</p>
+                    <p className="text-lg font-bold text-purple-900">{stats.initial} kg</p>
+                    <p className="text-xs text-purple-600 mt-1">
+                      Inicio
+                    </p>
+                  </div>
+                </div>
+
+                {/* Percentage Change - New Third Card */}
+                <div className={`bg-gradient-to-br rounded-xl p-3 border shadow-sm ${
+                  stats.trend === 'down' 
+                    ? 'from-emerald-50 to-green-100 border-emerald-200' 
+                    : stats.trend === 'up'
+                    ? 'from-amber-50 to-orange-100 border-amber-200'
+                    : 'from-slate-50 to-gray-100 border-slate-200'
+                }`}>
+                  <div className="text-center">
+                    <div className="flex items-center justify-center gap-1 mb-1">
+                      {stats.trend === 'up' ? (
+                        <TrendingUp className="w-3 h-3 text-amber-600" />
+                      ) : stats.trend === 'down' ? (
+                        <TrendingDown className="w-3 h-3 text-emerald-600" />
+                      ) : (
+                        <Minus className="w-3 h-3 text-slate-600" />
+                      )}
+                      <p className={`text-xs font-medium ${
+                        stats.trend === 'down' ? 'text-emerald-700' : 
+                        stats.trend === 'up' ? 'text-amber-700' : 
+                        'text-slate-700'
+                      }`}>
+                        % Cambio
+                      </p>
+                    </div>
+                    <p className={`text-lg font-bold ${
+                      stats.trend === 'down' ? 'text-emerald-900' : 
+                      stats.trend === 'up' ? 'text-amber-900' : 
+                      'text-slate-900'
+                    }`}>
+                      {stats.initial > 0 ? `${stats.change > 0 ? '+' : ''}${((stats.change / stats.initial) * 100).toFixed(1)}%` : '0.0%'}
+                    </p>
+                    <p className={`text-xs mt-1 ${
+                      stats.trend === 'down' ? 'text-emerald-600' : 
+                      stats.trend === 'up' ? 'text-amber-600' : 
+                      'text-slate-600'
+                    }`}>
+                      {stats.change > 0 ? 'Ganancia' : stats.change < 0 ? 'Pérdida' : 'Estable'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Additional Change Summary Card */}
+              <div className={`bg-gradient-to-r rounded-xl p-4 border shadow-sm ${
+                stats.trend === 'down' 
+                  ? 'from-green-50 to-emerald-50 border-green-200' 
+                  : stats.trend === 'up'
+                  ? 'from-orange-50 to-amber-50 border-orange-200'
+                  : 'from-gray-50 to-slate-50 border-gray-200'
+              }`}>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center shadow-md ${
+                      stats.trend === 'down' 
+                        ? 'bg-gradient-to-br from-green-500 to-emerald-600' 
+                        : stats.trend === 'up'
+                        ? 'bg-gradient-to-br from-orange-500 to-amber-600'
+                        : 'bg-gradient-to-br from-gray-500 to-slate-600'
+                    }`}>
+                      {stats.trend === 'up' ? (
+                        <TrendingUp className="w-5 h-5 text-white" />
+                      ) : stats.trend === 'down' ? (
+                        <TrendingDown className="w-5 h-5 text-white" />
+                      ) : (
+                        <Minus className="w-5 h-5 text-white" />
+                      )}
+                    </div>
+                    <div>
+                      <p className={`font-bold text-lg ${
                         stats.trend === 'down' ? 'text-green-900' : 
-                        stats.trend === 'up' ? 'text-orange-900' : 
+                        stats.trend === 'up' ? 'text-amber-900' : 
                         'text-gray-900'
                       }`}>
-                        {stats.change > 0 ? '+' : ''}{stats.change.toFixed(1)} kg
+                        {stats.change > 0 ? '+' : ''}{stats.change.toFixed(1)} kg desde el inicio
                       </p>
-                      <p className={`text-xs mt-1 ${
-                        stats.trend === 'down' ? 'text-green-600' : 
-                        stats.trend === 'up' ? 'text-orange-600' : 
-                        'text-gray-600'
+                      <p className={`text-sm ${
+                        stats.trend === 'down' ? 'text-green-700' : 
+                        stats.trend === 'up' ? 'text-amber-700' : 
+                        'text-gray-700'
                       }`}>
-                        {stats.trend === 'down' ? 'Pérdida' : stats.trend === 'up' ? 'Ganancia' : 'Sin cambio'}
+                        {stats.trend === 'down' ? '¡Excelente progreso en pérdida de peso!' : 
+                         stats.trend === 'up' ? '¡Progreso constante en ganancia de peso!' : 
+                         'Peso estable, mantén el buen trabajo'}
                       </p>
                     </div>
                   </div>
-
-                  {/* Percentage Change */}
-                  <div className={`bg-gradient-to-r rounded-xl p-3 border ${
-                    stats.trend === 'down' 
-                      ? 'from-emerald-50 to-emerald-100 border-emerald-200' 
-                      : stats.trend === 'up'
-                      ? 'from-amber-50 to-amber-100 border-amber-200'
-                      : 'from-slate-50 to-slate-100 border-slate-200'
-                  }`}>
-                    <div className="text-center">
-                      <div className="flex items-center justify-center gap-1 mb-1">
-                        <p className={`text-xs font-medium ${
-                          stats.trend === 'down' ? 'text-emerald-700' : 
-                          stats.trend === 'up' ? 'text-amber-700' : 
-                          'text-slate-700'
-                        }`}>
-                          Porcentaje
-                        </p>
-                      </div>
-                      <p className={`text-xl font-bold ${
-                        stats.trend === 'down' ? 'text-emerald-900' : 
-                        stats.trend === 'up' ? 'text-amber-900' : 
-                        'text-slate-900'
-                      }`}>
-                        {stats.initial > 0 ? `${((stats.change / stats.initial) * 100).toFixed(1)}%` : '0.0%'}
-                      </p>
-                      <p className={`text-xs mt-1 ${
-                        stats.trend === 'down' ? 'text-emerald-600' : 
-                        stats.trend === 'up' ? 'text-amber-600' : 
-                        'text-slate-600'
-                      }`}>
-                        {stats.trend === 'down' ? 'Reducción' : stats.trend === 'up' ? 'Incremento' : 'Estable'}
-                      </p>
+                  <div className="text-right">
+                    <div className={`text-2xl font-bold ${
+                      stats.trend === 'down' ? 'text-green-700' : 
+                      stats.trend === 'up' ? 'text-amber-700' : 
+                      'text-gray-700'
+                    }`}>
+                      {progreso.length}
+                    </div>
+                    <div className={`text-xs font-medium ${
+                      stats.trend === 'down' ? 'text-green-600' : 
+                      stats.trend === 'up' ? 'text-amber-600' : 
+                      'text-gray-600'
+                    }`}>
+                      registro{progreso.length !== 1 ? 's' : ''}
                     </div>
                   </div>
                 </div>
