@@ -16,7 +16,7 @@ export default function Progress() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 pb-20">
-      <MobileHeader />
+      <MobileHeader user={user} />
 
       {/* Content */}
       <div className="px-0 pt-4">

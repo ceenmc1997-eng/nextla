@@ -424,6 +424,187 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       <Progress value={progress} className="w-full" />
                     </div>
 
+                    {/* Contenido del formulario basado en el step actual */}
+                    <div className="space-y-4">
+                      <form onSubmit={handleSubmit} className="space-y-4">
+                        {currentStep === 1 && (
+                          <div className="space-y-4">
+                            <div>
+                              <label className="block text-sm font-medium mb-2">
+                                Peso actual (kg) *
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.1"
+                                value={formData.peso}
+                                onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
+                                placeholder="70.5"
+                                required
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium mb-2">
+                                Fecha de registro
+                              </label>
+                              <Input
+                                type="date"
+                                value={formData.fecha}
+                                onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {currentStep === 2 && (
+                          <div className="grid grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium mb-2">
+                                Brazo (cm)
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.1"
+                                value={formData.brazo}
+                                onChange={(e) => setFormData({ ...formData, brazo: e.target.value })}
+                                placeholder="30.0"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium mb-2">
+                                Pecho (cm)
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.1"
+                                value={formData.pecho}
+                                onChange={(e) => setFormData({ ...formData, pecho: e.target.value })}
+                                placeholder="95.0"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium mb-2">
+                                Cintura (cm)
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.1"
+                                value={formData.cintura}
+                                onChange={(e) => setFormData({ ...formData, cintura: e.target.value })}
+                                placeholder="80.0"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium mb-2">
+                                Cadera (cm)
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.1"
+                                value={formData.cadera}
+                                onChange={(e) => setFormData({ ...formData, cadera: e.target.value })}
+                                placeholder="95.0"
+                              />
+                            </div>
+                            <div className="col-span-2">
+                              <label className="block text-sm font-medium mb-2">
+                                Muslo (cm)
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.1"
+                                value={formData.muslo}
+                                onChange={(e) => setFormData({ ...formData, muslo: e.target.value })}
+                                placeholder="55.0"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {currentStep === 3 && (
+                          <div className="space-y-4">
+                            <div>
+                              <label className="block text-sm font-medium mb-2">
+                                Porcentaje de grasa corporal (%)
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.1"
+                                value={formData.porcentajeGrasa}
+                                onChange={(e) => setFormData({ ...formData, porcentajeGrasa: e.target.value })}
+                                placeholder="15.5"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium mb-2">
+                                Masa muscular (kg)
+                              </label>
+                              <Input
+                                type="number"
+                                step="0.1"
+                                value={formData.masa_muscular}
+                                onChange={(e) => setFormData({ ...formData, masa_muscular: e.target.value })}
+                                placeholder="45.0"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {currentStep === 4 && (
+                          <div>
+                            <label className="block text-sm font-medium mb-2">
+                              Notas adicionales
+                            </label>
+                            <Textarea
+                              value={formData.notas}
+                              onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
+                              placeholder="¿Cómo te sientes? ¿Algún cambio notable?"
+                              rows={4}
+                            />
+                          </div>
+                        )}
+
+                        {/* Botones de navegación */}
+                        <div className="flex flex-col gap-3 pt-6">
+                          {currentStep > 1 && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={handlePrevious}
+                              className="w-full"
+                            >
+                              <ChevronLeft className="w-4 h-4 mr-2" />
+                              Anterior
+                            </Button>
+                          )}
+                          
+                          {currentStep < totalSteps ? (
+                            <Button
+                              type="button"
+                              onClick={handleNext}
+                              className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                            >
+                              Siguiente
+                              <ChevronRight className="w-4 h-4 ml-2" />
+                            </Button>
+                          ) : (
+                            <Button
+                              type="submit"
+                              disabled={createMutation.isPending || updateMutation.isPending}
+                              className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
+                            >
+                              {createMutation.isPending || updateMutation.isPending && (
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              )}
+                              {isEditMode ? "Actualizar progreso" : "Guardar progreso"}nt-bold">
+                          {isEditMode ? `Editar ${getStepTitle().toLowerCase()}` : getStepTitle()}
+                        </h2>
+                        <p className="text-sm text-muted-foreground">
+                          {isEditMode ? "Modificando progreso de esta semana" : `Paso ${currentStep} de ${totalSteps}`}
+                        </p>
+                      </div>
+                      <Progress value={progress} className="w-full" />
+                    </div>
+
                     <form onSubmit={handleSubmit} className="space-y-6">
                       {/* Paso 1: Información básica */}
                       {currentStep === 1 && (
