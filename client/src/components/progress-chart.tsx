@@ -95,11 +95,24 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   }, [availableDates]);
 
   const canEditRecent = () => {
-    if (!hasData) return false;
+    console.log('canEditRecent check - hasData:', hasData);
+    console.log('canEditRecent check - progreso:', progreso);
+    
+    if (!hasData) {
+      console.log('canEditRecent returning false - no data');
+      return false;
+    }
+    
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysDiff = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    console.log('canEditRecent - lastProgressDate:', lastProgressDate);
+    console.log('canEditRecent - today:', today);
+    console.log('canEditRecent - daysDiff:', daysDiff);
+    console.log('canEditRecent - can edit:', daysDiff <= 7);
+    
     return daysDiff <= 7;
   };
 
