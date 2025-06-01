@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -18,27 +18,14 @@ export default function AuthPage() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
 
-  // Handle redirects after all hooks are initialized
-  useEffect(() => {
-    if (user) {
-      console.log('User detected in AuthPage:', user);
-      if (user.registroCompleto) {
-        console.log('User registration complete, redirecting to dashboard');
-        setLocation(user.rol === "entrenador" ? "/trainer" : "/");
-      } else {
-        console.log('User registration incomplete, redirecting to complete registration');
-        setLocation("/complete-registration");
-      }
-    }
-  }, [user, setLocation]);
-
-  // Don't render form if user is authenticated
+  // Redirect if already logged in
   if (user) {
-    return <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center">
-        <p>Redirigiendo...</p>
-      </div>
-    </div>;
+    if (user.registroCompleto) {
+      setLocation(user.rol === "entrenador" ? "/trainer" : "/");
+    } else {
+      setLocation("/complete-registration");
+    }
+    return null;
   }
 
   const loginForm = useForm<LoginData>({
