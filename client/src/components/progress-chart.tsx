@@ -393,17 +393,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     <section className="px-4 py-4">
       <Card>
         <CardContent className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-foreground">Progreso de Peso</h3>
-            <div className="flex gap-2">
+          {/* Header con mejor espaciado móvil */}
+          <div className="mb-6">
+            <h3 className="text-xl font-bold text-foreground mb-3">Progreso de Peso</h3>
+            <div className="flex flex-col gap-3 sm:flex-row">
               {!weeklyStatus.canCreateNew && weeklyStatus.recentProgress && (
                 <Button 
                   size="sm" 
                   variant="outline" 
                   onClick={handleEditProgress}
-                  className="border-orange-500 text-orange-600 hover:bg-orange-50"
+                  className="w-full sm:w-auto border-orange-500 text-orange-600 hover:bg-orange-50 flex items-center justify-center gap-2"
                 >
-                  <Plus className="w-4 h-4 mr-2" />
+                  <Plus className="w-4 h-4" />
                   Editar progreso
                 </Button>
               )}
@@ -414,13 +415,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     size="sm" 
                     onClick={weeklyStatus.canCreateNew ? handleNewProgress : () => {}}
                     disabled={!weeklyStatus.canCreateNew}
-                    className={`${weeklyStatus.canCreateNew 
+                    className={`w-full sm:w-auto flex items-center justify-center gap-2 ${weeklyStatus.canCreateNew 
                       ? 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700' 
                       : 'bg-gray-400 cursor-not-allowed'
                     }`}
                   >
-                    <Plus className="w-4 h-4 mr-2" />
-                    {weeklyStatus.canCreateNew ? "Registrar progreso" : `Espera ${weeklyStatus.daysRemaining} días`}
+                    <Plus className="w-4 h-4" />
+                    <span className="text-sm">
+                      {weeklyStatus.canCreateNew ? "Registrar progreso" : `Espera ${weeklyStatus.daysRemaining} días`}
+                    </span>
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto sm:max-w-lg mx-4 my-8 dialog-content-mobile">
@@ -791,26 +794,120 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             </div>
           ) : (
             <>
-              <div className="h-48 mb-4">
+              {/* Visualización del cuerpo humano 3D */}
+              <div className="mb-6 bg-gradient-to-b from-slate-50 to-slate-100 rounded-2xl p-6">
+                <h4 className="text-center text-sm font-medium text-gray-700 mb-4">Visualización de Progreso</h4>
+                <div className="flex justify-center items-center">
+                  <div className="relative">
+                    {/* Cuerpo humano SVG con efectos 3D */}
+                    <div className="human-body-container relative">
+                      <svg width="120" height="200" viewBox="0 0 120 200" className="drop-shadow-lg">
+                        {/* Sombra del cuerpo */}
+                        <ellipse cx="60" cy="195" rx="35" ry="5" fill="rgba(0,0,0,0.2)" />
+                        
+                        {/* Cuerpo principal con gradiente */}
+                        <defs>
+                          <linearGradient id="bodyGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#e3f2fd" />
+                            <stop offset="50%" stopColor="#bbdefb" />
+                            <stop offset="100%" stopColor="#90caf9" />
+                          </linearGradient>
+                          <linearGradient id="muscleGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#c8e6c9" />
+                            <stop offset="50%" stopColor="#a5d6a7" />
+                            <stop offset="100%" stopColor="#81c784" />
+                          </linearGradient>
+                        </defs>
+                        
+                        {/* Cabeza */}
+                        <circle cx="60" cy="25" r="15" fill="url(#bodyGradient)" stroke="#1976d2" strokeWidth="2" />
+                        
+                        {/* Torso */}
+                        <rect x="45" y="40" width="30" height="60" rx="8" fill="url(#bodyGradient)" stroke="#1976d2" strokeWidth="2" />
+                        
+                        {/* Brazos */}
+                        <rect x="25" y="45" width="15" height="40" rx="7" fill="url(#muscleGradient)" stroke="#388e3c" strokeWidth="2" />
+                        <rect x="80" y="45" width="15" height="40" rx="7" fill="url(#muscleGradient)" stroke="#388e3c" strokeWidth="2" />
+                        
+                        {/* Zona del core */}
+                        <rect x="47" y="70" width="26" height="25" rx="6" fill="url(#muscleGradient)" stroke="#388e3c" strokeWidth="2" />
+                        
+                        {/* Piernas */}
+                        <rect x="50" y="100" width="20" height="50" rx="10" fill="url(#bodyGradient)" stroke="#1976d2" strokeWidth="2" />
+                        <rect x="45" y="105" width="12" height="40" rx="6" fill="url(#muscleGradient)" stroke="#388e3c" strokeWidth="1" />
+                        <rect x="63" y="105" width="12" height="40" rx="6" fill="url(#muscleGradient)" stroke="#388e3c" strokeWidth="1" />
+                        
+                        {/* Pies */}
+                        <ellipse cx="52" cy="165" rx="8" ry="4" fill="url(#bodyGradient)" stroke="#1976d2" strokeWidth="1" />
+                        <ellipse cx="68" cy="165" rx="8" ry="4" fill="url(#bodyGradient)" stroke="#1976d2" strokeWidth="1" />
+                      </svg>
+                      
+                      {/* Indicadores de progreso en zonas específicas */}
+                      <div className="absolute top-8 -right-6">
+                        <div className="w-3 h-3 bg-green-400 rounded-full animate-pulse shadow-md"></div>
+                      </div>
+                      <div className="absolute top-16 -left-6">
+                        <div className="w-3 h-3 bg-blue-400 rounded-full animate-pulse shadow-md" style={{animationDelay: '0.5s'}}></div>
+                      </div>
+                      <div className="absolute bottom-20 -right-6">
+                        <div className="w-3 h-3 bg-purple-400 rounded-full animate-pulse shadow-md" style={{animationDelay: '1s'}}></div>
+                      </div>
+                    </div>
+                    
+                    {/* Información de progreso alrededor del cuerpo */}
+                    <div className="absolute -top-2 left-1/2 transform -translate-x-1/2 text-xs bg-white px-2 py-1 rounded-full shadow-sm border">
+                      💪 Masa muscular
+                    </div>
+                    <div className="absolute top-12 -left-16 text-xs bg-white px-2 py-1 rounded-full shadow-sm border">
+                      📏 Brazos
+                    </div>
+                    <div className="absolute top-12 -right-16 text-xs bg-white px-2 py-1 rounded-full shadow-sm border">
+                      📐 Pecho
+                    </div>
+                    <div className="absolute bottom-16 -left-16 text-xs bg-white px-2 py-1 rounded-full shadow-sm border">
+                      🦵 Piernas
+                    </div>
+                    <div className="absolute bottom-16 -right-16 text-xs bg-white px-2 py-1 rounded-full shadow-sm border">
+                      ⚖️ Peso
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Leyenda de colores */}
+                <div className="mt-4 flex justify-center gap-4 text-xs">
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 bg-gradient-to-r from-blue-300 to-blue-400 rounded-full"></div>
+                    <span className="text-gray-600">Estructura</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="w-3 h-3 bg-gradient-to-r from-green-300 to-green-400 rounded-full"></div>
+                    <span className="text-gray-600">Músculo</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Gráfico de líneas */}
+              <div className="h-48 mb-6">
                 <Line data={chartData} options={chartOptions} />
               </div>
 
-              <div className="flex items-center justify-between text-sm">
-                <div className="text-center">
-                  <p className="text-muted-foreground mb-1">Inicial</p>
-                  <p className="font-bold text-foreground">{stats.initial} kg</p>
+              {/* Stats con mejor diseño móvil */}
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="bg-gradient-to-b from-gray-50 to-gray-100 rounded-xl p-3">
+                  <p className="text-xs text-muted-foreground mb-1">Inicial</p>
+                  <p className="font-bold text-lg text-foreground">{stats.initial} kg</p>
                 </div>
-                <div className="text-center">
-                  <p className="text-muted-foreground mb-1">Actual</p>
+                <div className="bg-gradient-to-b from-blue-50 to-blue-100 rounded-xl p-3">
+                  <p className="text-xs text-muted-foreground mb-1">Actual</p>
                   <div className="flex items-center justify-center gap-1">
-                    <p className="font-bold text-foreground">{stats.current} kg</p>
+                    <p className="font-bold text-lg text-foreground">{stats.current} kg</p>
                     {stats.trend === 'down' && <TrendingDown className="w-4 h-4 text-green-500" />}
                     {stats.trend === 'up' && <TrendingUp className="w-4 h-4 text-red-500" />}
                   </div>
                 </div>
-                <div className="text-center">
-                  <p className="text-muted-foreground mb-1">Cambio</p>
-                  <p className={`font-bold ${stats.change > 0 ? 'text-red-500' : stats.change < 0 ? 'text-green-500' : 'text-muted-foreground'}`}>
+                <div className="bg-gradient-to-b from-green-50 to-green-100 rounded-xl p-3">
+                  <p className="text-xs text-muted-foreground mb-1">Cambio</p>
+                  <p className={`font-bold text-lg ${stats.change > 0 ? 'text-red-500' : stats.change < 0 ? 'text-green-500' : 'text-muted-foreground'}`}>
                     {stats.change > 0 ? '+' : ''}{stats.change.toFixed(1)} kg
                   </p>
                 </div>
