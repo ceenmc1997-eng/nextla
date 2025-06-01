@@ -1014,31 +1014,38 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
           {hasData ? (
             <div className="space-y-6">
               {/* Progress Statistics */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl p-4 border border-blue-200">
-                  <div className="text-center">
-                    <p className="text-sm text-blue-700 mb-1 font-medium">Peso Actual</p>
-                    <p className="text-2xl font-bold text-blue-900">{stats.current} kg</p>
-                    {todayProgress && (
-                      <p className="text-xs text-blue-600 mt-1">
-                        Actualizado hoy
+              <div className="grid grid-cols-1 gap-4">
+                {/* Weight Summary Row */}
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Current Weight */}
+                  <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-3 border border-blue-200">
+                    <div className="text-center">
+                      <p className="text-xs text-blue-700 mb-1 font-medium">Peso Actual</p>
+                      <p className="text-xl font-bold text-blue-900">{stats.current} kg</p>
+                      {todayProgress && (
+                        <p className="text-xs text-blue-600 mt-1">
+                          Hoy
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Initial Weight */}
+                  <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-3 border border-purple-200">
+                    <div className="text-center">
+                      <p className="text-xs text-purple-700 mb-1 font-medium">Peso Inicial</p>
+                      <p className="text-xl font-bold text-purple-900">{stats.initial} kg</p>
+                      <p className="text-xs text-purple-600 mt-1">
+                        Inicio
                       </p>
-                    )}
+                    </div>
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-2xl p-4 border border-purple-200">
-                  <div className="text-center">
-                    <p className="text-sm text-purple-700 mb-1 font-medium">Peso Inicial</p>
-                    <p className="text-2xl font-bold text-purple-900">{stats.initial} kg</p>
-                    <p className="text-xs text-purple-600 mt-1">
-                      Primer registro
-                    </p>
-                  </div>
-                </div>
-
-                {stats.change !== 0 && (
-                  <div className={`bg-gradient-to-r rounded-2xl p-4 border ${
+                {/* Change Summary Row */}
+                <div className="grid grid-cols-2 gap-3">
+                  {/* Absolute Change */}
+                  <div className={`bg-gradient-to-r rounded-xl p-3 border ${
                     stats.trend === 'down' 
                       ? 'from-green-50 to-green-100 border-green-200' 
                       : stats.trend === 'up'
@@ -1048,21 +1055,21 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     <div className="text-center">
                       <div className="flex items-center justify-center gap-1 mb-1">
                         {stats.trend === 'up' ? (
-                          <TrendingUp className="w-4 h-4 text-orange-600" />
+                          <TrendingUp className="w-3 h-3 text-orange-600" />
                         ) : stats.trend === 'down' ? (
-                          <TrendingDown className="w-4 h-4 text-green-600" />
+                          <TrendingDown className="w-3 h-3 text-green-600" />
                         ) : (
-                          <Minus className="w-4 h-4 text-gray-600" />
+                          <Minus className="w-3 h-3 text-gray-600" />
                         )}
-                        <p className={`text-sm font-medium ${
+                        <p className={`text-xs font-medium ${
                           stats.trend === 'down' ? 'text-green-700' : 
                           stats.trend === 'up' ? 'text-orange-700' : 
                           'text-gray-700'
                         }`}>
-                          Cambio Total
+                          Cambio
                         </p>
                       </div>
-                      <p className={`text-2xl font-bold ${
+                      <p className={`text-xl font-bold ${
                         stats.trend === 'down' ? 'text-green-900' : 
                         stats.trend === 'up' ? 'text-orange-900' : 
                         'text-gray-900'
@@ -1078,7 +1085,42 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       </p>
                     </div>
                   </div>
-                )}
+
+                  {/* Percentage Change */}
+                  <div className={`bg-gradient-to-r rounded-xl p-3 border ${
+                    stats.trend === 'down' 
+                      ? 'from-emerald-50 to-emerald-100 border-emerald-200' 
+                      : stats.trend === 'up'
+                      ? 'from-amber-50 to-amber-100 border-amber-200'
+                      : 'from-slate-50 to-slate-100 border-slate-200'
+                  }`}>
+                    <div className="text-center">
+                      <div className="flex items-center justify-center gap-1 mb-1">
+                        <p className={`text-xs font-medium ${
+                          stats.trend === 'down' ? 'text-emerald-700' : 
+                          stats.trend === 'up' ? 'text-amber-700' : 
+                          'text-slate-700'
+                        }`}>
+                          Porcentaje
+                        </p>
+                      </div>
+                      <p className={`text-xl font-bold ${
+                        stats.trend === 'down' ? 'text-emerald-900' : 
+                        stats.trend === 'up' ? 'text-amber-900' : 
+                        'text-slate-900'
+                      }`}>
+                        {stats.initial > 0 ? `${((stats.change / stats.initial) * 100).toFixed(1)}%` : '0.0%'}
+                      </p>
+                      <p className={`text-xs mt-1 ${
+                        stats.trend === 'down' ? 'text-emerald-600' : 
+                        stats.trend === 'up' ? 'text-amber-600' : 
+                        'text-slate-600'
+                      }`}>
+                        {stats.trend === 'down' ? 'Reducción' : stats.trend === 'up' ? 'Incremento' : 'Estable'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
               {/* Progress Chart */}
