@@ -53,6 +53,8 @@ export default function AuthPage() {
     setIsLoading(true);
     try {
       await loginMutation.mutateAsync(data);
+    } catch (error) {
+      console.error('Login failed:', error);
     } finally {
       setIsLoading(false);
     }
@@ -62,6 +64,8 @@ export default function AuthPage() {
     setIsLoading(true);
     try {
       await registerMutation.mutateAsync(data);
+    } catch (error) {
+      console.error('Registration failed:', error);
     } finally {
       setIsLoading(false);
     }

@@ -33,16 +33,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      const res = await apiRequest("POST", "/api/login", credentials);
-      return await res.json();
+      try {
+        const res = await apiRequest("POST", "/api/login", credentials);
+        if (!res.ok) {
+          throw new Error("Credenciales incorrectas");
+        }
+        return await res.json();
+      } catch (error) {
+        console.error('Login error:', error);
+        throw new Error("Error al iniciar sesión. Verifica tus credenciales.");
+      }
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
     },
     onError: (error: Error) => {
       toast({
-        title: "Login failed",
-        description: error.message,
+        title: "Error de inicio de sesión",
+        description: error.message || "Algo salió mal. Intenta de nuevo.",
         variant: "destructive",
       });
     },
@@ -50,16 +58,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerMutation = useMutation({
     mutationFn: async (credentials: InsertUser) => {
-      const res = await apiRequest("POST", "/api/register", credentials);
-      return await res.json();
+      try {
+        const res = await apiRequest("POST", "/api/register", credentials);
+        if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(errorText || "Error al registrar usuario");
+        }
+        return await res.json();
+      } catch (error) {
+        console.error('Register error:', error);
+        throw new Error("Error al crear la cuenta. Intenta de nuevo.");
+      }
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
     },
     onError: (error: Error) => {
       toast({
-        title: "Registration failed",
-        description: error.message,
+        title: "Error de registro",
+        description: error.message || "No se pudo crear la cuenta.",
         variant: "destructive",
       });
     },
