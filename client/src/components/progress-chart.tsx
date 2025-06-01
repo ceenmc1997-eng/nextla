@@ -316,12 +316,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   value={formData.fecha}
                   onChange={(e) => setFormData({...formData, fecha: e.target.value})}
                   max={new Date().toISOString().split('T')[0]}
-                  min={new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}
+                  min={new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}
                   required
                   className="h-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
                 />
                 <p className="text-xs text-gray-500 mt-2">
-                  Puedes registrar fechas hasta 15 días atrás
+                  Puedes registrar desde hoy hasta 5 días atrás
                 </p>
               </div>
               
