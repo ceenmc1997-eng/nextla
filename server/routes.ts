@@ -173,14 +173,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/progreso", requireAuth, async (req, res) => {
     try {
+      console.log("Datos recibidos para progreso:", req.body);
+      console.log("Usuario ID:", req.user.id);
+      
       const progresoData = insertProgresoSchema.parse({
         ...req.body,
         usuarioId: req.user.id
       });
+      
+      console.log("Datos validados:", progresoData);
+      
       const progreso = await storage.createProgreso(progresoData);
       res.status(201).json(progreso);
     } catch (error) {
+      console.error("Error al crear progreso:", error);
       if (error instanceof z.ZodError) {
+        console.log("Errores de validación Zod:", error.errors);
         res.status(400).json({ message: "Datos inválidos", errors: error.errors });
       } else {
         res.status(500).json({ message: "Error al registrar progreso" });

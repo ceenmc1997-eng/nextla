@@ -223,6 +223,17 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       return;
     }
 
+    // Validar que el peso sea un número válido
+    const pesoNum = parseFloat(formData.peso);
+    if (isNaN(pesoNum) || pesoNum <= 0) {
+      toast({
+        title: "Error",
+        description: "El peso debe ser un número válido mayor a 0.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     const medidas = {
       brazo: formData.brazo && formData.brazo.trim() !== "" ? parseFloat(formData.brazo) : null,
       pecho: formData.pecho && formData.pecho.trim() !== "" ? parseFloat(formData.pecho) : null,
@@ -231,13 +242,16 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       muslo: formData.muslo && formData.muslo.trim() !== "" ? parseFloat(formData.muslo) : null
     };
 
+    // Verificar si hay alguna medida válida
+    const hasMeasurements = Object.values(medidas).some(val => val !== null && !isNaN(val as number));
+
     const progressData = {
       usuarioId: userId,
-      peso: formData.peso,
-      porcentajeGrasa: formData.porcentajeGrasa && formData.porcentajeGrasa.trim() !== "" ? formData.porcentajeGrasa : null,
-      masa_muscular: formData.masa_muscular && formData.masa_muscular.trim() !== "" ? formData.masa_muscular : null,
-      medidas: medidas,
-      notas: formData.notas && formData.notas.trim() !== "" ? formData.notas : null,
+      peso: formData.peso.trim(),
+      porcentajeGrasa: formData.porcentajeGrasa && formData.porcentajeGrasa.trim() !== "" ? formData.porcentajeGrasa.trim() : null,
+      masa_muscular: formData.masa_muscular && formData.masa_muscular.trim() !== "" ? formData.masa_muscular.trim() : null,
+      medidas: hasMeasurements ? medidas : null,
+      notas: formData.notas && formData.notas.trim() !== "" ? formData.notas.trim() : null,
       fecha: formData.fecha
     };
 

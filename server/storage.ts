@@ -488,6 +488,8 @@ export class MemStorage implements IStorage {
   }
 
   async createProgreso(insertProgreso: InsertProgreso): Promise<Progreso> {
+    console.log("Creando progreso con datos:", insertProgreso);
+    
     const id = this.currentProgresoId++;
     const progreso: Progreso = { 
       id,
@@ -500,7 +502,9 @@ export class MemStorage implements IStorage {
       fotos: null,
       medidas: insertProgreso.medidas || null
     };
+    
     this.progresos.set(id, progreso);
+    console.log("Progreso guardado exitosamente:", progreso);
     return progreso;
   }
 
