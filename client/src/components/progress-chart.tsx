@@ -311,52 +311,60 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       />
                     </div>
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="porcentajeGrasa">% Grasa corporal</Label>
-                      <Input
-                        id="porcentajeGrasa"
-                        type="number"
-                        step="0.1"
-                        placeholder="15.5"
-                        value={formData.porcentajeGrasa}
-                        onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="masa_muscular">Masa muscular (kg)</Label>
-                      <Input
-                        id="masa_muscular"
-                        type="number"
-                        step="0.1"
-                        placeholder="45.0"
-                        value={formData.masa_muscular}
-                        onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
-                      />
+                  <div className="bg-muted/30 p-3 rounded-lg">
+                    <p className="text-sm text-muted-foreground mb-2">
+                      <strong>Nota:</strong> El porcentaje de grasa corporal y masa muscular se calculan automáticamente con básculas especializadas o debes medirlos con un especialista. Estos campos son opcionales.
+                    </p>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="porcentajeGrasa">% Grasa corporal (opcional)</Label>
+                        <Input
+                          id="porcentajeGrasa"
+                          type="number"
+                          step="0.1"
+                          placeholder="Solo si tienes el dato exacto"
+                          value={formData.porcentajeGrasa}
+                          onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="masa_muscular">Masa muscular en kg (opcional)</Label>
+                        <Input
+                          id="masa_muscular"
+                          type="number"
+                          step="0.1"
+                          placeholder="Solo si tienes el dato exacto"
+                          value={formData.masa_muscular}
+                          onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
+                        />
+                      </div>
                     </div>
                   </div>
                   
                   <div className="space-y-2">
                     <h4 className="text-sm font-medium text-foreground">Medidas corporales (cm)</h4>
+                    <p className="text-xs text-muted-foreground mb-3">
+                      Usa una cinta métrica flexible. Mide siempre en el mismo punto para comparar resultados.
+                    </p>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="brazo">Brazo</Label>
+                        <Label htmlFor="brazo">Brazo (bíceps relajado)</Label>
                         <Input
                           id="brazo"
                           type="number"
                           step="0.1"
-                          placeholder="32.5"
+                          placeholder="Parte más ancha del brazo"
                           value={formData.brazo}
                           onChange={(e) => setFormData({...formData, brazo: e.target.value})}
                         />
                       </div>
                       <div>
-                        <Label htmlFor="pecho">Pecho</Label>
+                        <Label htmlFor="pecho">Pecho (contorno)</Label>
                         <Input
                           id="pecho"
                           type="number"
                           step="0.1"
-                          placeholder="95.0"
+                          placeholder="Alrededor del pecho"
                           value={formData.pecho}
                           onChange={(e) => setFormData({...formData, pecho: e.target.value})}
                         />
@@ -367,7 +375,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           id="cintura"
                           type="number"
                           step="0.1"
-                          placeholder="75.0"
+                          placeholder="Parte más estrecha"
                           value={formData.cintura}
                           onChange={(e) => setFormData({...formData, cintura: e.target.value})}
                         />
@@ -378,7 +386,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           id="cadera"
                           type="number"
                           step="0.1"
-                          placeholder="90.0"
+                          placeholder="Parte más ancha"
                           value={formData.cadera}
                           onChange={(e) => setFormData({...formData, cadera: e.target.value})}
                         />
@@ -389,7 +397,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           id="muslo"
                           type="number"
                           step="0.1"
-                          placeholder="55.0"
+                          placeholder="Parte más ancha del muslo"
                           value={formData.muslo}
                           onChange={(e) => setFormData({...formData, muslo: e.target.value})}
                         />
