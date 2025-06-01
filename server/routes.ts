@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
+import passport from "passport";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertEjercicioSchema, insertRutinaSchema, insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
@@ -9,6 +10,54 @@ import { z } from "zod";
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar autenticación
   setupAuth(app);
+
+  // Rutas de autenticación
+  app.post("/api/login", (req, res, next) => {
+    passport.authenticate("local", (err: any, user: any, info: any) => {
+      if (err) {
+        return res.status(500).json({ message: "Error del servidor" });
+      }
+      if (!user) {
+        return res.status(400).json({ message: info?.message || "Credenciales inválidas" });
+      }
+      req.logIn(user, (err) => {
+        if (err) {
+          return res.status(500).json({ message: "Error al iniciar sesión" });
+        }
+        return res.json(user);
+      });
+    })(req, res, next);
+  });
+
+  app.post("/api/logout", (req, res) => {
+    req.logout((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Error al cerrar sesión" });
+      }
+      res.json({ message: "Sesión cerrada correctamente" });
+    });
+  });
+
+  app.post("/api/register", async (req, res) => {
+    try {
+      const userData = req.body;
+      // Verificar si el email ya existe
+      const existingUser = await storage.getUserByEmail(userData.email);
+      if (existingUser) {
+        return res.status(400).json({ message: "El email ya está registrado" });
+      }
+      
+      const newUser = await storage.createUser(userData);
+      req.logIn(newUser, (err) => {
+        if (err) {
+          return res.status(500).json({ message: "Error al iniciar sesión después del registro" });
+        }
+        return res.json(newUser);
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Error al crear usuario" });
+    }
+  });
 
   // Middleware para verificar autenticación
   const requireAuth = (req: any, res: any, next: any) => {
@@ -258,6 +307,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener usuario actual
+  app.get("/api/user", (req, res) => {
+    if (req.isAuthenticated()) {
+      res.json(req.user);
+    } else {
+      res.status(401).json({ message: "No autorizado" });
+    }
+  });
+
   // Ruta para completar registro extendido
   app.put("/api/user/complete-registration", requireAuth, async (req, res) => {
     try {
@@ -296,6 +354,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta simplificada para estadísticas del dashboard (sin userId en params)
+  app.get("/api/dashboard/stats", requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.query;
+      const userIdNum = userId ? parseInt(userId as string) : req.user.id;
+      
+      if (req.user.id !== userIdNum && req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
+      const stats = await storage.getDashboardStats(userIdNum);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener estadísticas" });
+    }
+  });
+
   // Ruta para obtener eventos del calendario
   app.get("/api/calendario/:userId", requireAuth, async (req, res) => {
     try {
@@ -311,15 +385,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta simplificada para calendario
+  app.get("/api/calendario", requireAuth, async (req, res) => {
+    try {
+      const { userId, fecha } = req.query;
+      const userIdNum = userId ? parseInt(userId as string) : req.user.id;
+      
+      if (req.user.id !== userIdNum && req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
+      const eventos = await storage.getEventosCalendario(userIdNum, fecha as string);
+      res.json(eventos);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener eventos del calendario" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // Configurar WebSocket para chat en tiempo real
-  const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
+  const wss = new WebSocketServer({ 
+    server: httpServer, 
+    path: "/ws",
+    verifyClient: () => true // Permitir todas las conexiones por ahora
+  });
   
   const clients = new Map<number, WebSocket>();
 
   wss.on("connection", (ws, req) => {
     let userId: number | null = null;
+    console.log('Nueva conexión WebSocket establecida');
 
     ws.on("message", async (data) => {
       try {
@@ -327,8 +422,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (message.type === "authenticate") {
           userId = message.userId;
-          clients.set(userId, ws);
-          console.log(`Usuario ${userId} conectado al chat`);
+          if (userId) {
+            clients.set(userId, ws);
+            console.log(`Usuario ${userId} conectado al chat`);
+            // Confirmar autenticación
+            ws.send(JSON.stringify({
+              type: "authenticated",
+              userId: userId
+            }));
+          }
         }
         
         if (message.type === "chat_message" && userId) {
