@@ -46,8 +46,7 @@ export const rutinas = pgTable("rutinas", {
   nombre: text("nombre").notNull(),
   descripcion: text("descripcion"),
   dificultad: text("dificultad").notNull(),
-  duracionTotal: integer("duracion_total"), // en minutos
-  caloriasTotal: integer("calorias_total"),
+  tiempoEstimado: integer("tiempo_estimado").default(60), // en minutos
   imagenUrl: text("imagen_url"),
   creadoPor: integer("creado_por").references(() => users.id),
   esPublica: boolean("es_publica").default(false),
