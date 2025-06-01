@@ -115,6 +115,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysSinceLastProgress = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    // Debug logs
+    console.log('Last progress date:', lastProgressDate);
+    console.log('Today:', today);
+    console.log('Days since last progress:', daysSinceLastProgress);
+    console.log('Can edit?', daysSinceLastProgress <= 7);
+    
     return daysSinceLastProgress <= 7;
   };
 
