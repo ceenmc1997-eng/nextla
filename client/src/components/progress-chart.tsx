@@ -316,7 +316,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     setIsDialogOpen(true);
                   }}>
                     <Plus className="w-4 h-4 mr-2" />
-                    {hasData ? "Nuevo progreso" : "Agregar progreso"}
+                    Agregar progreso
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-md">
