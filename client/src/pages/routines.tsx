@@ -21,6 +21,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { format, addDays, startOfWeek, isSameDay, parseISO } from "date-fns";
 import { es } from "date-fns/locale";
+import MobileHeader from "@/components/mobile-header";
+import BottomNavigation from "@/components/bottom-navigation";
 
 interface RutinaWithDetails extends Rutina {
   ejerciciosDetalle?: Ejercicio[];
@@ -221,6 +223,10 @@ export default function RoutinesPage() {
   const [activeWorkout, setActiveWorkout] = useState<{ rutina: RutinaAsignada; rutinaCompletada: RutinaCompletada } | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
+  if (!user) {
+    return null;
+  }
+
   // Obtener rutinas del usuario
   const { data: rutinasUsuario = [] } = useQuery({
     queryKey: ['/api/rutinas/usuario'],
@@ -344,13 +350,17 @@ export default function RoutinesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4 pb-20">
-      <div className="max-w-md mx-auto space-y-6">
-        {/* Header */}
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Rutinas</h1>
-          <p className="text-gray-600">Gestiona y realiza tus entrenamientos</p>
-        </div>
+    <div className="min-h-screen bg-gray-50">
+      <MobileHeader user={user} />
+      
+      <main className="pb-20">
+        <div className="p-4">
+          <div className="max-w-md mx-auto space-y-6">
+            {/* Header */}
+            <div className="text-center">
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">Rutinas</h1>
+              <p className="text-gray-600">Gestiona y realiza tus entrenamientos</p>
+            </div>
 
         {user?.rol === 'entrenador' && (
           <div className="flex justify-end">
@@ -583,7 +593,11 @@ export default function RoutinesPage() {
             </div>
           </TabsContent>
         </Tabs>
-      </div>
+          </div>
+        </div>
+      </main>
+      
+      <BottomNavigation currentPath="/routines" />
     </div>
   );
 }
