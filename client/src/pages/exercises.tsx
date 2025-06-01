@@ -1,10 +1,9 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dumbbell, Clock, Zap, Target, Search } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import type { Ejercicio } from "@shared/schema";
@@ -12,12 +11,9 @@ import type { Ejercicio } from "@shared/schema";
 export default function ExercisesPage() {
   const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterParte, setFilterParte] = useState("");
-  const [filterDificultad, setFilterDificultad] = useState("");
-  const [filterEquipamiento, setFilterEquipamiento] = useState("");
 
   const { data: ejercicios = [], isLoading } = useQuery<Ejercicio[]>({
-    queryKey: ["/api/ejercicios", { parteCuerpo: filterParte, dificultad: filterDificultad, equipamiento: filterEquipamiento }],
+    queryKey: ["/api/ejercicios"],
     enabled: !!user,
   });
 
@@ -59,59 +55,16 @@ export default function ExercisesPage() {
           </div>
         </div>
 
-        {/* Filters */}
+        {/* Search */}
         <div className="bg-white rounded-lg shadow-sm p-6 mb-6">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-              <Input
-                placeholder="Buscar ejercicios..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            
-            <Select value={filterParte} onValueChange={setFilterParte}>
-              <SelectTrigger>
-                <SelectValue placeholder="Parte del cuerpo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Todas las partes</SelectItem>
-                <SelectItem value="pecho">Pecho</SelectItem>
-                <SelectItem value="espalda">Espalda</SelectItem>
-                <SelectItem value="brazos">Brazos</SelectItem>
-                <SelectItem value="hombros">Hombros</SelectItem>
-                <SelectItem value="piernas">Piernas</SelectItem>
-                <SelectItem value="core">Core</SelectItem>
-                <SelectItem value="cardio">Cardio</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={filterDificultad} onValueChange={setFilterDificultad}>
-              <SelectTrigger>
-                <SelectValue placeholder="Dificultad" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Todas</SelectItem>
-                <SelectItem value="principiante">Principiante</SelectItem>
-                <SelectItem value="intermedio">Intermedio</SelectItem>
-                <SelectItem value="avanzado">Avanzado</SelectItem>
-              </SelectContent>
-            </Select>
-
-            <Select value={filterEquipamiento} onValueChange={setFilterEquipamiento}>
-              <SelectTrigger>
-                <SelectValue placeholder="Equipamiento" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">Todos</SelectItem>
-                <SelectItem value="casa">En casa</SelectItem>
-                <SelectItem value="gimnasio">Gimnasio</SelectItem>
-                <SelectItem value="pesas">Pesas</SelectItem>
-                <SelectItem value="maquinas">Máquinas</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="relative">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+            <Input
+              placeholder="Buscar ejercicios..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10"
+            />
           </div>
         </div>
 
@@ -154,22 +107,28 @@ export default function ExercisesPage() {
 
                 <CardContent>
                   <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm">{ejercicio.duracion}min</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Dumbbell className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm">{ejercicio.series}x{ejercicio.repeticiones}</span>
-                    </div>
+                    {ejercicio.duracion && (
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-gray-500" />
+                        <span className="text-sm">{ejercicio.duracion}min</span>
+                      </div>
+                    )}
+                    {ejercicio.series && ejercicio.repeticiones && (
+                      <div className="flex items-center gap-2">
+                        <Dumbbell className="h-4 w-4 text-gray-500" />
+                        <span className="text-sm">{ejercicio.series}x{ejercicio.repeticiones}</span>
+                      </div>
+                    )}
                     <div className="flex items-center gap-2">
                       <Target className="h-4 w-4 text-gray-500" />
                       <span className="text-sm capitalize">{ejercicio.parteCuerpo}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Zap className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm">{ejercicio.calorias} cal</span>
-                    </div>
+                    {ejercicio.calorias && (
+                      <div className="flex items-center gap-2">
+                        <Zap className="h-4 w-4 text-gray-500" />
+                        <span className="text-sm">{ejercicio.calorias} cal</span>
+                      </div>
+                    )}
                   </div>
 
                   <Button className="w-full" size="sm">
