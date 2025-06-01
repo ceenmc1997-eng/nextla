@@ -22,7 +22,11 @@ import {
   Dumbbell,
   ArrowLeft,
   Image as ImageIcon,
-  Filter
+  Filter,
+  Timer,
+  BarChart3,
+  Users,
+  Star
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -52,41 +56,41 @@ const ejercicioFormSchema = z.object({
   repeticiones: z.number().optional(),
   series: z.number().optional(),
   descanso: z.number().optional(),
+  calorias: z.number().optional(),
   imagenUrl: z.string().optional(),
-  videoUrl: z.string().optional(),
-  calorias: z.number().optional()
+  videoUrl: z.string().optional()
 });
 
+type View = 'categorias' | 'ejercicios' | 'preview';
+
 export default function ExercisesPage() {
+  const [location, navigate] = useLocation();
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [location, setLocation] = useLocation();
-  
-  const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
+
+  const [currentView, setCurrentView] = useState<View>('categorias');
+  const [selectedCategory, setSelectedCategory] = useState<Categoria | null>(null);
   const [selectedExercise, setSelectedExercise] = useState<Ejercicio | null>(null);
-  const [showCategoryForm, setShowCategoryForm] = useState(false);
-  const [showExerciseForm, setShowExerciseForm] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
+  const [showExerciseDialog, setShowExerciseDialog] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Categoria | null>(null);
   const [editingExercise, setEditingExercise] = useState<Ejercicio | null>(null);
 
-  if (!user) {
-    setLocation("/auth");
-    return null;
-  }
+  const isTrainer = user?.rol === "entrenador";
 
   // Queries
-  const { data: categorias = [], isLoading: loadingCategorias } = useQuery<Categoria[]>({
+  const { data: categories = [] } = useQuery<Categoria[]>({
     queryKey: ["/api/categorias"],
   });
 
-  const { data: ejercicios = [], isLoading: loadingEjercicios } = useQuery<Ejercicio[]>({
+  const { data: exercises = [] } = useQuery<Ejercicio[]>({
     queryKey: ["/api/ejercicios"],
   });
 
-  // Mutations for categories
-  const createCategoriaMutation = useMutation({
+  // Mutations
+  const createCategoryMutation = useMutation({
     mutationFn: async (data: InsertCategoria) => {
       const response = await fetch("/api/categorias", {
         method: "POST",
@@ -98,12 +102,13 @@ export default function ExercisesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categorias"] });
-      setShowCategoryForm(false);
+      setShowCategoryDialog(false);
+      setEditingCategory(null);
       toast({ title: "Categoría creada exitosamente" });
     },
   });
 
-  const updateCategoriaMutation = useMutation({
+  const updateCategoryMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: InsertCategoria }) => {
       const response = await fetch(`/api/categorias/${id}`, {
         method: "PUT",
@@ -115,28 +120,13 @@ export default function ExercisesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/categorias"] });
+      setShowCategoryDialog(false);
       setEditingCategory(null);
-      setShowCategoryForm(false);
       toast({ title: "Categoría actualizada exitosamente" });
     },
   });
 
-  const deleteCategoriaMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const response = await fetch(`/api/categorias/${id}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) throw new Error("Error al eliminar categoría");
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/categorias"] });
-      toast({ title: "Categoría eliminada exitosamente" });
-    },
-  });
-
-  // Mutations for exercises
-  const createEjercicioMutation = useMutation({
+  const createExerciseMutation = useMutation({
     mutationFn: async (data: InsertEjercicio) => {
       const response = await fetch("/api/ejercicios", {
         method: "POST",
@@ -148,12 +138,13 @@ export default function ExercisesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
-      setShowExerciseForm(false);
+      setShowExerciseDialog(false);
+      setEditingExercise(null);
       toast({ title: "Ejercicio creado exitosamente" });
     },
   });
 
-  const updateEjercicioMutation = useMutation({
+  const updateExerciseMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: InsertEjercicio }) => {
       const response = await fetch(`/api/ejercicios/${id}`, {
         method: "PUT",
@@ -165,27 +156,13 @@ export default function ExercisesPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
+      setShowExerciseDialog(false);
       setEditingExercise(null);
-      setShowExerciseForm(false);
       toast({ title: "Ejercicio actualizado exitosamente" });
     },
   });
 
-  const deleteEjercicioMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const response = await fetch(`/api/ejercicios/${id}`, {
-        method: "DELETE",
-      });
-      if (!response.ok) throw new Error("Error al eliminar ejercicio");
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
-      toast({ title: "Ejercicio eliminado exitosamente" });
-    },
-  });
-
-  // Form handlers
+  // Forms
   const categoryForm = useForm<z.infer<typeof categoriaFormSchema>>({
     resolver: zodResolver(categoriaFormSchema),
     defaultValues: {
@@ -194,7 +171,7 @@ export default function ExercisesPage() {
       icono: "💪",
       imagenUrl: "",
       color: "bg-indigo-100 text-indigo-800"
-    }
+    },
   });
 
   const exerciseForm = useForm<z.infer<typeof ejercicioFormSchema>>({
@@ -211,470 +188,399 @@ export default function ExercisesPage() {
       repeticiones: 0,
       series: 0,
       descanso: 0,
+      calorias: 0,
       imagenUrl: "",
-      videoUrl: "",
-      calorias: 0
-    }
+      videoUrl: ""
+    },
   });
 
-  // Filter exercises by category and search
-  const filteredEjercicios = ejercicios.filter((ejercicio) => {
-    const matchesCategory = selectedCategory ? ejercicio.categoriaId === selectedCategory : true;
-    const matchesSearch = ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         (ejercicio.descripcion && ejercicio.descripcion.toLowerCase().includes(searchTerm.toLowerCase()));
-    return matchesCategory && matchesSearch;
-  });
-
-  const handleCategorySubmit = (data: z.infer<typeof categoriaFormSchema>) => {
+  const onCategorySubmit = (values: z.infer<typeof categoriaFormSchema>) => {
     if (editingCategory) {
-      updateCategoriaMutation.mutate({ id: editingCategory.id, data });
+      updateCategoryMutation.mutate({ id: editingCategory.id, data: values });
     } else {
-      createCategoriaMutation.mutate(data);
+      createCategoryMutation.mutate(values);
     }
   };
 
-  const handleExerciseSubmit = (data: z.infer<typeof ejercicioFormSchema>) => {
+  const onExerciseSubmit = (values: z.infer<typeof ejercicioFormSchema>) => {
     if (editingExercise) {
-      updateEjercicioMutation.mutate({ id: editingExercise.id, data });
+      updateExerciseMutation.mutate({ id: editingExercise.id, data: values });
     } else {
-      createEjercicioMutation.mutate(data);
+      createExerciseMutation.mutate(values);
     }
   };
 
-  const getDifficultyColor = (dificultad: string) => {
-    switch (dificultad) {
-      case "principiante": return "bg-green-100 text-green-800";
-      case "intermedio": return "bg-yellow-100 text-yellow-800";
-      case "avanzado": return "bg-red-100 text-red-800";
-      default: return "bg-gray-100 text-gray-800";
+  const handleCategoryClick = (category: Categoria) => {
+    setSelectedCategory(category);
+    setCurrentView('ejercicios');
+  };
+
+  const handleExerciseClick = (exercise: Ejercicio) => {
+    setSelectedExercise(exercise);
+    setCurrentView('preview');
+  };
+
+  const handleBack = () => {
+    if (currentView === 'preview') {
+      setCurrentView('ejercicios');
+      setSelectedExercise(null);
+    } else if (currentView === 'ejercicios') {
+      setCurrentView('categorias');
+      setSelectedCategory(null);
     }
   };
 
-  const currentPath = location;
+  const filteredExercises = exercises.filter(exercise => {
+    if (selectedCategory && exercise.categoriaId !== selectedCategory.id) return false;
+    if (searchQuery) {
+      return exercise.nombre.toLowerCase().includes(searchQuery.toLowerCase()) ||
+             exercise.descripcion?.toLowerCase().includes(searchQuery.toLowerCase());
+    }
+    return true;
+  });
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'principiante': return 'bg-green-100 text-green-800';
+      case 'intermedio': return 'bg-yellow-100 text-yellow-800';
+      case 'avanzado': return 'bg-red-100 text-red-800';
+      default: return 'bg-gray-100 text-gray-800';
+    }
+  };
+
+  const getDifficultyStars = (difficulty: string) => {
+    switch (difficulty) {
+      case 'principiante': return 1;
+      case 'intermedio': return 2;
+      case 'avanzado': return 3;
+      default: return 1;
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900">Inicia sesión</h2>
+          <p className="text-gray-600">Debes iniciar sesión para ver los ejercicios</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
       
-      <main className="pb-20 pt-16">
-        <div className="px-4 py-6">
-          {/* Header Section */}
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-                Ejercicios
-              </h1>
-              <p className="text-gray-600 dark:text-gray-400">
-                {selectedCategory ? "Ejercicios por categoría" : "Explora todos los ejercicios disponibles"}
-              </p>
-            </div>
-            
-            {user.rol === "entrenador" && (
-              <div className="flex space-x-2">
-                <Button
-                  onClick={() => {
-                    setEditingCategory(null);
-                    categoryForm.reset();
-                    setShowCategoryForm(true);
-                  }}
-                  size="sm"
-                  className="bg-indigo-600 hover:bg-indigo-700"
-                >
-                  <Plus className="w-4 h-4 mr-1" />
-                  Categoría
-                </Button>
-                <Button
-                  onClick={() => {
-                    setEditingExercise(null);
-                    exerciseForm.reset();
-                    setShowExerciseForm(true);
-                  }}
-                  size="sm"
-                  variant="outline"
-                >
-                  <Plus className="w-4 h-4 mr-1" />
-                  Ejercicio
-                </Button>
-              </div>
+      <div className="pt-16 pb-20 px-4">
+        {/* Header with back button and title */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            {currentView !== 'categorias' && (
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={handleBack}
+                className="p-2"
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </Button>
             )}
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                {currentView === 'categorias' && 'Workout types'}
+                {currentView === 'ejercicios' && selectedCategory?.nombre}
+                {currentView === 'preview' && selectedExercise?.nombre}
+              </h1>
+              {currentView === 'ejercicios' && (
+                <p className="text-sm text-gray-500">
+                  {filteredExercises.length} ejercicios disponibles
+                </p>
+              )}
+            </div>
           </div>
+          
+          {isTrainer && currentView !== 'preview' && (
+            <Button 
+              onClick={() => {
+                if (currentView === 'categorias') {
+                  setEditingCategory(null);
+                  categoryForm.reset();
+                  setShowCategoryDialog(true);
+                } else {
+                  setEditingExercise(null);
+                  exerciseForm.reset();
+                  setShowExerciseDialog(true);
+                }
+              }}
+              size="sm"
+              className="bg-blue-600 hover:bg-blue-700"
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              {currentView === 'categorias' ? 'Categoría' : 'Ejercicio'}
+            </Button>
+          )}
+        </div>
 
-          {/* Search Bar */}
+        {/* Search bar for exercises */}
+        {currentView === 'ejercicios' && (
           <div className="relative mb-6">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
             <Input
               placeholder="Buscar ejercicios..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10 bg-white"
             />
           </div>
+        )}
 
-          {/* Categories Section */}
-          {!selectedCategory && (
-            <div className="mb-8">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  Categorías de Ejercicio
-                </h2>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setSelectedCategory(null)}
-                >
-                  Ver todos
-                </Button>
+        {/* Categories View */}
+        {currentView === 'categorias' && (
+          <div className="space-y-4">
+            <div className="overflow-x-auto">
+              <div className="flex gap-4 pb-4" style={{ width: 'max-content' }}>
+                {categories.map((category) => (
+                  <Card 
+                    key={category.id} 
+                    className="flex-shrink-0 w-48 h-32 cursor-pointer hover:shadow-lg transition-all duration-200 bg-gradient-to-br from-gray-100 to-gray-200 border-0 overflow-hidden"
+                    onClick={() => handleCategoryClick(category)}
+                  >
+                    <CardContent className="p-0 h-full relative">
+                      {category.imagenUrl ? (
+                        <img 
+                          src={category.imagenUrl} 
+                          alt={category.nombre}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                          <span className="text-4xl">{category.icono}</span>
+                        </div>
+                      )}
+                      <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-4">
+                        <h3 className="text-white font-semibold text-lg">{category.nombre}</h3>
+                        <p className="text-white text-sm opacity-90">
+                          {exercises.filter(e => e.categoriaId === category.id).length} exercises
+                        </p>
+                      </div>
+                      {isTrainer && (
+                        <div className="absolute top-2 right-2">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingCategory(category);
+                              categoryForm.reset({
+                                nombre: category.nombre,
+                                descripcion: category.descripcion || "",
+                                icono: category.icono,
+                                imagenUrl: category.imagenUrl || "",
+                                color: category.color || "bg-indigo-100 text-indigo-800"
+                              });
+                              setShowCategoryDialog(true);
+                            }}
+                            className="p-1 h-6 w-6 bg-white/20 hover:bg-white/30"
+                          >
+                            <Edit className="h-3 w-3 text-white" />
+                          </Button>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
-              
-              {loadingCategorias ? (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {[...Array(4)].map((_, i) => (
-                    <div key={i} className="animate-pulse">
-                      <div className="bg-gray-200 dark:bg-gray-700 rounded-2xl h-32"></div>
+            </div>
+          </div>
+        )}
+
+        {/* Exercises List View */}
+        {currentView === 'ejercicios' && (
+          <div className="space-y-4">
+            {filteredExercises.map((exercise) => (
+              <Card 
+                key={exercise.id} 
+                className="cursor-pointer hover:shadow-lg transition-all duration-200 border-0 bg-white"
+                onClick={() => handleExerciseClick(exercise)}
+              >
+                <CardContent className="p-4">
+                  <div className="flex gap-4">
+                    <div className="flex-shrink-0">
+                      {exercise.imagenUrl ? (
+                        <img 
+                          src={exercise.imagenUrl} 
+                          alt={exercise.nombre}
+                          className="w-16 h-16 rounded-lg object-cover"
+                        />
+                      ) : (
+                        <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                          <Dumbbell className="h-8 w-8 text-white" />
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {categorias.map((categoria) => (
-                    <Card
-                      key={categoria.id}
-                      className="cursor-pointer hover:shadow-lg transition-all duration-200 border-0 rounded-2xl overflow-hidden"
-                      onClick={() => setSelectedCategory(categoria.id)}
-                    >
-                      <div className="relative h-32 bg-gradient-to-br from-indigo-500 to-purple-600">
-                        {categoria.imagenUrl ? (
-                          <img
-                            src={categoria.imagenUrl}
-                            alt={categoria.nombre}
-                            className="w-full h-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex items-center justify-center h-full">
-                            <span className="text-4xl">{categoria.icono}</span>
-                          </div>
-                        )}
-                        
-                        {user.rol === "entrenador" && (
-                          <div className="absolute top-2 right-2 flex space-x-1">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="w-8 h-8 p-0 bg-white bg-opacity-20 hover:bg-opacity-30"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingCategory(categoria);
-                                categoryForm.reset({
-                                  nombre: categoria.nombre,
-                                  descripcion: categoria.descripcion || "",
-                                  icono: categoria.icono,
-                                  imagenUrl: categoria.imagenUrl || "",
-                                  color: categoria.color
-                                });
-                                setShowCategoryForm(true);
-                              }}
-                            >
-                              <Edit className="w-3 h-3 text-white" />
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="w-8 h-8 p-0 bg-white bg-opacity-20 hover:bg-opacity-30"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (confirm("¿Estás seguro de eliminar esta categoría?")) {
-                                  deleteCategoriaMutation.mutate(categoria.id);
-                                }
-                              }}
-                            >
-                              <Trash2 className="w-3 h-3 text-white" />
-                            </Button>
-                          </div>
+                    
+                    <div className="flex-1 space-y-2">
+                      <div className="flex items-start justify-between">
+                        <h3 className="font-semibold text-gray-900">{exercise.nombre}</h3>
+                        {isTrainer && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingExercise(exercise);
+                              exerciseForm.reset({
+                                nombre: exercise.nombre,
+                                descripcion: exercise.descripcion || "",
+                                instrucciones: exercise.instrucciones || "",
+                                categoriaId: exercise.categoriaId,
+                                parteCuerpo: exercise.parteCuerpo,
+                                dificultad: exercise.dificultad,
+                                equipamiento: exercise.equipamiento || "",
+                                duracion: exercise.duracion || 0,
+                                repeticiones: exercise.repeticiones || 0,
+                                series: exercise.series || 0,
+                                descanso: exercise.descanso || 0,
+                                calorias: exercise.calorias || 0,
+                                imagenUrl: exercise.imagenUrl || "",
+                                videoUrl: exercise.videoUrl || ""
+                              });
+                              setShowExerciseDialog(true);
+                            }}
+                            className="p-1 h-6 w-6"
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
                         )}
                       </div>
                       
-                      <CardContent className="p-4">
-                        <h3 className="font-semibold text-gray-900 dark:text-white mb-1">
-                          {categoria.nombre}
-                        </h3>
-                        <p className="text-sm text-gray-500 dark:text-gray-400">
-                          {ejercicios.filter(e => e.categoriaId === categoria.id).length} ejercicios
-                        </p>
-                      </CardContent>
-                    </Card>
-                  ))}
+                      <p className="text-sm text-gray-600 line-clamp-2">{exercise.descripcion}</p>
+                      
+                      <div className="flex items-center gap-3 text-xs text-gray-500">
+                        <div className="flex items-center gap-1">
+                          <Badge variant="secondary" className="text-xs px-2 py-1">
+                            {exercise.parteCuerpo}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Timer className="h-3 w-3" />
+                          {exercise.duracion || 0}min
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {Array.from({ length: getDifficultyStars(exercise.dificultad) }).map((_, i) => (
+                            <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+                          ))}
+                          <span className="ml-1 text-xs">{exercise.dificultad}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Exercise Preview */}
+        {currentView === 'preview' && selectedExercise && (
+          <div className="space-y-6">
+            <div className="relative">
+              {selectedExercise.imagenUrl ? (
+                <img 
+                  src={selectedExercise.imagenUrl} 
+                  alt={selectedExercise.nombre}
+                  className="w-full h-64 rounded-xl object-cover"
+                />
+              ) : (
+                <div className="w-full h-64 rounded-xl bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                  <Dumbbell className="h-16 w-16 text-white" />
                 </div>
               )}
-            </div>
-          )}
-
-          {/* Back to Categories Button */}
-          {selectedCategory && (
-            <div className="mb-6">
-              <Button
-                variant="ghost"
-                onClick={() => setSelectedCategory(null)}
-                className="mb-4"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Volver a categorías
-              </Button>
-              <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
-                {categorias.find(c => c.id === selectedCategory)?.nombre} - Ejercicios
-              </h2>
-            </div>
-          )}
-
-          {/* Exercises Grid */}
-          {loadingEjercicios ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[...Array(6)].map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <div className="h-48 bg-gray-200 dark:bg-gray-700 rounded-t-lg"></div>
-                  <CardHeader>
-                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4"></div>
-                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2"></div>
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredEjercicios.map((ejercicio) => (
-                <Card 
-                  key={ejercicio.id} 
-                  className="overflow-hidden hover:shadow-lg transition-all duration-200 cursor-pointer"
-                  onClick={() => setSelectedExercise(ejercicio)}
-                >
-                  <div className="relative h-48 bg-gray-100 dark:bg-gray-800">
-                    {ejercicio.imagenUrl ? (
-                      <img
-                        src={ejercicio.imagenUrl}
-                        alt={ejercicio.nombre}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex items-center justify-center h-full">
-                        <Dumbbell className="w-12 h-12 text-gray-400" />
-                      </div>
-                    )}
-                    
-                    {user.rol === "entrenador" && (
-                      <div className="absolute top-2 right-2 flex space-x-1">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="w-8 h-8 p-0 bg-white bg-opacity-80 hover:bg-opacity-100"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setEditingExercise(ejercicio);
-                            exerciseForm.reset({
-                              nombre: ejercicio.nombre,
-                              descripcion: ejercicio.descripcion || "",
-                              instrucciones: ejercicio.instrucciones || "",
-                              categoriaId: ejercicio.categoriaId,
-                              parteCuerpo: ejercicio.parteCuerpo,
-                              dificultad: ejercicio.dificultad as "principiante" | "intermedio" | "avanzado",
-                              equipamiento: ejercicio.equipamiento || "",
-                              duracion: ejercicio.duracion || 0,
-                              repeticiones: ejercicio.repeticiones || 0,
-                              series: ejercicio.series || 0,
-                              descanso: ejercicio.descanso || 0,
-                              imagenUrl: ejercicio.imagenUrl || "",
-                              videoUrl: ejercicio.videoUrl || "",
-                              calorias: ejercicio.calorias || 0
-                            });
-                            setShowExerciseForm(true);
-                          }}
-                        >
-                          <Edit className="w-3 h-3" />
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="w-8 h-8 p-0 bg-white bg-opacity-80 hover:bg-opacity-100"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            if (confirm("¿Estás seguro de eliminar este ejercicio?")) {
-                              deleteEjercicioMutation.mutate(ejercicio.id);
-                            }
-                          }}
-                        >
-                          <Trash2 className="w-3 h-3 text-red-600" />
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                  
-                  <CardHeader className="pb-2">
-                    <div className="flex justify-between items-start">
-                      <CardTitle className="text-lg text-gray-900 dark:text-white">
-                        {ejercicio.nombre}
-                      </CardTitle>
-                      <Badge className={getDifficultyColor(ejercicio.dificultad)}>
-                        {ejercicio.dificultad}
-                      </Badge>
+              <div className="absolute bottom-4 left-4 right-4">
+                <div className="flex gap-4">
+                  <div className="bg-black/60 backdrop-blur-sm rounded-lg px-3 py-2 text-white">
+                    <div className="flex items-center gap-1">
+                      <BarChart3 className="h-4 w-4" />
+                      <span className="text-sm font-medium">{selectedExercise.calorias || 0} kcal</span>
                     </div>
-                    
-                    <div className="flex items-center space-x-4 text-sm text-gray-500 dark:text-gray-400">
-                      {ejercicio.duracion && (
-                        <div className="flex items-center">
-                          <Clock className="w-4 h-4 mr-1" />
-                          {Math.floor(ejercicio.duracion / 60)}min
-                        </div>
-                      )}
-                      {ejercicio.repeticiones && (
-                        <div className="flex items-center">
-                          <Target className="w-4 h-4 mr-1" />
-                          {ejercicio.repeticiones} reps
-                        </div>
-                      )}
-                    </div>
-                    
-                    <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
-                      {ejercicio.descripcion}
-                    </p>
-                  </CardHeader>
-                </Card>
-              ))}
-            </div>
-          )}
-
-          {filteredEjercicios.length === 0 && !loadingEjercicios && (
-            <div className="text-center py-12">
-              <Dumbbell className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                No se encontraron ejercicios
-              </h3>
-              <p className="text-gray-500 dark:text-gray-400">
-                {selectedCategory 
-                  ? "No hay ejercicios en esta categoría"
-                  : "Intenta con otros términos de búsqueda"
-                }
-              </p>
-            </div>
-          )}
-        </div>
-      </main>
-
-      {/* Exercise Detail Modal */}
-      <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          {selectedExercise && (
-            <>
-              <DialogHeader>
-                <DialogTitle className="text-xl font-bold">
-                  {selectedExercise.nombre}
-                </DialogTitle>
-              </DialogHeader>
-              
-              <div className="space-y-6">
-                {selectedExercise.imagenUrl && (
-                  <div className="w-full h-64 rounded-lg overflow-hidden">
-                    <img
-                      src={selectedExercise.imagenUrl}
-                      alt={selectedExercise.nombre}
-                      className="w-full h-full object-cover"
-                    />
                   </div>
-                )}
-                
-                <div className="flex flex-wrap gap-2">
-                  <Badge className={getDifficultyColor(selectedExercise.dificultad)}>
-                    {selectedExercise.dificultad}
-                  </Badge>
-                  <Badge variant="outline">
-                    {selectedExercise.parteCuerpo}
-                  </Badge>
-                  {selectedExercise.equipamiento && (
-                    <Badge variant="outline">
-                      {selectedExercise.equipamiento}
-                    </Badge>
-                  )}
+                  <div className="bg-black/60 backdrop-blur-sm rounded-lg px-3 py-2 text-white">
+                    <div className="flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      <span className="text-sm font-medium">{selectedExercise.duracion || 0} mins</span>
+                    </div>
+                  </div>
                 </div>
-                
-                {selectedExercise.descripcion && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Descripción</h4>
-                    <p className="text-gray-600 dark:text-gray-400">
-                      {selectedExercise.descripcion}
-                    </p>
-                  </div>
-                )}
-                
-                {selectedExercise.instrucciones && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Instrucciones</h4>
-                    <p className="text-gray-600 dark:text-gray-400 whitespace-pre-line">
-                      {selectedExercise.instrucciones}
-                    </p>
-                  </div>
-                )}
-                
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {selectedExercise.series && (
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-indigo-600">
-                        {selectedExercise.series}
-                      </div>
-                      <div className="text-sm text-gray-500">Series</div>
-                    </div>
-                  )}
-                  {selectedExercise.repeticiones && (
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-indigo-600">
-                        {selectedExercise.repeticiones}
-                      </div>
-                      <div className="text-sm text-gray-500">Repeticiones</div>
-                    </div>
-                  )}
-                  {selectedExercise.duracion && (
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-indigo-600">
-                        {Math.floor(selectedExercise.duracion / 60)}
-                      </div>
-                      <div className="text-sm text-gray-500">Minutos</div>
-                    </div>
-                  )}
-                  {selectedExercise.calorias && (
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-indigo-600">
-                        {selectedExercise.calorias}
-                      </div>
-                      <div className="text-sm text-gray-500">Calorías</div>
-                    </div>
-                  )}
-                </div>
-                
-                {selectedExercise.videoUrl && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Video</h4>
-                    <Button
-                      onClick={() => window.open(selectedExercise.videoUrl, '_blank')}
-                      className="w-full"
-                    >
-                      <Play className="w-4 h-4 mr-2" />
-                      Ver video del ejercicio
-                    </Button>
-                  </div>
-                )}
               </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+            </div>
 
-      {/* Category Form Modal */}
-      <Dialog open={showCategoryForm} onOpenChange={setShowCategoryForm}>
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className="text-xs">
+                  {selectedExercise.dificultad}
+                </Badge>
+                <div className="flex items-center gap-1">
+                  {Array.from({ length: getDifficultyStars(selectedExercise.dificultad) }).map((_, i) => (
+                    <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  ))}
+                  <span className="text-sm text-gray-600 ml-1">4.8 (176 reviews)</span>
+                </div>
+              </div>
+
+              <div>
+                <h2 className="text-xl font-bold text-gray-900 mb-2">{selectedExercise.nombre}</h2>
+                <p className="text-gray-600">{selectedExercise.descripcion}</p>
+              </div>
+
+              {selectedExercise.instrucciones && (
+                <div>
+                  <h3 className="font-semibold text-gray-900 mb-2">Instrucciones</h3>
+                  <p className="text-gray-600">{selectedExercise.instrucciones}</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Target className="h-4 w-4 text-blue-600" />
+                    <span className="text-sm font-medium">Series</span>
+                  </div>
+                  <p className="text-lg font-bold">{selectedExercise.series || 0}</p>
+                </div>
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Timer className="h-4 w-4 text-green-600" />
+                    <span className="text-sm font-medium">Repeticiones</span>
+                  </div>
+                  <p className="text-lg font-bold">{selectedExercise.repeticiones || 0}</p>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <Button className="flex-1 bg-green-600 hover:bg-green-700">
+                  <Play className="h-4 w-4 mr-2" />
+                  Comenzar
+                </Button>
+                <Button variant="outline" className="px-6">
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Category Dialog */}
+      <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
               {editingCategory ? "Editar Categoría" : "Nueva Categoría"}
             </DialogTitle>
           </DialogHeader>
-          
           <Form {...categoryForm}>
-            <form onSubmit={categoryForm.handleSubmit(handleCategorySubmit)} className="space-y-4">
+            <form onSubmit={categoryForm.handleSubmit(onCategorySubmit)} className="space-y-4">
               <FormField
                 control={categoryForm.control}
                 name="nombre"
@@ -688,7 +594,6 @@ export default function ExercisesPage() {
                   </FormItem>
                 )}
               />
-              
               <FormField
                 control={categoryForm.control}
                 name="descripcion"
@@ -696,13 +601,12 @@ export default function ExercisesPage() {
                   <FormItem>
                     <FormLabel>Descripción</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Descripción opcional" {...field} />
+                      <Textarea placeholder="Descripción de la categoría" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
               <FormField
                 control={categoryForm.control}
                 name="icono"
@@ -716,36 +620,33 @@ export default function ExercisesPage() {
                   </FormItem>
                 )}
               />
-              
               <FormField
                 control={categoryForm.control}
                 name="imagenUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>URL de Imagen</FormLabel>
+                    <FormLabel>URL de la imagen</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://..." {...field} />
+                      <Input placeholder="https://ejemplo.com/imagen.jpg" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
-              <div className="flex space-x-2 pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowCategoryForm(false)}
-                  className="flex-1"
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={createCategoriaMutation.isPending || updateCategoriaMutation.isPending}
+              <div className="flex gap-2">
+                <Button 
+                  type="submit" 
+                  disabled={createCategoryMutation.isPending || updateCategoryMutation.isPending}
                   className="flex-1"
                 >
                   {editingCategory ? "Actualizar" : "Crear"}
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setShowCategoryDialog(false)}
+                >
+                  Cancelar
                 </Button>
               </div>
             </form>
@@ -753,18 +654,17 @@ export default function ExercisesPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Exercise Form Modal */}
-      <Dialog open={showExerciseForm} onOpenChange={setShowExerciseForm}>
+      {/* Exercise Dialog */}
+      <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
             </DialogTitle>
           </DialogHeader>
-          
           <Form {...exerciseForm}>
-            <form onSubmit={exerciseForm.handleSubmit(handleExerciseSubmit)} className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form onSubmit={exerciseForm.handleSubmit(onExerciseSubmit)} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
                 <FormField
                   control={exerciseForm.control}
                   name="nombre"
@@ -778,23 +678,25 @@ export default function ExercisesPage() {
                     </FormItem>
                   )}
                 />
-                
                 <FormField
                   control={exerciseForm.control}
                   name="categoriaId"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Categoría</FormLabel>
-                      <Select onValueChange={(value) => field.onChange(Number(value))} value={field.value?.toString()}>
+                      <Select 
+                        onValueChange={(value) => field.onChange(parseInt(value))} 
+                        defaultValue={field.value?.toString()}
+                      >
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Selecciona una categoría" />
+                            <SelectValue placeholder="Seleccionar categoría" />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {categorias.map((categoria) => (
-                            <SelectItem key={categoria.id} value={categoria.id.toString()}>
-                              {categoria.icono} {categoria.nombre}
+                          {categories.map((category) => (
+                            <SelectItem key={category.id} value={category.id.toString()}>
+                              {category.nombre}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -804,7 +706,7 @@ export default function ExercisesPage() {
                   )}
                 />
               </div>
-              
+
               <FormField
                 control={exerciseForm.control}
                 name="descripcion"
@@ -818,7 +720,7 @@ export default function ExercisesPage() {
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={exerciseForm.control}
                 name="instrucciones"
@@ -826,51 +728,37 @@ export default function ExercisesPage() {
                   <FormItem>
                     <FormLabel>Instrucciones</FormLabel>
                     <FormControl>
-                      <Textarea placeholder="Instrucciones paso a paso" {...field} />
+                      <Textarea placeholder="Instrucciones detalladas" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <div className="grid grid-cols-3 gap-4">
                 <FormField
                   control={exerciseForm.control}
                   name="parteCuerpo"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Parte del Cuerpo</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecciona" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="pecho">Pecho</SelectItem>
-                          <SelectItem value="espalda">Espalda</SelectItem>
-                          <SelectItem value="hombros">Hombros</SelectItem>
-                          <SelectItem value="brazos">Brazos</SelectItem>
-                          <SelectItem value="piernas">Piernas</SelectItem>
-                          <SelectItem value="core">Core</SelectItem>
-                          <SelectItem value="cardio">Cardio</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <FormLabel>Parte del cuerpo</FormLabel>
+                      <FormControl>
+                        <Input placeholder="pecho, espalda, etc." {...field} />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
                 <FormField
                   control={exerciseForm.control}
                   name="dificultad"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Dificultad</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger>
-                            <SelectValue placeholder="Selecciona" />
+                            <SelectValue />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
@@ -883,32 +771,22 @@ export default function ExercisesPage() {
                     </FormItem>
                   )}
                 />
-              </div>
-              
-              <FormField
-                control={exerciseForm.control}
-                name="equipamiento"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Equipamiento</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+                <FormField
+                  control={exerciseForm.control}
+                  name="equipamiento"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Equipamiento</FormLabel>
                       <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecciona" />
-                        </SelectTrigger>
+                        <Input placeholder="gimnasio, casa, etc." {...field} />
                       </FormControl>
-                      <SelectContent>
-                        <SelectItem value="casa">Casa</SelectItem>
-                        <SelectItem value="gimnasio">Gimnasio</SelectItem>
-                        <SelectItem value="ambos">Ambos</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-4 gap-4">
                 <FormField
                   control={exerciseForm.control}
                   name="series"
@@ -916,13 +794,17 @@ export default function ExercisesPage() {
                     <FormItem>
                       <FormLabel>Series</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="3" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
+                        <Input 
+                          type="number" 
+                          placeholder="3" 
+                          {...field} 
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
                 <FormField
                   control={exerciseForm.control}
                   name="repeticiones"
@@ -930,101 +812,83 @@ export default function ExercisesPage() {
                     <FormItem>
                       <FormLabel>Repeticiones</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="12" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
+                        <Input 
+                          type="number" 
+                          placeholder="12" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
                 <FormField
                   control={exerciseForm.control}
                   name="duracion"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Duración (seg)</FormLabel>
+                      <FormLabel>Duración (min)</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="60" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
+                        <Input 
+                          type="number" 
+                          placeholder="30" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                
                 <FormField
                   control={exerciseForm.control}
-                  name="descanso"
+                  name="calorias"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Descanso (seg)</FormLabel>
+                      <FormLabel>Calorías</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="30" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
+                        <Input 
+                          type="number" 
+                          placeholder="100" 
+                          {...field}
+                          onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
               </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField
-                  control={exerciseForm.control}
-                  name="imagenUrl"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>URL de Imagen</FormLabel>
-                      <FormControl>
-                        <Input placeholder="https://..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                
-                <FormField
-                  control={exerciseForm.control}
-                  name="videoUrl"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>URL de Video</FormLabel>
-                      <FormControl>
-                        <Input placeholder="https://..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              
+
               <FormField
                 control={exerciseForm.control}
-                name="calorias"
+                name="imagenUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Calorías estimadas</FormLabel>
+                    <FormLabel>URL de la imagen</FormLabel>
                     <FormControl>
-                      <Input type="number" placeholder="50" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
+                      <Input placeholder="https://ejemplo.com/imagen.jpg" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
-              <div className="flex space-x-2 pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setShowExerciseForm(false)}
-                  className="flex-1"
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+
+              <div className="flex gap-2">
+                <Button 
+                  type="submit" 
+                  disabled={createExerciseMutation.isPending || updateExerciseMutation.isPending}
                   className="flex-1"
                 >
                   {editingExercise ? "Actualizar" : "Crear"}
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => setShowExerciseDialog(false)}
+                >
+                  Cancelar
                 </Button>
               </div>
             </form>
@@ -1032,7 +896,7 @@ export default function ExercisesPage() {
         </DialogContent>
       </Dialog>
 
-      <BottomNavigation currentPath={currentPath} />
+      <BottomNavigation currentPath={location} />
     </div>
   );
 }
