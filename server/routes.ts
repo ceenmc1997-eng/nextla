@@ -278,6 +278,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener rutinas de usuario sin parámetro (usa el usuario autenticado)
+  app.get("/api/rutinas/usuario", requireAuth, async (req, res) => {
+    try {
+      const rutinas = await storage.getRutinasUsuario(req.user.id);
+      res.json(rutinas);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener rutinas del usuario" });
+    }
+  });
+
   app.post("/api/rutinas", requireTrainer, async (req, res) => {
     try {
       const rutinaData = insertRutinaSchema.parse({
@@ -325,6 +335,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener dietas del usuario sin parámetro (usa el usuario autenticado)
+  app.get("/api/dietas/usuario", requireAuth, async (req, res) => {
+    try {
+      const dietas = await storage.getDietasUsuario(req.user.id);
+      res.json(dietas);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener dietas del usuario" });
+    }
+  });
+
   app.post("/api/dietas", requireTrainer, async (req, res) => {
     try {
       const dietaData = insertDietaSchema.parse({
@@ -366,6 +386,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Acceso denegado" });
       }
       const dietasCompletadas = await storage.getDietasCompletadas(userId);
+      res.json(dietasCompletadas);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener dietas completadas" });
+    }
+  });
+
+  // Ruta para obtener dietas completadas sin parámetro (usa el usuario autenticado)
+  app.get("/api/dietas/completadas", requireAuth, async (req, res) => {
+    try {
+      const dietasCompletadas = await storage.getDietasCompletadas(req.user.id);
       res.json(dietasCompletadas);
     } catch (error) {
       res.status(500).json({ message: "Error al obtener dietas completadas" });
@@ -633,6 +663,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener estadísticas del dashboard sin parámetro (usa el usuario autenticado)
+  app.get("/api/dashboard/stats", requireAuth, async (req, res) => {
+    try {
+      const stats = await storage.getDashboardStats(req.user.id);
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener estadísticas" });
+    }
+  });
+
   // Ruta para obtener eventos del calendario
   app.get("/api/calendario/:userId", requireAuth, async (req, res) => {
     try {
@@ -642,6 +682,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       const { fecha } = req.query;
       const eventos = await storage.getEventosCalendario(userId, fecha as string);
+      res.json(eventos);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener eventos del calendario" });
+    }
+  });
+
+  // Ruta para obtener eventos del calendario sin parámetro (usa el usuario autenticado)
+  app.get("/api/calendario", requireAuth, async (req, res) => {
+    try {
+      const { fecha } = req.query;
+      const eventos = await storage.getEventosCalendario(req.user.id, fecha as string);
       res.json(eventos);
     } catch (error) {
       res.status(500).json({ message: "Error al obtener eventos del calendario" });

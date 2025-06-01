@@ -887,6 +887,39 @@ export class MemStorage implements IStorage {
     return notificaciones;
   }
 
+  async createNotificacion(data: any): Promise<Notificacion> {
+    const id = this.notificaciones.size + 1;
+    const notificacion = {
+      id,
+      ...data,
+      createdAt: new Date()
+    };
+    this.notificaciones.set(id, notificacion);
+    return notificacion;
+  }
+
+  async marcarNotificacionLeida(id: number, usuarioId: number): Promise<void> {
+    const notificacion = this.notificaciones.get(id);
+    if (notificacion && notificacion.usuarioId === usuarioId) {
+      notificacion.leida = true;
+      this.notificaciones.set(id, notificacion);
+    }
+  }
+
+  async eliminarNotificacion(id: number, usuarioId: number): Promise<void> {
+    const notificacion = this.notificaciones.get(id);
+    if (notificacion && notificacion.usuarioId === usuarioId) {
+      this.notificaciones.delete(id);
+    }
+  }
+
+  async contarNotificacionesNoLeidas(usuarioId: number): Promise<number> {
+    const notificaciones = Array.from(this.notificaciones.values())
+      .filter(n => n.usuarioId === usuarioId && !n.leida);
+    return notificaciones.length;Time() - new Date(a.createdAt!).getTime());
+    return notificaciones;
+  }
+
   async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
     const notificacion: Notificacion = {
       id: this.currentNotificacionId++,
