@@ -43,6 +43,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingProgress, setEditingProgress] = useState<any>(null);
   const [selectedDate, setSelectedDate] = useState("");
+  const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     peso: "",
     porcentajeGrasa: "",
@@ -173,6 +174,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       notas: ""
     });
     setSelectedDate(availableDates[0].date);
+    setCurrentStep(1);
     setIsEditMode(false);
     setEditingProgress(null);
   };
@@ -521,14 +523,14 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             </Button>
           </DialogTrigger>
           
-          <DialogContent className="w-[95vw] max-w-md max-h-[85vh] overflow-y-auto">
-            <DialogHeader className="space-y-3">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl flex items-center justify-center">
-                  <Scale className="w-6 h-6 text-white" />
+          <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto mx-4 rounded-3xl border-0 shadow-2xl">
+            <DialogHeader className="space-y-4 pb-2">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-3xl flex items-center justify-center shadow-lg">
+                  <Scale className="w-7 h-7 text-white" />
                 </div>
                 <div>
-                  <DialogTitle className="text-xl font-bold text-gray-900">
+                  <DialogTitle className="text-2xl font-bold text-gray-900">
                     {isEditMode ? "Editar Progreso" : "Nuevo Registro"}
                   </DialogTitle>
                   <p className="text-gray-600 text-sm">
@@ -536,140 +538,238 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </p>
                 </div>
               </div>
-            </DialogHeader>
-            
-            <form onSubmit={handleSubmit} className="space-y-6 mt-6">
-              {/* Selector de fecha */}
-              <div className="space-y-3">
-                <Label className="text-sm font-semibold text-gray-900">Fecha del registro</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  {availableDates.map((dateObj) => (
-                    <button
-                      key={dateObj.date}
-                      type="button"
-                      onClick={() => setSelectedDate(dateObj.date)}
-                      className={`p-3 rounded-xl border-2 text-center transition-all ${
-                        selectedDate === dateObj.date
-                          ? 'border-emerald-500 bg-emerald-50 text-emerald-700'
-                          : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300'
+
+              {/* Progress Steps */}
+              <div className="flex items-center justify-center space-x-2 pt-4">
+                {[1, 2, 3].map((step) => (
+                  <div key={step} className="flex items-center">
+                    <div
+                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
+                        currentStep >= step
+                          ? 'bg-emerald-500 text-white shadow-lg'
+                          : 'bg-gray-200 text-gray-500'
                       }`}
                     >
-                      <div className="text-xs font-medium">{dateObj.dayName}</div>
-                      <div className="text-lg font-bold">{dateObj.dayNumber}</div>
-                      <div className="text-xs">{dateObj.label}</div>
-                    </button>
-                  ))}
+                      {step}
+                    </div>
+                    {step < 3 && (
+                      <div
+                        className={`w-12 h-1 mx-2 rounded-full transition-all ${
+                          currentStep > step ? 'bg-emerald-500' : 'bg-gray-200'
+                        }`}
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="text-center">
+                <p className="text-sm font-medium text-gray-700">
+                  {currentStep === 1 && "Información básica"}
+                  {currentStep === 2 && "Medidas corporales"}
+                  {currentStep === 3 && "Detalles adicionales"}
+                </p>
+              </div>
+            </DialogHeader>
+            
+            <form onSubmit={handleSubmit} className="space-y-6 mt-6 px-2">
+              {/* Step 1: Fecha y Peso */}
+              {currentStep === 1 && (
+                <div className="space-y-6 animate-in slide-in-from-right-5 duration-300">
+                  {/* Selector de fecha */}
+                  <div className="space-y-4">
+                    <Label className="text-lg font-bold text-gray-900">Fecha del registro</Label>
+                    <div className="grid grid-cols-3 gap-3">
+                      {availableDates.map((dateObj) => (
+                        <button
+                          key={dateObj.date}
+                          type="button"
+                          onClick={() => setSelectedDate(dateObj.date)}
+                          className={`p-4 rounded-2xl border-2 text-center transition-all duration-200 ${
+                            selectedDate === dateObj.date
+                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-lg scale-105'
+                              : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:shadow-md'
+                          }`}
+                        >
+                          <div className="text-xs font-semibold uppercase tracking-wide">{dateObj.dayName}</div>
+                          <div className="text-xl font-bold my-1">{dateObj.dayNumber}</div>
+                          <div className="text-xs text-gray-500">{dateObj.label}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Peso */}
+                  <div className="space-y-3">
+                    <Label htmlFor="peso" className="text-lg font-bold text-gray-900">
+                      Peso corporal *
+                    </Label>
+                    <div className="relative">
+                      <Input
+                        id="peso"
+                        type="number"
+                        step="0.1"
+                        placeholder="75.5"
+                        value={formData.peso}
+                        onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
+                        className="h-16 text-2xl font-bold border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-4 focus:ring-emerald-100 transition-all bg-gray-50 text-center shadow-inner"
+                        required
+                      />
+                      <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-xl font-semibold text-gray-500">kg</span>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              )}
 
-              {/* Peso */}
-              <div className="space-y-2">
-                <Label htmlFor="peso" className="text-sm font-semibold text-gray-900">
-                  Peso corporal (kg) *
-                </Label>
-                <Input
-                  id="peso"
-                  type="number"
-                  step="0.1"
-                  placeholder="75.5"
-                  value={formData.peso}
-                  onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
-                  className="h-12 text-lg font-semibold border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
-                  required
-                />
-              </div>
+              {/* Step 2: Composición y Medidas */}
+              {currentStep === 2 && (
+                <div className="space-y-6 animate-in slide-in-from-right-5 duration-300">
+                  {/* Composición corporal */}
+                  <div className="space-y-4">
+                    <Label className="text-lg font-bold text-gray-900">Composición corporal</Label>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium text-gray-600">Porcentaje de grasa</Label>
+                        <div className="relative">
+                          <Input
+                            placeholder="18.5"
+                            value={formData.porcentajeGrasa}
+                            onChange={(e) => setFormData({ ...formData, porcentajeGrasa: e.target.value })}
+                            className="h-12 border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all bg-gray-50 text-center font-semibold"
+                          />
+                          <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-500">%</span>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium text-gray-600">Masa muscular</Label>
+                        <div className="relative">
+                          <Input
+                            placeholder="45.2"
+                            value={formData.masa_muscular}
+                            onChange={(e) => setFormData({ ...formData, masa_muscular: e.target.value })}
+                            className="h-12 border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all bg-gray-50 text-center font-semibold"
+                          />
+                          <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-500">kg</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
 
-              {/* Composición corporal */}
-              <div className="space-y-3">
-                <Label className="text-sm font-semibold text-gray-900">Composición corporal</Label>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-2">
-                    <Label className="text-xs text-gray-600">% Grasa</Label>
-                    <Input
-                      placeholder="18.5"
-                      value={formData.porcentajeGrasa}
-                      onChange={(e) => setFormData({ ...formData, porcentajeGrasa: e.target.value })}
-                      className="h-10 border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
+                  {/* Medidas corporales */}
+                  <div className="space-y-4">
+                    <Label className="text-lg font-bold text-gray-900">Medidas corporales</Label>
+                    <div className="grid grid-cols-2 gap-4">
+                      {[
+                        { key: 'brazo', label: 'Brazo', placeholder: '32.5' },
+                        { key: 'pecho', label: 'Pecho', placeholder: '95.0' },
+                        { key: 'cintura', label: 'Cintura', placeholder: '82.0' },
+                        { key: 'cadera', label: 'Cadera', placeholder: '88.5' },
+                        { key: 'muslo', label: 'Muslo', placeholder: '58.0' }
+                      ].map((field, index) => (
+                        <div key={field.key} className={`space-y-2 ${index === 4 ? 'col-span-2' : ''}`}>
+                          <Label className="text-sm font-medium text-gray-600">{field.label}</Label>
+                          <div className="relative">
+                            <Input
+                              placeholder={field.placeholder}
+                              value={formData[field.key as keyof typeof formData]}
+                              onChange={(e) => setFormData({ ...formData, [field.key]: e.target.value })}
+                              className="h-12 border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all bg-gray-50 text-center font-semibold"
+                            />
+                            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-500">cm</span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Step 3: Notas */}
+              {currentStep === 3 && (
+                <div className="space-y-6 animate-in slide-in-from-right-5 duration-300">
+                  <div className="space-y-4">
+                    <Label className="text-lg font-bold text-gray-900">Notas y observaciones</Label>
+                    <Textarea
+                      placeholder="¿Cómo te sientes? ¿Has notado cambios? ¿Alcanzaste algún objetivo?..."
+                      value={formData.notas}
+                      onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
+                      className="border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all bg-gray-50 resize-none"
+                      rows={6}
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label className="text-xs text-gray-600">Masa muscular (kg)</Label>
-                    <Input
-                      placeholder="45.2"
-                      value={formData.masa_muscular}
-                      onChange={(e) => setFormData({ ...formData, masa_muscular: e.target.value })}
-                      className="h-10 border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
-                    />
+
+                  {/* Resumen final */}
+                  <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-4 border border-emerald-200">
+                    <h4 className="font-bold text-emerald-800 mb-3">Resumen del registro</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex justify-between">
+                        <span className="text-emerald-700">Fecha:</span>
+                        <span className="font-semibold text-emerald-900">
+                          {availableDates.find(d => d.date === selectedDate)?.label}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-emerald-700">Peso:</span>
+                        <span className="font-semibold text-emerald-900">{formData.peso || '---'} kg</span>
+                      </div>
+                      {formData.porcentajeGrasa && (
+                        <div className="flex justify-between">
+                          <span className="text-emerald-700">% Grasa:</span>
+                          <span className="font-semibold text-emerald-900">{formData.porcentajeGrasa}%</span>
+                        </div>
+                      )}
+                      {formData.masa_muscular && (
+                        <div className="flex justify-between">
+                          <span className="text-emerald-700">Masa muscular:</span>
+                          <span className="font-semibold text-emerald-900">{formData.masa_muscular} kg</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
 
-              {/* Medidas corporales */}
-              <div className="space-y-3">
-                <Label className="text-sm font-semibold text-gray-900">Medidas corporales (cm)</Label>
-                <div className="grid grid-cols-2 gap-3">
-                  <Input
-                    placeholder="Brazo: 32.5"
-                    value={formData.brazo}
-                    onChange={(e) => setFormData({ ...formData, brazo: e.target.value })}
-                    className="h-10 border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
-                  />
-                  <Input
-                    placeholder="Pecho: 95.0"
-                    value={formData.pecho}
-                    onChange={(e) => setFormData({ ...formData, pecho: e.target.value })}
-                    className="h-10 border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
-                  />
-                  <Input
-                    placeholder="Cintura: 82.0"
-                    value={formData.cintura}
-                    onChange={(e) => setFormData({ ...formData, cintura: e.target.value })}
-                    className="h-10 border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
-                  />
-                  <Input
-                    placeholder="Cadera: 88.5"
-                    value={formData.cadera}
-                    onChange={(e) => setFormData({ ...formData, cadera: e.target.value })}
-                    className="h-10 border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
-                  />
-                  <Input
-                    placeholder="Muslo: 58.0"
-                    value={formData.muslo}
-                    onChange={(e) => setFormData({ ...formData, muslo: e.target.value })}
-                    className="h-10 border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
-
-              {/* Notas */}
-              <div className="space-y-2">
-                <Label className="text-sm font-semibold text-gray-900">Notas adicionales</Label>
-                <Textarea
-                  placeholder="Cómo te sientes, cambios notados..."
-                  value={formData.notas}
-                  onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
-                  className="border-gray-200 focus:border-emerald-500 focus:ring-emerald-500"
-                  rows={3}
-                />
-              </div>
-
-              {/* Botones */}
-              <div className="flex gap-3 pt-4">
-                <Button 
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsDialogOpen(false)}
-                  className="flex-1 h-12 border-gray-200 text-gray-700 hover:bg-gray-50"
-                >
-                  Cancelar
-                </Button>
-                <Button 
-                  type="submit" 
-                  className="flex-1 h-12 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white"
-                  disabled={addProgressMutation.isPending}
-                >
-                  {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar" : "Guardar")}
-                </Button>
+              {/* Navigation Buttons */}
+              <div className="flex gap-3 pt-6 border-t border-gray-100">
+                {currentStep > 1 && (
+                  <Button 
+                    type="button"
+                    variant="outline"
+                    onClick={() => setCurrentStep(currentStep - 1)}
+                    className="flex-1 h-14 border-2 border-gray-200 text-gray-700 hover:bg-gray-50 rounded-2xl font-semibold"
+                  >
+                    Anterior
+                  </Button>
+                )}
+                
+                {currentStep < 3 ? (
+                  <Button 
+                    type="button"
+                    onClick={() => setCurrentStep(currentStep + 1)}
+                    disabled={currentStep === 1 && !formData.peso}
+                    className="flex-1 h-14 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-2xl font-semibold shadow-lg disabled:opacity-50"
+                  >
+                    Siguiente
+                  </Button>
+                ) : (
+                  <div className="flex gap-3 flex-1">
+                    <Button 
+                      type="button"
+                      variant="outline"
+                      onClick={() => setIsDialogOpen(false)}
+                      className="flex-1 h-14 border-2 border-gray-200 text-gray-700 hover:bg-gray-50 rounded-2xl font-semibold"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      className="flex-1 h-14 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-2xl font-semibold shadow-lg"
+                      disabled={addProgressMutation.isPending}
+                    >
+                      {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar" : "Guardar")}
+                    </Button>
+                  </div>
+                )}
               </div>
             </form>
           </DialogContent>
