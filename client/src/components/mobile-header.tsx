@@ -37,7 +37,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
   };
 
   return (
-    <header className="bg-gray-900/95 backdrop-blur-sm border-b border-gray-700 sticky top-0 z-50 shadow-sm">
+    <header className="bg-gray-900/95 backdrop-blur-sm border-b border-gray-700 sticky top-0 z-50 shadow-sm mb-2">
       <div className="flex items-center justify-between px-6 py-4">
         <div className="flex items-center space-x-4">
           <Avatar className="h-12 w-12 border-2 border-yellow-500">
