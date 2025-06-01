@@ -397,13 +397,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   if (isLoading) {
     return (
-      <div className="p-4 space-y-4 bg-gray-900 min-h-screen">
+      <div className="p-4 space-y-4 bg-gray-50 min-h-screen">
         <div className="animate-pulse">
-          <div className="h-6 bg-gray-800 rounded w-32 mb-4"></div>
-          <div className="h-32 bg-gray-800 rounded-3xl mb-4"></div>
+          <div className="h-6 bg-gray-200 rounded w-32 mb-4"></div>
+          <div className="h-32 bg-gray-200 rounded-3xl mb-4"></div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="h-24 bg-gray-800 rounded-3xl"></div>
-            <div className="h-24 bg-gray-800 rounded-3xl"></div>
+            <div className="h-24 bg-gray-200 rounded-3xl"></div>
+            <div className="h-24 bg-gray-200 rounded-3xl"></div>
           </div>
         </div>
       </div>
@@ -411,19 +411,19 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   }
 
   return (
-    <div className="p-4 space-y-6 bg-gray-900 min-h-screen text-white">
-      {/* Header Banner - Estilo oscuro profesional */}
-      <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl p-6 text-white relative overflow-hidden border border-gray-700">
+    <div className="p-4 space-y-6 bg-gray-50 min-h-screen text-gray-900">
+      {/* Header Banner - Estilo claro profesional */}
+      <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200">
         <div className="relative z-10">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold mb-2">Progreso Corporal</h1>
-              <p className="text-gray-300">
+              <p className="text-gray-600">
                 {hasData ? `${metrics.totalEntries} registros de seguimiento` : "Comienza tu seguimiento de peso"}
               </p>
             </div>
-            <div className="w-16 h-16 bg-yellow-500 rounded-2xl flex items-center justify-center">
-              <Scale className="w-8 h-8 text-gray-900" />
+            <div className="w-16 h-16 bg-blue-500 rounded-2xl flex items-center justify-center">
+              <Scale className="w-8 h-8 text-white" />
             </div>
           </div>
           {hasData && (
@@ -433,7 +433,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   <Target className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Peso actual</p>
+                  <p className="text-xs text-gray-500">Peso actual</p>
                   <p className="text-lg font-bold">{metrics.currentWeight} kg</p>
                 </div>
               </div>
@@ -448,7 +448,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   )}
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Tendencia</p>
+                  <p className="text-xs text-gray-500">Tendencia</p>
                   <p className="text-sm font-semibold">
                     {metrics.change > 0 ? '+' : ''}{metrics.change.toFixed(1)} kg
                   </p>
@@ -474,7 +474,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 console.log('Button clicked!');
                 handleEditRecent();
               }}
-              className="flex-1 bg-gray-800 border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white shadow-sm h-12 rounded-xl font-semibold transition-all"
+              className="flex-1 bg-white border-blue-500 text-blue-600 hover:bg-blue-500 hover:text-white shadow-sm h-12 rounded-xl font-semibold transition-all"
             >
               <Edit2 className="w-4 h-4 mr-2" />
               Editar último registro
@@ -485,7 +485,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <Button 
               variant="outline"
               onClick={() => deleteProgressMutation.mutate(metrics.lastEntry.id)}
-              className="bg-gray-800 border-red-500 text-red-400 hover:bg-red-500 hover:text-white shadow-sm h-12 w-12 rounded-xl transition-all"
+              className="bg-white border-red-500 text-red-600 hover:bg-red-500 hover:text-white shadow-sm h-12 w-12 rounded-xl transition-all"
               disabled={deleteProgressMutation.isPending}
             >
               <Trash2 className="w-4 h-4" />
@@ -497,29 +497,29 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       {/* Estadísticas rápidas */}
       {hasData && (
         <div className="grid grid-cols-2 gap-4">
-          <Card className="bg-gray-800 border-gray-700 shadow-lg">
+          <Card className="bg-white border-gray-200 shadow-lg">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center">
                   <Target className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Registros</p>
-                  <p className="text-lg font-bold text-white">{metrics.totalEntries}</p>
+                  <p className="text-xs text-gray-500">Registros</p>
+                  <p className="text-lg font-bold text-gray-900">{metrics.totalEntries}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-gray-800 border-gray-700 shadow-lg">
+          <Card className="bg-white border-gray-200 shadow-lg">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
                   <Calendar className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Último registro</p>
-                  <p className="text-lg font-bold text-white">
+                  <p className="text-xs text-gray-500">Último registro</p>
+                  <p className="text-lg font-bold text-gray-900">
                     {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES', { 
                       day: 'numeric', 
                       month: 'short' 
