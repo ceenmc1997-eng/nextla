@@ -863,18 +863,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
       {/* Mensaje cuando no se puede agregar nuevo progreso */}
       {!canAddNewProgress() && hasData && (
-        <Card className="bg-gray-800 border-amber-500 border-l-4 shadow-lg">
+        <Card className="bg-white border-blue-500 border-l-4 shadow-lg">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
-                <Timer className="w-5 h-5 text-gray-900" />
+              <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+                <Timer className="w-5 h-5 text-white" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-amber-400 mb-1">Próximo registro disponible</h4>
-                <p className="text-gray-300 text-sm">
+                <h4 className="font-semibold text-blue-600 mb-1">Próximo registro disponible</h4>
+                <p className="text-gray-600 text-sm">
                   Espera 15 días entre registros para obtener mediciones más precisas
                 </p>
-                <Badge className="bg-amber-500 text-gray-900 mt-2">
+                <Badge className="bg-blue-500 text-white mt-2">
                   Último registro: {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES')}
                 </Badge>
               </div>
