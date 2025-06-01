@@ -475,9 +475,9 @@ export default function RoutinesPage() {
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
-                  <CardTitle className="text-lg">
+                  <h3 className="text-sm font-medium text-gray-900">
                     {format(weekStart, "d 'de' MMMM", { locale: es })} - {format(addDays(weekStart, 6), "d 'de' MMMM", { locale: es })}
-                  </CardTitle>
+                  </h3>
                   <Button
                     variant="outline"
                     size="sm"
