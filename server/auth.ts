@@ -69,19 +69,31 @@ export function setupAuth(app: Express) {
 
   passport.use(
     new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
-      console.log('Login attempt for email:', email);
+      console.log('=== LOGIN ATTEMPT ===');
+      console.log('Email:', email);
+      console.log('Password:', password);
+      
       const user = await storage.getUserByEmail(email);
       console.log('User found:', user ? 'Yes' : 'No');
-      if (user) {
-        console.log('Stored password hash:', user.password);
-        const passwordMatch = await comparePasswords(password, user.password);
-        console.log('Password match:', passwordMatch);
-      }
       
-      if (!user || !(await comparePasswords(password, user.password))) {
-        return done(null, false);
+      if (user) {
+        console.log('User ID:', user.id);
+        console.log('User role:', user.rol);
+        console.log('Stored password hash:', user.password);
+        
+        const passwordMatch = await comparePasswords(password, user.password);
+        console.log('Final password match result:', passwordMatch);
+        
+        if (passwordMatch) {
+          console.log('Authentication successful for user:', user.email);
+          return done(null, user);
+        } else {
+          console.log('Authentication failed - password mismatch');
+          return done(null, false);
+        }
       } else {
-        return done(null, user);
+        console.log('Authentication failed - user not found');
+        return done(null, false);
       }
     }),
   );
