@@ -301,7 +301,12 @@ export default function TrainerDashboard() {
         <section className="px-4 mb-6">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-gray-900">Mis Clientes</h3>
-            <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="text-blue-600 hover:text-blue-700"
+              onClick={() => setLocation("/trainer/users")}
+            >
               Ver todos
             </Button>
           </div>

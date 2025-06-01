@@ -9,6 +9,8 @@ import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import TrainerDashboard from "@/pages/trainer-dashboard";
+import TrainerUsersPage from "@/pages/trainer-users";
+import TrainerRoutinesPage from "@/pages/trainer-routines";
 import ExtendedRegistration from "@/pages/extended-registration";
 import Progress from "@/pages/progress";
 import Nutrition from "@/pages/nutrition";
@@ -21,6 +23,7 @@ function Router() {
     <Switch>
       <ProtectedRoute path="/" component={Dashboard} />
       <ProtectedRoute path="/trainer" component={TrainerDashboard} />
+      <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/nutrition" component={Nutrition} />
       <ProtectedRoute path="/routines" component={Routines} />
       <ProtectedRoute path="/exercises" component={Exercises} />
