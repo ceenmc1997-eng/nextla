@@ -207,21 +207,21 @@ export default function Dashboard() {
 
               {/* Estadísticas rápidas */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
-                  <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-lg">
-                    <CheckCircle2 className="w-5 h-5 text-white" />
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <CheckCircle2 className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-lg font-bold leading-none mb-1">{metrics.rutinasCompletadas}</div>
-                  <div className="text-xs text-blue-100 font-medium leading-tight">Entrenamientos</div>
+                  <div className="text-xl font-bold leading-tight mb-2">{metrics.rutinasCompletadas}</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Entrenamientos</div>
                 </div>
                 
                 {metrics.pesoActual && (
-                  <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
-                    <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-lg">
-                      <TrendingUp className="w-5 h-5 text-white" />
+                  <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                      <TrendingUp className="w-6 h-6 text-white" />
                     </div>
-                    <div className="text-lg font-bold leading-none mb-1">{metrics.pesoActual}kg</div>
-                    <div className="text-xs text-blue-100 font-medium leading-tight">
+                    <div className="text-xl font-bold leading-tight mb-2">{metrics.pesoActual}kg</div>
+                    <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">
                       {metrics.cambiopeso !== 0 && (
                         <span className={metrics.cambiopeso < 0 ? "text-emerald-300" : "text-amber-300"}>
                           {metrics.cambiopeso > 0 ? "+" : ""}{metrics.cambiopeso.toFixed(1)}kg
@@ -232,12 +232,12 @@ export default function Dashboard() {
                   </div>
                 )}
 
-                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-3 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
-                  <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-violet-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-lg">
-                    <Star className="w-5 h-5 text-white" />
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-violet-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <Star className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-lg font-bold leading-none mb-1">{metrics.registrosProgreso}</div>
-                  <div className="text-xs text-blue-100 font-medium leading-tight">Registros</div>
+                  <div className="text-xl font-bold leading-tight mb-2">{metrics.registrosProgreso}</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Registros</div>
                 </div>
               </div>
             </div>
@@ -253,12 +253,12 @@ export default function Dashboard() {
         {/* Objetivos de la Semana */}
         {weeklyGoals.length > 0 && (
           <section className="px-4 py-4">
-            <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
-                <Target className="w-4 h-4 text-white" />
+            <div className="flex items-center mb-6">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center mr-4 flex-shrink-0 shadow-lg">
+                <Target className="w-5 h-5 text-white" />
               </div>
-              <span className="leading-tight">Objetivos de la Semana</span>
-            </h3>
+              <h3 className="text-xl font-bold text-slate-800 leading-tight">Objetivos de la Semana</h3>
+            </div>
             <div className="space-y-4">
               {weeklyGoals.map((goal, index) => {
                 const Icon = goal.icon;
@@ -267,23 +267,23 @@ export default function Dashboard() {
                 
                 return (
                   <Card key={index} className="border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-white/80 backdrop-blur-sm hover:bg-white/90 transform hover:-translate-y-1">
-                    <CardContent className="p-5">
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="flex items-center space-x-4 flex-1">
-                          <div className={`w-12 h-12 bg-gradient-to-br ${goal.color.replace('bg-', 'from-')} to-${goal.color.split('-')[1]}-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0`}>
-                            <Icon className="w-6 h-6 text-white" />
+                    <CardContent className="p-6">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex items-center space-x-4 flex-1 min-w-0">
+                          <div className={`w-14 h-14 bg-gradient-to-br ${goal.color.replace('bg-', 'from-')} to-${goal.color.split('-')[1]}-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                            <Icon className="w-7 h-7 text-white" />
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-slate-900 text-base leading-tight mb-1">{goal.title}</h4>
-                            <p className="text-sm text-slate-600 font-medium leading-tight">
+                          <div className="flex-1 min-w-0 py-1">
+                            <h4 className="font-bold text-slate-900 text-lg leading-tight mb-2">{goal.title}</h4>
+                            <p className="text-sm text-slate-600 font-medium leading-relaxed">
                               {goal.current} de {goal.target}
                             </p>
                           </div>
                         </div>
                         {isCompleted && (
-                          <Badge className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-3 py-1 shadow-md flex-shrink-0">
+                          <Badge className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-3 py-2 shadow-md flex-shrink-0 ml-2">
                             <CheckCircle2 className="w-3 h-3 mr-1" />
-                            <span className="text-xs">Completado</span>
+                            <span className="text-xs font-medium">Completado</span>
                           </Badge>
                         )}
                       </div>
@@ -306,44 +306,44 @@ export default function Dashboard() {
 
         {/* Acciones Rápidas */}
         <section className="px-4 py-4">
-          <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center">
-            <div className="w-8 h-8 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-lg flex items-center justify-center mr-3 flex-shrink-0">
-              <Zap className="w-4 h-4 text-white" />
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-xl flex items-center justify-center mr-4 flex-shrink-0 shadow-lg">
+              <Zap className="w-5 h-5 text-white" />
             </div>
-            <span className="leading-tight">Acciones Rápidas</span>
-          </h3>
+            <h3 className="text-xl font-bold text-slate-800 leading-tight">Acciones Rápidas</h3>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <Button 
               onClick={() => setLocation("/user/routines")}
-              className="h-24 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-3 border-0 transform hover:scale-105 transition-all duration-300 relative overflow-hidden"
+              className="h-28 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-4 border-0 transform hover:scale-105 transition-all duration-300 relative overflow-hidden p-4"
             >
               <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
-              <Dumbbell className="w-7 h-7 relative z-10" />
-              <span className="text-sm font-bold relative z-10 leading-none">Entrenar</span>
+              <Dumbbell className="w-8 h-8 relative z-10" />
+              <span className="text-base font-bold relative z-10 leading-tight text-center">Entrenar</span>
             </Button>
             
             <Button 
               onClick={() => setLocation("/user/progress")}
-              className="h-24 bg-white border-2 border-purple-200 text-purple-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-3 transform hover:scale-105 transition-all duration-300 hover:border-purple-400 hover:bg-purple-50"
+              className="h-28 bg-white border-2 border-purple-200 text-purple-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-4 transform hover:scale-105 transition-all duration-300 hover:border-purple-400 hover:bg-purple-50 p-4"
             >
-              <Target className="w-7 h-7" />
-              <span className="text-sm font-bold leading-none">Progreso</span>
+              <Target className="w-8 h-8" />
+              <span className="text-base font-bold leading-tight text-center">Progreso</span>
             </Button>
             
             <Button 
               onClick={() => setLocation("/user/nutrition")}
-              className="h-24 bg-white border-2 border-emerald-200 text-emerald-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-3 transform hover:scale-105 transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-50"
+              className="h-28 bg-white border-2 border-emerald-200 text-emerald-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-4 transform hover:scale-105 transition-all duration-300 hover:border-emerald-400 hover:bg-emerald-50 p-4"
             >
-              <Heart className="w-7 h-7" />
-              <span className="text-sm font-bold leading-none">Nutrición</span>
+              <Heart className="w-8 h-8" />
+              <span className="text-base font-bold leading-tight text-center">Nutrición</span>
             </Button>
             
             <Button 
               onClick={() => setLocation("/user/coach")}
-              className="h-24 bg-white border-2 border-orange-200 text-orange-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-3 transform hover:scale-105 transition-all duration-300 hover:border-orange-400 hover:bg-orange-50"
+              className="h-28 bg-white border-2 border-orange-200 text-orange-700 rounded-3xl shadow-xl hover:shadow-2xl flex flex-col items-center justify-center gap-4 transform hover:scale-105 transition-all duration-300 hover:border-orange-400 hover:bg-orange-50 p-4"
             >
-              <Award className="w-7 h-7" />
-              <span className="text-sm font-bold leading-none">Entrenador</span>
+              <Award className="w-8 h-8" />
+              <span className="text-base font-bold leading-tight text-center">Entrenador</span>
             </Button>
           </div>
         </section>
@@ -363,20 +363,20 @@ export default function Dashboard() {
             <Card className="bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 border-0 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-4 flex-1 min-w-0">
-                    <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
-                      <TrendingUp className="w-7 h-7 text-white" />
+                  <div className="flex items-center space-x-5 flex-1 min-w-0">
+                    <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
+                      <TrendingUp className="w-8 h-8 text-white" />
                     </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-slate-900 text-lg leading-tight mb-1">Tu Progreso</h4>
-                      <p className="text-sm text-slate-600 font-medium leading-tight">
+                    <div className="flex-1 min-w-0 py-2">
+                      <h4 className="font-bold text-slate-900 text-xl leading-tight mb-2">Tu Progreso</h4>
+                      <p className="text-base text-slate-600 font-medium leading-relaxed">
                         {metrics.registrosProgreso} registro{metrics.registrosProgreso !== 1 ? 's' : ''} realizados
                       </p>
                     </div>
                   </div>
                   <Button 
                     onClick={() => setLocation("/user/progress")}
-                    className="bg-gradient-to-r from-emerald-600 to-green-700 text-white px-6 py-3 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-0 flex-shrink-0"
+                    className="bg-gradient-to-r from-emerald-600 to-green-700 text-white px-6 py-3 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-0 flex-shrink-0 ml-4"
                   >
                     <span className="font-semibold text-sm">Ver detalles</span>
                   </Button>
