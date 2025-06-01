@@ -134,8 +134,9 @@ export default function AuthPage() {
       <div className="lg:w-1/2 p-8 flex items-center justify-center">
         <div className="w-full max-w-md">
           <Tabs defaultValue="login" className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8">
-              <TabsTrigger value="login">Iniciar Sesión</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-3 mb-8">
+              <TabsTrigger value="login">Usuario</TabsTrigger>
+              <TabsTrigger value="trainer">Entrenador</TabsTrigger>
               <TabsTrigger value="register">Registrarse</TabsTrigger>
             </TabsList>
 
@@ -192,6 +193,74 @@ export default function AuthPage() {
                         disabled={isLoading || loginMutation.isPending}
                       >
                         {isLoading || loginMutation.isPending ? "Iniciando sesión..." : "Iniciar Sesión"}
+                      </Button>
+                    </form>
+                  </Form>
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            <TabsContent value="trainer">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Acceso para Entrenadores</CardTitle>
+                  <CardDescription>
+                    Ingresa con tus credenciales de entrenador para gestionar tus clientes
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <Form {...loginForm}>
+                    <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
+                      <FormField
+                        control={loginForm.control}
+                        name="email"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Email de entrenador</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="email"
+                                placeholder="entrenador@nextlevelfitness.com"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={loginForm.control}
+                        name="password"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Contraseña</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="password"
+                                placeholder="••••••••"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <div className="bg-blue-50 p-3 rounded-md">
+                        <p className="text-sm text-blue-700">
+                          <strong>Acceso de prueba:</strong><br/>
+                          Email: entrenador@nextlevelfitness.com<br/>
+                          Contraseña: admin123
+                        </p>
+                      </div>
+
+                      <Button
+                        type="submit"
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                        disabled={isLoading || loginMutation.isPending}
+                      >
+                        {isLoading || loginMutation.isPending ? "Iniciando sesión..." : "Acceder como Entrenador"}
                       </Button>
                     </form>
                   </Form>
