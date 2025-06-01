@@ -130,6 +130,7 @@ export class MemStorage implements IStorage {
     this.notificaciones = new Map();
 
     this.initializeDefaultData();
+    this.createSampleNotifications();
     
     // Ejecutar limpieza automática cada 24 horas
     setInterval(() => {
@@ -433,6 +434,37 @@ export class MemStorage implements IStorage {
     ejerciciosDefault.forEach(ejercicio => {
       this.createEjercicio(ejercicio);
     });
+  }
+
+  private async createSampleNotifications() {
+    // Crear notificaciones de prueba para el usuario 1000
+    const notificaciones = [
+      {
+        usuarioId: 1000,
+        tipo: "bienvenida",
+        titulo: "¡Bienvenido a NextLevel Fitness!",
+        mensaje: "Estamos emocionados de tenerte aquí. Comienza tu viaje fitness hoy mismo.",
+        leida: false
+      },
+      {
+        usuarioId: 1000,
+        tipo: "recordatorio",
+        titulo: "Hora de entrenar",
+        mensaje: "No olvides completar tu rutina de hoy. ¡Tu cuerpo te lo agradecerá!",
+        leida: false
+      },
+      {
+        usuarioId: 1000,
+        tipo: "progreso",
+        titulo: "¡Excelente progreso!",
+        mensaje: "Has completado 5 entrenamientos esta semana. ¡Sigue así!",
+        leida: false
+      }
+    ];
+
+    for (const notif of notificaciones) {
+      await this.createNotificacion(notif);
+    }
   }
 
   // Implementación de métodos de usuarios
@@ -914,10 +946,8 @@ export class MemStorage implements IStorage {
   }
 
   async contarNotificacionesNoLeidas(usuarioId: number): Promise<number> {
-    const notificaciones = Array.from(this.notificaciones.values())
-      .filter(n => n.usuarioId === usuarioId && !n.leida);
-    return notificaciones.length;Time() - new Date(a.createdAt!).getTime());
-    return notificaciones;
+    return Array.from(this.notificaciones.values())
+      .filter(n => n.usuarioId === usuarioId && !n.leida).length;
   }
 
   async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
@@ -947,11 +977,6 @@ export class MemStorage implements IStorage {
     if (notificacion && notificacion.usuarioId === usuarioId) {
       this.notificaciones.delete(id);
     }
-  }
-
-  async contarNotificacionesNoLeidas(usuarioId: number): Promise<number> {
-    return Array.from(this.notificaciones.values())
-      .filter(n => n.usuarioId === usuarioId && !n.leida).length;
   }
 }
 

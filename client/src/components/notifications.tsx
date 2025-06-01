@@ -210,8 +210,16 @@ export function NotificationList() {
   const queryClient = useQueryClient();
 
   // Obtener todas las notificaciones
+  const [notifications, setNotifications] = useState<Notificacion[]>([]);
+  const [unreadCount, setUnreadCount] = useState<number>(0);
+
+  // Obtener todas las notificaciones
   const { data: notificaciones = [], isLoading } = useQuery<Notificacion[]>({
     queryKey: ["/api/notificaciones"],
+    onSuccess: (data) => {
+      setNotifications(data);
+      setUnreadCount(data.filter(notif => !notif.leida).length);
+    }
   });
 
   // Marcar como leída
@@ -236,12 +244,61 @@ export function NotificationList() {
     },
   });
 
+  const markAsRead = async (id: number) => {
+    try {
+      const response = await fetch(`/api/notificaciones/${id}/leida`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        setNotifications(prev => 
+          prev.map(notif => 
+            notif.id === id ? { ...notif, leida: true } : notif
+          )
+        );
+
+        // Actualizar contador
+        setUnreadCount(prev => Math.max(0, prev - 1));
+      }
+    } catch (error) {
+      console.error('Error marking notification as read:', error);
+    }
+  };
+
+  const deleteNotification = async (id: number) => {
+    try {
+      const response = await fetch(`/api/notificaciones/${id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+
+      if (response.ok) {
+        const notificationToDelete = notifications.find(n => n.id === id);
+        setNotifications(prev => prev.filter(notif => notif.id !== id));
+
+        // Actualizar contador si la notificación no estaba leída
+        if (notificationToDelete && !notificationToDelete.leida) {
+          setUnreadCount(prev => Math.max(0, prev - 1));
+        }
+      }
+    } catch (error) {
+      console.error('Error deleting notification:', error);
+    }
+  };
+
   const handleMarcarLeida = (id: number) => {
-    marcarLeidaMutation.mutate(id);
+    markAsRead(id);
   };
 
   const handleEliminar = (id: number) => {
-    eliminarMutation.mutate(id);
+    deleteNotification(id);
   };
 
   if (isLoading) {
@@ -255,7 +312,7 @@ export function NotificationList() {
   return (
     <div className="space-y-4">
       <h2 className="text-2xl font-bold text-gray-900">Notificaciones</h2>
-      
+
       {notificaciones.length === 0 ? (
         <Card>
           <CardContent className="p-8 text-center">
