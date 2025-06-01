@@ -37,10 +37,10 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
   };
 
   return (
-    <header className="bg-gray-900 sticky top-0 z-50 mobile-header">
+    <header className="bg-gray-900/95 backdrop-blur-sm border-b border-gray-700 sticky top-0 z-50 shadow-sm">
       <div className="flex items-center justify-between px-6 py-4">
         <div className="flex items-center space-x-4">
-          <Avatar className="h-12 w-12 border-2 border-gray-700">
+          <Avatar className="h-12 w-12 border-2 border-yellow-500">
             <AvatarImage 
               src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${user.nombre}`} 
               alt={user.nombre} 
@@ -56,7 +56,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
             </p>
           </div>
         </div>
-        
+
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
@@ -65,7 +65,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
           >
             <Bell className="w-5 h-5" />
           </Button>
-          
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-xl bg-gray-800 hover:bg-gray-700">

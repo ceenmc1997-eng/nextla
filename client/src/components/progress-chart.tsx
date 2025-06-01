@@ -397,7 +397,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   if (isLoading) {
     return (
-      <div className="p-4 space-y-4 bg-gray-900 min-h-screen">
+      <div className="px-4 space-y-4 bg-gray-900 min-h-screen">
         <div className="animate-pulse">
           <div className="h-6 bg-gray-800 rounded w-32 mb-4"></div>
           <div className="h-32 bg-gray-800 rounded-3xl mb-4"></div>
@@ -411,7 +411,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   }
 
   return (
-    <div className="p-4 space-y-6 bg-gray-900 min-h-screen text-white">
+    <div className="px-4 space-y-6 bg-gray-900 min-h-screen text-white">
       {/* Header Banner - Estilo oscuro profesional */}
       <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl p-6 text-white relative overflow-hidden border border-gray-700">
         <div className="relative z-10">
