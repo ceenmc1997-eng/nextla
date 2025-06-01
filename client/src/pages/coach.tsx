@@ -19,7 +19,8 @@ import {
   Check, 
   CheckCheck,
   Download,
-  X
+  X,
+  Shield
 } from "lucide-react";
 import { formatDistanceToNow, format, isToday, isYesterday } from "date-fns";
 import { es } from "date-fns/locale";
@@ -70,6 +71,8 @@ export default function CoachPage() {
   const [message, setMessage] = useState("");
   const [archivoSeleccionado, setArchivoSeleccionado] = useState<File | null>(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
+  const [showPrivacyAlert, setShowPrivacyAlert] = useState(true);
+  const [messageCount, setMessageCount] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -125,6 +128,15 @@ export default function CoachPage() {
       }
       setMessage("");
       setArchivoSeleccionado(null);
+
+      // Incrementar contador de mensajes y mostrar alerta cada 10 mensajes
+      setMessageCount(prev => {
+        const newCount = prev + 1;
+        if (newCount % 10 === 0) {
+          setShowPrivacyAlert(true);
+        }
+        return newCount;
+      });
 
       // Enviar por WebSocket
       if (sendMessage) {
@@ -602,7 +614,7 @@ export default function CoachPage() {
                     <img 
                       src={mensaje.archivoUrl} 
                       alt={mensaje.nombreArchivo} 
-                      className="w-full max-w-xs rounded-lg cursor-pointer hover:opacity-90"
+                      className="w-32 h-32 object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity"
                       onClick={() => window.open(mensaje.archivoUrl, '_blank')}
                     />
                   </div>
@@ -613,7 +625,7 @@ export default function CoachPage() {
                     <video 
                       src={mensaje.archivoUrl} 
                       controls 
-                      className="w-full max-w-xs rounded-lg"
+                      className="w-48 h-32 object-cover rounded-lg"
                     />
                   </div>
                 )}
