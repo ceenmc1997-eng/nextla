@@ -871,10 +871,55 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-blue-600 mb-1">Próximo registro disponible</h4>
-                <p className="text-gray-600 text-sm">
+                <p className="text-gray-600 text-sm mb-3">
                   Espera 15 días entre registros para obtener mediciones más precisas
                 </p>
-                <Badge className="bg-blue-500 text-white mt-2">
+                
+                {/* Módulo de fecha del próximo registro */}
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-2">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-blue-600 font-medium mb-1">Próximo registro disponible:</p>
+                      <p className="text-sm font-bold text-blue-800">
+                        {(() => {
+                          const lastDate = new Date(metrics.lastEntry?.fecha);
+                          const nextDate = new Date(lastDate);
+                          nextDate.setDate(lastDate.getDate() + 15);
+                          
+                          const today = new Date();
+                          const daysUntil = Math.ceil((nextDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                          
+                          return nextDate.toLocaleDateString('es-ES', { 
+                            weekday: 'long',
+                            day: 'numeric', 
+                            month: 'long',
+                            year: 'numeric'
+                          });
+                        })()}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-blue-600 font-medium mb-1">Faltan:</p>
+                      <div className="bg-blue-500 text-white px-2 py-1 rounded-lg">
+                        <span className="text-lg font-bold">
+                          {(() => {
+                            const lastDate = new Date(metrics.lastEntry?.fecha);
+                            const nextDate = new Date(lastDate);
+                            nextDate.setDate(lastDate.getDate() + 15);
+                            
+                            const today = new Date();
+                            const daysUntil = Math.ceil((nextDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                            
+                            return daysUntil;
+                          })()}
+                        </span>
+                        <span className="text-xs ml-1">días</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                <Badge className="bg-blue-500 text-white">
                   Último registro: {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES')}
                 </Badge>
               </div>
