@@ -16,6 +16,19 @@ interface MobileHeaderProps {
   user: User;
 }
 
+// Función para obtener el saludo según la hora del día
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Buenos días";
+  if (hour < 18) return "Buenas tardes";
+  return "Buenas noches";
+};
+
+// Función para obtener el primer nombre
+const getFirstName = (fullName: string) => {
+  return fullName.split(' ')[0];
+};
+
 export default function MobileHeader({ user }: MobileHeaderProps) {
   const { logoutMutation } = useAuth();
 
@@ -39,7 +52,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
           <div>
             <h1 className="text-lg font-bold text-foreground">NextLevel Fitness</h1>
             <p className="text-xs text-muted-foreground">
-              ¡Hola, {user.nombre.split(' ')[0]}!
+              {getGreeting()}, {getFirstName(user.nombre)}!
             </p>
           </div>
         </div>

@@ -8,6 +8,19 @@ interface DailyMotivationProps {
   onStartWorkout: () => void;
 }
 
+// Función para obtener el saludo según la hora del día
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Buenos días";
+  if (hour < 18) return "Buenas tardes";
+  return "Buenas noches";
+};
+
+// Función para obtener el primer nombre
+const getFirstName = (fullName: string) => {
+  return fullName.split(' ')[0];
+};
+
 export default function DailyMotivation({ user, onStartWorkout }: DailyMotivationProps) {
   const { data: stats } = useQuery<any>({
     queryKey: ["/api/dashboard/stats", user.id],
@@ -21,11 +34,11 @@ export default function DailyMotivation({ user, onStartWorkout }: DailyMotivatio
     if (!rutinasAsignadas || rutinasAsignadas.length === 0) {
       return `¡Bienvenido, ${user.nombre.split(' ')[0]}!`;
     }
-    
+
     if (!stats || stats.entrenamientosCompletados === 0) {
       return `Es hora de comenzar, ${user.nombre.split(' ')[0]}!`;
     }
-    
+
     return `¡Excelente progreso, ${user.nombre.split(' ')[0]}!`;
   };
 
@@ -33,11 +46,11 @@ export default function DailyMotivation({ user, onStartWorkout }: DailyMotivatio
     if (!rutinasAsignadas || rutinasAsignadas.length === 0) {
       return "Tu entrenador aún no te ha asignado rutinas. ¡Pronto comenzarás tu viaje fitness!";
     }
-    
+
     if (!stats || stats.entrenamientosCompletados === 0) {
       return "Tienes rutinas asignadas. ¡Es momento de comenzar!";
     }
-    
+
     return `Has completado ${stats.entrenamientosCompletados} de ${stats.entrenamientosAsignados} entrenamientos esta semana`;
   };
 
