@@ -276,7 +276,7 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
     <div className={embedded ? "space-y-6" : "min-h-screen bg-gradient-to-b from-gray-50 to-gray-100"}>
       {!embedded && <MobileHeader user={user} />}
 
-      <div className="pt-20 pb-20 px-4">
+      <div className={embedded ? "px-4" : "pt-20 pb-20 px-4"}>
         {/* Main View */}
         {currentView === 'main' && (
           <>

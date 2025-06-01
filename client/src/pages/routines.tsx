@@ -759,9 +759,9 @@ export default function RoutinesPage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="ejercicios" className="space-y-4">
+          <TabsContent value="ejercicios" className="space-y-0">
             {/* Usar el mismo componente de ejercicios pero sin header ni bottom navigation */}
-            <div className="exercises-embedded">
+            <div className="exercises-embedded -mt-6">
               <Exercises embedded={true} />
             </div>
           </TabsContent>
