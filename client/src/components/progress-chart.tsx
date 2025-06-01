@@ -60,7 +60,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     queryKey: ["/api/progreso", userId],
     queryFn: async () => {
       try {
-        const res = await apiRequest("GET", `/api/progreso/${userId}`);
+        const token = localStorage.getItem("token");
+        const res = await fetch(`/api/progreso/${userId}`, {
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          }
+        });
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
@@ -110,9 +116,17 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const addProgressMutation = useMutation({
     mutationFn: async (data: any) => {
       try {
+        const token = localStorage.getItem("token");
         const endpoint = todayProgress ? `/api/progreso/${todayProgress.id}` : "/api/progreso";
         const method = todayProgress ? "PUT" : "POST";
-        const res = await apiRequest(method, endpoint, data);
+        const res = await fetch(endpoint, {
+          method,
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(data)
+        });
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
@@ -156,7 +170,14 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const deleteProgressMutation = useMutation({
     mutationFn: async (progressId: number) => {
       try {
-        const res = await apiRequest("DELETE", `/api/progreso/${progressId}`);
+        const token = localStorage.getItem("token");
+        const res = await fetch(`/api/progreso/${progressId}`, {
+          method: "DELETE",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+            "Content-Type": "application/json"
+          }
+        });
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
@@ -307,22 +328,62 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             
             <div className="space-y-5">
               <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                <Label htmlFor="fecha" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
-                  📅 Fecha del registro
+                <Label className="text-sm font-semibold text-gray-700 mb-4 block flex items-center gap-2">
+                  📅 Selecciona el día del registro
                 </Label>
-                <Input
-                  id="fecha"
-                  type="date"
-                  value={formData.fecha}
-                  onChange={(e) => setFormData({...formData, fecha: e.target.value})}
-                  max={new Date().toISOString().split('T')[0]}
-                  min={new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}
-                  required
-                  className="h-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
-                />
-                <p className="text-xs text-gray-500 mt-2">
-                  Puedes registrar desde hoy hasta 5 días atrás
-                </p>
+                
+                {/* Circular day selector */}
+                <div className="flex justify-center mb-4">
+                  <div className="flex gap-2 p-3 bg-gray-50 rounded-2xl overflow-x-auto">
+                    {Array.from({ length: 6 }, (_, i) => {
+                      const date = new Date();
+                      date.setDate(date.getDate() - i);
+                      const dateStr = date.toISOString().split('T')[0];
+                      const dayName = date.toLocaleDateString('es-ES', { weekday: 'short' });
+                      const dayNumber = date.getDate();
+                      const isSelected = formData.fecha === dateStr;
+                      const isToday = i === 0;
+                      
+                      return (
+                        <button
+                          key={dateStr}
+                          type="button"
+                          onClick={() => setFormData({...formData, fecha: dateStr})}
+                          className={`flex flex-col items-center justify-center w-16 h-16 rounded-full transition-all font-semibold ${
+                            isSelected
+                              ? 'bg-blue-500 text-white shadow-lg transform scale-110'
+                              : 'bg-white text-gray-700 hover:bg-blue-50 border-2 border-gray-200'
+                          }`}
+                        >
+                          <span className={`text-xs ${isSelected ? 'text-blue-100' : 'text-gray-500'}`}>
+                            {dayName}
+                          </span>
+                          <span className={`text-base font-bold ${isSelected ? 'text-white' : 'text-gray-900'}`}>
+                            {dayNumber}
+                          </span>
+                          {isToday && (
+                            <div className={`w-1 h-1 rounded-full mt-1 ${
+                              isSelected ? 'bg-white' : 'bg-blue-500'
+                            }`} />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                
+                <div className="text-center">
+                  <p className="text-sm text-gray-600">
+                    Fecha seleccionada: <span className="font-semibold text-blue-600">
+                      {new Date(formData.fecha).toLocaleDateString('es-ES', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                      })}
+                    </span>
+                  </p>
+                </div>
               </div>
               
               <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
