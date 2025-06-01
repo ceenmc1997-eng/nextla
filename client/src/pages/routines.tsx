@@ -557,87 +557,92 @@ export default function RoutinesPage() {
           <TabsContent value="rutinas" className="space-y-4">
             {/* Lista de rutinas del día actual */}
             <div className="space-y-4">
-              <div className="mb-6">
-                <div className="flex items-center mb-2">
-                  <Calendar className="w-5 h-5 mr-2 text-gray-700" />
-                  <h3 className="text-lg font-semibold text-gray-900">
-                    Mis Rutinas para Hoy
-                  </h3>
-                </div>
-                <p className="text-sm text-gray-500">
-                  {format(new Date(), "EEEE d 'de' MMMM", { locale: es })}
-                </p>
-              </div>
+              <Card>
+                <CardHeader className="pb-4">
+                  <div className="flex items-center">
+                    <Calendar className="w-5 h-5 mr-2 text-gray-700" />
+                    <div>
+                      <CardTitle className="text-lg font-semibold text-gray-900">
+                        Mis Rutinas para Hoy
+                      </CardTitle>
+                      <CardDescription className="text-sm text-gray-500">
+                        {format(new Date(), "EEEE d 'de' MMMM", { locale: es })}
+                      </CardDescription>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  {rutinasDelDia.length === 0 ? (
+                <div className="text-center py-8">
+                      <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <p className="text-gray-600">No tienes rutinas asignadas para hoy</p>
+                      <p className="text-sm text-gray-500 mt-1">¡Perfecto día para descansar!</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {rutinasDelDia.map((rutina: RutinaAsignada) => {
+                        const completada = rutinaCompletadaHoy(rutina.id);
 
-              {rutinasDelDia.length === 0 ? (
-                <Card>
-                  <CardContent className="p-6 text-center">
-                    <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600">No tienes rutinas asignadas para hoy</p>
-                    <p className="text-sm text-gray-500 mt-1">¡Perfecto día para descansar!</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                rutinasDelDia.map((rutina: RutinaAsignada) => {
-                  const completada = rutinaCompletadaHoy(rutina.id);
+                        return (
+                          <Card key={rutina.id} className={`${completada?.completada ? 'bg-green-50 border-green-200' : ''}`}>
+                            <CardContent className="p-4">
+                              <div className="flex items-start justify-between">
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <h4 className="font-semibold text-gray-900">{rutina.rutina.nombre}</h4>
+                                    {completada?.completada && (
+                                      <Badge variant="secondary" className="bg-green-100 text-green-800">
+                                        <Check className="w-3 h-3 mr-1" />
+                                        Completada
+                                      </Badge>
+                                    )}
+                                  </div>
 
-                  return (
-                    <Card key={rutina.id} className={`${completada?.completada ? 'bg-green-50 border-green-200' : ''}`}>
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <h4 className="font-semibold text-gray-900">{rutina.rutina.nombre}</h4>
-                              {completada?.completada && (
-                                <Badge variant="secondary" className="bg-green-100 text-green-800">
-                                  <Check className="w-3 h-3 mr-1" />
-                                  Completada
-                                </Badge>
-                              )}
-                            </div>
+                                  <p className="text-sm text-gray-600 mb-3">{rutina.rutina.descripcion}</p>
 
-                            <p className="text-sm text-gray-600 mb-3">{rutina.rutina.descripcion}</p>
-
-                            <div className="flex items-center gap-4 text-xs text-gray-500">
-                              <div className="flex items-center">
-                                <Clock className="w-3 h-3 mr-1" />
-                                {rutina.rutina.tiempoEstimado}min
-                              </div>
-                              <div className="flex items-center">
-                                <Dumbbell className="w-3 h-3 mr-1" />
-                                {rutina.rutina.ejercicios?.length || 0} ejercicios
-                              </div>
-                              <Badge variant="outline" className="text-xs">
-                                {rutina.rutina.dificultad}
-                              </Badge>
-                            </div>
-                          </div>
-
-                          <div className="ml-4">
-                            {completada?.completada ? (
-                              <div className="text-center">
-                                <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center mb-1">
-                                  <Check className="w-6 h-6" />
+                                  <div className="flex items-center gap-4 text-xs text-gray-500">
+                                    <div className="flex items-center">
+                                      <Clock className="w-3 h-3 mr-1" />
+                                      {rutina.rutina.tiempoEstimado}min
+                                    </div>
+                                    <div className="flex items-center">
+                                      <Dumbbell className="w-3 h-3 mr-1" />
+                                      {rutina.rutina.ejercicios?.length || 0} ejercicios
+                                    </div>
+                                    <Badge variant="outline" className="text-xs">
+                                      {rutina.rutina.dificultad}
+                                    </Badge>
+                                  </div>
                                 </div>
-                                <span className="text-xs text-green-600 font-medium">Hecho</span>
+
+                                <div className="ml-4">
+                                  {completada?.completada ? (
+                                    <div className="text-center">
+                                      <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center mb-1">
+                                        <Check className="w-6 h-6" />
+                                      </div>
+                                      <span className="text-xs text-green-600 font-medium">Hecho</span>
+                                    </div>
+                                  ) : (
+                                    <Button
+                                      onClick={() => iniciarRutinaMutation.mutate(rutina.id)}
+                                      disabled={iniciarRutinaMutation.isPending}
+                                      className="bg-blue-600 hover:bg-blue-700"
+                                    >
+                                      <Play className="w-4 h-4 mr-2" />
+                                      Iniciar
+                                    </Button>
+                                  )}
+                                </div>
                               </div>
-                            ) : (
-                              <Button
-                                onClick={() => iniciarRutinaMutation.mutate(rutina.id)}
-                                disabled={iniciarRutinaMutation.isPending}
-                                className="bg-blue-600 hover:bg-blue-700"
-                              >
-                                <Play className="w-4 h-4 mr-2" />
-                                Iniciar
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })
-              )}
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           </TabsContent>
 
