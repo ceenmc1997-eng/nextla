@@ -788,8 +788,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { fecha } = req.query;
       const eventos = await storage.getEventosCalendario(req.user.id, fecha as string);
-      res.json(eventos);}```text
-      } catch (error) {
+      res.json(eventos);
+    } catch (error) {
       res.status(500).json({ message: "Error al obtener eventos del calendario" });
     }
   });
