@@ -169,63 +169,85 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       resetForm();
       toast({
         title: (
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
-              <CheckCircle className="w-4 h-4 text-white" />
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
+              <CheckCircle className="w-5 h-5 text-white" />
             </div>
-            <span className="text-green-800 font-bold">¡Progreso Registrado!</span>
+            <div>
+              <span className="text-gray-900 font-bold text-lg">¡Progreso Registrado!</span>
+              <p className="text-green-600 text-sm font-medium mt-0.5">Datos guardados exitosamente</p>
+            </div>
           </div>
         ),
         description: (
-          <div className="mt-2">
-            <p className="text-green-700 font-medium mb-2">
-              Tu progreso ha sido guardado exitosamente
-            </p>
-            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-              <p className="text-green-600 text-sm mb-1">
-                📊 <strong>Próximo registro:</strong> {(() => {
-                  const nextDate = new Date();
-                  nextDate.setDate(nextDate.getDate() + 15);
-                  return nextDate.toLocaleDateString('es-ES', { 
-                    day: 'numeric', 
-                    month: 'long',
-                    year: 'numeric'
-                  });
-                })()}
-              </p>
-              <p className="text-green-600 text-sm">
-                💪 <strong>Recuerda:</strong> La constancia es clave para tu éxito
-              </p>
+          <div className="mt-4 space-y-3">
+            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mt-0.5">
+                  <Calendar className="w-4 h-4 text-white" />
+                </div>
+                <div className="flex-1">
+                  <p className="text-green-800 font-semibold text-sm mb-2">📊 Próximo registro disponible:</p>
+                  <p className="text-green-700 font-bold">
+                    {(() => {
+                      const nextDate = new Date();
+                      nextDate.setDate(nextDate.getDate() + 15);
+                      return nextDate.toLocaleDateString('es-ES', { 
+                        weekday: 'long',
+                        day: 'numeric', 
+                        month: 'long',
+                        year: 'numeric'
+                      });
+                    })()}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 text-green-700">
+              <div className="w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-xs">💪</span>
+              </div>
+              <p className="text-sm font-medium">La constancia es clave para alcanzar tus objetivos</p>
             </div>
           </div>
         ),
-        className: "border-green-200 bg-green-50"
+        className: "border-0 shadow-2xl bg-white max-w-md"
       });
     },
     onError: (error) => {
       toast({
         title: (
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
-              <X className="w-4 h-4 text-white" />
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-rose-500 rounded-xl flex items-center justify-center shadow-lg">
+              <X className="w-5 h-5 text-white" />
             </div>
-            <span className="text-red-800 font-bold">Error al Guardar</span>
+            <div>
+              <span className="text-gray-900 font-bold text-lg">Error al Guardar</span>
+              <p className="text-red-600 text-sm font-medium mt-0.5">No se pudo registrar</p>
+            </div>
           </div>
         ),
         description: (
-          <div className="mt-2">
-            <p className="text-red-700 font-medium mb-2">
-              No se pudo registrar tu progreso
-            </p>
-            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-              <p className="text-red-600 text-sm">
-                🔄 <strong>Intenta nuevamente</strong> o contacta a tu entrenador si el problema persiste
-              </p>
+          <div className="mt-4 space-y-3">
+            <div className="bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-xl p-4">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center mt-0.5">
+                  <span className="text-white font-bold text-xs">🔄</span>
+                </div>
+                <div className="flex-1">
+                  <p className="text-red-800 font-semibold text-sm mb-2">¿Qué puedes hacer?</p>
+                  <ul className="text-red-700 text-sm space-y-1">
+                    <li>• Verifica tu conexión a internet</li>
+                    <li>• Intenta nuevamente en unos segundos</li>
+                    <li>• Contacta a tu entrenador si persiste</li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
         ),
         variant: "destructive",
-        className: "border-red-200 bg-red-50"
+        className: "border-0 shadow-2xl bg-white max-w-md"
       });
     }
   });
@@ -244,15 +266,65 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
       toast({
-        title: "Registro eliminado",
-        description: "El progreso ha sido eliminado correctamente"
+        title: (
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl flex items-center justify-center shadow-lg">
+              <Trash2 className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <span className="text-gray-900 font-bold text-lg">Registro Eliminado</span>
+              <p className="text-orange-600 text-sm font-medium mt-0.5">Progreso removido exitosamente</p>
+            </div>
+          </div>
+        ),
+        description: (
+          <div className="mt-4">
+            <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-xs">ℹ️</span>
+                </div>
+                <div>
+                  <p className="text-orange-800 font-semibold text-sm mb-1">Registro eliminado permanentemente</p>
+                  <p className="text-orange-700 text-sm">Puedes agregar un nuevo registro cuando esté disponible</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ),
+        className: "border-0 shadow-2xl bg-white max-w-md"
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "No se pudo eliminar el registro",
-        variant: "destructive"
+        title: (
+          <div className="flex items-center gap-3 mb-1">
+            <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-rose-500 rounded-xl flex items-center justify-center shadow-lg">
+              <X className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <span className="text-gray-900 font-bold text-lg">Error al Eliminar</span>
+              <p className="text-red-600 text-sm font-medium mt-0.5">No se pudo eliminar el registro</p>
+            </div>
+          </div>
+        ),
+        description: (
+          <div className="mt-4">
+            <div className="bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-xl p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-xs">⚠️</span>
+                </div>
+                <div>
+                  <p className="text-red-800 font-semibold text-sm mb-1">Problema al eliminar</p>
+                  <p className="text-red-700 text-sm">Intenta nuevamente o contacta soporte técnico</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        ),
+        variant: "destructive",
+        className: "border-0 shadow-2xl bg-white max-w-md"
       });
     }
   });
