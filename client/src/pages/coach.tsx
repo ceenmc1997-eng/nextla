@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -102,7 +101,7 @@ export default function CoachPage() {
       }
       setMessage("");
       setArchivoSeleccionado(null);
-      
+
       // Enviar por WebSocket
       if (sendMessage) {
         sendMessage({
@@ -165,7 +164,7 @@ export default function CoachPage() {
     if (archivoSeleccionado) {
       try {
         const uploadResult = await uploadFileMutation.mutateAsync(archivoSeleccionado);
-        
+
         const [usuarioId, entrenadorId] = conversationId.split("-").map(Number);
         const destinatarioId = user?.id === usuarioId ? entrenadorId : usuarioId;
 
@@ -239,7 +238,7 @@ export default function CoachPage() {
     return (
       <div className="min-h-screen bg-gray-50">
         <MobileHeader title="Mi Coach" />
-        
+
         <div className="pb-20">
           <div className="bg-white border-b border-gray-200 p-4">
             <h2 className="text-lg font-semibold text-gray-900">Conversaciones</h2>
@@ -271,7 +270,7 @@ export default function CoachPage() {
                       {conv.usuario?.nombre?.[0]}{conv.usuario?.apellido?.[0]}
                     </AvatarFallback>
                   </Avatar>
-                  
+
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between">
                       <h3 className="font-medium text-gray-900 truncate">
@@ -281,7 +280,7 @@ export default function CoachPage() {
                         {formatLastMessageTime(conv.fechaUltimoMensaje)}
                       </span>
                     </div>
-                    
+
                     <div className="flex items-center justify-between">
                       <p className="text-sm text-gray-600 truncate">
                         {conv.tipo === "imagen" ? "📷 Imagen" :
@@ -297,7 +296,7 @@ export default function CoachPage() {
                   </div>
                 </div>
               ))}
-              
+
               {conversaciones?.length === 0 && (
                 <div className="text-center py-12">
                   <MessageCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
@@ -333,7 +332,7 @@ export default function CoachPage() {
             <ArrowLeft className="w-5 h-5" />
           </Button>
         )}
-        
+
         <Avatar className="w-10 h-10">
           <AvatarFallback className="bg-blue-100 text-blue-600">
             {esEntrenador && conversacionActual 
@@ -342,12 +341,12 @@ export default function CoachPage() {
             }
           </AvatarFallback>
         </Avatar>
-        
+
         <div className="flex-1">
           <h3 className="font-medium text-gray-900">{headerTitle}</h3>
           <p className="text-xs text-green-600">En línea</p>
         </div>
-        
+
         <div className="flex items-center space-x-2">
           <Button variant="ghost" size="sm" className="rounded-full p-2">
             <Phone className="w-5 h-5" />
@@ -393,7 +392,7 @@ export default function CoachPage() {
                     />
                   </div>
                 )}
-                
+
                 {mensaje.tipo === "video" && mensaje.archivoUrl && (
                   <div className="mb-2">
                     <video 
@@ -403,13 +402,13 @@ export default function CoachPage() {
                     />
                   </div>
                 )}
-                
+
                 {mensaje.mensaje && (
                   <p className="text-sm leading-relaxed break-words">
                     {mensaje.mensaje}
                   </p>
                 )}
-                
+
                 <div className={`flex items-center justify-between mt-1 space-x-2 ${
                   mensaje.remitenteId === user?.id ? 'text-blue-100' : 'text-gray-500'
                 }`}>
@@ -469,7 +468,7 @@ export default function CoachPage() {
             onChange={handleFileSelect}
             className="hidden"
           />
-          
+
           <Button 
             variant="ghost" 
             size="sm" 
@@ -478,7 +477,7 @@ export default function CoachPage() {
           >
             <Paperclip className="w-4 h-4" />
           </Button>
-          
+
           <div className="flex-1 relative">
             <Input
               value={message}
@@ -496,7 +495,7 @@ export default function CoachPage() {
               <Smile className="w-4 h-4" />
             </Button>
           </div>
-          
+
           <Button
             onClick={handleSendMessage}
             disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}

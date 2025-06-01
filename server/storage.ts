@@ -660,14 +660,15 @@ export class MemStorage implements IStorage {
   }
 
   async getMensajes(conversacionId: string): Promise<Mensaje[]> {
-    // Eliminar mensajes que tienen más de 24 horas
-    // const hace24Horas = new Date(Date.now() - 24 * 60 * 60 * 1000);
-    // await this.db
-    //   .delete(mensajes)
-    //   .where(and(
-    //     eq(mensajes.conversacionId, conversacionId),
-    //     lt(mensajes.fechaEnvio, hace24Horas)
-    //   ));
+    // Eliminar mensajes que tienen más de 15 días
+    const hace15Dias = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000);
+    
+    // Filtrar y eliminar mensajes antiguos
+    Array.from(this.mensajes.values()).forEach(mensaje => {
+      if (mensaje.conversacionId === conversationId && mensaje.fechaEnvio < hace15Dias) {
+        this.mensajes.delete(mensaje.id);
+      }
+    });
 
     return Array.from(this.mensajes.values()).filter(m => m.conversacionId === conversacionId);
   }
@@ -677,11 +678,66 @@ export class MemStorage implements IStorage {
     const mensaje: Mensaje = { 
       ...insertMensaje, 
       id,
-      timestamp: new Date(),
+      fechaEnvio: new Date(),
       leido: false
     };
     this.mensajes.set(id, mensaje);
     return mensaje;
+  }
+
+  async getConversacionesEntrenador(entrenadorId: number): Promise<any[]> {
+    const conversaciones = new Map<string, any>();
+    
+    // Obtener todos los mensajes del entrenador
+    Array.from(this.mensajes.values()).forEach(mensaje => {
+      if (mensaje.remitenteId === entrenadorId || mensaje.destinatarioId === entrenadorId) {
+        const conversacionId = mensaje.conversacionId;
+        
+        if (!conversaciones.has(conversacionId)) {
+          const [usuarioId] = conversacionId.split("-").map(Number);
+          const usuario = this.users.get(usuarioId);
+          
+          conversaciones.set(conversacionId, {
+            conversacionId,
+            usuario: usuario ? {
+              id: usuario.id,
+              nombre: usuario.nombre,
+              email: usuario.email
+            } : null,
+            ultimoMensaje: mensaje,
+            mensajesNoLeidos: 0
+          });
+        } else {
+          const conversacion = conversaciones.get(conversacionId);
+          if (mensaje.fechaEnvio > conversacion.ultimoMensaje.fechaEnvio) {
+            conversacion.ultimoMensaje = mensaje;
+          }
+        }
+      }
+    });
+
+    // Contar mensajes no leídos
+    conversaciones.forEach((conversacion, conversacionId) => {
+      const noLeidos = Array.from(this.mensajes.values()).filter(m => 
+        m.conversacionId === conversacionId && 
+        m.destinatarioId === entrenadorId && 
+        !m.leido
+      ).length;
+      conversacion.mensajesNoLeidos = noLeidos;
+    });
+
+    return Array.from(conversaciones.values()).sort((a, b) => 
+      new Date(b.ultimoMensaje.fechaEnvio).getTime() - new Date(a.ultimoMensaje.fechaEnvio).getTime()
+    );
+  }
+
+  async marcarMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void> {
+    Array.from(this.mensajes.values()).forEach(mensaje => {
+      if (mensaje.conversacionId === conversacionId && mensaje.destinatarioId === usuarioId) {
+        mensaje.leido = true;
+        this.mensajes.set(mensaje.id, mensaje);
+      }
+    });
   }
 
   async getDashboardStats(usuarioId: number): Promise<any> {
