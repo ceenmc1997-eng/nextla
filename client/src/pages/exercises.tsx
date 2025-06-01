@@ -274,10 +274,13 @@ export default function ExercisesPage() {
                   </Button>
                 )}
                 <div>
-                  <h1 className="text-3xl font-bold text-gray-900">
-                    {selectedCategory ? selectedCategory.nombre : 'Ejercicios'}
-                  </h1>
-                  <p className="text-gray-600 mt-1">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-1 h-8 bg-gradient-to-b from-blue-500 to-purple-600 rounded-full"></div>
+                    <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                      {selectedCategory ? selectedCategory.nombre : 'Ejercicios'}
+                    </h1>
+                  </div>
+                  <p className="text-gray-600 ml-7">
                     {selectedCategory 
                       ? `${filteredExercises.length} ejercicios disponibles`
                       : 'Encuentra el ejercicio perfecto para tu entrenamiento'
@@ -331,16 +334,9 @@ export default function ExercisesPage() {
             {/* Categories Section - Horizontal Scroll */}
             {!selectedCategory && (
               <div className="mb-8">
-                <div className="flex items-center justify-between mb-4">
-                  <h2 className="text-xl font-bold text-gray-900">Categorías</h2>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setSelectedCategory(null)}
-                    className="text-blue-600 hover:text-blue-700"
-                  >
-                    Ver todas
-                  </Button>
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-600 rounded-full"></div>
+                  <h2 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Categorías</h2>
                 </div>
                 <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
                   {categories.map((category) => (
@@ -395,9 +391,12 @@ export default function ExercisesPage() {
             {/* Exercises Section */}
             <div>
               <div className="flex items-center justify-between mb-4">
-                <h2 className="text-xl font-bold text-gray-900">
-                  {selectedCategory ? `Ejercicios de ${selectedCategory.nombre}` : 'Todos los ejercicios'}
-                </h2>
+                <div className="flex items-center gap-3">
+                  <div className="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-600 rounded-full"></div>
+                  <h2 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    {selectedCategory ? `Ejercicios de ${selectedCategory.nombre}` : 'Todos los ejercicios'}
+                  </h2>
+                </div>
                 {selectedCategory && (
                   <Badge variant="secondary" className="bg-blue-100 text-blue-800">
                     {filteredExercises.length} ejercicios
@@ -436,10 +435,6 @@ export default function ExercisesPage() {
                                 <Badge variant="outline" className="text-xs border-blue-200 text-blue-700">
                                   {categories.find(cat => cat.id === exercise.categoriaId)?.nombre || 'Sin categoría'}
                                 </Badge>
-                                <div className="flex items-center gap-1 text-xs text-gray-500">
-                                  <Clock className="h-3 w-3" />
-                                  <span>{exercise.duracion || 20} minutos</span>
-                                </div>
                                 <div className="flex items-center gap-1 text-xs text-gray-500">
                                   <Target className="h-3 w-3" />
                                   <span>{exercise.dificultad}</span>
@@ -507,8 +502,11 @@ export default function ExercisesPage() {
                 <ArrowLeft className="h-5 w-5" />
               </Button>
               <div className="flex-1">
-                <h1 className="text-2xl font-bold text-gray-900">{selectedExercise.nombre}</h1>
-                <div className="flex items-center gap-2 mt-1">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-600 rounded-full"></div>
+                  <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">{selectedExercise.nombre}</h1>
+                </div>
+                <div className="flex items-center gap-2 ml-7">
                   <Badge variant="secondary" className="bg-blue-100 text-blue-800 text-sm">
                     {selectedExercise.parteCuerpo}
                   </Badge>
@@ -538,21 +536,15 @@ export default function ExercisesPage() {
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3 text-white">
-                      <div className="flex items-center gap-1">
-                        <Star className="h-4 w-4 fill-current text-yellow-400" />
-                        <span className="text-sm font-medium">4.8</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <TrendingUp className="h-4 w-4" />
-                        <span className="text-sm">Popular</span>
-                      </div>
+                  <div className="flex items-center gap-3 text-white">
+                    <div className="flex items-center gap-1">
+                      <Star className="h-4 w-4 fill-current text-yellow-400" />
+                      <span className="text-sm font-medium">4.8</span>
                     </div>
-                    <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white rounded-full">
-                      <Play className="h-4 w-4 mr-2" />
-                      Iniciar
-                    </Button>
+                    <div className="flex items-center gap-1">
+                      <TrendingUp className="h-4 w-4" />
+                      <span className="text-sm">Popular</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -658,16 +650,7 @@ export default function ExercisesPage() {
               </Card>
             </div>
 
-            {/* Action Buttons */}
-            <div className="flex gap-3 pt-4">
-              <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-xl">
-                <Play className="h-5 w-5 mr-2" />
-                Comenzar ejercicio
-              </Button>
-              <Button variant="outline" className="px-6 py-3 rounded-xl border-gray-200">
-                <Star className="h-5 w-5" />
-              </Button>
-            </div>
+            
           </div>
         )}
       </div>
