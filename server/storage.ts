@@ -167,49 +167,42 @@ export class MemStorage implements IStorage {
     };
     this.users.set(1000, testUser);
 
-    // Crear categorías predeterminadas
+    // Crear categorías predeterminadas con diseño moderno
     const categoriasDefault = [
       {
-        nombre: "pecho",
+        nombre: "Strength",
+        descripcion: "Ejercicios de fuerza y resistencia",
+        icono: "💪",
+        imagenUrl: null,
+        color: "bg-indigo-100 text-indigo-800"
+      },
+      {
+        nombre: "Flexible", 
+        descripcion: "Ejercicios de flexibilidad y movilidad",
+        icono: "🧘",
+        imagenUrl: null,
+        color: "bg-green-100 text-green-800"
+      },
+      {
+        nombre: "Cardio",
+        descripcion: "Ejercicios cardiovasculares",
+        icono: "🏃",
+        imagenUrl: null,
+        color: "bg-red-100 text-red-800"
+      },
+      {
+        nombre: "Balance",
+        descripcion: "Ejercicios de equilibrio y estabilidad",
+        icono: "⚖️",
+        imagenUrl: null,
+        color: "bg-purple-100 text-purple-800"
+      },
+      {
+        nombre: "Pecho",
         descripcion: "Ejercicios para fortalecer el pecho",
         icono: "💪",
-        color: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200"
-      },
-      {
-        nombre: "espalda",
-        descripcion: "Ejercicios para fortalecer la espalda",
-        icono: "🏋️",
-        color: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
-      },
-      {
-        nombre: "hombros",
-        descripcion: "Ejercicios para fortalecer los hombros",
-        icono: "🤸",
-        color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200"
-      },
-      {
-        nombre: "brazos",
-        descripcion: "Ejercicios para fortalecer los brazos",
-        icono: "💪",
-        color: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
-      },
-      {
-        nombre: "piernas",
-        descripcion: "Ejercicios para fortalecer las piernas",
-        icono: "🦵",
-        color: "bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200"
-      },
-      {
-        nombre: "core",
-        descripcion: "Ejercicios para fortalecer el core",
-        icono: "🎯",
-        color: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200"
-      },
-      {
-        nombre: "cardio",
-        descripcion: "Ejercicios cardiovasculares",
-        icono: "❤️",
-        color: "bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200"
+        imagenUrl: null,
+        color: "bg-yellow-100 text-yellow-800"
       }
     ];
 
@@ -232,45 +225,84 @@ export class MemStorage implements IStorage {
         series: 3,
         descanso: 60,
         calorias: 50,
-        imagenUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400"
-      },
-      {
-        nombre: "Sentadillas",
-        descripcion: "Ejercicio fundamental para fortalecer piernas y glúteos",
-        instrucciones: "Pies separados al ancho de hombros, baja como si te sentaras en una silla invisible",
-        categoriaId: 5,
-        parteCuerpo: "piernas",
-        dificultad: "principiante",
-        equipamiento: "casa",
-        duracion: 45,
-        repeticiones: 20,
-        series: 3,
-        descanso: 90,
-        calorias: 80,
-        imagenUrl: "https://images.unsplash.com/photo-1581009146145-b5ef050c2e1e?w=400"
+        imagenUrl: null,
+        videoUrl: null
       },
       {
         nombre: "Plancha",
         descripcion: "Ejercicio isométrico para fortalecer el core",
-        instrucciones: "Mantén el cuerpo recto apoyado en antebrazos y pies",
-        categoriaId: 6,
+        instrucciones: "Mantén el cuerpo recto desde la cabeza hasta los pies, apoyado en antebrazos y puntas de los pies",
+        categoriaId: 2,
         parteCuerpo: "core",
         dificultad: "principiante",
         equipamiento: "casa",
         duracion: 60,
-        repeticiones: 1,
+        repeticiones: null,
         series: 3,
-        descanso: 60,
+        descanso: 30,
         calorias: 30,
-        imagenUrl: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400"
+        imagenUrl: null,
+        videoUrl: null
       },
       {
-        nombre: "Press de Banca",
-        descripcion: "Ejercicio con barra para desarrollar fuerza en el pecho",
-        instrucciones: "Acostado en banco, baja la barra al pecho y empuja hacia arriba",
-        categoriaId: 1,
+        nombre: "Burpees",
+        descripcion: "Ejercicio completo que combina fuerza y cardio",
+        instrucciones: "Desde posición de pie, baja a cuclillas, coloca las manos en el suelo, salta hacia atrás, haz una flexión, vuelve a cuclillas y salta arriba",
+        categoriaId: 3,
+        parteCuerpo: "cardio",
+        dificultad: "intermedio",
+        equipamiento: "casa",
+        duracion: 45,
+        repeticiones: 10,
+        series: 3,
+        descanso: 60,
+        calorias: 80,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      {
+        nombre: "Yoga Tree Pose",
+        descripcion: "Postura de equilibrio para mejorar balance y flexibilidad",
+        instrucciones: "De pie, coloca un pie en la parte interior del muslo contrario, mantén el equilibrio con las manos en posición de oración",
+        categoriaId: 4,
+        parteCuerpo: "core",
+        dificultad: "principiante",
+        equipamiento: "casa",
+        duracion: 30,
+        repeticiones: null,
+        series: 2,
+        descanso: 15,
+        calorias: 20,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      {
+        nombre: "Press de Pecho",
+        descripcion: "Ejercicio para desarrollar fuerza en pecho y brazos",
+        instrucciones: "Acostado en banco, empuja la barra desde el pecho hacia arriba manteniendo control",
+        categoriaId: 5,
         parteCuerpo: "pecho",
         dificultad: "intermedio",
+        equipamiento: "gimnasio",
+        duracion: 45,
+        repeticiones: 12,
+        series: 4,
+        descanso: 90,
+        calorias: 60,
+        imagenUrl: null,
+        videoUrl: null
+      }
+    ];
+
+    ejerciciosDefault.forEach(ejercicio => {
+      this.createEjercicio(ejercicio);
+    });
+  }
+
+  // Implementación de métodos de usuarios
+  async getUser(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
         equipamiento: "gimnasio",
         duracion: 120,
         repeticiones: 10,
