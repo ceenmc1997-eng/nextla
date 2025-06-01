@@ -597,10 +597,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
                 {/* Progress Steps */}
                 <div className="flex items-center justify-center space-x-1 pt-2">
-                  {[1, 2, 3].map((step) => (
+                  {[1, 2, 3, 4].map((step) => (
                     <div key={step} className="flex items-center">
                       <div
-                        className={`w-8 h-8 rounded-full flex items-center justify-center font-semibold text-xs transition-all ${
+                        className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs transition-all ${
                           currentStep >= step
                             ? 'bg-yellow-500 text-gray-900'
                             : 'bg-gray-700 text-gray-400'
@@ -608,9 +608,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       >
                         {step}
                       </div>
-                      {step < 3 && (
+                      {step < 4 && (
                         <div
-                          className={`w-8 h-0.5 mx-1 rounded-full transition-all ${
+                          className={`w-6 h-0.5 mx-1 rounded-full transition-all ${
                             currentStep > step ? 'bg-yellow-500' : 'bg-gray-700'
                           }`}
                         />
@@ -622,8 +622,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 <div className="text-center">
                   <p className="text-xs font-medium text-gray-300">
                     {currentStep === 1 && "Información básica"}
-                    {currentStep === 2 && "Medidas corporales"}
-                    {currentStep === 3 && "Detalles adicionales"}
+                    {currentStep === 2 && "Composición corporal"}
+                    {currentStep === 3 && "Medidas corporales"}
+                    {currentStep === 4 && "Notas y finalización"}
                   </p>
                 </div>
               </DialogHeader>
@@ -677,15 +678,24 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 )}
 
-                {/* Step 2: Composición y Medidas */}
+                {/* Step 2: Composición corporal */}
                 {currentStep === 2 && (
                   <div className="space-y-4">
-                    {/* Composición corporal */}
                     <div className="space-y-3">
                       <Label className="text-sm font-bold text-white">Composición corporal</Label>
+                      <div className="bg-blue-900/30 border border-blue-500/30 rounded-xl p-3">
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span className="text-white text-xs font-bold">i</span>
+                          </div>
+                          <p className="text-xs text-blue-300 font-medium">Solo si tienes báscula con bioimpedancia</p>
+                        </div>
+                        <p className="text-xs text-gray-400">Estos datos requieren equipo especializado como básculas InBody, Tanita o similares</p>
+                      </div>
+                      
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
-                          <Label className="text-xs font-medium text-gray-300">% Grasa</Label>
+                          <Label className="text-xs font-medium text-gray-300">% Grasa corporal</Label>
                           <div className="relative">
                             <Input
                               placeholder="18.5"
@@ -710,10 +720,16 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         </div>
                       </div>
                     </div>
+                  </div>
+                )}
 
-                    {/* Medidas corporales */}
+                {/* Step 3: Medidas corporales */}
+                {currentStep === 3 && (
+                  <div className="space-y-4">
                     <div className="space-y-3">
                       <Label className="text-sm font-bold text-white">Medidas corporales</Label>
+                      <p className="text-xs text-gray-400">Usa una cinta métrica para obtener medidas precisas</p>
+                      
                       <div className="grid grid-cols-2 gap-3">
                         {[
                           { key: 'brazo', label: 'Brazo', placeholder: '32.5' },
@@ -751,8 +767,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 )}
 
-                {/* Step 3: Notas */}
-                {currentStep === 3 && (
+                {/* Step 4: Notas */}
+                {currentStep === 4 && (
                   <div className="space-y-4">
                     <div className="space-y-3">
                       <Label className="text-sm font-bold text-white">Notas y observaciones</Label>
@@ -809,7 +825,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </Button>
                   )}
                   
-                  {currentStep < 3 ? (
+                  {currentStep < 4 ? (
                     <Button 
                       type="button"
                       onClick={() => setCurrentStep(currentStep + 1)}
