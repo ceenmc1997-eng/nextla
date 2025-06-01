@@ -270,8 +270,17 @@ export default function Dashboard() {
                     <CardContent className="p-6">
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center space-x-4 flex-1 min-w-0">
-                          <div className={`w-14 h-14 bg-gradient-to-br ${goal.color.replace('bg-', 'from-')} to-${goal.color.split('-')[1]}-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0`}>
-                            <Icon className="w-7 h-7 text-white" />
+                          <div className={`w-14 h-14 bg-gradient-to-br ${
+                            goal.color === 'bg-blue-500' ? 'from-blue-500 to-blue-700' :
+                            goal.color === 'bg-green-500' ? 'from-green-500 to-green-700' :
+                            goal.color === 'bg-purple-500' ? 'from-purple-500 to-purple-700' :
+                            goal.color === 'bg-orange-500' ? 'from-orange-500 to-orange-700' :
+                            goal.color === 'bg-red-500' ? 'from-red-500 to-red-700' :
+                            goal.color === 'bg-pink-500' ? 'from-pink-500 to-pink-700' :
+                            goal.color === 'bg-yellow-500' ? 'from-yellow-500 to-yellow-700' :
+                            'from-blue-500 to-blue-700'
+                          } rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0 border border-white/20`}>
+                            <Icon className="w-7 h-7 text-white drop-shadow-sm" />
                           </div>
                           <div className="flex-1 min-w-0 py-1">
                             <h4 className="font-bold text-slate-900 text-lg leading-tight mb-2">{goal.title}</h4>
@@ -287,9 +296,18 @@ export default function Dashboard() {
                           </Badge>
                         )}
                       </div>
-                      <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-2">
+                      <div className="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-2 shadow-inner">
                         <div 
-                          className={`h-full bg-gradient-to-r ${goal.color.replace('bg-', 'from-')} to-${goal.color.split('-')[1]}-600 rounded-full transition-all duration-700 ease-out shadow-sm`}
+                          className={`h-full bg-gradient-to-r ${
+                            goal.color === 'bg-blue-500' ? 'from-blue-500 to-blue-600' :
+                            goal.color === 'bg-green-500' ? 'from-green-500 to-green-600' :
+                            goal.color === 'bg-purple-500' ? 'from-purple-500 to-purple-600' :
+                            goal.color === 'bg-orange-500' ? 'from-orange-500 to-orange-600' :
+                            goal.color === 'bg-red-500' ? 'from-red-500 to-red-600' :
+                            goal.color === 'bg-pink-500' ? 'from-pink-500 to-pink-600' :
+                            goal.color === 'bg-yellow-500' ? 'from-yellow-500 to-yellow-600' :
+                            'from-blue-500 to-blue-600'
+                          } rounded-full transition-all duration-700 ease-out shadow-sm`}
                           style={{ width: `${progress}%` }}
                         ></div>
                       </div>
