@@ -212,11 +212,11 @@ export default function Nutrition() {
     return (
       <div className="min-h-screen bg-gray-50">
         <MobileHeader user={user} />
-        
+
         <main className="pb-20">
           <UserNutritionView user={user} />
         </main>
-        
+
         <BottomNavigation currentPath="/nutrition" />
       </div>
     );
@@ -242,7 +242,7 @@ export default function Nutrition() {
   return (
     <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
-      
+
       <main className="pb-20">
         <div className="container mx-auto p-4 space-y-6">
           {/* Header Banner - Estilo claro profesional */}
@@ -278,7 +278,7 @@ export default function Nutrition() {
                   Diseña un plan de nutrición completo con comidas detalladas
                 </DialogDescription>
               </DialogHeader>
-              
+
               <Form {...dietForm}>
                 <form onSubmit={dietForm.handleSubmit(onSubmitDiet)} className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -295,7 +295,7 @@ export default function Nutrition() {
                         </FormItem>
                       )}
                     />
-                    
+
                     <FormField
                       control={dietForm.control}
                       name="objetivoCaloriasdiarias"
@@ -335,10 +335,10 @@ export default function Nutrition() {
                   />
 
                   <Separator />
-                  
+
                   <div>
                     <h3 className="text-lg font-semibold mb-4">Agregar Comidas</h3>
-                    
+
                     <Card className="mb-4">
                       <CardHeader>
                         <CardTitle className="text-base">Nueva Comida</CardTitle>
@@ -362,7 +362,7 @@ export default function Nutrition() {
                               </SelectContent>
                             </Select>
                           </div>
-                          
+
                           <div>
                             <Label>Nombre del Platillo</Label>
                             <Input 
@@ -519,7 +519,7 @@ export default function Nutrition() {
                         <div className="flex-1">
                           <h3 className="font-semibold text-lg mb-2">{dieta.nombre}</h3>
                           <p className="text-muted-foreground mb-3">{dieta.descripcion}</p>
-                          
+
                           <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
                             <div className="flex items-center gap-1">
                               <Target className="h-4 w-4" />
@@ -530,7 +530,7 @@ export default function Nutrition() {
                               {dieta.comidas?.length || 0} comidas
                             </div>
                           </div>
-                          
+
                           {dieta.comidas && dieta.comidas.length > 0 && (
                             <div className="flex flex-wrap gap-2">
                               {dieta.comidas.map((comida: any, index: number) => (
@@ -541,7 +541,7 @@ export default function Nutrition() {
                             </div>
                           )}
                         </div>
-                        
+
                         <div className="flex gap-2">
                           <Button 
                             variant="outline" 
@@ -574,7 +574,7 @@ export default function Nutrition() {
               Asigna la dieta "{selectedDiet?.nombre}" a un usuario
             </DialogDescription>
           </DialogHeader>
-          
+
           <Form {...assignForm}>
             <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-4">
               <FormField
@@ -601,7 +601,7 @@ export default function Nutrition() {
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={assignForm.control}
                 name="fechaInicio"
@@ -641,7 +641,7 @@ export default function Nutrition() {
                   </FormItem>
                 )}
               />
-              
+
               <FormField
                 control={assignForm.control}
                 name="fechaFin"
@@ -681,7 +681,7 @@ export default function Nutrition() {
                   </FormItem>
                 )}
               />
-              
+
               <div className="flex justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setShowAssignDialog(false)}>
                   Cancelar
@@ -700,7 +700,7 @@ export default function Nutrition() {
       </Dialog>
         </div>
       </main>
-      
+
       <BottomNavigation currentPath="/nutrition" />
     </div>
   );
@@ -755,21 +755,21 @@ function UserNutritionView({ user }: { user: User }) {
 
   const getDietForDate = (date: Date) => {
     if (!dietas || !Array.isArray(dietas)) return null;
-    
+
     return dietas.find((dietaAsig: any) => {
       const fechaInicio = dietaAsig.fechaInicio ? new Date(dietaAsig.fechaInicio) : null;
       const fechaFin = dietaAsig.fechaFin ? new Date(dietaAsig.fechaFin) : null;
-      
+
       if (fechaInicio && date < startOfDay(fechaInicio)) return false;
       if (fechaFin && date > startOfDay(fechaFin)) return false;
-      
+
       return dietaAsig.activa;
     });
   };
 
   const isDietCompleted = (date: Date, dietaAsignadaId: number) => {
     if (!dietasCompletadas || !Array.isArray(dietasCompletadas)) return false;
-    
+
     return dietasCompletadas.some((completada: any) => 
       completada.dietaAsignadaId === dietaAsignadaId && 
       isSameDay(new Date(completada.fecha), date)
@@ -882,7 +882,7 @@ function UserNutritionView({ user }: { user: User }) {
                 </span>
               </div>
             </div>
-            
+
             {dietaHoy.dieta?.comidas && Array.isArray(dietaHoy.dieta.comidas) && (
               <div className="mt-4">
                 <h4 className="font-semibold mb-2">Comidas de Hoy</h4>
@@ -932,13 +932,13 @@ function UserNutritionView({ user }: { user: User }) {
                 {day}
               </div>
             ))}
-            
+
             {weekDays.map((day) => {
               const dietForDay = getDietForDate(day);
               const isCompleted = dietForDay ? isDietCompleted(day, dietForDay.id) : false;
               const hasAlert = dietForDay ? shouldShowAlert(day, dietForDay.id) : false;
               const isTodayDate = isToday(day);
-              
+
               return (
                 <div
                   key={day.toISOString()}
@@ -952,11 +952,11 @@ function UserNutritionView({ user }: { user: User }) {
                 >
                   <div className="text-center">
                     <div className="font-medium">{format(day, "d")}</div>
-                    
+
                     {dietForDay && (
                       <div className="mt-1 space-y-1">
                         <div className="text-xs truncate">{dietForDay.dieta?.nombre}</div>
-                        
+
                         <div className="flex justify-center">
                           {isCompleted ? (
                             <CheckCircle className="h-4 w-4 text-green-600" />
@@ -975,7 +975,7 @@ function UserNutritionView({ user }: { user: User }) {
               );
             })}
           </div>
-          
+
           <div className="flex items-center justify-center gap-6 mt-4 text-xs text-muted-foreground">
             <div className="flex items-center gap-1">
               <div className="w-3 h-3 bg-primary rounded-full"></div>
@@ -1007,7 +1007,7 @@ function UserNutritionView({ user }: { user: User }) {
               <p className="text-muted-foreground">{selectedDietForDay.dieta.descripcion}</p>
             )}
           </DialogHeader>
-          
+
           {selectedDietForDay && (
             <div className="space-y-4">
               <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
@@ -1021,7 +1021,7 @@ function UserNutritionView({ user }: { user: User }) {
                     <span>{selectedDietForDay.dieta?.comidas?.length || 0} comidas</span>
                   </div>
                 </div>
-                
+
                 <div className="flex items-center gap-2">
                   {isDietCompleted(selectedDietForDay.selectedDate, selectedDietForDay.id) ? (
                     <Badge className="bg-green-100 text-green-800 border-green-200">
@@ -1040,7 +1040,7 @@ function UserNutritionView({ user }: { user: User }) {
                   )}
                 </div>
               </div>
-              
+
               {selectedDietForDay.dieta?.comidas && Array.isArray(selectedDietForDay.dieta.comidas) && (
                 <div>
                   <h4 className="font-semibold mb-3">Plan de Comidas</h4>
@@ -1060,9 +1060,9 @@ function UserNutritionView({ user }: { user: User }) {
                               </div>
                             </div>
                           </div>
-                          
+
                           <Separator className="my-3" />
-                          
+
                           <div className="space-y-2 text-sm">
                             <div>
                               <strong>Ingredientes:</strong>
@@ -1074,7 +1074,7 @@ function UserNutritionView({ user }: { user: User }) {
                                 ))}
                               </div>
                             </div>
-                            
+
                             <div>
                               <strong>Preparación:</strong>
                               <p className="mt-1 text-muted-foreground">{comida.instrucciones}</p>
