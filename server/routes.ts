@@ -771,5 +771,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Rutas de notificaciones
+  app.get("/api/notificaciones", requireAuth, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+      const notificaciones = await storage.getNotificaciones(req.user.id);
+      res.json(notificaciones);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener notificaciones" });
+    }
+  });
+
+  app.post("/api/notificaciones", requireAuth, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+      const notificacion = await storage.createNotificacion(req.body);
+      res.json(notificacion);
+    } catch (error) {
+      res.status(500).json({ message: "Error al crear notificación" });
+    }
+  });
+
+  app.patch("/api/notificaciones/:id/leida", requireAuth, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+      const id = parseInt(req.params.id);
+      await storage.marcarNotificacionLeida(id, req.user.id);
+      res.json({ message: "Notificación marcada como leída" });
+    } catch (error) {
+      res.status(500).json({ message: "Error al marcar notificación como leída" });
+    }
+  });
+
+  app.delete("/api/notificaciones/:id", requireAuth, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+      const id = parseInt(req.params.id);
+      await storage.eliminarNotificacion(id, req.user.id);
+      res.json({ message: "Notificación eliminada" });
+    } catch (error) {
+      res.status(500).json({ message: "Error al eliminar notificación" });
+    }
+  });
+
+  app.get("/api/notificaciones/count", requireAuth, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+      const count = await storage.contarNotificacionesNoLeidas(req.user.id);
+      res.json({ count });
+    } catch (error) {
+      res.status(500).json({ message: "Error al contar notificaciones no leídas" });
+    }
+  });
+
   return httpServer;
 }

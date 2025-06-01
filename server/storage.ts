@@ -1,10 +1,11 @@
 import { 
   users, categorias, ejercicios, rutinas, rutinaAsignada, dietas, dietaAsignada, 
-  progreso, mensajes, calendarioEventos,
+  progreso, mensajes, calendarioEventos, notificaciones,
   type User, type InsertUser, type Categoria, type InsertCategoria,
   type Ejercicio, type InsertEjercicio, type Rutina, type InsertRutina, 
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
-  type Mensaje, type InsertMensaje, type CalendarioEvento
+  type Mensaje, type InsertMensaje, type CalendarioEvento,
+  type Notificacion, type InsertNotificacion
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -96,6 +97,7 @@ export class MemStorage implements IStorage {
   private progresos: Map<number, Progreso>;
   private mensajes: Map<number, Mensaje>;
   private eventos: Map<number, CalendarioEvento>;
+  private notificaciones: Map<number, Notificacion>;
 
   private currentUserId: number = 1;
   private currentCategoriaId: number = 1;
@@ -109,6 +111,7 @@ export class MemStorage implements IStorage {
   private currentProgresoId: number = 1;
   private currentMensajeId: number = 1;
   private currentEventoId: number = 1;
+  private currentNotificacionId: number = 1;
 
   constructor() {
     this.sessionStore = new MemoryStore({ checkPeriod: 86400000 });
@@ -124,6 +127,7 @@ export class MemStorage implements IStorage {
     this.progresos = new Map();
     this.mensajes = new Map();
     this.eventos = new Map();
+    this.notificaciones = new Map();
 
     this.initializeDefaultData();
     
@@ -873,6 +877,46 @@ export class MemStorage implements IStorage {
     rutinaCompletada.ejerciciosCompletados = ejerciciosCompletados;
     this.rutinasCompletadas.set(rutinaCompletadaId, rutinaCompletada);
     return rutinaCompletada;
+  }
+
+  // Funciones de notificaciones
+  async getNotificaciones(usuarioId: number): Promise<Notificacion[]> {
+    const notificaciones = Array.from(this.notificaciones.values())
+      .filter(n => n.usuarioId === usuarioId)
+      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
+    return notificaciones;
+  }
+
+  async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
+    const notificacion: Notificacion = {
+      id: this.currentNotificacionId++,
+      ...insertNotificacion,
+      leida: insertNotificacion.leida ?? false,
+      createdAt: new Date()
+    };
+    
+    this.notificaciones.set(notificacion.id, notificacion);
+    return notificacion;
+  }
+
+  async marcarNotificacionLeida(id: number, usuarioId: number): Promise<void> {
+    const notificacion = this.notificaciones.get(id);
+    if (notificacion && notificacion.usuarioId === usuarioId) {
+      notificacion.leida = true;
+      this.notificaciones.set(id, notificacion);
+    }
+  }
+
+  async eliminarNotificacion(id: number, usuarioId: number): Promise<void> {
+    const notificacion = this.notificaciones.get(id);
+    if (notificacion && notificacion.usuarioId === usuarioId) {
+      this.notificaciones.delete(id);
+    }
+  }
+
+  async contarNotificacionesNoLeidas(usuarioId: number): Promise<number> {
+    return Array.from(this.notificaciones.values())
+      .filter(n => n.usuarioId === usuarioId && !n.leida).length;
   }
 }
 
