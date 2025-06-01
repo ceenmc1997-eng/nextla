@@ -280,56 +280,56 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
         {/* Main View */}
         {currentView === 'main' && (
           <>
-            
-
-            {/* Weekly Calendar - Same design as routines */}
-            <Card className="mb-6">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-4">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={goToPreviousWeek}
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </Button>
-                  <h3 className="text-sm font-medium text-gray-900">
-                    {format(weekStart, "d 'de' MMMM", { locale: es })} - {format(addDays(weekStart, 6), "d 'de' MMMM", { locale: es })}
-                  </h3>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={goToNextWeek}
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
-                </div>
-                <div className="grid grid-cols-7 gap-1">
-                  {weekDays.map((day) => {
-                    const isSelected = isSameDay(day, selectedDate);
-                    
-                    return (
-                      <button
-                        key={day.toString()}
-                        onClick={() => setSelectedDate(day)}
-                        className={`p-2 text-center rounded-lg transition-colors ${
-                          isSelected
-                            ? 'bg-blue-600 text-white'
-                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                        }`}
-                      >
-                        <div className="text-xs font-medium">
-                          {format(day, 'EEE', { locale: es })}
-                        </div>
-                        <div className="text-lg font-bold">
-                          {format(day, 'd')}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </CardContent>
-            </Card>
+            {/* Weekly Calendar - Only show when not embedded */}
+            {!embedded && (
+              <Card className="mb-6">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={goToPreviousWeek}
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <h3 className="text-sm font-medium text-gray-900">
+                      {format(weekStart, "d 'de' MMMM", { locale: es })} - {format(addDays(weekStart, 6), "d 'de' MMMM", { locale: es })}
+                    </h3>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={goToNextWeek}
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-7 gap-1">
+                    {weekDays.map((day) => {
+                      const isSelected = isSameDay(day, selectedDate);
+                      
+                      return (
+                        <button
+                          key={day.toString()}
+                          onClick={() => setSelectedDate(day)}
+                          className={`p-2 text-center rounded-lg transition-colors ${
+                            isSelected
+                              ? 'bg-blue-600 text-white'
+                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                          }`}
+                        >
+                          <div className="text-xs font-medium">
+                            {format(day, 'EEE', { locale: es })}
+                          </div>
+                          <div className="text-lg font-bold">
+                            {format(day, 'd')}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
             <div className="flex items-center justify-between mb-4">
               <div></div>
