@@ -242,169 +242,178 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   Agregar progreso
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Registrar progreso</DialogTitle>
+              <DialogContent className="w-[90vw] max-w-lg mx-auto max-h-[85vh] overflow-y-auto rounded-xl">
+                <DialogHeader className="pb-4">
+                  <DialogTitle className="text-lg font-bold text-center">Registrar progreso</DialogTitle>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-2 gap-4">
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  <div className="space-y-4">
                     <div>
-                      <Label htmlFor="fecha" className="text-sm font-medium">Fecha</Label>
+                      <Label htmlFor="fecha" className="text-sm font-medium flex items-center space-x-2">
+                        <span>Fecha</span>
+                      </Label>
                       <Input
                         id="fecha"
                         type="date"
                         value={formData.fecha}
                         onChange={(e) => setFormData({...formData, fecha: e.target.value})}
                         required
-                        className="mt-1"
+                        className="mt-2"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="peso" className="text-sm font-medium">Peso (kg) *</Label>
+                      <Label htmlFor="peso" className="text-sm font-medium flex items-center space-x-2">
+                        <span>Peso (kg) *</span>
+                      </Label>
                       <Input
                         id="peso"
                         type="number"
                         step="0.1"
-                        placeholder="70.5"
+                        placeholder="Ej: 70.5"
                         value={formData.peso}
                         onChange={(e) => setFormData({...formData, peso: e.target.value})}
                         required
-                        className="mt-1"
+                        className="mt-2"
                       />
                     </div>
                   </div>
                   
-                  <div className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-semibold">Medidas principales</h4>
-                      <span className="text-xs text-muted-foreground">(opcionales)</span>
-                    </div>
-                    <div className="grid grid-cols-3 gap-3">
-                      <div>
-                        <Label htmlFor="cintura" className="text-xs">Cintura</Label>
-                        <Input
-                          id="cintura"
-                          type="number"
-                          step="0.1"
-                          placeholder="cm"
-                          value={formData.cintura}
-                          onChange={(e) => setFormData({...formData, cintura: e.target.value})}
-                          className="mt-1 text-sm"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="brazo" className="text-xs">Brazo</Label>
-                        <Input
-                          id="brazo"
-                          type="number"
-                          step="0.1"
-                          placeholder="cm"
-                          value={formData.brazo}
-                          onChange={(e) => setFormData({...formData, brazo: e.target.value})}
-                          className="mt-1 text-sm"
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="muslo" className="text-xs">Muslo</Label>
-                        <Input
-                          id="muslo"
-                          type="number"
-                          step="0.1"
-                          placeholder="cm"
-                          value={formData.muslo}
-                          onChange={(e) => setFormData({...formData, muslo: e.target.value})}
-                          className="mt-1 text-sm"
-                        />
+                  <div className="space-y-4">
+                    <div>
+                      <h4 className="text-sm font-semibold mb-3">Medidas corporales (opcionales)</h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <Label htmlFor="cintura" className="text-sm font-medium">Cintura (cm)</Label>
+                          <Input
+                            id="cintura"
+                            type="number"
+                            step="0.1"
+                            placeholder="Ej: 85"
+                            value={formData.cintura}
+                            onChange={(e) => setFormData({...formData, cintura: e.target.value})}
+                            className="mt-2"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="brazo" className="text-sm font-medium">Brazo (cm)</Label>
+                          <Input
+                            id="brazo"
+                            type="number"
+                            step="0.1"
+                            placeholder="Ej: 35"
+                            value={formData.brazo}
+                            onChange={(e) => setFormData({...formData, brazo: e.target.value})}
+                            className="mt-2"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="pecho" className="text-sm font-medium">Pecho (cm)</Label>
+                          <Input
+                            id="pecho"
+                            type="number"
+                            step="0.1"
+                            placeholder="Ej: 100"
+                            value={formData.pecho}
+                            onChange={(e) => setFormData({...formData, pecho: e.target.value})}
+                            className="mt-2"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="muslo" className="text-sm font-medium">Muslo (cm)</Label>
+                          <Input
+                            id="muslo"
+                            type="number"
+                            step="0.1"
+                            placeholder="Ej: 55"
+                            value={formData.muslo}
+                            onChange={(e) => setFormData({...formData, muslo: e.target.value})}
+                            className="mt-2"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
 
                   <details className="group">
-                    <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground flex items-center gap-2">
+                    <summary className="cursor-pointer text-sm font-medium text-foreground hover:text-primary flex items-center gap-2 p-3 rounded-lg border bg-muted/30">
                       Medidas adicionales
-                      <span className="text-xs group-open:rotate-180 transition-transform">▼</span>
+                      <span className="text-xs group-open:rotate-180 transition-transform ml-auto">▼</span>
                     </summary>
-                    <div className="mt-3 space-y-3 pl-2 border-l-2 border-muted">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <Label htmlFor="pecho" className="text-xs">Pecho</Label>
-                          <Input
-                            id="pecho"
-                            type="number"
-                            step="0.1"
-                            placeholder="cm"
-                            value={formData.pecho}
-                            onChange={(e) => setFormData({...formData, pecho: e.target.value})}
-                            className="mt-1 text-sm"
-                          />
-                        </div>
-                        <div>
-                          <Label htmlFor="cadera" className="text-xs">Cadera</Label>
-                          <Input
-                            id="cadera"
-                            type="number"
-                            step="0.1"
-                            placeholder="cm"
-                            value={formData.cadera}
-                            onChange={(e) => setFormData({...formData, cadera: e.target.value})}
-                            className="mt-1 text-sm"
-                          />
-                        </div>
+                    <div className="mt-4 space-y-4 p-4 border rounded-lg bg-background">
+                      <div>
+                        <Label htmlFor="cadera" className="text-sm font-medium">Cadera (cm)</Label>
+                        <Input
+                          id="cadera"
+                          type="number"
+                          step="0.1"
+                          placeholder="Ej: 95"
+                          value={formData.cadera}
+                          onChange={(e) => setFormData({...formData, cadera: e.target.value})}
+                          className="mt-2"
+                        />
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        <strong>Composición corporal</strong> (solo con equipo especializado)
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <Label htmlFor="porcentajeGrasa" className="text-xs">% Grasa</Label>
-                          <Input
-                            id="porcentajeGrasa"
-                            type="number"
-                            step="0.1"
-                            placeholder="%"
-                            value={formData.porcentajeGrasa}
-                            onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
-                            className="mt-1 text-sm"
-                          />
+                      
+                      <div className="space-y-3">
+                        <div className="text-sm font-medium text-muted-foreground">
+                          Composición corporal (requiere equipo especializado)
                         </div>
-                        <div>
-                          <Label htmlFor="masa_muscular" className="text-xs">Masa muscular</Label>
-                          <Input
-                            id="masa_muscular"
-                            type="number"
-                            step="0.1"
-                            placeholder="kg"
-                            value={formData.masa_muscular}
-                            onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
-                            className="mt-1 text-sm"
-                          />
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor="porcentajeGrasa" className="text-sm font-medium">% Grasa corporal</Label>
+                            <Input
+                              id="porcentajeGrasa"
+                              type="number"
+                              step="0.1"
+                              placeholder="Ej: 15.5"
+                              value={formData.porcentajeGrasa}
+                              onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
+                              className="mt-2"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="masa_muscular" className="text-sm font-medium">Masa muscular (kg)</Label>
+                            <Input
+                              id="masa_muscular"
+                              type="number"
+                              step="0.1"
+                              placeholder="Ej: 45.2"
+                              value={formData.masa_muscular}
+                              onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
+                              className="mt-2"
+                            />
+                          </div>
                         </div>
                       </div>
                     </div>
                   </details>
 
                   <div>
-                    <Label htmlFor="notas" className="text-sm font-medium">Notas</Label>
+                    <Label htmlFor="notas" className="text-sm font-medium">Notas adicionales (opcional)</Label>
                     <Textarea
                       id="notas"
-                      placeholder="¿Cómo te sientes hoy? ¿Algo que destacar?"
+                      placeholder="¿Cómo te sientes hoy? ¿Algo que destacar sobre tu progreso?"
                       value={formData.notas}
                       onChange={(e) => setFormData({...formData, notas: e.target.value})}
-                      className="mt-1 text-sm resize-none"
-                      rows={2}
+                      className="mt-2 resize-none"
+                      rows={3}
                     />
                   </div>
 
-                  <div className="flex justify-end gap-3 pt-2">
-                    <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                      Cancelar
-                    </Button>
+                  <div className="flex flex-col gap-3 pt-4">
                     <Button 
                       type="submit" 
                       disabled={addProgressMutation.isPending}
-                      className="gradient-primary text-white min-w-[120px]"
+                      className="gradient-primary text-white w-full h-12 font-medium"
                     >
-                      {addProgressMutation.isPending ? "Guardando..." : "Guardar"}
+                      {addProgressMutation.isPending ? "Guardando progreso..." : "Guardar progreso"}
+                    </Button>
+                    <Button 
+                      type="button" 
+                      variant="outline" 
+                      onClick={() => setIsDialogOpen(false)}
+                      className="w-full h-12"
+                    >
+                      Cancelar
                     </Button>
                   </div>
                 </form>
