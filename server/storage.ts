@@ -686,17 +686,33 @@ export class MemStorage implements IStorage {
       }
     });
 
-    return Array.from(this.mensajes.values()).filter(m => m.conversacionId === conversacionId);
+    const mensajesFiltrados = Array.from(this.mensajes.values())
+      .filter(m => m.conversacionId === conversacionId)
+      .map(mensaje => {
+        // Agregar timestamp para compatibilidad con frontend
+        (mensaje as any).timestamp = mensaje.fechaEnvio.toISOString();
+        return mensaje;
+      })
+      .sort((a, b) => a.fechaEnvio.getTime() - b.fechaEnvio.getTime());
+
+    console.log(`Recuperando ${mensajesFiltrados.length} mensajes para conversación ${conversacionId}`);
+    return mensajesFiltrados;
   }
 
   async createMensaje(insertMensaje: InsertMensaje): Promise<Mensaje> {
     const id = this.currentMensajeId++;
+    const fechaEnvio = new Date();
     const mensaje: Mensaje = { 
       ...insertMensaje, 
       id,
-      fechaEnvio: new Date(),
+      fechaEnvio,
       leido: false
     };
+    
+    // Agregar timestamp para compatibilidad con frontend
+    (mensaje as any).timestamp = fechaEnvio.toISOString();
+    
+    console.log("Guardando mensaje en storage:", mensaje);
     this.mensajes.set(id, mensaje);
     return mensaje;
   }

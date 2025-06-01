@@ -127,10 +127,27 @@ export default function CoachPage() {
   // Mutation para subir archivos
   const uploadFileMutation = useMutation({
     mutationFn: async (file: File) => {
+      console.log("Preparando FormData para archivo:", file.name);
       const formData = new FormData();
       formData.append('file', file);
-      const res = await apiRequest("POST", "/api/chat/upload", formData, false);
+
+      console.log("Enviando archivo al servidor...");
+      const res = await fetch("/api/chat/upload", {
+        method: "POST",
+        body: formData,
+        credentials: "include"
+      });
+
+      if (!res.ok) {
+        const errorData = await res.text();
+        console.error("Error del servidor:", res.status, errorData);
+        throw new Error(`Error ${res.status}: ${errorData}`);
+      }
+
       return await res.json();
+    },
+    onError: (error) => {
+      console.error("Error en uploadFileMutation:", error);
     }
   });
 
@@ -425,7 +442,7 @@ export default function CoachPage() {
         </div>
       </div>
 
-      
+
 
       {/* Input de mensaje - Movido arriba del menú móvil */}
       {!esEntrenador && (

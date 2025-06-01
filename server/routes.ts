@@ -497,10 +497,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Crear mensaje
-  app.post("/api/mensajes", async (req, res) => {
+  app.post("/api/mensajes", requireAuth, async (req: any, res) => {
     try {
       const { conversacionId, destinatarioId, mensaje, tipo = "texto", archivoUrl, nombreArchivo, tamañoArchivo } = req.body;
-      const userId = req.user?.id;
+      const userId = req.user.id;
 
       console.log("Creating message:", { conversacionId, destinatarioId, mensaje, tipo, userId });
 
