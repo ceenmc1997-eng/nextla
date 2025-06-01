@@ -25,6 +25,9 @@ import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
 import Exercises from "@/pages/exercises";
 import { z } from "zod";
+import { 
+  Activity
+} from "lucide-react";
 
 interface RutinaWithDetails extends Rutina {
   ejerciciosDetalle?: Ejercicio[];
