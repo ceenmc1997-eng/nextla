@@ -194,10 +194,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const handleEditRecent = () => {
     console.log('handleEditRecent called');
-    console.log('hasData:', hasData);
-    console.log('progreso:', progreso);
     
-    if (!hasData) {
+    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) {
       console.log('No data available');
       return;
     }
@@ -205,35 +203,37 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const mostRecent = sortedProgreso[0];
     
-    console.log('Most recent:', mostRecent);
+    console.log('Most recent record:', mostRecent);
 
+    // Resetear todo el estado
     setEditingProgress(mostRecent);
     setIsEditMode(true);
-    setCurrentStep(1); // Asegurar que empiece en el primer paso
+    setCurrentStep(1);
 
     const medidas = mostRecent.medidas || {};
-    const newFormData = {
-      peso: mostRecent.peso || "",
-      porcentajeGrasa: mostRecent.porcentajeGrasa || "",
-      masa_muscular: mostRecent.masa_muscular || "",
+    setFormData({
+      peso: mostRecent.peso?.toString() || "",
+      porcentajeGrasa: mostRecent.porcentajeGrasa?.toString() || "",
+      masa_muscular: mostRecent.masa_muscular?.toString() || "",
       brazo: medidas.brazo?.toString() || "",
       pecho: medidas.pecho?.toString() || "",
       cintura: medidas.cintura?.toString() || "",
       cadera: medidas.cadera?.toString() || "",
       muslo: medidas.muslo?.toString() || "",
       notas: mostRecent.notas || ""
-    };
-    
-    console.log('Setting form data:', newFormData);
-    setFormData(newFormData);
+    });
 
     // Convertir fecha a formato YYYY-MM-DD
-    const fechaStr = typeof mostRecent.fecha === 'string' ? mostRecent.fecha : new Date(mostRecent.fecha).toISOString().split('T')[0];
-    console.log('Setting selected date:', fechaStr);
+    const fechaDate = new Date(mostRecent.fecha);
+    const fechaStr = fechaDate.toISOString().split('T')[0];
     setSelectedDate(fechaStr);
     
-    console.log('Opening dialog');
-    setIsDialogOpen(true);
+    console.log('About to open dialog...');
+    // Usar setTimeout para asegurar que el estado se actualice antes de abrir
+    setTimeout(() => {
+      console.log('Opening dialog now');
+      setIsDialogOpen(true);
+    }, 10);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -468,7 +468,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
           {canEditRecent() && (
             <Button 
               variant="outline"
-              onClick={handleEditRecent}
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Button clicked!');
+                handleEditRecent();
+              }}
               className="flex-1 bg-gray-800 border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white shadow-sm h-12 rounded-xl font-semibold transition-all"
             >
               <Edit2 className="w-4 h-4 mr-2" />
