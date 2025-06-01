@@ -356,10 +356,19 @@ export default function RoutinesPage() {
       <main className="pb-20">
         <div className="p-4">
           <div className="max-w-md mx-auto space-y-6">
-            {/* Header */}
-            <div className="text-center">
-              <h1 className="text-2xl font-bold text-gray-900 mb-2">Rutinas</h1>
-              <p className="text-gray-600">Gestiona y realiza tus entrenamientos</p>
+            {/* Header Banner - Estilo claro profesional */}
+            <div className="bg-gradient-to-br from-purple-50 to-blue-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200">
+              <div className="relative z-10">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h1 className="text-2xl font-bold mb-2">Rutinas</h1>
+                    <p className="text-gray-600">Gestiona y realiza tus entrenamientos</p>
+                  </div>
+                  <div className="w-16 h-16 bg-purple-500 rounded-2xl flex items-center justify-center">
+                    <Dumbbell className="w-8 h-8 text-white" />
+                  </div>
+                </div>
+              </div>
             </div>
 
         {user?.rol === 'entrenador' && (

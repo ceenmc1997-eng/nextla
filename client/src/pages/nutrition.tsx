@@ -245,11 +245,23 @@ export default function Nutrition() {
       
       <main className="pb-20">
         <div className="container mx-auto p-4 space-y-6">
+          {/* Header Banner - Estilo claro profesional */}
+          <div className="bg-gradient-to-br from-green-50 to-blue-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200">
+            <div className="relative z-10">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h1 className="text-2xl font-bold mb-2">Gestión de Nutrición</h1>
+                  <p className="text-gray-600">Crea y asigna planes de dieta personalizados</p>
+                </div>
+                <div className="w-16 h-16 bg-green-500 rounded-2xl flex items-center justify-center">
+                  <ChefHat className="w-8 h-8 text-white" />
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold">Gestión de Nutrición</h1>
-              <p className="text-muted-foreground">Crea y asigna planes de dieta personalizados</p>
-            </div>
         <div className="flex gap-2">
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger asChild>
@@ -789,10 +801,18 @@ function UserNutritionView({ user }: { user: User }) {
 
   return (
     <div className="container mx-auto p-4 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Mi Nutrición</h1>
-          <p className="text-muted-foreground">Sigue tu plan de alimentación diario</p>
+      {/* Header Banner - Estilo claro profesional */}
+      <div className="bg-gradient-to-br from-green-50 to-blue-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200">
+        <div className="relative z-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold mb-2">Mi Nutrición</h1>
+              <p className="text-gray-600">Sigue tu plan de alimentación diario</p>
+            </div>
+            <div className="w-16 h-16 bg-green-500 rounded-2xl flex items-center justify-center">
+              <Utensils className="w-8 h-8 text-white" />
+            </div>
+          </div>
         </div>
       </div>
 
