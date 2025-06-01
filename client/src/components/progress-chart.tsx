@@ -725,31 +725,62 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       <Card className="shadow-lg border-0 bg-white">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-bold text-gray-900">Mi Progreso</h3>
-            <div className="flex flex-col gap-3">
+            <div>
+              <h3 className="text-2xl font-bold text-gray-900">Mi Progreso</h3>
+              {hasData && (
+                <p className="text-sm text-gray-600 mt-1">
+                  {progreso.length} registro{progreso.length !== 1 ? 's' : ''} guardado{progreso.length !== 1 ? 's' : ''}
+                </p>
+              )}
+            </div>
+            
+            <div className="flex flex-col gap-3 max-w-xs">
+              {/* Alert for next progress availability */}
               {!canAdd && !todayProgress && (
-                <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+                <div className="bg-orange-50 border border-orange-200 rounded-xl p-3">
                   <div className="flex items-center gap-2 text-orange-800">
-                    <Clock className="w-5 h-5" />
-                    <div>
-                      <p className="font-semibold text-sm">Próximo progreso disponible</p>
-                      <p className="text-xs">
-                        Podrás registrar un nuevo progreso en {daysUntilNext()} días
-                      </p>
+                    <Clock className="w-4 h-4 flex-shrink-0" />
+                    <div className="text-xs">
+                      <p className="font-semibold">Próximo progreso disponible</p>
+                      <p>En {daysUntilNext()} días</p>
                     </div>
                   </div>
                 </div>
               )}
 
+              {/* Today's progress status */}
+              {todayProgress && (
+                <div className="bg-green-50 border border-green-200 rounded-xl p-3">
+                  <div className="flex items-center gap-2 text-green-800">
+                    <Check className="w-4 h-4 flex-shrink-0" />
+                    <div className="text-xs">
+                      <p className="font-semibold">Progreso de hoy registrado</p>
+                      <p>Peso: {todayProgress.peso} kg</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Action buttons */}
               <div className="flex gap-2">
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <DialogTrigger asChild>
                     <Button 
+                      size="sm"
                       className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg flex-1"
                       disabled={!canAdd && !todayProgress}
                     >
-                      <Plus className="w-4 h-4 mr-2" />
-                      {todayProgress ? "Editar registro de hoy" : "Nuevo registro"}
+                      {todayProgress ? (
+                        <>
+                          <Ruler className="w-4 h-4 mr-2" />
+                          Editar
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="w-4 h-4 mr-2" />
+                          Registrar
+                        </>
+                      )}
                     </Button>
                   </DialogTrigger>
 
@@ -848,10 +879,11 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
                 {todayProgress && (
                   <Button
+                    size="sm"
                     variant="outline"
-                    className="border-red-200 text-red-600 hover:bg-red-50"
+                    className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
                     onClick={() => {
-                      if (window.confirm("¿Estás seguro de que quieres eliminar el registro de hoy?")) {
+                      if (window.confirm("¿Estás seguro de que quieres eliminar el registro de progreso de hoy?\n\nEsta acción no se puede deshacer.")) {
                         deleteProgressMutation.mutate(todayProgress.id);
                       }
                     }}
@@ -870,47 +902,101 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
           {hasData ? (
             <div className="space-y-6">
-              <div className="flex items-center gap-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl">
-                <div className="text-center">
-                  <p className="text-sm text-gray-600 mb-1">Peso actual</p>
-                  <p className="text-2xl font-bold text-gray-900">{stats.current} kg</p>
-                </div>
-                {stats.change !== 0 && (
-                  <div className="flex items-center gap-2">
-                    {stats.trend === 'up' ? (
-                      <TrendingUp className="w-5 h-5 text-orange-500" />
-                    ) : stats.trend === 'down' ? (
-                      <TrendingDown className="w-5 h-5 text-green-500" />
-                    ) : (
-                      <Minus className="w-5 h-5 text-gray-500" />
+              {/* Progress Statistics */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-gradient-to-r from-blue-50 to-blue-100 rounded-2xl p-4 border border-blue-200">
+                  <div className="text-center">
+                    <p className="text-sm text-blue-700 mb-1 font-medium">Peso Actual</p>
+                    <p className="text-2xl font-bold text-blue-900">{stats.current} kg</p>
+                    {todayProgress && (
+                      <p className="text-xs text-blue-600 mt-1">
+                        Actualizado hoy
+                      </p>
                     )}
+                  </div>
+                </div>
+
+                <div className="bg-gradient-to-r from-purple-50 to-purple-100 rounded-2xl p-4 border border-purple-200">
+                  <div className="text-center">
+                    <p className="text-sm text-purple-700 mb-1 font-medium">Peso Inicial</p>
+                    <p className="text-2xl font-bold text-purple-900">{stats.initial} kg</p>
+                    <p className="text-xs text-purple-600 mt-1">
+                      Primer registro
+                    </p>
+                  </div>
+                </div>
+
+                {stats.change !== 0 && (
+                  <div className={`bg-gradient-to-r rounded-2xl p-4 border ${
+                    stats.trend === 'down' 
+                      ? 'from-green-50 to-green-100 border-green-200' 
+                      : stats.trend === 'up'
+                      ? 'from-orange-50 to-orange-100 border-orange-200'
+                      : 'from-gray-50 to-gray-100 border-gray-200'
+                  }`}>
                     <div className="text-center">
-                      <p className="text-xs text-gray-600">Cambio total</p>
-                      <p className={`text-sm font-bold ${
+                      <div className="flex items-center justify-center gap-1 mb-1">
+                        {stats.trend === 'up' ? (
+                          <TrendingUp className="w-4 h-4 text-orange-600" />
+                        ) : stats.trend === 'down' ? (
+                          <TrendingDown className="w-4 h-4 text-green-600" />
+                        ) : (
+                          <Minus className="w-4 h-4 text-gray-600" />
+                        )}
+                        <p className={`text-sm font-medium ${
+                          stats.trend === 'down' ? 'text-green-700' : 
+                          stats.trend === 'up' ? 'text-orange-700' : 
+                          'text-gray-700'
+                        }`}>
+                          Cambio Total
+                        </p>
+                      </div>
+                      <p className={`text-2xl font-bold ${
+                        stats.trend === 'down' ? 'text-green-900' : 
+                        stats.trend === 'up' ? 'text-orange-900' : 
+                        'text-gray-900'
+                      }`}>
+                        {stats.change > 0 ? '+' : ''}{stats.change.toFixed(1)} kg
+                      </p>
+                      <p className={`text-xs mt-1 ${
                         stats.trend === 'down' ? 'text-green-600' : 
                         stats.trend === 'up' ? 'text-orange-600' : 
                         'text-gray-600'
                       }`}>
-                        {stats.change > 0 ? '+' : ''}{stats.change.toFixed(1)} kg
+                        {stats.trend === 'down' ? 'Pérdida' : stats.trend === 'up' ? 'Ganancia' : 'Sin cambio'}
                       </p>
                     </div>
                   </div>
                 )}
               </div>
 
-              <div className="h-72 bg-white rounded-2xl p-4 border border-gray-100">
-                <Line data={chartData} options={chartOptions} />
+              {/* Progress Chart */}
+              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-lg font-semibold text-gray-900">Evolución del Peso</h4>
+                  <div className="text-sm text-gray-500">
+                    {progreso.length} punto{progreso.length !== 1 ? 's' : ''} de datos
+                  </div>
+                </div>
+                <div className="h-72">
+                  <Line data={chartData} options={chartOptions} />
+                </div>
               </div>
             </div>
           ) : (
-            <div className="text-center py-12">
-              <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-3xl flex items-center justify-center mx-auto mb-6">
-                <TrendingUp className="w-10 h-10 text-gray-400" />
+            <div className="text-center py-16">
+              <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-purple-100 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                <TrendingUp className="w-12 h-12 text-blue-500" />
               </div>
-              <h4 className="text-xl font-bold text-gray-900 mb-3">Comienza tu seguimiento</h4>
-              <p className="text-gray-600 mb-6 max-w-sm mx-auto">
-                Registra tu progreso para ver tu evolución y alcanzar tus objetivos fitness
+              <h4 className="text-2xl font-bold text-gray-900 mb-3">¡Comienza tu transformación!</h4>
+              <p className="text-gray-600 mb-6 max-w-md mx-auto leading-relaxed">
+                Registra tu primer progreso para comenzar a monitorear tu evolución y alcanzar tus objetivos fitness de manera efectiva.
               </p>
+              <div className="bg-blue-50 rounded-xl p-4 max-w-sm mx-auto border border-blue-200">
+                <p className="text-sm text-blue-700">
+                  💡 <strong>Tip:</strong> Registra tu progreso cada 15 días para obtener un seguimiento óptimo.
+                </p>
+              </div>
             </div>
           )}
         </CardContent>
