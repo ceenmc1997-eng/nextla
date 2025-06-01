@@ -167,7 +167,7 @@ export default function Dashboard() {
       icon: Calendar,
       title: "Días activos",
       current: stats?.rachaDiasActivos || 0, // Usar racha real de días activos
-      target: 7,
+      target: 5,
       color: "bg-purple-500"
     });
 
