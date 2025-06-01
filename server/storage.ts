@@ -170,39 +170,46 @@ export class MemStorage implements IStorage {
     // Crear categorías predeterminadas con diseño moderno
     const categoriasDefault = [
       {
-        nombre: "Strength",
-        descripcion: "Ejercicios de fuerza y resistencia",
-        icono: "💪",
-        imagenUrl: null,
-        color: "bg-indigo-100 text-indigo-800"
-      },
-      {
-        nombre: "Flexible", 
-        descripcion: "Ejercicios de flexibilidad y movilidad",
-        icono: "🧘",
-        imagenUrl: null,
-        color: "bg-green-100 text-green-800"
-      },
-      {
         nombre: "Cardio",
-        descripcion: "Ejercicios cardiovasculares",
+        descripcion: "Ejercicios cardiovasculares para mejorar la resistencia",
         icono: "🏃",
         imagenUrl: null,
         color: "bg-red-100 text-red-800"
       },
       {
-        nombre: "Balance",
-        descripcion: "Ejercicios de equilibrio y estabilidad",
-        icono: "⚖️",
+        nombre: "Fuerza",
+        descripcion: "Ejercicios de fuerza y resistencia muscular",
+        icono: "💪",
+        imagenUrl: null,
+        color: "bg-blue-100 text-blue-800"
+      },
+      {
+        nombre: "Flexibilidad", 
+        descripcion: "Ejercicios de estiramiento y movilidad",
+        icono: "🧘",
+        imagenUrl: null,
+        color: "bg-green-100 text-green-800"
+      },
+      {
+        nombre: "HIIT",
+        descripcion: "Entrenamiento de alta intensidad por intervalos",
+        icono: "⚡",
+        imagenUrl: null,
+        color: "bg-orange-100 text-orange-800"
+      },
+      {
+        nombre: "Core",
+        descripcion: "Ejercicios para fortalecer el núcleo corporal",
+        icono: "⭐",
         imagenUrl: null,
         color: "bg-purple-100 text-purple-800"
       },
       {
-        nombre: "Pecho",
-        descripcion: "Ejercicios para fortalecer el pecho",
-        icono: "💪",
+        nombre: "Yoga",
+        descripcion: "Ejercicios de yoga y relajación",
+        icono: "🕉️",
         imagenUrl: null,
-        color: "bg-yellow-100 text-yellow-800"
+        color: "bg-teal-100 text-teal-800"
       }
     ];
 
@@ -210,85 +217,187 @@ export class MemStorage implements IStorage {
       this.createCategoria(categoria);
     });
 
-    // Crear ejercicios predeterminados
+    // Crear ejercicios predeterminados con datos realistas
     const ejerciciosDefault = [
+      // Ejercicios de Cardio
       {
-        nombre: "Flexiones de Pecho",
-        descripcion: "Ejercicio básico para fortalecer pecho, hombros y tríceps",
-        instrucciones: "Colócate en posición de plancha, baja el pecho hasta casi tocar el suelo y empuja hacia arriba",
-        categoriaId: 1,
-        parteCuerpo: "pecho",
+        nombre: "Correr en el lugar",
+        descripcion: "Ejercicio cardiovascular básico para mejorar la resistencia",
+        instrucciones: "Corre en el mismo lugar levantando las rodillas a la altura de la cadera, mantén un ritmo constante",
+        categoriaId: 1, // Cardio
+        parteCuerpo: "piernas",
         dificultad: "principiante",
-        equipamiento: "casa",
-        duracion: 30,
+        equipamiento: "sin equipamiento",
+        duracion: 20,
+        repeticiones: null,
+        series: 1,
+        descanso: 0,
+        calorias: 180,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      {
+        nombre: "Jumping Jacks",
+        descripcion: "Ejercicio de cardio completo que activa todo el cuerpo",
+        instrucciones: "Salta abriendo piernas y brazos simultáneamente, luego vuelve a la posición inicial",
+        categoriaId: 1, // Cardio
+        parteCuerpo: "cuerpo completo",
+        dificultad: "principiante",
+        equipamiento: "sin equipamiento",
+        duracion: 15,
+        repeticiones: 30,
+        series: 3,
+        descanso: 30,
+        calorias: 120,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      // Ejercicios de Fuerza
+      {
+        nombre: "Push-Ups",
+        descripcion: "Flexiones clásicas para fortalecer pecho, hombros y tríceps",
+        instrucciones: "Desde posición de plancha, baja el pecho hasta casi tocar el suelo y empuja hacia arriba",
+        categoriaId: 2, // Fuerza
+        parteCuerpo: "pecho",
+        dificultad: "intermedio",
+        equipamiento: "sin equipamiento",
+        duracion: 10,
         repeticiones: 15,
         series: 3,
         descanso: 60,
-        calorias: 50,
+        calorias: 85,
         imagenUrl: null,
         videoUrl: null
       },
       {
+        nombre: "Squats",
+        descripcion: "Sentadillas para fortalecer piernas y glúteos",
+        instrucciones: "Baja como si te fueras a sentar, mantén la espalda recta y empuja hacia arriba",
+        categoriaId: 2, // Fuerza
+        parteCuerpo: "piernas",
+        dificultad: "principiante",
+        equipamiento: "sin equipamiento",
+        duracion: 12,
+        repeticiones: 20,
+        series: 3,
+        descanso: 45,
+        calorias: 95,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      // Ejercicios de Flexibilidad
+      {
+        nombre: "Estiramiento de Cuádriceps",
+        descripcion: "Estiramiento para mejorar la flexibilidad de las piernas",
+        instrucciones: "De pie, lleva el talón hacia el glúteo y mantén la posición",
+        categoriaId: 3, // Flexibilidad
+        parteCuerpo: "piernas",
+        dificultad: "principiante",
+        equipamiento: "sin equipamiento",
+        duracion: 5,
+        repeticiones: null,
+        series: 2,
+        descanso: 10,
+        calorias: 15,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      // Ejercicios HIIT
+      {
+        nombre: "Burpees",
+        descripcion: "Ejercicio de alta intensidad que combina fuerza y cardio",
+        instrucciones: "Desde posición de pie, baja a cuclillas, salta hacia atrás, haz flexión y salta arriba",
+        categoriaId: 4, // HIIT
+        parteCuerpo: "cuerpo completo",
+        dificultad: "avanzado",
+        equipamiento: "sin equipamiento",
+        duracion: 8,
+        repeticiones: 10,
+        series: 4,
+        descanso: 90,
+        calorias: 150,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      {
+        nombre: "Mountain Climbers",
+        descripcion: "Ejercicio dinámico de alta intensidad para core y cardio",
+        instrucciones: "En posición de plancha, alterna llevando las rodillas al pecho rápidamente",
+        categoriaId: 4, // HIIT
+        parteCuerpo: "core",
+        dificultad: "intermedio",
+        equipamiento: "sin equipamiento",
+        duracion: 6,
+        repeticiones: 20,
+        series: 3,
+        descanso: 60,
+        calorias: 110,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      // Ejercicios de Core
+      {
         nombre: "Plancha",
-        descripcion: "Ejercicio isométrico para fortalecer el core",
-        instrucciones: "Mantén el cuerpo recto desde la cabeza hasta los pies, apoyado en antebrazos y puntas de los pies",
-        categoriaId: 2,
+        descripcion: "Ejercicio isométrico fundamental para fortalecer el núcleo",
+        instrucciones: "Mantén el cuerpo recto desde cabeza hasta pies, apoyado en antebrazos",
+        categoriaId: 5, // Core
         parteCuerpo: "core",
         dificultad: "principiante",
-        equipamiento: "casa",
-        duracion: 60,
+        equipamiento: "sin equipamiento",
+        duracion: 3,
         repeticiones: null,
         series: 3,
         descanso: 30,
-        calorias: 30,
+        calorias: 45,
         imagenUrl: null,
         videoUrl: null
       },
       {
-        nombre: "Burpees",
-        descripcion: "Ejercicio completo que combina fuerza y cardio",
-        instrucciones: "Desde posición de pie, baja a cuclillas, coloca las manos en el suelo, salta hacia atrás, haz una flexión, vuelve a cuclillas y salta arriba",
-        categoriaId: 3,
-        parteCuerpo: "cardio",
-        dificultad: "intermedio",
-        equipamiento: "casa",
-        duracion: 45,
-        repeticiones: 10,
-        series: 3,
-        descanso: 60,
-        calorias: 80,
-        imagenUrl: null,
-        videoUrl: null
-      },
-      {
-        nombre: "Yoga Tree Pose",
-        descripcion: "Postura de equilibrio para mejorar balance y flexibilidad",
-        instrucciones: "De pie, coloca un pie en la parte interior del muslo contrario, mantén el equilibrio con las manos en posición de oración",
-        categoriaId: 4,
-        parteCuerpo: "core",
+        nombre: "Crunches",
+        descripcion: "Abdominales clásicos para fortalecer el core",
+        instrucciones: "Acostado boca arriba, eleva el torso hacia las rodillas contraiendo el abdomen",
+        categoriaId: 5, // Core
+        parteCuerpo: "abdomen",
         dificultad: "principiante",
-        equipamiento: "casa",
-        duracion: 30,
+        equipamiento: "sin equipamiento",
+        duracion: 8,
+        repeticiones: 25,
+        series: 3,
+        descanso: 45,
+        calorias: 65,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      // Ejercicios de Yoga
+      {
+        nombre: "Perro Boca Abajo",
+        descripcion: "Postura clásica de yoga para estiramiento completo",
+        instrucciones: "Forma una V invertida con tu cuerpo, manos y pies apoyados en el suelo",
+        categoriaId: 6, // Yoga
+        parteCuerpo: "cuerpo completo",
+        dificultad: "principiante",
+        equipamiento: "esterilla",
+        duracion: 5,
+        repeticiones: null,
+        series: 1,
+        descanso: 0,
+        calorias: 25,
+        imagenUrl: null,
+        videoUrl: null
+      },
+      {
+        nombre: "Warrior Pose",
+        descripcion: "Postura de guerrero para fortalecer piernas y mejorar flexibilidad",
+        instrucciones: "De pie, da un paso grande hacia atrás, flexiona la pierna delantera y extiende los brazos hacia arriba",
+        categoriaId: 6, // Yoga
+        parteCuerpo: "piernas",
+        dificultad: "intermedio",
+        equipamiento: "esterilla",
+        duracion: 8,
         repeticiones: null,
         series: 2,
         descanso: 15,
-        calorias: 20,
-        imagenUrl: null,
-        videoUrl: null
-      },
-      {
-        nombre: "Press de Pecho",
-        descripcion: "Ejercicio para desarrollar fuerza en pecho y brazos",
-        instrucciones: "Acostado en banco, empuja la barra desde el pecho hacia arriba manteniendo control",
-        categoriaId: 5,
-        parteCuerpo: "pecho",
-        dificultad: "intermedio",
-        equipamiento: "gimnasio",
-        duracion: 45,
-        repeticiones: 12,
-        series: 4,
-        descanso: 90,
-        calorias: 60,
+        calorias: 35,
         imagenUrl: null,
         videoUrl: null
       }

@@ -328,65 +328,65 @@ export default function ExercisesPage() {
               />
             </div>
 
-            {/* Categories Section */}
+            {/* Categories Section - Horizontal Scroll */}
             {!selectedCategory && (
               <div className="mb-8">
-                <h2 className="text-xl font-bold text-gray-900 mb-4">Categorías</h2>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-bold text-gray-900">Categorías</h2>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedCategory(null)}
+                    className="text-blue-600 hover:text-blue-700"
+                  >
+                    Ver todas
+                  </Button>
+                </div>
+                <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory scrollbar-hide">
                   {categories.map((category) => (
-                    <Card 
-                      key={category.id} 
-                      className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-white overflow-hidden group"
+                    <div 
+                      key={category.id}
+                      className="flex-shrink-0 w-20 cursor-pointer snap-start"
                       onClick={() => handleCategoryClick(category)}
                     >
-                      <CardContent className="p-0 h-32 relative">
-                        {category.imagenUrl ? (
-                          <div className="relative h-full">
+                      <div className="relative group">
+                        <div className="w-16 h-16 rounded-2xl bg-gray-100 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform duration-200 overflow-hidden">
+                          {category.imagenUrl ? (
                             <img 
                               src={category.imagenUrl} 
                               alt={category.nombre}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              className="w-full h-full object-cover"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                          </div>
-                        ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center group-hover:from-blue-600 group-hover:to-purple-700 transition-colors duration-300">
-                            <span className="text-4xl">{category.icono}</span>
-                          </div>
-                        )}
-                        
-                        <div className="absolute bottom-0 left-0 right-0 p-3">
-                          <h3 className="text-white font-bold text-sm mb-1">{category.nombre}</h3>
-                          <p className="text-white/80 text-xs">
-                            {exercises.filter(e => e.categoriaId === category.id).length} ejercicios
-                          </p>
+                          ) : (
+                            <span className="text-2xl">{category.icono}</span>
+                          )}
                         </div>
-
+                        <p className="text-xs text-center text-gray-700 font-medium leading-tight">
+                          {category.nombre}
+                        </p>
                         {isTrainer && (
-                          <div className="absolute top-2 right-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setEditingCategory(category);
-                                categoryForm.reset({
-                                  nombre: category.nombre,
-                                  descripcion: category.descripcion || "",
-                                  icono: category.icono,
-                                  imagenUrl: category.imagenUrl || "",
-                                  color: category.color || "bg-indigo-100 text-indigo-800"
-                                });
-                                setShowCategoryDialog(true);
-                              }}
-                              className="h-8 w-8 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full p-0"
-                            >
-                              <Edit className="h-3 w-3 text-white" />
-                            </Button>
-                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditingCategory(category);
+                              categoryForm.reset({
+                                nombre: category.nombre,
+                                descripcion: category.descripcion || "",
+                                icono: category.icono,
+                                imagenUrl: category.imagenUrl || "",
+                                color: category.color || "bg-indigo-100 text-indigo-800"
+                              });
+                              setShowCategoryDialog(true);
+                            }}
+                            className="absolute -top-2 -right-2 h-6 w-6 bg-white shadow-md rounded-full p-0"
+                          >
+                            <Edit className="h-3 w-3" />
+                          </Button>
                         )}
-                      </CardContent>
-                    </Card>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </div>
@@ -405,62 +405,49 @@ export default function ExercisesPage() {
                 )}
               </div>
 
-              <div className="grid gap-4">
+              <div className="space-y-3">
                 {filteredExercises.map((exercise) => (
                   <Card 
                     key={exercise.id} 
-                    className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-white overflow-hidden group"
+                    className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-white overflow-hidden group rounded-2xl"
                     onClick={() => handleExerciseClick(exercise)}
                   >
-                    <CardContent className="p-0">
-                      <div className="flex">
-                        <div className="flex-shrink-0 w-28 h-28 relative">
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-4">
+                        <div className="flex-shrink-0 w-16 h-16 relative">
                           {exercise.imagenUrl ? (
                             <img 
                               src={exercise.imagenUrl} 
                               alt={exercise.nombre}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                              className="w-full h-full object-cover rounded-xl group-hover:scale-105 transition-transform duration-300"
                             />
                           ) : (
-                            <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
+                            <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center rounded-xl">
                               <Dumbbell className="h-8 w-8 text-white" />
                             </div>
                           )}
-                          <div className={`absolute top-2 left-2 w-3 h-3 rounded-full ${getDifficultyColor(exercise.dificultad)}`} />
                         </div>
                         
-                        <div className="flex-1 p-4">
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-2 mb-1">
-                                <h3 className="font-bold text-gray-900 text-lg">{exercise.nombre}</h3>
-                                <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                              </div>
-                              <p className="text-gray-600 text-sm mb-3 line-clamp-2">{exercise.descripcion}</p>
-                              
-                              <div className="flex items-center gap-4 text-xs text-gray-500">
-                                <div className="flex items-center gap-1">
-                                  <Clock className="h-3 w-3" />
-                                  <span>{exercise.duracion || 0}min</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <Zap className="h-3 w-3" />
-                                  <span>{exercise.calorias || 0}cal</span>
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <Target className="h-3 w-3" />
-                                  <span>{exercise.series || 3}x{exercise.repeticiones || 15}</span>
-                                </div>
-                                <Badge 
-                                  variant="secondary" 
-                                  className={`text-xs text-white ${getDifficultyColor(exercise.dificultad)}`}
-                                >
-                                  {exercise.dificultad}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="flex-1 min-w-0">
+                              <h3 className="font-bold text-gray-900 text-base truncate">{exercise.nombre}</h3>
+                              <div className="flex items-center gap-2 mt-1">
+                                <Badge variant="outline" className="text-xs border-blue-200 text-blue-700">
+                                  {categories.find(cat => cat.id === exercise.categoriaId)?.nombre || 'Sin categoría'}
                                 </Badge>
+                                <div className="flex items-center gap-1 text-xs text-gray-500">
+                                  <Clock className="h-3 w-3" />
+                                  <span>{exercise.duracion || 20} minutos</span>
+                                </div>
+                                <div className="flex items-center gap-1 text-xs text-gray-500">
+                                  <Target className="h-3 w-3" />
+                                  <span>{exercise.dificultad}</span>
+                                </div>
                               </div>
                             </div>
 
-                            <div className="flex flex-col items-end gap-2">
+                            <div className="flex items-center gap-2 ml-4">
                               {isTrainer && (
                                 <Button
                                   variant="ghost"
@@ -491,13 +478,9 @@ export default function ExercisesPage() {
                                   <MoreVertical className="h-4 w-4" />
                                 </Button>
                               )}
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-8 w-8 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-full p-0"
-                              >
-                                <Play className="h-3 w-3" />
-                              </Button>
+                              <div className="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                                <Play className="h-4 w-4 text-gray-600" />
+                              </div>
                             </div>
                           </div>
                         </div>
