@@ -45,6 +45,8 @@ interface ProgressChartProps {
 export default function ProgressChart({ userId }: ProgressChartProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editingProgressId, setEditingProgressId] = useState<number | null>(null);
   const [formData, setFormData] = useState({
     peso: "",
     porcentajeGrasa: "",
@@ -69,13 +71,17 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const addProgressMutation = useMutation({
     mutationFn: async (data: any) => {
-      const res = await apiRequest("POST", "/api/progreso", data);
+      const endpoint = isEditMode ? `/api/progreso/${editingProgressId}` : "/api/progreso";
+      const method = isEditMode ? "PUT" : "POST";
+      const res = await apiRequest(method, endpoint, data);
       return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/progreso/${userId}`] });
       setIsDialogOpen(false);
       setCurrentStep(1);
+      setIsEditMode(false);
+      setEditingProgressId(null);
       setFormData({
         peso: "",
         porcentajeGrasa: "",
@@ -89,14 +95,14 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         fecha: new Date().toISOString().split('T')[0]
       });
       toast({
-        title: "¡Progreso registrado!",
-        description: "Tu progreso ha sido guardado exitosamente."
+        title: isEditMode ? "¡Progreso actualizado!" : "¡Progreso registrado!",
+        description: isEditMode ? "Tu progreso ha sido actualizado exitosamente." : "Tu progreso ha sido guardado exitosamente."
       });
     },
     onError: () => {
       toast({
         title: "Error",
-        description: "No se pudo agregar el progreso. Inténtalo de nuevo.",
+        description: `No se pudo ${isEditMode ? 'actualizar' : 'agregar'} el progreso. Inténtalo de nuevo.`,
         variant: "destructive"
       });
     }
@@ -156,6 +162,73 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   };
 
   const progress = (currentStep / totalSteps) * 100;
+
+  // Verificar si hay un registro en los últimos 7 días
+  const getWeeklyProgressStatus = () => {
+    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) {
+      return { canCreateNew: true, recentProgress: null, daysRemaining: 0 };
+    }
+
+    const now = new Date();
+    const recentProgress = progreso.find(p => {
+      const progressDate = new Date(p.fecha);
+      const daysDiff = Math.floor((now.getTime() - progressDate.getTime()) / (1000 * 60 * 60 * 24));
+      return daysDiff < 7;
+    });
+
+    if (recentProgress) {
+      const progressDate = new Date(recentProgress.fecha);
+      const daysDiff = Math.floor((now.getTime() - progressDate.getTime()) / (1000 * 60 * 60 * 24));
+      const daysRemaining = 7 - daysDiff;
+      return { canCreateNew: false, recentProgress, daysRemaining };
+    }
+
+    return { canCreateNew: true, recentProgress: null, daysRemaining: 0 };
+  };
+
+  const weeklyStatus = getWeeklyProgressStatus();
+
+  const handleEditProgress = () => {
+    if (weeklyStatus.recentProgress) {
+      setIsEditMode(true);
+      setEditingProgressId(weeklyStatus.recentProgress.id);
+      
+      // Cargar datos del progreso existente
+      const progress = weeklyStatus.recentProgress;
+      setFormData({
+        peso: progress.peso || "",
+        porcentajeGrasa: progress.porcentajeGrasa || "",
+        masa_muscular: progress.masa_muscular || "",
+        brazo: progress.medidas?.brazo || "",
+        pecho: progress.medidas?.pecho || "",
+        cintura: progress.medidas?.cintura || "",
+        cadera: progress.medidas?.cadera || "",
+        muslo: progress.medidas?.muslo || "",
+        notas: progress.notas || "",
+        fecha: new Date(progress.fecha).toISOString().split('T')[0]
+      });
+      
+      setIsDialogOpen(true);
+    }
+  };
+
+  const handleNewProgress = () => {
+    setIsEditMode(false);
+    setEditingProgressId(null);
+    setFormData({
+      peso: "",
+      porcentajeGrasa: "",
+      masa_muscular: "",
+      brazo: "",
+      pecho: "",
+      cintura: "",
+      cadera: "",
+      muslo: "",
+      notas: "",
+      fecha: new Date().toISOString().split('T')[0]
+    });
+    setIsDialogOpen(true);
+  };
 
   const getStepTitle = () => {
     switch (currentStep) {
@@ -322,24 +395,47 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         <CardContent className="p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-foreground">Progreso de Peso</h3>
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button size="sm" className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700">
+            <div className="flex gap-2">
+              {!weeklyStatus.canCreateNew && weeklyStatus.recentProgress && (
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  onClick={handleEditProgress}
+                  className="border-orange-500 text-orange-600 hover:bg-orange-50"
+                >
                   <Plus className="w-4 h-4 mr-2" />
-                  Registrar progreso
+                  Editar progreso
                 </Button>
-              </DialogTrigger>
+              )}
+              
+              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                <DialogTrigger asChild>
+                  <Button 
+                    size="sm" 
+                    onClick={weeklyStatus.canCreateNew ? handleNewProgress : () => {}}
+                    disabled={!weeklyStatus.canCreateNew}
+                    className={`${weeklyStatus.canCreateNew 
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700' 
+                      : 'bg-gray-400 cursor-not-allowed'
+                    }`}
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    {weeklyStatus.canCreateNew ? "Registrar progreso" : `Espera ${weeklyStatus.daysRemaining} días`}
+                  </Button>
+                </DialogTrigger>
               <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto sm:max-w-lg mx-4 my-8 dialog-content-mobile">
                 <div className="space-y-6">
                   {/* Header del step */}
                   <div className="text-center space-y-4">
-                    <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto text-white">
+                    <div className={`w-16 h-16 bg-gradient-to-r ${isEditMode ? 'from-orange-500 to-red-600' : 'from-blue-500 to-purple-600'} rounded-2xl flex items-center justify-center mx-auto text-white`}>
                       {getStepIcon()}
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold">{getStepTitle()}</h2>
+                      <h2 className="text-xl font-bold">
+                        {isEditMode ? `Editar ${getStepTitle().toLowerCase()}` : getStepTitle()}
+                      </h2>
                       <p className="text-sm text-muted-foreground">
-                        Paso {currentStep} de {totalSteps}
+                        {isEditMode ? "Modificando progreso de esta semana" : `Paso ${currentStep} de ${totalSteps}`}
                       </p>
                     </div>
                     <Progress value={progress} className="w-full" />
@@ -628,10 +724,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         }`}
                       >
                         {addProgressMutation.isPending ? (
-                          "Guardando..."
+                          isEditMode ? "Actualizando..." : "Guardando..."
                         ) : currentStep === totalSteps ? (
                           <>
-                            Guardar registro
+                            {isEditMode ? "Actualizar progreso" : "Guardar registro"}
                             <Target className="w-4 h-4" />
                           </>
                         ) : (
@@ -648,6 +744,34 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             </Dialog>
           </div>
 
+          {/* Mensaje de notificación semanal */}
+          {!weeklyStatus.canCreateNew && weeklyStatus.recentProgress && (
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-4">
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Calendar className="w-4 h-4 text-amber-600" />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-medium text-amber-900 mb-1">
+                    Ya registraste tu progreso esta semana
+                  </h4>
+                  <p className="text-sm text-amber-700 mb-2">
+                    Registraste tu progreso el {new Date(weeklyStatus.recentProgress.fecha).toLocaleDateString('es-ES')}. 
+                    Podrás registrar uno nuevo en {weeklyStatus.daysRemaining} día(s).
+                  </p>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    onClick={handleEditProgress}
+                    className="border-amber-500 text-amber-700 hover:bg-amber-100"
+                  >
+                    Editar progreso actual
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+
           {!hasData ? (
             <div className="text-center py-8">
               <div className="w-24 h-24 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -657,7 +781,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 Aún no has registrado tu progreso. ¡Comienza a hacer seguimiento de tus resultados!
               </p>
               <Button 
-                onClick={() => setIsDialogOpen(true)}
+                onClick={handleNewProgress}
                 className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
               >
                 <Plus className="w-4 h-4 mr-2" />

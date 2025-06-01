@@ -13,41 +13,42 @@ const MemoryStore = createMemoryStore(session);
 
 export interface IStorage {
   sessionStore: session.SessionStore;
-  
+
   // Usuarios
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, data: Partial<User>): Promise<User>;
   getUsuarios(): Promise<User[]>;
-  
+
   // Ejercicios
   getEjercicios(filters?: { parteCuerpo?: string; dificultad?: string; equipamiento?: string }): Promise<Ejercicio[]>;
   getEjercicio(id: number): Promise<Ejercicio | undefined>;
   createEjercicio(ejercicio: InsertEjercicio): Promise<Ejercicio>;
-  
+
   // Rutinas
   getRutinas(): Promise<Rutina[]>;
   getRutina(id: number): Promise<Rutina | undefined>;
   createRutina(rutina: InsertRutina): Promise<Rutina>;
   getRutinasUsuario(usuarioId: number): Promise<any[]>;
   asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
-  
+
   // Dietas
   getDietas(): Promise<Dieta[]>;
   getDieta(id: number): Promise<Dieta | undefined>;
   createDieta(dieta: InsertDieta): Promise<Dieta>;
   getDietasUsuario(usuarioId: number): Promise<any[]>;
   asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
-  
+
   // Progreso
   getProgreso(usuarioId: number): Promise<Progreso[]>;
   createProgreso(progreso: InsertProgreso): Promise<Progreso>;
-  
+  updateProgreso(id: number, userId: number, data: InsertProgreso): Promise<Progreso>;
+
   // Mensajes
   getMensajes(conversacionId: string): Promise<Mensaje[]>;
   createMensaje(mensaje: InsertMensaje): Promise<Mensaje>;
-  
+
   // Dashboard y estadísticas
   getDashboardStats(usuarioId: number): Promise<any>;
   getEventosCalendario(usuarioId: number, fecha?: string): Promise<CalendarioEvento[]>;
@@ -55,7 +56,7 @@ export interface IStorage {
 
 export class MemStorage implements IStorage {
   sessionStore: session.SessionStore;
-  
+
   private users: Map<number, User>;
   private ejercicios: Map<number, Ejercicio>;
   private rutinas: Map<number, Rutina>;
@@ -65,7 +66,7 @@ export class MemStorage implements IStorage {
   private progresos: Map<number, Progreso>;
   private mensajes: Map<number, Mensaje>;
   private eventos: Map<number, CalendarioEvento>;
-  
+
   private currentUserId: number = 1;
   private currentEjercicioId: number = 1;
   private currentRutinaId: number = 1;
@@ -87,7 +88,7 @@ export class MemStorage implements IStorage {
     this.progresos = new Map();
     this.mensajes = new Map();
     this.eventos = new Map();
-    
+
     this.initializeDefaultData();
   }
 
@@ -114,7 +115,7 @@ export class MemStorage implements IStorage {
       registroCompleto: true
     };
     this.users.set(999, trainerUser);
-    
+
     // Crear usuario de prueba con tu email
     const testUser: User = {
       id: 1000,
@@ -136,7 +137,7 @@ export class MemStorage implements IStorage {
       registroCompleto: true
     };
     this.users.set(1000, testUser);
-    
+
     // Crear ejercicios predeterminados
     const ejerciciosDefault = [
       {
@@ -360,7 +361,7 @@ export class MemStorage implements IStorage {
   // Implementación de métodos de ejercicios
   async getEjercicios(filters?: { parteCuerpo?: string; dificultad?: string; equipamiento?: string }): Promise<Ejercicio[]> {
     let ejercicios = Array.from(this.ejercicios.values());
-    
+
     if (filters?.parteCuerpo) {
       ejercicios = ejercicios.filter(e => e.parteCuerpo === filters.parteCuerpo);
     }
@@ -370,7 +371,7 @@ export class MemStorage implements IStorage {
     if (filters?.equipamiento) {
       ejercicios = ejercicios.filter(e => e.equipamiento === filters.equipamiento || e.equipamiento === "ambos");
     }
-    
+
     return ejercicios;
   }
 
@@ -412,7 +413,7 @@ export class MemStorage implements IStorage {
   async getRutinasUsuario(usuarioId: number): Promise<any[]> {
     const asignaciones = Array.from(this.rutinasAsignadas.values())
       .filter(asignacion => asignacion.usuarioId === usuarioId);
-    
+
     return Promise.all(asignaciones.map(async asignacion => {
       const rutina = await this.getRutina(asignacion.rutinaId);
       return { ...asignacion, rutina };
@@ -455,7 +456,7 @@ export class MemStorage implements IStorage {
   async getDietasUsuario(usuarioId: number): Promise<any[]> {
     const asignaciones = Array.from(this.dietasAsignadas.values())
       .filter(asignacion => asignacion.usuarioId === usuarioId && asignacion.activa);
-    
+
     return Promise.all(asignaciones.map(async asignacion => {
       const dieta = await this.getDieta(asignacion.dietaId);
       return { ...asignacion, dieta };
@@ -502,6 +503,22 @@ export class MemStorage implements IStorage {
     return progreso;
   }
 
+  async updateProgreso(id: number, userId: number, data: InsertProgreso): Promise<Progreso> {
+    const progresoToUpdate = this.progresos.get(id);
+
+    if (!progresoToUpdate || progresoToUpdate.usuarioId !== userId) {
+      throw new Error("Progreso no encontrado o no autorizado");
+    }
+
+    const updatedProgreso = {
+      ...progresoToUpdate,
+      ...data
+    };
+
+    this.progresos.set(id, updatedProgreso);
+    return updatedProgreso;
+  }
+
   // Implementación de métodos de mensajes
   async getMensajes(conversacionId: string): Promise<Mensaje[]> {
     return Array.from(this.mensajes.values())
@@ -525,11 +542,11 @@ export class MemStorage implements IStorage {
   async getDashboardStats(usuarioId: number): Promise<any> {
     const progreso = await this.getProgreso(usuarioId);
     const rutinasAsignadas = await this.getRutinasUsuario(usuarioId);
-    
+
     const pesoActual = progreso.length > 0 ? progreso[0].peso : null;
     const rutinasCompletadas = rutinasAsignadas.filter(r => r.completada).length;
     const totalRutinas = rutinasAsignadas.length;
-    
+
     return {
       pesoActual,
       rutinasCompletadas,
@@ -543,7 +560,7 @@ export class MemStorage implements IStorage {
   async getEventosCalendario(usuarioId: number, fecha?: string): Promise<CalendarioEvento[]> {
     let eventos = Array.from(this.eventos.values())
       .filter(evento => evento.usuarioId === usuarioId);
-    
+
     if (fecha) {
       const fechaObj = new Date(fecha);
       eventos = eventos.filter(evento => {
@@ -551,7 +568,7 @@ export class MemStorage implements IStorage {
         return eventoFecha.toDateString() === fechaObj.toDateString();
       });
     }
-    
+
     return eventos.sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
   }
 }

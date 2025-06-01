@@ -188,6 +188,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/progreso/:id", requireAuth, async (req, res) => {
+    try {
+      const progresoId = parseInt(req.params.id);
+      const progresoData = insertProgresoSchema.parse({
+        ...req.body,
+        usuarioId: req.user.id
+      });
+      const progreso = await storage.updateProgreso(progresoId, req.user.id, progresoData);
+      res.json(progreso);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Error al actualizar progreso" });
+      }
+    }
+  });
+
   // Rutas de mensajes
   app.get("/api/mensajes/:conversacionId", requireAuth, async (req, res) => {
     try {
