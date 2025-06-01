@@ -1,5 +1,5 @@
 import { useAuth } from "@/hooks/use-auth";
-import ProgressChart from "@/components/progress-chart";
+import ProgressChart from "@/components/progress-chart-new";
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
 import { useLocation } from "wouter";

@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, TrendingUp, TrendingDown, Minus, Edit2, Calendar, ChevronLeft, ChevronRight, CheckCircle } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Minus, Edit2, Calendar, ChevronLeft, ChevronRight, CheckCircle, Trash2, Scale, Timer, AlertCircle, Clock, Activity } from "lucide-react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -40,6 +41,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingProgress, setEditingProgress] = useState<any>(null);
   const [currentStep, setCurrentStep] = useState(1);
+  const [timeUntilNext, setTimeUntilNext] = useState("");
   const [formData, setFormData] = useState({
     peso: "",
     porcentajeGrasa: "",
@@ -61,6 +63,43 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     queryFn: () => fetch(`/api/progreso/${userId}`).then(res => res.json()),
     enabled: !!userId
   });
+
+  // Countdown timer para el próximo registro
+  useEffect(() => {
+    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return;
+
+    const updateCountdown = () => {
+      const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+      const lastProgressDate = new Date(sortedProgreso[0].fecha);
+      const nextAllowedDate = new Date(lastProgressDate);
+      nextAllowedDate.setDate(nextAllowedDate.getDate() + 15);
+      
+      const now = new Date();
+      const timeDiff = nextAllowedDate.getTime() - now.getTime();
+      
+      if (timeDiff <= 0) {
+        setTimeUntilNext("¡Ya puedes registrar nuevo progreso!");
+        return;
+      }
+
+      const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+
+      if (days > 0) {
+        setTimeUntilNext(`${days}d ${hours}h ${minutes}m`);
+      } else if (hours > 0) {
+        setTimeUntilNext(`${hours}h ${minutes}m`);
+      } else {
+        setTimeUntilNext(`${minutes}m`);
+      }
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 60000); // Update every minute
+    
+    return () => clearInterval(interval);
+  }, [progreso]);
 
   // Verificar si se puede editar el progreso más reciente (últimos 3 días)
   const canEditRecent = () => {
@@ -197,6 +236,27 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       toast({
         title: "Error",
         description: `No se pudo ${isEditMode ? 'actualizar' : 'agregar'} el progreso. Inténtalo de nuevo.`,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const deleteProgressMutation = useMutation({
+    mutationFn: async (progressId: number) => {
+      const res = await apiRequest("DELETE", `/api/progreso/${progressId}`);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
+      toast({
+        title: "Progreso eliminado",
+        description: "El registro ha sido eliminado exitosamente."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar el progreso. Inténtalo de nuevo.",
         variant: "destructive"
       });
     }
@@ -409,12 +469,160 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const stats = getWeightStats();
   const recentDate = getMostRecentDate();
 
+  // Funciones para obtener métricas profesionales
+  const getProgressMetrics = () => {
+    if (!hasData) {
+      return {
+        currentWeight: 0,
+        initialWeight: 0,
+        totalChange: 0,
+        weeklyAverage: 0,
+        consistency: 0,
+        trend: 'stable',
+        lastEntry: null,
+        daysTracking: 0
+      };
+    }
+
+    const sortedProgreso = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+    const currentWeight = parseFloat(sortedProgreso[sortedProgreso.length - 1].peso || '0');
+    const initialWeight = parseFloat(sortedProgreso[0].peso || '0');
+    const totalChange = currentWeight - initialWeight;
+    
+    // Calcular promedio semanal de cambio
+    const firstDate = new Date(sortedProgreso[0].fecha);
+    const lastDate = new Date(sortedProgreso[sortedProgreso.length - 1].fecha);
+    const totalWeeks = Math.max(1, Math.ceil((lastDate.getTime() - firstDate.getTime()) / (1000 * 60 * 60 * 24 * 7)));
+    const weeklyAverage = totalChange / totalWeeks;
+    
+    // Calcular consistencia (frecuencia de registros)
+    const expectedEntries = Math.floor(totalWeeks * 0.5); // Esperar registro cada 2 semanas
+    const consistency = Math.min(100, (sortedProgreso.length / Math.max(1, expectedEntries)) * 100);
+    
+    // Determinar tendencia
+    let trend = 'stable';
+    if (Math.abs(totalChange) > 0.5) {
+      trend = totalChange > 0 ? 'up' : 'down';
+    }
+    
+    return {
+      currentWeight,
+      initialWeight,
+      totalChange,
+      weeklyAverage,
+      consistency,
+      trend,
+      lastEntry: sortedProgreso[sortedProgreso.length - 1],
+      daysTracking: Math.ceil((lastDate.getTime() - firstDate.getTime()) / (1000 * 60 * 60 * 24))
+    };
+  };
+
+  const metrics = getProgressMetrics();
+
   return (
-    <section className="px-4 py-4">
+    <section className="px-4 py-4 space-y-6">
+      {/* Header con métricas principales */}
+      <Card className="bg-gradient-to-br from-blue-50 to-purple-50 border-0 shadow-lg">
+        <CardHeader className="pb-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+                <Scale className="w-6 h-6 text-blue-600" />
+                Progreso de Peso
+              </CardTitle>
+              {hasData && (
+                <p className="text-sm text-gray-600 mt-1">
+                  Último registro: {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES', { 
+                    day: 'numeric', 
+                    month: 'long'
+                  })}
+                </p>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              {timeUntilNext && !canAdd && (
+                <Badge variant="outline" className="flex items-center gap-1">
+                  <Timer className="w-3 h-3" />
+                  {timeUntilNext}
+                </Badge>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-0">
+          {hasData ? (
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-white rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <Scale className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <span className="text-sm font-medium text-gray-600">Peso Actual</span>
+                </div>
+                <div className="text-2xl font-bold text-gray-900">{metrics.currentWeight} kg</div>
+              </div>
+              
+              <div className="bg-white rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                    metrics.trend === 'up' ? 'bg-green-100' : 
+                    metrics.trend === 'down' ? 'bg-red-100' : 'bg-gray-100'
+                  }`}>
+                    {metrics.trend === 'up' ? (
+                      <TrendingUp className="w-4 h-4 text-green-600" />
+                    ) : metrics.trend === 'down' ? (
+                      <TrendingDown className="w-4 h-4 text-red-600" />
+                    ) : (
+                      <Minus className="w-4 h-4 text-gray-600" />
+                    )}
+                  </div>
+                  <span className="text-sm font-medium text-gray-600">Cambio Total</span>
+                </div>
+                <div className={`text-2xl font-bold ${
+                  metrics.trend === 'up' ? 'text-green-600' : 
+                  metrics.trend === 'down' ? 'text-red-600' : 'text-gray-900'
+                }`}>
+                  {metrics.totalChange > 0 ? '+' : ''}{metrics.totalChange.toFixed(1)} kg
+                </div>
+              </div>
+              
+              <div className="bg-white rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <Activity className="w-4 h-4 text-purple-600" />
+                  </div>
+                  <span className="text-sm font-medium text-gray-600">Promedio/Semana</span>
+                </div>
+                <div className="text-2xl font-bold text-gray-900">
+                  {metrics.weeklyAverage > 0 ? '+' : ''}{metrics.weeklyAverage.toFixed(2)} kg
+                </div>
+              </div>
+              
+              <div className="bg-white rounded-xl p-4 shadow-sm">
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <Calendar className="w-4 h-4 text-orange-600" />
+                  </div>
+                  <span className="text-sm font-medium text-gray-600">Consistencia</span>
+                </div>
+                <div className="text-2xl font-bold text-gray-900">{Math.round(metrics.consistency)}%</div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <Scale className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Comienza tu seguimiento</h3>
+              <p className="text-gray-600 mb-4">Registra tu primer peso para comenzar a ver tu progreso</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {/* Gráfica y controles */}
       <Card className="shadow-sm border-0 bg-white">
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-2xl font-bold text-gray-900">Progreso de Peso</h3>
+            <h3 className="text-xl font-semibold text-gray-900">Evolución del Peso</h3>
             <div className="flex gap-3">
               {hasData && canEdit && (
                 <Button 
@@ -425,6 +633,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 >
                   <Edit2 className="w-4 h-4 mr-2" />
                   Editar último
+                </Button>
+              )}
+              {hasData && canEdit && (
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  onClick={() => deleteProgressMutation.mutate(metrics.lastEntry.id)}
+                  className="bg-white border-red-200 text-red-700 hover:bg-red-50 shadow-sm"
+                  disabled={deleteProgressMutation.isPending}
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Eliminar último
                 </Button>
               )}
               {canAdd && (
@@ -442,24 +662,58 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </Button>
                   </DialogTrigger>
                   <DialogContent className="w-[95vw] max-w-md max-h-[90vh] mx-auto bg-white rounded-3xl border-0 shadow-2xl flex flex-col">
-                    {/* Banner motivador - más compacto */}
+                    {/* Header profesional */}
                     <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 rounded-t-3xl -m-6 mb-0 p-4 text-center text-white relative overflow-hidden flex-shrink-0">
                       <div className="absolute inset-0 bg-black/10"></div>
                       <div className="relative z-10">
-                        <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                          <span className="text-xl">🎯</span>
-                        </div>
-                        <h2 className="text-lg font-bold mb-1">
-                          {isEditMode ? "¡Actualiza tu progreso!" : "¡Registra tu evolución!"}
+                        <Scale className="w-8 h-8 mx-auto mb-2" />
+                        <h2 className="text-lg font-bold">
+                          {isEditMode ? "Editar Progreso" : "Nuevo Progreso"}
                         </h2>
-                        <p className="text-xs opacity-90">
-                          {isEditMode ? "Perfecciona tus datos" : "Cada registro te acerca a tu meta"}
+                        <p className="text-blue-100 text-sm">
+                          {isEditMode ? "Actualiza tu registro de peso" : "Registra tu peso actual"}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex-1 flex flex-col overflow-hidden">
-                      <div className="p-4 pt-3 flex-shrink-0">
+                    {/* Progress indicators */}
+                    <div className="py-4 px-6 bg-gray-50 -mx-6">
+                      <div className="flex items-center justify-between">
+                        {[1, 2, 3, 4].map((step) => (
+                          <div key={step} className="flex items-center">
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
+                              currentStep >= step 
+                                ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md' 
+                                : isStepComplete(step)
+                                ? 'bg-green-500 text-white'
+                                : 'bg-gray-200 text-gray-600'
+                            }`}>
+                              {isStepComplete(step) && currentStep > step ? (
+                                <CheckCircle className="w-4 h-4" />
+                              ) : (
+                                step
+                              )}
+                            </div>
+                            {step < 4 && (
+                              <div className={`w-6 h-0.5 mx-1 rounded-full transition-all ${
+                                currentStep > step ? 'bg-gradient-to-r from-blue-500 to-purple-600' : 'bg-gray-200'
+                              }`} />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-2 text-center">
+                        <span className="text-xs text-gray-600">
+                          {currentStep === 1 && "Fecha del registro"}
+                          {currentStep === 2 && "Peso corporal"}
+                          {currentStep === 3 && "Medidas corporales"}
+                          {currentStep === 4 && "Notas adicionales"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Form Content */}
+                    <div className="flex-1 overflow-y-auto px-6 pb-4" style={{ maxHeight: 'calc(100vh - 300px)' }}>
 
                     {/* Progress Steps - más compacto */}
                         <div className="py-2">
