@@ -14,7 +14,7 @@ export default function QuickStats({ userId }: QuickStatsProps) {
   });
 
   const { data: progreso } = useQuery({
-    queryKey: ["/api/progreso", userId],
+    queryKey: [`/api/progreso/${userId}`],
     enabled: !!userId
   });
 

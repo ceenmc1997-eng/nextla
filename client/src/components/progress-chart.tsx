@@ -63,7 +63,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const totalSteps = 4;
 
   const { data: progreso, isLoading } = useQuery({
-    queryKey: ["/api/progreso", userId],
+    queryKey: [`/api/progreso/${userId}`],
     enabled: !!userId
   });
 
@@ -73,7 +73,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/progreso/${userId}`] });
       setIsDialogOpen(false);
       setCurrentStep(1);
       setFormData({
