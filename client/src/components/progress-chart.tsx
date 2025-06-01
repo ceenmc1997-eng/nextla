@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User, BarChart3 } from "lucide-react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -299,14 +299,14 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         {
           label: 'Peso',
           data: pesos,
-          borderColor: '#10B981',
-          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderColor: '#F59E0B',
+          backgroundColor: 'rgba(245, 158, 11, 0.1)',
           borderWidth: 3,
-          pointBackgroundColor: '#10B981',
-          pointBorderColor: '#ffffff',
+          pointBackgroundColor: '#F59E0B',
+          pointBorderColor: '#1F2937',
           pointBorderWidth: 2,
-          pointRadius: 5,
-          pointHoverRadius: 7,
+          pointRadius: 6,
+          pointHoverRadius: 8,
           tension: 0.4,
           fill: true
         }
@@ -322,38 +322,38 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         display: false
       },
       tooltip: {
-        backgroundColor: 'rgba(0, 0, 0, 0.8)',
-        titleColor: '#ffffff',
-        bodyColor: '#ffffff',
-        borderColor: '#10B981',
+        backgroundColor: '#1F2937',
+        titleColor: '#F9FAFB',
+        bodyColor: '#F9FAFB',
+        borderColor: '#F59E0B',
         borderWidth: 1,
-        cornerRadius: 8,
+        cornerRadius: 12,
         displayColors: false,
         titleFont: { size: 14 },
         bodyFont: { size: 13 },
-        padding: 10
+        padding: 12
       }
     },
     scales: {
       y: {
         beginAtZero: false,
         grid: {
-          color: 'rgba(0, 0, 0, 0.05)',
+          color: '#374151',
           lineWidth: 1
         },
         ticks: {
-          color: '#64748B',
+          color: '#9CA3AF',
           font: { size: 11 },
-          padding: 5
+          padding: 8
         },
         border: { display: false }
       },
       x: {
         grid: { display: false },
         ticks: {
-          color: '#64748B',
+          color: '#9CA3AF',
           font: { size: 11 },
-          padding: 5
+          padding: 8
         },
         border: { display: false }
       }
@@ -365,13 +365,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   if (isLoading) {
     return (
-      <div className="p-4 space-y-4">
+      <div className="p-4 space-y-4 bg-gray-900 min-h-screen">
         <div className="animate-pulse">
-          <div className="h-6 bg-gray-200 rounded w-32 mb-4"></div>
-          <div className="h-32 bg-gray-200 rounded-3xl mb-4"></div>
+          <div className="h-6 bg-gray-800 rounded w-32 mb-4"></div>
+          <div className="h-32 bg-gray-800 rounded-3xl mb-4"></div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="h-24 bg-gray-200 rounded-3xl"></div>
-            <div className="h-24 bg-gray-200 rounded-3xl"></div>
+            <div className="h-24 bg-gray-800 rounded-3xl"></div>
+            <div className="h-24 bg-gray-800 rounded-3xl"></div>
           </div>
         </div>
       </div>
@@ -379,34 +379,34 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   }
 
   return (
-    <div className="p-4 space-y-6 bg-gray-50 min-h-screen">
-      {/* Header Banner - Estilo del dashboard */}
-      <div className="gradient-primary rounded-2xl p-6 text-white relative overflow-hidden">
+    <div className="p-4 space-y-6 bg-gray-900 min-h-screen text-white">
+      {/* Header Banner - Estilo oscuro profesional */}
+      <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl p-6 text-white relative overflow-hidden border border-gray-700">
         <div className="relative z-10">
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-2xl font-bold mb-2">Progreso Corporal</h1>
-              <p className="text-white opacity-90">
+              <p className="text-gray-300">
                 {hasData ? `${metrics.totalEntries} registros de seguimiento` : "Comienza tu seguimiento de peso"}
               </p>
             </div>
-            <div className="w-16 h-16 bg-white bg-opacity-20 rounded-2xl flex items-center justify-center">
-              <Scale className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 bg-yellow-500 rounded-2xl flex items-center justify-center">
+              <Scale className="w-8 h-8 text-gray-900" />
             </div>
           </div>
           {hasData && (
             <div className="flex items-center space-x-4 mt-4">
               <div className="flex items-center space-x-2">
-                <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
                   <Target className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs opacity-75">Peso actual</p>
+                  <p className="text-xs text-gray-400">Peso actual</p>
                   <p className="text-lg font-bold">{metrics.currentWeight} kg</p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
-                <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
                   {metrics.trend === 'up' ? (
                     <TrendingUp className="w-5 h-5 text-white" />
                   ) : metrics.trend === 'down' ? (
@@ -416,7 +416,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   )}
                 </div>
                 <div>
-                  <p className="text-xs opacity-75">Tendencia</p>
+                  <p className="text-xs text-gray-400">Tendencia</p>
                   <p className="text-sm font-semibold">
                     {metrics.change > 0 ? '+' : ''}{metrics.change.toFixed(1)} kg
                   </p>
@@ -425,8 +425,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             </div>
           )}
         </div>
-        <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
-          <Scale className="w-full h-full" />
+        <div className="absolute top-0 right-0 w-32 h-32 opacity-5">
+          <BarChart3 className="w-full h-full" />
         </div>
       </div>
 
@@ -437,7 +437,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <Button 
               variant="outline"
               onClick={handleEditRecent}
-              className="flex-1 bg-white border-2 border-blue-200 text-blue-700 hover:bg-blue-50 shadow-sm h-12 rounded-xl font-semibold"
+              className="flex-1 bg-gray-800 border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white shadow-sm h-12 rounded-xl font-semibold transition-all"
             >
               <Edit2 className="w-4 h-4 mr-2" />
               Editar último registro
@@ -448,7 +448,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <Button 
               variant="outline"
               onClick={() => deleteProgressMutation.mutate(metrics.lastEntry.id)}
-              className="bg-white border-2 border-red-200 text-red-700 hover:bg-red-50 shadow-sm h-12 w-12 rounded-xl"
+              className="bg-gray-800 border-red-500 text-red-400 hover:bg-red-500 hover:text-white shadow-sm h-12 w-12 rounded-xl transition-all"
               disabled={deleteProgressMutation.isPending}
             >
               <Trash2 className="w-4 h-4" />
@@ -460,29 +460,29 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       {/* Estadísticas rápidas */}
       {hasData && (
         <div className="grid grid-cols-2 gap-4">
-          <Card className="border-0 shadow-sm bg-white">
+          <Card className="bg-gray-800 border-gray-700 shadow-lg">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                  <Target className="w-5 h-5 text-blue-600" />
+                <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center">
+                  <Target className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-600">Registros</p>
-                  <p className="text-lg font-bold text-gray-900">{metrics.totalEntries}</p>
+                  <p className="text-xs text-gray-400">Registros</p>
+                  <p className="text-lg font-bold text-white">{metrics.totalEntries}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-0 shadow-sm bg-white">
+          <Card className="bg-gray-800 border-gray-700 shadow-lg">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-purple-600" />
+                <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
+                  <Calendar className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-600">Último registro</p>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-xs text-gray-400">Último registro</p>
+                  <p className="text-lg font-bold text-white">
                     {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES', { 
                       day: 'numeric', 
                       month: 'short' 
@@ -496,9 +496,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       )}
 
       {/* Gráfica */}
-      <Card className="border-0 shadow-sm bg-white">
+      <Card className="bg-gray-800 border-gray-700 shadow-lg">
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-bold text-gray-900">Evolución</CardTitle>
+          <CardTitle className="text-lg font-bold text-white flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-yellow-500" />
+            Evolución del Peso
+          </CardTitle>
         </CardHeader>
         <CardContent>
           {hasData ? (
@@ -508,9 +511,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
           ) : (
             <div className="h-64 flex items-center justify-center text-gray-500">
               <div className="text-center">
-                <Activity className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                <p className="font-medium">Sin datos para mostrar</p>
-                <p className="text-sm">Registra tu peso para ver la evolución</p>
+                <Activity className="w-12 h-12 text-gray-600 mx-auto mb-3" />
+                <p className="font-medium text-gray-400">Sin datos para mostrar</p>
+                <p className="text-sm text-gray-500">Registra tu peso para ver la evolución</p>
               </div>
             </div>
           )}
@@ -525,280 +528,282 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         }}>
           <DialogTrigger asChild>
             <Button 
-              className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white shadow-lg h-14 rounded-2xl font-semibold"
+              className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 shadow-lg h-14 rounded-2xl font-semibold"
             >
               <Plus className="w-5 h-5 mr-2" />
               Registrar Nuevo Peso
             </Button>
           </DialogTrigger>
           
-          <DialogContent className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[95vw] max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border-0 shadow-2xl bg-white p-0">
-            <DialogHeader className="space-y-4 pb-2 p-6">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-3xl flex items-center justify-center shadow-lg">
-                  <Scale className="w-7 h-7 text-white" />
+          <DialogContent className="w-[95vw] max-w-lg max-h-[85vh] overflow-hidden rounded-3xl border-0 shadow-2xl bg-gray-800 text-white">
+            <div className="max-h-[85vh] overflow-y-auto">
+              <DialogHeader className="space-y-4 p-6 pb-2">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 bg-yellow-500 rounded-3xl flex items-center justify-center shadow-lg">
+                    <Scale className="w-7 h-7 text-gray-900" />
+                  </div>
+                  <div>
+                    <DialogTitle className="text-2xl font-bold text-white">
+                      {isEditMode ? "Editar Progreso" : "Nuevo Registro"}
+                    </DialogTitle>
+                    <p className="text-gray-400 text-sm">
+                      {isEditMode ? "Actualiza tu información" : "Registra tu progreso actual"}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <DialogTitle className="text-2xl font-bold text-gray-900">
-                    {isEditMode ? "Editar Progreso" : "Nuevo Registro"}
-                  </DialogTitle>
-                  <p className="text-gray-600 text-sm">
-                    {isEditMode ? "Actualiza tu información" : "Registra tu progreso actual"}
+
+                {/* Progress Steps */}
+                <div className="flex items-center justify-center space-x-2 pt-4">
+                  {[1, 2, 3].map((step) => (
+                    <div key={step} className="flex items-center">
+                      <div
+                        className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
+                          currentStep >= step
+                            ? 'bg-yellow-500 text-gray-900 shadow-lg'
+                            : 'bg-gray-700 text-gray-400'
+                        }`}
+                      >
+                        {step}
+                      </div>
+                      {step < 3 && (
+                        <div
+                          className={`w-12 h-1 mx-2 rounded-full transition-all ${
+                            currentStep > step ? 'bg-yellow-500' : 'bg-gray-700'
+                          }`}
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                <div className="text-center">
+                  <p className="text-sm font-medium text-gray-300">
+                    {currentStep === 1 && "Información básica"}
+                    {currentStep === 2 && "Medidas corporales"}
+                    {currentStep === 3 && "Detalles adicionales"}
                   </p>
                 </div>
-              </div>
-
-              {/* Progress Steps */}
-              <div className="flex items-center justify-center space-x-2 pt-4">
-                {[1, 2, 3].map((step) => (
-                  <div key={step} className="flex items-center">
-                    <div
-                      className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold text-sm transition-all ${
-                        currentStep >= step
-                          ? 'bg-emerald-500 text-white shadow-lg'
-                          : 'bg-gray-200 text-gray-500'
-                      }`}
-                    >
-                      {step}
-                    </div>
-                    {step < 3 && (
-                      <div
-                        className={`w-12 h-1 mx-2 rounded-full transition-all ${
-                          currentStep > step ? 'bg-emerald-500' : 'bg-gray-200'
-                        }`}
-                      />
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="text-center">
-                <p className="text-sm font-medium text-gray-700">
-                  {currentStep === 1 && "Información básica"}
-                  {currentStep === 2 && "Medidas corporales"}
-                  {currentStep === 3 && "Detalles adicionales"}
-                </p>
-              </div>
-            </DialogHeader>
-            
-            <form onSubmit={handleSubmit} className="space-y-6 mt-6 px-6 pb-6">
-              {/* Step 1: Fecha y Peso */}
-              {currentStep === 1 && (
-                <div className="space-y-6 animate-in slide-in-from-right-5 duration-300">
-                  {/* Selector de fecha */}
-                  <div className="space-y-4">
-                    <Label className="text-lg font-bold text-gray-900">Fecha del registro</Label>
-                    <div className="grid grid-cols-3 gap-3">
-                      {availableDates.map((dateObj) => (
-                        <button
-                          key={dateObj.date}
-                          type="button"
-                          onClick={() => setSelectedDate(dateObj.date)}
-                          className={`p-4 rounded-2xl border-2 text-center transition-all duration-200 ${
-                            selectedDate === dateObj.date
-                              ? 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-lg scale-105'
-                              : 'border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:shadow-md'
-                          }`}
-                        >
-                          <div className="text-xs font-semibold uppercase tracking-wide">{dateObj.dayName}</div>
-                          <div className="text-xl font-bold my-1">{dateObj.dayNumber}</div>
-                          <div className="text-xs text-gray-500">{dateObj.label}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Peso */}
-                  <div className="space-y-3">
-                    <Label htmlFor="peso" className="text-lg font-bold text-gray-900">
-                      Peso corporal *
-                    </Label>
-                    <div className="relative">
-                      <Input
-                        id="peso"
-                        type="number"
-                        step="0.1"
-                        placeholder="75.5"
-                        value={formData.peso}
-                        onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
-                        className="h-16 text-2xl font-bold border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-4 focus:ring-emerald-100 transition-all bg-gray-50 text-center shadow-inner"
-                        required
-                      />
-                      <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-xl font-semibold text-gray-500">kg</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Step 2: Composición y Medidas */}
-              {currentStep === 2 && (
-                <div className="space-y-6 animate-in slide-in-from-right-5 duration-300">
-                  {/* Composición corporal */}
-                  <div className="space-y-4">
-                    <Label className="text-lg font-bold text-gray-900">Composición corporal</Label>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-600">Porcentaje de grasa</Label>
-                        <div className="relative">
-                          <Input
-                            placeholder="18.5"
-                            value={formData.porcentajeGrasa}
-                            onChange={(e) => setFormData({ ...formData, porcentajeGrasa: e.target.value })}
-                            className="h-12 border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all bg-gray-50 text-center font-semibold"
-                          />
-                          <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-500">%</span>
-                        </div>
+              </DialogHeader>
+              
+              <form onSubmit={handleSubmit} className="space-y-6 mt-6 px-6 pb-6">
+                {/* Step 1: Fecha y Peso */}
+                {currentStep === 1 && (
+                  <div className="space-y-6">
+                    {/* Selector de fecha */}
+                    <div className="space-y-4">
+                      <Label className="text-lg font-bold text-white">Fecha del registro</Label>
+                      <div className="grid grid-cols-3 gap-3">
+                        {availableDates.map((dateObj) => (
+                          <button
+                            key={dateObj.date}
+                            type="button"
+                            onClick={() => setSelectedDate(dateObj.date)}
+                            className={`p-4 rounded-2xl border-2 text-center transition-all duration-200 ${
+                              selectedDate === dateObj.date
+                                ? 'border-yellow-500 bg-yellow-500 text-gray-900 shadow-lg scale-105'
+                                : 'border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500 hover:shadow-md'
+                            }`}
+                          >
+                            <div className="text-xs font-semibold uppercase tracking-wide">{dateObj.dayName}</div>
+                            <div className="text-xl font-bold my-1">{dateObj.dayNumber}</div>
+                            <div className="text-xs opacity-75">{dateObj.label}</div>
+                          </button>
+                        ))}
                       </div>
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium text-gray-600">Masa muscular</Label>
-                        <div className="relative">
-                          <Input
-                            placeholder="45.2"
-                            value={formData.masa_muscular}
-                            onChange={(e) => setFormData({ ...formData, masa_muscular: e.target.value })}
-                            className="h-12 border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all bg-gray-50 text-center font-semibold"
-                          />
-                          <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-500">kg</span>
-                        </div>
+                    </div>
+
+                    {/* Peso */}
+                    <div className="space-y-3">
+                      <Label htmlFor="peso" className="text-lg font-bold text-white">
+                        Peso corporal *
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          id="peso"
+                          type="number"
+                          step="0.1"
+                          placeholder="75.5"
+                          value={formData.peso}
+                          onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
+                          className="h-16 text-2xl font-bold border-2 border-gray-600 rounded-2xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-4 focus:ring-yellow-100 transition-all bg-gray-700 text-center shadow-inner text-white"
+                          required
+                        />
+                        <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-xl font-semibold text-gray-400">kg</span>
                       </div>
                     </div>
                   </div>
+                )}
 
-                  {/* Medidas corporales */}
-                  <div className="space-y-4">
-                    <Label className="text-lg font-bold text-gray-900">Medidas corporales</Label>
-                    <div className="grid grid-cols-2 gap-4">
-                      {[
-                        { key: 'brazo', label: 'Brazo', placeholder: '32.5' },
-                        { key: 'pecho', label: 'Pecho', placeholder: '95.0' },
-                        { key: 'cintura', label: 'Cintura', placeholder: '82.0' },
-                        { key: 'cadera', label: 'Cadera', placeholder: '88.5' },
-                        { key: 'muslo', label: 'Muslo', placeholder: '58.0' }
-                      ].map((field, index) => (
-                        <div key={field.key} className={`space-y-2 ${index === 4 ? 'col-span-2' : ''}`}>
-                          <Label className="text-sm font-medium text-gray-600">{field.label}</Label>
+                {/* Step 2: Composición y Medidas */}
+                {currentStep === 2 && (
+                  <div className="space-y-6">
+                    {/* Composición corporal */}
+                    <div className="space-y-4">
+                      <Label className="text-lg font-bold text-white">Composición corporal</Label>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label className="text-sm font-medium text-gray-300">Porcentaje de grasa</Label>
                           <div className="relative">
                             <Input
-                              placeholder={field.placeholder}
-                              value={formData[field.key as keyof typeof formData]}
-                              onChange={(e) => setFormData({ ...formData, [field.key]: e.target.value })}
-                              className="h-12 border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all bg-gray-50 text-center font-semibold"
+                              placeholder="18.5"
+                              value={formData.porcentajeGrasa}
+                              onChange={(e) => setFormData({ ...formData, porcentajeGrasa: e.target.value })}
+                              className="h-12 border-2 border-gray-600 rounded-2xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-2 focus:ring-yellow-100 transition-all bg-gray-700 text-center font-semibold text-white"
                             />
-                            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-500">cm</span>
+                            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-400">%</span>
                           </div>
                         </div>
-                      ))}
+                        <div className="space-y-2">
+                          <Label className="text-sm font-medium text-gray-300">Masa muscular</Label>
+                          <div className="relative">
+                            <Input
+                              placeholder="45.2"
+                              value={formData.masa_muscular}
+                              onChange={(e) => setFormData({ ...formData, masa_muscular: e.target.value })}
+                              className="h-12 border-2 border-gray-600 rounded-2xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-2 focus:ring-yellow-100 transition-all bg-gray-700 text-center font-semibold text-white"
+                            />
+                            <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-400">kg</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Medidas corporales */}
+                    <div className="space-y-4">
+                      <Label className="text-lg font-bold text-white">Medidas corporales</Label>
+                      <div className="grid grid-cols-2 gap-4">
+                        {[
+                          { key: 'brazo', label: 'Brazo', placeholder: '32.5' },
+                          { key: 'pecho', label: 'Pecho', placeholder: '95.0' },
+                          { key: 'cintura', label: 'Cintura', placeholder: '82.0' },
+                          { key: 'cadera', label: 'Cadera', placeholder: '88.5' },
+                          { key: 'muslo', label: 'Muslo', placeholder: '58.0' }
+                        ].map((field, index) => (
+                          <div key={field.key} className={`space-y-2 ${index === 4 ? 'col-span-2' : ''}`}>
+                            <Label className="text-sm font-medium text-gray-300">{field.label}</Label>
+                            <div className="relative">
+                              <Input
+                                placeholder={field.placeholder}
+                                value={formData[field.key as keyof typeof formData]}
+                                onChange={(e) => setFormData({ ...formData, [field.key]: e.target.value })}
+                                className="h-12 border-2 border-gray-600 rounded-2xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-2 focus:ring-yellow-100 transition-all bg-gray-700 text-center font-semibold text-white"
+                              />
+                              <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-medium text-gray-400">cm</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-
-              {/* Step 3: Notas */}
-              {currentStep === 3 && (
-                <div className="space-y-6 animate-in slide-in-from-right-5 duration-300">
-                  <div className="space-y-4">
-                    <Label className="text-lg font-bold text-gray-900">Notas y observaciones</Label>
-                    <Textarea
-                      placeholder="¿Cómo te sientes? ¿Has notado cambios? ¿Alcanzaste algún objetivo?..."
-                      value={formData.notas}
-                      onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
-                      className="border-2 border-gray-200 rounded-2xl focus:border-emerald-500 focus:ring-emerald-500 focus:ring-2 focus:ring-emerald-100 transition-all bg-gray-50 resize-none"
-                      rows={6}
-                    />
-                  </div>
-
-                  {/* Resumen final */}
-                  <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-4 border border-emerald-200">
-                    <h4 className="font-bold text-emerald-800 mb-3">Resumen del registro</h4>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span className="text-emerald-700">Fecha:</span>
-                        <span className="font-semibold text-emerald-900">
-                          {availableDates.find(d => d.date === selectedDate)?.label}
-                        </span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-emerald-700">Peso:</span>
-                        <span className="font-semibold text-emerald-900">{formData.peso || '---'} kg</span>
-                      </div>
-                      {formData.porcentajeGrasa && (
-                        <div className="flex justify-between">
-                          <span className="text-emerald-700">% Grasa:</span>
-                          <span className="font-semibold text-emerald-900">{formData.porcentajeGrasa}%</span>
-                        </div>
-                      )}
-                      {formData.masa_muscular && (
-                        <div className="flex justify-between">
-                          <span className="text-emerald-700">Masa muscular:</span>
-                          <span className="font-semibold text-emerald-900">{formData.masa_muscular} kg</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Navigation Buttons */}
-              <div className="flex gap-3 pt-6 border-t border-gray-100">
-                {currentStep > 1 && (
-                  <Button 
-                    type="button"
-                    variant="outline"
-                    onClick={() => setCurrentStep(currentStep - 1)}
-                    className="flex-1 h-14 border-2 border-gray-200 text-gray-700 hover:bg-gray-50 rounded-2xl font-semibold"
-                  >
-                    Anterior
-                  </Button>
                 )}
-                
-                {currentStep < 3 ? (
-                  <Button 
-                    type="button"
-                    onClick={() => setCurrentStep(currentStep + 1)}
-                    disabled={currentStep === 1 && !formData.peso}
-                    className="flex-1 h-14 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-2xl font-semibold shadow-lg disabled:opacity-50"
-                  >
-                    Siguiente
-                  </Button>
-                ) : (
-                  <div className="flex gap-3 flex-1">
+
+                {/* Step 3: Notas */}
+                {currentStep === 3 && (
+                  <div className="space-y-6">
+                    <div className="space-y-4">
+                      <Label className="text-lg font-bold text-white">Notas y observaciones</Label>
+                      <Textarea
+                        placeholder="¿Cómo te sientes? ¿Has notado cambios? ¿Alcanzaste algún objetivo?..."
+                        value={formData.notas}
+                        onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
+                        className="border-2 border-gray-600 rounded-2xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-2 focus:ring-yellow-100 transition-all bg-gray-700 resize-none text-white"
+                        rows={6}
+                      />
+                    </div>
+
+                    {/* Resumen final */}
+                    <div className="bg-gradient-to-br from-yellow-500 to-orange-500 rounded-2xl p-4 text-gray-900">
+                      <h4 className="font-bold mb-3">Resumen del registro</h4>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span>Fecha:</span>
+                          <span className="font-semibold">
+                            {availableDates.find(d => d.date === selectedDate)?.label}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>Peso:</span>
+                          <span className="font-semibold">{formData.peso || '---'} kg</span>
+                        </div>
+                        {formData.porcentajeGrasa && (
+                          <div className="flex justify-between">
+                            <span>% Grasa:</span>
+                            <span className="font-semibold">{formData.porcentajeGrasa}%</span>
+                          </div>
+                        )}
+                        {formData.masa_muscular && (
+                          <div className="flex justify-between">
+                            <span>Masa muscular:</span>
+                            <span className="font-semibold">{formData.masa_muscular} kg</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Navigation Buttons */}
+                <div className="flex gap-3 pt-6 border-t border-gray-700">
+                  {currentStep > 1 && (
                     <Button 
                       type="button"
                       variant="outline"
-                      onClick={() => setIsDialogOpen(false)}
-                      className="flex-1 h-14 border-2 border-gray-200 text-gray-700 hover:bg-gray-50 rounded-2xl font-semibold"
+                      onClick={() => setCurrentStep(currentStep - 1)}
+                      className="flex-1 h-14 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 rounded-2xl font-semibold bg-gray-800"
                     >
-                      Cancelar
+                      Anterior
                     </Button>
+                  )}
+                  
+                  {currentStep < 3 ? (
                     <Button 
-                      type="submit" 
-                      className="flex-1 h-14 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-2xl font-semibold shadow-lg"
-                      disabled={addProgressMutation.isPending}
+                      type="button"
+                      onClick={() => setCurrentStep(currentStep + 1)}
+                      disabled={currentStep === 1 && !formData.peso}
+                      className="flex-1 h-14 bg-yellow-500 hover:bg-yellow-600 text-gray-900 rounded-2xl font-semibold shadow-lg disabled:opacity-50"
                     >
-                      {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar" : "Guardar")}
+                      Siguiente
                     </Button>
-                  </div>
-                )}
-              </div>
-            </form>
+                  ) : (
+                    <div className="flex gap-3 flex-1">
+                      <Button 
+                        type="button"
+                        variant="outline"
+                        onClick={() => setIsDialogOpen(false)}
+                        className="flex-1 h-14 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 rounded-2xl font-semibold bg-gray-800"
+                      >
+                        Cancelar
+                      </Button>
+                      <Button 
+                        type="submit" 
+                        className="flex-1 h-14 bg-yellow-500 hover:bg-yellow-600 text-gray-900 rounded-2xl font-semibold shadow-lg"
+                        disabled={addProgressMutation.isPending}
+                      >
+                        {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar" : "Guardar")}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </form>
+            </div>
           </DialogContent>
         </Dialog>
       )}
 
       {/* Mensaje cuando no se puede agregar nuevo progreso */}
       {!canAddNewProgress() && hasData && (
-        <Card className="border-0 shadow-sm bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-400">
+        <Card className="bg-gray-800 border-amber-500 border-l-4 shadow-lg">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
-                <Timer className="w-5 h-5 text-white" />
+                <Timer className="w-5 h-5 text-gray-900" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-amber-900 mb-1">Próximo registro disponible</h4>
-                <p className="text-amber-800 text-sm">
+                <h4 className="font-semibold text-amber-400 mb-1">Próximo registro disponible</h4>
+                <p className="text-gray-300 text-sm">
                   Espera 15 días entre registros para obtener mediciones más precisas
                 </p>
-                <Badge className="bg-amber-100 text-amber-800 border-amber-200 mt-2">
+                <Badge className="bg-amber-500 text-gray-900 mt-2">
                   Último registro: {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES')}
                 </Badge>
               </div>
