@@ -58,12 +58,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const chatUpload = multer({ 
     storage: chatStorageConfig,
-    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB para multimedia
     fileFilter: (req, file, cb) => {
-      if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
+      const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+      const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm'];
+      
+      if (allowedImageTypes.includes(file.mimetype) || allowedVideoTypes.includes(file.mimetype)) {
         cb(null, true);
       } else {
-        cb(new Error('Solo se permiten archivos de imagen y video'));
+        cb(new Error('Solo se permiten archivos de imagen (JPEG, PNG, GIF, WebP) o video (MP4, MOV, AVI, WebM)'));
       }
     }
   });
@@ -697,7 +700,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             conversacionId: message.conversacionId,
             remitenteId: userId,
             destinatarioId: message.destinatarioId,
-            mensaje: message.mensaje
+            mensaje: message.mensaje,
+            tipo: "texto" as const
           };
 
           const nuevoMensaje = await storage.createMensaje(mensajeData);
