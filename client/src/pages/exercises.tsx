@@ -542,18 +542,6 @@ export default function ExercisesPage() {
                   </div>
                 )}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
-                  <div className="flex items-center gap-3 text-white">
-                    <div className="flex items-center gap-1">
-                      <Star className="h-4 w-4 fill-current text-yellow-400" />
-                      <span className="text-sm font-medium">4.8</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      <TrendingUp className="h-4 w-4" />
-                      <span className="text-sm">Popular</span>
-                    </div>
-                  </div>
-                </div>
               </div>
             </Card>
 
