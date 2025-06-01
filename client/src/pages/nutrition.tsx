@@ -13,15 +13,17 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertDietaSchema, type InsertDieta, type User } from "@shared/schema";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Calendar as CalendarIcon, Users, Utensils, Target, Clock, ChefHat } from "lucide-react";
+import { Plus, Calendar as CalendarIcon, Users, Utensils, Target, Clock, ChefHat, Check, AlertTriangle, Eye, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
+import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, isBefore, startOfDay } from "date-fns";
 import { es } from "date-fns/locale";
 
 const comidaSchema = z.object({
@@ -201,6 +203,12 @@ export default function Nutrition() {
     assignDietMutation.mutate(data);
   };
 
+  // Si es usuario, mostrar vista de usuario
+  if (user?.rol === "usuario") {
+    return <UserNutritionView user={user} />;
+  }
+
+  // Si no es entrenador ni usuario, restringir acceso
   if (user?.rol !== "entrenador") {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -209,7 +217,7 @@ export default function Nutrition() {
             <div className="text-center">
               <ChefHat className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
               <h3 className="text-lg font-semibold">Acceso Restringido</h3>
-              <p className="text-muted-foreground">Solo los entrenadores pueden acceder a esta sección.</p>
+              <p className="text-muted-foreground">No tienes permisos para acceder a esta sección.</p>
             </div>
           </CardContent>
         </Card>

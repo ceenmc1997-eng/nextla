@@ -110,6 +110,16 @@ export const dietaAsignada = pgTable("dieta_asignada", {
   activa: boolean("activa").default(true)
 });
 
+export const dietaCompletada = pgTable("dieta_completada", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  dietaAsignadaId: integer("dieta_asignada_id").references(() => dietaAsignada.id).notNull(),
+  fecha: timestamp("fecha").notNull(),
+  completada: boolean("completada").default(true),
+  notas: text("notas"),
+  fechaCompletado: timestamp("fecha_completado").defaultNow()
+});
+
 export const progreso = pgTable("progreso", {
   id: serial("id").primaryKey(),
   usuarioId: integer("usuario_id").references(() => users.id).notNull(),
@@ -204,6 +214,11 @@ export const insertMensajeSchema = createInsertSchema(mensajes).omit({
   timestamp: true
 });
 
+export const insertDietaCompletadaSchema = createInsertSchema(dietaCompletada).omit({
+  id: true,
+  fechaCompletado: true
+});
+
 export const loginSchema = z.object({
   email: z.string().email("Email inválido"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres")
@@ -239,5 +254,8 @@ export type InsertProgreso = z.infer<typeof insertProgresoSchema>;
 
 export type Mensaje = typeof mensajes.$inferSelect;
 export type InsertMensaje = z.infer<typeof insertMensajeSchema>;
+
+export type DietaCompletada = typeof dietaCompletada.$inferSelect;
+export type InsertDietaCompletada = z.infer<typeof insertDietaCompletadaSchema>;
 
 export type CalendarioEvento = typeof calendarioEventos.$inferSelect;
