@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -18,15 +18,16 @@ export default function AuthPage() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
 
-  // Redirect if already logged in
-  if (user) {
-    if (user.registroCompleto) {
-      setLocation(user.rol === "entrenador" ? "/trainer" : "/");
-    } else {
-      setLocation("/complete-registration");
+  // Handle redirects after all hooks are initialized
+  useEffect(() => {
+    if (user) {
+      if (user.registroCompleto) {
+        setLocation(user.rol === "entrenador" ? "/trainer" : "/");
+      } else {
+        setLocation("/complete-registration");
+      }
     }
-    return null;
-  }
+  }, [user, setLocation]);
 
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),

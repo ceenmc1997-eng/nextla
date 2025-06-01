@@ -11,7 +11,7 @@ import ProgressChart from "@/components/progress-chart";
 import NutritionPlan from "@/components/nutrition-plan";
 import TrainerChat from "@/components/trainer-chat";
 import ChatModal from "@/components/chat-modal";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -29,10 +29,12 @@ export default function Dashboard() {
     return null;
   }
 
-  if (user.rol === "entrenador") {
-    setLocation("/trainer");
-    return null;
-  }
+  // Handle redirect for trainer
+  useEffect(() => {
+    if (user && user.rol === "entrenador") {
+      setLocation("/trainer");
+    }
+  }, [user, setLocation]);
 
   return (
     <div className="min-h-screen bg-background">
