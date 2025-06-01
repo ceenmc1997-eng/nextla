@@ -61,7 +61,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const { data: progreso, isLoading } = useQuery({
     queryKey: ["/api/progreso", userId],
-    queryFn: () => fetch(`/api/progreso/${userId}`).then(res => res.json()),
+    queryFn: async () => {
+      const res = await fetch(`/api/progreso/${userId}`, {
+        credentials: 'include'
+      });
+      if (!res.ok) {
+        throw new Error('Failed to fetch progress data');
+      }
+      return res.json();
+    },
     enabled: !!userId
   });
 
@@ -128,10 +136,30 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const addProgressMutation = useMutation({
     mutationFn: async (data: any) => {
       if (isEditMode && editingProgress) {
-        const res = await apiRequest("PUT", `/api/progreso/${editingProgress.id}`, data);
+        const res = await fetch(`/api/progreso/${editingProgress.id}`, {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) {
+          throw new Error('Failed to update progress');
+        }
         return res.json();
       } else {
-        const res = await apiRequest("POST", "/api/progreso", data);
+        const res = await fetch("/api/progreso", {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) {
+          throw new Error('Failed to create progress');
+        }
         return res.json();
       }
     },
@@ -155,7 +183,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const deleteProgressMutation = useMutation({
     mutationFn: async (progressId: number) => {
-      const res = await apiRequest("DELETE", `/api/progreso/${progressId}`);
+      const res = await fetch(`/api/progreso/${progressId}`, {
+        method: 'DELETE',
+        credentials: 'include'
+      });
+      if (!res.ok) {
+        throw new Error('Failed to delete progress');
+      }
       return res.json();
     },
     onSuccess: () => {
@@ -269,7 +303,6 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     const hasMeasurements = Object.values(medidas).some(val => val !== null);
 
     const progressData = {
-      usuarioId: userId,
       peso: formData.peso.trim(),
       porcentajeGrasa: formData.porcentajeGrasa.trim() || null,
       masa_muscular: formData.masa_muscular.trim() || null,

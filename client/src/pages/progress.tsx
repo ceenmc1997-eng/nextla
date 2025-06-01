@@ -20,7 +20,7 @@ export default function Progress() {
 
       {/* Content */}
       <div className="px-0">
-        <ProgressChart userId={user.id} />
+        {user && <ProgressChart userId={user.id} />}
       </div>
 
       <BottomNavigation currentPath={currentPath} />
