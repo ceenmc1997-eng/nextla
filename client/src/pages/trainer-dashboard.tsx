@@ -41,19 +41,25 @@ export default function TrainerDashboard() {
   }
 
   // Queries para obtener datos del dashboard
-  const { data: usuarios, isLoading: loadingUsers } = useQuery({
+  const { data: usuarios = [], isLoading: loadingUsers, error: usersError } = useQuery({
     queryKey: ["/api/usuarios"],
-    enabled: !!user
+    enabled: !!user && user.rol === "entrenador",
+    retry: 3,
+    staleTime: 30000
   });
 
-  const { data: conversaciones, isLoading: loadingChats } = useQuery({
+  const { data: conversaciones = [], isLoading: loadingChats, error: chatsError } = useQuery({
     queryKey: ["/api/conversaciones"],
-    enabled: !!user
+    enabled: !!user && user.rol === "entrenador",
+    retry: 3,
+    staleTime: 30000
   });
 
-  const { data: stats } = useQuery({
+  const { data: stats, error: statsError } = useQuery({
     queryKey: ["/api/trainer/stats"],
-    enabled: !!user,
+    enabled: !!user && user.rol === "entrenador",
+    retry: 3,
+    staleTime: 30000,
     // Si no existe el endpoint, usar datos mock
     queryFn: async () => {
       try {
@@ -74,6 +80,11 @@ export default function TrainerDashboard() {
     }
   });
 
+  // Manejar errores de carga
+  if (usersError || chatsError || statsError) {
+    console.error('Error loading dashboard data:', { usersError, chatsError, statsError });
+  }
+
   const clientesActivos = usuarios?.filter((u: any) => u.registroCompleto) || [];
   const clientesPendientes = usuarios?.filter((u: any) => !u.registroCompleto) || [];
   const mensajesNoLeidos = conversaciones?.reduce((total: number, conv: any) => total + conv.mensajesNoLeidos, 0) || 0;
@@ -90,6 +101,21 @@ export default function TrainerDashboard() {
   const handleIniciarChat = (clienteId: number, clienteNombre: string) => {
         setLocation(`/coach?cliente=${clienteId}`);
   };
+
+  // Mostrar loading si está cargando datos críticos
+  if (loadingUsers && loadingChats) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+            <Users className="w-8 h-8 text-white" />
+          </div>
+          <h3 className="text-lg font-semibold text-gray-900 mb-2">Cargando Dashboard</h3>
+          <p className="text-gray-500">Obteniendo datos del entrenador...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gray-50">

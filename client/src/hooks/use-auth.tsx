@@ -37,6 +37,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return failureCount < 3;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
+    refetchOnWindowFocus: false,
+    refetchOnMount: true
   });
 
   const loginMutation = useMutation({

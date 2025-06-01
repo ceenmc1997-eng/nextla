@@ -720,6 +720,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener estadísticas del entrenador
+  app.get("/api/trainer/stats", requireTrainer, async (req, res) => {
+    try {
+      const usuarios = await storage.getUsuarios();
+      const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
+      
+      const stats = {
+        rutinasCreadas: 24, // TODO: Implementar conteo real
+        dietasCreadas: 12,  // TODO: Implementar conteo real
+        mensajesHoy: conversaciones.length,
+        clientesActivos: usuarios.filter(u => u.registroCompleto).length
+      };
+      
+      res.json(stats);
+    } catch (error) {
+      console.error("Error getting trainer stats:", error);
+      res.status(500).json({ message: "Error al obtener estadísticas del entrenador" });
+    }
+  });
+
   // Ruta para obtener estadísticas del dashboard
   app.get("/api/dashboard/stats/:userId", requireAuth, async (req, res) => {
     try {
