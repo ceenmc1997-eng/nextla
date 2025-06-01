@@ -80,11 +80,46 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
-  // Check if there's already a progress entry for today
-  const getTodayProgress = () => {
+  // Check if there's already a progress entry for a specific date
+  const getProgressForDate = (dateStr: string) => {
     if (!progreso || !Array.isArray(progreso)) return null;
+    return progreso.find(p => p.fecha === dateStr);
+  };
+
+  // Get progress for today
+  const getTodayProgress = () => {
     const today = new Date().toISOString().split('T')[0];
-    return progreso.find(p => p.fecha === today);
+    return getProgressForDate(today);
+  };
+
+  // Check if we can edit progress for the last 5 days
+  const canEditRecentProgress = () => {
+    if (!progreso || !Array.isArray(progreso)) return false;
+    
+    const last5Days = Array.from({ length: 5 }, (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      return date.toISOString().split('T')[0];
+    });
+
+    return progreso.some(p => last5Days.includes(p.fecha));
+  };
+
+  // Get the most recent progress entry from the last 5 days
+  const getRecentEditableProgress = () => {
+    if (!progreso || !Array.isArray(progreso)) return null;
+    
+    const last5Days = Array.from({ length: 5 }, (_, i) => {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      return date.toISOString().split('T')[0];
+    });
+
+    const recentProgress = progreso.filter(p => last5Days.includes(p.fecha));
+    if (recentProgress.length === 0) return null;
+
+    // Return the most recent one
+    return recentProgress.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0];
   };
 
   // Check if user can add new progress (15 days since last entry)
@@ -100,7 +135,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   };
 
   const todayProgress = getTodayProgress();
+  const recentEditableProgress = getRecentEditableProgress();
   const canAdd = canAddNewProgress();
+  const canEditRecent = canEditRecentProgress();
+  
   const daysUntilNext = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return 0;
 
@@ -112,12 +150,14 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     return Math.max(0, 15 - daysDifference);
   };
 
+  const [editingProgress, setEditingProgress] = useState<any>(null);
+
   const addProgressMutation = useMutation({
     mutationFn: async (data: any) => {
       try {
         const token = localStorage.getItem("token");
-        const endpoint = todayProgress ? `/api/progreso/${todayProgress.id}` : "/api/progreso";
-        const method = todayProgress ? "PUT" : "POST";
+        const endpoint = editingProgress ? `/api/progreso/${editingProgress.id}` : "/api/progreso";
+        const method = editingProgress ? "PUT" : "POST";
         const res = await fetch(endpoint, {
           method,
           headers: {
@@ -139,6 +179,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
       setIsDialogOpen(false);
       setCurrentStep(1);
+      setEditingProgress(null);
       setFormData({
         peso: "",
         porcentajeGrasa: "",
@@ -152,8 +193,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         fecha: new Date().toISOString().split('T')[0]
       });
       toast({
-        title: todayProgress ? "✅ Progreso actualizado" : "✅ Progreso registrado",
-        description: todayProgress ? "Tu progreso ha sido actualizado exitosamente." : "Tu progreso ha sido guardado exitosamente."
+        title: editingProgress ? "✅ Progreso actualizado" : "✅ Progreso registrado",
+        description: editingProgress ? "Tu progreso ha sido actualizado exitosamente." : "Tu progreso ha sido guardado exitosamente."
       });
     },
     onError: (error) => {
@@ -239,21 +280,35 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   // Load existing progress data when editing
   useEffect(() => {
-    if (todayProgress && isDialogOpen) {
+    if (editingProgress && isDialogOpen) {
       setFormData({
-        peso: todayProgress.peso?.toString() || "",
-        porcentajeGrasa: todayProgress.porcentajeGrasa?.toString() || "",
-        masa_muscular: todayProgress.masa_muscular?.toString() || "",
-        brazo: todayProgress.medidas?.brazo?.toString() || "",
-        pecho: todayProgress.medidas?.pecho?.toString() || "",
-        cintura: todayProgress.medidas?.cintura?.toString() || "",
-        cadera: todayProgress.medidas?.cadera?.toString() || "",
-        muslo: todayProgress.medidas?.muslo?.toString() || "",
-        notas: todayProgress.notas || "",
-        fecha: todayProgress.fecha
+        peso: editingProgress.peso?.toString() || "",
+        porcentajeGrasa: editingProgress.porcentajeGrasa?.toString() || "",
+        masa_muscular: editingProgress.masa_muscular?.toString() || "",
+        brazo: editingProgress.medidas?.brazo?.toString() || "",
+        pecho: editingProgress.medidas?.pecho?.toString() || "",
+        cintura: editingProgress.medidas?.cintura?.toString() || "",
+        cadera: editingProgress.medidas?.cadera?.toString() || "",
+        muslo: editingProgress.medidas?.muslo?.toString() || "",
+        notas: editingProgress.notas || "",
+        fecha: editingProgress.fecha
+      });
+    } else if (!editingProgress && isDialogOpen) {
+      // Reset form for new progress
+      setFormData({
+        peso: "",
+        porcentajeGrasa: "",
+        masa_muscular: "",
+        brazo: "",
+        pecho: "",
+        cintura: "",
+        cadera: "",
+        muslo: "",
+        notas: "",
+        fecha: new Date().toISOString().split('T')[0]
       });
     }
-  }, [todayProgress, isDialogOpen]);
+  }, [editingProgress, isDialogOpen]);
 
   const handleNext = () => {
     if (currentStep === 1) {
@@ -366,14 +421,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       const dayNumber = date.getDate();
                       const isSelected = formData.fecha === dateStr;
                       const isToday = i === 0;
+                      const isDisabled = editingProgress && editingProgress.fecha !== dateStr;
 
                       return (
                         <div key={dateStr} className="relative flex justify-center">
                           <button
                             type="button"
-                            onClick={() => setFormData({...formData, fecha: dateStr})}
+                            onClick={() => !isDisabled && setFormData({...formData, fecha: dateStr})}
+                            disabled={isDisabled}
                             className={`relative flex flex-col items-center justify-center w-16 h-16 rounded-full transition-all duration-300 font-semibold group ${
-                              isSelected
+                              isDisabled
+                                ? 'bg-gray-100 text-gray-400 cursor-not-allowed border-2 border-gray-200'
+                                : isSelected
                                 ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg transform scale-105 ring-2 ring-blue-200'
                                 : 'bg-white text-gray-700 hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50 border-2 border-gray-200 hover:border-blue-300 hover:shadow-md hover:scale-105'
                             }`}
@@ -739,7 +798,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
             {/* Professional Status and Actions Section */}
             <div className="space-y-4">
-              {/* Today's progress status or waiting alert */}
+              {/* Today's progress status or recent progress editing */}
               {todayProgress ? (
                 <div className="bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border border-emerald-200 rounded-2xl p-5 shadow-sm">
                   <div className="flex items-center justify-between">
@@ -764,6 +823,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           <Button 
                             size="sm"
                             className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-lg font-semibold px-4 py-2"
+                            onClick={() => {
+                              setEditingProgress(todayProgress);
+                            }}
                           >
                             <Ruler className="w-4 h-4 mr-2" />
                             Editar progreso
@@ -883,6 +945,155 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </div>
                   </div>
                 </div>
+              ) : canEditRecent && recentEditableProgress ? (
+                <div className="bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-full flex items-center justify-center shadow-lg">
+                        <Ruler className="w-6 h-6 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-bold text-amber-900 text-lg">Progreso disponible para editar</p>
+                        <p className="text-sm text-amber-700 font-medium">
+                          {new Date(recentEditableProgress.fecha).toLocaleDateString('es-ES', { 
+                            weekday: 'long', 
+                            month: 'short', 
+                            day: 'numeric' 
+                          })} • Peso: {recentEditableProgress.peso} kg
+                        </p>
+                        <p className="text-xs text-amber-600 mt-1">
+                          Puedes editar progresos de los últimos 5 días
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            size="sm"
+                            className="bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg font-semibold px-4 py-2"
+                            onClick={() => {
+                              setEditingProgress(recentEditableProgress);
+                            }}
+                          >
+                            <Ruler className="w-4 h-4 mr-2" />
+                            Editar progreso
+                          </Button>
+                        </DialogTrigger>
+                        
+                        <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
+                          <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
+                            <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
+                              Editar Progreso
+                            </DialogTitle>
+                            <p className="text-gray-600 text-sm mb-4">
+                              Paso {currentStep} de {totalSteps}
+                            </p>
+                            <Progress value={progressPercent} className="h-2" />
+                          </DialogHeader>
+
+                          {/* Steps indicator */}
+                          <div className="px-6 py-4 bg-white flex-shrink-0">
+                            <div className="flex justify-center space-x-2">
+                              {steps.map((step, index) => {
+                                const StepIcon = step.icon;
+                                const isActive = currentStep === step.id;
+                                const isCompleted = currentStep > step.id;
+
+                                return (
+                                  <div
+                                    key={step.id}
+                                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                                      isCompleted
+                                        ? 'bg-green-500 text-white'
+                                        : isActive
+                                        ? `bg-gradient-to-r ${step.color} text-white`
+                                        : 'bg-gray-200 text-gray-400'
+                                    }`}
+                                  >
+                                    {isCompleted ? (
+                                      <Check className="w-5 h-5" />
+                                    ) : (
+                                      <StepIcon className="w-5 h-5" />
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
+                            <div className="flex-1 overflow-y-auto px-6 py-4">
+                              {renderStepContent()}
+                            </div>
+
+                            {/* Navigation buttons */}
+                            <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl flex-shrink-0">
+                              {currentStep > 1 && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={handlePrevious}
+                                  className="flex-1 h-12 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-semibold"
+                                >
+                                  <ChevronLeft className="w-4 h-4 mr-2" />
+                                  Anterior
+                                </Button>
+                              )}
+
+                              {currentStep < totalSteps ? (
+                                <Button
+                                  type="button"
+                                  onClick={handleNext}
+                                  className={`flex-1 h-12 font-semibold rounded-xl bg-gradient-to-r ${steps[currentStep - 1].color} hover:opacity-90 text-white shadow-lg`}
+                                >
+                                  Siguiente
+                                  <ChevronRight className="w-4 h-4 ml-2" />
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="submit"
+                                  disabled={addProgressMutation.isPending}
+                                  className="flex-1 h-12 font-bold rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-lg"
+                                >
+                                  {addProgressMutation.isPending ? (
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                      Actualizando...
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center gap-2">
+                                      <Check className="w-4 h-4" />
+                                      Actualizar progreso
+                                    </div>
+                                  )}
+                                </Button>
+                              )}
+                            </div>
+                          </form>
+                        </DialogContent>
+                      </Dialog>
+                      
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
+                        onClick={() => {
+                          if (window.confirm("¿Estás seguro de que quieres eliminar este registro de progreso?\n\nEsta acción no se puede deshacer.")) {
+                            deleteProgressMutation.mutate(recentEditableProgress.id);
+                          }
+                        }}
+                        disabled={deleteProgressMutation.isPending}
+                      >
+                        {deleteProgressMutation.isPending ? (
+                          <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                        ) : (
+                          <Minus className="w-4 h-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
               ) : !canAdd ? (
                 <div className="bg-gradient-to-r from-amber-50 via-orange-50 to-yellow-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
                   <div className="flex items-center justify-between">
@@ -928,6 +1139,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         <Button 
                           size="default"
                           className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg font-semibold px-6 py-3"
+                          onClick={() => {
+                            setEditingProgress(null);
+                          }}
                         >
                           <Plus className="w-4 h-4 mr-2" />
                           Registrar progreso
@@ -937,7 +1151,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
                         <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
                           <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
-                            Registro de Progreso
+                            {editingProgress ? 'Editar Progreso' : 'Registro de Progreso'}
                           </DialogTitle>
                           <p className="text-gray-600 text-sm mb-4">
                             Paso {currentStep} de {totalSteps}
