@@ -203,7 +203,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.peso) {
+    console.log("Formulario enviado:", formData);
+    
+    if (!formData.peso || formData.peso.trim() === "") {
       toast({
         title: "Error",
         description: "El peso es obligatorio.",
@@ -212,23 +214,35 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       return;
     }
 
+    if (!formData.fecha) {
+      toast({
+        title: "Error",
+        description: "La fecha es obligatoria.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     const medidas = {
-      brazo: formData.brazo || null,
-      pecho: formData.pecho || null,
-      cintura: formData.cintura || null,
-      cadera: formData.cadera || null,
-      muslo: formData.muslo || null
+      brazo: formData.brazo && formData.brazo.trim() !== "" ? parseFloat(formData.brazo) : null,
+      pecho: formData.pecho && formData.pecho.trim() !== "" ? parseFloat(formData.pecho) : null,
+      cintura: formData.cintura && formData.cintura.trim() !== "" ? parseFloat(formData.cintura) : null,
+      cadera: formData.cadera && formData.cadera.trim() !== "" ? parseFloat(formData.cadera) : null,
+      muslo: formData.muslo && formData.muslo.trim() !== "" ? parseFloat(formData.muslo) : null
     };
 
-    addProgressMutation.mutate({
+    const progressData = {
       usuarioId: userId,
-      peso: formData.peso,
-      porcentajeGrasa: formData.porcentajeGrasa || null,
-      masa_muscular: formData.masa_muscular || null,
+      peso: parseFloat(formData.peso),
+      porcentajeGrasa: formData.porcentajeGrasa && formData.porcentajeGrasa.trim() !== "" ? parseFloat(formData.porcentajeGrasa) : null,
+      masa_muscular: formData.masa_muscular && formData.masa_muscular.trim() !== "" ? parseFloat(formData.masa_muscular) : null,
       medidas: medidas,
-      notas: formData.notas || null,
+      notas: formData.notas && formData.notas.trim() !== "" ? formData.notas : null,
       fecha: formData.fecha
-    });
+    };
+
+    console.log("Datos a enviar:", progressData);
+    addProgressMutation.mutate(progressData);
   };
 
   const nextStep = () => {
@@ -477,7 +491,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
                       {/* Contenido con scroll */}
                       <div className="flex-1 overflow-y-auto px-4 pb-4" style={{ maxHeight: 'calc(100vh - 300px)' }}>
-                      <form onSubmit={handleSubmit} className="h-full">
+                      <form onSubmit={handleSubmit} className="h-full" id="progress-form">
                           {/* Step 1: Date Selection - más compacto */}
                           {currentStep === 1 && (
                             <div className="space-y-3 animate-fade-in">
@@ -702,53 +716,52 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                               </div>
                             </div>
                           )}
-                        </form>
-                      </div>
 
-                    {/* Navigation Buttons - fixed at bottom */}
-                      <div className="flex gap-2 pt-3 mt-3 border-t border-gray-100 flex-shrink-0">
-                        {currentStep > 1 && (
-                          <Button 
-                            type="button" 
-                            variant="outline" 
-                            onClick={prevStep}
-                            className="flex-1 bg-white border-gray-200 text-gray-700 hover:bg-gray-50 rounded-xl h-10"
-                          >
-                            <ChevronLeft className="w-4 h-4 mr-1" />
-                            Anterior
-                          </Button>
-                        )}
-
-                        {currentStep < 4 ? (
-                          <Button 
-                            type="button" 
-                            onClick={nextStep}
-                            disabled={!isStepComplete(currentStep)}
-                            className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl h-10 shadow-md"
-                          >
-                            Siguiente
-                            <ChevronRight className="w-4 h-4 ml-1" />
-                          </Button>
-                        ) : (
-                          <Button 
-                            type="submit" 
-                            disabled={addProgressMutation.isPending}
-                            onClick={handleSubmit}
-                            className="flex-1 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white rounded-xl h-10 shadow-md"
-                          >
-                            {addProgressMutation.isPending ? (
-                              <div className="flex items-center gap-2">
-                                <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                <span className="text-sm">{isEditMode ? "Actualizando..." : "Guardando..."}</span>
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2">
-                                <CheckCircle className="w-4 h-4" />
-                                <span className="text-sm">{isEditMode ? "Actualizar" : "Guardar"}</span>
-                              </div>
+                          {/* Navigation Buttons - dentro del form */}
+                          <div className="flex gap-2 pt-3 mt-3 border-t border-gray-100">
+                            {currentStep > 1 && (
+                              <Button 
+                                type="button" 
+                                variant="outline" 
+                                onClick={prevStep}
+                                className="flex-1 bg-white border-gray-200 text-gray-700 hover:bg-gray-50 rounded-xl h-10"
+                              >
+                                <ChevronLeft className="w-4 h-4 mr-1" />
+                                Anterior
+                              </Button>
                             )}
-                          </Button>
-                        )}
+
+                            {currentStep < 4 ? (
+                              <Button 
+                                type="button" 
+                                onClick={nextStep}
+                                disabled={!isStepComplete(currentStep)}
+                                className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl h-10 shadow-md"
+                              >
+                                Siguiente
+                                <ChevronRight className="w-4 h-4 ml-1" />
+                              </Button>
+                            ) : (
+                              <Button 
+                                type="submit" 
+                                disabled={addProgressMutation.isPending}
+                                className="flex-1 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white rounded-xl h-10 shadow-md"
+                              >
+                                {addProgressMutation.isPending ? (
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                    <span className="text-sm">{isEditMode ? "Actualizando..." : "Guardando..."}</span>
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-2">
+                                    <CheckCircle className="w-4 h-4" />
+                                    <span className="text-sm">{isEditMode ? "Actualizar" : "Guardar"}</span>
+                                  </div>
+                                )}
+                              </Button>
+                            )}
+                          </div>
+                        </form>
                       </div>
                     </div>
                   </DialogContent>
