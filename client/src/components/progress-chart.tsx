@@ -286,20 +286,21 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 <DialogHeader>
                   <DialogTitle>Registrar progreso</DialogTitle>
                 </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4">
+                <form onSubmit={handleSubmit} className="space-y-5">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label htmlFor="fecha">Fecha</Label>
+                      <Label htmlFor="fecha" className="text-sm font-medium">Fecha</Label>
                       <Input
                         id="fecha"
                         type="date"
                         value={formData.fecha}
                         onChange={(e) => setFormData({...formData, fecha: e.target.value})}
                         required
+                        className="mt-1"
                       />
                     </div>
                     <div>
-                      <Label htmlFor="peso">Peso (kg) *</Label>
+                      <Label htmlFor="peso" className="text-sm font-medium">Peso (kg) *</Label>
                       <Input
                         id="peso"
                         type="number"
@@ -308,102 +309,118 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         value={formData.peso}
                         onChange={(e) => setFormData({...formData, peso: e.target.value})}
                         required
+                        className="mt-1"
                       />
                     </div>
                   </div>
-                  <div className="bg-muted/30 p-3 rounded-lg">
-                    <p className="text-sm text-muted-foreground mb-2">
-                      <strong>Nota:</strong> El porcentaje de grasa corporal y masa muscular se calculan automáticamente con básculas especializadas o debes medirlos con un especialista. Estos campos son opcionales.
-                    </p>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="porcentajeGrasa">% Grasa corporal (opcional)</Label>
-                        <Input
-                          id="porcentajeGrasa"
-                          type="number"
-                          step="0.1"
-                          placeholder="Solo si tienes el dato exacto"
-                          value={formData.porcentajeGrasa}
-                          onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="masa_muscular">Masa muscular en kg (opcional)</Label>
-                        <Input
-                          id="masa_muscular"
-                          type="number"
-                          step="0.1"
-                          placeholder="Solo si tienes el dato exacto"
-                          value={formData.masa_muscular}
-                          onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
-                        />
-                      </div>
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-2">
+                      <h4 className="text-sm font-semibold">Medidas principales</h4>
+                      <span className="text-xs text-muted-foreground">(opcionales)</span>
                     </div>
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <h4 className="text-sm font-medium text-foreground">Medidas corporales (cm)</h4>
-                    <p className="text-xs text-muted-foreground mb-3">
-                      Usa una cinta métrica flexible. Mide siempre en el mismo punto para comparar resultados.
-                    </p>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-3 gap-3">
                       <div>
-                        <Label htmlFor="brazo">Brazo (bíceps relajado)</Label>
-                        <Input
-                          id="brazo"
-                          type="number"
-                          step="0.1"
-                          placeholder="Parte más ancha del brazo"
-                          value={formData.brazo}
-                          onChange={(e) => setFormData({...formData, brazo: e.target.value})}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="pecho">Pecho (contorno)</Label>
-                        <Input
-                          id="pecho"
-                          type="number"
-                          step="0.1"
-                          placeholder="Alrededor del pecho"
-                          value={formData.pecho}
-                          onChange={(e) => setFormData({...formData, pecho: e.target.value})}
-                        />
-                      </div>
-                      <div>
-                        <Label htmlFor="cintura">Cintura</Label>
+                        <Label htmlFor="cintura" className="text-xs">Cintura</Label>
                         <Input
                           id="cintura"
                           type="number"
                           step="0.1"
-                          placeholder="Parte más estrecha"
+                          placeholder="cm"
                           value={formData.cintura}
                           onChange={(e) => setFormData({...formData, cintura: e.target.value})}
+                          className="mt-1 text-sm"
                         />
                       </div>
                       <div>
-                        <Label htmlFor="cadera">Cadera</Label>
+                        <Label htmlFor="brazo" className="text-xs">Brazo</Label>
                         <Input
-                          id="cadera"
+                          id="brazo"
                           type="number"
                           step="0.1"
-                          placeholder="Parte más ancha"
-                          value={formData.cadera}
-                          onChange={(e) => setFormData({...formData, cadera: e.target.value})}
+                          placeholder="cm"
+                          value={formData.brazo}
+                          onChange={(e) => setFormData({...formData, brazo: e.target.value})}
+                          className="mt-1 text-sm"
                         />
                       </div>
                       <div>
-                        <Label htmlFor="muslo">Muslo</Label>
+                        <Label htmlFor="muslo" className="text-xs">Muslo</Label>
                         <Input
                           id="muslo"
                           type="number"
                           step="0.1"
-                          placeholder="Parte más ancha del muslo"
+                          placeholder="cm"
                           value={formData.muslo}
                           onChange={(e) => setFormData({...formData, muslo: e.target.value})}
+                          className="mt-1 text-sm"
                         />
                       </div>
                     </div>
                   </div>
+
+                  <details className="group">
+                    <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground flex items-center gap-2">
+                      Medidas adicionales
+                      <span className="text-xs group-open:rotate-180 transition-transform">▼</span>
+                    </summary>
+                    <div className="mt-3 space-y-3 pl-2 border-l-2 border-muted">
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label htmlFor="pecho" className="text-xs">Pecho</Label>
+                          <Input
+                            id="pecho"
+                            type="number"
+                            step="0.1"
+                            placeholder="cm"
+                            value={formData.pecho}
+                            onChange={(e) => setFormData({...formData, pecho: e.target.value})}
+                            className="mt-1 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="cadera" className="text-xs">Cadera</Label>
+                          <Input
+                            id="cadera"
+                            type="number"
+                            step="0.1"
+                            placeholder="cm"
+                            value={formData.cadera}
+                            onChange={(e) => setFormData({...formData, cadera: e.target.value})}
+                            className="mt-1 text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        <strong>Composición corporal</strong> (solo con equipo especializado)
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <Label htmlFor="porcentajeGrasa" className="text-xs">% Grasa</Label>
+                          <Input
+                            id="porcentajeGrasa"
+                            type="number"
+                            step="0.1"
+                            placeholder="%"
+                            value={formData.porcentajeGrasa}
+                            onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
+                            className="mt-1 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <Label htmlFor="masa_muscular" className="text-xs">Masa muscular</Label>
+                          <Input
+                            id="masa_muscular"
+                            type="number"
+                            step="0.1"
+                            placeholder="kg"
+                            value={formData.masa_muscular}
+                            onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
+                            className="mt-1 text-sm"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </details>
                   <div>
                     <Label htmlFor="notas">Notas</Label>
                     <Textarea
