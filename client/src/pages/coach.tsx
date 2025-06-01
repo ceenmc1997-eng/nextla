@@ -380,11 +380,11 @@ export default function CoachPage() {
   const sendAudio = async () => {
     if (!audioBlob || !conversationId) return;
 
-    const formData = new FormData();
-    const audioFile = new File([audioBlob], `audio-${Date.now()}.webm`, { type: 'audio/webm' });
-    formData.append('file', audioFile);
-
     try {
+      // Convertir a WAV para mejor compatibilidad
+      const wavBlob = await convertToWav(audioBlob);
+      const audioFile = new File([wavBlob], `audio-${Date.now()}.wav`, { type: 'audio/wav' });
+      
       const uploadResult = await uploadFileMutation.mutateAsync(audioFile);
       
       if (uploadResult.url) {
@@ -408,6 +408,59 @@ export default function CoachPage() {
         description: "No se pudo enviar el audio",
         variant: "destructive",
       });
+    }
+  };
+
+  // Función para convertir WebM a WAV para mejor compatibilidad
+  const convertToWav = async (webmBlob: Blob): Promise<Blob> => {
+    try {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const arrayBuffer = await webmBlob.arrayBuffer();
+      const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+      
+      // Convertir a WAV
+      const length = audioBuffer.length;
+      const sampleRate = audioBuffer.sampleRate;
+      const numberOfChannels = audioBuffer.numberOfChannels;
+      
+      const buffer = new ArrayBuffer(44 + length * numberOfChannels * 2);
+      const view = new DataView(buffer);
+      
+      // WAV header
+      const writeString = (offset: number, string: string) => {
+        for (let i = 0; i < string.length; i++) {
+          view.setUint8(offset + i, string.charCodeAt(i));
+        }
+      };
+      
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + length * numberOfChannels * 2, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numberOfChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numberOfChannels * 2, true);
+      view.setUint16(32, numberOfChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, length * numberOfChannels * 2, true);
+      
+      // Convert audio data
+      let offset = 44;
+      for (let i = 0; i < length; i++) {
+        for (let channel = 0; channel < numberOfChannels; channel++) {
+          const sample = Math.max(-1, Math.min(1, audioBuffer.getChannelData(channel)[i]));
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      
+      return new Blob([buffer], { type: 'audio/wav' });
+    } catch (error) {
+      console.warn('Could not convert to WAV, using original format:', error);
+      return webmBlob;
     }
   };
 
@@ -893,14 +946,21 @@ export default function CoachPage() {
                           controls 
                           className="w-full h-8"
                           preload="metadata"
+                          controlsList="nodownload"
                         >
+                          <source src={mensaje.archivoUrl} type="audio/webm;codecs=opus" />
                           <source src={mensaje.archivoUrl} type="audio/webm" />
+                          <source src={mensaje.archivoUrl} type="audio/ogg" />
                           <source src={mensaje.archivoUrl} type="audio/mp3" />
-                          Tu navegador no soporta audio.
+                          <source src={mensaje.archivoUrl} type="audio/wav" />
+                          Tu navegador no soporta la reproducción de audio.
                         </audio>
-                        {mensaje.tamañoArchivo && (
-                          <p className="text-xs opacity-70 mt-1">{formatFileSize(mensaje.tamañoArchivo)}</p>
-                        )}
+                        <div className="flex items-center justify-between mt-1">
+                          {mensaje.tamañoArchivo && (
+                            <p className="text-xs opacity-70">{formatFileSize(mensaje.tamañoArchivo)}</p>
+                          )}
+                          <p className="text-xs opacity-70">Audio</p>
+                        </div>
                       </div>
                     </div>
                   </div>
