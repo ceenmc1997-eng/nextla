@@ -427,17 +427,6 @@ export default function CoachPage() {
 
       
 
-      {/* Alerta de retención de datos */}
-      <div className="px-4 py-2 bg-yellow-50 border-b border-yellow-200">
-        <div className="flex items-center justify-center">
-          <div className="bg-yellow-100 rounded-lg px-3 py-2 mx-auto max-w-xs">
-            <p className="text-xs text-yellow-800 text-center leading-relaxed">
-              🔒 Los mensajes de este chat se eliminan automáticamente después de 15 días por seguridad
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Input de mensaje - Movido arriba del menú móvil */}
       {!esEntrenador && (
         <div className="fixed bottom-16 left-0 right-0 px-4 py-4 bg-white border-t border-gray-200 z-20">
@@ -541,7 +530,21 @@ export default function CoachPage() {
       )}
 
       {/* Mensajes */}
-      <div className={`flex-1 px-4 py-4 space-y-4 overflow-y-auto bg-gray-50 ${!esEntrenador ? 'pb-36' : ''}`} style={{ maxHeight: !esEntrenador ? 'calc(100vh - 300px)' : 'calc(100vh - 240px)' }}>
+      <div className={`flex-1 px-4 py-4 space-y-4 overflow-y-auto bg-gray-50 ${!esEntrenador ? 'pb-36' : ''}`} style={{ maxHeight: !esEntrenador ? 'calc(100vh - 280px)' : 'calc(100vh - 220px)' }}>
+        {/* Alerta de retención de datos - Aparece como primer mensaje */}
+        <div className="flex justify-center mb-4">
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-3 max-w-xs shadow-sm">
+            <div className="flex items-center space-x-2">
+              <div className="w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0">
+                <span className="text-xs">🔒</span>
+              </div>
+              <p className="text-xs text-yellow-800 leading-relaxed">
+                Los mensajes de este chat se eliminan automáticamente después de 15 días por seguridad
+              </p>
+            </div>
+          </div>
+        </div>
+
         {loadingMessages ? (
           <div className="space-y-4">
             {[...Array(8)].map((_, i) => (

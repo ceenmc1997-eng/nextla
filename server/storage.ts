@@ -119,6 +119,22 @@ export class MemStorage implements IStorage {
     this.eventos = new Map();
 
     this.initializeDefaultData();
+    
+    // Ejecutar limpieza automática cada 24 horas
+    setInterval(() => {
+      this.limpiarMensajesAntiguos();
+    }, 24 * 60 * 60 * 1000);
+  }
+
+  private limpiarMensajesAntiguos(): void {
+    const hace15Dias = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000);
+    
+    Array.from(this.mensajes.entries()).forEach(([id, mensaje]) => {
+      if (mensaje.fechaEnvio < hace15Dias) {
+        this.mensajes.delete(id);
+        console.log(`Mensaje ${id} eliminado automáticamente por antigüedad`);
+      }
+    });
   }
 
   private initializeDefaultData() {
@@ -665,7 +681,7 @@ export class MemStorage implements IStorage {
 
     // Filtrar y eliminar mensajes antiguos
     Array.from(this.mensajes.values()).forEach(mensaje => {
-      if (mensaje.conversacionId === conversationId && mensaje.fechaEnvio < hace15Dias) {
+      if (mensaje.conversacionId === conversacionId && mensaje.fechaEnvio < hace15Dias) {
         this.mensajes.delete(mensaje.id);
       }
     });
@@ -732,10 +748,18 @@ export class MemStorage implements IStorage {
   }
 
   async marcarMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void> {
+    const hace15Dias = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000);
+    
     Array.from(this.mensajes.values()).forEach(mensaje => {
       if (mensaje.conversacionId === conversacionId && mensaje.destinatarioId === usuarioId) {
+        // Marcar como leído
         mensaje.leido = true;
         this.mensajes.set(mensaje.id, mensaje);
+        
+        // Si el entrenador vio el mensaje y tiene más de 15 días, eliminarlo
+        if (usuarioId === 999 && mensaje.fechaEnvio < hace15Dias) { // 999 es el ID del entrenador
+          this.mensajes.delete(mensaje.id);
+        }
       }
     });
   }

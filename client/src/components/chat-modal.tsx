@@ -147,19 +147,21 @@ export default function ChatModal({ userId, onClose }: ChatModalProps) {
           </div>
         </div>
 
-        {/* Data retention alert */}
-        <div className="px-4 py-2 bg-yellow-50 border-b border-yellow-200">
-          <div className="flex items-center justify-center">
-            <div className="bg-yellow-100 rounded-lg px-3 py-2 mx-auto max-w-xs">
-              <p className="text-xs text-yellow-800 text-center leading-relaxed">
-                🔒 Los mensajes de este chat se eliminan automáticamente después de 15 días por seguridad
-              </p>
-            </div>
-          </div>
-        </div>
-
         {/* Messages */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-muted/30">
+          {/* Alerta de retención de datos - Aparece como primer mensaje */}
+          <div className="flex justify-center mb-4">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-3 max-w-xs shadow-sm">
+              <div className="flex items-center space-x-2">
+                <div className="w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-xs">🔒</span>
+                </div>
+                <p className="text-xs text-yellow-800 leading-relaxed">
+                  Los mensajes de este chat se eliminan automáticamente después de 15 días por seguridad
+                </p>
+              </div>
+            </div>
+          </div>
           {isLoading ? (
             <div className="space-y-4">
               {[1, 2, 3, 4].map((i) => (
