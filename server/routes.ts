@@ -865,13 +865,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Authentication route modification to track session and active days
   app.post("/api/auth/login", async (req: any, res) => {
     const { email, password } = req.body;
-  
+
     try {
       const user = await storage.authenticateUser(email, password);
       if (!user) {
         return res.status(401).json({ message: "Credenciales inválidas" });
       }
-  
+
       req.login(user, async (err: any) => {
         if (err) {
           console.error("Login error:", err);
@@ -1056,6 +1056,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ count });
     } catch (error) {
       res.status(500).json({ message: "Error al contar notificaciones no leídas" });
+    }
+  });
+
+  // Ruta para obtener mensajes de una conversación
+  app.get("/api/mensajes/:conversacionId", requireAuth, async (req, res) => {
+    try {
+      const { conversacionId } = req.params;
+      const mensajes = await storage.getMensajes(conversacionId);
+      res.json(mensajes);
+    } catch (error) {
+      console.error("Error obteniendo mensajes:", error);
+      res.status(500).json({ message: "Error al obtener mensajes" });
+    }
+  });
+
+  // Ruta para obtener el conteo de mensajes no leídos de un usuario
+  app.get("/api/mensajes/no-leidos/:userId", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+
+      if (req.user.id !== userId && req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "No autorizado" });
+      }
+
+      const count = await storage.getMensajesNoLeidosCount(userId);
+      res.json({ count });
+    } catch (error) {
+      console.error("Error obteniendo conteo de mensajes no leídos:", error);
+      res.status(500).json({ message: "Error al obtener conteo" });
     }
   });
 

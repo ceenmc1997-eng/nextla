@@ -96,6 +96,8 @@ export interface IStorage {
 
   // Obtener racha de días activos (días consecutivos)
   getRachaDiasActivos(usuarioId: number): Promise<number>;
+
+  getMensajesNoLeidosCount(userId: number): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
@@ -1236,6 +1238,11 @@ export class MemStorage implements IStorage {
     }
 
     return racha;
+  }
+
+  async getMensajesNoLeidosCount(userId: number): Promise<number> {
+    return Array.from(this.mensajes.values())
+      .filter(m => m.destinatarioId === userId && !m.leido).length;
   }
 }
 
