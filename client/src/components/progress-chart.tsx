@@ -771,9 +771,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 {currentStep === 4 && (
                   <div className="space-y-4">
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold text-gray-900>Notas y observaciones</Label>
+                      <Label className="text-sm font-bold text-gray-900">Notas y observaciones</Label>
                       <Textarea
-                        placeholder="¿Cómo te sientes? ¿Has notado cambios? ¿Alcanzaste algún objetivo?..."
+                        placeholder="Como te sientes? Has notado cambios? Alcanzaste algun objetivo?..."
                         value={formData.notas}
                         onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
                         className="border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:ring-blue-500 focus:ring-1 transition-all bg-white resize-none text-gray-900 text-sm"
