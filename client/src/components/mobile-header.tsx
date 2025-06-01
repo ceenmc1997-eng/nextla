@@ -10,7 +10,6 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
-import { NotificationBell } from "@/components/notifications";
 import type { User } from "@shared/schema";
 
 interface MobileHeaderProps {
@@ -55,8 +54,6 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
         </div>
 
         <div className="flex items-center space-x-3">
-          <NotificationBell />
-
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-10 w-10 rounded-full bg-gray-50 hover:bg-gray-100">

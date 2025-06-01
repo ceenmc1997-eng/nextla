@@ -2,6 +2,7 @@
 import { Home, Dumbbell, Apple, TrendingUp, User, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
+import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 
 interface BottomNavigationProps {
   currentPath: string;
@@ -28,13 +29,17 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
               key={path}
               onClick={() => setLocation(path)}
               className={cn(
-                "flex flex-col items-center space-y-1 py-3 px-4 rounded-2xl transition-all duration-200 min-w-[60px]",
+                "flex flex-col items-center space-y-1 py-3 px-4 rounded-2xl transition-all duration-200 min-w-[60px] relative",
                 isActive 
                   ? "bg-blue-500 text-white shadow-md" 
                   : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
               )}
             >
-              <Icon className={cn("w-5 h-5", isActive && "stroke-2")} />
+              {path === "/coach" ? (
+                <ChatNotificationBadge className="relative" />
+              ) : (
+                <Icon className={cn("w-5 h-5", isActive && "stroke-2")} />
+              )}
               <span className="text-xs font-medium">{label}</span>
             </button>
           );
