@@ -61,15 +61,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     limits: { fileSize: 50 * 1024 * 1024 }, // 50MB para multimedia
     fileFilter: (req, file, cb) => {
       const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-      const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm'];
+      const allowedVideoTypes = [
+        'video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/quicktime',
+        'video/x-msvideo', 'video/3gpp', 'video/3gpp2', 'video/x-ms-wmv',
+        'video/mp2t', 'video/mpeg', 'video/ogg', 'video/webm'
+      ];
       const allowedAudioTypes = ['audio/webm', 'audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/m4a'];
+      
+      console.log('File type received:', file.mimetype, 'Original name:', file.originalname);
       
       if (allowedImageTypes.includes(file.mimetype) || 
           allowedVideoTypes.includes(file.mimetype) || 
           allowedAudioTypes.includes(file.mimetype)) {
         cb(null, true);
       } else {
-        cb(new Error('Solo se permiten archivos de imagen, video o audio'));
+        cb(new Error(`Tipo de archivo no permitido: ${file.mimetype}. Solo se permiten archivos de imagen, video o audio.`));
       }
     }
   });
