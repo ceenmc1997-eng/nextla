@@ -410,53 +410,66 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       Nuevo progreso
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-lg max-h-[90vh] overflow-hidden bg-white border-0 shadow-xl">
-                    <DialogHeader className="pb-4 border-b border-gray-100">
-                      <DialogTitle className="text-2xl font-bold text-gray-900">
-                        {isEditMode ? "Editar progreso" : "Nuevo progreso"}
-                      </DialogTitle>
-                      <p className="text-gray-600 mt-1">
-                        {isEditMode ? "Modifica los datos de tu último registro" : "Registra tu progreso actual"}
-                      </p>
-                    </DialogHeader>
+                  <DialogContent className="max-w-md max-h-[85vh] overflow-hidden bg-white rounded-3xl border-0 shadow-2xl mx-auto my-auto">
+                    {/* Banner motivador */}
+                    <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 rounded-t-3xl -m-6 mb-0 p-6 text-center text-white relative overflow-hidden">
+                      <div className="absolute inset-0 bg-black/10"></div>
+                      <div className="relative z-10">
+                        <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <span className="text-2xl">🎯</span>
+                        </div>
+                        <h2 className="text-xl font-bold mb-1">
+                          {isEditMode ? "¡Actualiza tu progreso!" : "¡Registra tu evolución!"}
+                        </h2>
+                        <p className="text-sm opacity-90">
+                          {isEditMode ? "Perfecciona tus datos" : "Cada registro te acerca a tu meta"}
+                        </p>
+                      </div>
+                      <div className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full"></div>
+                      <div className="absolute -bottom-2 -left-2 w-16 h-16 bg-white/5 rounded-full"></div>
+                    </div>
+                    
+                    <div className="p-6 pt-4">
 
                     {/* Progress Steps */}
-                    <div className="py-4">
-                      <div className="flex items-center justify-between mb-6">
+                    <div className="py-3">
+                      <div className="flex items-center justify-between mb-4">
                         {[1, 2, 3, 4].map((step) => (
                           <div key={step} className="flex items-center">
-                            <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-semibold transition-all ${
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all ${
                               currentStep >= step 
-                                ? 'bg-blue-600 text-white' 
+                                ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-md' 
                                 : isStepComplete(step)
                                 ? 'bg-green-500 text-white'
                                 : 'bg-gray-200 text-gray-600'
                             }`}>
                               {isStepComplete(step) && currentStep > step ? (
-                                <CheckCircle className="w-5 h-5" />
+                                <CheckCircle className="w-4 h-4" />
                               ) : (
                                 step
                               )}
                             </div>
                             {step < 4 && (
-                              <div className={`w-12 h-1 mx-2 rounded-full transition-all ${
-                                currentStep > step ? 'bg-blue-600' : 'bg-gray-200'
+                              <div className={`w-8 h-1 mx-1 rounded-full transition-all ${
+                                currentStep > step ? 'bg-gradient-to-r from-blue-500 to-purple-600' : 'bg-gray-200'
                               }`} />
                             )}
                           </div>
                         ))}
                       </div>
 
-                      <div className="text-center mb-6">
-                        <h4 className="text-lg font-semibold text-gray-900">
-                          {currentStep === 1 && "Selecciona la fecha"}
-                          {currentStep === 2 && "Datos principales"}
-                          {currentStep === 3 && "Medidas corporales"}
-                          {currentStep === 4 && "Notas y comentarios"}
+                      <div className="text-center mb-4">
+                        <h4 className="text-base font-semibold text-gray-900">
+                          {currentStep === 1 && "📅 Fecha del registro"}
+                          {currentStep === 2 && "⚖️ Datos principales"}
+                          {currentStep === 3 && "📏 Medidas corporales"}
+                          {currentStep === 4 && "📝 Notas adicionales"}
                         </h4>
-                        <p className="text-sm text-gray-600 mt-1">
-                          Paso {currentStep} de 4
-                        </p>
+                        <div className="flex items-center justify-center gap-1 mt-1">
+                          <span className="text-xs text-gray-500">Paso</span>
+                          <span className="text-sm font-bold text-blue-600">{currentStep}</span>
+                          <span className="text-xs text-gray-500">de 4</span>
+                        </div>
                       </div>
                     </div>
 
@@ -464,10 +477,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       <form onSubmit={handleSubmit}>
                         {/* Step 1: Date Selection */}
                         {currentStep === 1 && (
-                          <div className="space-y-6 animate-fade-in">
+                          <div className="space-y-4 animate-fade-in">
                             <div className="text-center">
-                              <h5 className="font-medium text-gray-900 mb-4">Elige una fecha para tu registro</h5>
-                              <div className="grid grid-cols-3 gap-3">
+                              <h5 className="font-medium text-gray-900 mb-3 text-sm">Selecciona la fecha de tu registro</h5>
+                              <div className="grid grid-cols-3 gap-2">
                                 {availableDates.map((date, index) => {
                                   const dateStr = date.toISOString().split('T')[0];
                                   const isSelected = formData.fecha === dateStr;
@@ -478,18 +491,21 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                                       key={index}
                                       type="button"
                                       onClick={() => setFormData({...formData, fecha: dateStr})}
-                                      className={`p-4 rounded-2xl border-2 transition-all ${
+                                      className={`p-3 rounded-xl border-2 transition-all text-center relative ${
                                         isSelected 
-                                          ? 'border-blue-600 bg-blue-50' 
-                                          : 'border-gray-200 bg-white hover:border-gray-300'
+                                          ? 'border-blue-500 bg-blue-50 shadow-md transform scale-105' 
+                                          : 'border-gray-200 bg-white hover:border-blue-200 hover:bg-blue-25'
                                       }`}
                                     >
-                                      <div className={`text-sm font-medium ${
-                                        isSelected ? 'text-blue-600' : 'text-gray-600'
+                                      {isToday && (
+                                        <div className="absolute -top-1 -right-1 w-3 h-3 bg-orange-500 rounded-full"></div>
+                                      )}
+                                      <div className={`text-xs font-medium mb-1 ${
+                                        isSelected ? 'text-blue-600' : 'text-gray-500'
                                       }`}>
-                                        {date.toLocaleDateString('es-ES', { weekday: 'short' })}
+                                        {date.toLocaleDateString('es-ES', { weekday: 'short' }).toUpperCase()}
                                       </div>
-                                      <div className={`text-lg font-bold ${
+                                      <div className={`text-lg font-bold mb-1 ${
                                         isSelected ? 'text-blue-600' : 'text-gray-900'
                                       }`}>
                                         {date.getDate()}
@@ -497,15 +513,20 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                                       <div className={`text-xs ${
                                         isSelected ? 'text-blue-500' : 'text-gray-500'
                                       }`}>
-                                        {date.toLocaleDateString('es-ES', { month: 'short' })}
+                                        {date.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase()}
                                       </div>
                                       {isToday && (
-                                        <div className="text-xs text-blue-600 font-medium mt-1">Hoy</div>
+                                        <div className="text-xs text-orange-600 font-bold mt-1">HOY</div>
                                       )}
                                     </button>
                                   );
                                 })}
                               </div>
+                              {availableDates.length > 0 && (
+                                <p className="text-xs text-gray-500 mt-3">
+                                  💡 Selecciona el día que mejor represente tu progreso actual
+                                </p>
+                              )}
                             </div>
                           </div>
                         )}
@@ -682,15 +703,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </div>
 
                     {/* Navigation Buttons */}
-                    <div className="flex gap-3 pt-6 border-t border-gray-100">
+                    <div className="flex gap-2 pt-4 border-t border-gray-100 -mx-6 px-6">
                       {currentStep > 1 && (
                         <Button 
                           type="button" 
                           variant="outline" 
                           onClick={prevStep}
-                          className="flex-1 bg-white border-gray-200 text-gray-700 hover:bg-gray-50"
+                          className="flex-1 bg-white border-gray-200 text-gray-700 hover:bg-gray-50 rounded-xl h-11"
                         >
-                          <ChevronLeft className="w-4 h-4 mr-2" />
+                          <ChevronLeft className="w-4 h-4 mr-1" />
                           Anterior
                         </Button>
                       )}
@@ -700,17 +721,17 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           type="button" 
                           onClick={nextStep}
                           disabled={!isStepComplete(currentStep)}
-                          className="flex-1 bg-blue-600 hover:bg-blue-700 text-white"
+                          className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white rounded-xl h-11 shadow-md"
                         >
                           Siguiente
-                          <ChevronRight className="w-4 h-4 ml-2" />
+                          <ChevronRight className="w-4 h-4 ml-1" />
                         </Button>
                       ) : (
                         <Button 
                           type="submit" 
                           disabled={addProgressMutation.isPending}
                           onClick={handleSubmit}
-                          className="flex-1 bg-green-600 hover:bg-green-700 text-white"
+                          className="flex-1 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white rounded-xl h-11 shadow-md"
                         >
                           {addProgressMutation.isPending ? (
                             <div className="flex items-center gap-2">
@@ -720,11 +741,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           ) : (
                             <div className="flex items-center gap-2">
                               <CheckCircle className="w-4 h-4" />
-                              {isEditMode ? "Actualizar progreso" : "Guardar progreso"}
+                              {isEditMode ? "Actualizar" : "Guardar"}
                             </div>
                           )}
                         </Button>
                       )}
+                    </div>
                     </div>
                   </DialogContent>
                 </Dialog>

@@ -331,6 +331,22 @@
       margin: 16px;
       width: auto;
     }
+  }
+
+  /* Dialog centering improvements */
+  [data-radix-popper-content-wrapper] {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    z-index: 50;
+  }
+
+  /* Enhanced dialog overlay */
+  [data-radix-dialog-overlay] {
+    backdrop-filter: blur(8px);
+    background: rgba(0, 0, 0, 0.6) !important;
+  }
 
     /* Mobile button improvements */
     .mobile-button-stack {
