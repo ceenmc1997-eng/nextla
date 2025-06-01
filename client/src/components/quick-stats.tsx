@@ -38,7 +38,7 @@ export default function QuickStats({ userId }: QuickStatsProps) {
     : null;
 
   const hasRealData = stats && Object.keys(stats).length > 0;
-  
+
   const statsData = [
     {
       icon: Flame,
@@ -84,8 +84,14 @@ export default function QuickStats({ userId }: QuickStatsProps) {
             <Card key={index} className="hover-lift">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-3">
-                  <div className={`w-10 h-10 bg-gradient-to-r ${stat.gradient} rounded-lg flex items-center justify-center`}>
-                    <Icon className="w-4 h-4 text-white" />
+                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center shadow-md ${
+                  stat.label === "Calorías quemadas" ? 'bg-gradient-to-r from-red-500 to-red-600' :
+                  stat.label === "Tiempo activo" ? 'bg-gradient-to-r from-blue-500 to-blue-600' :
+                  stat.label === "Peso actual" ? 'bg-gradient-to-r from-emerald-500 to-emerald-600' :
+                  stat.label === "Entrenamientos" ? 'bg-gradient-to-r from-yellow-500 to-orange-500' :
+                  'bg-gradient-to-r from-blue-500 to-blue-600'
+                }`}>
+                  <Icon className="w-5 h-5 text-white drop-shadow-sm" />
                   </div>
                   <span className={`text-xs font-medium ${
                     stat.changeType === 'positive' ? 'text-accent' : 'text-secondary'
