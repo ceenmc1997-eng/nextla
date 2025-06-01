@@ -24,8 +24,12 @@ import {
   Play,
   Star,
   TrendingUp,
-  MoreVertical
+  MoreVertical,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
+import { format, addDays, startOfWeek, isSameDay } from "date-fns";
+import { es } from "date-fns/locale";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import MobileHeader from "@/components/mobile-header";
@@ -79,6 +83,7 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
   const [showExerciseDialog, setShowExerciseDialog] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Categoria | null>(null);
   const [editingExercise, setEditingExercise] = useState<Ejercicio | null>(null);
+  const [selectedDate, setSelectedDate] = useState(new Date());
 
   const isTrainer = user?.rol === "entrenador";
 
@@ -244,6 +249,18 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
     }
   };
 
+  // Generar días de la semana para el calendario
+  const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+
+  const goToPreviousWeek = () => {
+    setSelectedDate(prev => addDays(prev, -7));
+  };
+
+  const goToNextWeek = () => {
+    setSelectedDate(prev => addDays(prev, 7));
+  };
+
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
@@ -296,6 +313,65 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
                 </div>
               </div>
             </div>
+
+            {/* Weekly Calendar */}
+            <Card className="bg-white border-0 shadow-sm mb-6">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={goToPreviousWeek}
+                    className="h-8 w-8 p-0 hover:bg-gray-100 rounded-full"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  
+                  <h3 className="text-sm font-medium text-gray-900">
+                    {format(weekDays[0], 'd', { locale: es })} de {format(weekDays[0], 'MMMM', { locale: es })} - {format(weekDays[6], 'd', { locale: es })} de {format(weekDays[6], 'MMMM', { locale: es })}
+                  </h3>
+                  
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={goToNextWeek}
+                    className="h-8 w-8 p-0 hover:bg-gray-100 rounded-full"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+                
+                <div className="grid grid-cols-7 gap-2">
+                  {weekDays.map((day, index) => {
+                    const isToday = isSameDay(day, new Date());
+                    const isSelected = isSameDay(day, selectedDate);
+                    
+                    return (
+                      <button
+                        key={index}
+                        onClick={() => setSelectedDate(day)}
+                        className={`
+                          flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-200
+                          ${isSelected 
+                            ? 'bg-blue-600 text-white shadow-md' 
+                            : isToday 
+                              ? 'bg-blue-50 text-blue-600 border border-blue-200' 
+                              : 'text-gray-600 hover:bg-gray-50'
+                          }
+                        `}
+                      >
+                        <span className="text-xs font-medium mb-1">
+                          {format(day, 'EEE', { locale: es })}
+                        </span>
+                        <span className={`text-sm font-bold ${isSelected ? 'text-white' : ''}`}>
+                          {format(day, 'd')}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
 
             <div className="flex items-center justify-between mb-4">
               <div></div>
