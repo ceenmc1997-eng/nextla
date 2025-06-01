@@ -206,16 +206,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/progreso/:id", requireAuth, async (req, res) => {
-    try {
-      const progresoId = parseInt(req.params.id);
-      const result = await storage.deleteProgreso(progresoId, req.user.id);
-      res.json(result);
-    } catch (error) {
-      res.status(500).json({ message: "Error al eliminar progreso" });
-    }
-  });
-
   // Rutas de mensajes
   app.get("/api/mensajes/:conversacionId", requireAuth, async (req, res) => {
     try {
