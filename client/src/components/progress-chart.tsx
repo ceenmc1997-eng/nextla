@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,10 +51,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     notas: "",
     fecha: new Date().toISOString().split('T')[0]
   });
-  
+
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const { data: progreso, isLoading } = useQuery({
     queryKey: ["/api/progreso", userId],
     queryFn: async () => {
@@ -85,12 +84,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   // Check if user can add new progress (15 days since last entry)
   const canAddNewProgress = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return true;
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysDifference = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return daysDifference >= 15;
   };
 
@@ -98,12 +97,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const canAdd = canAddNewProgress();
   const daysUntilNext = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return 0;
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysDifference = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return Math.max(0, 15 - daysDifference);
   };
 
@@ -257,7 +256,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.peso) {
       toast({
         title: "⚠️ Error de validación",
@@ -266,7 +265,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       });
       return;
     }
-    
+
     const medidas = {
       brazo: formData.brazo || null,
       pecho: formData.pecho || null,
@@ -274,7 +273,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       cadera: formData.cadera || null,
       muslo: formData.muslo || null
     };
-    
+
     const progressData = {
       usuarioId: userId,
       peso: parseFloat(formData.peso),
@@ -304,7 +303,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Información Básica</h3>
               <p className="text-gray-600">Registra tu peso actual y la fecha</p>
             </div>
-            
+
             <div className="space-y-5">
               <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                 <Label htmlFor="fecha" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
@@ -319,21 +318,11 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   className="h-14 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all bg-gray-50 text-lg"
                 />
               </div>
-              
-              <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-                <Label htmlFor="peso" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
-                  ⚖️ Peso actual (kg) <span className="text-red-500 text-xs">*Requerido</span>
-                </Label>
-                <Input
-                  id="peso"
-                  type="number"
-                  step="0.1"
-                  placeholder="Ej: 70.5"
-                  value={formData.peso}
-                  onChange={(e) => setFormData({...formData, peso: e.target.value})}
-                  required
-                  className="h-14 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all bg-gray-50 text-center text-xl font-bold"
-                />
+
+              <div className="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-200">
+                <p className="text-sm text-blue-700">
+                  ⏰ <strong>Nota:</strong> Solo puedes registrar fechas de los últimos 15 días.
+                </p>
               </div>
             </div>
           </div>
@@ -349,7 +338,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Composición Corporal</h3>
               <p className="text-gray-600">Datos de grasa corporal y masa muscular</p>
             </div>
-            
+
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
               <div className="grid grid-cols-1 gap-6">
                 <div>
@@ -366,7 +355,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     className="h-14 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-0 transition-all bg-gray-50 text-center text-lg"
                   />
                 </div>
-                
+
                 <div>
                   <Label htmlFor="masa_muscular" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                     💪 Masa muscular (kg)
@@ -382,7 +371,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   />
                 </div>
               </div>
-              
+
               <div className="mt-4 p-4 bg-green-50 rounded-xl border border-green-200">
                 <p className="text-sm text-green-700">
                   💡 <strong>Tip:</strong> Estos datos requieren equipos especializados como báscula de bioimpedancia.
@@ -402,7 +391,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Medidas Corporales</h3>
               <p className="text-gray-600">Circunferencias en centímetros</p>
             </div>
-            
+
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
               <div className="grid grid-cols-2 gap-4">
                 <div>
@@ -419,7 +408,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
                   />
                 </div>
-                
+
                 <div>
                   <Label htmlFor="brazo" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                     💪 Brazo
@@ -434,7 +423,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
                   />
                 </div>
-                
+
                 <div>
                   <Label htmlFor="pecho" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                     🫁 Pecho
@@ -449,7 +438,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
                   />
                 </div>
-                
+
                 <div>
                   <Label htmlFor="cadera" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                     🍑 Cadera
@@ -464,7 +453,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
                   />
                 </div>
-                
+
                 <div className="col-span-2">
                   <Label htmlFor="muslo" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                     🦵 Muslo
@@ -494,7 +483,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Notas y Observaciones</h3>
               <p className="text-gray-600">Agrega comentarios sobre tu progreso</p>
             </div>
-            
+
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
               <Label htmlFor="notas" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                 💭 ¿Cómo te sientes hoy?
@@ -508,7 +497,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 rows={5}
               />
             </div>
-            
+
             <div className="bg-orange-50 rounded-xl p-4 border border-orange-200">
               <p className="text-sm text-orange-700">
                 ✨ <strong>Casi listo:</strong> Revisa toda tu información antes de guardar.
@@ -594,18 +583,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const chartData = processChartData();
   const hasData = progreso && Array.isArray(progreso) && progreso.length > 0;
-  
+
   const getWeightStats = () => {
     if (!hasData) {
       return { initial: 0, current: 0, change: 0, trend: null };
     }
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
     const initialWeight = parseFloat(sortedProgreso[0].peso || '0');
     const currentWeight = parseFloat(sortedProgreso[sortedProgreso.length - 1].peso || '0');
     const change = currentWeight - initialWeight;
     const trend = change > 0 ? 'up' : change < 0 ? 'down' : 'stable';
-    
+
     return { initial: initialWeight, current: currentWeight, change, trend };
   };
 
@@ -631,7 +620,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 </div>
               )}
-              
+
               <div className="flex gap-2">
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <DialogTrigger asChild>
@@ -643,7 +632,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       {todayProgress ? "Editar registro de hoy" : "Nuevo registro"}
                     </Button>
                   </DialogTrigger>
-                  
+
                   {todayProgress && (
                     <Button
                       variant="outline"
@@ -675,7 +664,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </p>
                   <Progress value={progressPercent} className="h-2" />
                 </DialogHeader>
-                
+
                 {/* Steps indicator */}
                 <div className="px-6 py-4 bg-white">
                   <div className="flex justify-center space-x-2">
@@ -683,7 +672,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       const StepIcon = step.icon;
                       const isActive = currentStep === step.id;
                       const isCompleted = currentStep > step.id;
-                      
+
                       return (
                         <div
                           key={step.id}
@@ -705,12 +694,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     })}
                   </div>
                 </div>
-                
+
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
                   <div className="px-6 py-4">
                     {renderStepContent()}
                   </div>
-                  
+
                   {/* Navigation buttons */}
                   <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl">
                     {currentStep > 1 && (
@@ -724,7 +713,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         Anterior
                       </Button>
                     )}
-                    
+
                     {currentStep < totalSteps ? (
                       <Button
                         type="button"
@@ -788,7 +777,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 )}
               </div>
-              
+
               <div className="h-72 bg-white rounded-2xl p-4 border border-gray-100">
                 <Line data={chartData} options={chartOptions} />
               </div>
