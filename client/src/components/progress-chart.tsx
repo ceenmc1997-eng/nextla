@@ -169,85 +169,114 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       resetForm();
       toast({
         title: (
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
-              <CheckCircle className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-gray-900 font-bold text-lg">¡Progreso Registrado!</span>
-              <p className="text-green-600 text-sm font-medium mt-0.5">Datos guardados exitosamente</p>
+          <div className="p-6 pb-4">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center shadow-lg shrink-0">
+                <CheckCircle className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-gray-900 font-bold text-xl mb-1">¡Progreso Registrado!</h3>
+                <p className="text-green-600 text-sm font-medium">Datos guardados exitosamente</p>
+              </div>
             </div>
           </div>
         ),
         description: (
-          <div className="mt-4 space-y-3">
-            <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-xl p-4">
+          <div className="px-6 pb-6 space-y-4">
+            <div className="bg-gradient-to-br from-green-50 via-emerald-50 to-green-50 border border-green-200/60 rounded-2xl p-5 shadow-sm">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mt-0.5">
-                  <Calendar className="w-4 h-4 text-white" />
+                <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-md">
+                  <Calendar className="w-5 h-5 text-white" />
                 </div>
                 <div className="flex-1">
-                  <p className="text-green-800 font-semibold text-sm mb-2">📊 Próximo registro disponible:</p>
-                  <p className="text-green-700 font-bold">
-                    {(() => {
-                      const nextDate = new Date();
-                      nextDate.setDate(nextDate.getDate() + 15);
-                      return nextDate.toLocaleDateString('es-ES', { 
-                        weekday: 'long',
-                        day: 'numeric', 
-                        month: 'long',
-                        year: 'numeric'
-                      });
-                    })()}
-                  </p>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xl">📊</span>
+                    <p className="text-green-800 font-bold text-sm">Próximo registro disponible</p>
+                  </div>
+                  <div className="bg-white/80 rounded-xl p-3 border border-green-200/40">
+                    <p className="text-green-700 font-bold text-base">
+                      {(() => {
+                        const nextDate = new Date();
+                        nextDate.setDate(nextDate.getDate() + 15);
+                        return nextDate.toLocaleDateString('es-ES', { 
+                          weekday: 'long',
+                          day: 'numeric', 
+                          month: 'long',
+                          year: 'numeric'
+                        });
+                      })()}
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2 text-green-700">
-              <div className="w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-xs">💪</span>
+            
+            <div className="bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200/60 rounded-2xl p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center shadow-md">
+                  <span className="text-white font-bold text-lg">💪</span>
+                </div>
+                <div className="flex-1">
+                  <p className="text-blue-800 font-semibold text-sm mb-1">¡Excelente trabajo!</p>
+                  <p className="text-blue-700 text-sm">La constancia es clave para alcanzar tus objetivos</p>
+                </div>
               </div>
-              <p className="text-sm font-medium">La constancia es clave para alcanzar tus objetivos</p>
             </div>
           </div>
         ),
-        className: "border-0 shadow-2xl bg-white max-w-md"
+        className: "border-0 shadow-2xl bg-white/98 max-w-md backdrop-blur-xl"
       });
     },
     onError: (error) => {
       toast({
         title: (
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-rose-500 rounded-xl flex items-center justify-center shadow-lg">
-              <X className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-gray-900 font-bold text-lg">Error al Guardar</span>
-              <p className="text-red-600 text-sm font-medium mt-0.5">No se pudo registrar</p>
+          <div className="p-6 pb-4">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-rose-500 rounded-2xl flex items-center justify-center shadow-lg shrink-0">
+                <X className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-gray-900 font-bold text-xl mb-1">Error al Guardar</h3>
+                <p className="text-red-600 text-sm font-medium">No se pudo registrar el progreso</p>
+              </div>
             </div>
           </div>
         ),
         description: (
-          <div className="mt-4 space-y-3">
-            <div className="bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-xl p-4">
+          <div className="px-6 pb-6">
+            <div className="bg-gradient-to-br from-red-50 via-rose-50 to-red-50 border border-red-200/60 rounded-2xl p-5 shadow-sm">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center mt-0.5">
-                  <span className="text-white font-bold text-xs">🔄</span>
+                <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-rose-500 rounded-xl flex items-center justify-center shadow-md">
+                  <span className="text-white font-bold text-lg">🔄</span>
                 </div>
                 <div className="flex-1">
-                  <p className="text-red-800 font-semibold text-sm mb-2">¿Qué puedes hacer?</p>
-                  <ul className="text-red-700 text-sm space-y-1">
-                    <li>• Verifica tu conexión a internet</li>
-                    <li>• Intenta nuevamente en unos segundos</li>
-                    <li>• Contacta a tu entrenador si persiste</li>
-                  </ul>
+                  <div className="flex items-center gap-2 mb-3">
+                    <span className="text-xl">⚠️</span>
+                    <p className="text-red-800 font-bold text-sm">¿Qué puedes hacer?</p>
+                  </div>
+                  <div className="bg-white/80 rounded-xl p-4 border border-red-200/40">
+                    <ul className="text-red-700 text-sm space-y-2">
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                        Verifica tu conexión a internet
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                        Intenta nuevamente en unos segundos
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 bg-red-500 rounded-full"></span>
+                        Contacta a tu entrenador si persiste
+                      </li>
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         ),
         variant: "destructive",
-        className: "border-0 shadow-2xl bg-white max-w-md"
+        className: "border-0 shadow-2xl bg-white/98 max-w-md backdrop-blur-xl"
       });
     }
   });
@@ -267,64 +296,80 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
       toast({
         title: (
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl flex items-center justify-center shadow-lg">
-              <Trash2 className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-gray-900 font-bold text-lg">Registro Eliminado</span>
-              <p className="text-orange-600 text-sm font-medium mt-0.5">Progreso removido exitosamente</p>
+          <div className="p-6 pb-4">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-amber-500 rounded-2xl flex items-center justify-center shadow-lg shrink-0">
+                <Trash2 className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-gray-900 font-bold text-xl mb-1">Registro Eliminado</h3>
+                <p className="text-orange-600 text-sm font-medium">Progreso removido exitosamente</p>
+              </div>
             </div>
           </div>
         ),
         description: (
-          <div className="mt-4">
-            <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-4">
+          <div className="px-6 pb-6">
+            <div className="bg-gradient-to-br from-orange-50 via-amber-50 to-orange-50 border border-orange-200/60 rounded-2xl p-5 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-xs">ℹ️</span>
+                <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl flex items-center justify-center shadow-md">
+                  <span className="text-white font-bold text-lg">ℹ️</span>
                 </div>
-                <div>
-                  <p className="text-orange-800 font-semibold text-sm mb-1">Registro eliminado permanentemente</p>
-                  <p className="text-orange-700 text-sm">Puedes agregar un nuevo registro cuando esté disponible</p>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xl">🗑️</span>
+                    <p className="text-orange-800 font-bold text-sm">Acción completada</p>
+                  </div>
+                  <div className="bg-white/80 rounded-xl p-3 border border-orange-200/40">
+                    <p className="text-orange-800 font-semibold text-sm mb-1">Registro eliminado permanentemente</p>
+                    <p className="text-orange-700 text-sm">Puedes agregar un nuevo registro cuando esté disponible</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         ),
-        className: "border-0 shadow-2xl bg-white max-w-md"
+        className: "border-0 shadow-2xl bg-white/98 max-w-md backdrop-blur-xl"
       });
     },
     onError: () => {
       toast({
         title: (
-          <div className="flex items-center gap-3 mb-1">
-            <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-rose-500 rounded-xl flex items-center justify-center shadow-lg">
-              <X className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-gray-900 font-bold text-lg">Error al Eliminar</span>
-              <p className="text-red-600 text-sm font-medium mt-0.5">No se pudo eliminar el registro</p>
+          <div className="p-6 pb-4">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-r from-red-500 to-rose-500 rounded-2xl flex items-center justify-center shadow-lg shrink-0">
+                <X className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-gray-900 font-bold text-xl mb-1">Error al Eliminar</h3>
+                <p className="text-red-600 text-sm font-medium">No se pudo eliminar el registro</p>
+              </div>
             </div>
           </div>
         ),
         description: (
-          <div className="mt-4">
-            <div className="bg-gradient-to-r from-red-50 to-rose-50 border border-red-200 rounded-xl p-4">
+          <div className="px-6 pb-6">
+            <div className="bg-gradient-to-br from-red-50 via-rose-50 to-red-50 border border-red-200/60 rounded-2xl p-5 shadow-sm">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-xs">⚠️</span>
+                <div className="w-10 h-10 bg-gradient-to-r from-red-500 to-rose-500 rounded-xl flex items-center justify-center shadow-md">
+                  <span className="text-white font-bold text-lg">⚠️</span>
                 </div>
-                <div>
-                  <p className="text-red-800 font-semibold text-sm mb-1">Problema al eliminar</p>
-                  <p className="text-red-700 text-sm">Intenta nuevamente o contacta soporte técnico</p>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-xl">🔧</span>
+                    <p className="text-red-800 font-bold text-sm">Problema técnico</p>
+                  </div>
+                  <div className="bg-white/80 rounded-xl p-3 border border-red-200/40">
+                    <p className="text-red-800 font-semibold text-sm mb-1">Error al procesar eliminación</p>
+                    <p className="text-red-700 text-sm">Intenta nuevamente o contacta soporte técnico</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         ),
         variant: "destructive",
-        className: "border-0 shadow-2xl bg-white max-w-md"
+        className: "border-0 shadow-2xl bg-white/98 max-w-md backdrop-blur-xl"
       });
     }
   });
