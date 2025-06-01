@@ -857,7 +857,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 
 
               </form>
-            
+            </div>
           </DialogContent>
       </Dialog>
 
