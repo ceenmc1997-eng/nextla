@@ -533,10 +533,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       )}
 
       {/* Gráfica */}
-      <Card className="bg-gray-800 border-gray-700 shadow-lg">
+      <Card className="bg-white border-gray-200 shadow-lg">
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-bold text-white flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-yellow-500" />
+          <CardTitle className="text-lg font-bold text-gray-900 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-blue-500" />
             Evolución del Peso
           </CardTitle>
         </CardHeader>
