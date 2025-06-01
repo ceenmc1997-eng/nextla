@@ -98,6 +98,7 @@ export class MemStorage implements IStorage {
     this.ejercicios = new Map();
     this.rutinas = new Map();
     this.rutinasAsignadas = new Map();
+    this.rutinasCompletadas = new Map();
     this.dietas = new Map();
     this.dietasAsignadas = new Map();
     this.dietasCompletadas = new Map();
@@ -618,6 +619,75 @@ export class MemStorage implements IStorage {
     };
     this.dietasCompletadas.set(id, dietaCompletada);
     return dietaCompletada;
+  }
+
+  async getRutinasCompletadas(usuarioId: number): Promise<any[]> {
+    return Array.from(this.rutinasCompletadas.values())
+      .filter((rutina: any) => rutina.usuarioId === usuarioId);
+  }
+
+  async marcarRutinaCompletada(data: { usuarioId: number; rutinaAsignadaId: number; fecha: Date; completada: boolean; ejerciciosCompletados?: any[]; tiempoTotal?: number; notas?: string | null }): Promise<any> {
+    const id = this.currentRutinaCompletadaId++;
+    const rutinaCompletada = {
+      id,
+      ...data,
+      createdAt: new Date()
+    };
+    this.rutinasCompletadas.set(id, rutinaCompletada);
+    return rutinaCompletada;
+  }
+
+  async iniciarRutina(usuarioId: number, rutinaAsignadaId: number): Promise<any> {
+    const today = new Date();
+    const existing = Array.from(this.rutinasCompletadas.values())
+      .find((r: any) => r.usuarioId === usuarioId && r.rutinaAsignadaId === rutinaAsignadaId && 
+             new Date(r.fecha).toDateString() === today.toDateString());
+    
+    if (existing) {
+      return existing;
+    }
+
+    const rutinaAsignada = this.rutinasAsignadas.get(rutinaAsignadaId);
+    if (!rutinaAsignada) throw new Error('Rutina asignada no encontrada');
+
+    const rutina = this.rutinas.get(rutinaAsignada.rutinaId);
+    if (!rutina || !rutina.ejercicios) throw new Error('Rutina no encontrada');
+
+    const ejerciciosCompletados = rutina.ejercicios.map((ej: any) => ({
+      ejercicioId: ej.ejercicioId,
+      completado: false,
+      series: ej.series,
+      repeticiones: ej.repeticiones
+    }));
+
+    return this.marcarRutinaCompletada({
+      usuarioId,
+      rutinaAsignadaId,
+      fecha: today,
+      completada: false,
+      ejerciciosCompletados,
+      tiempoTotal: 0,
+      notas: null
+    });
+  }
+
+  async actualizarEjercicioCompletado(rutinaCompletadaId: number, ejercicioId: number, completado: boolean): Promise<any> {
+    const rutinaCompletada = this.rutinasCompletadas.get(rutinaCompletadaId);
+    if (!rutinaCompletada) throw new Error('Rutina completada no encontrada');
+
+    if (rutinaCompletada.ejerciciosCompletados) {
+      const ejercicio = rutinaCompletada.ejerciciosCompletados.find((ej: any) => ej.ejercicioId === ejercicioId);
+      if (ejercicio) {
+        ejercicio.completado = completado;
+      }
+
+      // Verificar si todos los ejercicios están completados
+      const todosCompletados = rutinaCompletada.ejerciciosCompletados.every((ej: any) => ej.completado);
+      rutinaCompletada.completada = todosCompletados;
+    }
+
+    this.rutinasCompletadas.set(rutinaCompletadaId, rutinaCompletada);
+    return rutinaCompletada;
   }
 }
 

@@ -1,0 +1,589 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { insertRutinaSchema, type InsertRutina, type User, type Rutina, type Ejercicio } from "@shared/schema";
+import { Calendar, Clock, Dumbbell, Play, Check, Plus, Edit, Trash2, ChevronLeft, ChevronRight, Target, Flame, Timer } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { Checkbox } from "@/components/ui/checkbox";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { format, addDays, startOfWeek, isSameDay, parseISO } from "date-fns";
+import { es } from "date-fns/locale";
+
+interface RutinaWithDetails extends Rutina {
+  ejerciciosDetalle?: Ejercicio[];
+}
+
+interface RutinaAsignada {
+  id: number;
+  usuarioId: number;
+  rutinaId: number;
+  entrenadorId: number;
+  diaSemana: string;
+  fechaAsignacion: string;
+  activa: boolean;
+  rutina: RutinaWithDetails;
+}
+
+interface RutinaCompletada {
+  id: number;
+  usuarioId: number;
+  rutinaAsignadaId: number;
+  fecha: string;
+  completada: boolean;
+  ejerciciosCompletados: Array<{
+    ejercicioId: number;
+    completado: boolean;
+    series: number;
+    repeticiones: number;
+  }>;
+  tiempoTotal?: number;
+  notas?: string;
+}
+
+interface ActiveWorkoutProps {
+  rutina: RutinaAsignada;
+  rutinaCompletada: RutinaCompletada;
+  onClose: () => void;
+  onComplete: () => void;
+}
+
+function ActiveWorkout({ rutina, rutinaCompletada, onClose, onComplete }: ActiveWorkoutProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [tiempoInicio] = useState(Date.now());
+  const [tiempoTranscurrido, setTiempoTranscurrido] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTiempoTranscurrido(Math.floor((Date.now() - tiempoInicio) / 1000));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [tiempoInicio]);
+
+  const actualizarEjercicioMutation = useMutation({
+    mutationFn: async ({ ejercicioId, completado }: { ejercicioId: number; completado: boolean }) => {
+      return apiRequest(`/api/rutinas/${rutinaCompletada.id}/ejercicio/${ejercicioId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ completado }),
+        headers: { "Content-Type": "application/json" }
+      });
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['/api/rutinas/completadas'], (old: any) => 
+        old?.map((r: any) => r.id === data.id ? data : r) || []
+      );
+      
+      if (data.completada) {
+        toast({
+          title: "¡Rutina completada!",
+          description: "Has terminado todos los ejercicios de la rutina",
+        });
+        onComplete();
+      }
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo actualizar el ejercicio",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const formatTiempo = (segundos: number) => {
+    const minutos = Math.floor(segundos / 60);
+    const segs = segundos % 60;
+    return `${minutos}:${segs.toString().padStart(2, '0')}`;
+  };
+
+  const ejerciciosCompletos = rutinaCompletada.ejerciciosCompletados?.filter(e => e.completado).length || 0;
+  const totalEjercicios = rutinaCompletada.ejerciciosCompletados?.length || 0;
+  const progreso = totalEjercicios > 0 ? (ejerciciosCompletos / totalEjercicios) * 100 : 0;
+
+  return (
+    <div className="fixed inset-0 z-50 bg-white">
+      <div className="h-full flex flex-col">
+        {/* Header */}
+        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-4">
+          <div className="flex items-center justify-between">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="text-white hover:bg-white/20"
+            >
+              <ChevronLeft className="w-4 h-4 mr-2" />
+              Salir
+            </Button>
+            <div className="text-center">
+              <div className="flex items-center text-lg font-semibold">
+                <Timer className="w-5 h-5 mr-2" />
+                {formatTiempo(tiempoTranscurrido)}
+              </div>
+            </div>
+          </div>
+          
+          <div className="mt-4">
+            <h1 className="text-xl font-bold">{rutina.rutina.nombre}</h1>
+            <div className="flex items-center mt-2 text-sm opacity-90">
+              <Target className="w-4 h-4 mr-1" />
+              {ejerciciosCompletos}/{totalEjercicios} ejercicios completados
+            </div>
+            
+            <div className="mt-2 bg-white/20 rounded-full h-2">
+              <div 
+                className="bg-white rounded-full h-2 transition-all duration-300"
+                style={{ width: `${progreso}%` }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Lista de ejercicios */}
+        <ScrollArea className="flex-1 p-4">
+          <div className="space-y-4">
+            {rutina.rutina.ejercicios?.map((ejercicio, index) => {
+              const ejercicioCompletado = rutinaCompletada.ejerciciosCompletados?.find(
+                e => e.ejercicioId === ejercicio.ejercicioId
+              );
+              const isCompleted = ejercicioCompletado?.completado || false;
+
+              return (
+                <Card key={ejercicio.ejercicioId} className={`transition-all ${isCompleted ? 'bg-green-50 border-green-200' : 'hover:shadow-md'}`}>
+                  <CardContent className="p-4">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold ${
+                            isCompleted ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600'
+                          }`}>
+                            {isCompleted ? <Check className="w-4 h-4" /> : index + 1}
+                          </div>
+                          <h3 className="font-semibold text-gray-900">Ejercicio {index + 1}</h3>
+                        </div>
+                        
+                        <div className="grid grid-cols-3 gap-4 text-sm">
+                          <div className="text-center p-2 bg-blue-50 rounded-lg">
+                            <div className="font-semibold text-blue-700">{ejercicio.series}</div>
+                            <div className="text-blue-600">Series</div>
+                          </div>
+                          <div className="text-center p-2 bg-orange-50 rounded-lg">
+                            <div className="font-semibold text-orange-700">{ejercicio.repeticiones}</div>
+                            <div className="text-orange-600">Reps</div>
+                          </div>
+                          <div className="text-center p-2 bg-purple-50 rounded-lg">
+                            <div className="font-semibold text-purple-700">{ejercicio.descanso}s</div>
+                            <div className="text-purple-600">Descanso</div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <Checkbox
+                        checked={isCompleted}
+                        onCheckedChange={(checked) => {
+                          actualizarEjercicioMutation.mutate({
+                            ejercicioId: ejercicio.ejercicioId,
+                            completado: checked as boolean
+                          });
+                        }}
+                        className="ml-4 w-6 h-6"
+                      />
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </ScrollArea>
+      </div>
+    </div>
+  );
+}
+
+export default function RoutinesPage() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [activeWorkout, setActiveWorkout] = useState<{ rutina: RutinaAsignada; rutinaCompletada: RutinaCompletada } | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
+  // Obtener rutinas del usuario
+  const { data: rutinasUsuario = [] } = useQuery({
+    queryKey: ['/api/rutinas/usuario'],
+    enabled: !!user,
+  });
+
+  // Obtener rutinas completadas
+  const { data: rutinasCompletadas = [] } = useQuery({
+    queryKey: ['/api/rutinas/completadas'],
+    enabled: !!user,
+  });
+
+  // Obtener todas las rutinas para entrenadores
+  const { data: todasLasRutinas = [] } = useQuery({
+    queryKey: ['/api/rutinas'],
+    enabled: user?.rol === 'entrenador',
+  });
+
+  // Obtener ejercicios para crear rutinas
+  const { data: ejercicios = [] } = useQuery({
+    queryKey: ['/api/ejercicios'],
+    enabled: user?.rol === 'entrenador',
+  });
+
+  // Crear rutina
+  const createRutinaMutation = useMutation({
+    mutationFn: async (data: InsertRutina) => {
+      return apiRequest('/api/rutinas', {
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' }
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rutinas'] });
+      setShowCreateModal(false);
+      toast({
+        title: "Rutina creada",
+        description: "La rutina se ha creado exitosamente",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo crear la rutina",
+        variant: "destructive",
+      });
+    }
+  });
+
+  // Iniciar rutina
+  const iniciarRutinaMutation = useMutation({
+    mutationFn: async (rutinaAsignadaId: number) => {
+      return apiRequest('/api/rutinas/iniciar', {
+        method: 'POST',
+        body: JSON.stringify({ rutinaAsignadaId }),
+        headers: { 'Content-Type': 'application/json' }
+      });
+    },
+    onSuccess: (rutinaCompletada, rutinaAsignadaId) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rutinas/completadas'] });
+      const rutina = rutinasUsuario.find((r: RutinaAsignada) => r.id === rutinaAsignadaId);
+      if (rutina) {
+        setActiveWorkout({ rutina, rutinaCompletada });
+      }
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo iniciar la rutina",
+        variant: "destructive",
+      });
+    }
+  });
+
+  const form = useForm<InsertRutina>({
+    resolver: zodResolver(insertRutinaSchema),
+    defaultValues: {
+      nombre: "",
+      descripcion: "",
+      dificultad: "intermedio",
+      ejercicios: [],
+      imagenUrl: "",
+      tiempoEstimado: 60,
+      creadoPor: user?.id,
+      esPublica: false
+    },
+  });
+
+  // Obtener rutinas del día actual
+  const rutinasDelDia = rutinasUsuario.filter((rutina: RutinaAsignada) => {
+    const today = format(selectedDate, 'EEEE', { locale: es }).toLowerCase();
+    return rutina.diaSemana === today && rutina.activa;
+  });
+
+  // Verificar si hay rutina completada hoy
+  const rutinaCompletadaHoy = (rutinaAsignadaId: number) => {
+    const today = format(selectedDate, 'yyyy-MM-dd');
+    return rutinasCompletadas.find((rc: RutinaCompletada) => 
+      rc.rutinaAsignadaId === rutinaAsignadaId && 
+      format(parseISO(rc.fecha), 'yyyy-MM-dd') === today
+    );
+  };
+
+  // Generar días de la semana
+  const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
+  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+
+  if (activeWorkout) {
+    return (
+      <ActiveWorkout
+        rutina={activeWorkout.rutina}
+        rutinaCompletada={activeWorkout.rutinaCompletada}
+        onClose={() => setActiveWorkout(null)}
+        onComplete={() => {
+          setActiveWorkout(null);
+          queryClient.invalidateQueries({ queryKey: ['/api/rutinas/completadas'] });
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50 p-4 pb-20">
+      <div className="max-w-md mx-auto space-y-6">
+        {/* Header */}
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">Rutinas</h1>
+          <p className="text-gray-600">Gestiona y realiza tus entrenamientos</p>
+        </div>
+
+        {user?.rol === 'entrenador' && (
+          <div className="flex justify-end">
+            <Dialog open={showCreateModal} onOpenChange={setShowCreateModal}>
+              <DialogTrigger asChild>
+                <Button className="bg-blue-600 hover:bg-blue-700">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Nueva Rutina
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>Crear Nueva Rutina</DialogTitle>
+                  <DialogDescription>
+                    Diseña una rutina de entrenamiento personalizada
+                  </DialogDescription>
+                </DialogHeader>
+                {/* Form para crear rutina - implementación similar a dietas */}
+              </DialogContent>
+            </Dialog>
+          </div>
+        )}
+
+        <Tabs defaultValue="calendario" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="calendario">Calendario</TabsTrigger>
+            <TabsTrigger value="rutinas">Mis Rutinas</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="calendario" className="space-y-4">
+            {/* Calendario semanal */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedDate(addDays(selectedDate, -7))}
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  <CardTitle className="text-lg">
+                    {format(weekStart, "d 'de' MMMM", { locale: es })} - {format(addDays(weekStart, 6), "d 'de' MMMM", { locale: es })}
+                  </CardTitle>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedDate(addDays(selectedDate, 7))}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-7 gap-1">
+                  {weekDays.map((day) => {
+                    const dayName = format(day, 'EEEE', { locale: es }).toLowerCase();
+                    const rutinasDelDia = rutinasUsuario.filter((r: RutinaAsignada) => 
+                      r.diaSemana === dayName && r.activa
+                    );
+                    const isSelected = isSameDay(day, selectedDate);
+                    const hasCompletedRoutine = rutinasDelDia.some((r: RutinaAsignada) => 
+                      rutinaCompletadaHoy(r.id)?.completada
+                    );
+
+                    return (
+                      <button
+                        key={day.toString()}
+                        onClick={() => setSelectedDate(day)}
+                        className={`p-2 text-center rounded-lg transition-colors ${
+                          isSelected
+                            ? 'bg-blue-600 text-white'
+                            : hasCompletedRoutine
+                            ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                            : rutinasDelDia.length > 0
+                            ? 'bg-orange-100 text-orange-800 hover:bg-orange-200'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
+                      >
+                        <div className="text-xs font-medium">
+                          {format(day, 'EEE', { locale: es })}
+                        </div>
+                        <div className="text-lg font-bold">
+                          {format(day, 'd')}
+                        </div>
+                        {rutinasDelDia.length > 0 && (
+                          <div className="flex justify-center mt-1">
+                            <div className={`w-2 h-2 rounded-full ${
+                              hasCompletedRoutine ? 'bg-green-500' : 'bg-orange-500'
+                            }`} />
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Rutinas del día seleccionado */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-gray-900">
+                Rutinas para {format(selectedDate, "EEEE d 'de' MMMM", { locale: es })}
+              </h3>
+              
+              {rutinasDelDia.length === 0 ? (
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-600">No tienes rutinas asignadas para este día</p>
+                    <p className="text-sm text-gray-500 mt-1">¡Perfecto día para descansar!</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                rutinasDelDia.map((rutina: RutinaAsignada) => {
+                  const completada = rutinaCompletadaHoy(rutina.id);
+                  
+                  return (
+                    <Card key={rutina.id} className={`${completada?.completada ? 'bg-green-50 border-green-200' : ''}`}>
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <h4 className="font-semibold text-gray-900">{rutina.rutina.nombre}</h4>
+                              {completada?.completada && (
+                                <Badge variant="secondary" className="bg-green-100 text-green-800">
+                                  <Check className="w-3 h-3 mr-1" />
+                                  Completada
+                                </Badge>
+                              )}
+                            </div>
+                            
+                            <p className="text-sm text-gray-600 mb-3">{rutina.rutina.descripcion}</p>
+                            
+                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                              <div className="flex items-center">
+                                <Clock className="w-3 h-3 mr-1" />
+                                {rutina.rutina.tiempoEstimado}min
+                              </div>
+                              <div className="flex items-center">
+                                <Dumbbell className="w-3 h-3 mr-1" />
+                                {rutina.rutina.ejercicios?.length || 0} ejercicios
+                              </div>
+                              <Badge variant="outline" className="text-xs">
+                                {rutina.rutina.dificultad}
+                              </Badge>
+                            </div>
+                          </div>
+                          
+                          <div className="ml-4">
+                            {completada?.completada ? (
+                              <div className="text-center">
+                                <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center mb-1">
+                                  <Check className="w-6 h-6" />
+                                </div>
+                                <span className="text-xs text-green-600 font-medium">Hecho</span>
+                              </div>
+                            ) : (
+                              <Button
+                                onClick={() => iniciarRutinaMutation.mutate(rutina.id)}
+                                disabled={iniciarRutinaMutation.isPending}
+                                className="bg-blue-600 hover:bg-blue-700"
+                              >
+                                <Play className="w-4 h-4 mr-2" />
+                                Iniciar
+                              </Button>
+                            )}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })
+              )}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="rutinas" className="space-y-4">
+            {/* Lista de todas las rutinas asignadas */}
+            <div className="space-y-4">
+              {rutinasUsuario.length === 0 ? (
+                <Card>
+                  <CardContent className="p-6 text-center">
+                    <Dumbbell className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-600">No tienes rutinas asignadas</p>
+                    <p className="text-sm text-gray-500 mt-1">Tu entrenador te asignará rutinas pronto</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                rutinasUsuario.map((rutina: RutinaAsignada) => (
+                  <Card key={rutina.id}>
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-gray-900 mb-1">{rutina.rutina.nombre}</h4>
+                          <p className="text-sm text-gray-600 mb-2">{rutina.rutina.descripcion}</p>
+                          
+                          <div className="flex items-center gap-4 text-xs text-gray-500 mb-2">
+                            <div className="flex items-center">
+                              <Calendar className="w-3 h-3 mr-1" />
+                              {rutina.diaSemana.charAt(0).toUpperCase() + rutina.diaSemana.slice(1)}
+                            </div>
+                            <div className="flex items-center">
+                              <Clock className="w-3 h-3 mr-1" />
+                              {rutina.rutina.tiempoEstimado}min
+                            </div>
+                            <div className="flex items-center">
+                              <Dumbbell className="w-3 h-3 mr-1" />
+                              {rutina.rutina.ejercicios?.length || 0} ejercicios
+                            </div>
+                          </div>
+                          
+                          <Badge variant="outline" className="text-xs">
+                            {rutina.rutina.dificultad}
+                          </Badge>
+                        </div>
+                        
+                        {rutina.rutina.imagenUrl && (
+                          <img 
+                            src={rutina.rutina.imagenUrl} 
+                            alt={rutina.rutina.nombre}
+                            className="w-16 h-16 object-cover rounded-lg ml-4"
+                          />
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
+  );
+}

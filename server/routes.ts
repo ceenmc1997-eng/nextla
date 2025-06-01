@@ -348,6 +348,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Rutinas completadas
+  app.get('/api/rutinas/completadas', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const rutinasCompletadas = await storage.getRutinasCompletadas(userId);
+      res.json(rutinasCompletadas);
+    } catch (error) {
+      console.error("Error al obtener rutinas completadas:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  app.post('/api/rutinas/iniciar', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { rutinaAsignadaId } = req.body;
+      
+      const rutinaIniciada = await storage.iniciarRutina(userId, rutinaAsignadaId);
+      res.json(rutinaIniciada);
+    } catch (error) {
+      console.error("Error al iniciar rutina:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  app.patch('/api/rutinas/:rutinaCompletadaId/ejercicio/:ejercicioId', requireAuth, async (req: any, res) => {
+    try {
+      const { rutinaCompletadaId, ejercicioId } = req.params;
+      const { completado } = req.body;
+      
+      const rutina = await storage.actualizarEjercicioCompletado(
+        parseInt(rutinaCompletadaId), 
+        parseInt(ejercicioId), 
+        completado
+      );
+      res.json(rutina);
+    } catch (error) {
+      console.error("Error al actualizar ejercicio:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  app.post('/api/rutinas/completar', requireAuth, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const data = req.body;
+      
+      const rutina = await storage.marcarRutinaCompletada({
+        ...data,
+        usuarioId: userId,
+        fecha: new Date(data.fecha)
+      });
+      res.json(rutina);
+    } catch (error) {
+      console.error("Error al completar rutina:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // Configurar WebSocket para chat en tiempo real
