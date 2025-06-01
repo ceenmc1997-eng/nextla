@@ -32,7 +32,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900">
+    <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
       
       <main className="pb-20">

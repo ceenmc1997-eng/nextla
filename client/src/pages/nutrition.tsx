@@ -240,12 +240,16 @@ export default function Nutrition() {
   }
 
   return (
-    <div className="container mx-auto p-4 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Gestión de Nutrición</h1>
-          <p className="text-muted-foreground">Crea y asigna planes de dieta personalizados</p>
-        </div>
+    <div className="min-h-screen bg-gray-50">
+      <MobileHeader user={user} />
+      
+      <main className="pb-20">
+        <div className="container mx-auto p-4 space-y-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold">Gestión de Nutrición</h1>
+              <p className="text-muted-foreground">Crea y asigna planes de dieta personalizados</p>
+            </div>
         <div className="flex gap-2">
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger asChild>
@@ -681,6 +685,10 @@ export default function Nutrition() {
           </Form>
         </DialogContent>
       </Dialog>
+        </div>
+      </main>
+      
+      <BottomNavigation currentPath="/nutrition" />
     </div>
   );
 }
@@ -693,7 +701,7 @@ function UserNutritionView({ user }: { user: User }) {
   const [showDietDetails, setShowDietDetails] = useState(false);
   const [selectedDietForDay, setSelectedDietForDay] = useState<any>(null);
 
-  const { data: dietas, isLoading: dietasLoading } = useQuery({
+  const { data: dietas } = useQuery({
     queryKey: ["/api/dietas/usuario", user.id],
     enabled: !!user.id
   });
@@ -705,13 +713,10 @@ function UserNutritionView({ user }: { user: User }) {
 
   const completarDietaMutation = useMutation({
     mutationFn: async (data: { dietaAsignadaId: number; fecha: Date; notas?: string }) => {
-      return await apiRequest("/api/dietas/completar", {
-        method: "POST",
-        body: JSON.stringify({
-          ...data,
-          usuarioId: user.id,
-          fecha: data.fecha.toISOString()
-        })
+      return await apiRequest("/api/dietas/completar", "POST", {
+        ...data,
+        usuarioId: user.id,
+        fecha: data.fecha.toISOString()
       });
     },
     onSuccess: () => {
@@ -736,7 +741,7 @@ function UserNutritionView({ user }: { user: User }) {
   const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
 
   const getDietForDate = (date: Date) => {
-    if (!dietas) return null;
+    if (!dietas || !Array.isArray(dietas)) return null;
     
     return dietas.find((dietaAsig: any) => {
       const fechaInicio = dietaAsig.fechaInicio ? new Date(dietaAsig.fechaInicio) : null;
@@ -750,7 +755,7 @@ function UserNutritionView({ user }: { user: User }) {
   };
 
   const isDietCompleted = (date: Date, dietaAsignadaId: number) => {
-    if (!dietasCompletadas) return false;
+    if (!dietasCompletadas || !Array.isArray(dietasCompletadas)) return false;
     
     return dietasCompletadas.some((completada: any) => 
       completada.dietaAsignadaId === dietaAsignadaId && 
@@ -792,7 +797,7 @@ function UserNutritionView({ user }: { user: User }) {
       </div>
 
       {/* Alerta si hay dietas sin completar */}
-      {dietas && dietas.some((dietaAsig: any) => {
+      {dietas && Array.isArray(dietas) && dietas.some((dietaAsig: any) => {
         const yesterday = new Date();
         yesterday.setDate(yesterday.getDate() - 1);
         return shouldShowAlert(yesterday, dietaAsig.id);
@@ -857,7 +862,7 @@ function UserNutritionView({ user }: { user: User }) {
               </div>
             </div>
             
-            {dietaHoy.dieta?.comidas && (
+            {dietaHoy.dieta?.comidas && Array.isArray(dietaHoy.dieta.comidas) && (
               <div className="mt-4">
                 <h4 className="font-semibold mb-2">Comidas de Hoy</h4>
                 <div className="grid gap-2">
@@ -1015,7 +1020,7 @@ function UserNutritionView({ user }: { user: User }) {
                 </div>
               </div>
               
-              {selectedDietForDay.dieta?.comidas && (
+              {selectedDietForDay.dieta?.comidas && Array.isArray(selectedDietForDay.dieta.comidas) && (
                 <div>
                   <h4 className="font-semibold mb-3">Plan de Comidas</h4>
                   <div className="space-y-4">
