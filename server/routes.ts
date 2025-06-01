@@ -16,7 +16,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar multer para subida de archivos
   const categoriesDir = path.join(process.cwd(), 'uploads', 'categories');
   const chatDir = path.join(process.cwd(), 'uploads', 'chat');
-  
+
   if (!fs.existsSync(categoriesDir)) {
     fs.mkdirSync(categoriesDir, { recursive: true });
   }
@@ -117,12 +117,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const categoriaAnterior = await storage.getCategoria(id);
-      
+
       const categoriaData = insertCategoriaSchema.parse({
         ...req.body,
         imagenUrl: req.file ? `/uploads/categories/${req.file.filename}` : categoriaAnterior?.imagenUrl
       });
-      
+
       const categoria = await storage.updateCategoria(id, categoriaData);
       if (!categoria) {
         return res.status(404).json({ message: "Categoría no encontrada" });
@@ -150,7 +150,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const id = parseInt(req.params.id);
       const categoria = await storage.getCategoria(id);
-      
+
       if (!categoria) {
         return res.status(404).json({ message: "Categoría no encontrada" });
       }
@@ -363,7 +363,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dietas/completar", requireAuth, async (req, res) => {
     try {
       const { usuarioId, dietaAsignadaId, fecha, notas } = req.body;
-      
+
       // Verificar que el usuario solo pueda marcar sus propias dietas
       if (req.user.id !== usuarioId) {
         return res.status(403).json({ message: "Solo puedes marcar tus propias dietas" });
@@ -376,7 +376,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         completada: true,
         notas: notas || null
       });
-      
+
       res.status(201).json(dietaCompletada);
     } catch (error) {
       res.status(500).json({ message: "Error al marcar dieta como completada" });
@@ -401,14 +401,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Datos recibidos para progreso:", req.body);
       console.log("Usuario ID:", req.user.id);
-      
+
       const progresoData = insertProgresoSchema.parse({
         ...req.body,
         usuarioId: req.user.id
       });
-      
+
       console.log("Datos validados:", progresoData);
-      
+
       const progreso = await storage.createProgreso(progresoData);
       res.status(201).json(progreso);
     } catch (error) {
@@ -455,11 +455,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const conversacionId = req.params.conversacionId;
       const [usuarioId, entrenadorId] = conversacionId.split("-").map(Number);
-      
+
       if (req.user.id !== usuarioId && req.user.id !== entrenadorId) {
         return res.status(403).json({ message: "Acceso denegado" });
       }
-      
+
       const mensajes = await storage.getMensajes(conversacionId);
       res.json(mensajes);
     } catch (error) {
@@ -496,20 +496,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/mensajes", requireAuth, async (req, res) => {
+  // Crear mensaje
+  app.post("/api/mensajes", async (req, res) => {
     try {
-      const mensajeData = insertMensajeSchema.parse({
-        ...req.body,
-        remitenteId: req.user.id
-      });
-      const mensaje = await storage.createMensaje(mensajeData);
-      res.status(201).json(mensaje);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
-      } else {
-        res.status(500).json({ message: "Error al enviar mensaje" });
+      const { conversacionId, destinatarioId, mensaje, tipo = "texto", archivoUrl, nombreArchivo, tamañoArchivo } = req.body;
+      const userId = req.user?.id;
+
+      console.log("Creating message:", { conversacionId, destinatarioId, mensaje, tipo, userId });
+
+      if (!userId || !conversacionId || !destinatarioId) {
+        return res.status(400).json({ error: "Datos requeridos faltantes" });
       }
+
+      if (!mensaje && !archivoUrl) {
+        return res.status(400).json({ error: "El mensaje debe contener texto o archivo" });
+      }
+
+      const nuevoMensaje = await storage.createMensaje({
+        conversacionId,
+        remitenteId: userId,
+        destinatarioId,
+        mensaje: mensaje || null,
+        tipo,
+        archivoUrl: archivoUrl || null,
+        nombreArchivo: nombreArchivo || null,
+        tamañoArchivo: tamañoArchivo || null
+      });
+
+      console.log("Message created:", nuevoMensaje);
+
+      // Notificar via WebSocket
+      if (clients.has(destinatarioId)) {
+        const clientWs = clients.get(destinatarioId);
+        if (clientWs && clientWs.readyState === WebSocket.OPEN) {
+          clientWs.send(JSON.stringify({
+            type: "new_message",
+            mensaje: nuevoMensaje
+          }));
+        }
+      }
+
+      res.status(201).json(nuevoMensaje);
+    } catch (error) {
+      console.error("Error creating message:", error);
+      res.status(500).json({ error: "Error interno del servidor" });
     }
   });
 
@@ -593,7 +623,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.id;
       const { rutinaAsignadaId } = req.body;
-      
+
       const rutinaIniciada = await storage.iniciarRutina(userId, rutinaAsignadaId);
       res.json(rutinaIniciada);
     } catch (error) {
@@ -606,7 +636,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { rutinaCompletadaId, ejercicioId } = req.params;
       const { completado } = req.body;
-      
+
       const rutina = await storage.actualizarEjercicioCompletado(
         parseInt(rutinaCompletadaId), 
         parseInt(ejercicioId), 
@@ -623,7 +653,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.id;
       const data = req.body;
-      
+
       const rutina = await storage.marcarRutinaCompletada({
         ...data,
         usuarioId: userId,
@@ -640,7 +670,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Configurar WebSocket para chat en tiempo real
   const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
-  
+
   const clients = new Map<number, WebSocket>();
   const userStatus = new Map<number, { online: boolean; lastSeen: Date }>();
 
@@ -650,17 +680,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     ws.on("message", async (data) => {
       try {
         const message = JSON.parse(data.toString());
-        
+
         if (message.type === "authenticate") {
           userId = message.userId;
           clients.set(userId, ws);
           userStatus.set(userId, { online: true, lastSeen: new Date() });
           console.log(`Usuario ${userId} conectado al chat`);
-          
+
           // Notificar a otros usuarios que este usuario está online
           broadcastUserStatus(userId, true);
         }
-        
+
         if (message.type === "chat_message" && userId) {
           // Guardar mensaje en base de datos
           const mensajeData = {
@@ -669,9 +699,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             destinatarioId: message.destinatarioId,
             mensaje: message.mensaje
           };
-          
+
           const nuevoMensaje = await storage.createMensaje(mensajeData);
-          
+
           // Enviar mensaje al destinatario si está conectado
           const destinatarioWs = clients.get(message.destinatarioId);
           if (destinatarioWs && destinatarioWs.readyState === WebSocket.OPEN) {
@@ -680,7 +710,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               mensaje: nuevoMensaje
             }));
           }
-          
+
           // Confirmar envío al remitente
           if (ws.readyState === WebSocket.OPEN) {
             ws.send(JSON.stringify({
@@ -699,7 +729,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         clients.delete(userId);
         userStatus.set(userId, { online: false, lastSeen: new Date() });
         console.log(`Usuario ${userId} desconectado del chat`);
-        
+
         // Notificar a otros usuarios que este usuario está offline
         broadcastUserStatus(userId, false);
       }

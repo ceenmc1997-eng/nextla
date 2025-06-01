@@ -169,16 +169,16 @@ export default function CoachPage() {
 
   // Funciones
   const handleSendMessage = async () => {
-    if (!conversationId) return;
+    if (!conversationId || (!message.trim() && !archivoSeleccionado)) return;
 
-    if (archivoSeleccionado) {
-      try {
+    try {
+      if (archivoSeleccionado) {
         const uploadResult = await uploadFileMutation.mutateAsync(archivoSeleccionado);
 
         const [usuarioId, entrenadorId] = conversationId.split("-").map(Number);
         const destinatarioId = user?.id === usuarioId ? entrenadorId : usuarioId;
 
-        await sendMessageMutation.mutateAsync({
+        const messageData = {
           conversacionId: conversationId,
           destinatarioId: destinatarioId,
           mensaje: message.trim() || null,
@@ -186,23 +186,28 @@ export default function CoachPage() {
           archivoUrl: uploadResult.url,
           nombreArchivo: uploadResult.nombre,
           tamañoArchivo: uploadResult.tamaño
-        });
-      } catch (error) {
-        toast({
-          title: "Error",
-          description: "No se pudo subir el archivo",
-          variant: "destructive",
-        });
-      }
-    } else if (message.trim()) {
-      const [usuarioId, entrenadorId] = conversationId.split("-").map(Number);
-      const destinatarioId = user?.id === usuarioId ? entrenadorId : usuarioId;
+        };
 
-      await sendMessageMutation.mutateAsync({
-        conversacionId: conversationId,
-        destinatarioId: destinatarioId,
-        mensaje: message.trim(),
-        tipo: "texto"
+        await sendMessageMutation.mutateAsync(messageData);
+      } else {
+        const [usuarioId, entrenadorId] = conversationId.split("-").map(Number);
+        const destinatarioId = user?.id === usuarioId ? entrenadorId : usuarioId;
+
+        const messageData = {
+          conversacionId: conversationId,
+          destinatarioId: destinatarioId,
+          mensaje: message.trim(),
+          tipo: "texto"
+        };
+
+        await sendMessageMutation.mutateAsync(messageData);
+      }
+    } catch (error) {
+      console.error("Error sending message:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo enviar el mensaje",
+        variant: "destructive",
       });
     }
   };
@@ -420,54 +425,7 @@ export default function CoachPage() {
         </div>
       </div>
 
-      {/* Input de mensaje */}
-      <div className="px-4 py-4 bg-white border-t border-gray-200">
-        <div className="flex items-end space-x-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,video/*,.pdf,.doc,.docx,.txt"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-
-          <Button 
-            variant="ghost" 
-            size="sm" 
-            className="rounded-full flex-shrink-0 mb-1"
-            onClick={() => fileInputRef.current?.click()}
-          >
-            <Paperclip className="w-4 h-4" />
-          </Button>
-
-          <div className="flex-1 relative">
-            <Input
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Escribe un mensaje..."
-              className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
-              disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
-            />
-            <Button
-              variant="ghost"
-              size="sm"
-              className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
-              onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-            >
-              <Smile className="w-4 h-4" />
-            </Button>
-          </div>
-
-          <Button
-            className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
-            onClick={handleSendMessage}
-            disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
-          >
-            <Send className="w-4 h-4" />
-          </Button>
-        </div>
-      </div>
+      
 
       {/* Alerta de retención de datos */}
       <div className="px-4 py-2 bg-yellow-50 border-b border-yellow-200">
@@ -480,8 +438,110 @@ export default function CoachPage() {
         </div>
       </div>
 
+      {/* Input de mensaje - Movido arriba del menú móvil */}
+      {!esEntrenador && (
+        <div className="fixed bottom-16 left-0 right-0 px-4 py-4 bg-white border-t border-gray-200 z-20">
+          <div className="flex items-end space-x-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+              onChange={handleFileSelect}
+              className="hidden"
+            />
+
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="rounded-full flex-shrink-0 mb-1"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Paperclip className="w-4 h-4" />
+            </Button>
+
+            <div className="flex-1 relative">
+              <Input
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Escribe un mensaje..."
+                className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
+                disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
+                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              >
+                <Smile className="w-4 h-4" />
+              </Button>
+            </div>
+
+            <Button
+              className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
+              onClick={handleSendMessage}
+              disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* Input para entrenadores */}
+      {esEntrenador && (
+        <div className="px-4 py-4 bg-white border-t border-gray-200">
+          <div className="flex items-end space-x-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+              onChange={handleFileSelect}
+              className="hidden"
+            />
+
+            <Button 
+              variant="ghost" 
+              size="sm" 
+              className="rounded-full flex-shrink-0 mb-1"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Paperclip className="w-4 h-4" />
+            </Button>
+
+            <div className="flex-1 relative">
+              <Input
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Escribe un mensaje..."
+                className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
+                disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+              />
+              <Button
+                variant="ghost"
+                size="sm"
+                className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
+                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+              >
+                <Smile className="w-4 h-4" />
+              </Button>
+            </div>
+
+            <Button
+              className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
+              onClick={handleSendMessage}
+              disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Mensajes */}
-      <div className={`flex-1 px-4 py-4 space-y-4 overflow-y-auto bg-gray-50 ${!esEntrenador ? 'pb-32' : ''}`} style={{ maxHeight: !esEntrenador ? 'calc(100vh - 240px)' : 'calc(100vh - 180px)' }}>
+      <div className={`flex-1 px-4 py-4 space-y-4 overflow-y-auto bg-gray-50 ${!esEntrenador ? 'pb-36' : ''}`} style={{ maxHeight: !esEntrenador ? 'calc(100vh - 300px)' : 'calc(100vh - 240px)' }}>
         {loadingMessages ? (
           <div className="space-y-4">
             {[...Array(8)].map((_, i) => (
@@ -573,7 +633,7 @@ export default function CoachPage() {
 
       {/* Archivo seleccionado preview */}
       {archivoSeleccionado && (
-        <div className="px-4 py-2 bg-blue-50 border-t border-blue-200">
+        <div className={`px-4 py-2 bg-blue-50 border-t border-blue-200 ${!esEntrenador ? 'fixed bottom-32 left-0 right-0 z-20' : ''}`}>
           <div className="flex items-center space-x-3">
             <div className="flex-1">
               <p className="text-sm font-medium text-blue-900">{archivoSeleccionado.name}</p>
@@ -593,7 +653,7 @@ export default function CoachPage() {
 
       {/* Selector de emojis */}
       {showEmojiPicker && (
-        <div className="px-4 py-2 bg-white border-t border-gray-200">
+        <div className={`px-4 py-2 bg-white border-t border-gray-200 ${!esEntrenador ? 'fixed bottom-32 left-0 right-0 z-20' : ''}`}>
           <div className="grid grid-cols-10 gap-2 max-h-32 overflow-y-auto">
             {commonEmojis.map((emoji, index) => (
               <button
