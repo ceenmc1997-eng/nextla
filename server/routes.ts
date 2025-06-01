@@ -454,9 +454,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Rutas de mensajes
-  app.get("/api/mensajes/:conversacionId", requireAuth, async (req, res) => {
+  app.get("/api/mensajes", requireAuth, async (req, res) => {
     try {
-      const conversacionId = req.params.conversacionId;
+      const conversacionId = req.query.conversacionId as string;
+      if (!conversacionId) {
+        return res.status(400).json({ message: "conversacionId es requerido" });
+      }
+      
       const [usuarioId, entrenadorId] = conversacionId.split("-").map(Number);
 
       if (req.user.id !== usuarioId && req.user.id !== entrenadorId) {
@@ -464,8 +468,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const mensajes = await storage.getMensajes(conversacionId);
+      console.log(`Retornando ${mensajes.length} mensajes para conversación ${conversacionId}`);
       res.json(mensajes);
     } catch (error) {
+      console.error("Error al obtener mensajes:", error);
       res.status(500).json({ message: "Error al obtener mensajes" });
     }
   });

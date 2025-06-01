@@ -86,9 +86,20 @@ export default function CoachPage() {
   });
 
   // Query para mensajes de la conversación seleccionada
-  const { data: messages, isLoading: loadingMessages } = useQuery({
+  const { data: messages, isLoading: loadingMessages, refetch: refetchMessages } = useQuery({
     queryKey: ["/api/mensajes", conversationId],
-    enabled: !!conversationId
+    queryFn: async () => {
+      if (!conversationId) return [];
+      const response = await fetch(`/api/mensajes?conversacionId=${conversationId}`, {
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error('Error al cargar mensajes');
+      }
+      return response.json();
+    },
+    enabled: !!conversationId,
+    refetchInterval: 1000 // Refrescar cada segundo para ver mensajes nuevos
   });
 
   // Query para estado del entrenador (solo usuarios)
@@ -104,8 +115,11 @@ export default function CoachPage() {
       const res = await apiRequest("POST", "/api/mensajes", messageData);
       return await res.json();
     },
-    onSuccess: (newMessage) => {
-      queryClient.invalidateQueries({ queryKey: ["/api/mensajes", conversationId] });
+    onSuccess: async (newMessage) => {
+      // Refrescar inmediatamente los mensajes
+      await queryClient.invalidateQueries({ queryKey: ["/api/mensajes", conversationId] });
+      await refetchMessages();
+      
       if (esEntrenador) {
         queryClient.invalidateQueries({ queryKey: ["/api/conversaciones"] });
       }
