@@ -11,26 +11,20 @@ interface TodayScheduleProps {
 
 export default function TodaySchedule({ userId, onStartWorkout }: TodayScheduleProps) {
   const today = new Date().toISOString().split('T')[0];
-
+  
   const { data: eventos, isLoading } = useQuery({
     queryKey: ["/api/calendario", userId, { fecha: today }],
     enabled: !!userId
   });
 
-  const { data: rutinas, isLoading: isLoadingRutinas, error: errorRutinas } = useQuery({
+  const { data: rutinas } = useQuery({
     queryKey: ["/api/rutinas/usuario", userId],
-    enabled: !!userId,
-    retry: 1,
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false
+    enabled: !!userId
   });
 
-  const { data: dietas, isLoading: isLoadingDietas, error: errorDietas } = useQuery({
+  const { data: dietas } = useQuery({
     queryKey: ["/api/dietas/usuario", userId],
-    enabled: !!userId,
-    retry: 1,
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false
+    enabled: !!userId
   });
 
   const formatDate = (date: Date) => {
@@ -65,7 +59,7 @@ export default function TodaySchedule({ userId, onStartWorkout }: TodayScheduleP
           Ver calendario <ArrowRight className="ml-1 w-3 h-3" />
         </Button>
       </div>
-
+      
       <div className="space-y-3">
         {/* Entrenamiento programado */}
         {rutinas && rutinas.length > 0 && (

@@ -3,21 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, Utensils, Flame, Target } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useLocation } from "wouter";
 
 interface NutritionPlanProps {
   userId: number;
 }
 
 export default function NutritionPlan({ userId }: NutritionPlanProps) {
-  const [, setLocation] = useLocation();
-  
-  const { data: dietas, isLoading, error } = useQuery({
+  const { data: dietas, isLoading } = useQuery({
     queryKey: ["/api/dietas/usuario", userId],
-    enabled: !!userId,
-    retry: 1,
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false
+    enabled: !!userId
   });
 
   if (isLoading) {
@@ -43,28 +37,6 @@ export default function NutritionPlan({ userId }: NutritionPlanProps) {
                 <Skeleton key={i} className="h-6 w-full" />
               ))}
             </div>
-          </CardContent>
-        </Card>
-      </section>
-    );
-  }
-
-  if (error) {
-    return (
-      <section className="px-4 py-4">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-bold text-foreground">Plan Nutricional</h3>
-        </div>
-        <Card>
-          <CardContent className="p-8 text-center">
-            <Utensils className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h4 className="font-semibold mb-2">Error al cargar el plan nutricional</h4>
-            <p className="text-sm text-muted-foreground mb-4">
-              No se pudo conectar con el servidor
-            </p>
-            <Button variant="outline" onClick={() => setLocation("/nutrition")}>
-              Ir a nutrición
-            </Button>
           </CardContent>
         </Card>
       </section>
@@ -114,7 +86,7 @@ export default function NutritionPlan({ userId }: NutritionPlanProps) {
             <p className="text-sm text-muted-foreground mb-4">
               Tu entrenador aún no te ha asignado un plan nutricional
             </p>
-            <Button variant="outline" onClick={() => setLocation("/nutrition")}>
+            <Button variant="outline">
               Solicitar plan nutricional
             </Button>
           </CardContent>
@@ -127,12 +99,7 @@ export default function NutritionPlan({ userId }: NutritionPlanProps) {
     <section className="px-4 py-4">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-foreground">Plan Nutricional de Hoy</h3>
-        <Button 
-          variant="ghost" 
-          size="sm" 
-          className="text-primary text-sm font-medium"
-          onClick={() => setLocation("/nutrition")}
-        >
+        <Button variant="ghost" size="sm" className="text-primary text-sm font-medium">
           Ver completo <ArrowRight className="ml-1 w-3 h-3" />
         </Button>
       </div>

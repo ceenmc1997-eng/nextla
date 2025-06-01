@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User, BarChart3 } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Timer, Activity, Calendar, Target, Users, Zap } from "lucide-react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -18,7 +18,6 @@ import {
   Title,
   Tooltip,
   Legend,
-  Filler,
 } from "chart.js";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -30,8 +29,7 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend,
-  Filler
+  Legend
 );
 
 interface ProgressChartProps {
@@ -42,8 +40,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingProgress, setEditingProgress] = useState<any>(null);
-  const [selectedDate, setSelectedDate] = useState("");
-  const [currentStep, setCurrentStep] = useState(1);
+  const [timeUntilNext, setTimeUntilNext] = useState("");
   const [formData, setFormData] = useState({
     peso: "",
     porcentajeGrasa: "",
@@ -53,7 +50,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     cintura: "",
     cadera: "",
     muslo: "",
-    notas: ""
+    notas: "",
+    fecha: new Date().toISOString().split('T')[0]
   });
 
   const { toast } = useToast();
@@ -65,65 +63,63 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     enabled: !!userId
   });
 
-  const hasData = progreso && Array.isArray(progreso) && progreso.length > 0;
-
-  // Generar fechas disponibles (hoy y 5 días anteriores)
-  const generateAvailableDates = () => {
-    const dates = [];
-    const today = new Date();
-
-    for (let i = 0; i <= 5; i++) {
-      const date = new Date(today);
-      date.setDate(date.getDate() - i);
-      dates.push({
-        date: date.toISOString().split('T')[0],
-        label: i === 0 ? 'Hoy' : i === 1 ? 'Ayer' : `Hace ${i} días`,
-        dayName: date.toLocaleDateString('es-ES', { weekday: 'short' }),
-        dayNumber: date.getDate(),
-        isToday: i === 0
-      });
-    }
-    return dates;
-  };
-
-  const availableDates = generateAvailableDates();
-
+  // Countdown timer para el próximo registro
   useEffect(() => {
-    if (!selectedDate) {
-      setSelectedDate(availableDates[0].date);
-    }
-  }, [availableDates]);
+    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return;
 
-  const canEditRecent = () => {
-    console.log('canEditRecent check - hasData:', hasData);
-    console.log('canEditRecent check - progreso:', progreso);
+    const updateCountdown = () => {
+      const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+      const lastProgressDate = new Date(sortedProgreso[0].fecha);
+      const nextAllowedDate = new Date(lastProgressDate);
+      nextAllowedDate.setDate(nextAllowedDate.getDate() + 15);
+      
+      const now = new Date();
+      const timeDiff = nextAllowedDate.getTime() - now.getTime();
+      
+      if (timeDiff <= 0) {
+        setTimeUntilNext("¡Ya puedes registrar nuevo progreso!");
+        return;
+      }
 
-    if (!hasData) {
-      console.log('canEditRecent returning false - no data');
-      return false;
-    }
+      const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
 
-    const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
-    const lastProgressDate = new Date(sortedProgreso[0].fecha);
-    const today = new Date();
-    const daysDiff = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
+      if (days > 0) {
+        setTimeUntilNext(`${days} días ${hours}h`);
+      } else if (hours > 0) {
+        setTimeUntilNext(`${hours} horas restantes`);
+      } else {
+        setTimeUntilNext("Menos de 1 hora");
+      }
+    };
 
-    console.log('canEditRecent - lastProgressDate:', lastProgressDate);
-    console.log('canEditRecent - today:', today);
-    console.log('canEditRecent - daysDiff:', daysDiff);
-    console.log('canEditRecent - can edit:', daysDiff <= 7);
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 60000);
+    return () => clearInterval(interval);
+  }, [progreso]);
 
-    return daysDiff <= 7;
-  };
+  const hasData = progreso && Array.isArray(progreso) && progreso.length > 0;
 
   const canAddNewProgress = () => {
     if (!hasData) return true;
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
-    const daysDiff = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-    return daysDiff >= 15;
+    const daysSinceLastProgress = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
+    return daysSinceLastProgress >= 15;
   };
+
+  const canEditRecent = () => {
+    if (!hasData) return false;
+    const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+    const lastProgressDate = new Date(sortedProgreso[0].fecha);
+    const today = new Date();
+    const daysSinceLastProgress = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
+    return daysSinceLastProgress <= 7;
+  };
+
+  const canAdd = canAddNewProgress();
+  const canEdit = canEditRecent();
 
   const addProgressMutation = useMutation({
     mutationFn: async (data: any) => {
@@ -140,14 +136,14 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       setIsDialogOpen(false);
       resetForm();
       toast({
-        title: isEditMode ? "Progreso actualizado" : "Progreso registrado",
-        description: isEditMode ? "Datos actualizados correctamente" : "Nuevo registro guardado exitosamente"
+        title: isEditMode ? "✅ Progreso actualizado" : "✅ Progreso registrado",
+        description: isEditMode ? "Tus datos han sido actualizados con éxito" : "Tu progreso ha sido guardado correctamente"
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: `No se pudo ${isEditMode ? 'actualizar' : 'guardar'} el progreso`,
+        title: "❌ Error",
+        description: `No se pudo ${isEditMode ? 'actualizar' : 'guardar'} el progreso. Intenta nuevamente.`,
         variant: "destructive"
       });
     }
@@ -161,14 +157,14 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
       toast({
-        title: "Registro eliminado",
-        description: "El progreso ha sido eliminado correctamente"
+        title: "🗑️ Registro eliminado",
+        description: "El progreso ha sido eliminado exitosamente"
       });
     },
     onError: () => {
       toast({
-        title: "Error",
-        description: "No se pudo eliminar el registro",
+        title: "❌ Error",
+        description: "No se pudo eliminar el registro. Intenta nuevamente.",
         variant: "destructive"
       });
     }
@@ -184,65 +180,45 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       cintura: "",
       cadera: "",
       muslo: "",
-      notas: ""
+      notas: "",
+      fecha: new Date().toISOString().split('T')[0]
     });
-    setSelectedDate(availableDates[0].date);
-    setCurrentStep(1);
     setIsEditMode(false);
     setEditingProgress(null);
   };
 
   const handleEditRecent = () => {
-    console.log('handleEditRecent called');
-
-    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) {
-      console.log('No data available');
-      return;
-    }
-
+    if (!hasData) return;
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const mostRecent = sortedProgreso[0];
 
-    console.log('Most recent record:', mostRecent);
-
-    // Resetear todo el estado
     setEditingProgress(mostRecent);
     setIsEditMode(true);
-    setCurrentStep(1);
 
     const medidas = mostRecent.medidas || {};
     setFormData({
-      peso: mostRecent.peso?.toString() || "",
-      porcentajeGrasa: mostRecent.porcentajeGrasa?.toString() || "",
-      masa_muscular: mostRecent.masa_muscular?.toString() || "",
-      brazo: medidas.brazo?.toString() || "",
-      pecho: medidas.pecho?.toString() || "",
-      cintura: medidas.cintura?.toString() || "",
-      cadera: medidas.cadera?.toString() || "",
-      muslo: medidas.muslo?.toString() || "",
-      notas: mostRecent.notas || ""
+      peso: mostRecent.peso || "",
+      porcentajeGrasa: mostRecent.porcentajeGrasa || "",
+      masa_muscular: mostRecent.masa_muscular || "",
+      brazo: medidas.brazo || "",
+      pecho: medidas.pecho || "",
+      cintura: medidas.cintura || "",
+      cadera: medidas.cadera || "",
+      muslo: medidas.muslo || "",
+      notas: mostRecent.notas || "",
+      fecha: mostRecent.fecha || new Date().toISOString().split('T')[0]
     });
 
-    // Convertir fecha a formato YYYY-MM-DD
-    const fechaDate = new Date(mostRecent.fecha);
-    const fechaStr = fechaDate.toISOString().split('T')[0];
-    setSelectedDate(fechaStr);
-
-    console.log('About to open dialog...');
-    // Usar setTimeout para asegurar que el estado se actualice antes de abrir
-    setTimeout(() => {
-      console.log('Opening dialog now');
-      setIsDialogOpen(true);
-    }, 10);
+    setIsDialogOpen(true);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
+    
     if (!formData.peso || formData.peso.trim() === "") {
       toast({
-        title: "Campo requerido",
-        description: "El peso es obligatorio",
+        title: "⚠️ Campo requerido",
+        description: "El peso es obligatorio para continuar",
         variant: "destructive"
       });
       return;
@@ -251,7 +227,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     const pesoNum = parseFloat(formData.peso);
     if (isNaN(pesoNum) || pesoNum <= 0 || pesoNum > 500) {
       toast({
-        title: "Peso inválido",
+        title: "⚠️ Peso inválido",
         description: "Ingresa un peso válido entre 1 y 500 kg",
         variant: "destructive"
       });
@@ -259,69 +235,87 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     }
 
     const medidas = {
-      brazo: formData.brazo ? parseFloat(formData.brazo) : null,
-      pecho: formData.pecho ? parseFloat(formData.pecho) : null,
-      cintura: formData.cintura ? parseFloat(formData.cintura) : null,
-      cadera: formData.cadera ? parseFloat(formData.cadera) : null,
-      muslo: formData.muslo ? parseFloat(formData.muslo) : null
+      brazo: formData.brazo && formData.brazo.trim() !== "" ? parseFloat(formData.brazo) : null,
+      pecho: formData.pecho && formData.pecho.trim() !== "" ? parseFloat(formData.pecho) : null,
+      cintura: formData.cintura && formData.cintura.trim() !== "" ? parseFloat(formData.cintura) : null,
+      cadera: formData.cadera && formData.cadera.trim() !== "" ? parseFloat(formData.cadera) : null,
+      muslo: formData.muslo && formData.muslo.trim() !== "" ? parseFloat(formData.muslo) : null
     };
 
-    const hasMeasurements = Object.values(medidas).some(val => val !== null);
+    const hasMeasurements = Object.values(medidas).some(val => val !== null && !isNaN(val as number));
 
     const progressData = {
       usuarioId: userId,
       peso: formData.peso.trim(),
-      porcentajeGrasa: formData.porcentajeGrasa.trim() || null,
-      masa_muscular: formData.masa_muscular.trim() || null,
+      porcentajeGrasa: formData.porcentajeGrasa && formData.porcentajeGrasa.trim() !== "" ? formData.porcentajeGrasa.trim() : null,
+      masa_muscular: formData.masa_muscular && formData.masa_muscular.trim() !== "" ? formData.masa_muscular.trim() : null,
       medidas: hasMeasurements ? medidas : null,
-      notas: formData.notas.trim() || null,
-      fecha: selectedDate
+      notas: formData.notas && formData.notas.trim() !== "" ? formData.notas.trim() : null,
+      fecha: formData.fecha
     };
 
     addProgressMutation.mutate(progressData);
   };
 
+  // Funciones para obtener métricas profesionales
   const getProgressMetrics = () => {
     if (!hasData) {
       return {
         currentWeight: 0,
-        previousWeight: 0,
-        change: 0,
+        initialWeight: 0,
+        totalChange: 0,
+        weeklyAverage: 0,
+        consistency: 0,
         trend: 'stable',
         lastEntry: null,
+        daysTracking: 0,
         totalEntries: 0
       };
     }
 
     const sortedProgreso = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
     const currentWeight = parseFloat(sortedProgreso[sortedProgreso.length - 1].peso || '0');
-    const previousWeight = sortedProgreso.length > 1 ? parseFloat(sortedProgreso[sortedProgreso.length - 2].peso || '0') : currentWeight;
-    const change = currentWeight - previousWeight;
-
+    const initialWeight = parseFloat(sortedProgreso[0].peso || '0');
+    const totalChange = currentWeight - initialWeight;
+    
+    const firstDate = new Date(sortedProgreso[0].fecha);
+    const lastDate = new Date(sortedProgreso[sortedProgreso.length - 1].fecha);
+    const totalWeeks = Math.max(1, Math.ceil((lastDate.getTime() - firstDate.getTime()) / (1000 * 60 * 60 * 24 * 7)));
+    const weeklyAverage = totalChange / totalWeeks;
+    
+    const expectedEntries = Math.floor(totalWeeks * 0.5);
+    const consistency = Math.min(100, (sortedProgreso.length / Math.max(1, expectedEntries)) * 100);
+    
     let trend = 'stable';
-    if (Math.abs(change) > 0.1) {
-      trend = change > 0 ? 'up' : 'down';
+    if (Math.abs(totalChange) > 0.5) {
+      trend = totalChange > 0 ? 'up' : 'down';
     }
-
+    
     return {
       currentWeight,
-      previousWeight,
-      change,
+      initialWeight,
+      totalChange,
+      weeklyAverage,
+      consistency,
       trend,
       lastEntry: sortedProgreso[sortedProgreso.length - 1],
+      daysTracking: Math.ceil((lastDate.getTime() - firstDate.getTime()) / (1000 * 60 * 60 * 24)),
       totalEntries: sortedProgreso.length
     };
   };
 
   const processChartData = () => {
     if (!hasData) {
-      return { labels: [], datasets: [] };
+      return {
+        labels: [],
+        datasets: []
+      };
     }
 
     const sortedProgreso = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
     const labels = sortedProgreso.map(p => new Date(p.fecha).toLocaleDateString('es-ES', { 
-      day: 'numeric',
-      month: 'short'
+      month: 'short', 
+      day: 'numeric' 
     }));
     const pesos = sortedProgreso.map(p => parseFloat(p.peso || '0'));
 
@@ -329,18 +323,19 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       labels,
       datasets: [
         {
-          label: 'Peso',
+          label: 'Peso (kg)',
           data: pesos,
-          borderColor: '#F59E0B',
-          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          borderColor: '#3B82F6',
+          backgroundColor: 'rgba(59, 130, 246, 0.05)',
           borderWidth: 3,
-          pointBackgroundColor: '#F59E0B',
-          pointBorderColor: '#1F2937',
-          pointBorderWidth: 2,
+          pointBackgroundColor: '#3B82F6',
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 3,
           pointRadius: 6,
           pointHoverRadius: 8,
           tension: 0.4,
-          fill: true
+          fill: true,
+          shadow: true
         }
       ]
     };
@@ -354,15 +349,20 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         display: false
       },
       tooltip: {
-        backgroundColor: '#1F2937',
+        backgroundColor: 'rgba(17, 24, 39, 0.95)',
         titleColor: '#F9FAFB',
         bodyColor: '#F9FAFB',
-        borderColor: '#F59E0B',
+        borderColor: '#3B82F6',
         borderWidth: 1,
         cornerRadius: 12,
         displayColors: false,
-        titleFont: { size: 14 },
-        bodyFont: { size: 13 },
+        titleFont: {
+          size: 14,
+          weight: 'bold'
+        },
+        bodyFont: {
+          size: 13
+        },
         padding: 12
       }
     },
@@ -370,24 +370,42 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       y: {
         beginAtZero: false,
         grid: {
-          color: '#374151',
+          color: 'rgba(156, 163, 175, 0.1)',
           lineWidth: 1
         },
         ticks: {
-          color: '#9CA3AF',
-          font: { size: 11 },
+          color: '#6B7280',
+          font: {
+            size: 12,
+            weight: '500'
+          },
           padding: 8
         },
-        border: { display: false }
+        border: {
+          display: false
+        }
       },
       x: {
-        grid: { display: false },
+        grid: {
+          display: false
+        },
         ticks: {
-          color: '#9CA3AF',
-          font: { size: 11 },
+          color: '#6B7280',
+          font: {
+            size: 12,
+            weight: '500'
+          },
           padding: 8
         },
-        border: { display: false }
+        border: {
+          display: false
+        }
+      }
+    },
+    elements: {
+      point: {
+        hoverBackgroundColor: '#3B82F6',
+        hoverBorderColor: '#ffffff'
       }
     }
   };
@@ -397,489 +415,433 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   if (isLoading) {
     return (
-      <div className="px-4 space-y-4 bg-gray-900 min-h-screen">
+      <section className="px-4 py-6 space-y-6">
         <div className="animate-pulse">
-          <div className="h-6 bg-gray-800 rounded w-32 mb-4"></div>
-          <div className="h-32 bg-gray-800 rounded-3xl mb-4"></div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="h-24 bg-gray-800 rounded-3xl"></div>
-            <div className="h-24 bg-gray-800 rounded-3xl"></div>
+          <div className="h-8 bg-gray-200 rounded-lg w-48 mb-6"></div>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-24 bg-gray-200 rounded-2xl"></div>
+            ))}
           </div>
+          <div className="h-64 bg-gray-200 rounded-2xl"></div>
         </div>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="space-y-6 px-4 pt-4 pb-8 bg-gray-900 min-h-screen text-white">
-      {/* Header Banner - Estilo oscuro profesional */}
-      <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl p-6 text-white relative overflow-hidden border border-gray-700">
-        <div className="relative z-10">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold mb-2">Progreso Corporal</h1>
-              <p className="text-gray-300">
-                {hasData ? `${metrics.totalEntries} registros de seguimiento` : "Comienza tu seguimiento de peso"}
-              </p>
+    <section className="px-4 py-6 space-y-6">
+      {/* Header con título y acciones */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center">
+              <Scale className="w-5 h-5 text-white" />
             </div>
-            <div className="w-16 h-16 bg-yellow-500 rounded-2xl flex items-center justify-center">
-              <Scale className="w-8 h-8 text-gray-900" />
-            </div>
-          </div>
-          {hasData && (
-            <div className="flex items-center space-x-4 mt-4">
-              <div className="flex items-center space-x-2">
-                <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
-                  <Target className="w-5 h-5 text-white" />
+            Progreso Corporal
+          </h1>
+          <p className="text-gray-600 mt-1">Seguimiento profesional de tu evolución física</p>
+        </div>
+        
+        {/* Countdown badge */}
+        {timeUntilNext && !canAdd && (
+          <Badge variant="outline" className="flex items-center gap-2 px-4 py-2 bg-amber-50 border-amber-200 text-amber-800">
+            <Timer className="w-4 h-4" />
+            {timeUntilNext}
+          </Badge>
+        )}
+      </div>
+
+      {/* Métricas principales */}
+      {hasData ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Card className="border-0 shadow-sm bg-gradient-to-br from-blue-50 to-blue-100 overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-blue-500 rounded-2xl flex items-center justify-center">
+                  <Scale className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Peso actual</p>
-                  <p className="text-lg font-bold">{metrics.currentWeight} kg</p>
+                  <p className="text-sm font-medium text-blue-700">Peso Actual</p>
+                  <p className="text-2xl font-bold text-blue-900">{metrics.currentWeight} kg</p>
                 </div>
               </div>
-              <div className="flex items-center space-x-2">
-                <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-sm bg-gradient-to-br from-emerald-50 to-emerald-100 overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${
+                  metrics.trend === 'up' ? 'bg-emerald-500' : 
+                  metrics.trend === 'down' ? 'bg-red-500' : 'bg-gray-500'
+                }`}>
                   {metrics.trend === 'up' ? (
-                    <TrendingUp className="w-5 h-5 text-white" />
+                    <TrendingUp className="w-6 h-6 text-white" />
                   ) : metrics.trend === 'down' ? (
-                    <TrendingDown className="w-5 h-5 text-white" />
+                    <TrendingDown className="w-6 h-6 text-white" />
                   ) : (
-                    <Activity className="w-5 h-5 text-white" />
+                    <Target className="w-6 h-6 text-white" />
                   )}
                 </div>
                 <div>
-                  <p className="text-xs text-gray-400">Tendencia</p>
-                  <p className="text-sm font-semibold">
-                    {metrics.change > 0 ? '+' : ''}{metrics.change.toFixed(1)} kg
+                  <p className="text-sm font-medium text-emerald-700">Cambio Total</p>
+                  <p className={`text-2xl font-bold ${
+                    metrics.trend === 'up' ? 'text-emerald-700' : 
+                    metrics.trend === 'down' ? 'text-red-700' : 'text-gray-700'
+                  }`}>
+                    {metrics.totalChange > 0 ? '+' : ''}{metrics.totalChange.toFixed(1)} kg
                   </p>
                 </div>
               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-sm bg-gradient-to-br from-purple-50 to-purple-100 overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-purple-500 rounded-2xl flex items-center justify-center">
+                  <Activity className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-purple-700">Promedio Semanal</p>
+                  <p className="text-2xl font-bold text-purple-900">
+                    {metrics.weeklyAverage > 0 ? '+' : ''}{metrics.weeklyAverage.toFixed(2)} kg
+                  </p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="border-0 shadow-sm bg-gradient-to-br from-orange-50 to-orange-100 overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 bg-orange-500 rounded-2xl flex items-center justify-center">
+                  <Zap className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-orange-700">Consistencia</p>
+                  <p className="text-2xl font-bold text-orange-900">{Math.round(metrics.consistency)}%</p>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      ) : (
+        <Card className="border-0 shadow-sm bg-gradient-to-br from-gray-50 to-gray-100">
+          <CardContent className="p-12 text-center">
+            <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <Scale className="w-10 h-10 text-white" />
             </div>
-          )}
-        </div>
-        <div className="absolute top-0 right-0 w-32 h-32 opacity-5">
-          <BarChart3 className="w-full h-full" />
-        </div>
-      </div>
-
-      {/* Botones de acción rápida */}
-      {hasData && (
-        <div className="flex gap-3">
-          {canEditRecent() && (
-            <Button 
-              variant="outline"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                console.log('Button clicked!');
-                handleEditRecent();
-              }}
-              className="flex-1 bg-gray-800 border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white shadow-sm h-12 rounded-xl font-semibold transition-all"
-            >
-              <Edit2 className="w-4 h-4 mr-2" />
-              Editar último registro
-            </Button>
-          )}
-
-          {canEditRecent() && (
-            <Button 
-              variant="outline"
-              onClick={() => deleteProgressMutation.mutate(metrics.lastEntry.id)}
-              className="bg-gray-800 border-red-500 text-red-400 hover:bg-red-500 hover:text-white shadow-sm h-12 w-12 rounded-xl transition-all"
-              disabled={deleteProgressMutation.isPending}
-            >
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          )}
-        </div>
+            <h3 className="text-2xl font-bold text-gray-900 mb-3">Comienza tu seguimiento</h3>
+            <p className="text-gray-600 mb-6 max-w-md mx-auto">
+              Registra tu peso y medidas para comenzar a visualizar tu progreso de forma profesional
+            </p>
+          </CardContent>
+        </Card>
       )}
 
-      {/* Estadísticas rápidas */}
-      {hasData && (
-        <div className="grid grid-cols-2 gap-4">
-          <Card className="bg-gray-800 border-gray-700 shadow-lg">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center">
-                  <Target className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <p className="text-xs text-gray-400">Registros</p>
-                  <p className="text-lg font-bold text-white">{metrics.totalEntries}</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-gray-800 border-gray-700 shadow-lg">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
-                  <Calendar className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <p className="text-xs text-gray-400">Último registro</p>
-                  <p className="text-lg font-bold text-white">
-                    {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES', { 
-                      day: 'numeric', 
-                      month: 'short' 
-                    })}
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {/* Gráfica */}
-      <Card className="bg-gray-800 border-gray-700 shadow-lg">
+      {/* Gráfica principal */}
+      <Card className="border-0 shadow-sm bg-white">
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-bold text-white flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-yellow-500" />
-            Evolución del Peso
-          </CardTitle>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="text-xl font-bold text-gray-900 flex items-center gap-2">
+                <Activity className="w-5 h-5 text-blue-600" />
+                Evolución del Peso
+              </CardTitle>
+              {hasData && (
+                <p className="text-sm text-gray-600 mt-1">
+                  {metrics.totalEntries} registros • {metrics.daysTracking} días de seguimiento
+                </p>
+              )}
+            </div>
+            
+            <div className="flex items-center gap-3">
+              {hasData && canEdit && (
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  onClick={handleEditRecent}
+                  className="bg-white border-blue-200 text-blue-700 hover:bg-blue-50 shadow-sm px-4"
+                >
+                  <Edit2 className="w-4 h-4 mr-2" />
+                  Editar
+                </Button>
+              )}
+              
+              {hasData && canEdit && (
+                <Button 
+                  size="sm" 
+                  variant="outline" 
+                  onClick={() => deleteProgressMutation.mutate(metrics.lastEntry.id)}
+                  className="bg-white border-red-200 text-red-700 hover:bg-red-50 shadow-sm px-4"
+                  disabled={deleteProgressMutation.isPending}
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Eliminar
+                </Button>
+              )}
+              
+              {canAdd && (
+                <Dialog open={isDialogOpen} onOpenChange={(open) => {
+                  setIsDialogOpen(open);
+                  if (!open) resetForm();
+                }}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      size="sm" 
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg px-6"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Nuevo Registro
+                    </Button>
+                  </DialogTrigger>
+                  
+                  <DialogContent className="w-[95vw] max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <DialogHeader className="space-y-3">
+                      <div className="flex items-center gap-3">
+                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center">
+                          <Scale className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <DialogTitle className="text-2xl font-bold text-gray-900">
+                            {isEditMode ? "Editar Progreso" : "Nuevo Registro de Progreso"}
+                          </DialogTitle>
+                          <p className="text-gray-600 text-sm">
+                            {isEditMode ? "Actualiza tus datos de progreso" : "Registra tu evolución física actual"}
+                          </p>
+                        </div>
+                      </div>
+                    </DialogHeader>
+                    
+                    <form onSubmit={handleSubmit} className="space-y-6 mt-6">
+                      {/* Información básica */}
+                      <div className="space-y-4">
+                        <h4 className="font-semibold text-gray-900 flex items-center gap-2">
+                          <Calendar className="w-4 h-4 text-blue-600" />
+                          Información Básica
+                        </h4>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="fecha" className="text-sm font-medium text-gray-700">
+                              Fecha del registro
+                            </Label>
+                            <Input
+                              id="fecha"
+                              type="date"
+                              value={formData.fecha}
+                              onChange={(e) => setFormData({ ...formData, fecha: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                              required
+                            />
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label htmlFor="peso" className="text-sm font-medium text-gray-700">
+                              Peso corporal (kg) *
+                            </Label>
+                            <Input
+                              id="peso"
+                              type="number"
+                              step="0.1"
+                              placeholder="Ej: 75.5"
+                              value={formData.peso}
+                              onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                              required
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Composición corporal */}
+                      <div className="space-y-4">
+                        <h4 className="font-semibold text-gray-900 flex items-center gap-2">
+                          <Target className="w-4 h-4 text-purple-600" />
+                          Composición Corporal
+                        </h4>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <Label htmlFor="porcentajeGrasa" className="text-sm font-medium text-gray-700">
+                              Porcentaje de grasa (%)
+                            </Label>
+                            <Input
+                              id="porcentajeGrasa"
+                              type="number"
+                              step="0.1"
+                              placeholder="Ej: 18.5"
+                              value={formData.porcentajeGrasa}
+                              onChange={(e) => setFormData({ ...formData, porcentajeGrasa: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                            />
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label htmlFor="masa_muscular" className="text-sm font-medium text-gray-700">
+                              Masa muscular (kg)
+                            </Label>
+                            <Input
+                              id="masa_muscular"
+                              type="number"
+                              step="0.1"
+                              placeholder="Ej: 45.2"
+                              value={formData.masa_muscular}
+                              onChange={(e) => setFormData({ ...formData, masa_muscular: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Medidas corporales */}
+                      <div className="space-y-4">
+                        <h4 className="font-semibold text-gray-900 flex items-center gap-2">
+                          <Users className="w-4 h-4 text-emerald-600" />
+                          Medidas Corporales (cm)
+                        </h4>
+                        
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium text-gray-700">Brazo</Label>
+                            <Input
+                              placeholder="32.5"
+                              value={formData.brazo}
+                              onChange={(e) => setFormData({ ...formData, brazo: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                            />
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium text-gray-700">Pecho</Label>
+                            <Input
+                              placeholder="95.0"
+                              value={formData.pecho}
+                              onChange={(e) => setFormData({ ...formData, pecho: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                            />
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium text-gray-700">Cintura</Label>
+                            <Input
+                              placeholder="82.0"
+                              value={formData.cintura}
+                              onChange={(e) => setFormData({ ...formData, cintura: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                            />
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium text-gray-700">Cadera</Label>
+                            <Input
+                              placeholder="88.5"
+                              value={formData.cadera}
+                              onChange={(e) => setFormData({ ...formData, cadera: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                            />
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <Label className="text-sm font-medium text-gray-700">Muslo</Label>
+                            <Input
+                              placeholder="58.0"
+                              value={formData.muslo}
+                              onChange={(e) => setFormData({ ...formData, muslo: e.target.value })}
+                              className="h-12 border-gray-200 focus:border-blue-500 focus:ring-blue-500"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Notas */}
+                      <div className="space-y-4">
+                        <h4 className="font-semibold text-gray-900">Notas y Observaciones</h4>
+                        <Textarea
+                          placeholder="Cómo te sientes, cambios notados, objetivos alcanzados..."
+                          value={formData.notas}
+                          onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
+                          className="border-gray-200 focus:border-blue-500 focus:ring-blue-500 min-h-[100px]"
+                          rows={4}
+                        />
+                      </div>
+
+                      {/* Botones de acción */}
+                      <div className="flex gap-3 pt-4">
+                        <Button 
+                          type="button"
+                          variant="outline"
+                          onClick={() => setIsDialogOpen(false)}
+                          className="flex-1 h-12 border-gray-200 text-gray-700 hover:bg-gray-50"
+                        >
+                          Cancelar
+                        </Button>
+                        <Button 
+                          type="submit" 
+                          className="flex-1 h-12 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg"
+                          disabled={addProgressMutation.isPending}
+                        >
+                          {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar Progreso" : "Guardar Progreso")}
+                        </Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+              )}
+            </div>
+          </div>
         </CardHeader>
-        <CardContent>
+        
+        <CardContent className="pt-0">
           {hasData ? (
-            <div className="h-64">
+            <div className="h-80 bg-gradient-to-br from-gray-50 to-white rounded-2xl p-6">
               <Line data={chartData} options={chartOptions} />
             </div>
           ) : (
-            <div className="h-64 flex items-center justify-center text-gray-500">
+            <div className="h-80 flex items-center justify-center text-gray-500">
               <div className="text-center">
-                <Activity className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-                <p className="font-medium text-gray-400">Sin datos para mostrar</p>
-                <p className="text-sm text-gray-500">Registra tu peso para ver la evolución</p>
+                <Activity className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <p className="text-lg font-medium">Sin datos disponibles</p>
+                <p className="text-sm">Registra tu primer peso para ver la gráfica</p>
               </div>
             </div>
           )}
         </CardContent>
       </Card>
 
-      {/* Botón de agregar nuevo progreso */}
-      {canAddNewProgress() && (
-        <Button 
-          onClick={() => {
-            setIsEditMode(false);
-            setEditingProgress(null);
-            setIsDialogOpen(true);
-          }}
-          className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 shadow-lg h-14 rounded-2xl font-semibold"
-        >
-          <Plus className="w-5 h-5 mr-2" />
-          Registrar Nuevo Peso
-        </Button>
-      )}
-
-      {/* Dialog para formularios */}
-      <Dialog open={isDialogOpen} onOpenChange={(open) => {
-        setIsDialogOpen(open);
-        if (!open) resetForm();
-      }}>
-
-          <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-0 shadow-2xl bg-gray-800 text-white">
-            <div className="max-h-[90vh] overflow-y-auto">
-              <DialogHeader className="space-y-3 p-4 pb-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-yellow-500 rounded-2xl flex items-center justify-center">
-                    <Scale className="w-5 h-5 text-gray-900" />
-                  </div>
-                  <div>
-                    <DialogTitle className="text-lg font-bold text-white">
-                      {isEditMode ? "Editar Progreso" : "Nuevo Registro"}
-                    </DialogTitle>
-                    <p className="text-gray-400 text-xs">
-                      {isEditMode ? "Actualiza tu información" : "Registra tu progreso actual"}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Progress Steps */}
-                <div className="flex items-center justify-center space-x-1 pt-2">
-                  {[1, 2, 3, 4].map((step) => (
-                    <div key={step} className="flex items-center">
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs transition-all ${
-                          currentStep >= step
-                            ? 'bg-yellow-500 text-gray-900'
-                            : 'bg-gray-700 text-gray-400'
-                        }`}
-                      >
-                        {step}
-                      </div>
-                      {step < 4 && (
-                        <div
-                          className={`w-6 h-0.5 mx-1 rounded-full transition-all ${
-                            currentStep > step ? 'bg-yellow-500' : 'bg-gray-700'
-                          }`}
-                        />
-                      )}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="text-center">
-                  <p className="text-xs font-medium text-gray-300">
-                    {currentStep === 1 && "Información básica"}
-                    {currentStep === 2 && "Composición corporal"}
-                    {currentStep === 3 && "Medidas corporales"}
-                    {currentStep === 4 && "Notas y finalización"}
-                  </p>
-                </div>
-              </DialogHeader>
-
-              <form onSubmit={handleSubmit} className="space-y-4 mt-4 px-4 pb-4">
-                {/* Step 1: Fecha y Peso */}
-                {currentStep === 1 && (
-                  <div className="space-y-4">
-                    {/* Selector de fecha */}
-                    <div className="space-y-3">
-                      <Label className="text-sm font-bold text-white">Fecha del registro</Label>
-                      <div className="grid grid-cols-3 gap-2">
-                        {availableDates.map((dateObj) => (
-                          <button
-                            key={dateObj.date}
-                            type="button"
-                            onClick={() => setSelectedDate(dateObj.date)}
-                            className={`p-3 rounded-xl border-2 text-center transition-all duration-200 ${
-                              selectedDate === dateObj.date
-                                ? 'border-yellow-500 bg-yellow-500 text-gray-900 shadow-lg scale-105'
-                                : 'border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500 hover:shadow-md'
-                            }`}
-                          >
-                            <div className="text-xs font-semibold uppercase tracking-wide">{dateObj.dayName}</div>
-                            <div className="text-lg font-bold my-1">{dateObj.dayNumber}</div>
-                            <div className="text-xs opacity-75">{dateObj.label}</div>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Peso */}
-                    <div className="space-y-2">
-                      <Label htmlFor="peso" className="text-sm font-bold text-white">
-                        Peso corporal *
-                      </Label>
-                      <div className="relative">
-                        <Input
-                          id="peso"
-                          type="number"
-                          step="0.1"
-                          placeholder="75.5"
-                          value={formData.peso}
-                          onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
-                          className="h-12 text-lg font-bold border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-2 focus:ring-yellow-100 transition-all bg-gray-700 text-center shadow-inner text-white"
-                          required
-                        />
-                        <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-semibold text-gray-400">kg</span>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Step 2: Composición corporal */}
-                {currentStep === 2 && (
-                  <div className="space-y-4">
-                    <div className="space-y-3">
-                      <Label className="text-sm font-bold text-white">Composición corporal</Label>
-                      <div className="bg-blue-900/30 border border-blue-500/30 rounded-xl p-3">
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-                            <span className="text-white text-xs font-bold">i</span>
-                          </div>
-                          <p className="text-xs text-blue-300 font-medium">Solo si tienes báscula con bioimpedancia</p>
-                        </div>
-                        <p className="text-xs text-gray-400">Estos datos requieren equipo especializado como básculas InBody, Tanita o similares</p>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        <div className="space-y-1">
-                          <Label className="text-xs font-medium text-gray-300">% Grasa corporal</Label>
-                          <div className="relative">
-                            <Input
-                              placeholder="18.5"
-                              value={formData.porcentajeGrasa}
-                              onChange={(e) => setFormData({ ...formData, porcentajeGrasa: e.target.value })}
-                              className="h-10 border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 text-center font-semibold text-white text-sm"
-                            />
-                            <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-400">%</span>
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <Label className="text-xs font-medium text-gray-300">Masa muscular</Label>
-                          <div className="relative">
-                            <Input
-                              placeholder="45.2"
-                              value={formData.masa_muscular}
-                              onChange={(e) => setFormData({ ...formData, masa_muscular: e.target.value })}
-                              className="h-10 border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 text-center font-semibold text-white text-sm"
-                            />
-                            <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-400">kg</span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Step 3: Medidas corporales */}
-                {currentStep === 3 && (
-                  <div className="space-y-4">
-                    <div className="space-y-3">
-                      <Label className="text-sm font-bold text-white">Medidas corporales</Label>
-                      <p className="text-xs text-gray-400">Usa una cinta métrica para obtener medidas precisas</p>
-
-                      <div className="grid grid-cols-2 gap-3">
-                        {[
-                          { key: 'brazo', label: 'Brazo', placeholder: '32.5' },
-                          { key: 'pecho', label: 'Pecho', placeholder: '95.0' },
-                          { key: 'cintura', label: 'Cintura', placeholder: '82.0' },
-                          { key: 'cadera', label: 'Cadera', placeholder: '88.5' }
-                        ].map((field) => (
-                          <div key={field.key} className="space-y-1">
-                            <Label className="text-xs font-medium text-gray-300">{field.label}</Label>
-                            <div className="relative">
-                              <Input
-                                placeholder={field.placeholder}
-                                value={formData[field.key as keyof typeof formData]}
-                                onChange={(e) => setFormData({ ...formData, [field.key]: e.target.value })}
-                                className="h-10 border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 text-center font-semibold text-white text-sm"
-                              />
-                              <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-400">cm</span>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs font-medium text-gray-300">Muslo</Label>
-                        <div className="relative">
-                          <Input
-                            placeholder="58.0"
-                            value={formData.muslo}
-                            onChange={(e) => setFormData({ ...formData, muslo: e.target.value })}
-                            className="h-10 border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 text-center font-semibold text-white text-sm"
-                          />
-                          <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-400">cm</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Step 4: Notas */}
-                {currentStep === 4 && (
-                  <div className="space-y-4">
-                    <div className="space-y-3">
-                      <Label className="text-sm font-bold text-white">Notas y observaciones</Label>
-                      <Textarea
-                        placeholder="¿Cómo te sientes? ¿Has notado cambios? ¿Alcanzaste algún objetivo?..."
-                        value={formData.notas}
-                        onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
-                        className="border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 resize-none text-white text-sm"
-                        rows={4}
-                      />
-                    </div>
-
-                    {/* Resumen final */}
-                    <div className="bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl p-3 text-gray-900">
-                      <h4 className="font-bold mb-2 text-sm">Resumen del registro</h4>
-                      <div className="space-y-1 text-xs">
-                        <div className="flex justify-between">
-                          <span>Fecha:</span>
-                          <span className="font-semibold">
-                            {availableDates.find(d => d.date === selectedDate)?.label}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span>Peso:</span>
-                          <span className="font-semibold">{formData.peso || '---'} kg</span>
-                        </div>
-                        {formData.porcentajeGrasa && (
-                          <div className="flex justify-between">
-                            <span>% Grasa:</span>
-                            <span className="font-semibold">{formData.porcentajeGrasa}%</span>
-                          </div>
-                        )}
-                        {formData.masa_muscular && (
-                          <div className="flex justify-between">
-                            <span>Masa muscular:</span>
-                            <span className="font-semibold">{formData.masa_muscular} kg</span>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {/* Navigation Buttons */}
-                <div className="flex gap-2 pt-4 border-t border-gray-700">
-                  {currentStep > 1 && (
-                    <Button 
-                      type="button"
-                      variant="outline"
-                      onClick={() => setCurrentStep(currentStep - 1)}
-                      className="flex-1 h-10 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 rounded-xl font-semibold bg-gray-800 text-sm"
-                    >
-                      Anterior
-                    </Button>
-                  )}
-
-                  {currentStep < 4 ? (
-                    <Button 
-                      type="button"
-                      onClick={() => setCurrentStep(currentStep + 1)}
-                      disabled={currentStep === 1 && !formData.peso}
-                      className="flex-1 h-10 bg-yellow-500 hover:bg-yellow-600 text-gray-900 rounded-xl font-semibold shadow-lg disabled:opacity-50 text-sm"
-                    >
-                      Siguiente
-                    </Button>
-                  ) : (
-                    <div className="flex gap-2 flex-1">
-                      <Button 
-                        type="button"
-                        variant="outline"
-                        onClick={() => setIsDialogOpen(false)}
-                        className="flex-1 h-10 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 rounded-xl font-semibold bg-gray-800 text-sm"
-                      >
-                        Cancelar
-                      </Button>
-                      <Button 
-                        type="submit" 
-                        className="flex-1 h-10 bg-yellow-500 hover:bg-yellow-600 text-gray-900 rounded-xl font-semibold shadow-lg text-sm"
-                        disabled={addProgressMutation.isPending}
-                      >
-                        {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar" : "Guardar")}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              </form>
-            </div>
-          </DialogContent>
-      </Dialog>
-
-      {/* Mensaje cuando no se puede agregar nuevo progreso */}
-      {!canAddNewProgress() && hasData && (
-        <Card className="bg-gray-800 border-amber-500 border-l-4 shadow-lg">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
-                <Timer className="w-5 h-5 text-gray-900" />
+      {/* Información adicional cuando no se puede agregar nuevo progreso */}
+      {!canAdd && hasData && (
+        <Card className="border-0 shadow-sm bg-gradient-to-r from-amber-50 to-orange-50 border-l-4 border-amber-400">
+          <CardContent className="p-6">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-amber-500 rounded-2xl flex items-center justify-center flex-shrink-0">
+                <Timer className="w-6 h-6 text-white" />
               </div>
               <div className="flex-1">
-                <h4 className="font-semibold text-amber-400 mb-1">Próximo registro disponible</h4>
-                <p className="text-gray-300 text-sm">
-                  Espera 15 días entre registros para obtener mediciones más precisas
+                <h4 className="font-semibold text-amber-900 mb-2">Próximo registro disponible</h4>
+                <p className="text-amber-800 mb-3 leading-relaxed">
+                  Para obtener mediciones más precisas y un seguimiento consistente, recomendamos esperar 
+                  <strong> 15 días</strong> entre cada registro de progreso.
                 </p>
-                <Badge className="bg-amber-500 text-gray-900 mt-2">
-                  Último registro: {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES')}
-                </Badge>
+                <div className="flex items-center gap-4">
+                  <Badge className="bg-amber-100 text-amber-800 border-amber-200">
+                    Último registro: {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES', { 
+                      day: 'numeric', 
+                      month: 'long',
+                      year: 'numeric'
+                    })}
+                  </Badge>
+                  <Badge className="bg-blue-100 text-blue-800 border-blue-200">
+                    Tiempo restante: {timeUntilNext}
+                  </Badge>
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
       )}
-    </div>
+    </section>
   );
 }

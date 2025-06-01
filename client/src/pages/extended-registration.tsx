@@ -1,5 +1,4 @@
 import { useState } from "react";
-import * as React from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -25,21 +24,13 @@ export default function ExtendedRegistration() {
   const { toast } = useToast();
   const totalSteps = 4;
 
-  // Use useEffect for navigation to avoid state updates during render
-  React.useEffect(() => {
-    if (!user) {
-      setLocation("/auth");
-      return;
-    }
+  if (!user) {
+    setLocation("/auth");
+    return null;
+  }
 
-    if (user.registroCompleto) {
-      setLocation(user.rol === "entrenador" ? "/trainer" : "/");
-      return;
-    }
-  }, [user, setLocation]);
-
-  // Return early but after all hooks are declared
-  if (!user || user.registroCompleto) {
+  if (user.registroCompleto) {
+    setLocation(user.rol === "entrenador" ? "/trainer" : "/");
     return null;
   }
 
@@ -427,7 +418,6 @@ export default function ExtendedRegistration() {
                               placeholder="Describe cualquier lesión o limitación física que debamos conocer..."
                               className="resize-none"
                               {...field}
-                              value={field.value || ""}
                             />
                           </FormControl>
                           <FormDescription>

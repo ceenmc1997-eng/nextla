@@ -17,7 +17,7 @@ export default function MyWorkouts({ userId, onStartWorkout }: MyWorkoutsProps) 
   });
 
   // Solo mostrar rutinas asignadas por el entrenador
-  const rutinas = Array.isArray(rutinasAsignadas) ? rutinasAsignadas : [];
+  const rutinas = rutinasAsignadas || [];
 
   if (isLoading) {
     return (
@@ -80,7 +80,7 @@ export default function MyWorkouts({ userId, onStartWorkout }: MyWorkoutsProps) 
         </Button>
       </div>
 
-      {rutinas.length > 0 ? (
+      {rutinas && rutinas.length > 0 ? (
         <div className="space-y-4">
           {rutinas.slice(0, 3).map((rutina: any) => (
             <Card key={rutina.id} className="hover-lift overflow-hidden">

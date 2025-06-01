@@ -57,81 +57,35 @@ export default function DailyMotivation({ user, onStartWorkout }: DailyMotivatio
   const hasAssignedWorkouts = rutinasAsignadas && rutinasAsignadas.length > 0;
 
   return (
-    <section className="px-6 py-4">
-      {/* Daily Task Card */}
-      <div className="bg-gray-800 rounded-3xl p-6 mb-6 relative overflow-hidden">
+    <section className="px-4 py-4">
+      <div className="gradient-primary rounded-2xl p-6 text-white relative overflow-hidden">
         <div className="relative z-10">
-          <div className="flex items-start justify-between mb-4">
-            <div>
-              <h2 className="text-white text-lg font-bold mb-1">Daily Task</h2>
-              <div className="flex items-center space-x-2">
-                <span className="bg-blue-600 text-white text-xs px-3 py-1 rounded-full font-medium">
-                  Strength
-                </span>
+          <h2 className="text-xl font-bold mb-2">{getProgressMessage()}</h2>
+          <p className="text-sm opacity-90 mb-4">
+            {getProgressDetails()}
+          </p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                <Flame className="text-yellow-300 text-lg" />
+              </div>
+              <div>
+                <p className="text-sm opacity-90">Racha actual</p>
+                <p className="text-lg font-bold">{stats?.rachaActual || 0} días</p>
               </div>
             </div>
-            <div className="text-right">
-              <div className="text-white text-3xl font-bold">75%</div>
-              <div className="w-16 h-2 bg-gray-700 rounded-full">
-                <div className="w-3/4 h-full bg-yellow-500 rounded-full"></div>
-              </div>
-            </div>
+            <Button 
+              className="bg-white bg-opacity-20 text-white border-white border-opacity-30 hover:bg-white hover:bg-opacity-30"
+              variant="outline"
+              onClick={onStartWorkout}
+              disabled={!hasAssignedWorkouts}
+            >
+              {hasAssignedWorkouts ? "¡Entrenar ahora!" : "Sin rutinas asignadas"}
+            </Button>
           </div>
-          
-          <h3 className="text-white text-xl font-bold mb-2">Back Exercise</h3>
-          <div className="flex items-center space-x-4 text-gray-400 text-sm mb-4">
-            <span>⏱ 1:30 Hr</span>
-            <span>🔥 60 Kcal</span>
-            <span>💪 15 Reps</span>
-          </div>
-          
-          <Button 
-            className="bg-yellow-500 hover:bg-yellow-600 text-gray-900 rounded-full px-6 py-2 font-semibold"
-            onClick={onStartWorkout}
-            disabled={!hasAssignedWorkouts}
-          >
-            <Play className="w-4 h-4 mr-2" />
-            {hasAssignedWorkouts ? "Start" : "No workout"}
-          </Button>
         </div>
-        
-        {/* Background image placeholder */}
-        <div className="absolute right-0 top-0 w-40 h-full opacity-30">
-          <div className="w-full h-full bg-gradient-to-l from-gray-600 to-transparent rounded-r-3xl"></div>
-        </div>
-      </div>
-
-      {/* Today Plan Section */}
-      <div>
-        <h3 className="text-white text-lg font-bold mb-4">Today Plan</h3>
-        <div className="bg-gray-800 rounded-2xl p-4">
-          <div className="flex items-center space-x-3 mb-3">
-            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-            <span className="text-sm text-gray-400">Today Target 5 Goals</span>
-          </div>
-          
-          <div className="mb-4">
-            <h4 className="text-white font-semibold mb-2">Body Power Workout</h4>
-            <div className="text-right mb-2">
-              <span className="text-white text-2xl font-bold">75%</span>
-            </div>
-            <div className="w-full h-2 bg-gray-700 rounded-full">
-              <div className="w-3/4 h-full bg-yellow-500 rounded-full"></div>
-            </div>
-          </div>
-          
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-              <span className="text-gray-400">Time</span>
-              <span className="text-white font-semibold">1:30 Hr</span>
-            </div>
-            <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-              <span className="text-gray-400">Calories Burns</span>
-              <span className="text-white font-semibold">1,250 Kcal</span>
-            </div>
-          </div>
+        <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
+          <Trophy className="w-full h-full" />
         </div>
       </div>
     </section>

@@ -15,11 +15,11 @@ export default function Progress() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 pb-24">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 pb-20">
       <MobileHeader user={user} />
 
       {/* Content */}
-      <div className="px-0 py-6">
+      <div className="px-0 pt-4">
         <ProgressChart userId={user.id} />
       </div>
 

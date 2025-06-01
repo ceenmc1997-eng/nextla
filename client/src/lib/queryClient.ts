@@ -12,20 +12,15 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
-  try {
-    const res = await fetch(url, {
-      method,
-      headers: data ? { "Content-Type": "application/json" } : {},
-      body: data ? JSON.stringify(data) : undefined,
-      credentials: "include",
-    });
+  const res = await fetch(url, {
+    method,
+    headers: data ? { "Content-Type": "application/json" } : {},
+    body: data ? JSON.stringify(data) : undefined,
+    credentials: "include",
+  });
 
-    await throwIfResNotOk(res);
-    return res;
-  } catch (error) {
-    console.error('API request failed:', error);
-    throw new Error('Error de conexión. Verifica tu conexión a internet.');
-  }
+  await throwIfResNotOk(res);
+  return res;
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
@@ -50,33 +45,13 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: getQueryFn({ on401: "throw" }),
-      staleTime: 5 * 60 * 1000, // 5 minutos
-      retry: (failureCount, error: any) => {
-        // No reintentes en errores 404 o 401
-        if (error?.status === 404 || error?.status === 401) {
-          return false;
-        }
-        // Máximo 1 reintento para otros errores
-        return failureCount < 1;
-      },
+      refetchInterval: false,
       refetchOnWindowFocus: false,
-      refetchOnReconnect: 'always',
+      staleTime: Infinity,
+      retry: false,
     },
     mutations: {
-      retry: 1,
+      retry: false,
     },
-  },
-});
-
-// Manejar errores globales
-queryClient.setMutationDefaults(['mutation'], {
-  onError: (error) => {
-    console.error('Mutation error:', error);
-  },
-});
-
-queryClient.setQueryDefaults(['query'], {
-  onError: (error) => {
-    console.error('Query error:', error);
   },
 });
