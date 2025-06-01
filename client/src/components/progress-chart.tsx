@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -52,10 +51,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     notas: "",
     fecha: new Date().toISOString().split('T')[0]
   });
-  
+
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const { data: progreso, isLoading } = useQuery({
     queryKey: ["/api/progreso", userId],
     queryFn: async () => {
@@ -91,12 +90,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   // Check if user can add new progress (15 days since last entry)
   const canAddNewProgress = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return true;
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysDifference = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return daysDifference >= 15;
   };
 
@@ -104,12 +103,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const canAdd = canAddNewProgress();
   const daysUntilNext = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return 0;
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysDifference = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return Math.max(0, 15 - daysDifference);
   };
 
@@ -266,7 +265,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         });
         return;
       }
-      
+
       const pesoNum = parseFloat(formData.peso);
       if (isNaN(pesoNum) || pesoNum <= 0) {
         toast({
@@ -277,7 +276,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         return;
       }
     }
-    
+
     if (currentStep < totalSteps) {
       setCurrentStep(currentStep + 1);
     }
@@ -291,7 +290,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.peso || formData.peso.trim() === "") {
       toast({
         title: "⚠️ Error de validación",
@@ -311,7 +310,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       });
       return;
     }
-    
+
     const medidas = {
       brazo: formData.brazo && formData.brazo.trim() !== "" ? formData.brazo : null,
       pecho: formData.pecho && formData.pecho.trim() !== "" ? formData.pecho : null,
@@ -319,7 +318,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       cadera: formData.cadera && formData.cadera.trim() !== "" ? formData.cadera : null,
       muslo: formData.muslo && formData.muslo.trim() !== "" ? formData.muslo : null
     };
-    
+
     const progressData = {
       usuarioId: userId,
       peso: formData.peso,
@@ -349,16 +348,16 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Información Básica</h3>
               <p className="text-gray-600">Registra tu peso actual y la fecha</p>
             </div>
-            
+
             <div className="space-y-5">
               <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                 <Label className="text-sm font-semibold text-gray-700 mb-4 block flex items-center gap-2">
                   📅 Selecciona el día del registro
                 </Label>
-                
+
                 {/* Circular day selector */}
-                <div className="flex justify-center mb-6">
-                  <div className="flex gap-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-3xl shadow-inner border border-blue-100">
+                <div className="mb-6 px-2">
+                  <div className="grid grid-cols-3 gap-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl shadow-inner border border-blue-100 max-w-sm mx-auto">
                     {Array.from({ length: 6 }, (_, i) => {
                       const date = new Date();
                       date.setDate(date.getDate() - i);
@@ -367,43 +366,43 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       const dayNumber = date.getDate();
                       const isSelected = formData.fecha === dateStr;
                       const isToday = i === 0;
-                      
+
                       return (
-                        <div key={dateStr} className="relative">
+                        <div key={dateStr} className="relative flex justify-center">
                           <button
                             type="button"
                             onClick={() => setFormData({...formData, fecha: dateStr})}
-                            className={`relative flex flex-col items-center justify-center w-20 h-20 rounded-full transition-all duration-300 font-semibold group ${
+                            className={`relative flex flex-col items-center justify-center w-16 h-16 rounded-full transition-all duration-300 font-semibold group ${
                               isSelected
-                                ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-xl transform scale-110 ring-4 ring-blue-200'
-                                : 'bg-white text-gray-700 hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50 border-2 border-gray-200 hover:border-blue-300 hover:shadow-lg hover:scale-105'
+                                ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg transform scale-105 ring-2 ring-blue-200'
+                                : 'bg-white text-gray-700 hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50 border-2 border-gray-200 hover:border-blue-300 hover:shadow-md hover:scale-105'
                             }`}
                           >
                             <span className={`text-xs font-medium transition-all ${
                               isSelected ? 'text-blue-100' : 'text-gray-500 group-hover:text-blue-600'
                             }`}>
-                              {dayName.toUpperCase()}
+                              {dayName.slice(0, 3).toUpperCase()}
                             </span>
-                            <span className={`text-lg font-bold transition-all ${
+                            <span className={`text-base font-bold transition-all ${
                               isSelected ? 'text-white' : 'text-gray-900 group-hover:text-blue-700'
                             }`}>
                               {dayNumber}
                             </span>
                           </button>
-                          
+
                           {/* Today indicator */}
                           {isToday && (
                             <div className="absolute -top-1 -right-1">
-                              <div className={`w-3 h-3 rounded-full ${
+                              <div className={`w-2.5 h-2.5 rounded-full ${
                                 isSelected ? 'bg-yellow-300' : 'bg-blue-500'
-                              } shadow-lg border-2 border-white animate-pulse`} />
+                              } shadow-md border border-white animate-pulse`} />
                             </div>
                           )}
-                          
+
                           {/* Selection indicator */}
                           {isSelected && (
-                            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2">
-                              <div className="w-2 h-2 bg-blue-600 rounded-full shadow-lg" />
+                            <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2">
+                              <div className="w-1.5 h-1.5 bg-blue-600 rounded-full shadow-sm" />
                             </div>
                           )}
                         </div>
@@ -411,7 +410,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     })}
                   </div>
                 </div>
-                
+
                 <div className="text-center">
                   <p className="text-sm text-gray-600">
                     Fecha seleccionada: <span className="font-semibold text-blue-600">
@@ -425,7 +424,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </p>
                 </div>
               </div>
-              
+
               <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
                 <Label htmlFor="peso" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                   ⚖️ Peso actual (kg) <span className="text-red-500 text-xs">*Requerido</span>
@@ -455,7 +454,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Composición Corporal</h3>
               <p className="text-gray-600">Datos de grasa corporal y masa muscular</p>
             </div>
-            
+
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
               <div className="grid grid-cols-1 gap-6">
                 <div>
@@ -472,7 +471,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     className="h-12 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
                   />
                 </div>
-                
+
                 <div>
                   <Label htmlFor="masa_muscular" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                     💪 Masa muscular (kg)
@@ -488,7 +487,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   />
                 </div>
               </div>
-              
+
               <div className="mt-4 p-4 bg-green-50 rounded-xl border border-green-200">
                 <p className="text-sm text-green-700">
                   💡 <strong>Tip:</strong> Estos datos requieren equipos especializados como báscula de bioimpedancia.
@@ -508,7 +507,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Medidas Corporales</h3>
               <p className="text-gray-600">Circunferencias en centímetros</p>
             </div>
-            
+
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
               <div className="space-y-5">
                 <div className="grid grid-cols-2 gap-4">
@@ -526,7 +525,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
                     />
                   </div>
-                  
+
                   <div>
                     <Label htmlFor="brazo" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
                       💪 Brazo
@@ -542,7 +541,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     />
                   </div>
                 </div>
-                
+
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label htmlFor="pecho" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
@@ -558,7 +557,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
                     />
                   </div>
-                  
+
                   <div>
                     <Label htmlFor="cadera" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
                       🍑 Cadera
@@ -574,7 +573,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     />
                   </div>
                 </div>
-                
+
                 <div>
                   <Label htmlFor="muslo" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
                     🦵 Muslo
@@ -604,7 +603,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               <h3 className="text-xl font-bold text-gray-900 mb-2">Notas y Observaciones</h3>
               <p className="text-gray-600">Agrega comentarios sobre tu progreso</p>
             </div>
-            
+
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
               <Label htmlFor="notas" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
                 💭 ¿Cómo te sientes hoy?
@@ -618,7 +617,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 rows={5}
               />
             </div>
-            
+
             <div className="bg-orange-50 rounded-xl p-4 border border-orange-200">
               <p className="text-sm text-orange-700">
                 ✨ <strong>Casi listo:</strong> Revisa toda tu información antes de guardar.
@@ -704,18 +703,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const chartData = processChartData();
   const hasData = progreso && Array.isArray(progreso) && progreso.length > 0;
-  
+
   const getWeightStats = () => {
     if (!hasData) {
       return { initial: 0, current: 0, change: 0, trend: null };
     }
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
     const initialWeight = parseFloat(sortedProgreso[0].peso || '0');
     const currentWeight = parseFloat(sortedProgreso[sortedProgreso.length - 1].peso || '0');
     const change = currentWeight - initialWeight;
     const trend = change > 0 ? 'up' : change < 0 ? 'down' : 'stable';
-    
+
     return { initial: initialWeight, current: currentWeight, change, trend };
   };
 
@@ -741,7 +740,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 </div>
               )}
-              
+
               <div className="flex gap-2">
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <DialogTrigger asChild>
@@ -753,7 +752,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       {todayProgress ? "Editar registro de hoy" : "Nuevo registro"}
                     </Button>
                   </DialogTrigger>
-                  
+
                   <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
                     <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
                       <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
@@ -764,7 +763,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       </p>
                       <Progress value={progressPercent} className="h-2" />
                     </DialogHeader>
-                    
+
                     {/* Steps indicator */}
                     <div className="px-6 py-4 bg-white flex-shrink-0">
                       <div className="flex justify-center space-x-2">
@@ -772,7 +771,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           const StepIcon = step.icon;
                           const isActive = currentStep === step.id;
                           const isCompleted = currentStep > step.id;
-                          
+
                           return (
                             <div
                               key={step.id}
@@ -794,12 +793,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         })}
                       </div>
                     </div>
-                    
+
                     <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
                       <div className="flex-1 overflow-y-auto px-6 py-4">
                         {renderStepContent()}
                       </div>
-                      
+
                       {/* Navigation buttons */}
                       <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl flex-shrink-0">
                         {currentStep > 1 && (
@@ -813,7 +812,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                             Anterior
                           </Button>
                         )}
-                        
+
                         {currentStep < totalSteps ? (
                           <Button
                             type="button"
@@ -846,7 +845,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </form>
                   </DialogContent>
                 </Dialog>
-                
+
                 {todayProgress && (
                   <Button
                     variant="outline"
@@ -898,7 +897,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 )}
               </div>
-              
+
               <div className="h-72 bg-white rounded-2xl p-4 border border-gray-100">
                 <Line data={chartData} options={chartOptions} />
               </div>
