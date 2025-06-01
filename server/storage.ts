@@ -72,6 +72,13 @@ export interface IStorage {
   // Dashboard y estadísticas
   getDashboardStats(usuarioId: number): Promise<any>;
   getEventosCalendario(usuarioId: number, fecha?: string): Promise<CalendarioEvento[]>;
+
+  // Notificaciones
+  getNotificaciones(usuarioId: number): Promise<Notificacion[]>;
+  createNotificacion(notificacion: InsertNotificacion): Promise<Notificacion>;
+  marcarNotificacionLeida(id: number, usuarioId: number): Promise<void>;
+  eliminarNotificacion(id: number, usuarioId: number): Promise<void>;
+  contarNotificacionesNoLeidas(usuarioId: number): Promise<number>;
 }
 
 export class MemStorage implements IStorage {

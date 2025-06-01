@@ -189,6 +189,18 @@ export const calendarioEventos = pgTable("calendario_eventos", {
   recordatorio: boolean("recordatorio").default(true)
 });
 
+export const notificaciones = pgTable("notificaciones", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  titulo: text("titulo").notNull(),
+  mensaje: text("mensaje").notNull(),
+  tipo: text("tipo").notNull(), // 'dieta_asignada', 'rutina_asignada', 'mensaje_coach', 'recordatorio', 'progreso_agregado', 'progreso_eliminado', 'login', 'rutina_pendiente', 'dieta_pendiente'
+  leida: boolean("leida").default(false),
+  accionUrl: text("accion_url"), // URL a la que redirigir al hacer click
+  metadata: json("metadata"), // Datos adicionales como IDs relacionados
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Esquemas de inserción
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -262,6 +274,11 @@ export const insertDietaCompletadaSchema = createInsertSchema(dietaCompletada).o
   fechaCompletado: true
 });
 
+export const insertNotificacionSchema = createInsertSchema(notificaciones).omit({
+  id: true,
+  createdAt: true
+});
+
 export const loginSchema = z.object({
   email: z.string().email("Email inválido"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres")
@@ -308,3 +325,6 @@ export type RutinaCompletada = typeof rutinaCompletada.$inferSelect;
 export type InsertRutinaCompletada = z.infer<typeof insertRutinaCompletadaSchema>;
 
 export type CalendarioEvento = typeof calendarioEventos.$inferSelect;
+
+export type Notificacion = typeof notificaciones.$inferSelect;
+export type InsertNotificacion = z.infer<typeof insertNotificacionSchema>;
