@@ -20,7 +20,12 @@ import {
   CheckCheck,
   Download,
   X,
-  Shield
+  Shield,
+  Mic,
+  MicOff,
+  Play,
+  Pause,
+  StopCircle
 } from "lucide-react";
 import { formatDistanceToNow, format, isToday, isYesterday } from "date-fns";
 import { es } from "date-fns/locale";
@@ -73,8 +78,13 @@ export default function CoachPage() {
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [showPrivacyAlert, setShowPrivacyAlert] = useState(true);
   const [messageCount, setMessageCount] = useState(0);
+  const [isRecording, setIsRecording] = useState(false);
+  const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
+  const [recordingTime, setRecordingTime] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Si el usuario no es entrenador, mostrar página de chat normal
   const esEntrenador = user?.rol === "entrenador";
@@ -304,6 +314,103 @@ export default function CoachPage() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mediaRecorder = new MediaRecorder(stream);
+      mediaRecorderRef.current = mediaRecorder;
+
+      const chunks: BlobPart[] = [];
+      mediaRecorder.ondataavailable = (event) => {
+        chunks.push(event.data);
+      };
+
+      mediaRecorder.onstop = () => {
+        const audioBlob = new Blob(chunks, { type: 'audio/webm' });
+        setAudioBlob(audioBlob);
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      mediaRecorder.start();
+      setIsRecording(true);
+      setRecordingTime(0);
+
+      recordingIntervalRef.current = setInterval(() => {
+        setRecordingTime(prev => prev + 1);
+      }, 1000);
+
+    } catch (error) {
+      console.error('Error accessing microphone:', error);
+      toast({
+        title: "Error",
+        description: "No se pudo acceder al micrófono. Verifica los permisos.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+      }
+    }
+  };
+
+  const cancelRecording = () => {
+    if (mediaRecorderRef.current && isRecording) {
+      mediaRecorderRef.current.stop();
+      setIsRecording(false);
+      setRecordingTime(0);
+      setAudioBlob(null);
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+      }
+    }
+  };
+
+  const sendAudio = async () => {
+    if (!audioBlob || !conversationId) return;
+
+    const formData = new FormData();
+    const audioFile = new File([audioBlob], `audio-${Date.now()}.webm`, { type: 'audio/webm' });
+    formData.append('file', audioFile);
+
+    try {
+      const uploadResult = await uploadFileMutation.mutateAsync(audioFile);
+      
+      if (uploadResult.url) {
+        await sendMessageMutation.mutateAsync({
+          conversacionId: conversationId,
+          destinatarioId: esEntrenador ? parseInt(conversationId.split('-')[0]) : 1,
+          tipo: 'audio',
+          archivoUrl: uploadResult.url,
+          nombreArchivo: audioFile.name,
+          tamañoArchivo: audioFile.size,
+          userId: user?.id
+        });
+        
+        setAudioBlob(null);
+        setRecordingTime(0);
+      }
+    } catch (error) {
+      console.error('Error sending audio:', error);
+      toast({
+        title: "Error",
+        description: "No se pudo enviar el audio",
+        variant: "destructive",
+      });
+    }
+  };
+
   const getTrainerStatus = () => {
     if (!esEntrenador && trainerStatus) {
       return {
@@ -528,46 +635,113 @@ export default function CoachPage() {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+              accept="image/*,video/*,.pdf,.doc,.docx,.txt,audio/*"
               onChange={handleFileSelect}
               className="hidden"
             />
 
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="rounded-full flex-shrink-0 mb-1"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Paperclip className="w-4 h-4" />
-            </Button>
+            {/* Si está grabando, mostrar interfaz de grabación */}
+            {isRecording ? (
+              <div className="flex-1 flex items-center space-x-3 bg-red-50 rounded-lg p-3">
+                <div className="flex items-center space-x-2">
+                  <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-red-700">Grabando</span>
+                  <span className="text-sm text-red-600">{formatTime(recordingTime)}</span>
+                </div>
+                <div className="flex-1"></div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={cancelRecording}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={stopRecording}
+                  className="text-red-600 hover:text-red-700"
+                >
+                  <StopCircle className="w-5 h-5" />
+                </Button>
+              </div>
+            ) : audioBlob ? (
+              /* Si hay audio grabado, mostrar controles de envío */
+              <div className="flex-1 flex items-center space-x-3 bg-blue-50 rounded-lg p-3">
+                <div className="flex items-center space-x-2">
+                  <Mic className="w-4 h-4 text-blue-600" />
+                  <span className="text-sm text-blue-700">Audio grabado ({formatTime(recordingTime)})</span>
+                </div>
+                <div className="flex-1"></div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setAudioBlob(null)}
+                  className="text-blue-600 hover:text-blue-700"
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={sendAudio}
+                  disabled={uploadFileMutation.isPending}
+                  className="text-blue-600 hover:text-blue-700"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            ) : (
+              /* Interfaz normal de chat */
+              <>
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="rounded-full flex-shrink-0 mb-1"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Paperclip className="w-4 h-4" />
+                </Button>
 
-            <div className="flex-1 relative">
-              <Input
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Escribe un mensaje..."
-                className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
-                disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
-              />
-              <Button
-                variant="ghost"
-                size="sm"
-                className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
-                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
-              >
-                <Smile className="w-4 h-4" />
-              </Button>
-            </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={startRecording}
+                  disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+                  className="text-blue-600 hover:text-blue-700 rounded-full flex-shrink-0 mb-1"
+                >
+                  <Mic className="w-4 h-4" />
+                </Button>
 
-            <Button
-              className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
-              onClick={handleSendMessage}
-              disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
-            >
-              <Send className="w-4 h-4" />
-            </Button>
+                <div className="flex-1 relative">
+                  <Input
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    placeholder="Escribe un mensaje..."
+                    className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
+                    disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
+                    onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                  >
+                    <Smile className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                <Button
+                  className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
+                  onClick={handleSendMessage}
+                  disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -642,7 +816,31 @@ export default function CoachPage() {
                   </div>
                 )}
 
-                {(mensaje.tipo === "documento" || (mensaje.archivoUrl && !["imagen", "video"].includes(mensaje.tipo))) && (
+                {mensaje.tipo === "audio" && mensaje.archivoUrl && (
+                  <div className="mb-2 p-3 bg-black bg-opacity-10 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
+                        <Mic className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <audio 
+                          controls 
+                          className="w-full h-8"
+                          preload="metadata"
+                        >
+                          <source src={mensaje.archivoUrl} type="audio/webm" />
+                          <source src={mensaje.archivoUrl} type="audio/mp3" />
+                          Tu navegador no soporta audio.
+                        </audio>
+                        {mensaje.tamañoArchivo && (
+                          <p className="text-xs opacity-70 mt-1">{formatFileSize(mensaje.tamañoArchivo)}</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {(mensaje.tipo === "documento" || (mensaje.archivoUrl && !["imagen", "video", "audio"].includes(mensaje.tipo))) && (
                   <div className="mb-2 p-3 bg-black bg-opacity-10 rounded-lg">
                     <div className="flex items-center space-x-2">
                       <Paperclip className="w-4 h-4" />
