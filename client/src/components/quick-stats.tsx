@@ -43,7 +43,7 @@ export default function QuickStats({ userId }: QuickStatsProps) {
     {
       icon: Flame,
       label: "Calorías quemadas",
-      value: stats?.caloriasQuemadas ? `${stats.caloriasQuemadas}` : "0",
+      value: stats && typeof stats === 'object' && 'caloriasQuemadas' in stats ? `${stats.caloriasQuemadas}` : "0",
       change: hasRealData ? "+5%" : "0%",
       changeType: "positive" as const,
       gradient: "from-secondary-500 to-secondary-600"
@@ -51,7 +51,7 @@ export default function QuickStats({ userId }: QuickStatsProps) {
     {
       icon: Clock,
       label: "Tiempo activo",
-      value: stats?.tiempoActivo || "0h 0m",
+      value: stats && typeof stats === 'object' && 'tiempoActivo' in stats ? stats.tiempoActivo : "0h 0m",
       change: hasRealData ? "+12 min" : "0 min",
       changeType: "positive" as const,
       gradient: "from-primary-500 to-primary-600"
@@ -67,7 +67,7 @@ export default function QuickStats({ userId }: QuickStatsProps) {
     {
       icon: Trophy,
       label: "Entrenamientos",
-      value: hasRealData ? `${stats?.rutinasCompletadas || 0}/${stats?.totalRutinas || 0}` : "0/0",
+      value: hasRealData && stats && typeof stats === 'object' ? `${(stats as any)?.rutinasCompletadas || 0}/${(stats as any)?.totalRutinas || 0}` : "0/0",
       change: hasRealData ? "+2" : "0",
       changeType: "positive" as const,
       gradient: "from-yellow-500 to-orange-500"

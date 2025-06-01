@@ -427,6 +427,7 @@ export default function ExtendedRegistration() {
                               placeholder="Describe cualquier lesión o limitación física que debamos conocer..."
                               className="resize-none"
                               {...field}
+                              value={field.value || ""}
                             />
                           </FormControl>
                           <FormDescription>
