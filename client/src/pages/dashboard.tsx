@@ -54,21 +54,9 @@ export default function Dashboard() {
         <ProgressChart userId={user.id} />
         
         <NutritionPlan userId={user.id} />
-        
-        <TrainerChat 
-          userId={user.id} 
-          onOpenChat={() => setChatOpen(true)} 
-        />
       </main>
 
       <BottomNavigation currentPath="/" />
-      
-      {chatOpen && (
-        <ChatModal 
-          userId={user.id}
-          onClose={() => setChatOpen(false)}
-        />
-      )}
     </div>
   );
 }
