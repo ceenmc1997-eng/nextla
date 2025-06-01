@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -14,19 +14,13 @@ import { z } from "zod";
 import { 
   Search, 
   Plus, 
-  Play, 
   Clock, 
   Target, 
   Edit, 
-  Trash2, 
   Dumbbell,
   ArrowLeft,
-  Image as ImageIcon,
-  Filter,
   Timer,
-  BarChart3,
-  Users,
-  Star
+  Zap
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -239,24 +233,6 @@ export default function ExercisesPage() {
     return true;
   });
 
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'principiante': return 'bg-green-100 text-green-800';
-      case 'intermedio': return 'bg-yellow-100 text-yellow-800';
-      case 'avanzado': return 'bg-red-100 text-red-800';
-      default: return 'bg-gray-100 text-gray-800';
-    }
-  };
-
-  const getDifficultyStars = (difficulty: string) => {
-    switch (difficulty) {
-      case 'principiante': return 1;
-      case 'intermedio': return 2;
-      case 'avanzado': return 3;
-      default: return 1;
-    }
-  };
-
   if (!user) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -269,11 +245,11 @@ export default function ExercisesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <MobileHeader user={user} />
       
       <div className="pt-16 pb-20 px-4">
-        {/* Header with back button and title */}
+        {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             {currentView !== 'categorias' && (
@@ -281,22 +257,17 @@ export default function ExercisesPage() {
                 variant="ghost" 
                 size="sm" 
                 onClick={handleBack}
-                className="p-2"
+                className="p-2 hover:bg-gray-100"
               >
                 <ArrowLeft className="h-5 w-5" />
               </Button>
             )}
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">
-                {currentView === 'categorias' && 'Workout types'}
+              <h1 className="text-3xl font-bold text-gray-900">
+                {currentView === 'categorias' && 'Ejercicios'}
                 {currentView === 'ejercicios' && selectedCategory?.nombre}
                 {currentView === 'preview' && selectedExercise?.nombre}
               </h1>
-              {currentView === 'ejercicios' && (
-                <p className="text-sm text-gray-500">
-                  {filteredExercises.length} ejercicios disponibles
-                </p>
-              )}
             </div>
           </div>
           
@@ -314,7 +285,7 @@ export default function ExercisesPage() {
                 }
               }}
               size="sm"
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-blue-600 hover:bg-blue-700 rounded-full"
             >
               <Plus className="h-4 w-4 mr-2" />
               {currentView === 'categorias' ? 'Categoría' : 'Ejercicio'}
@@ -322,50 +293,42 @@ export default function ExercisesPage() {
           )}
         </div>
 
-        {/* Search bar for exercises */}
-        {currentView === 'ejercicios' && (
-          <div className="relative mb-6">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-            <Input
-              placeholder="Buscar ejercicios..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-10 bg-white"
-            />
-          </div>
-        )}
-
         {/* Categories View */}
         {currentView === 'categorias' && (
-          <div className="space-y-4">
-            <div className="overflow-x-auto">
-              <div className="flex gap-4 pb-4" style={{ width: 'max-content' }}>
+          <div className="space-y-6">
+            <div className="overflow-x-auto pb-4">
+              <div className="flex gap-4" style={{ width: 'max-content' }}>
                 {categories.map((category) => (
                   <Card 
                     key={category.id} 
-                    className="flex-shrink-0 w-48 h-32 cursor-pointer hover:shadow-lg transition-all duration-200 bg-gradient-to-br from-gray-100 to-gray-200 border-0 overflow-hidden"
+                    className="flex-shrink-0 w-44 h-56 cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-gradient-to-b from-gray-50 to-gray-100 overflow-hidden"
                     onClick={() => handleCategoryClick(category)}
                   >
                     <CardContent className="p-0 h-full relative">
                       {category.imagenUrl ? (
-                        <img 
-                          src={category.imagenUrl} 
-                          alt={category.nombre}
-                          className="w-full h-full object-cover"
-                        />
+                        <div className="relative h-full">
+                          <img 
+                            src={category.imagenUrl} 
+                            alt={category.nombre}
+                            className="w-full h-full object-cover"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                        </div>
                       ) : (
-                        <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
-                          <span className="text-4xl">{category.icono}</span>
+                        <div className="w-full h-full bg-gradient-to-br from-purple-400 to-blue-500 flex items-center justify-center">
+                          <span className="text-6xl opacity-80">{category.icono}</span>
                         </div>
                       )}
-                      <div className="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-end p-4">
-                        <h3 className="text-white font-semibold text-lg">{category.nombre}</h3>
-                        <p className="text-white text-sm opacity-90">
-                          {exercises.filter(e => e.categoriaId === category.id).length} exercises
+                      
+                      <div className="absolute bottom-0 left-0 right-0 p-4">
+                        <h3 className="text-white font-bold text-lg mb-1">{category.nombre}</h3>
+                        <p className="text-white/80 text-sm">
+                          {exercises.filter(e => e.categoriaId === category.id).length} ejercicios
                         </p>
                       </div>
+
                       {isTrainer && (
-                        <div className="absolute top-2 right-2">
+                        <div className="absolute top-3 right-3">
                           <Button
                             variant="ghost"
                             size="sm"
@@ -381,7 +344,7 @@ export default function ExercisesPage() {
                               });
                               setShowCategoryDialog(true);
                             }}
-                            className="p-1 h-6 w-6 bg-white/20 hover:bg-white/30"
+                            className="p-2 h-8 w-8 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full"
                           >
                             <Edit className="h-3 w-3 text-white" />
                           </Button>
@@ -395,34 +358,65 @@ export default function ExercisesPage() {
           </div>
         )}
 
+        {/* Search bar for exercises */}
+        {currentView === 'ejercicios' && (
+          <div className="relative mb-6">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
+            <Input
+              placeholder="Buscar ejercicios..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-12 py-4 bg-gray-50 border-0 rounded-2xl text-lg"
+            />
+          </div>
+        )}
+
         {/* Exercises List View */}
         {currentView === 'ejercicios' && (
           <div className="space-y-4">
             {filteredExercises.map((exercise) => (
               <Card 
                 key={exercise.id} 
-                className="cursor-pointer hover:shadow-lg transition-all duration-200 border-0 bg-white"
+                className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-white overflow-hidden"
                 onClick={() => handleExerciseClick(exercise)}
               >
-                <CardContent className="p-4">
-                  <div className="flex gap-4">
-                    <div className="flex-shrink-0">
+                <CardContent className="p-0">
+                  <div className="flex">
+                    <div className="flex-shrink-0 w-24 h-24">
                       {exercise.imagenUrl ? (
                         <img 
                           src={exercise.imagenUrl} 
                           alt={exercise.nombre}
-                          className="w-16 h-16 rounded-lg object-cover"
+                          className="w-full h-full object-cover rounded-l-lg"
                         />
                       ) : (
-                        <div className="w-16 h-16 rounded-lg bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                        <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center rounded-l-lg">
                           <Dumbbell className="h-8 w-8 text-white" />
                         </div>
                       )}
                     </div>
                     
-                    <div className="flex-1 space-y-2">
+                    <div className="flex-1 p-4">
                       <div className="flex items-start justify-between">
-                        <h3 className="font-semibold text-gray-900">{exercise.nombre}</h3>
+                        <div className="flex-1">
+                          <h3 className="font-bold text-gray-900 text-lg mb-1">{exercise.nombre}</h3>
+                          <p className="text-gray-600 text-sm mb-3 line-clamp-2">{exercise.descripcion}</p>
+                          
+                          <div className="flex items-center gap-4 text-sm text-gray-500">
+                            <div className="flex items-center gap-1">
+                              <Clock className="h-4 w-4" />
+                              <span>{exercise.duracion || 0} min</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Zap className="h-4 w-4" />
+                              <span>{exercise.calorias || 0} cal</span>
+                            </div>
+                            <Badge variant="secondary" className="text-xs">
+                              {exercise.dificultad}
+                            </Badge>
+                          </div>
+                        </div>
+
                         {isTrainer && (
                           <Button
                             variant="ghost"
@@ -436,7 +430,7 @@ export default function ExercisesPage() {
                                 instrucciones: exercise.instrucciones || "",
                                 categoriaId: exercise.categoriaId,
                                 parteCuerpo: exercise.parteCuerpo,
-                                dificultad: exercise.dificultad,
+                                dificultad: exercise.dificultad as "principiante" | "intermedio" | "avanzado",
                                 equipamiento: exercise.equipamiento || "",
                                 duracion: exercise.duracion || 0,
                                 repeticiones: exercise.repeticiones || 0,
@@ -448,31 +442,11 @@ export default function ExercisesPage() {
                               });
                               setShowExerciseDialog(true);
                             }}
-                            className="p-1 h-6 w-6"
+                            className="p-2 h-8 w-8 hover:bg-gray-100 rounded-full"
                           >
-                            <Edit className="h-3 w-3" />
+                            <Edit className="h-4 w-4" />
                           </Button>
                         )}
-                      </div>
-                      
-                      <p className="text-sm text-gray-600 line-clamp-2">{exercise.descripcion}</p>
-                      
-                      <div className="flex items-center gap-3 text-xs text-gray-500">
-                        <div className="flex items-center gap-1">
-                          <Badge variant="secondary" className="text-xs px-2 py-1">
-                            {exercise.parteCuerpo}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <Timer className="h-3 w-3" />
-                          {exercise.duracion || 0}min
-                        </div>
-                        <div className="flex items-center gap-1">
-                          {Array.from({ length: getDifficultyStars(exercise.dificultad) }).map((_, i) => (
-                            <Star key={i} className="h-3 w-3 fill-yellow-400 text-yellow-400" />
-                          ))}
-                          <span className="ml-1 text-xs">{exercise.dificultad}</span>
-                        </div>
                       </div>
                     </div>
                   </div>
@@ -485,128 +459,114 @@ export default function ExercisesPage() {
         {/* Exercise Preview */}
         {currentView === 'preview' && selectedExercise && (
           <div className="space-y-6">
-            <div className="relative">
+            {/* Exercise Image */}
+            <div className="relative rounded-2xl overflow-hidden">
               {selectedExercise.imagenUrl ? (
                 <img 
                   src={selectedExercise.imagenUrl} 
                   alt={selectedExercise.nombre}
-                  className="w-full h-80 rounded-2xl object-cover"
+                  className="w-full h-72 object-cover"
                 />
               ) : (
-                <div className="w-full h-80 rounded-2xl bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                <div className="w-full h-72 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
                   <Dumbbell className="h-20 w-20 text-white" />
                 </div>
               )}
-              <div className="absolute bottom-6 left-6 right-6">
-                <div className="flex items-center justify-between">
-                  <div className="flex gap-3">
-                    <div className="bg-green-500 backdrop-blur-sm rounded-full px-4 py-2 text-white">
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-white rounded-full"></div>
-                        <span className="text-sm font-medium">{selectedExercise.calorias || 165} kcal</span>
-                      </div>
-                    </div>
-                    <div className="bg-green-500 backdrop-blur-sm rounded-full px-4 py-2 text-white">
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-3 w-3" />
-                        <span className="text-sm font-medium">{selectedExercise.duracion || 25}m</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
 
+            {/* Exercise Info */}
             <div className="space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <Badge variant="secondary" className="text-xs px-2 py-1 bg-blue-100 text-blue-800">
-                      {selectedExercise.dificultad}
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs px-2 py-1 bg-gray-100 text-gray-800">
-                      Abs
-                    </Badge>
+              <div>
+                <div className="flex items-center gap-2 mb-2">
+                  <Badge variant="secondary" className="bg-blue-100 text-blue-800 text-sm">
+                    {selectedExercise.parteCuerpo}
+                  </Badge>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800 text-sm">
+                    {selectedExercise.dificultad}
+                  </Badge>
+                </div>
+                <h2 className="text-2xl font-bold text-gray-900 mb-3">{selectedExercise.nombre}</h2>
+                <p className="text-gray-600 leading-relaxed text-lg">{selectedExercise.descripcion}</p>
+              </div>
+
+              {/* Exercise Details */}
+              <div className="bg-gray-50 rounded-2xl p-6">
+                <h3 className="font-bold text-gray-900 mb-4 text-lg">Detalles del ejercicio</h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                      <Target className="h-5 w-5 text-blue-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedExercise.series || 3} series</p>
+                      <p className="text-sm text-gray-500">Series</p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1 mt-2">
-                    {Array.from({ length: getDifficultyStars(selectedExercise.dificultad) }).map((_, i) => (
-                      <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    ))}
-                    <span className="text-sm text-gray-600 ml-1">4.8 (176 reviews)</span>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                      <Timer className="h-5 w-5 text-green-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedExercise.repeticiones || 15} reps</p>
+                      <p className="text-sm text-gray-500">Repeticiones</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                      <Clock className="h-5 w-5 text-purple-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedExercise.duracion || 30} min</p>
+                      <p className="text-sm text-gray-500">Duración</p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                      <Zap className="h-5 w-5 text-orange-600" />
+                    </div>
+                    <div>
+                      <p className="font-medium text-gray-900">{selectedExercise.calorias || 180} cal</p>
+                      <p className="text-sm text-gray-500">Calorías</p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900 mb-3">{selectedExercise.nombre}</h2>
-                <p className="text-gray-600 leading-relaxed">{selectedExercise.descripcion}</p>
-              </div>
-
+              {/* Instructions */}
               {selectedExercise.instrucciones && (
-                <div>
+                <div className="bg-white border border-gray-200 rounded-2xl p-6">
+                  <h3 className="font-bold text-gray-900 mb-4 text-lg">Instrucciones</h3>
                   <p className="text-gray-600 leading-relaxed">{selectedExercise.instrucciones}</p>
                 </div>
               )}
 
-              <div className="bg-white rounded-2xl border border-gray-100 p-6">
-                <h3 className="font-semibold text-gray-900 mb-4">Workout program</h3>
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center">
-                        <Dumbbell className="h-5 w-5 text-white" />
-                      </div>
-                      <div>
-                        <p className="font-medium text-gray-900">Jumping Jacks</p>
-                        <p className="text-sm text-gray-500">
-                          {selectedExercise.series || 3} sets • {selectedExercise.repeticiones || 15} reps
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-sm font-medium text-gray-900">${selectedExercise.calorias ? Math.floor(selectedExercise.calorias * 0.69) : 69}.00</p>
-                      <p className="text-xs text-gray-500">/week</p>
-                    </div>
-                  </div>
+              {/* Muscles Involved */}
+              <div className="bg-white border border-gray-200 rounded-2xl p-6">
+                <h3 className="font-bold text-gray-900 mb-4 text-lg">Músculos involucrados:</h3>
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="text-sm">{selectedExercise.parteCuerpo}</Badge>
+                  <Badge variant="outline" className="text-sm">Core</Badge>
+                  <Badge variant="outline" className="text-sm">Estabilizadores</Badge>
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-4">
-                <div className="text-center">
-                  <div className="bg-blue-50 rounded-xl p-4 mb-2">
-                    <Target className="h-6 w-6 text-blue-600 mx-auto" />
+              {/* Recommended Repetitions */}
+              <div className="bg-blue-50 rounded-2xl p-6">
+                <h3 className="font-bold text-gray-900 mb-4 text-lg">Repeticiones recomendadas:</h3>
+                <div className="space-y-2">
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Principiante: 30s x 2 set</span>
                   </div>
-                  <p className="text-sm font-medium text-gray-900">{selectedExercise.series || 3}</p>
-                  <p className="text-xs text-gray-500">Series</p>
-                </div>
-                <div className="text-center">
-                  <div className="bg-green-50 rounded-xl p-4 mb-2">
-                    <Timer className="h-6 w-6 text-green-600 mx-auto" />
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Intermedio: 45s x 3 set</span>
                   </div>
-                  <p className="text-sm font-medium text-gray-900">{selectedExercise.repeticiones || 15}</p>
-                  <p className="text-xs text-gray-500">Reps</p>
-                </div>
-                <div className="text-center">
-                  <div className="bg-purple-50 rounded-xl p-4 mb-2">
-                    <Clock className="h-6 w-6 text-purple-600 mx-auto" />
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Avanzado: 60s x 4 set</span>
                   </div>
-                  <p className="text-sm font-medium text-gray-900">{selectedExercise.descanso || 60}s</p>
-                  <p className="text-xs text-gray-500">Rest</p>
                 </div>
-              </div>
-
-              {/* Instructor info */}
-              <div className="flex items-center gap-3 p-4 bg-gray-50 rounded-xl">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center">
-                  <span className="text-white font-semibold">TC</span>
-                </div>
-                <div className="flex-1">
-                  <p className="font-medium text-gray-900">Tom Cruiser</p>
-                  <p className="text-sm text-gray-500">Expert trainer</p>
-                </div>
-                <Button variant="outline" size="sm" className="rounded-full">
-                  Follow
-                </Button>
               </div>
             </div>
           </div>
