@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,31 @@ import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { insertRutinaSchema, type InsertRutina, type User, type Rutina, type Ejercicio } from "@shared/schema";
-import { Calendar, Clock, Dumbbell, Play, Check, Plus, Edit, Trash2, ChevronLeft, ChevronRight, Target, Flame, Timer } from "lucide-react";
+import { 
+  Calendar, 
+  Clock, 
+  Dumbbell, 
+  Play, 
+  Check, 
+  Plus, 
+  Edit, 
+  Trash2, 
+  ChevronLeft, 
+  ChevronRight, 
+  Target, 
+  Flame, 
+  Timer,
+  Activity,
+  CheckCircle,
+  Circle,
+  Zap,
+  Trophy,
+  TrendingUp,
+  Heart,
+  Star,
+  RotateCcw,
+  Pause
+} from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -25,9 +50,6 @@ import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
 import Exercises from "@/pages/exercises";
 import { z } from "zod";
-import { 
-  Activity
-} from "lucide-react";
 
 interface RutinaWithDetails extends Rutina {
   ejerciciosDetalle?: Ejercicio[];
