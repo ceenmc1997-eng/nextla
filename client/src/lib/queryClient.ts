@@ -45,13 +45,33 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: getQueryFn({ on401: "throw" }),
-      refetchInterval: false,
+      staleTime: 5 * 60 * 1000, // 5 minutos
+      retry: (failureCount, error: any) => {
+        // No reintentes en errores 404 o 401
+        if (error?.status === 404 || error?.status === 401) {
+          return false;
+        }
+        // Máximo 1 reintento para otros errores
+        return failureCount < 1;
+      },
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
-      retry: false,
+      refetchOnReconnect: 'always',
     },
     mutations: {
-      retry: false,
+      retry: 1,
     },
+  },
+});
+
+// Manejar errores globales
+queryClient.setMutationDefaults(['mutation'], {
+  onError: (error) => {
+    console.error('Mutation error:', error);
+  },
+});
+
+queryClient.setQueryDefaults(['query'], {
+  onError: (error) => {
+    console.error('Query error:', error);
   },
 });

@@ -32,9 +32,12 @@ export default function Nutrition() {
     return null;
   }
 
-  const { data: dietas, isLoading } = useQuery({
+  const { data: dietas, isLoading, error } = useQuery({
     queryKey: ["/api/dietas/usuario", user.id],
-    enabled: !!user.id
+    enabled: !!user.id,
+    retry: 1,
+    staleTime: 5 * 60 * 1000,
+    refetchOnWindowFocus: false
   });
 
   const getDaysInMonth = (date: Date) => {
@@ -133,6 +136,34 @@ export default function Nutrition() {
                   <Skeleton key={i} className="h-12 w-full" />
                 ))}
               </div>
+            </CardContent>
+          </Card>
+        </main>
+        <BottomNavigation currentPath="/nutrition" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gray-900">
+        <MobileHeader user={user} />
+        <main className="pb-20 px-4 py-4">
+          <Card>
+            <CardContent className="p-8 text-center">
+              <Apple className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="font-semibold text-foreground mb-2">
+                Error al cargar los planes nutricionales
+              </h3>
+              <p className="text-sm text-muted-foreground mb-4">
+                Hubo un problema al conectar con el servidor. Intenta recargar la página.
+              </p>
+              <Button 
+                variant="outline"
+                onClick={() => window.location.reload()}
+              >
+                Recargar página
+              </Button>
             </CardContent>
           </Card>
         </main>
