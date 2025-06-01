@@ -8,9 +8,6 @@ import { Badge } from "@/components/ui/badge";
 import { 
   MessageCircle, 
   Send, 
-  Phone, 
-  Video, 
-  Info,
   Smile,
   Paperclip,
   MoreVertical,
@@ -319,9 +316,9 @@ export default function CoachPage() {
     : "Mi Coach";
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-gray-50 flex flex-col relative overflow-hidden">
       {/* Header del chat */}
-      <div className="bg-white border-b border-gray-200 p-4 flex items-center space-x-3">
+      <div className="bg-white border-b border-gray-200 p-4 flex items-center space-x-3 fixed top-0 left-0 right-0 z-10">
         {esEntrenador && (
           <Button
             variant="ghost"
@@ -347,21 +344,13 @@ export default function CoachPage() {
           <p className="text-xs text-green-600">En línea</p>
         </div>
 
-        <div className="flex items-center space-x-2">
-          <Button variant="ghost" size="sm" className="rounded-full p-2">
-            <Phone className="w-5 h-5" />
-          </Button>
-          <Button variant="ghost" size="sm" className="rounded-full p-2">
-            <Video className="w-5 h-5" />
-          </Button>
-          <Button variant="ghost" size="sm" className="rounded-full p-2">
-            <MoreVertical className="w-5 h-5" />
-          </Button>
-        </div>
+        <Button variant="ghost" size="sm" className="rounded-full p-2">
+          <MoreVertical className="w-5 h-5" />
+        </Button>
       </div>
 
       {/* Mensajes */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 pt-20 pb-4" style={{ height: 'calc(100vh - 160px)' }}>
         {loadingMessages ? (
           <div className="space-y-4">
             {[...Array(8)].map((_, i) => (
@@ -459,7 +448,7 @@ export default function CoachPage() {
       )}
 
       {/* Input de mensaje */}
-      <div className="px-4 py-4 bg-white border-t border-gray-200">
+      <div className="px-4 py-4 bg-white border-t border-gray-200 fixed bottom-0 left-0 right-0 z-10">
         <div className="flex items-center space-x-2">
           <input
             ref={fileInputRef}
@@ -507,7 +496,6 @@ export default function CoachPage() {
         </div>
       </div>
 
-      <BottomNavigation currentPath={location} />
-    </div>
+      </div>
   );
 }
