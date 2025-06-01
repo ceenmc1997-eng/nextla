@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User, BarChart3, ArrowLeft, ArrowRight } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User, BarChart3, ArrowLeft, ArrowRight, CheckCircle, X } from "lucide-react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -168,15 +168,64 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       setIsDialogOpen(false);
       resetForm();
       toast({
-        title: isEditMode ? "Progreso actualizado" : "Progreso registrado",
-        description: isEditMode ? "Datos actualizados correctamente" : "Nuevo registro guardado exitosamente"
+        title: (
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+              <CheckCircle className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-green-800 font-bold">¡Progreso Registrado!</span>
+          </div>
+        ),
+        description: (
+          <div className="mt-2">
+            <p className="text-green-700 font-medium mb-2">
+              Tu progreso ha sido guardado exitosamente
+            </p>
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              <p className="text-green-600 text-sm mb-1">
+                📊 <strong>Próximo registro:</strong> {(() => {
+                  const nextDate = new Date();
+                  nextDate.setDate(nextDate.getDate() + 15);
+                  return nextDate.toLocaleDateString('es-ES', { 
+                    day: 'numeric', 
+                    month: 'long',
+                    year: 'numeric'
+                  });
+                })()}
+              </p>
+              <p className="text-green-600 text-sm">
+                💪 <strong>Recuerda:</strong> La constancia es clave para tu éxito
+              </p>
+            </div>
+          </div>
+        ),
+        className: "border-green-200 bg-green-50"
       });
     },
-    onError: () => {
+    onError: (error) => {
       toast({
-        title: "Error",
-        description: `No se pudo ${isEditMode ? 'actualizar' : 'guardar'} el progreso`,
-        variant: "destructive"
+        title: (
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center">
+              <X className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-red-800 font-bold">Error al Guardar</span>
+          </div>
+        ),
+        description: (
+          <div className="mt-2">
+            <p className="text-red-700 font-medium mb-2">
+              No se pudo registrar tu progreso
+            </p>
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+              <p className="text-red-600 text-sm">
+                🔄 <strong>Intenta nuevamente</strong> o contacta a tu entrenador si el problema persiste
+              </p>
+            </div>
+          </div>
+        ),
+        variant: "destructive",
+        className: "border-red-200 bg-red-50"
       });
     }
   });
@@ -751,10 +800,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                             <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-500">kg</span>
                           </div>
                         </div>
+                      </div></div>
                       </div>
-                    </div>
-                  </div>
-                )}
+                    )}
 
                 {/* Step 3: Medidas corporales */}
                 {currentStep === 3 && (
@@ -907,7 +955,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 <p className="text-gray-600 text-sm mb-3">
                   Espera 15 días entre registros para obtener mediciones más precisas
                 </p>
-                
+
                 {/* Módulo de fecha del próximo registro */}
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-2">
                   <div className="flex items-center justify-between">
@@ -918,10 +966,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           const lastDate = new Date(metrics.lastEntry?.fecha);
                           const nextDate = new Date(lastDate);
                           nextDate.setDate(lastDate.getDate() + 15);
-                          
+
                           const today = new Date();
                           const daysUntil = Math.ceil((nextDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                          
+
                           return nextDate.toLocaleDateString('es-ES', { 
                             weekday: 'long',
                             day: 'numeric', 
@@ -939,10 +987,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                             const lastDate = new Date(metrics.lastEntry?.fecha);
                             const nextDate = new Date(lastDate);
                             nextDate.setDate(lastDate.getDate() + 15);
-                            
+
                             const today = new Date();
                             const daysUntil = Math.ceil((nextDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                            
+
                             return daysUntil;
                           })()}
                         </span>
@@ -951,7 +999,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </div>
                   </div>
                 </div>
-                
+
                 <Badge className="bg-blue-500 text-white">
                   Último registro: {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES')}
                 </Badge>
