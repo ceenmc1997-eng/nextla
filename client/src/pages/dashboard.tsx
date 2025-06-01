@@ -5,12 +5,9 @@ import { useQuery } from "@tanstack/react-query";
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
 import DailyMotivation from "@/components/daily-motivation";
-import TodaySchedule from "@/components/today-schedule";
 import QuickStats from "@/components/quick-stats";
 import ActiveWorkout from "@/components/active-workout";
-import MyWorkouts from "@/components/my-workouts";
 import ProgressChart from "@/components/progress-chart";
-import NutritionPlan from "@/components/nutrition-plan";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -208,19 +205,7 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Progreso de la semana */}
-              <div className="bg-white/10 rounded-2xl p-4 mb-4">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium">Progreso Semanal</span>
-                  <span className="text-sm">{metrics.weekProgress}%</span>
-                </div>
-                <div className="w-full h-3 bg-white/20 rounded-full">
-                  <div 
-                    className="h-full bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full transition-all duration-500"
-                    style={{ width: `${metrics.weekProgress}%` }}
-                  ></div>
-                </div>
-              </div>
+              
 
               {/* Estadísticas rápidas */}
               <div className="grid grid-cols-3 gap-3">
@@ -359,9 +344,6 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* Componentes existentes */}
-        <TodaySchedule userId={user.id} onStartWorkout={() => setActiveWorkout(true)} />
-        
         <QuickStats userId={user.id} />
         
         {activeWorkout && (
@@ -370,8 +352,6 @@ export default function Dashboard() {
             onPause={() => {}}
           />
         )}
-        
-        <MyWorkouts userId={user.id} onStartWorkout={() => setActiveWorkout(true)} />
         
         {/* Mini preview del progreso */}
         {metrics.registrosProgreso > 0 && (
@@ -403,8 +383,6 @@ export default function Dashboard() {
             </Card>
           </section>
         )}
-        
-        <NutritionPlan userId={user.id} />
       </main>
 
       <BottomNavigation currentPath="/" />
