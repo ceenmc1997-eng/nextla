@@ -299,11 +299,11 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         {
           label: 'Peso',
           data: pesos,
-          borderColor: '#F59E0B',
-          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          borderColor: '#10B981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
           borderWidth: 3,
-          pointBackgroundColor: '#F59E0B',
-          pointBorderColor: '#1F2937',
+          pointBackgroundColor: '#10B981',
+          pointBorderColor: '#F59E0B',
           pointBorderWidth: 2,
           pointRadius: 6,
           pointHoverRadius: 8,
@@ -379,9 +379,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   }
 
   return (
-    <div className="p-4 space-y-6 bg-gray-50 min-h-screen text-gray-900">
+    <div className="p-4 space-y-6 bg-gradient-to-br from-blue-50 to-purple-50 min-h-screen text-gray-900">
       {/* Header Banner - Estilo oscuro profesional */}
-      <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-3xl p-6 text-white relative overflow-hidden border border-gray-700">
+      <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-3xl p-6 text-white relative overflow-hidden border border-slate-700/50 shadow-2xl">
         <div className="relative z-10">
           <div className="flex items-center justify-between">
             <div>
@@ -437,7 +437,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <Button 
               variant="outline"
               onClick={handleEditRecent}
-              className="flex-1 bg-gray-800 border-blue-500 text-blue-400 hover:bg-blue-500 hover:text-white shadow-sm h-12 rounded-xl font-semibold transition-all"
+              className="flex-1 bg-slate-800/90 border-emerald-400 text-emerald-400 hover:bg-emerald-500 hover:text-white shadow-lg h-12 rounded-xl font-semibold transition-all backdrop-blur-sm"
             >
               <Edit2 className="w-4 h-4 mr-2" />
               Editar último registro
@@ -448,7 +448,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <Button 
               variant="outline"
               onClick={() => deleteProgressMutation.mutate(metrics.lastEntry.id)}
-              className="bg-gray-800 border-red-500 text-red-400 hover:bg-red-500 hover:text-white shadow-sm h-12 w-12 rounded-xl transition-all"
+              className="bg-slate-800/90 border-red-400 text-red-400 hover:bg-red-500 hover:text-white shadow-lg h-12 w-12 rounded-xl transition-all backdrop-blur-sm"
               disabled={deleteProgressMutation.isPending}
             >
               <Trash2 className="w-4 h-4" />
@@ -460,29 +460,29 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       {/* Estadísticas rápidas */}
       {hasData && (
         <div className="grid grid-cols-2 gap-4">
-          <Card className="bg-white border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+          <Card className="bg-white/80 backdrop-blur-sm border-slate-200/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center shadow-md">
+                <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
                   <Target className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Registros</p>
-                  <p className="text-lg font-bold text-gray-900">{metrics.totalEntries}</p>
+                  <p className="text-xs text-slate-500">Registros</p>
+                  <p className="text-lg font-bold text-slate-800">{metrics.totalEntries}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border-gray-200 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+          <Card className="bg-white/80 backdrop-blur-sm border-slate-200/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center shadow-md">
+                <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg">
                   <Calendar className="w-5 h-5 text-white" />
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500">Último registro</p>
-                  <p className="text-lg font-bold text-gray-900">
+                  <p className="text-xs text-slate-500">Último registro</p>
+                  <p className="text-lg font-bold text-slate-800">
                     {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES', { 
                       day: 'numeric', 
                       month: 'short' 
@@ -496,10 +496,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       )}
 
       {/* Gráfica */}
-      <Card className="bg-white border-gray-200 shadow-lg">
+      <Card className="bg-white/80 backdrop-blur-sm border-slate-200/50 shadow-xl">
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-bold text-gray-900 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-emerald-500" />
+          <CardTitle className="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 text-gradient bg-gradient-to-r from-emerald-500 to-emerald-600" />
             Evolución del Peso
           </CardTitle>
         </CardHeader>
@@ -528,7 +528,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         }}>
           <DialogTrigger asChild>
             <Button 
-              className="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 shadow-lg h-14 rounded-2xl font-semibold"
+              className="w-full bg-gradient-to-br from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xl h-14 rounded-2xl font-semibold transition-all duration-300 hover:scale-105"
             >
               <Plus className="w-5 h-5 mr-2" />
               Registrar Nuevo Peso
@@ -792,18 +792,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
       {/* Mensaje cuando no se puede agregar nuevo progreso */}
       {!canAddNewProgress() && hasData && (
-        <Card className="bg-gray-800 border-amber-500 border-l-4 shadow-lg">
+        <Card className="bg-slate-800/90 backdrop-blur-sm border-amber-400/50 border-l-4 shadow-xl">
           <CardContent className="p-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
-                <Timer className="w-5 h-5 text-gray-900" />
+              <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center shadow-lg">
+                <Timer className="w-5 h-5 text-white" />
               </div>
               <div className="flex-1">
                 <h4 className="font-semibold text-amber-400 mb-1">Próximo registro disponible</h4>
-                <p className="text-gray-300 text-sm">
+                <p className="text-slate-300 text-sm">
                   Espera 15 días entre registros para obtener mediciones más precisas
                 </p>
-                <Badge className="bg-amber-500 text-gray-900 mt-2">
+                <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white mt-2 shadow-md">
                   Último registro: {new Date(metrics.lastEntry?.fecha).toLocaleDateString('es-ES')}
                 </Badge>
               </div>
