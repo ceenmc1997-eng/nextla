@@ -434,7 +434,7 @@ export class MemStorage implements IStorage {
     if (!user) {
       throw new Error("Usuario no encontrado");
     }
-    
+
     const updatedUser = { ...user, ...data };
     this.users.set(id, updatedUser);
     return updatedUser;
@@ -470,12 +470,12 @@ export class MemStorage implements IStorage {
     if (!categoria) {
       return undefined;
     }
-    
+
     const updatedCategoria: Categoria = {
       ...categoria,
       ...data
     };
-    
+
     this.categorias.set(id, updatedCategoria);
     return updatedCategoria;
   }
@@ -485,7 +485,7 @@ export class MemStorage implements IStorage {
     if (!categoria) {
       return undefined;
     }
-    
+
     // Marcar como inactiva en lugar de eliminar
     categoria.activa = false;
     this.categorias.set(id, categoria);
@@ -531,12 +531,12 @@ export class MemStorage implements IStorage {
     if (!ejercicio) {
       return undefined;
     }
-    
+
     const updatedEjercicio: Ejercicio = {
       ...ejercicio,
       ...data
     };
-    
+
     this.ejercicios.set(id, updatedEjercicio);
     return updatedEjercicio;
   }
@@ -546,7 +546,7 @@ export class MemStorage implements IStorage {
     if (!ejercicio) {
       return undefined;
     }
-    
+
     this.ejercicios.delete(id);
     return ejercicio;
   }
@@ -643,7 +643,7 @@ export class MemStorage implements IStorage {
     if (!progreso || progreso.usuarioId !== userId) {
       throw new Error("Progreso no encontrado");
     }
-    
+
     const updatedProgreso = { ...progreso, ...data };
     this.progresos.set(id, updatedProgreso);
     return updatedProgreso;
@@ -654,12 +654,21 @@ export class MemStorage implements IStorage {
     if (!progreso || progreso.usuarioId !== userId) {
       return undefined;
     }
-    
+
     this.progresos.delete(id);
     return progreso;
   }
 
   async getMensajes(conversacionId: string): Promise<Mensaje[]> {
+    // Eliminar mensajes que tienen más de 24 horas
+    // const hace24Horas = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    // await this.db
+    //   .delete(mensajes)
+    //   .where(and(
+    //     eq(mensajes.conversacionId, conversacionId),
+    //     lt(mensajes.fechaEnvio, hace24Horas)
+    //   ));
+
     return Array.from(this.mensajes.values()).filter(m => m.conversacionId === conversacionId);
   }
 
@@ -740,17 +749,17 @@ export class MemStorage implements IStorage {
     if (!rutinaCompletada) {
       throw new Error("Rutina completada no encontrada");
     }
-    
+
     // Actualizar ejercicio completado
     const ejerciciosCompletados = rutinaCompletada.ejerciciosCompletados || [];
     const index = ejerciciosCompletados.findIndex((e: any) => e.ejercicioId === ejercicioId);
-    
+
     if (index >= 0) {
       ejerciciosCompletados[index].completado = completado;
     } else {
       ejerciciosCompletados.push({ ejercicioId, completado, series: 0, repeticiones: 0 });
     }
-    
+
     rutinaCompletada.ejerciciosCompletados = ejerciciosCompletados;
     this.rutinasCompletadas.set(rutinaCompletadaId, rutinaCompletada);
     return rutinaCompletada;

@@ -151,12 +151,16 @@ export const progreso = pgTable("progreso", {
 
 export const mensajes = pgTable("mensajes", {
   id: serial("id").primaryKey(),
-  conversacionId: text("conversacion_id").notNull(), // formato: "usuario_id-entrenador_id"
+  conversacionId: text("conversacion_id").notNull(),
   remitenteId: integer("remitente_id").references(() => users.id).notNull(),
   destinatarioId: integer("destinatario_id").references(() => users.id).notNull(),
-  mensaje: text("mensaje").notNull(),
-  leido: boolean("leido").default(false),
-  timestamp: timestamp("timestamp").defaultNow()
+  mensaje: text("mensaje"),
+  tipo: text("tipo").default("texto").notNull(), // texto, imagen, video
+  archivoUrl: text("archivo_url"),
+  nombreArchivo: text("nombre_archivo"),
+  tamañoArchivo: integer("tamaño_archivo"),
+  fechaEnvio: timestamp("fecha_envio").defaultNow().notNull(),
+  leido: boolean("leido").default(false).notNull()
 });
 
 export const rutinaCompletada = pgTable("rutina_completada", {
@@ -239,7 +243,13 @@ export const insertProgresoSchema = z.object({
 
 export const insertMensajeSchema = createInsertSchema(mensajes).omit({
   id: true,
-  timestamp: true
+  fechaEnvio: true
+}).extend({
+  mensaje: z.string().optional(),
+  tipo: z.enum(["texto", "imagen", "video"]).default("texto"),
+  archivoUrl: z.string().optional(),
+  nombreArchivo: z.string().optional(),
+  tamañoArchivo: z.number().optional()
 });
 
 export const insertRutinaCompletadaSchema = createInsertSchema(rutinaCompletada).omit({

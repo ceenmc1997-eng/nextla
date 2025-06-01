@@ -14,18 +14,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAuth(app);
 
   // Configurar multer para subida de archivos
-  const uploadsDir = path.join(process.cwd(), 'uploads', 'categories');
-  if (!fs.existsSync(uploadsDir)) {
-    fs.mkdirSync(uploadsDir, { recursive: true });
+  const categoriesDir = path.join(process.cwd(), 'uploads', 'categories');
+  const chatDir = path.join(process.cwd(), 'uploads', 'chat');
+  
+  if (!fs.existsSync(categoriesDir)) {
+    fs.mkdirSync(categoriesDir, { recursive: true });
+  }
+  if (!fs.existsSync(chatDir)) {
+    fs.mkdirSync(chatDir, { recursive: true });
   }
 
   const storageConfig = multer.diskStorage({
     destination: (req, file, cb) => {
-      cb(null, uploadsDir);
+      cb(null, categoriesDir);
     },
     filename: (req, file, cb) => {
       const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
       cb(null, 'category-' + uniqueSuffix + path.extname(file.originalname));
+    }
+  });
+
+  const chatStorageConfig = multer.diskStorage({
+    destination: (req, file, cb) => {
+      cb(null, chatDir);
+    },
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      cb(null, 'chat-' + uniqueSuffix + path.extname(file.originalname));
     }
   });
 
@@ -37,6 +52,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cb(null, true);
       } else {
         cb(new Error('Solo se permiten archivos de imagen'));
+      }
+    }
+  });
+
+  const chatUpload = multer({ 
+    storage: chatStorageConfig,
+    limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
+    fileFilter: (req, file, cb) => {
+      if (file.mimetype.startsWith('image/') || file.mimetype.startsWith('video/')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Solo se permiten archivos de imagen y video'));
       }
     }
   });
@@ -440,6 +467,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener lista de conversaciones del entrenador
+  app.get("/api/conversaciones", requireTrainer, async (req, res) => {
+    try {
+      const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
+      res.json(conversaciones);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener conversaciones" });
+    }
+  });
+
+  // Ruta para subir archivos al chat
+  app.post("/api/chat/upload", requireAuth, chatUpload.single('file'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No se proporcionó archivo" });
+      }
+
+      const fileUrl = `/uploads/chat/${req.file.filename}`;
+      res.json({ 
+        url: fileUrl,
+        tipo: req.file.mimetype.startsWith('image/') ? 'imagen' : 'video',
+        nombre: req.file.originalname,
+        tamaño: req.file.size
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Error al subir archivo" });
+    }
+  });
+
   app.post("/api/mensajes", requireAuth, async (req, res) => {
     try {
       const mensajeData = insertMensajeSchema.parse({
@@ -454,6 +510,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ message: "Error al enviar mensaje" });
       }
+    }
+  });
+
+  // Ruta para marcar mensajes como leídos
+  app.put("/api/mensajes/:conversacionId/leer", requireAuth, async (req, res) => {
+    try {
+      const conversacionId = req.params.conversacionId;
+      await storage.marcarMensajesComoLeidos(conversacionId, req.user.id);
+      res.json({ message: "Mensajes marcados como leídos" });
+    } catch (error) {
+      res.status(500).json({ message: "Error al marcar mensajes como leídos" });
     }
   });
 
