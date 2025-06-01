@@ -62,11 +62,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     fileFilter: (req, file, cb) => {
       const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
       const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm'];
+      const allowedAudioTypes = ['audio/webm', 'audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/m4a'];
       
-      if (allowedImageTypes.includes(file.mimetype) || allowedVideoTypes.includes(file.mimetype)) {
+      if (allowedImageTypes.includes(file.mimetype) || 
+          allowedVideoTypes.includes(file.mimetype) || 
+          allowedAudioTypes.includes(file.mimetype)) {
         cb(null, true);
       } else {
-        cb(new Error('Solo se permiten archivos de imagen (JPEG, PNG, GIF, WebP) o video (MP4, MOV, AVI, WebM)'));
+        cb(new Error('Solo se permiten archivos de imagen, video o audio'));
       }
     }
   });
