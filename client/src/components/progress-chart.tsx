@@ -318,7 +318,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   max={new Date().toISOString().split('T')[0]}
                   min={new Date(Date.now() - 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}
                   required
-                  className="h-14 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all bg-gray-50 text-lg"
+                  className="h-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
                 />
                 <p className="text-xs text-gray-500 mt-2">
                   Puedes registrar fechas hasta 15 días atrás
@@ -337,7 +337,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   value={formData.peso}
                   onChange={(e) => setFormData({...formData, peso: e.target.value})}
                   required
-                  className="h-14 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all bg-gray-50 text-center text-xl font-bold"
+                  className="h-12 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:ring-0 transition-all bg-gray-50 text-center text-base font-semibold"
                 />
               </div>
             </div>
@@ -368,7 +368,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     placeholder="Ej: 15.2"
                     value={formData.porcentajeGrasa}
                     onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
-                    className="h-14 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-0 transition-all bg-gray-50 text-center text-lg"
+                    className="h-12 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
                   />
                 </div>
                 
@@ -383,7 +383,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     placeholder="Ej: 45.8"
                     value={formData.masa_muscular}
                     onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
-                    className="h-14 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-0 transition-all bg-gray-50 text-center text-lg"
+                    className="h-12 border-2 border-gray-200 rounded-xl focus:border-green-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
                   />
                 </div>
               </div>
@@ -409,69 +409,73 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             </div>
             
             <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="cintura" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
-                    📏 Cintura
-                  </Label>
-                  <Input
-                    id="cintura"
-                    type="number"
-                    step="0.1"
-                    placeholder="cm"
-                    value={formData.cintura}
-                    onChange={(e) => setFormData({...formData, cintura: e.target.value})}
-                    className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
-                  />
+              <div className="space-y-5">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="cintura" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
+                      📏 Cintura
+                    </Label>
+                    <Input
+                      id="cintura"
+                      type="number"
+                      step="0.1"
+                      placeholder="cm"
+                      value={formData.cintura}
+                      onChange={(e) => setFormData({...formData, cintura: e.target.value})}
+                      className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="brazo" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
+                      💪 Brazo
+                    </Label>
+                    <Input
+                      id="brazo"
+                      type="number"
+                      step="0.1"
+                      placeholder="cm"
+                      value={formData.brazo}
+                      onChange={(e) => setFormData({...formData, brazo: e.target.value})}
+                      className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
+                    />
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="pecho" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
+                      🫁 Pecho
+                    </Label>
+                    <Input
+                      id="pecho"
+                      type="number"
+                      step="0.1"
+                      placeholder="cm"
+                      value={formData.pecho}
+                      onChange={(e) => setFormData({...formData, pecho: e.target.value})}
+                      className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="cadera" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
+                      🍑 Cadera
+                    </Label>
+                    <Input
+                      id="cadera"
+                      type="number"
+                      step="0.1"
+                      placeholder="cm"
+                      value={formData.cadera}
+                      onChange={(e) => setFormData({...formData, cadera: e.target.value})}
+                      className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
+                    />
+                  </div>
                 </div>
                 
                 <div>
-                  <Label htmlFor="brazo" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
-                    💪 Brazo
-                  </Label>
-                  <Input
-                    id="brazo"
-                    type="number"
-                    step="0.1"
-                    placeholder="cm"
-                    value={formData.brazo}
-                    onChange={(e) => setFormData({...formData, brazo: e.target.value})}
-                    className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="pecho" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
-                    🫁 Pecho
-                  </Label>
-                  <Input
-                    id="pecho"
-                    type="number"
-                    step="0.1"
-                    placeholder="cm"
-                    value={formData.pecho}
-                    onChange={(e) => setFormData({...formData, pecho: e.target.value})}
-                    className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
-                  />
-                </div>
-                
-                <div>
-                  <Label htmlFor="cadera" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
-                    🍑 Cadera
-                  </Label>
-                  <Input
-                    id="cadera"
-                    type="number"
-                    step="0.1"
-                    placeholder="cm"
-                    value={formData.cadera}
-                    onChange={(e) => setFormData({...formData, cadera: e.target.value})}
-                    className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
-                  />
-                </div>
-                
-                <div className="col-span-2">
-                  <Label htmlFor="muslo" className="text-sm font-semibold text-gray-700 mb-3 block flex items-center gap-2">
+                  <Label htmlFor="muslo" className="text-sm font-semibold text-gray-700 mb-2 block flex items-center gap-2">
                     🦵 Muslo
                   </Label>
                   <Input
@@ -481,7 +485,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     placeholder="cm"
                     value={formData.muslo}
                     onChange={(e) => setFormData({...formData, muslo: e.target.value})}
-                    className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center"
+                    className="h-12 border-2 border-gray-200 rounded-xl focus:border-purple-500 focus:ring-0 transition-all bg-gray-50 text-center text-base"
                   />
                 </div>
               </div>
@@ -649,8 +653,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </Button>
                   </DialogTrigger>
                   
-                  <DialogContent className="w-[95vw] max-w-lg mx-auto max-h-[90vh] overflow-hidden rounded-3xl border-0 shadow-2xl bg-gray-50">
-                    <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100">
+                  <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
+                    <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
                       <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
                         {todayProgress ? "Editar Progreso de Hoy" : "Registro de Progreso"}
                       </DialogTitle>
@@ -661,7 +665,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </DialogHeader>
                     
                     {/* Steps indicator */}
-                    <div className="px-6 py-4 bg-white">
+                    <div className="px-6 py-4 bg-white flex-shrink-0">
                       <div className="flex justify-center space-x-2">
                         {steps.map((step, index) => {
                           const StepIcon = step.icon;
@@ -690,13 +694,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       </div>
                     </div>
                     
-                    <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
-                      <div className="px-6 py-4">
+                    <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
+                      <div className="flex-1 overflow-y-auto px-6 py-4">
                         {renderStepContent()}
                       </div>
                       
                       {/* Navigation buttons */}
-                      <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl">
+                      <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl flex-shrink-0">
                         {currentStep > 1 && (
                           <Button
                             type="button"
