@@ -580,51 +580,117 @@ export default function CoachPage() {
       {/* Input de mensaje - Movido arriba del menú móvil */}
       {!esEntrenador && (
         <div className="fixed bottom-16 left-0 right-0 px-4 py-4 bg-white border-t border-gray-200 z-20">
-          <div className="flex items-end space-x-2">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,video/*,.pdf,.doc,.docx,.txt"
-              onChange={handleFileSelect}
-              className="hidden"
-            />
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*,video/*,.pdf,.doc,.docx,.txt,audio/*"
+            onChange={handleFileSelect}
+            className="hidden"
+          />
 
-            <Button 
-              variant="ghost" 
-              size="sm" 
-              className="rounded-full flex-shrink-0 mb-1"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              <Paperclip className="w-4 h-4" />
-            </Button>
-
-            <div className="flex-1 relative">
-              <Input
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                onKeyPress={handleKeyPress}
-                placeholder="Escribe un mensaje..."
-                className="pr-12 rounded-full border-gray-300 focus:border-blue-500 resize-none"
-                disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
-              />
+          {/* Si está grabando, mostrar interfaz de grabación estilo WhatsApp */}
+          {isRecording ? (
+            <div className="flex items-center space-x-3 bg-green-100 rounded-full p-4 animate-pulse">
+              <div className="flex items-center space-x-2">
+                <div className="w-4 h-4 bg-red-500 rounded-full animate-pulse"></div>
+                <span className="text-sm font-medium text-green-800">Grabando audio</span>
+                <span className="text-sm text-green-700 font-mono">{formatTime(recordingTime)}</span>
+              </div>
+              <div className="flex-1"></div>
               <Button
                 variant="ghost"
                 size="sm"
-                className="absolute right-1 top-1/2 transform -translate-y-1/2 rounded-full"
-                onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                onClick={cancelRecording}
+                className="text-red-600 hover:text-red-700 rounded-full"
               >
-                <Smile className="w-4 h-4" />
+                <X className="w-5 h-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={stopRecording}
+                className="text-green-600 hover:text-green-700 rounded-full bg-green-200"
+              >
+                <StopCircle className="w-6 h-6" />
               </Button>
             </div>
+          ) : audioBlob ? (
+            /* Si hay audio grabado, mostrar controles de envío */
+            <div className="flex items-center space-x-3 bg-blue-100 rounded-full p-4">
+              <div className="flex items-center space-x-2">
+                <Mic className="w-5 h-5 text-blue-600" />
+                <span className="text-sm text-blue-700">Audio listo ({formatTime(recordingTime)})</span>
+              </div>
+              <div className="flex-1"></div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setAudioBlob(null)}
+                className="text-red-600 hover:text-red-700 rounded-full"
+              >
+                <X className="w-5 h-5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={sendAudio}
+                disabled={uploadFileMutation.isPending}
+                className="text-white bg-blue-600 hover:bg-blue-700 rounded-full"
+              >
+                <Send className="w-5 h-5" />
+              </Button>
+            </div>
+          ) : (
+            /* Interfaz normal de chat */
+            <div className="flex items-end space-x-2">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="rounded-full flex-shrink-0 mb-1"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <Paperclip className="w-4 h-4" />
+              </Button>
 
-            <Button
-              className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
-              onClick={handleSendMessage}
-              disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
-            >
-              <Send className="w-4 h-4" />
-            </Button>
-          </div>
+              <div className="flex-1 relative">
+                <Input
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="Escribe un mensaje..."
+                  className="pr-20 rounded-full border-gray-300 focus:border-blue-500 resize-none"
+                  disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+                />
+                <div className="absolute right-1 top-1/2 transform -translate-y-1/2 flex items-center space-x-1">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={startRecording}
+                    disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+                    className="text-blue-600 hover:text-blue-700 rounded-full p-1"
+                  >
+                    <Mic className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="rounded-full p-1"
+                    onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                  >
+                    <Smile className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <Button
+                className="rounded-full w-10 h-10 p-0 bg-blue-600 hover:bg-blue-700 flex-shrink-0"
+                onClick={handleSendMessage}
+                disabled={(!message.trim() && !archivoSeleccionado) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            </div>
+          )}
         </div>
       )}
 
