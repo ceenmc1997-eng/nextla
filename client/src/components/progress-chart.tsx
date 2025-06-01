@@ -58,6 +58,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const { data: progreso, isLoading } = useQuery({
     queryKey: ["/api/progreso", userId],
+    queryFn: () => fetch(`/api/progreso/${userId}`).then(res => res.json()),
     enabled: !!userId
   });
 
