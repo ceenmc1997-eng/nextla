@@ -1,0 +1,421 @@
+import { useState, useEffect, useRef } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ArrowLeft, Send, Paperclip, Image, Video, X, Download } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { useWebSocket } from "@/hooks/use-websocket";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
+import { formatDistanceToNow, format, isToday, isYesterday } from "date-fns";
+import { es } from "date-fns/locale";
+
+interface ChatModalProps {
+  userId: number;
+  onClose: () => void;
+}
+
+interface Mensaje {
+  id: number;
+  conversacionId: string;
+  remitenteId: number;
+  destinatarioId: number;
+  mensaje?: string;
+  tipo: "texto" | "imagen" | "video";
+  archivoUrl?: string;
+  nombreArchivo?: string;
+  tamañoArchivo?: number;
+  fechaEnvio: string;
+  leido: boolean;
+}
+
+export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
+  const [message, setMessage] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const { toast } = useToast();
+
+  // ID del entrenador (999 en nuestro sistema)
+  const trainerId = 999;
+  const conversationId = `${userId}-${trainerId}`;
+
+  const { data: messages, isLoading } = useQuery({
+    queryKey: ["/api/mensajes", conversationId],
+    enabled: !!conversationId
+  });
+
+  const { sendMessage: sendWebSocketMessage, lastMessage, isConnected } = useWebSocket(userId);
+
+  // Mutation para subir archivos
+  const uploadFileMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      
+      const res = await fetch('/api/chat/upload', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+      
+      if (!res.ok) {
+        throw new Error('Error al subir archivo');
+      }
+      
+      return await res.json();
+    }
+  });
+
+  // Mutation para enviar mensajes
+  const sendMessageMutation = useMutation({
+    mutationFn: async (messageData: any) => {
+      const res = await apiRequest("POST", "/api/mensajes", messageData);
+      return await res.json();
+    },
+    onSuccess: (newMessage) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/mensajes", conversationId] });
+      setMessage("");
+      setSelectedFile(null);
+      setPreviewUrl(null);
+
+      // Enviar por WebSocket
+      if (sendWebSocketMessage && isConnected) {
+        sendWebSocketMessage({
+          type: "chat_message",
+          conversacionId: conversationId,
+          destinatarioId: trainerId,
+          mensaje: newMessage
+        });
+      }
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "No se pudo enviar el mensaje",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    // Validar tamaño (50MB máximo)
+    if (file.size > 50 * 1024 * 1024) {
+      toast({
+        title: "Archivo muy grande",
+        description: "El archivo no puede superar los 50MB",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validar tipos permitidos
+    const allowedTypes = [
+      'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
+      'video/mp4', 'video/mov', 'video/avi', 'video/webm'
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      toast({
+        title: "Tipo de archivo no permitido",
+        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP) y videos (MP4, MOV, AVI, WebM)",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSelectedFile(file);
+
+    // Crear preview para imágenes
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setPreviewUrl(e.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      setPreviewUrl(null);
+    }
+  };
+
+  const handleSendMessage = async () => {
+    if (!message.trim() && !selectedFile) return;
+
+    try {
+      let messageData: any = {
+        conversacionId: conversationId,
+        destinatarioId: trainerId,
+        tipo: "texto"
+      };
+
+      if (selectedFile) {
+        // Subir archivo primero
+        const uploadResult = await uploadFileMutation.mutateAsync(selectedFile);
+        
+        messageData = {
+          ...messageData,
+          mensaje: message.trim() || `Archivo compartido: ${selectedFile.name}`,
+          tipo: uploadResult.tipo,
+          archivoUrl: uploadResult.url,
+          nombreArchivo: uploadResult.nombre,
+          tamañoArchivo: uploadResult.tamaño
+        };
+      } else {
+        messageData.mensaje = message.trim();
+      }
+
+      await sendMessageMutation.mutateAsync(messageData);
+    } catch (error) {
+      console.error("Error sending message:", error);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSendMessage();
+    }
+  };
+
+  const formatMessageTime = (dateString: string) => {
+    const date = new Date(dateString);
+    if (isToday(date)) {
+      return format(date, 'HH:mm');
+    } else if (isYesterday(date)) {
+      return `Ayer ${format(date, 'HH:mm')}`;
+    } else {
+      return format(date, 'dd/MM/yyyy HH:mm');
+    }
+  };
+
+  const formatFileSize = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const removeSelectedFile = () => {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  // Scroll to bottom when new messages arrive
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, lastMessage]);
+
+  // Handle new messages from WebSocket
+  useEffect(() => {
+    if (lastMessage?.type === "new_message" && lastMessage.mensaje?.conversacionId === conversationId) {
+      queryClient.invalidateQueries({ queryKey: ["/api/mensajes", conversationId] });
+    }
+  }, [lastMessage, conversationId]);
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-md h-[600px] flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b">
+          <div className="flex items-center space-x-3">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              className="p-1"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+            <Avatar className="w-8 h-8">
+              <AvatarFallback className="bg-blue-100 text-blue-600 text-sm">
+                EN
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <h3 className="font-medium text-sm">Entrenador NextLevel</h3>
+              <div className="flex items-center space-x-1">
+                <Badge variant={isConnected ? "default" : "secondary"} className="text-xs px-1 py-0">
+                  {isConnected ? "En línea" : "Desconectado"}
+                </Badge>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Messages */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-muted/30">
+          {/* Alerta de retención de datos */}
+          <div className="flex justify-center mb-4">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg px-4 py-3 max-w-xs shadow-sm">
+              <div className="flex items-center space-x-2">
+                <div className="w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center flex-shrink-0">
+                  <span className="text-xs">🔒</span>
+                </div>
+                <p className="text-xs text-yellow-800 leading-relaxed">
+                  Los mensajes se eliminan automáticamente después de 15 días por seguridad
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {isLoading ? (
+            <div className="space-y-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className={`flex ${i % 2 === 0 ? "justify-end" : "justify-start"}`}>
+                  <div className="max-w-xs">
+                    <Skeleton className="h-12 w-48 rounded-xl" />
+                    <Skeleton className="h-3 w-16 mt-1" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : messages && Array.isArray(messages) && messages.length > 0 ? (
+            <div className="space-y-4">
+              {messages.map((msg: Mensaje) => {
+                const isUser = msg.remitenteId === userId;
+                return (
+                  <div key={msg.id} className={`flex ${isUser ? "justify-end" : "justify-start"}`}>
+                    <div className={`max-w-xs lg:max-w-md ${isUser ? "order-2" : "order-1"}`}>
+                      <div className={`rounded-2xl px-4 py-2 shadow-sm ${
+                        isUser 
+                          ? "bg-blue-600 text-white rounded-br-md" 
+                          : "bg-white border rounded-bl-md"
+                      }`}>
+                        {/* Contenido del mensaje según tipo */}
+                        {msg.tipo === "imagen" && msg.archivoUrl && (
+                          <div className="mb-2">
+                            <img 
+                              src={msg.archivoUrl} 
+                              alt={msg.nombreArchivo || "Imagen"} 
+                              className="rounded-lg max-w-full h-auto cursor-pointer"
+                              onClick={() => window.open(msg.archivoUrl, '_blank')}
+                            />
+                            {msg.nombreArchivo && (
+                              <p className="text-xs mt-1 opacity-75">{msg.nombreArchivo}</p>
+                            )}
+                          </div>
+                        )}
+                        
+                        {msg.tipo === "video" && msg.archivoUrl && (
+                          <div className="mb-2">
+                            <video 
+                              src={msg.archivoUrl} 
+                              controls 
+                              className="rounded-lg max-w-full h-auto"
+                              style={{ maxHeight: '200px' }}
+                            >
+                              Tu navegador no soporta videos
+                            </video>
+                            {msg.nombreArchivo && (
+                              <div className="flex items-center justify-between mt-1">
+                                <p className="text-xs opacity-75">{msg.nombreArchivo}</p>
+                                {msg.tamañoArchivo && (
+                                  <p className="text-xs opacity-75">{formatFileSize(msg.tamañoArchivo)}</p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                        
+                        {msg.mensaje && (
+                          <p className="text-sm whitespace-pre-wrap break-words">{msg.mensaje}</p>
+                        )}
+                      </div>
+                      <p className={`text-xs text-muted-foreground mt-1 ${isUser ? "text-right" : "text-left"}`}>
+                        {formatMessageTime(msg.fechaEnvio)}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex items-center justify-center h-full">
+              <p className="text-muted-foreground text-sm">No hay mensajes aún</p>
+            </div>
+          )}
+          <div ref={messagesEndRef} />
+        </div>
+
+        {/* File Preview */}
+        {selectedFile && (
+          <div className="px-4 py-2 border-t bg-gray-50">
+            <div className="flex items-center space-x-3">
+              {previewUrl ? (
+                <img src={previewUrl} alt="Preview" className="w-12 h-12 object-cover rounded" />
+              ) : (
+                <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center">
+                  <Video className="w-6 h-6 text-gray-500" />
+                </div>
+              )}
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-medium truncate">{selectedFile.name}</p>
+                <p className="text-xs text-gray-500">{formatFileSize(selectedFile.size)}</p>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={removeSelectedFile}
+                className="p-1"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {/* Input */}
+        <div className="p-4 border-t">
+          <div className="flex items-end space-x-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*,video/*"
+              onChange={handleFileSelect}
+              className="hidden"
+            />
+            
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={uploadFileMutation.isPending}
+              className="p-2"
+            >
+              <Paperclip className="w-4 h-4" />
+            </Button>
+
+            <div className="flex-1">
+              <Input
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Escribe un mensaje..."
+                disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+                className="resize-none"
+              />
+            </div>
+
+            <Button
+              onClick={handleSendMessage}
+              disabled={(!message.trim() && !selectedFile) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+              className="px-3"
+            >
+              <Send className="w-4 h-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

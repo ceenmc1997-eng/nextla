@@ -695,31 +695,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         if (message.type === "chat_message" && userId) {
-          // Guardar mensaje en base de datos
-          const mensajeData = {
-            conversacionId: message.conversacionId,
-            remitenteId: userId,
-            destinatarioId: message.destinatarioId,
-            mensaje: message.mensaje,
-            tipo: "texto" as const
-          };
-
-          const nuevoMensaje = await storage.createMensaje(mensajeData);
-
-          // Enviar mensaje al destinatario si está conectado
+          // Solo notificar sobre mensaje existente, no crear uno nuevo
           const destinatarioWs = clients.get(message.destinatarioId);
           if (destinatarioWs && destinatarioWs.readyState === WebSocket.OPEN) {
             destinatarioWs.send(JSON.stringify({
               type: "new_message",
-              mensaje: nuevoMensaje
+              mensaje: message.mensaje
             }));
           }
 
-          // Confirmar envío al remitente
+          // Confirmar recepción al remitente
           if (ws.readyState === WebSocket.OPEN) {
             ws.send(JSON.stringify({
-              type: "message_sent",
-              mensaje: nuevoMensaje
+              type: "message_received",
+              conversacionId: message.conversacionId
             }));
           }
         }

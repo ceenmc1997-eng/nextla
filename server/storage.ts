@@ -703,8 +703,15 @@ export class MemStorage implements IStorage {
     const id = this.currentMensajeId++;
     const fechaEnvio = new Date();
     const mensaje: Mensaje = { 
-      ...insertMensaje, 
       id,
+      conversacionId: insertMensaje.conversacionId,
+      remitenteId: insertMensaje.remitenteId,
+      destinatarioId: insertMensaje.destinatarioId,
+      mensaje: insertMensaje.mensaje || null,
+      tipo: insertMensaje.tipo,
+      archivoUrl: insertMensaje.archivoUrl || null,
+      nombreArchivo: insertMensaje.nombreArchivo || null,
+      tamañoArchivo: insertMensaje.tamañoArchivo || null,
       fechaEnvio,
       leido: false
     };
