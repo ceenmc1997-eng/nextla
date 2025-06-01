@@ -39,6 +39,7 @@ interface ProgressChartProps {
 }
 
 export default function ProgressChart({ userId }: ProgressChartProps) {
+  const queryClient = useQueryClient();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
   const [editingProgress, setEditingProgress] = useState<any>(null);
@@ -57,7 +58,6 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   });
 
   const { toast } = useToast();
-  const queryClient = useQueryClient();
 
   const { data: progreso, isLoading } = useQuery({
     queryKey: ["/api/progreso", userId],
@@ -149,16 +149,16 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const getRemainingTime = () => {
     const nextDate = getNextAvailableDate();
     if (!nextDate) return null;
-    
+
     const now = new Date();
     const timeDiff = nextDate.getTime() - now.getTime();
-    
+
     if (timeDiff <= 0) return null;
-    
+
     const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
-    
+
     return { days, hours, minutes };
   };
 
@@ -919,9 +919,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             {(() => {
               const remainingTime = getRemainingTime();
               const nextDate = getNextAvailableDate();
-              
+
               if (!remainingTime || !nextDate) return null;
-              
+
               return (
                 <div className="mt-4 pt-4 border-t border-gray-700">
                   <div className="text-center">
@@ -932,24 +932,24 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         <div className="text-xl font-bold text-amber-400">{remainingTime.days.toString().padStart(2, '0')}</div>
                         <div className="text-xs text-gray-400 uppercase tracking-wide">Días</div>
                       </div>
-                      
+
                       <div className="text-amber-400 text-lg font-bold">:</div>
-                      
+
                       {/* Horas */}
                       <div className="bg-gray-700 rounded-lg p-3 min-w-[60px]">
                         <div className="text-xl font-bold text-amber-400">{remainingTime.hours.toString().padStart(2, '0')}</div>
                         <div className="text-xs text-gray-400 uppercase tracking-wide">Hrs</div>
                       </div>
-                      
+
                       <div className="text-amber-400 text-lg font-bold">:</div>
-                      
+
                       {/* Minutos */}
                       <div className="bg-gray-700 rounded-lg p-3 min-w-[60px]">
                         <div className="text-xl font-bold text-amber-400">{remainingTime.minutes.toString().padStart(2, '0')}</div>
                         <div className="text-xs text-gray-400 uppercase tracking-wide">Min</div>
                       </div>
                     </div>
-                    
+
                     <div className="mt-3 flex items-center justify-center gap-2">
                       <Calendar className="w-4 h-4 text-gray-400" />
                       <p className="text-xs text-gray-400">
