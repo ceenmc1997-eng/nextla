@@ -291,8 +291,10 @@
       transform: translate(-50%, -50%) !important;
       width: 95vw !important;
       max-width: 400px !important;
-      max-height: 85vh !important;
+      max-height: 90vh !important;
       margin: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
     }
 
     /* Ensure dialog content is properly contained on mobile */
@@ -306,6 +308,15 @@
     /* Better scroll behavior for mobile dialogs */
     [data-radix-dialog-content] .scrollbar-hide {
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Smooth scrolling for touch devices */
+    [data-radix-dialog-content] {
+      overflow: hidden;
+    }
+
+    [data-radix-dialog-content] * {
       -webkit-overflow-scrolling: touch;
     }
   }
