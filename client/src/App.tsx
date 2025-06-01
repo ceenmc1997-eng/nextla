@@ -11,6 +11,7 @@ import Dashboard from "@/pages/dashboard";
 import TrainerDashboard from "@/pages/trainer-dashboard";
 import ExtendedRegistration from "@/pages/extended-registration";
 import Progress from "@/pages/progress";
+import Nutrition from "@/pages/nutrition";
 
 function Router() {
   return (
@@ -19,6 +20,7 @@ function Router() {
       <ProtectedRoute path="/trainer" component={TrainerDashboard} />
       <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
       <ProtectedRoute path="/progress" component={Progress} />
+      <ProtectedRoute path="/nutrition" component={Nutrition} />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>

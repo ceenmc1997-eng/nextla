@@ -3,12 +3,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, Utensils, Flame, Target } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useLocation } from "wouter";
 
 interface NutritionPlanProps {
   userId: number;
 }
 
 export default function NutritionPlan({ userId }: NutritionPlanProps) {
+  const [, setLocation] = useLocation();
+  
   const { data: dietas, isLoading } = useQuery({
     queryKey: ["/api/dietas/usuario", userId],
     enabled: !!userId
@@ -86,7 +89,7 @@ export default function NutritionPlan({ userId }: NutritionPlanProps) {
             <p className="text-sm text-muted-foreground mb-4">
               Tu entrenador aún no te ha asignado un plan nutricional
             </p>
-            <Button variant="outline">
+            <Button variant="outline" onClick={() => setLocation("/nutrition")}>
               Solicitar plan nutricional
             </Button>
           </CardContent>
@@ -99,7 +102,12 @@ export default function NutritionPlan({ userId }: NutritionPlanProps) {
     <section className="px-4 py-4">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-foreground">Plan Nutricional de Hoy</h3>
-        <Button variant="ghost" size="sm" className="text-primary text-sm font-medium">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          className="text-primary text-sm font-medium"
+          onClick={() => setLocation("/nutrition")}
+        >
           Ver completo <ArrowRight className="ml-1 w-3 h-3" />
         </Button>
       </div>

@@ -1,6 +1,5 @@
-import { Home, Dumbbell, Apple, TrendingUp, User } from "lucide-react";
+import { Home, Calendar, TrendingUp, MessageCircle, User, Apple } from "lucide-react";
 import { useLocation } from "wouter";
-import { cn } from "@/lib/utils";
 
 interface BottomNavigationProps {
   currentPath: string;
@@ -11,9 +10,9 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
 
   const navItems = [
     { icon: Home, label: "Inicio", path: "/" },
-    { icon: Dumbbell, label: "Rutinas", path: "/workouts" },
     { icon: Apple, label: "Nutrición", path: "/nutrition" },
     { icon: TrendingUp, label: "Progreso", path: "/progress" },
+    { icon: MessageCircle, label: "Chat", path: "/chat" },
     { icon: User, label: "Perfil", path: "/profile" }
   ];
 
