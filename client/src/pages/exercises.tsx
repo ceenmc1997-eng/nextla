@@ -836,7 +836,8 @@ export default function ExercisesPage() {
                       <FormControl>
                         <Input placeholder="pecho, espalda, etc." {...field} />
                       </FormControl>
-                      <FormMessage                    </FormItem>
+                      <FormMessage />
+                    </FormItem>
                   )}
                 />
                 <FormField
