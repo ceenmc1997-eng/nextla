@@ -160,7 +160,7 @@ export class MemStorage implements IStorage {
     const trainerUser: User = {
       id: 999,
       email: "entrenador@nextlevelfitness.com",
-      password: "bdbd3a5ac5eeadf155336e991a4d2b2e2ec776cddd587f7d3d32e8202f27654d92ef45c09dc6ed28a1aface7d3a35d885829460c949eff626e144e4f89276aad.1499d04b517ee48dc91144bac2ca97949e42da4168149ed30defb096a736709b", // hash de "admin123"
+      password: "bb56e4c31dc84ce81d391bd6bdcae8d0588a9c27bf9732a465a81838189b2d707ab3b8e98a29fa2534c8261d83b0dd10457ba7d41d8cc78c010d01cc2ccc866a.d4f939d200b976ae7467560a01a43933", // hash de "admin123"
       nombre: "Entrenador NextLevel",
       rol: "entrenador",
       planMembresia: "premium",
