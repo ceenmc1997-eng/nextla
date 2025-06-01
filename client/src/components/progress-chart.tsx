@@ -105,7 +105,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   };
 
   const canAddNewProgress = () => {
-    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return true;
+    // Si no hay datos o el array está vacío, permitir agregar
+    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) {
+      return true;
+    }
 
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
@@ -400,6 +403,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   setIsDialogOpen(open);
                   if (!open) resetForm();
                 }}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      size="sm" 
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-sm"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Nuevo progreso
+                    </Button>
+                  </DialogTrigger>
                   <DialogContent className="w-[95vw] max-w-md max-h-[85vh] mx-auto overflow-hidden bg-white rounded-3xl border-0 shadow-2xl mx-auto my-auto">
                     {/* Banner motivador */}
                     <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 rounded-t-3xl -m-6 mb-0 p-6 text-center text-white relative overflow-hidden">
