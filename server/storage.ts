@@ -7,12 +7,13 @@ import {
   type CalendarioEvento
 } from "@shared/schema";
 import session from "express-session";
+import { Store } from "express-session";
 import createMemoryStore from "memorystore";
 
 const MemoryStore = createMemoryStore(session);
 
 export interface IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: Store;
 
   // Usuarios
   getUser(id: number): Promise<User | undefined>;
@@ -56,7 +57,7 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: Store;
 
   private users: Map<number, User>;
   private ejercicios: Map<number, Ejercicio>;
