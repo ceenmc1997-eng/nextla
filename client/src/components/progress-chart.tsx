@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User, BarChart3 } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User, BarChart3, ArrowLeft, ArrowRight } from "lucide-react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -71,7 +71,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const generateAvailableDates = () => {
     const dates = [];
     const today = new Date();
-    
+
     for (let i = 0; i <= 5; i++) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
@@ -97,22 +97,22 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const canEditRecent = () => {
     console.log('canEditRecent check - hasData:', hasData);
     console.log('canEditRecent check - progreso:', progreso);
-    
+
     if (!hasData) {
       console.log('canEditRecent returning false - no data');
       return false;
     }
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysDiff = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     console.log('canEditRecent - lastProgressDate:', lastProgressDate);
     console.log('canEditRecent - today:', today);
     console.log('canEditRecent - daysDiff:', daysDiff);
     console.log('canEditRecent - can edit:', daysDiff <= 7);
-    
+
     return daysDiff <= 7;
   };
 
@@ -194,15 +194,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const handleEditRecent = () => {
     console.log('handleEditRecent called');
-    
+
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) {
       console.log('No data available');
       return;
     }
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const mostRecent = sortedProgreso[0];
-    
+
     console.log('Most recent record:', mostRecent);
 
     // Resetear todo el estado
@@ -227,7 +227,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     const fechaDate = new Date(mostRecent.fecha);
     const fechaStr = fechaDate.toISOString().split('T')[0];
     setSelectedDate(fechaStr);
-    
+
     console.log('About to open dialog...');
     // Usar setTimeout para asegurar que el estado se actualice antes de abrir
     setTimeout(() => {
@@ -238,7 +238,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!formData.peso || formData.peso.trim() === "") {
       toast({
         title: "Campo requerido",
@@ -297,12 +297,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     const currentWeight = parseFloat(sortedProgreso[sortedProgreso.length - 1].peso || '0');
     const previousWeight = sortedProgreso.length > 1 ? parseFloat(sortedProgreso[sortedProgreso.length - 2].peso || '0') : currentWeight;
     const change = currentWeight - previousWeight;
-    
+
     let trend = 'stable';
     if (Math.abs(change) > 0.1) {
       trend = change > 0 ? 'up' : 'down';
     }
-    
+
     return {
       currentWeight,
       previousWeight,
@@ -480,7 +480,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               Editar último registro
             </Button>
           )}
-          
+
           {canEditRecent() && (
             <Button 
               variant="outline"
@@ -577,7 +577,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         setIsDialogOpen(open);
         if (!open) resetForm();
       }}>
-          
+
           <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-0 shadow-2xl bg-white text-gray-900">
             <div className="max-h-[90vh] overflow-y-auto">
               <DialogHeader className="space-y-3 p-4 pb-2">
@@ -628,7 +628,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </p>
                 </div>
               </DialogHeader>
-              
+
               <form onSubmit={handleSubmit} className="space-y-4 mt-4 px-4 pb-4">
                 {/* Step 1: Fecha y Peso */}
                 {currentStep === 1 && (
@@ -692,7 +692,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         </div>
                         <p className="text-xs text-gray-600">Estos datos requieren equipo especializado como básculas InBody, Tanita o similares</p>
                       </div>
-                      
+
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1">
                           <Label className="text-xs font-medium text-gray-700">% Grasa corporal</Label>
@@ -729,7 +729,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     <div className="space-y-3">
                       <Label className="text-sm font-bold text-white">Medidas corporales</Label>
                       <p className="text-xs text-gray-400">Usa una cinta métrica para obtener medidas precisas</p>
-                      
+
                       <div className="grid grid-cols-2 gap-3">
                         {[
                           { key: 'brazo', label: 'Brazo', placeholder: '32.5' },
@@ -813,7 +813,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 )}
 
                 {/* Navigation Buttons */}
-                <div className="flex gap-2 pt-4 border-t border-gray-700">
+                
                   {currentStep > 1 && (
                     <Button 
                       type="button"
@@ -824,7 +824,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       Anterior
                     </Button>
                   )}
-                  
+
                   {currentStep < 4 ? (
                     <Button 
                       type="button"
@@ -835,7 +835,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       Siguiente
                     </Button>
                   ) : (
-                    <div className="flex gap-2 flex-1">
+                    
                       <Button 
                         type="button"
                         variant="outline"
@@ -851,11 +851,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       >
                         {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar" : "Guardar")}
                       </Button>
-                    </div>
+                    
                   )}
-                </div>
+                
+
               </form>
-            </div>
+            
           </DialogContent>
       </Dialog>
 
@@ -880,6 +881,6 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
           </CardContent>
         </Card>
       )}
-    </div>
+    
   );
 }
