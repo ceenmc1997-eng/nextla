@@ -25,6 +25,8 @@ export interface IStorage {
   getEjercicios(filters?: { parteCuerpo?: string; dificultad?: string; equipamiento?: string }): Promise<Ejercicio[]>;
   getEjercicio(id: number): Promise<Ejercicio | undefined>;
   createEjercicio(ejercicio: InsertEjercicio): Promise<Ejercicio>;
+  updateEjercicio(id: number, ejercicio: InsertEjercicio): Promise<Ejercicio | undefined>;
+  deleteEjercicio(id: number): Promise<Ejercicio | undefined>;
 
   // Rutinas
   getRutinas(): Promise<Rutina[]>;
@@ -404,6 +406,31 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
     this.ejercicios.set(id, ejercicio);
+    return ejercicio;
+  }
+
+  async updateEjercicio(id: number, data: InsertEjercicio): Promise<Ejercicio | undefined> {
+    const ejercicio = this.ejercicios.get(id);
+    if (!ejercicio) {
+      return undefined;
+    }
+    
+    const updatedEjercicio: Ejercicio = {
+      ...ejercicio,
+      ...data
+    };
+    
+    this.ejercicios.set(id, updatedEjercicio);
+    return updatedEjercicio;
+  }
+
+  async deleteEjercicio(id: number): Promise<Ejercicio | undefined> {
+    const ejercicio = this.ejercicios.get(id);
+    if (!ejercicio) {
+      return undefined;
+    }
+    
+    this.ejercicios.delete(id);
     return ejercicio;
   }
 

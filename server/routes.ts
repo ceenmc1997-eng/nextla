@@ -40,6 +40,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/ejercicios/:id", requireAuth, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const ejercicio = await storage.getEjercicio(id);
+      if (!ejercicio) {
+        return res.status(404).json({ message: "Ejercicio no encontrado" });
+      }
+      res.json(ejercicio);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener ejercicio" });
+    }
+  });
+
   app.post("/api/ejercicios", requireTrainer, async (req, res) => {
     try {
       const ejercicioData = insertEjercicioSchema.parse(req.body);
@@ -51,6 +64,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ message: "Error al crear ejercicio" });
       }
+    }
+  });
+
+  app.put("/api/ejercicios/:id", requireTrainer, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const ejercicioData = insertEjercicioSchema.parse(req.body);
+      const ejercicio = await storage.updateEjercicio(id, ejercicioData);
+      if (!ejercicio) {
+        return res.status(404).json({ message: "Ejercicio no encontrado" });
+      }
+      res.json(ejercicio);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Error al actualizar ejercicio" });
+      }
+    }
+  });
+
+  app.delete("/api/ejercicios/:id", requireTrainer, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const ejercicio = await storage.deleteEjercicio(id);
+      if (!ejercicio) {
+        return res.status(404).json({ message: "Ejercicio no encontrado" });
+      }
+      res.json({ message: "Ejercicio eliminado correctamente" });
+    } catch (error) {
+      res.status(500).json({ message: "Error al eliminar ejercicio" });
     }
   });
 

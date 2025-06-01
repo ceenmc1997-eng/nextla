@@ -13,6 +13,7 @@ import ExtendedRegistration from "@/pages/extended-registration";
 import Progress from "@/pages/progress";
 import Nutrition from "@/pages/nutrition";
 import Routines from "@/pages/routines";
+import Exercises from "@/pages/exercises";
 
 function Router() {
   return (
@@ -21,6 +22,7 @@ function Router() {
       <ProtectedRoute path="/trainer" component={TrainerDashboard} />
       <ProtectedRoute path="/nutrition" component={Nutrition} />
       <ProtectedRoute path="/routines" component={Routines} />
+      <ProtectedRoute path="/exercises" component={Exercises} />
       <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
       <ProtectedRoute path="/progress" component={Progress} />
       <Route path="/auth" component={AuthPage} />
