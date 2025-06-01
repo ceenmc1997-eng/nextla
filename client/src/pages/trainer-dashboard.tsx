@@ -1,3 +1,4 @@
+
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -6,7 +7,25 @@ import BottomNavigation from "@/components/bottom-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Users, Plus, MessageCircle, TrendingUp, Calendar, Award } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { 
+  Users, 
+  Plus, 
+  MessageCircle, 
+  TrendingUp, 
+  Calendar, 
+  Award,
+  BarChart3,
+  Clock,
+  CheckCircle,
+  AlertCircle,
+  ChevronRight,
+  Dumbbell,
+  Apple,
+  Target
+} from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
 
 export default function TrainerDashboard() {
   const { user } = useAuth();
@@ -22,111 +41,225 @@ export default function TrainerDashboard() {
     return null;
   }
 
-  const { data: usuarios, isLoading } = useQuery({
+  // Queries para obtener datos del dashboard
+  const { data: usuarios, isLoading: loadingUsers } = useQuery({
     queryKey: ["/api/usuarios"],
     enabled: !!user
   });
 
+  const { data: conversaciones, isLoading: loadingChats } = useQuery({
+    queryKey: ["/api/conversaciones"],
+    enabled: !!user
+  });
+
+  const { data: stats } = useQuery({
+    queryKey: ["/api/trainer/stats"],
+    enabled: !!user,
+    // Si no existe el endpoint, usar datos mock
+    queryFn: async () => {
+      try {
+        const response = await fetch("/api/trainer/stats", {
+          credentials: 'include'
+        });
+        if (!response.ok) throw new Error('No stats endpoint');
+        return response.json();
+      } catch {
+        // Datos mock mientras se implementa el endpoint
+        return {
+          rutinasCreadas: 24,
+          dietasCreadas: 12,
+          mensajesHoy: 32,
+          clientesActivos: usuarios?.filter((u: any) => u.registroCompleto)?.length || 0
+        };
+      }
+    }
+  });
+
+  const clientesActivos = usuarios?.filter((u: any) => u.registroCompleto) || [];
+  const clientesPendientes = usuarios?.filter((u: any) => !u.registroCompleto) || [];
+  const mensajesNoLeidos = conversaciones?.reduce((total: number, conv: any) => total + conv.mensajesNoLeidos, 0) || 0;
+
+  const handleChatAction = () => {
+    setLocation("/coach");
+  };
+
+  const handleClientClick = (clienteId: number) => {
+    // Navegar al chat con ese cliente específico
+    setLocation(`/coach?cliente=${clienteId}`);
+  };
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
       
       <main className="pb-20">
-        {/* Panel de bienvenida */}
-        <section className="px-4 py-4">
-          <div className="bg-gradient-to-r from-primary/90 to-secondary/90 rounded-2xl p-6 text-white relative overflow-hidden">
+        {/* Header con bienvenida */}
+        <section className="px-4 py-6">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white relative overflow-hidden">
             <div className="relative z-10">
-              <h2 className="text-xl font-bold mb-2">¡Hola, {user.nombre}!</h2>
-              <p className="text-sm opacity-90 mb-4">Panel de entrenador personal</p>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                    <Award className="text-yellow-300 text-lg" />
-                  </div>
-                  <div>
-                    <p className="text-sm opacity-90">Clientes activos</p>
-                    <p className="text-lg font-bold">{usuarios?.length || 0}</p>
+              <h2 className="text-2xl font-bold mb-2">¡Hola, {user.nombre}!</h2>
+              <p className="text-blue-100 mb-4">Panel de Entrenador Personal</p>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-white bg-opacity-20 rounded-xl p-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white bg-opacity-30 rounded-full flex items-center justify-center">
+                      <Users className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm opacity-90">Clientes Activos</p>
+                      <p className="text-xl font-bold">{clientesActivos.length}</p>
+                    </div>
                   </div>
                 </div>
-                <Button 
-                  className="bg-white bg-opacity-20 text-white border-white border-opacity-30"
-                  variant="outline"
-                >
-                  Ver estadísticas
-                </Button>
+                
+                <div className="bg-white bg-opacity-20 rounded-xl p-4">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white bg-opacity-30 rounded-full flex items-center justify-center">
+                      <MessageCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm opacity-90">Mensajes</p>
+                      <p className="text-xl font-bold">{mensajesNoLeidos}</p>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
+            
             <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
-              <Users className="w-full h-full" />
+              <Award className="w-full h-full" />
             </div>
+          </div>
+        </section>
+
+        {/* Estadísticas rápidas */}
+        <section className="px-4 mb-6">
+          <div className="grid grid-cols-2 gap-4">
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <Dumbbell className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <span className="text-xs text-green-600 font-medium">+{Math.floor(Math.random() * 20)}%</span>
+                </div>
+                <h4 className="text-sm text-gray-600 mb-1">Rutinas Creadas</h4>
+                <p className="text-2xl font-bold text-gray-900">{stats?.rutinasCreadas || 24}</p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                    <Apple className="w-5 h-5 text-green-600" />
+                  </div>
+                  <span className="text-xs text-green-600 font-medium">+{Math.floor(Math.random() * 15)}%</span>
+                </div>
+                <h4 className="text-sm text-gray-600 mb-1">Planes Nutricionales</h4>
+                <p className="text-2xl font-bold text-gray-900">{stats?.dietasCreadas || 12}</p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                    <MessageCircle className="w-5 h-5 text-orange-600" />
+                  </div>
+                  <span className="text-xs text-blue-600 font-medium">Hoy</span>
+                </div>
+                <h4 className="text-sm text-gray-600 mb-1">Mensajes</h4>
+                <p className="text-2xl font-bold text-gray-900">{stats?.mensajesHoy || 32}</p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                    <Target className="w-5 h-5 text-purple-600" />
+                  </div>
+                  <span className="text-xs text-orange-600 font-medium">{clientesPendientes.length > 0 ? `${clientesPendientes.length} pendientes` : '100%'}</span>
+                </div>
+                <h4 className="text-sm text-gray-600 mb-1">Clientes Activos</h4>
+                <p className="text-2xl font-bold text-gray-900">{clientesActivos.length}</p>
+              </CardContent>
+            </Card>
           </div>
         </section>
 
         {/* Acciones rápidas */}
-        <section className="px-4 py-2">
-          <h3 className="text-lg font-bold text-foreground mb-4">Acciones Rápidas</h3>
+        <section className="px-4 mb-6">
+          <h3 className="text-lg font-bold text-gray-900 mb-4">Acciones Rápidas</h3>
           <div className="grid grid-cols-2 gap-4">
-            <Card className="hover-lift cursor-pointer">
+            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setLocation("/routines")}>
               <CardContent className="p-4 text-center">
-                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center mx-auto mb-3">
-                  <Plus className="w-6 h-6 text-primary" />
+                <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                  <Plus className="w-6 h-6 text-blue-600" />
                 </div>
-                <h4 className="font-semibold text-sm mb-1">Crear Rutina</h4>
-                <p className="text-xs text-muted-foreground">Nueva rutina personalizada</p>
+                <h4 className="font-semibold text-sm mb-1 text-gray-900">Crear Rutina</h4>
+                <p className="text-xs text-gray-500">Nueva rutina personalizada</p>
               </CardContent>
             </Card>
 
-            <Card className="hover-lift cursor-pointer">
+            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => setLocation("/nutrition")}>
               <CardContent className="p-4 text-center">
-                <div className="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center mx-auto mb-3">
-                  <Plus className="w-6 h-6 text-accent" />
+                <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                  <Apple className="w-6 h-6 text-green-600" />
                 </div>
-                <h4 className="font-semibold text-sm mb-1">Crear Dieta</h4>
-                <p className="text-xs text-muted-foreground">Plan nutricional</p>
+                <h4 className="font-semibold text-sm mb-1 text-gray-900">Crear Dieta</h4>
+                <p className="text-xs text-gray-500">Plan nutricional</p>
               </CardContent>
             </Card>
 
-            <Card className="hover-lift cursor-pointer">
+            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={handleChatAction}>
               <CardContent className="p-4 text-center">
-                <div className="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center mx-auto mb-3">
-                  <MessageCircle className="w-6 h-6 text-secondary" />
+                <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-3 relative">
+                  <MessageCircle className="w-6 h-6 text-orange-600" />
+                  {mensajesNoLeidos > 0 && (
+                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
+                      <span className="text-xs text-white font-medium">{mensajesNoLeidos > 9 ? '9+' : mensajesNoLeidos}</span>
+                    </div>
+                  )}
                 </div>
-                <h4 className="font-semibold text-sm mb-1">Mensajes</h4>
-                <p className="text-xs text-muted-foreground">Chat con clientes</p>
+                <h4 className="font-semibold text-sm mb-1 text-gray-900">Mensajes</h4>
+                <p className="text-xs text-gray-500">Chat con clientes</p>
               </CardContent>
             </Card>
 
-            <Card className="hover-lift cursor-pointer">
+            <Card className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer">
               <CardContent className="p-4 text-center">
-                <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-3">
-                  <Calendar className="w-6 h-6 text-orange-600" />
+                <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                  <BarChart3 className="w-6 h-6 text-purple-600" />
                 </div>
-                <h4 className="font-semibold text-sm mb-1">Calendario</h4>
-                <p className="text-xs text-muted-foreground">Programar citas</p>
+                <h4 className="font-semibold text-sm mb-1 text-gray-900">Estadísticas</h4>
+                <p className="text-xs text-gray-500">Progreso de clientes</p>
               </CardContent>
             </Card>
           </div>
         </section>
 
-        {/* Clientes recientes */}
-        <section className="px-4 py-4">
+        {/* Lista de clientes */}
+        <section className="px-4 mb-6">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-foreground">Mis Clientes</h3>
-            <Button variant="ghost" size="sm" className="text-primary">
+            <h3 className="text-lg font-bold text-gray-900">Mis Clientes</h3>
+            <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700">
               Ver todos
             </Button>
           </div>
 
-          {isLoading ? (
+          {loadingUsers ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <Card key={i}>
+                <Card key={i} className="bg-white">
                   <CardContent className="p-4">
                     <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 bg-muted rounded-full skeleton"></div>
+                      <div className="w-12 h-12 bg-gray-200 rounded-full animate-pulse"></div>
                       <div className="flex-1">
-                        <div className="h-4 bg-muted rounded skeleton mb-2"></div>
-                        <div className="h-3 bg-muted rounded skeleton w-1/2"></div>
+                        <div className="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded animate-pulse w-1/2"></div>
                       </div>
                     </div>
                   </CardContent>
@@ -135,43 +268,78 @@ export default function TrainerDashboard() {
             </div>
           ) : usuarios && usuarios.length > 0 ? (
             <div className="space-y-3">
-              {usuarios.slice(0, 5).map((cliente: any) => (
-                <Card key={cliente.id} className="hover-lift cursor-pointer">
+              {/* Clientes activos primero */}
+              {clientesActivos.slice(0, 5).map((cliente: any) => (
+                <Card key={cliente.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => handleClientClick(cliente.id)}>
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-3">
-                        <div className="w-12 h-12 bg-gradient-to-r from-primary/20 to-secondary/20 rounded-full flex items-center justify-center">
-                          <span className="text-sm font-bold text-primary">
-                            {cliente.nombre.charAt(0).toUpperCase()}
-                          </span>
+                        <div className="relative">
+                          <Avatar className="w-12 h-12">
+                            <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
+                              {cliente.nombre?.charAt(0)?.toUpperCase() || '?'}
+                              {cliente.apellido?.charAt(0)?.toUpperCase() || ''}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
                         </div>
                         <div>
-                          <h4 className="font-semibold text-foreground">{cliente.nombre}</h4>
-                          <p className="text-sm text-muted-foreground">{cliente.email}</p>
+                          <h4 className="font-semibold text-gray-900">{cliente.nombre} {cliente.apellido}</h4>
+                          <p className="text-sm text-gray-500">{cliente.email}</p>
+                          {cliente.objetivo && (
+                            <p className="text-xs text-blue-600 font-medium mt-1">{cliente.objetivo}</p>
+                          )}
                         </div>
                       </div>
-                      <div className="text-right">
-                        <Badge variant={cliente.registroCompleto ? "default" : "secondary"}>
-                          {cliente.registroCompleto ? "Activo" : "Pendiente"}
+                      <div className="flex items-center space-x-2">
+                        <Badge className="bg-green-100 text-green-700 border-green-200">
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          Activo
                         </Badge>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {cliente.objetivo || "Sin objetivo"}
-                        </p>
+                        <ChevronRight className="w-4 h-4 text-gray-400" />
                       </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+
+              {/* Clientes pendientes */}
+              {clientesPendientes.slice(0, 2).map((cliente: any) => (
+                <Card key={cliente.id} className="bg-white shadow-sm border-orange-200">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <Avatar className="w-12 h-12">
+                          <AvatarFallback className="bg-gray-300 text-gray-700 font-semibold">
+                            {cliente.nombre?.charAt(0)?.toUpperCase() || '?'}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">{cliente.nombre}</h4>
+                          <p className="text-sm text-gray-500">{cliente.email}</p>
+                          <p className="text-xs text-orange-600 font-medium mt-1">Completar registro</p>
+                        </div>
+                      </div>
+                      <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200">
+                        <AlertCircle className="w-3 h-3 mr-1" />
+                        Pendiente
+                      </Badge>
                     </div>
                   </CardContent>
                 </Card>
               ))}
             </div>
           ) : (
-            <Card>
+            <Card className="bg-white shadow-sm">
               <CardContent className="p-8 text-center">
-                <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-                <h4 className="font-semibold mb-2">No tienes clientes aún</h4>
-                <p className="text-sm text-muted-foreground mb-4">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Users className="w-8 h-8 text-gray-400" />
+                </div>
+                <h4 className="font-semibold mb-2 text-gray-900">No tienes clientes aún</h4>
+                <p className="text-sm text-gray-500 mb-4">
                   Los usuarios que se registren aparecerán aquí
                 </p>
-                <Button className="gradient-primary text-white">
+                <Button className="bg-blue-600 hover:bg-blue-700 text-white">
                   Invitar clientes
                 </Button>
               </CardContent>
@@ -179,37 +347,43 @@ export default function TrainerDashboard() {
           )}
         </section>
 
-        {/* Estadísticas rápidas */}
-        <section className="px-4 py-4">
-          <h3 className="text-lg font-bold text-foreground mb-4">Estadísticas</h3>
-          <div className="grid grid-cols-2 gap-4">
-            <Card>
+        {/* Resumen de actividad reciente */}
+        {conversaciones && conversaciones.length > 0 && (
+          <section className="px-4 mb-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Actividad Reciente</h3>
+            <Card className="bg-white shadow-sm">
               <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center">
-                    <TrendingUp className="w-5 h-5 text-primary" />
-                  </div>
-                  <span className="text-xs text-accent font-medium">+15%</span>
+                <div className="space-y-3">
+                  {conversaciones.slice(0, 3).map((conv: any) => (
+                    <div key={conv.id} className="flex items-center space-x-3 py-2">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <div className="flex-1">
+                        <p className="text-sm text-gray-900">
+                          Nuevo mensaje de <span className="font-medium">{conv.usuario?.nombre}</span>
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {formatDistanceToNow(new Date(conv.fechaUltimoMensaje), { 
+                            addSuffix: true, 
+                            locale: es 
+                          })}
+                        </p>
+                      </div>
+                      <Clock className="w-4 h-4 text-gray-400" />
+                    </div>
+                  ))}
                 </div>
-                <h4 className="text-sm text-muted-foreground mb-1">Rutinas creadas</h4>
-                <p className="text-xl font-bold text-foreground">24</p>
+                
+                <Button 
+                  variant="ghost" 
+                  className="w-full mt-3 text-blue-600 hover:text-blue-700"
+                  onClick={handleChatAction}
+                >
+                  Ver todos los mensajes
+                </Button>
               </CardContent>
             </Card>
-
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="w-10 h-10 bg-secondary/10 rounded-lg flex items-center justify-center">
-                    <MessageCircle className="w-5 h-5 text-secondary" />
-                  </div>
-                  <span className="text-xs text-accent font-medium">+8</span>
-                </div>
-                <h4 className="text-sm text-muted-foreground mb-1">Mensajes hoy</h4>
-                <p className="text-xl font-bold text-foreground">32</p>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
+          </section>
+        )}
       </main>
 
       <BottomNavigation currentPath="/trainer" />
