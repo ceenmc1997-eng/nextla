@@ -118,7 +118,7 @@ export function NotificationBell() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0 shadow-lg mt-2" align="end" sideOffset={5}>
+      <PopoverContent className="w-80 p-0 shadow-lg z-50" align="end" sideOffset={8}>
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center justify-between">

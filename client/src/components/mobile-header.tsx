@@ -38,7 +38,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
   };
 
   return (
-    <header className="bg-white sticky top-0 z-50 border-b border-gray-100 shadow-sm">
+    <header className="bg-white sticky top-0 z-40 border-b border-gray-100 shadow-sm">
       <div className="flex items-center justify-between px-6 py-4">
         <div className="flex items-center space-x-4">
           <Avatar className="h-12 w-12 border-2 border-blue-100">
@@ -63,7 +63,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
                 <Settings className="w-5 h-5 text-gray-600" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56 bg-white border-gray-200" align="end" forceMount>
+            <DropdownMenuContent className="w-56 bg-white border-gray-200 z-50 mt-2" align="end" sideOffset={8} forceMount>
               <div className="flex items-center justify-start gap-2 p-3">
                 <div className="flex flex-col space-y-1 leading-none">
                   <p className="font-medium text-gray-900">{user.nombre}</p>
