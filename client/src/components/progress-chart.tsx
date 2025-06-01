@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
-import { Plus, TrendingUp, TrendingDown, Minus, ChevronLeft, ChevronRight, Check, User, Activity, Ruler, StickyNote } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Minus, ChevronLeft, ChevronRight, Check, User, Activity, Ruler, StickyNote, Clock } from "lucide-react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -75,16 +75,50 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 
+  // Check if there's already a progress entry for today
+  const getTodayProgress = () => {
+    if (!progreso || !Array.isArray(progreso)) return null;
+    const today = new Date().toISOString().split('T')[0];
+    return progreso.find(p => p.fecha === today);
+  };
+
+  // Check if user can add new progress (15 days since last entry)
+  const canAddNewProgress = () => {
+    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return true;
+    
+    const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+    const lastProgressDate = new Date(sortedProgreso[0].fecha);
+    const today = new Date();
+    const daysDifference = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    return daysDifference >= 15;
+  };
+
+  const todayProgress = getTodayProgress();
+  const canAdd = canAddNewProgress();
+  const daysUntilNext = () => {
+    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return 0;
+    
+    const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+    const lastProgressDate = new Date(sortedProgreso[0].fecha);
+    const today = new Date();
+    const daysDifference = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, 15 - daysDifference);
+  };
+
   const addProgressMutation = useMutation({
     mutationFn: async (data: any) => {
       try {
-        const res = await apiRequest("POST", "/api/progreso", data);
+        const endpoint = todayProgress ? `/api/progreso/${todayProgress.id}` : "/api/progreso";
+        const method = todayProgress ? "PUT" : "POST";
+        const res = await apiRequest(method, endpoint, data);
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
         return await res.json();
       } catch (error) {
-        console.error("Error adding progress:", error);
+        console.error("Error saving progress:", error);
         throw error;
       }
     },
@@ -105,8 +139,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         fecha: new Date().toISOString().split('T')[0]
       });
       toast({
-        title: "✅ Progreso registrado",
-        description: "Tu progreso ha sido guardado exitosamente."
+        title: todayProgress ? "✅ Progreso actualizado" : "✅ Progreso registrado",
+        description: todayProgress ? "Tu progreso ha sido actualizado exitosamente." : "Tu progreso ha sido guardado exitosamente."
       });
     },
     onError: (error) => {
@@ -114,6 +148,36 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       toast({
         title: "❌ Error",
         description: "No se pudo guardar el progreso. Inténtalo de nuevo.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const deleteProgressMutation = useMutation({
+    mutationFn: async (progressId: number) => {
+      try {
+        const res = await apiRequest("DELETE", `/api/progreso/${progressId}`);
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return await res.json();
+      } catch (error) {
+        console.error("Error deleting progress:", error);
+        throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
+      toast({
+        title: "✅ Progreso eliminado",
+        description: "El registro de progreso ha sido eliminado exitosamente."
+      });
+    },
+    onError: (error) => {
+      console.error("Delete error:", error);
+      toast({
+        title: "❌ Error",
+        description: "No se pudo eliminar el progreso. Inténtalo de nuevo.",
         variant: "destructive"
       });
     }
@@ -152,6 +216,24 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const totalSteps = steps.length;
   const progressPercent = (currentStep / totalSteps) * 100;
+
+  // Load existing progress data when editing
+  useEffect(() => {
+    if (todayProgress && isDialogOpen) {
+      setFormData({
+        peso: todayProgress.peso?.toString() || "",
+        porcentajeGrasa: todayProgress.porcentajeGrasa?.toString() || "",
+        masa_muscular: todayProgress.masa_muscular?.toString() || "",
+        brazo: todayProgress.medidas?.brazo?.toString() || "",
+        pecho: todayProgress.medidas?.pecho?.toString() || "",
+        cintura: todayProgress.medidas?.cintura?.toString() || "",
+        cadera: todayProgress.medidas?.cadera?.toString() || "",
+        muslo: todayProgress.medidas?.muslo?.toString() || "",
+        notas: todayProgress.notas || "",
+        fecha: todayProgress.fecha
+      });
+    }
+  }, [todayProgress, isDialogOpen]);
 
   const handleNext = () => {
     if (currentStep === 1 && !formData.peso) {
@@ -535,17 +617,58 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         <CardContent className="p-6">
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-2xl font-bold text-gray-900">Mi Progreso</h3>
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg">
-                  <Plus className="w-4 h-4 mr-2" />
-                  Nuevo registro
-                </Button>
-              </DialogTrigger>
+            <div className="flex flex-col gap-3">
+              {!canAdd && !todayProgress && (
+                <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+                  <div className="flex items-center gap-2 text-orange-800">
+                    <Clock className="w-5 h-5" />
+                    <div>
+                      <p className="font-semibold text-sm">Próximo progreso disponible</p>
+                      <p className="text-xs">
+                        Podrás registrar un nuevo progreso en {daysUntilNext()} días
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
+              
+              <div className="flex gap-2">
+                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg flex-1"
+                      disabled={!canAdd && !todayProgress}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      {todayProgress ? "Editar registro de hoy" : "Nuevo registro"}
+                    </Button>
+                  </DialogTrigger>
+                  
+                  {todayProgress && (
+                    <Button
+                      variant="outline"
+                      className="border-red-200 text-red-600 hover:bg-red-50"
+                      onClick={() => {
+                        if (window.confirm("¿Estás seguro de que quieres eliminar el registro de hoy?")) {
+                          deleteProgressMutation.mutate(todayProgress.id);
+                        }
+                      }}
+                      disabled={deleteProgressMutation.isPending}
+                    >
+                      {deleteProgressMutation.isPending ? (
+                        <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                      ) : (
+                        <Minus className="w-4 h-4" />
+                      )}
+                    </Button>
+                  )}
+                </Dialog>
+              </div>
+            </div>
               <DialogContent className="w-[95vw] max-w-lg mx-auto max-h-[90vh] overflow-hidden rounded-3xl border-0 shadow-2xl bg-gray-50">
                 <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100">
                   <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
-                    Registro de Progreso
+                    {todayProgress ? "Editar Progreso de Hoy" : "Registro de Progreso"}
                   </DialogTitle>
                   <p className="text-gray-600 text-sm mb-4">
                     Paso {currentStep} de {totalSteps}

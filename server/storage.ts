@@ -44,6 +44,7 @@ export interface IStorage {
   getProgreso(usuarioId: number): Promise<Progreso[]>;
   createProgreso(progreso: InsertProgreso): Promise<Progreso>;
   updateProgreso(id: number, userId: number, data: InsertProgreso): Promise<Progreso>;
+  deleteProgreso(id: number, userId: number): Promise<Progreso | undefined>;
 
   // Mensajes
   getMensajes(conversacionId: string): Promise<Mensaje[]>;
@@ -517,6 +518,17 @@ export class MemStorage implements IStorage {
 
     this.progresos.set(id, updatedProgreso);
     return updatedProgreso;
+  }
+
+  async deleteProgreso(id: number, userId: number): Promise<Progreso | undefined> {
+    const progresoToDelete = this.progresos.get(id);
+
+    if (!progresoToDelete || progresoToDelete.usuarioId !== userId) {
+      return undefined;
+    }
+
+    this.progresos.delete(id);
+    return progresoToDelete;
   }
 
   // Implementación de métodos de mensajes
