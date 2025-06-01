@@ -333,8 +333,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 </Label>
                 
                 {/* Circular day selector */}
-                <div className="flex justify-center mb-4">
-                  <div className="flex gap-2 p-3 bg-gray-50 rounded-2xl overflow-x-auto">
+                <div className="flex justify-center mb-6">
+                  <div className="flex gap-3 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-3xl shadow-inner border border-blue-100">
                     {Array.from({ length: 6 }, (_, i) => {
                       const date = new Date();
                       date.setDate(date.getDate() - i);
@@ -345,28 +345,44 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       const isToday = i === 0;
                       
                       return (
-                        <button
-                          key={dateStr}
-                          type="button"
-                          onClick={() => setFormData({...formData, fecha: dateStr})}
-                          className={`flex flex-col items-center justify-center w-16 h-16 rounded-full transition-all font-semibold ${
-                            isSelected
-                              ? 'bg-blue-500 text-white shadow-lg transform scale-110'
-                              : 'bg-white text-gray-700 hover:bg-blue-50 border-2 border-gray-200'
-                          }`}
-                        >
-                          <span className={`text-xs ${isSelected ? 'text-blue-100' : 'text-gray-500'}`}>
-                            {dayName}
-                          </span>
-                          <span className={`text-base font-bold ${isSelected ? 'text-white' : 'text-gray-900'}`}>
-                            {dayNumber}
-                          </span>
+                        <div key={dateStr} className="relative">
+                          <button
+                            type="button"
+                            onClick={() => setFormData({...formData, fecha: dateStr})}
+                            className={`relative flex flex-col items-center justify-center w-20 h-20 rounded-full transition-all duration-300 font-semibold group ${
+                              isSelected
+                                ? 'bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-xl transform scale-110 ring-4 ring-blue-200'
+                                : 'bg-white text-gray-700 hover:bg-gradient-to-br hover:from-blue-50 hover:to-indigo-50 border-2 border-gray-200 hover:border-blue-300 hover:shadow-lg hover:scale-105'
+                            }`}
+                          >
+                            <span className={`text-xs font-medium transition-all ${
+                              isSelected ? 'text-blue-100' : 'text-gray-500 group-hover:text-blue-600'
+                            }`}>
+                              {dayName.toUpperCase()}
+                            </span>
+                            <span className={`text-lg font-bold transition-all ${
+                              isSelected ? 'text-white' : 'text-gray-900 group-hover:text-blue-700'
+                            }`}>
+                              {dayNumber}
+                            </span>
+                          </button>
+                          
+                          {/* Today indicator */}
                           {isToday && (
-                            <div className={`w-1 h-1 rounded-full mt-1 ${
-                              isSelected ? 'bg-white' : 'bg-blue-500'
-                            }`} />
+                            <div className="absolute -top-1 -right-1">
+                              <div className={`w-3 h-3 rounded-full ${
+                                isSelected ? 'bg-yellow-300' : 'bg-blue-500'
+                              } shadow-lg border-2 border-white animate-pulse`} />
+                            </div>
                           )}
-                        </button>
+                          
+                          {/* Selection indicator */}
+                          {isSelected && (
+                            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2">
+                              <div className="w-2 h-2 bg-blue-600 rounded-full shadow-lg" />
+                            </div>
+                          )}
+                        </div>
                       );
                     })}
                   </div>
