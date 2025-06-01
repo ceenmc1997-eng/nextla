@@ -80,6 +80,9 @@ export interface IStorage {
   marcarNotificacionLeida(id: number, usuarioId: number): Promise<void>;
   eliminarNotificacion(id: number, usuarioId: number): Promise<void>;
   contarNotificacionesNoLeidas(usuarioId: number): Promise<number>;
+
+  getConversacionesEntrenador(entrenadorId: number): Promise<any[]>;
+  marcarMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -131,7 +134,7 @@ export class MemStorage implements IStorage {
 
     this.initializeDefaultData();
     this.createSampleNotifications();
-    
+
     // Ejecutar limpieza automática cada 24 horas
     setInterval(() => {
       this.limpiarMensajesAntiguos();
@@ -140,7 +143,7 @@ export class MemStorage implements IStorage {
 
   private limpiarMensajesAntiguos(): void {
     const hace15Dias = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000);
-    
+
     Array.from(this.mensajes.entries()).forEach(([id, mensaje]) => {
       if (mensaje.fechaEnvio < hace15Dias) {
         this.mensajes.delete(id);
@@ -758,16 +761,16 @@ export class MemStorage implements IStorage {
       fechaEnvio,
       leido: false
     };
-    
+
     // Agregar timestamp para compatibilidad con frontend
     (mensaje as any).timestamp = fechaEnvio.toISOString();
-    
+
     console.log("Guardando mensaje en storage:", mensaje);
     this.mensajes.set(id, mensaje);
     return mensaje;
   }
 
-  async getConversacionesEntrenador(entrenadorId: number): Promise<any[]> {
+  async getConversacionesEntrenador(entrenadorId: number) {
     const conversaciones = new Map<string, any>();
 
     // Obtener todos los mensajes del entrenador
@@ -815,13 +818,13 @@ export class MemStorage implements IStorage {
 
   async marcarMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void> {
     const hace15Dias = new Date(Date.now() - 15 * 24 * 60 * 60 * 1000);
-    
+
     Array.from(this.mensajes.values()).forEach(mensaje => {
       if (mensaje.conversacionId === conversacionId && mensaje.destinatarioId === usuarioId) {
         // Marcar como leído
         mensaje.leido = true;
         this.mensajes.set(mensaje.id, mensaje);
-        
+
         // Si el entrenador vio el mensaje y tiene más de 15 días, eliminarlo
         if (usuarioId === 999 && mensaje.fechaEnvio < hace15Dias) { // 999 es el ID del entrenador
           this.mensajes.delete(mensaje.id);
@@ -959,7 +962,7 @@ export class MemStorage implements IStorage {
       metadata: insertNotificacion.metadata ?? null,
       createdAt: new Date()
     };
-    
+
     this.notificaciones.set(notificacion.id, notificacion);
     return notificacion;
   }

@@ -583,25 +583,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Message created:", nuevoMensaje);
 
-      // Crear notificación si el remitente es un entrenador
+      // Crear notificación según el tipo de usuario
       const remitente = await storage.getUser(userId);
-      if (remitente && remitente.rol === "entrenador") {
-        await storage.createNotificacion({
-          usuarioId: destinatarioId,
-          tipo: "mensaje_entrenador",
-          titulo: "Nuevo mensaje de tu entrenador",
-          mensaje: `${remitente.nombre} te ha enviado un nuevo mensaje`,
-          leida: false,
-          accionUrl: `/coach?conversation=${conversacionId}`
-        });
+      const destinatario = await storage.getUser(destinatarioId);
+      
+      if (remitente && destinatario) {
+        if (remitente.rol === "entrenador") {
+          // Entrenador enviando mensaje a usuario
+          await storage.createNotificacion({
+            usuarioId: destinatarioId,
+            tipo: "mensaje_entrenador",
+            titulo: "Nuevo mensaje de tu entrenador",
+            mensaje: `${remitente.nombre} te ha enviado un nuevo mensaje`,
+            leida: false,
+            accionUrl: `/coach?conversation=${conversacionId}`
+          });
+        } else if (destinatario.rol === "entrenador") {
+          // Usuario enviando mensaje a entrenador
+          await storage.createNotificacion({
+            usuarioId: destinatarioId,
+            tipo: "mensaje_usuario",
+            titulo: "Nuevo mensaje de cliente",
+            mensaje: `${remitente.nombre} te ha enviado un nuevo mensaje`,
+            leida: false,
+            accionUrl: `/coach?conversation=${conversacionId}`
+          });
+        }
       }
 
-      // Notificar via WebSocket
+      // Notificar via WebSocket al destinatario
       if (clients.has(destinatarioId)) {
         const clientWs = clients.get(destinatarioId);
         if (clientWs && clientWs.readyState === WebSocket.OPEN) {
           clientWs.send(JSON.stringify({
             type: "new_message",
+            mensaje: nuevoMensaje,
+            conversacion: conversacionId
+          }));
+        }
+      }
+
+      // Notificar via WebSocket al remitente para confirmar
+      if (clients.has(userId)) {
+        const clientWs = clients.get(userId);
+        if (clientWs && clientWs.readyState === WebSocket.OPEN) {
+          clientWs.send(JSON.stringify({
+            type: "message_sent",
             mensaje: nuevoMensaje
           }));
         }

@@ -65,6 +65,7 @@ export function useWebSocket(userId?: number) {
       wsRef.current.onmessage = (event) => {
         try {
           const message = JSON.parse(event.data);
+          console.log("WebSocket message received:", message);
           setLastMessage(message);
           
           // Handle user status changes
@@ -77,6 +78,13 @@ export function useWebSocket(userId?: number) {
               });
               return newMap;
             });
+          }
+          
+          // Handle new messages - trigger notifications or UI updates
+          if (message.type === "new_message") {
+            console.log("New message received via WebSocket:", message.mensaje);
+            // You can add additional logic here to show notifications
+            // or update UI elements immediately
           }
         } catch (error) {
           console.error("Error parsing WebSocket message:", error);

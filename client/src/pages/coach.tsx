@@ -25,7 +25,8 @@ import {
   MicOff,
   Play,
   Pause,
-  StopCircle
+  StopCircle,
+  MessageCircle
 } from "lucide-react";
 import { formatDistanceToNow, format, isToday, isYesterday } from "date-fns";
 import { es } from "date-fns/locale";
@@ -132,7 +133,7 @@ export default function CoachPage() {
       // Refrescar inmediatamente los mensajes
       await queryClient.invalidateQueries({ queryKey: ["/api/mensajes", conversationId] });
       await refetchMessages();
-      
+
       if (esEntrenador) {
         queryClient.invalidateQueries({ queryKey: ["/api/conversaciones"] });
       }
@@ -384,9 +385,9 @@ export default function CoachPage() {
       // Convertir a WAV para mejor compatibilidad
       const wavBlob = await convertToWav(audioBlob);
       const audioFile = new File([wavBlob], `audio-${Date.now()}.wav`, { type: 'audio/wav' });
-      
+
       const uploadResult = await uploadFileMutation.mutateAsync(audioFile);
-      
+
       if (uploadResult.url) {
         await sendMessageMutation.mutateAsync({
           conversacionId: conversationId,
@@ -397,7 +398,7 @@ export default function CoachPage() {
           tamañoArchivo: audioFile.size,
           userId: user?.id
         });
-        
+
         setAudioBlob(null);
         setRecordingTime(0);
       }
@@ -417,22 +418,22 @@ export default function CoachPage() {
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       const arrayBuffer = await webmBlob.arrayBuffer();
       const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
-      
+
       // Convertir a WAV
       const length = audioBuffer.length;
       const sampleRate = audioBuffer.sampleRate;
       const numberOfChannels = audioBuffer.numberOfChannels;
-      
+
       const buffer = new ArrayBuffer(44 + length * numberOfChannels * 2);
       const view = new DataView(buffer);
-      
+
       // WAV header
       const writeString = (offset: number, string: string) => {
         for (let i = 0; i < string.length; i++) {
           view.setUint8(offset + i, string.charCodeAt(i));
         }
       };
-      
+
       writeString(0, 'RIFF');
       view.setUint32(4, 36 + length * numberOfChannels * 2, true);
       writeString(8, 'WAVE');
@@ -446,7 +447,7 @@ export default function CoachPage() {
       view.setUint16(34, 16, true);
       writeString(36, 'data');
       view.setUint32(40, length * numberOfChannels * 2, true);
-      
+
       // Convert audio data
       let offset = 44;
       for (let i = 0; i < length; i++) {
@@ -456,7 +457,7 @@ export default function CoachPage() {
           offset += 2;
         }
       }
-      
+
       return new Blob([buffer], { type: 'audio/wav' });
     } catch (error) {
       console.warn('Could not convert to WAV, using original format:', error);
@@ -495,67 +496,89 @@ export default function CoachPage() {
 
         <div className="pt-4 pb-20">
           <div className="bg-white border-b border-gray-200 p-4">
-            <h2 className="text-lg font-semibold text-gray-900">Conversaciones</h2>
-            <p className="text-sm text-gray-500">Chats con tus usuarios</p>
+            <h2 className="text-lg font-semibold text-gray-900">Chats de Clientes</h2>
+            <p className="text-sm text-gray-500">Mensajes de tus clientes</p>
           </div>
 
           {loadingConversaciones ? (
-            <div className="p-4">
-              {[...Array(5)].map((_, i) => (
-                <div key={i} className="animate-pulse flex items-center space-x-3 p-3 border-b">
-                  <div className="w-12 h-12 bg-gray-300 rounded-full"></div>
-                  <div className="flex-1">
-                    <div className="h-4 bg-gray-300 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-300 rounded w-1/2"></div>
+            <div className="p-4 space-y-3">
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="bg-white rounded-lg p-4 animate-pulse">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                    <div className="flex-1">
+                      <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : conversaciones && conversaciones.length > 0 ? (
+            <div className="p-4 space-y-3">
+              {conversaciones.map((conv: any) => (
+                <div
+                  key={conv.id}
+                  className="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-gray-100"
+                  onClick={() => setConversacionSeleccionada(conv.id)}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="relative">
+                        <Avatar className="w-12 h-12">
+                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
+                            {conv.usuario?.nombre?.charAt(0)?.toUpperCase() || '?'}
+                          </AvatarFallback>
+                        </Avatar>
+                        {conv.mensajesNoLeidos > 0 && (
+                          <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+                            <span className="text-xs text-white font-bold">
+                              {conv.mensajesNoLeidos > 9 ? '9+' : conv.mensajesNoLeidos}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="font-semibold text-gray-900 truncate">
+                          {conv.usuario?.nombre || 'Usuario'}
+                        </h3>
+                        <p className="text-sm text-gray-500 truncate">
+                          {conv.ultimoMensaje || 'Sin mensajes'}
+                        </p>
+                        <p className="text-xs text-gray-400">
+                          {formatDistanceToNow(new Date(conv.fechaUltimoMensaje), { 
+                            addSuffix: true, 
+                            locale: es 
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      {conv.mensajesNoLeidos > 0 && (
+                        <Badge className="bg-red-100 text-red-700 border-red-200">
+                          <MessageCircle className="w-3 h-3 mr-1" />
+                          {conv.mensajesNoLeidos}
+                        </Badge>
+                      )}
+                      <div className="text-gray-400">
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="divide-y divide-gray-200">
-              {conversaciones?.map((conv: Conversacion) => (
-                <div
-                  key={conv.id}
-                  className="flex items-center space-x-3 p-4 hover:bg-gray-50 cursor-pointer"
-                  onClick={() => setConversacionSeleccionada(conv.id)}
-                >
-                  <div className="relative">
-                    <Avatar className="w-12 h-12">
-                      <AvatarFallback className="bg-blue-100 text-blue-600">
-                        {conv.usuario?.nombre?.[0]}{conv.usuario?.apellido?.[0]}
-                      </AvatarFallback>
-                    </Avatar>
-                    {userStatuses.get(conv.usuario?.id || 0)?.online && (
-                      <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
-                    )}
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-medium text-gray-900 truncate">
-                        {conv.usuario?.nombre} {conv.usuario?.apellido}
-                      </h3>
-                      <span className="text-xs text-gray-500">
-                        {formatLastMessageTime(conv.fechaUltimoMensaje)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm text-gray-600 truncate">
-                        {conv.tipo === "imagen" ? "📷 Imagen" :
-                         conv.tipo === "video" ? "🎥 Video" :
-                         conv.tipo === "documento" ? "📄 Documento" :
-                         conv.ultimoMensaje}
-                      </p>
-                      {conv.mensajesNoLeidos > 0 && (
-                        <Badge className="bg-blue-600 text-white text-xs min-w-[20px] h-5 rounded-full flex items-center justify-center">
-                          {conv.mensajesNoLeidos}
-                        </Badge>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
+            <div className="p-8 text-center">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <MessageCircle className="w-8 h-8 text-gray-400" />
+              </div>
+              <h3 className="font-semibold text-gray-900 mb-2">No hay conversaciones</h3>
+              <p className="text-sm text-gray-500">
+                Los mensajes de tus clientes aparecerán aquí
+              </p>
             </div>
           )}
         </div>
@@ -802,7 +825,7 @@ export default function CoachPage() {
                   <X className="w-4 h-4" />
                 </Button>
                 <Button
-                  variant="ghost"
+variant="ghost"
                   size="sm"
                   onClick={sendAudio}
                   disabled={uploadFileMutation.isPending}

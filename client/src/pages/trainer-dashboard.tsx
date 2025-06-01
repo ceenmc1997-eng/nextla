@@ -241,6 +241,62 @@ export default function TrainerDashboard() {
           </div>
         </section>
 
+        {/* Conversaciones recientes */}
+        {conversaciones && conversaciones.length > 0 && (
+          <section className="px-4 mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-gray-900">Mensajes Recientes</h3>
+              <Button variant="ghost" size="sm" className="text-blue-600 hover:text-blue-700" onClick={handleChatAction}>
+                Ver todos
+              </Button>
+            </div>
+            
+            <div className="space-y-3">
+              {conversaciones.slice(0, 3).map((conv: any) => (
+                <Card key={conv.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => handleClientClick(conv.usuario.id)}>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="relative">
+                          <Avatar className="w-12 h-12">
+                            <AvatarFallback className="bg-gradient-to-r from-green-500 to-blue-500 text-white font-semibold">
+                              {conv.usuario.nombre?.charAt(0)?.toUpperCase() || '?'}
+                            </AvatarFallback>
+                          </Avatar>
+                          {conv.mensajesNoLeidos > 0 && (
+                            <div className="absolute -top-1 -right-1 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+                              <span className="text-xs text-white font-bold">{conv.mensajesNoLeidos > 9 ? '9+' : conv.mensajesNoLeidos}</span>
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-semibold text-gray-900 truncate">{conv.usuario.nombre}</h4>
+                          <p className="text-sm text-gray-500 truncate">{conv.ultimoMensaje || 'Sin mensajes'}</p>
+                          <p className="text-xs text-gray-400">
+                            {formatDistanceToNow(new Date(conv.fechaUltimoMensaje), { 
+                              addSuffix: true, 
+                              locale: es 
+                            })}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        {conv.mensajesNoLeidos > 0 && (
+                          <Badge className="bg-red-100 text-red-700 border-red-200">
+                            <MessageCircle className="w-3 h-3 mr-1" />
+                            Nuevo
+                          </Badge>
+                        )}
+                        <ChevronRight className="w-4 h-4 text-gray-400" />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Lista de clientes */}
         <section className="px-4 mb-6">
           <div className="flex items-center justify-between mb-4">
