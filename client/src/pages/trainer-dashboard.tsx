@@ -74,7 +74,7 @@ export default function TrainerDashboard() {
           rutinasCreadas: 24,
           dietasCreadas: 12,
           mensajesHoy: 32,
-          clientesActivos: usuarios?.filter((u: any) => u.registroCompleto)?.length || 0
+          clientesActivos: Array.isArray(usuarios) ? usuarios.filter((u: any) => u.registroCompleto)?.length || 0 : 0
         };
       }
     }
@@ -85,9 +85,9 @@ export default function TrainerDashboard() {
     console.error('Error loading dashboard data:', { usersError, chatsError, statsError });
   }
 
-  const clientesActivos = usuarios?.filter((u: any) => u.registroCompleto) || [];
-  const clientesPendientes = usuarios?.filter((u: any) => !u.registroCompleto) || [];
-  const mensajesNoLeidos = conversaciones?.reduce((total: number, conv: any) => total + conv.mensajesNoLeidos, 0) || 0;
+  const clientesActivos = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.registroCompleto) : [];
+  const clientesPendientes = Array.isArray(usuarios) ? usuarios.filter((u: any) => !u.registroCompleto) : [];
+  const mensajesNoLeidos = Array.isArray(conversaciones) ? conversaciones.reduce((total: number, conv: any) => total + conv.mensajesNoLeidos, 0) : 0;
 
   const handleChatAction = () => {
     setLocation("/coach");
@@ -271,7 +271,7 @@ export default function TrainerDashboard() {
         </section>
 
         {/* Conversaciones recientes */}
-        {conversaciones && conversaciones.length > 0 && (
+        {Array.isArray(conversaciones) && conversaciones.length > 0 && (
           <section className="px-4 mb-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-bold text-gray-900">Mensajes Recientes</h3>
@@ -281,7 +281,7 @@ export default function TrainerDashboard() {
             </div>
 
             <div className="space-y-3">
-              {conversaciones.slice(0, 3).map((conv: any) => (
+              {Array.isArray(conversaciones) ? conversaciones.slice(0, 3).map((conv: any) => (
                 <Card key={conv.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => handleClientClick(conv.usuario.id)}>
                   <CardContent className="p-4">
                     <div className="flex items-center justify-between">
