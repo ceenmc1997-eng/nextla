@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
-import { Trophy, Flame } from "lucide-react";
+import { Trophy, Flame, Calendar, Play } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import type { User } from "@shared/schema";
 
 interface DailyMotivationProps {
@@ -8,13 +9,47 @@ interface DailyMotivationProps {
 }
 
 export default function DailyMotivation({ user, onStartWorkout }: DailyMotivationProps) {
+  const { data: stats } = useQuery<any>({
+    queryKey: ["/api/dashboard/stats", user.id],
+  });
+
+  const { data: rutinasAsignadas } = useQuery<any[]>({
+    queryKey: ["/api/rutinas/usuario", user.id],
+  });
+
+  const getProgressMessage = () => {
+    if (!rutinasAsignadas || rutinasAsignadas.length === 0) {
+      return `¡Bienvenido, ${user.nombre.split(' ')[0]}!`;
+    }
+    
+    if (!stats || stats.entrenamientosCompletados === 0) {
+      return `Es hora de comenzar, ${user.nombre.split(' ')[0]}!`;
+    }
+    
+    return `¡Excelente progreso, ${user.nombre.split(' ')[0]}!`;
+  };
+
+  const getProgressDetails = () => {
+    if (!rutinasAsignadas || rutinasAsignadas.length === 0) {
+      return "Tu entrenador aún no te ha asignado rutinas. ¡Pronto comenzarás tu viaje fitness!";
+    }
+    
+    if (!stats || stats.entrenamientosCompletados === 0) {
+      return "Tienes rutinas asignadas. ¡Es momento de comenzar!";
+    }
+    
+    return `Has completado ${stats.entrenamientosCompletados} de ${stats.entrenamientosAsignados} entrenamientos esta semana`;
+  };
+
+  const hasAssignedWorkouts = rutinasAsignadas && rutinasAsignadas.length > 0;
+
   return (
     <section className="px-4 py-4">
       <div className="gradient-primary rounded-2xl p-6 text-white relative overflow-hidden">
         <div className="relative z-10">
-          <h2 className="text-xl font-bold mb-2">¡Excelente progreso!</h2>
+          <h2 className="text-xl font-bold mb-2">{getProgressMessage()}</h2>
           <p className="text-sm opacity-90 mb-4">
-            Has completado 4 de 5 entrenamientos esta semana
+            {getProgressDetails()}
           </p>
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -23,15 +58,16 @@ export default function DailyMotivation({ user, onStartWorkout }: DailyMotivatio
               </div>
               <div>
                 <p className="text-sm opacity-90">Racha actual</p>
-                <p className="text-lg font-bold">12 días</p>
+                <p className="text-lg font-bold">{stats?.rachaActual || 0} días</p>
               </div>
             </div>
             <Button 
               className="bg-white bg-opacity-20 text-white border-white border-opacity-30 hover:bg-white hover:bg-opacity-30"
               variant="outline"
               onClick={onStartWorkout}
+              disabled={!hasAssignedWorkouts}
             >
-              ¡Entrenar ahora!
+              {hasAssignedWorkouts ? "¡Entrenar ahora!" : "Sin rutinas asignadas"}
             </Button>
           </div>
         </div>

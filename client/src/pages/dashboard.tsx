@@ -9,14 +9,11 @@ import ActiveWorkout from "@/components/active-workout";
 import MyWorkouts from "@/components/my-workouts";
 import ProgressChart from "@/components/progress-chart";
 import NutritionPlan from "@/components/nutrition-plan";
-import TrainerChat from "@/components/trainer-chat";
-import ChatModal from "@/components/chat-modal";
 import { useState } from "react";
 
 export default function Dashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const [chatOpen, setChatOpen] = useState(false);
   const [activeWorkout, setActiveWorkout] = useState(false);
 
   if (!user) {

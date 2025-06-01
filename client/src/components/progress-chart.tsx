@@ -1,8 +1,17 @@
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Line } from "react-chartjs-2";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Plus, TrendingDown, TrendingUp } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -32,10 +41,68 @@ interface ProgressChartProps {
 }
 
 export default function ProgressChart({ userId }: ProgressChartProps) {
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    peso: "",
+    porcentajeGrasa: "",
+    masa_muscular: "",
+    notas: "",
+    fecha: new Date().toISOString().split('T')[0]
+  });
+  
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
   const { data: progreso, isLoading } = useQuery({
     queryKey: ["/api/progreso", userId],
     enabled: !!userId
   });
+
+  const addProgressMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await apiRequest("POST", "/api/progreso", data);
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
+      setIsDialogOpen(false);
+      setFormData({
+        peso: "",
+        porcentajeGrasa: "",
+        masa_muscular: "",
+        notas: "",
+        fecha: new Date().toISOString().split('T')[0]
+      });
+      toast({
+        title: "Progreso agregado",
+        description: "Tu progreso ha sido registrado exitosamente."
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo agregar el progreso. Inténtalo de nuevo.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!formData.peso) {
+      toast({
+        title: "Error",
+        description: "El peso es obligatorio.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    addProgressMutation.mutate({
+      ...formData,
+      usuarioId: userId
+    });
+  };
 
   if (isLoading) {
     return (
@@ -63,30 +130,30 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   // Procesar datos de progreso para el gráfico
   const processChartData = () => {
-    if (!progreso || progreso.length === 0) {
-      // Datos de ejemplo si no hay progreso registrado
+    if (!progreso || !Array.isArray(progreso) || progreso.length === 0) {
+      // Sin datos reales - mostrar mensaje
       return {
-        labels: ['Ene 1', 'Ene 8', 'Ene 15', 'Ene 22', 'Ene 29'],
+        labels: ['Sin datos'],
         datasets: [{
           label: 'Peso (kg)',
-          data: [71.0, 70.2, 69.5, 68.8, 68.2],
-          borderColor: 'hsl(var(--primary))',
-          backgroundColor: 'hsla(var(--primary), 0.1)',
-          borderWidth: 3,
-          fill: true,
+          data: [0],
+          borderColor: 'hsl(var(--muted-foreground))',
+          backgroundColor: 'hsla(var(--muted-foreground), 0.1)',
+          borderWidth: 2,
+          fill: false,
           tension: 0.4,
-          pointBackgroundColor: 'hsl(var(--primary))',
+          pointBackgroundColor: 'hsl(var(--muted-foreground))',
           pointBorderColor: '#ffffff',
           pointBorderWidth: 2,
-          pointRadius: 6
+          pointRadius: 4
         }]
       };
     }
 
-    // Ordenar progreso por fecha y tomar los últimos 5 registros
+    // Ordenar progreso por fecha y tomar los últimos registros
     const sortedProgreso = [...progreso]
       .sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime())
-      .slice(-5);
+      .slice(-10); // Mostrar hasta 10 registros
 
     const labels = sortedProgreso.map(p => {
       const date = new Date(p.fecha);
@@ -160,12 +227,24 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   };
 
   const chartData = processChartData();
+  const hasData = progreso && Array.isArray(progreso) && progreso.length > 0;
   
-  // Calcular estadísticas
-  const weights = chartData.datasets[0].data;
-  const initialWeight = weights[0];
-  const currentWeight = weights[weights.length - 1];
-  const targetWeight = 65.0; // Este podría venir del perfil del usuario
+  // Calcular estadísticas reales
+  const getWeightStats = () => {
+    if (!hasData) {
+      return { initial: 0, current: 0, change: 0, trend: null };
+    }
+    
+    const sortedProgreso = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+    const initialWeight = parseFloat(sortedProgreso[0].peso || '0');
+    const currentWeight = parseFloat(sortedProgreso[sortedProgreso.length - 1].peso || '0');
+    const change = currentWeight - initialWeight;
+    const trend = change > 0 ? 'up' : change < 0 ? 'down' : 'stable';
+    
+    return { initial: initialWeight, current: currentWeight, change, trend };
+  };
+
+  const stats = getWeightStats();
 
   return (
     <section className="px-4 py-4">
@@ -173,36 +252,126 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         <CardContent className="p-4">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-lg font-bold text-foreground">Progreso de Peso</h3>
-            <Select defaultValue="30">
-              <SelectTrigger className="w-40">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="30">Últimos 30 días</SelectItem>
-                <SelectItem value="90">Últimos 3 meses</SelectItem>
-                <SelectItem value="365">Último año</SelectItem>
-              </SelectContent>
-            </Select>
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <DialogTrigger asChild>
+                <Button size="sm">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Agregar progreso
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Registrar progreso</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="fecha">Fecha</Label>
+                      <Input
+                        id="fecha"
+                        type="date"
+                        value={formData.fecha}
+                        onChange={(e) => setFormData({...formData, fecha: e.target.value})}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="peso">Peso (kg) *</Label>
+                      <Input
+                        id="peso"
+                        type="number"
+                        step="0.1"
+                        placeholder="70.5"
+                        value={formData.peso}
+                        onChange={(e) => setFormData({...formData, peso: e.target.value})}
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <Label htmlFor="porcentajeGrasa">% Grasa corporal</Label>
+                      <Input
+                        id="porcentajeGrasa"
+                        type="number"
+                        step="0.1"
+                        placeholder="15.5"
+                        value={formData.porcentajeGrasa}
+                        onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="masa_muscular">Masa muscular (kg)</Label>
+                      <Input
+                        id="masa_muscular"
+                        type="number"
+                        step="0.1"
+                        placeholder="45.0"
+                        value={formData.masa_muscular}
+                        onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <Label htmlFor="notas">Notas</Label>
+                    <Textarea
+                      id="notas"
+                      placeholder="¿Cómo te sientes? ¿Algo que destacar?"
+                      value={formData.notas}
+                      onChange={(e) => setFormData({...formData, notas: e.target.value})}
+                    />
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                      Cancelar
+                    </Button>
+                    <Button type="submit" disabled={addProgressMutation.isPending}>
+                      {addProgressMutation.isPending ? "Guardando..." : "Guardar"}
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
           </div>
           
-          <div className="h-48 mb-4">
-            <Line data={chartData} options={chartOptions} />
-          </div>
-          
-          <div className="flex items-center justify-between text-sm">
-            <div className="text-center">
-              <p className="text-muted-foreground mb-1">Inicial</p>
-              <p className="font-bold text-foreground">{initialWeight} kg</p>
+          {!hasData ? (
+            <div className="text-center py-8">
+              <p className="text-muted-foreground mb-4">
+                Aún no has registrado tu progreso. ¡Comienza a hacer seguimiento de tus resultados!
+              </p>
+              <Button onClick={() => setIsDialogOpen(true)}>
+                <Plus className="w-4 h-4 mr-2" />
+                Registrar primer progreso
+              </Button>
             </div>
-            <div className="text-center">
-              <p className="text-muted-foreground mb-1">Actual</p>
-              <p className="font-bold text-foreground">{currentWeight} kg</p>
-            </div>
-            <div className="text-center">
-              <p className="text-muted-foreground mb-1">Objetivo</p>
-              <p className="font-bold text-foreground">{targetWeight} kg</p>
-            </div>
-          </div>
+          ) : (
+            <>
+              <div className="h-48 mb-4">
+                <Line data={chartData} options={chartOptions} />
+              </div>
+              
+              <div className="flex items-center justify-between text-sm">
+                <div className="text-center">
+                  <p className="text-muted-foreground mb-1">Inicial</p>
+                  <p className="font-bold text-foreground">{stats.initial} kg</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-muted-foreground mb-1">Actual</p>
+                  <div className="flex items-center justify-center gap-1">
+                    <p className="font-bold text-foreground">{stats.current} kg</p>
+                    {stats.trend === 'down' && <TrendingDown className="w-4 h-4 text-green-500" />}
+                    {stats.trend === 'up' && <TrendingUp className="w-4 h-4 text-red-500" />}
+                  </div>
+                </div>
+                <div className="text-center">
+                  <p className="text-muted-foreground mb-1">Cambio</p>
+                  <p className={`font-bold ${stats.change > 0 ? 'text-red-500' : stats.change < 0 ? 'text-green-500' : 'text-muted-foreground'}`}>
+                    {stats.change > 0 ? '+' : ''}{stats.change.toFixed(1)} kg
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
     </section>
