@@ -1009,7 +1009,6 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               )}
             </div>
           </div>
-          </div>
 
           {hasData ? (
             <div className="space-y-6">
