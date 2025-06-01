@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -255,7 +254,7 @@ export default function ExercisesPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
       <MobileHeader user={user} />
-      
+
       <div className="pt-20 pb-20 px-4">
         {/* Main View */}
         {currentView === 'main' && (
@@ -296,7 +295,7 @@ export default function ExercisesPage() {
 
             <div className="flex items-center justify-between mb-4">
               <div></div>
-              
+
               {isTrainer && (
                 <div className="flex gap-2">
                   <Button 
@@ -434,7 +433,7 @@ export default function ExercisesPage() {
                             </div>
                           )}
                         </div>
-                        
+
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between mb-2">
                             <div className="flex-1 min-w-0">
@@ -573,7 +572,7 @@ export default function ExercisesPage() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card className="bg-white border-0 shadow-sm">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3">
@@ -587,7 +586,7 @@ export default function ExercisesPage() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card className="bg-white border-0 shadow-sm">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3">
@@ -601,7 +600,7 @@ export default function ExercisesPage() {
                   </div>
                 </CardContent>
               </Card>
-              
+
               <Card className="bg-white border-0 shadow-sm">
                 <CardContent className="p-4">
                   <div className="flex items-center gap-3">
@@ -645,7 +644,7 @@ export default function ExercisesPage() {
                   </Badge>
                 </CardContent>
               </Card>
-              
+
               <Card className="bg-white border-0 shadow-sm">
                 <CardContent className="p-6">
                   <h3 className="font-bold text-gray-900 mb-3 text-lg">Músculos trabajados</h3>
@@ -658,7 +657,7 @@ export default function ExercisesPage() {
               </Card>
             </div>
 
-            
+
           </div>
         )}
       </div>
@@ -837,8 +836,7 @@ export default function ExercisesPage() {
                       <FormControl>
                         <Input placeholder="pecho, espalda, etc." {...field} />
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
+                      <FormMessage                    </FormItem>
                   )}
                 />
                 <FormField
