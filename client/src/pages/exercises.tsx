@@ -26,7 +26,8 @@ import {
   TrendingUp,
   MoreVertical,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Filter
 } from "lucide-react";
 import { format, addDays, startOfWeek, isSameDay } from "date-fns";
 import { es } from "date-fns/locale";
@@ -83,7 +84,7 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
   const [showExerciseDialog, setShowExerciseDialog] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Categoria | null>(null);
   const [editingExercise, setEditingExercise] = useState<Ejercicio | null>(null);
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [selectedDifficulty, setSelectedDifficulty] = useState<string>("");
 
   const isTrainer = user?.rol === "entrenador";
 
@@ -233,9 +234,11 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
 
   const filteredExercises = exercises.filter(exercise => {
     if (selectedCategory && exercise.categoriaId !== selectedCategory.id) return false;
+    if (selectedDifficulty && exercise.dificultad !== selectedDifficulty) return false;
     if (searchQuery) {
       return exercise.nombre.toLowerCase().includes(searchQuery.toLowerCase()) ||
-             exercise.descripcion?.toLowerCase().includes(searchQuery.toLowerCase());
+             exercise.descripcion?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+             exercise.parteCuerpo.toLowerCase().includes(searchQuery.toLowerCase());
     }
     return true;
   });
@@ -246,6 +249,15 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
       case 'intermedio': return 'bg-orange-500';
       case 'avanzado': return 'bg-red-500';
       default: return 'bg-gray-500';
+    }
+  };
+
+  const getDifficultyBadge = (difficulty: string) => {
+    switch (difficulty) {
+      case 'principiante': return 'bg-green-100 text-green-800 border-green-200';
+      case 'intermedio': return 'bg-orange-100 text-orange-800 border-orange-200';
+      case 'avanzado': return 'bg-red-100 text-red-800 border-red-200';
+      default: return 'bg-gray-100 text-gray-800 border-gray-200';
     }
   };
 
