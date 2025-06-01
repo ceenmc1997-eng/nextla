@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -147,7 +146,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       });
       return;
     }
-    
+
     if (currentStep < totalSteps) {
       setCurrentStep(currentStep + 1);
     } else {
@@ -192,7 +191,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     if (weeklyStatus.recentProgress) {
       setIsEditMode(true);
       setEditingProgressId(weeklyStatus.recentProgress.id);
-      
+
       // Cargar datos del progreso existente
       const progress = weeklyStatus.recentProgress;
       setFormData({
@@ -207,7 +206,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         notas: progress.notas || "",
         fecha: new Date(progress.fecha).toISOString().split('T')[0]
       });
-      
+
       setIsDialogOpen(true);
     }
   };
@@ -407,7 +406,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   Editar progreso
                 </Button>
               )}
-              
+
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
                   <Button 
@@ -742,6 +741,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 </DialogContent>
               </Dialog>
+              )}
+
+              {!weeklyStatus.canCreateNew && (
+                <div className="w-full bg-gray-100 rounded-lg p-3 text-center">
+                  <p className="text-sm text-gray-600 font-medium">
+                    Próximo registro en {weeklyStatus.daysRemaining} día{weeklyStatus.daysRemaining !== 1 ? 's' : ''}
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
