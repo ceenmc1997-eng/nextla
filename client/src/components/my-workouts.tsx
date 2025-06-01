@@ -11,24 +11,13 @@ interface MyWorkoutsProps {
 }
 
 export default function MyWorkouts({ userId, onStartWorkout }: MyWorkoutsProps) {
-  const { data: rutinasAsignadas, isLoading: loadingAsignadas } = useQuery({
+  const { data: rutinasAsignadas, isLoading } = useQuery({
     queryKey: ["/api/rutinas/usuario", userId],
     enabled: !!userId
   });
 
-  const { data: rutinasPublicas, isLoading: loadingPublicas } = useQuery({
-    queryKey: ["/api/rutinas"],
-    enabled: !!userId
-  });
-
-  const isLoading = loadingAsignadas || loadingPublicas;
-
-  const rutinas = [
-    ...(rutinasAsignadas || []).map((ra: any) => ({ ...ra.rutina, asignada: true })),
-    ...(rutinasPublicas || []).filter((rp: any) => 
-      rp.esPublica && !rutinasAsignadas?.some((ra: any) => ra.rutinaId === rp.id)
-    ).map((rp: any) => ({ ...rp, asignada: false }))
-  ];
+  // Solo mostrar rutinas asignadas por el entrenador
+  const rutinas = rutinasAsignadas || [];
 
   if (isLoading) {
     return (
@@ -91,7 +80,7 @@ export default function MyWorkouts({ userId, onStartWorkout }: MyWorkoutsProps) 
         </Button>
       </div>
 
-      {rutinas.length > 0 ? (
+      {rutinas && rutinas.length > 0 ? (
         <div className="space-y-4">
           {rutinas.slice(0, 3).map((rutina: any) => (
             <Card key={rutina.id} className="hover-lift overflow-hidden">

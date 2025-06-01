@@ -46,6 +46,11 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     peso: "",
     porcentajeGrasa: "",
     masa_muscular: "",
+    brazo: "",
+    pecho: "",
+    cintura: "",
+    cadera: "",
+    muslo: "",
     notas: "",
     fecha: new Date().toISOString().split('T')[0]
   });
@@ -70,6 +75,11 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         peso: "",
         porcentajeGrasa: "",
         masa_muscular: "",
+        brazo: "",
+        pecho: "",
+        cintura: "",
+        cadera: "",
+        muslo: "",
         notas: "",
         fecha: new Date().toISOString().split('T')[0]
       });
@@ -98,9 +108,22 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       return;
     }
     
+    const medidas = {
+      brazo: formData.brazo || null,
+      pecho: formData.pecho || null,
+      cintura: formData.cintura || null,
+      cadera: formData.cadera || null,
+      muslo: formData.muslo || null
+    };
+    
     addProgressMutation.mutate({
-      ...formData,
-      usuarioId: userId
+      usuarioId: userId,
+      peso: formData.peso,
+      porcentajeGrasa: formData.porcentajeGrasa || null,
+      masa_muscular: formData.masa_muscular || null,
+      medidas: medidas,
+      notas: formData.notas || null,
+      fecha: formData.fecha
     });
   };
 
@@ -310,6 +333,67 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         value={formData.masa_muscular}
                         onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
                       />
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <h4 className="text-sm font-medium text-foreground">Medidas corporales (cm)</h4>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="brazo">Brazo</Label>
+                        <Input
+                          id="brazo"
+                          type="number"
+                          step="0.1"
+                          placeholder="32.5"
+                          value={formData.brazo}
+                          onChange={(e) => setFormData({...formData, brazo: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="pecho">Pecho</Label>
+                        <Input
+                          id="pecho"
+                          type="number"
+                          step="0.1"
+                          placeholder="95.0"
+                          value={formData.pecho}
+                          onChange={(e) => setFormData({...formData, pecho: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="cintura">Cintura</Label>
+                        <Input
+                          id="cintura"
+                          type="number"
+                          step="0.1"
+                          placeholder="75.0"
+                          value={formData.cintura}
+                          onChange={(e) => setFormData({...formData, cintura: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="cadera">Cadera</Label>
+                        <Input
+                          id="cadera"
+                          type="number"
+                          step="0.1"
+                          placeholder="90.0"
+                          value={formData.cadera}
+                          onChange={(e) => setFormData({...formData, cadera: e.target.value})}
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="muslo">Muslo</Label>
+                        <Input
+                          id="muslo"
+                          type="number"
+                          step="0.1"
+                          placeholder="55.0"
+                          value={formData.muslo}
+                          onChange={(e) => setFormData({...formData, muslo: e.target.value})}
+                        />
+                      </div>
                     </div>
                   </div>
                   <div>
