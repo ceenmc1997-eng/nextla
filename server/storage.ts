@@ -134,6 +134,7 @@ export class MemStorage implements IStorage {
 
     this.initializeDefaultData();
     this.createSampleNotifications();
+    this.createSampleMessages();
 
     // Ejecutar limpieza automática cada 24 horas
     setInterval(() => {
@@ -437,6 +438,30 @@ export class MemStorage implements IStorage {
     ejerciciosDefault.forEach(ejercicio => {
       this.createEjercicio(ejercicio);
     });
+  }
+
+  private async createSampleMessages() {
+    // Crear algunos mensajes de prueba entre el usuario y el entrenador
+    const sampleMessages = [
+      {
+        conversacionId: "1000-999",
+        remitenteId: 999,
+        destinatarioId: 1000,
+        mensaje: "¡Hola! Soy tu entrenador personal. Estoy aquí para ayudarte a alcanzar tus objetivos fitness.",
+        tipo: "texto"
+      },
+      {
+        conversacionId: "1000-999",
+        remitenteId: 999,
+        destinatarioId: 1000,
+        mensaje: "He revisado tu perfil y veo que quieres perder peso. Te ayudaré a crear un plan personalizado.",
+        tipo: "texto"
+      }
+    ];
+
+    for (const msgData of sampleMessages) {
+      await this.createMensaje(msgData);
+    }
   }
 
   private async createSampleNotifications() {

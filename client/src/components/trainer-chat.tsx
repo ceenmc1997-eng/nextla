@@ -14,7 +14,7 @@ interface TrainerChatProps {
 
 export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
   // En una implementación real, obtendrías el entrenador asignado al usuario
-  const trainerId = 1; // Asumiendo que el entrenador tiene ID 1
+  const trainerId = 999; // ID del entrenador de la aplicación
 
   const { data: trainerStatus } = useQuery({
     queryKey: ["/api/user/status", trainerId],

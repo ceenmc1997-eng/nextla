@@ -40,7 +40,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
   const { toast } = useToast();
 
   // ID del entrenador (999 en nuestro sistema)
-  const trainerId = 999;
+  const trainerId = 999; // ID del entrenador de la aplicación
   const conversationId = `${userId}-${trainerId}`;
 
   const { data: messages, isLoading } = useQuery({
@@ -55,17 +55,17 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('file', file);
-      
+
       const res = await fetch('/api/chat/upload', {
         method: 'POST',
         body: formData,
         credentials: 'include'
       });
-      
+
       if (!res.ok) {
         throw new Error('Error al subir archivo');
       }
-      
+
       return await res.json();
     }
   });
@@ -157,7 +157,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       if (selectedFile) {
         // Subir archivo primero
         const uploadResult = await uploadFileMutation.mutateAsync(selectedFile);
-        
+
         messageData = {
           ...messageData,
           mensaje: message.trim() || `Archivo compartido: ${selectedFile.name}`,
@@ -305,7 +305,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                             )}
                           </div>
                         )}
-                        
+
                         {msg.tipo === "video" && msg.archivoUrl && (
                           <div className="mb-2">
                             <video 
@@ -326,7 +326,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                             )}
                           </div>
                         )}
-                        
+
                         {msg.mensaje && (
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.mensaje}</p>
                         )}
@@ -384,7 +384,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
               onChange={handleFileSelect}
               className="hidden"
             />
-            
+
             <Button
               variant="ghost"
               size="sm"

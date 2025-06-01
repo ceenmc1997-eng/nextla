@@ -89,7 +89,8 @@ export default function CoachPage() {
 
   // Si el usuario no es entrenador, mostrar página de chat normal
   const esEntrenador = user?.rol === "entrenador";
-  const conversationId = esEntrenador ? conversacionSeleccionada : `${user?.id}-1`;
+  // Para usuarios regulares, la conversación con el entrenador siempre es user-trainer
+  const conversationId = esEntrenador ? conversacionSeleccionada : `${user?.id}-999`;
 
   const { sendMessage, lastMessage, userStatuses } = useWebSocket(user?.id);
 
@@ -118,7 +119,7 @@ export default function CoachPage() {
 
   // Query para estado del entrenador (solo usuarios)
   const { data: trainerStatus } = useQuery({
-    queryKey: ["/api/user/status", 1], // ID del entrenador
+    queryKey: ["/api/user/status", 999], // ID del entrenador
     enabled: !esEntrenador,
     refetchInterval: 30000,
   });
@@ -153,7 +154,7 @@ export default function CoachPage() {
       if (sendMessage) {
         sendMessage({
           type: "chat_message",
-          conversacionId: conversationId!,
+          conversacionId: conversationId,
           destinatarioId: newMessage.destinatarioId,
           mensaje: newMessage
         });
@@ -391,7 +392,7 @@ export default function CoachPage() {
       if (uploadResult.url) {
         await sendMessageMutation.mutateAsync({
           conversacionId: conversationId,
-          destinatarioId: esEntrenador ? parseInt(conversationId.split('-')[0]) : 1,
+          destinatarioId: esEntrenador ? parseInt(conversacionId.split('-')[0]) : 999,
           tipo: 'audio',
           archivoUrl: uploadResult.url,
           nombreArchivo: audioFile.name,

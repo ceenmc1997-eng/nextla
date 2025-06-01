@@ -10,17 +10,17 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface ChatModalProps {
-  userId: number;
+  isOpen: boolean;
   onClose: () => void;
+  userId: number;
 }
 
-export default function ChatModal({ userId, onClose }: ChatModalProps) {
+export default function ChatModal({ isOpen, onClose, userId }: ChatModalProps) {
+  const trainerId = 999; // ID del entrenador de la aplicación
+  const conversationId = `${userId}-${trainerId}`;
+
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // Asumimos que el entrenador tiene ID 1 (en una implementación real sería dinámico)
-  const trainerId = 1;
-  const conversationId = `${userId}-${trainerId}`;
 
   const { data: messages, isLoading } = useQuery({
     queryKey: ["/api/mensajes", conversationId],
