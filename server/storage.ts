@@ -115,6 +115,28 @@ export class MemStorage implements IStorage {
     };
     this.users.set(999, trainerUser);
     
+    // Crear usuario de prueba con tu email
+    const testUser: User = {
+      id: 1000,
+      email: "cmojarro.enrique@icloud.com",
+      password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "123456"
+      nombre: "Usuario Prueba",
+      rol: "usuario",
+      planMembresia: "gratuito",
+      telefono: null,
+      createdAt: new Date(),
+      edad: 25,
+      peso: "70",
+      altura: 175,
+      nivelActividad: "medio",
+      objetivo: "perder_peso",
+      experiencia: "principiante",
+      entrenamientosPorSemana: 3,
+      lesiones: null,
+      registroCompleto: true
+    };
+    this.users.set(1000, testUser);
+    
     // Crear ejercicios predeterminados
     const ejerciciosDefault = [
       {
