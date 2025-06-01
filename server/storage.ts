@@ -1107,10 +1107,10 @@ export class MemStorage implements IStorage {
     }
   }
 
-  // Marcar día como activo después de 1 minuto
-  async marcarDiaActivo(usuarioId: number) {
+  async marcarDiaActivo(usuarioId: number): Promise<void> {
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
+    const diaSemana = hoy.getDay(); // 0 = Domingo, 1 = Lunes, ..., 6 = Sábado
 
     let sesionHoy = Array.from(this.sesionesUsuario.values()).find(sesion =>
       sesion.usuarioId === usuarioId &&
@@ -1120,9 +1120,62 @@ export class MemStorage implements IStorage {
     );
 
     if (sesionHoy) {
-      sesionHoy.diaActivo = true;
-      sesionHoy.tiempoEnSesion += 60;
-      this.sesionesUsuario.set(sesionHoy.id, sesionHoy);
+      let esDiaActivo = false;
+      let esRecuperacion = false;
+
+      // Solo lunes a viernes cuentan como días activos (1-5)
+      if (diaSemana >= 1 && diaSemana <= 5) {
+        esDiaActivo = true;
+      } 
+      // Sábado o domingo pueden ser días de recuperación
+      else if (diaSemana === 0 || diaSemana === 6) {
+        // Verificar si faltó algún día entre semana en la semana actual
+        const inicioSemana = new Date(hoy);
+        inicioSemana.setDate(hoy.getDate() - hoy.getDay() + 1); // Lunes de esta semana
+        inicioSemana.setHours(0, 0, 0, 0);
+
+        let diasEntreSemanaSesiones = Array.from(this.sesionesUsuario.values()).filter(sesion => {
+          return sesion.usuarioId === usuarioId && 
+          sesion.fecha.getTime() >= inicioSemana.getTime() && sesion.diaActivo === true;
+        });
+
+        // Contar cuántos días entre semana (lunes a viernes) ya tiene marcados
+        const diasEntreSemanaMarcados = diasEntreSemanaSesiones.filter(sesion => {
+          const fechaSesion = new Date(sesion.fecha);
+          const diaSesion = fechaSesion.getDay();
+          return diaSesion >= 1 && diaSesion <= 5;
+        }).length;
+
+        // Si tiene menos de 5 días entre semana marcados, puede recuperar
+        if (diasEntreSemanaMarcados < 5) {
+          esDiaActivo = true;
+          esRecuperacion = true;
+        }
+      }
+
+      if (esDiaActivo) {
+        sesionHoy.diaActivo = true;
+        sesionHoy.tiempoEnSesion += 60;
+        this.sesionesUsuario.set(sesionHoy.id, sesionHoy);
+
+        const tipoConexion = esRecuperacion ? "recuperación de fin de semana" : "día activo";
+        console.log(`Día marcado como activo (${tipoConexion}) para usuario ${usuarioId}`);
+      } else {
+        // Registrar la sesión sin marcar como día activo
+        if (!sesionHoy) {
+           const id = this.currentSesionUsuarioId++;
+           sesionHoy = {
+             id,
+             usuarioId,
+             fecha: new Date(),
+             diaActivo: false,
+             tiempoEnSesion: 0,
+             ultimaActividad: new Date()
+           };
+           this.sesionesUsuario.set(id, sesionHoy);
+        }
+        console.log(`Sesión registrada sin día activo para usuario ${usuarioId} (fin de semana sin recuperación)`);
+      }
     }
   }
 
@@ -1132,25 +1185,49 @@ export class MemStorage implements IStorage {
       .filter(sesion => sesion.usuarioId === usuarioId && sesion.diaActivo === true).length;
   }
 
-  // Obtener racha de días activos (días consecutivos)
   async getRachaDiasActivos(usuarioId: number): Promise<number> {
     const sesiones = Array.from(this.sesionesUsuario.values())
       .filter(sesion => sesion.usuarioId === usuarioId && sesion.diaActivo === true)
       .sort((a, b) => b.fecha.getTime() - a.fecha.getTime());
 
-    if (sesiones.length === 0) return 0;
+    if (sesiones.length === 0) {
+      return 0;
+    }
+
+    // Filtrar solo sesiones de días laborales (lunes a viernes) para el cálculo de racha
+    const sesionesDiasLaborales = sesiones.filter(sesion => {
+      const fechaSesion = new Date(sesion.fecha);
+      const diaSemana = fechaSesion.getDay();
+      return diaSemana >= 1 && diaSemana <= 5; // Lunes a viernes
+    });
+
+    if (sesionesDiasLaborales.length === 0) {
+      return 0;
+    }
 
     let racha = 0;
     let fechaAnterior = new Date();
     fechaAnterior.setHours(0, 0, 0, 0);
 
-    for (const sesion of sesiones) {
+    // Ajustar fechaAnterior al último día laboral si hoy es fin de semana
+    const hoy = new Date();
+    const diaHoy = hoy.getDay();
+    if (diaHoy === 0) { // Domingo
+      fechaAnterior.setDate(fechaAnterior.getDate() - 2); // Viernes anterior
+    } else if (diaHoy === 6) { // Sábado
+      fechaAnterior.setDate(fechaAnterior.getDate() - 1); // Viernes anterior
+    }
+
+    for (const sesion of sesionesDiasLaborales) {
       const fechaSesion = new Date(sesion.fecha);
       fechaSesion.setHours(0, 0, 0, 0);
 
       const diferenciaDias = Math.floor((fechaAnterior.getTime() - fechaSesion.getTime()) / (1000 * 60 * 60 * 24));
 
-      if (diferenciaDias === 0 || diferenciaDias === 1) {
+      // Para días laborales, permitir saltos de fin de semana
+      if (diferenciaDias === 0 || diferenciaDias === 1 || 
+          (diferenciaDias === 3 && fechaAnterior.getDay() === 1) || // Lunes después de viernes
+          (diferenciaDias === 2 && fechaAnterior.getDay() === 1)) { // Lunes después de sábado-viernes
         racha++;
         fechaAnterior = fechaSesion;
       } else {
