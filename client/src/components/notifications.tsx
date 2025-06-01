@@ -72,9 +72,17 @@ export function NotificationBell() {
 
   // Marcar como leída
   const marcarLeidaMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/notificaciones/${id}/leida`, {
-      method: "PATCH",
-    }),
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/notificaciones/${id}/leida`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) throw new Error("Error al marcar notificación como leída");
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notificaciones"] });
       queryClient.invalidateQueries({ queryKey: ["/api/notificaciones/count"] });
@@ -83,9 +91,17 @@ export function NotificationBell() {
 
   // Eliminar notificación
   const eliminarMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/notificaciones/${id}`, {
-      method: "DELETE",
-    }),
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/notificaciones/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) throw new Error("Error al eliminar notificación");
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notificaciones"] });
       queryClient.invalidateQueries({ queryKey: ["/api/notificaciones/count"] });
@@ -216,9 +232,17 @@ export function NotificationList() {
 
   // Marcar como leída
   const marcarLeidaMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/notificaciones/${id}/leida`, {
-      method: "PATCH",
-    }),
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/notificaciones/${id}/leida`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) throw new Error("Error al marcar notificación como leída");
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notificaciones"] });
       queryClient.invalidateQueries({ queryKey: ["/api/notificaciones/count"] });
@@ -227,9 +251,17 @@ export function NotificationList() {
 
   // Eliminar notificación
   const eliminarMutation = useMutation({
-    mutationFn: (id: number) => apiRequest(`/api/notificaciones/${id}`, {
-      method: "DELETE",
-    }),
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/notificaciones/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+      if (!response.ok) throw new Error("Error al eliminar notificación");
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/notificaciones"] });
       queryClient.invalidateQueries({ queryKey: ["/api/notificaciones/count"] });
