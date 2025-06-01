@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,9 +10,10 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Line } from "react-chartjs-2";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, TrendingDown, TrendingUp } from "lucide-react";
+import { Plus, TrendingDown, TrendingUp, ArrowLeft, ArrowRight, Scale, Ruler, BarChart3, StickyNote, Calendar, Target, Percent, Dumbbell } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { Progress } from "@/components/ui/progress";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -42,6 +44,7 @@ interface ProgressChartProps {
 
 export default function ProgressChart({ userId }: ProgressChartProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
   const [formData, setFormData] = useState({
     peso: "",
     porcentajeGrasa: "",
@@ -57,6 +60,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const totalSteps = 4;
 
   const { data: progreso, isLoading } = useQuery({
     queryKey: ["/api/progreso", userId],
@@ -71,6 +75,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
       setIsDialogOpen(false);
+      setCurrentStep(1);
       setFormData({
         peso: "",
         porcentajeGrasa: "",
@@ -84,8 +89,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         fecha: new Date().toISOString().split('T')[0]
       });
       toast({
-        title: "Progreso agregado",
-        description: "Tu progreso ha sido registrado exitosamente."
+        title: "¡Progreso registrado!",
+        description: "Tu progreso ha sido guardado exitosamente."
       });
     },
     onError: () => {
@@ -127,6 +132,51 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     });
   };
 
+  const nextStep = () => {
+    if (currentStep === 1 && !formData.peso) {
+      toast({
+        title: "Campo requerido",
+        description: "El peso es necesario para continuar.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    if (currentStep < totalSteps) {
+      setCurrentStep(currentStep + 1);
+    } else {
+      handleSubmit(new Event('submit') as any);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const progress = (currentStep / totalSteps) * 100;
+
+  const getStepTitle = () => {
+    switch (currentStep) {
+      case 1: return "Información básica";
+      case 2: return "Medidas corporales";
+      case 3: return "Composición corporal";
+      case 4: return "Notas adicionales";
+      default: return "";
+    }
+  };
+
+  const getStepIcon = () => {
+    switch (currentStep) {
+      case 1: return <Scale className="w-6 h-6" />;
+      case 2: return <Ruler className="w-6 h-6" />;
+      case 3: return <BarChart3 className="w-6 h-6" />;
+      case 4: return <StickyNote className="w-6 h-6" />;
+      default: return <Target className="w-6 h-6" />;
+    }
+  };
+
   if (isLoading) {
     return (
       <section className="px-4 py-4">
@@ -154,7 +204,6 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   // Procesar datos de progreso para el gráfico
   const processChartData = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) {
-      // Sin datos reales - mostrar mensaje
       return {
         labels: ['Sin datos'],
         datasets: [{
@@ -173,10 +222,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       };
     }
 
-    // Ordenar progreso por fecha y tomar los últimos registros
     const sortedProgreso = [...progreso]
       .sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime())
-      .slice(-10); // Mostrar hasta 10 registros
+      .slice(-10);
 
     const labels = sortedProgreso.map(p => {
       const date = new Date(p.fecha);
@@ -252,7 +300,6 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const chartData = processChartData();
   const hasData = progreso && Array.isArray(progreso) && progreso.length > 0;
 
-  // Calcular estadísticas reales
   const getWeightStats = () => {
     if (!hasData) {
       return { initial: 0, current: 0, change: 0, trend: null };
@@ -277,211 +324,342 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             <h3 className="text-lg font-bold text-foreground">Progreso de Peso</h3>
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
               <DialogTrigger asChild>
-                <Button size="sm">
+                <Button size="sm" className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700">
                   <Plus className="w-4 h-4 mr-2" />
-                  Agregar progreso
+                  Registrar progreso
                 </Button>
               </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Registrar progreso</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-5">
-                  <div className="grid grid-cols-2 gap-4">
+              <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+                <div className="space-y-6">
+                  {/* Header del step */}
+                  <div className="text-center space-y-4">
+                    <div className="w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto text-white">
+                      {getStepIcon()}
+                    </div>
                     <div>
-                      <Label htmlFor="fecha" className="text-sm font-medium">Fecha</Label>
-                      <Input
-                        id="fecha"
-                        type="date"
-                        value={formData.fecha}
-                        onChange={(e) => setFormData({...formData, fecha: e.target.value})}
-                        required
-                        className="mt-1"
-                      />
+                      <h2 className="text-xl font-bold">{getStepTitle()}</h2>
+                      <p className="text-sm text-muted-foreground">
+                        Paso {currentStep} de {totalSteps}
+                      </p>
                     </div>
+                    <Progress value={progress} className="w-full" />
                   </div>
-                  
-                  
-                  <div className="space-y-6">
-                    {/* Peso - Campo destacado */}
-                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-100">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                        <h4 className="font-medium text-blue-900">Peso actual</h4>
-                        <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">Requerido</span>
-                      </div>
-                      <div className="relative">
-                        <Input
-                          id="peso"
-                          type="number"
-                          step="0.1"
-                          placeholder="70.5"
-                          value={formData.peso}
-                          onChange={(e) => setFormData({...formData, peso: e.target.value})}
-                          required
-                          className="h-12 text-lg font-medium bg-white/80 border-0 shadow-sm rounded-lg focus:ring-2 focus:ring-blue-500 focus:bg-white transition-all duration-200"
-                        />
-                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm font-medium text-gray-500">kg</span>
-                      </div>
-                    </div>
 
-                    {/* Medidas corporales */}
-                    <div className="space-y-4">
-                      <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
-                        <h4 className="font-medium text-gray-800">Medidas corporales</h4>
-                        <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">Opcional</span>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div className="group">
-                          <Label htmlFor="cintura" className="text-sm font-medium text-gray-700 mb-2 block">
-                            Cintura
-                          </Label>
-                          <div className="relative">
-                            <Input
-                              id="cintura"
-                              type="number"
-                              step="0.1"
-                              placeholder="85.0"
-                              value={formData.cintura}
-                              onChange={(e) => setFormData({...formData, cintura: e.target.value})}
-                              className="h-11 bg-gray-50 border-0 rounded-lg focus:bg-white focus:ring-2 focus:ring-gray-400 transition-all duration-200 group-hover:bg-white"
-                            />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500">cm</span>
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    {/* Paso 1: Información básica */}
+                    {currentStep === 1 && (
+                      <div className="space-y-6 animate-fade-in">
+                        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-xl border border-blue-100">
+                          <div className="flex items-center gap-3 mb-4">
+                            <Calendar className="w-5 h-5 text-blue-600" />
+                            <Label htmlFor="fecha" className="text-sm font-medium text-blue-900">
+                              Fecha del registro
+                            </Label>
                           </div>
+                          <Input
+                            id="fecha"
+                            type="date"
+                            value={formData.fecha}
+                            onChange={(e) => setFormData({...formData, fecha: e.target.value})}
+                            required
+                            className="bg-white/80 border-0 shadow-sm"
+                          />
                         </div>
 
-                        <div className="group">
-                          <Label htmlFor="brazo" className="text-sm font-medium text-gray-700 mb-2 block">
-                            Brazo
-                          </Label>
-                          <div className="relative">
-                            <Input
-                              id="brazo"
-                              type="number"
-                              step="0.1"
-                              placeholder="32.0"
-                              value={formData.brazo}
-                              onChange={(e) => setFormData({...formData, brazo: e.target.value})}
-                              className="h-11 bg-gray-50 border-0 rounded-lg focus:bg-white focus:ring-2 focus:ring-gray-400 transition-all duration-200 group-hover:bg-white"
-                            />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500">cm</span>
+                        <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-xl border border-green-100">
+                          <div className="flex items-center gap-3 mb-4">
+                            <Scale className="w-5 h-5 text-green-600" />
+                            <Label htmlFor="peso" className="text-sm font-medium text-green-900">
+                              Peso actual
+                            </Label>
+                            <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">
+                              Requerido
+                            </span>
                           </div>
-                        </div>
-
-                        <div className="group">
-                          <Label htmlFor="muslo" className="text-sm font-medium text-gray-700 mb-2 block">
-                            Muslo
-                          </Label>
                           <div className="relative">
                             <Input
-                              id="muslo"
+                              id="peso"
                               type="number"
                               step="0.1"
-                              placeholder="58.0"
-                              value={formData.muslo}
-                              onChange={(e) => setFormData({...formData, muslo: e.target.value})}
-                              className="h-11 bg-gray-50 border-0 rounded-lg focus:bg-white focus:ring-2 focus:ring-gray-400 transition-all duration-200 group-hover:bg-white"
+                              placeholder="70.5"
+                              value={formData.peso}
+                              onChange={(e) => setFormData({...formData, peso: e.target.value})}
+                              required
+                              className="h-14 text-xl font-semibold bg-white/80 border-0 shadow-sm rounded-lg pr-12"
                             />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500">cm</span>
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-lg font-medium text-gray-500">kg</span>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
+                    )}
 
-                  <details className="group">
-                    <summary className="cursor-pointer text-sm text-muted-foreground hover:text-foreground flex items-center gap-2">
-                      Medidas adicionales
-                      <span className="text-xs group-open:rotate-180 transition-transform">▼</span>
-                    </summary>
-                    <div className="mt-3 space-y-3 pl-2 border-l-2 border-muted">
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <Label htmlFor="pecho" className="text-xs">Pecho</Label>
-                          <Input
-                            id="pecho"
-                            type="number"
-                            step="0.1"
-                            placeholder="cm"
-                            value={formData.pecho}
-                            onChange={(e) => setFormData({...formData, pecho: e.target.value})}
-                            className="mt-1 text-sm"
-                          />
+                    {/* Paso 2: Medidas corporales principales */}
+                    {currentStep === 2 && (
+                      <div className="space-y-6 animate-fade-in">
+                        <div className="text-center mb-6">
+                          <p className="text-sm text-muted-foreground">
+                            Agrega las medidas de las partes del cuerpo que quieras monitorear
+                          </p>
                         </div>
-                        <div>
-                          <Label htmlFor="cadera" className="text-xs">Cadera</Label>
-                          <Input
-                            id="cadera"
-                            type="number"
-                            step="0.1"
-                            placeholder="cm"
-                            value={formData.cadera}
-                            onChange={(e) => setFormData({...formData, cadera: e.target.value})}
-                            className="mt-1 text-sm"
-                          />
+
+                        <div className="grid gap-6">
+                          <div className="bg-orange-50 p-4 rounded-xl border border-orange-100">
+                            <div className="flex items-center gap-2 mb-3">
+                              <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+                              <span className="font-medium text-orange-900">Cintura</span>
+                            </div>
+                            <div className="relative">
+                              <Input
+                                type="number"
+                                step="0.1"
+                                placeholder="85.0"
+                                value={formData.cintura}
+                                onChange={(e) => setFormData({...formData, cintura: e.target.value})}
+                                className="h-12 bg-white/80 border-0 rounded-lg pr-12"
+                              />
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">cm</span>
+                            </div>
+                          </div>
+
+                          <div className="bg-purple-50 p-4 rounded-xl border border-purple-100">
+                            <div className="flex items-center gap-2 mb-3">
+                              <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+                              <span className="font-medium text-purple-900">Brazo</span>
+                            </div>
+                            <div className="relative">
+                              <Input
+                                type="number"
+                                step="0.1"
+                                placeholder="32.0"
+                                value={formData.brazo}
+                                onChange={(e) => setFormData({...formData, brazo: e.target.value})}
+                                className="h-12 bg-white/80 border-0 rounded-lg pr-12"
+                              />
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">cm</span>
+                            </div>
+                          </div>
+
+                          <div className="bg-teal-50 p-4 rounded-xl border border-teal-100">
+                            <div className="flex items-center gap-2 mb-3">
+                              <div className="w-3 h-3 bg-teal-500 rounded-full"></div>
+                              <span className="font-medium text-teal-900">Muslo</span>
+                            </div>
+                            <div className="relative">
+                              <Input
+                                type="number"
+                                step="0.1"
+                                placeholder="58.0"
+                                value={formData.muslo}
+                                onChange={(e) => setFormData({...formData, muslo: e.target.value})}
+                                className="h-12 bg-white/80 border-0 rounded-lg pr-12"
+                              />
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">cm</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <details className="bg-gray-50 rounded-lg">
+                          <summary className="cursor-pointer p-4 text-sm font-medium text-gray-700 hover:text-gray-900">
+                            + Medidas adicionales (opcional)
+                          </summary>
+                          <div className="px-4 pb-4 space-y-4">
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <Label className="text-xs text-gray-600">Pecho</Label>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="cm"
+                                  value={formData.pecho}
+                                  onChange={(e) => setFormData({...formData, pecho: e.target.value})}
+                                  className="mt-1 text-sm h-10"
+                                />
+                              </div>
+                              <div>
+                                <Label className="text-xs text-gray-600">Cadera</Label>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="cm"
+                                  value={formData.cadera}
+                                  onChange={(e) => setFormData({...formData, cadera: e.target.value})}
+                                  className="mt-1 text-sm h-10"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        </details>
+                      </div>
+                    )}
+
+                    {/* Paso 3: Composición corporal */}
+                    {currentStep === 3 && (
+                      <div className="space-y-6 animate-fade-in">
+                        <div className="text-center mb-6">
+                          <p className="text-sm text-muted-foreground">
+                            Datos de composición corporal (requiere equipo especializado)
+                          </p>
+                        </div>
+
+                        <div className="grid gap-6">
+                          <div className="bg-red-50 p-4 rounded-xl border border-red-100">
+                            <div className="flex items-center gap-2 mb-3">
+                              <Percent className="w-4 h-4 text-red-600" />
+                              <span className="font-medium text-red-900">Porcentaje de grasa</span>
+                            </div>
+                            <div className="relative">
+                              <Input
+                                type="number"
+                                step="0.1"
+                                placeholder="15.5"
+                                value={formData.porcentajeGrasa}
+                                onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
+                                className="h-12 bg-white/80 border-0 rounded-lg pr-12"
+                              />
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">%</span>
+                            </div>
+                          </div>
+
+                          <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                            <div className="flex items-center gap-2 mb-3">
+                              <Dumbbell className="w-4 h-4 text-blue-600" />
+                              <span className="font-medium text-blue-900">Masa muscular</span>
+                            </div>
+                            <div className="relative">
+                              <Input
+                                type="number"
+                                step="0.1"
+                                placeholder="45.2"
+                                value={formData.masa_muscular}
+                                onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
+                                className="h-12 bg-white/80 border-0 rounded-lg pr-12"
+                              />
+                              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">kg</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="bg-amber-50 p-4 rounded-lg border border-amber-100">
+                          <p className="text-xs text-amber-800">
+                            💡 <strong>Tip:</strong> Estos datos son más precisos cuando se obtienen con básculas de bioimpedancia o métodos profesionales.
+                          </p>
                         </div>
                       </div>
-                      <div className="text-xs text-muted-foreground">
-                        <strong>Composición corporal</strong> (solo con equipo especializado)
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <Label htmlFor="porcentajeGrasa" className="text-xs">% Grasa</Label>
-                          <Input
-                            id="porcentajeGrasa"
-                            type="number"
-                            step="0.1"
-                            placeholder="%"
-                            value={formData.porcentajeGrasa}
-                            onChange={(e) => setFormData({...formData, porcentajeGrasa: e.target.value})}
-                            className="mt-1 text-sm"
+                    )}
+
+                    {/* Paso 4: Notas adicionales */}
+                    {currentStep === 4 && (
+                      <div className="space-y-6 animate-fade-in">
+                        <div className="text-center mb-6">
+                          <p className="text-sm text-muted-foreground">
+                            Agrega cualquier observación o comentario sobre tu progreso
+                          </p>
+                        </div>
+
+                        <div className="bg-green-50 p-4 rounded-xl border border-green-100">
+                          <div className="flex items-center gap-2 mb-3">
+                            <StickyNote className="w-4 h-4 text-green-600" />
+                            <span className="font-medium text-green-900">Notas y observaciones</span>
+                          </div>
+                          <Textarea
+                            placeholder="Ej: Me siento más fuerte, he notado más definición en los brazos..."
+                            value={formData.notas}
+                            onChange={(e) => setFormData({...formData, notas: e.target.value})}
+                            className="bg-white/80 border-0 rounded-lg min-h-[100px] resize-none"
                           />
                         </div>
-                        <div>
-                          <Label htmlFor="masa_muscular" className="text-xs">Masa muscular</Label>
-                          <Input
-                            id="masa_muscular"
-                            type="number"
-                            step="0.1"
-                            placeholder="kg"
-                            value={formData.masa_muscular}
-                            onChange={(e) => setFormData({...formData, masa_muscular: e.target.value})}
-                            className="mt-1 text-sm"
-                          />
+
+                        {/* Resumen */}
+                        <div className="bg-gray-50 p-4 rounded-xl">
+                          <h4 className="font-medium text-gray-900 mb-3">Resumen de tu registro:</h4>
+                          <div className="space-y-2 text-sm">
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Fecha:</span>
+                              <span className="font-medium">{formData.fecha}</span>
+                            </div>
+                            <div className="flex justify-between">
+                              <span className="text-gray-600">Peso:</span>
+                              <span className="font-medium">{formData.peso} kg</span>
+                            </div>
+                            {formData.cintura && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">Cintura:</span>
+                                <span className="font-medium">{formData.cintura} cm</span>
+                              </div>
+                            )}
+                            {formData.brazo && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">Brazo:</span>
+                                <span className="font-medium">{formData.brazo} cm</span>
+                              </div>
+                            )}
+                            {formData.porcentajeGrasa && (
+                              <div className="flex justify-between">
+                                <span className="text-gray-600">% Grasa:</span>
+                                <span className="font-medium">{formData.porcentajeGrasa}%</span>
+                              </div>
+                            )}
+                          </div>
                         </div>
                       </div>
+                    )}
+
+                    {/* Botones de navegación */}
+                    <div className="flex justify-between pt-4">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={prevStep}
+                        disabled={currentStep === 1}
+                        className="flex items-center gap-2"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                        Anterior
+                      </Button>
+
+                      <Button
+                        type="button"
+                        onClick={nextStep}
+                        disabled={addProgressMutation.isPending}
+                        className={`flex items-center gap-2 ${
+                          currentStep === totalSteps 
+                            ? 'bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700' 
+                            : 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700'
+                        }`}
+                      >
+                        {addProgressMutation.isPending ? (
+                          "Guardando..."
+                        ) : currentStep === totalSteps ? (
+                          <>
+                            Guardar registro
+                            <Target className="w-4 h-4" />
+                          </>
+                        ) : (
+                          <>
+                            Siguiente
+                            <ArrowRight className="w-4 h-4" />
+                          </>
+                        )}
+                      </Button>
                     </div>
-                  </details>
-                  <div>
-                    <Label htmlFor="notas">Notas</Label>
-                    <Textarea
-                      id="notas"
-                      placeholder="¿Cómo te sientes? ¿Algo que destacar?"
-                      value={formData.notas}
-                      onChange={(e) => setFormData({...formData, notas: e.target.value})}
-                    />
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                      Cancelar
-                    </Button>
-                    <Button type="submit" disabled={addProgressMutation.isPending}>
-                      {addProgressMutation.isPending ? "Guardando..." : "Guardar"}
-                    </Button>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </DialogContent>
             </Dialog>
           </div>
 
           {!hasData ? (
             <div className="text-center py-8">
+              <div className="w-24 h-24 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <BarChart3 className="w-12 h-12 text-blue-500" />
+              </div>
               <p className="text-muted-foreground mb-4">
                 Aún no has registrado tu progreso. ¡Comienza a hacer seguimiento de tus resultados!
               </p>
-              <Button onClick={() => setIsDialogOpen(true)}>
+              <Button 
+                onClick={() => setIsDialogOpen(true)}
+                className="bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+              >
                 <Plus className="w-4 h-4 mr-2" />
                 Registrar primer progreso
               </Button>
