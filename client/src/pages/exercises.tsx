@@ -185,7 +185,30 @@ export default function Exercises() {
            { label: difficulty, color: "bg-gray-100 text-gray-800" };
   };
 
-  if (!user) return null;
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto mb-4"></div>
+          <p>Cargando...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold mb-4">Acceso Restringido</h2>
+          <p className="text-muted-foreground mb-4">Necesitas iniciar sesión para ver los ejercicios</p>
+          <Button onClick={() => window.location.href = '/auth'}>
+            Iniciar Sesión
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
