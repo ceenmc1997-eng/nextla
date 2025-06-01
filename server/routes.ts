@@ -42,7 +42,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Servir archivos estáticos
-  app.use('/uploads', require('express').static(path.join(process.cwd(), 'uploads')));
+  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
   // Middleware para verificar autenticación
   const requireAuth = (req: any, res: any, next: any) => {
