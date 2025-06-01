@@ -17,11 +17,11 @@ interface ChatModalProps {
 export default function ChatModal({ userId, onClose }: ChatModalProps) {
   const [message, setMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
+
   // Asumimos que el entrenador tiene ID 1 (en una implementación real sería dinámico)
   const trainerId = 1;
   const conversationId = `${userId}-${trainerId}`;
-  
+
   const { data: messages, isLoading } = useQuery({
     queryKey: ["/api/mensajes", conversationId],
     enabled: !!conversationId
@@ -113,12 +113,8 @@ export default function ChatModal({ userId, onClose }: ChatModalProps) {
               </Button>
               <div className="relative">
                 <Avatar className="w-8 h-8">
-                  <AvatarImage 
-                    src={trainer.avatar}
-                    alt={trainer.name}
-                  />
-                  <AvatarFallback className="bg-white/20 text-white">
-                    CM
+                  <AvatarFallback className="bg-gray-600 text-white text-xs">
+                    {trainer.name.split(' ').map(n => n[0]).join('')}
                   </AvatarFallback>
                 </Avatar>
                 {trainer.isOnline && (

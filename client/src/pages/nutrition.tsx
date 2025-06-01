@@ -262,6 +262,7 @@ export default function Nutrition() {
 
           <div className="flex items-center justify-between">
             <div>
+        </div>
         <div className="flex gap-2">
           <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
             <DialogTrigger asChild>

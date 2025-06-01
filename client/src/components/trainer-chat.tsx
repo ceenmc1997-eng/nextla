@@ -28,10 +28,6 @@ export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
           <div className="flex items-center space-x-3">
             <div className="relative">
               <Avatar className="w-10 h-10">
-                <AvatarImage 
-                  src={trainer.avatar}
-                  alt={trainer.name}
-                />
                 <AvatarFallback className="bg-gray-600 text-white">
                   {trainer.name.split(' ').map(n => n[0]).join('')}
                 </AvatarFallback>
