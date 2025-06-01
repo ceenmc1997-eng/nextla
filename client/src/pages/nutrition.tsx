@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
+import { useLocation } from "wouter";
+import MobileHeader from "@/components/mobile-header";
+import BottomNavigation from "@/components/bottom-navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +49,7 @@ const asignacionSchema = z.object({
 
 export default function Nutrition() {
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [showCreateDialog, setShowCreateDialog] = useState(false);
@@ -205,7 +209,17 @@ export default function Nutrition() {
 
   // Si es usuario, mostrar vista de usuario
   if (user?.rol === "usuario") {
-    return <UserNutritionView user={user} />;
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <MobileHeader user={user} />
+        
+        <main className="pb-20">
+          <UserNutritionView user={user} />
+        </main>
+        
+        <BottomNavigation currentPath="/nutrition" />
+      </div>
+    );
   }
 
   // Si no es entrenador ni usuario, restringir acceso
