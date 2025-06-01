@@ -578,7 +578,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         if (!open) resetForm();
       }}>
           
-          <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-0 shadow-2xl bg-gray-800 text-white">
+          <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-0 shadow-2xl bg-white text-gray-900">
             <div className="max-h-[90vh] overflow-y-auto">
               <DialogHeader className="space-y-3 p-4 pb-2">
                 <div className="flex items-center gap-3">
@@ -586,10 +586,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     <Scale className="w-5 h-5 text-gray-900" />
                   </div>
                   <div>
-                    <DialogTitle className="text-lg font-bold text-white">
+                    <DialogTitle className="text-lg font-bold text-gray-900">
                       {isEditMode ? "Editar Progreso" : "Nuevo Registro"}
                     </DialogTitle>
-                    <p className="text-gray-400 text-xs">
+                    <p className="text-gray-500 text-xs">
                       {isEditMode ? "Actualiza tu información" : "Registra tu progreso actual"}
                     </p>
                   </div>
@@ -603,7 +603,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs transition-all ${
                           currentStep >= step
                             ? 'bg-yellow-500 text-gray-900'
-                            : 'bg-gray-700 text-gray-400'
+                            : 'bg-gray-200 text-gray-600'
                         }`}
                       >
                         {step}
@@ -611,7 +611,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       {step < 4 && (
                         <div
                           className={`w-6 h-0.5 mx-1 rounded-full transition-all ${
-                            currentStep > step ? 'bg-yellow-500' : 'bg-gray-700'
+                            currentStep > step ? 'bg-yellow-500' : 'bg-gray-300'
                           }`}
                         />
                       )}
@@ -620,7 +620,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 </div>
 
                 <div className="text-center">
-                  <p className="text-xs font-medium text-gray-300">
+                  <p className="text-xs font-medium text-gray-600">
                     {currentStep === 1 && "Información básica"}
                     {currentStep === 2 && "Composición corporal"}
                     {currentStep === 3 && "Medidas corporales"}
@@ -635,7 +635,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   <div className="space-y-4">
                     {/* Selector de fecha */}
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold text-white">Fecha del registro</Label>
+                      <Label className="text-sm font-bold text-gray-900">Fecha del registro</Label>
                       <div className="grid grid-cols-3 gap-2">
                         {availableDates.map((dateObj) => (
                           <button
@@ -645,7 +645,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                             className={`p-3 rounded-xl border-2 text-center transition-all duration-200 ${
                               selectedDate === dateObj.date
                                 ? 'border-yellow-500 bg-yellow-500 text-gray-900 shadow-lg scale-105'
-                                : 'border-gray-600 bg-gray-700 text-gray-300 hover:border-gray-500 hover:shadow-md'
+                                : 'border-gray-300 bg-gray-50 text-gray-700 hover:border-gray-400 hover:shadow-md'
                             }`}
                           >
                             <div className="text-xs font-semibold uppercase tracking-wide">{dateObj.dayName}</div>
@@ -658,7 +658,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
                     {/* Peso */}
                     <div className="space-y-2">
-                      <Label htmlFor="peso" className="text-sm font-bold text-white">
+                      <Label htmlFor="peso" className="text-sm font-bold text-gray-900">
                         Peso corporal *
                       </Label>
                       <div className="relative">
