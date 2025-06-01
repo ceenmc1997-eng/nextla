@@ -721,7 +721,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           )}
                         </Button>
                       </div>
-                    </form>
+                  </form>
                   </div>
                 </DialogContent>
               </Dialog>
