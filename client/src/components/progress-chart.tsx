@@ -380,73 +380,82 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   return (
     <div className="p-4 space-y-6 bg-gray-50 min-h-screen">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Progreso</h1>
-          <p className="text-sm text-gray-600">Seguimiento de peso corporal</p>
+      {/* Header Banner - Estilo del dashboard */}
+      <div className="gradient-primary rounded-2xl p-6 text-white relative overflow-hidden">
+        <div className="relative z-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold mb-2">Progreso Corporal</h1>
+              <p className="text-white opacity-90">
+                {hasData ? `${metrics.totalEntries} registros de seguimiento` : "Comienza tu seguimiento de peso"}
+              </p>
+            </div>
+            <div className="w-16 h-16 bg-white bg-opacity-20 rounded-2xl flex items-center justify-center">
+              <Scale className="w-8 h-8 text-white" />
+            </div>
+          </div>
+          {hasData && (
+            <div className="flex items-center space-x-4 mt-4">
+              <div className="flex items-center space-x-2">
+                <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                  <Target className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <p className="text-xs opacity-75">Peso actual</p>
+                  <p className="text-lg font-bold">{metrics.currentWeight} kg</p>
+                </div>
+              </div>
+              <div className="flex items-center space-x-2">
+                <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                  {metrics.trend === 'up' ? (
+                    <TrendingUp className="w-5 h-5 text-white" />
+                  ) : metrics.trend === 'down' ? (
+                    <TrendingDown className="w-5 h-5 text-white" />
+                  ) : (
+                    <Activity className="w-5 h-5 text-white" />
+                  )}
+                </div>
+                <div>
+                  <p className="text-xs opacity-75">Tendencia</p>
+                  <p className="text-sm font-semibold">
+                    {metrics.change > 0 ? '+' : ''}{metrics.change.toFixed(1)} kg
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
-        <div className="w-10 h-10 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-2xl flex items-center justify-center">
-          <Scale className="w-5 h-5 text-white" />
+        <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
+          <Scale className="w-full h-full" />
         </div>
       </div>
 
-      {/* Peso actual - Card principal */}
-      <Card className="bg-gradient-to-br from-emerald-400 to-emerald-600 border-0 shadow-lg text-white">
-        <CardContent className="p-6">
-          {hasData ? (
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-emerald-100 text-sm font-medium">Peso Actual</span>
-                <div className="flex items-center gap-2">
-                  {canEditRecent() && (
-                    <Button 
-                      size="sm" 
-                      variant="ghost"
-                      onClick={handleEditRecent}
-                      className="text-white hover:bg-white/20 h-8 w-8 p-0"
-                    >
-                      <Edit2 className="w-4 h-4" />
-                    </Button>
-                  )}
-                  {canEditRecent() && (
-                    <Button 
-                      size="sm" 
-                      variant="ghost"
-                      onClick={() => deleteProgressMutation.mutate(metrics.lastEntry.id)}
-                      className="text-white hover:bg-white/20 h-8 w-8 p-0"
-                      disabled={deleteProgressMutation.isPending}
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  )}
-                </div>
-              </div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-4xl font-bold">{metrics.currentWeight}</span>
-                <span className="text-xl text-emerald-100">kg</span>
-              </div>
-              {metrics.change !== 0 && (
-                <div className="flex items-center gap-2 mt-2">
-                  {metrics.trend === 'up' ? (
-                    <TrendingUp className="w-4 h-4 text-emerald-100" />
-                  ) : (
-                    <TrendingDown className="w-4 h-4 text-emerald-100" />
-                  )}
-                  <span className="text-sm text-emerald-100">
-                    {metrics.change > 0 ? '+' : ''}{metrics.change.toFixed(1)} kg desde la última medición
-                  </span>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="text-center">
-              <div className="text-3xl font-bold mb-2">Sin datos</div>
-              <div className="text-emerald-100 text-sm">Registra tu primer peso</div>
-            </div>
+      {/* Botones de acción rápida */}
+      {hasData && (
+        <div className="flex gap-3">
+          {canEditRecent() && (
+            <Button 
+              variant="outline"
+              onClick={handleEditRecent}
+              className="flex-1 bg-white border-2 border-blue-200 text-blue-700 hover:bg-blue-50 shadow-sm h-12 rounded-xl font-semibold"
+            >
+              <Edit2 className="w-4 h-4 mr-2" />
+              Editar último registro
+            </Button>
           )}
-        </CardContent>
-      </Card>
+          
+          {canEditRecent() && (
+            <Button 
+              variant="outline"
+              onClick={() => deleteProgressMutation.mutate(metrics.lastEntry.id)}
+              className="bg-white border-2 border-red-200 text-red-700 hover:bg-red-50 shadow-sm h-12 w-12 rounded-xl"
+              disabled={deleteProgressMutation.isPending}
+            >
+              <Trash2 className="w-4 h-4" />
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* Estadísticas rápidas */}
       {hasData && (
@@ -523,8 +532,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
             </Button>
           </DialogTrigger>
           
-          <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-y-auto mx-4 rounded-3xl border-0 shadow-2xl">
-            <DialogHeader className="space-y-4 pb-2">
+          <DialogContent className="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[95vw] max-w-lg max-h-[85vh] overflow-y-auto rounded-3xl border-0 shadow-2xl bg-white p-0">
+            <DialogHeader className="space-y-4 pb-2 p-6">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-3xl flex items-center justify-center shadow-lg">
                   <Scale className="w-7 h-7 text-white" />
@@ -572,7 +581,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               </div>
             </DialogHeader>
             
-            <form onSubmit={handleSubmit} className="space-y-6 mt-6 px-2">
+            <form onSubmit={handleSubmit} className="space-y-6 mt-6 px-6 pb-6">
               {/* Step 1: Fecha y Peso */}
               {currentStep === 1 && (
                 <div className="space-y-6 animate-in slide-in-from-right-5 duration-300">
