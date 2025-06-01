@@ -612,56 +612,149 @@ export default function RoutinesPage() {
           </TabsContent>
 
           <TabsContent value="rutinas" className="space-y-4">
+            {/* Calendario semanal */}
+            <Card>
+              <CardHeader>
+                <div className="flex items-center justify-between">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedDate(addDays(selectedDate, -7))}
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  <CardTitle className="text-sm font-medium text-gray-900">
+                    {format(weekStart, "d 'de' MMMM", { locale: es })} - {format(addDays(weekStart, 6), "d 'de' MMMM", { locale: es })}
+                  </CardTitle>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setSelectedDate(addDays(selectedDate, 7))}
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-7 gap-1">
+                  {weekDays.map((day) => {
+                    const dayName = format(day, 'EEEE', { locale: es }).toLowerCase();
+                    const rutinasDelDia = rutinasUsuario.filter((r: RutinaAsignada) => 
+                      r.diaSemana === dayName && r.activa
+                    );
+                    const isSelected = isSameDay(day, selectedDate);
+                    const hasCompletedRoutine = rutinasDelDia.some((r: RutinaAsignada) => 
+                      rutinaCompletadaHoy(r.id)?.completada
+                    );
+
+                    return (
+                      <button
+                        key={day.toString()}
+                        onClick={() => setSelectedDate(day)}
+                        className={`p-2 text-center rounded-lg transition-colors ${
+                          isSelected
+                            ? 'bg-blue-600 text-white'
+                            : hasCompletedRoutine
+                            ? 'bg-green-100 text-green-800 hover:bg-green-200'
+                            : rutinasDelDia.length > 0
+                            ? 'bg-orange-100 text-orange-800 hover:bg-orange-200'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
+                      >
+                        <div className="text-xs font-medium">
+                          {format(day, 'EEE', { locale: es })}
+                        </div>
+                        <div className="text-lg font-bold">
+                          {format(day, 'd')}
+                        </div>
+                        {rutinasDelDia.length > 0 && (
+                          <div className="flex justify-center mt-1">
+                            <div className={`w-2 h-2 rounded-full ${
+                              hasCompletedRoutine ? 'bg-green-500' : 'bg-orange-500'
+                            }`} />
+                          </div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Lista de todas las rutinas asignadas */}
             <div className="space-y-4">
-              {rutinasUsuario.length === 0 ? (
+              <h3 className="text-lg font-semibold text-gray-900">
+                Rutinas para {format(selectedDate, "EEEE d 'de' MMMM", { locale: es })}
+              </h3>
+
+              {rutinasDelDia.length === 0 ? (
                 <Card>
                   <CardContent className="p-6 text-center">
-                    <Dumbbell className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600">No tienes rutinas asignadas</p>
-                    <p className="text-sm text-gray-500 mt-1">Tu entrenador te asignará rutinas pronto</p>
+                    <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-600">No tienes rutinas asignadas para este día</p>
+                    <p className="text-sm text-gray-500 mt-1">¡Perfecto día para descansar!</p>
                   </CardContent>
                 </Card>
               ) : (
-                rutinasUsuario.map((rutina: RutinaAsignada) => (
-                  <Card key={rutina.id}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <h4 className="font-semibold text-gray-900 mb-1">{rutina.rutina.nombre}</h4>
-                          <p className="text-sm text-gray-600 mb-2">{rutina.rutina.descripcion}</p>
+                rutinasDelDia.map((rutina: RutinaAsignada) => {
+                  const completada = rutinaCompletadaHoy(rutina.id);
 
-                          <div className="flex items-center gap-4 text-xs text-gray-500 mb-2">
-                            <div className="flex items-center">
-                              <Calendar className="w-3 h-3 mr-1" />
-                              {rutina.diaSemana.charAt(0).toUpperCase() + rutina.diaSemana.slice(1)}
+                  return (
+                    <Card key={rutina.id} className={`${completada?.completada ? 'bg-green-50 border-green-200' : ''}`}>
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-center gap-2 mb-2">
+                              <h4 className="font-semibold text-gray-900">{rutina.rutina.nombre}</h4>
+                              {completada?.completada && (
+                                <Badge variant="secondary" className="bg-green-100 text-green-800">
+                                  <Check className="w-3 h-3 mr-1" />
+                                  Completada
+                                </Badge>
+                              )}
                             </div>
-                            <div className="flex items-center">
-                              <Clock className="w-3 h-3 mr-1" />
-                              {rutina.rutina.tiempoEstimado}min
-                            </div>
-                            <div className="flex items-center">
-                              <Dumbbell className="w-3 h-3 mr-1" />
-                              {rutina.rutina.ejercicios?.length || 0} ejercicios
+
+                            <p className="text-sm text-gray-600 mb-3">{rutina.rutina.descripcion}</p>
+
+                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                              <div className="flex items-center">
+                                <Clock className="w-3 h-3 mr-1" />
+                                {rutina.rutina.tiempoEstimado}min
+                              </div>
+                              <div className="flex items-center">
+                                <Dumbbell className="w-3 h-3 mr-1" />
+                                {rutina.rutina.ejercicios?.length || 0} ejercicios
+                              </div>
+                              <Badge variant="outline" className="text-xs">
+                                {rutina.rutina.dificultad}
+                              </Badge>
                             </div>
                           </div>
 
-                          <Badge variant="outline" className="text-xs">
-                            {rutina.rutina.dificultad}
-                          </Badge>
+                          <div className="ml-4">
+                            {completada?.completada ? (
+                              <div className="text-center">
+                                <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center mb-1">
+                                  <Check className="w-6 h-6" />
+                                </div>
+                                <span className="text-xs text-green-600 font-medium">Hecho</span>
+                              </div>
+                            ) : (
+                              <Button
+                                onClick={() => iniciarRutinaMutation.mutate(rutina.id)}
+                                disabled={iniciarRutinaMutation.isPending}
+                                className="bg-blue-600 hover:bg-blue-700"
+                              >
+                                <Play className="w-4 h-4 mr-2" />
+                                Iniciar
+                              </Button>
+                            )}
+                          </div>
                         </div>
-
-                        {rutina.rutina.imagenUrl && (
-                          <img 
-                            src={rutina.rutina.imagenUrl} 
-                            alt={rutina.rutina.nombre}
-                            className="w-16 h-16 object-cover rounded-lg ml-4"
-                          />
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
+                      </CardContent>
+                    </Card>
+                  );
+                })
               )}
             </div>
           </TabsContent>

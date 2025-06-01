@@ -314,58 +314,57 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
               </div>
             </div>
 
-            {/* Weekly Calendar */}
+            {/* Weekly Calendar - Same design as routines */}
             <Card className="bg-white border-0 shadow-sm mb-6">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-4">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={goToPreviousWeek}
-                    className="h-8 w-8 p-0 hover:bg-gray-100 rounded-full"
+                    className="h-8 w-8 p-0"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
                   
                   <h3 className="text-sm font-medium text-gray-900">
-                    {format(weekDays[0], 'd', { locale: es })} de {format(weekDays[0], 'MMMM', { locale: es })} - {format(weekDays[6], 'd', { locale: es })} de {format(weekDays[6], 'MMMM', { locale: es })}
+                    {format(weekDays[0], "d 'de' MMMM", { locale: es })} - {format(weekDays[6], "d 'de' MMMM", { locale: es })}
                   </h3>
                   
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
                     onClick={goToNextWeek}
-                    className="h-8 w-8 p-0 hover:bg-gray-100 rounded-full"
+                    className="h-8 w-8 p-0"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
                 
-                <div className="grid grid-cols-7 gap-2">
+                <div className="grid grid-cols-7 gap-1">
                   {weekDays.map((day, index) => {
                     const isToday = isSameDay(day, new Date());
                     const isSelected = isSameDay(day, selectedDate);
+                    const dayName = format(day, 'EEE', { locale: es }).toLowerCase();
                     
                     return (
                       <button
                         key={index}
                         onClick={() => setSelectedDate(day)}
-                        className={`
-                          flex flex-col items-center justify-center p-2 rounded-xl transition-all duration-200
-                          ${isSelected 
-                            ? 'bg-blue-600 text-white shadow-md' 
-                            : isToday 
-                              ? 'bg-blue-50 text-blue-600 border border-blue-200' 
-                              : 'text-gray-600 hover:bg-gray-50'
-                          }
-                        `}
+                        className={`p-2 text-center rounded-lg transition-colors ${
+                          isSelected
+                            ? 'bg-blue-600 text-white'
+                            : isToday
+                            ? 'bg-blue-50 text-blue-600 border border-blue-200'
+                            : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                        }`}
                       >
-                        <span className="text-xs font-medium mb-1">
-                          {format(day, 'EEE', { locale: es })}
-                        </span>
-                        <span className={`text-sm font-bold ${isSelected ? 'text-white' : ''}`}>
+                        <div className="text-xs font-medium">
+                          {dayName}
+                        </div>
+                        <div className="text-lg font-bold">
                           {format(day, 'd')}
-                        </span>
+                        </div>
                       </button>
                     );
                   })}
