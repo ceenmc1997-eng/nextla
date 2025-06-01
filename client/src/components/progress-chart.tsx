@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
@@ -53,10 +52,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     notas: "",
     fecha: new Date().toISOString().split('T')[0]
   });
-  
+
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const { data: progreso, isLoading } = useQuery({
     queryKey: ["/api/progreso", userId],
     enabled: !!userId
@@ -65,13 +64,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   // Verificar si se puede editar el progreso más reciente (últimos 3 días)
   const canEditRecent = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return false;
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const mostRecent = sortedProgreso[0];
     const recentDate = new Date(mostRecent.fecha);
     const today = new Date();
     const diffDays = Math.floor((today.getTime() - recentDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return diffDays <= 3;
   };
 
@@ -79,12 +78,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const getAvailableDates = () => {
     const today = new Date();
     const dates = [];
-    
+
     if (progreso && Array.isArray(progreso) && progreso.length > 0) {
       const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
       const lastProgressDate = new Date(sortedProgreso[0].fecha);
       const daysSinceLastProgress = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-      
+
       if (daysSinceLastProgress >= 15) {
         // Permitir fechas desde hace 5 días hasta hoy
         for (let i = 5; i >= 0; i--) {
@@ -101,29 +100,29 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         dates.push(date);
       }
     }
-    
+
     return dates;
   };
 
   const canAddNewProgress = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return true;
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysSinceLastProgress = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return daysSinceLastProgress >= 15;
   };
 
   const getDaysUntilNextProgress = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return 0;
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const lastProgressDate = new Date(sortedProgreso[0].fecha);
     const today = new Date();
     const daysSinceLastProgress = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return Math.max(0, 15 - daysSinceLastProgress);
   };
 
@@ -147,13 +146,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
   const handleEditRecent = () => {
     if (!progreso || !Array.isArray(progreso) || progreso.length === 0) return;
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
     const mostRecent = sortedProgreso[0];
-    
+
     setEditingProgress(mostRecent);
     setIsEditMode(true);
-    
+
     const medidas = mostRecent.medidas || {};
     setFormData({
       peso: mostRecent.peso || "",
@@ -167,7 +166,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       notas: mostRecent.notas || "",
       fecha: mostRecent.fecha || new Date().toISOString().split('T')[0]
     });
-    
+
     setIsDialogOpen(true);
   };
 
@@ -209,7 +208,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       });
       return;
     }
-    
+
     const medidas = {
       brazo: formData.brazo || null,
       pecho: formData.pecho || null,
@@ -217,7 +216,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       cadera: formData.cadera || null,
       muslo: formData.muslo || null
     };
-    
+
     addProgressMutation.mutate({
       usuarioId: userId,
       peso: formData.peso,
@@ -349,19 +348,19 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const canAdd = canAddNewProgress();
   const availableDates = getAvailableDates();
   const daysUntilNext = getDaysUntilNextProgress();
-  
+
   // Calcular estadísticas reales
   const getWeightStats = () => {
     if (!hasData) {
       return { initial: 0, current: 0, change: 0, trend: null };
     }
-    
+
     const sortedProgreso = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
     const initialWeight = parseFloat(sortedProgreso[0].peso || '0');
     const currentWeight = parseFloat(sortedProgreso[sortedProgreso.length - 1].peso || '0');
     const change = currentWeight - initialWeight;
     const trend = change > 0 ? 'up' : change < 0 ? 'down' : 'stable';
-    
+
     return { initial: initialWeight, current: currentWeight, change, trend };
   };
 
@@ -401,16 +400,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   setIsDialogOpen(open);
                   if (!open) resetForm();
                 }}>
-                  <DialogTrigger asChild>
-                    <Button size="sm" onClick={() => {
-                      resetForm();
-                      setIsDialogOpen(true);
-                    }} className="bg-blue-600 hover:bg-blue-700 text-white shadow-sm">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Nuevo progreso
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-md max-h-[85vh] overflow-hidden bg-white rounded-3xl border-0 shadow-2xl mx-auto my-auto">
+                  <DialogContent className="w-[95vw] max-w-md max-h-[85vh] mx-auto overflow-hidden bg-white rounded-3xl border-0 shadow-2xl mx-auto my-auto">
                     {/* Banner motivador */}
                     <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-blue-800 rounded-t-3xl -m-6 mb-0 p-6 text-center text-white relative overflow-hidden">
                       <div className="absolute inset-0 bg-black/10"></div>
@@ -428,7 +418,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       <div className="absolute -top-4 -right-4 w-24 h-24 bg-white/10 rounded-full"></div>
                       <div className="absolute -bottom-2 -left-2 w-16 h-16 bg-white/5 rounded-full"></div>
                     </div>
-                    
+
                     <div className="p-6 pt-4">
 
                     {/* Progress Steps */}
@@ -485,7 +475,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                                   const dateStr = date.toISOString().split('T')[0];
                                   const isSelected = formData.fecha === dateStr;
                                   const isToday = dateStr === new Date().toISOString().split('T')[0];
-                                  
+
                                   return (
                                     <button
                                       key={index}
@@ -715,7 +705,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           Anterior
                         </Button>
                       )}
-                      
+
                       {currentStep < 4 ? (
                         <Button 
                           type="button" 
@@ -764,14 +754,14 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     <p className="text-lg font-bold">{stats.initial} kg</p>
                   </div>
                 </Card>
-                
+
                 <Card className="bg-white border border-gray-200 p-4 shadow-sm">
                   <div className="text-center">
                     <p className="text-xs text-gray-600 mb-1">Peso Actual</p>
                     <p className="text-lg font-bold text-gray-900">{stats.current} kg</p>
                   </div>
                 </Card>
-                
+
                 <Card className={`p-4 border-0 shadow-sm ${
                   stats.trend === 'down' ? 'bg-gradient-to-r from-green-500 to-green-600 text-white' : 
                   stats.trend === 'up' ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white' : 
@@ -832,7 +822,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 </div>
               )}
-              
+
               <div className="h-64 bg-white rounded-2xl p-4 border border-gray-200">
                 <Line data={chartData} options={chartOptions} />
               </div>
