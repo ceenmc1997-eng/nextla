@@ -26,7 +26,8 @@ import {
   Award,
   CheckCircle2,
   Zap,
-  Star
+  Star,
+  Dumbbell
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -168,7 +169,7 @@ export default function Dashboard() {
     goals.push({
       icon: Calendar,
       title: "Días activos",
-      current: dayOfWeek,
+      current: metrics.weekProgress > 0 ? Math.ceil(metrics.weekProgress / 14.3) : 0, // Aproximación de días basada en progreso semanal
       target: 7,
       color: "bg-purple-500"
     });
