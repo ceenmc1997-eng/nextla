@@ -260,34 +260,42 @@ export default function ExercisesPage() {
         {/* Main View */}
         {currentView === 'main' && (
           <>
-            {/* Header */}
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-3">
-                {selectedCategory && (
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    onClick={() => setSelectedCategory(null)}
-                    className="p-2 hover:bg-white/80 rounded-full"
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                  </Button>
-                )}
-                <div>
-                  <div className="flex items-center gap-3 mb-2">
-                    <div className="w-1 h-8 bg-gradient-to-b from-blue-500 to-purple-600 rounded-full"></div>
-                    <h1 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                      {selectedCategory ? selectedCategory.nombre : 'Ejercicios'}
-                    </h1>
+            {/* Header Banner - Estilo claro profesional */}
+            <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200 mb-6">
+              <div className="relative z-10">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {selectedCategory && (
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => setSelectedCategory(null)}
+                        className="p-2 hover:bg-white/80 rounded-full"
+                      >
+                        <ArrowLeft className="h-5 w-5" />
+                      </Button>
+                    )}
+                    <div>
+                      <h1 className="text-2xl font-bold mb-2">
+                        {selectedCategory ? selectedCategory.nombre : 'Ejercicios'}
+                      </h1>
+                      <p className="text-gray-600">
+                        {selectedCategory 
+                          ? `${filteredExercises.length} ejercicios disponibles`
+                          : 'Encuentra el ejercicio perfecto para tu entrenamiento'
+                        }
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-gray-600 ml-7">
-                    {selectedCategory 
-                      ? `${filteredExercises.length} ejercicios disponibles`
-                      : 'Encuentra el ejercicio perfecto para tu entrenamiento'
-                    }
-                  </p>
+                  <div className="w-16 h-16 bg-orange-500 rounded-2xl flex items-center justify-center">
+                    <Dumbbell className="w-8 h-8 text-white" />
+                  </div>
                 </div>
               </div>
+            </div>
+
+            <div className="flex items-center justify-between mb-6">
+              <div></div>
               
               {isTrainer && (
                 <div className="flex gap-2">
