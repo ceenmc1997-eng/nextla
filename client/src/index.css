@@ -359,4 +359,20 @@
     .mobile-button-stack > button:not(:last-child) {
       margin-bottom: 8px;
     }
+
+    /* Dialog button improvements for mobile */
+    .dialog-content-mobile {
+      max-width: calc(100vw - 2rem);
+      margin: 1rem;
+    }
+
+    /* Navigation buttons responsive */
+    .dialog-content-mobile .flex.flex-col.gap-3 {
+      gap: 12px;
+    }
+
+    .dialog-content-mobile .flex.flex-col.gap-3 button {
+      min-height: 48px;
+      font-weight: 500;
+    }
   }
