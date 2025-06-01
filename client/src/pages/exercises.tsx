@@ -283,52 +283,43 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
             
 
             {/* Weekly Calendar - Same design as routines */}
-            <Card className="bg-white border-0 shadow-sm mb-6">
+            <Card className="mb-6">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-4">
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={goToPreviousWeek}
-                    className="h-8 w-8 p-0"
                   >
-                    <ChevronLeft className="h-4 w-4" />
+                    <ChevronLeft className="w-4 h-4" />
                   </Button>
-                  
                   <h3 className="text-sm font-medium text-gray-900">
-                    {format(weekDays[0], "d 'de' MMMM", { locale: es })} - {format(weekDays[6], "d 'de' MMMM", { locale: es })}
+                    {format(weekStart, "d 'de' MMMM", { locale: es })} - {format(addDays(weekStart, 6), "d 'de' MMMM", { locale: es })}
                   </h3>
-                  
                   <Button
                     variant="outline"
                     size="sm"
                     onClick={goToNextWeek}
-                    className="h-8 w-8 p-0"
                   >
-                    <ChevronRight className="h-4 w-4" />
+                    <ChevronRight className="w-4 h-4" />
                   </Button>
                 </div>
-                
                 <div className="grid grid-cols-7 gap-1">
-                  {weekDays.map((day, index) => {
-                    const isToday = isSameDay(day, new Date());
+                  {weekDays.map((day) => {
                     const isSelected = isSameDay(day, selectedDate);
-                    const dayName = format(day, 'EEE', { locale: es }).toLowerCase();
                     
                     return (
                       <button
-                        key={index}
+                        key={day.toString()}
                         onClick={() => setSelectedDate(day)}
                         className={`p-2 text-center rounded-lg transition-colors ${
                           isSelected
                             ? 'bg-blue-600 text-white'
-                            : isToday
-                            ? 'bg-blue-50 text-blue-600 border border-blue-200'
                             : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                         }`}
                       >
                         <div className="text-xs font-medium">
-                          {dayName}
+                          {format(day, 'EEE', { locale: es })}
                         </div>
                         <div className="text-lg font-bold">
                           {format(day, 'd')}
