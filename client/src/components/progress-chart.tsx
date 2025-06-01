@@ -94,6 +94,18 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     }
   }, [availableDates]);
 
+  // Actualizar countdown cada minuto
+  useEffect(() => {
+    if (!canAddNewProgress() && hasData) {
+      const interval = setInterval(() => {
+        // Forzar re-render para actualizar el countdown
+        queryClient.invalidateQueries({ queryKey: ["/api/progreso", userId] });
+      }, 60000); // Actualizar cada minuto
+
+      return () => clearInterval(interval);
+    }
+  }, [canAddNewProgress(), hasData, queryClient, userId]);
+
   const canEditRecent = () => {
     console.log('canEditRecent check - hasData:', hasData);
     console.log('canEditRecent check - progreso:', progreso);
@@ -123,6 +135,31 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     const today = new Date();
     const daysDiff = Math.floor((today.getTime() - lastProgressDate.getTime()) / (1000 * 60 * 60 * 24));
     return daysDiff >= 15;
+  };
+
+  const getNextAvailableDate = () => {
+    if (!hasData) return null;
+    const sortedProgreso = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+    const lastProgressDate = new Date(sortedProgreso[0].fecha);
+    const nextAvailableDate = new Date(lastProgressDate);
+    nextAvailableDate.setDate(lastProgressDate.getDate() + 15);
+    return nextAvailableDate;
+  };
+
+  const getRemainingTime = () => {
+    const nextDate = getNextAvailableDate();
+    if (!nextDate) return null;
+    
+    const now = new Date();
+    const timeDiff = nextDate.getTime() - now.getTime();
+    
+    if (timeDiff <= 0) return null;
+    
+    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+    
+    return { days, hours, minutes };
   };
 
   const addProgressMutation = useMutation({
@@ -862,8 +899,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       {/* Mensaje cuando no se puede agregar nuevo progreso */}
       {!canAddNewProgress() && hasData && (
         <Card className="bg-gray-800 border-amber-500 border-l-4 shadow-lg">
-          <CardContent className="p-4">
-            <div className="flex items-center gap-3">
+          <CardContent className="p-5">
+            <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
                 <Timer className="w-5 h-5 text-gray-900" />
               </div>
@@ -877,6 +914,57 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 </Badge>
               </div>
             </div>
+
+            {/* Countdown */}
+            {(() => {
+              const remainingTime = getRemainingTime();
+              const nextDate = getNextAvailableDate();
+              
+              if (!remainingTime || !nextDate) return null;
+              
+              return (
+                <div className="mt-4 pt-4 border-t border-gray-700">
+                  <div className="text-center">
+                    <p className="text-xs text-gray-400 mb-3">Tiempo restante</p>
+                    <div className="flex justify-center items-center gap-2">
+                      {/* Días */}
+                      <div className="bg-gray-700 rounded-lg p-3 min-w-[60px]">
+                        <div className="text-xl font-bold text-amber-400">{remainingTime.days.toString().padStart(2, '0')}</div>
+                        <div className="text-xs text-gray-400 uppercase tracking-wide">Días</div>
+                      </div>
+                      
+                      <div className="text-amber-400 text-lg font-bold">:</div>
+                      
+                      {/* Horas */}
+                      <div className="bg-gray-700 rounded-lg p-3 min-w-[60px]">
+                        <div className="text-xl font-bold text-amber-400">{remainingTime.hours.toString().padStart(2, '0')}</div>
+                        <div className="text-xs text-gray-400 uppercase tracking-wide">Hrs</div>
+                      </div>
+                      
+                      <div className="text-amber-400 text-lg font-bold">:</div>
+                      
+                      {/* Minutos */}
+                      <div className="bg-gray-700 rounded-lg p-3 min-w-[60px]">
+                        <div className="text-xl font-bold text-amber-400">{remainingTime.minutes.toString().padStart(2, '0')}</div>
+                        <div className="text-xs text-gray-400 uppercase tracking-wide">Min</div>
+                      </div>
+                    </div>
+                    
+                    <div className="mt-3 flex items-center justify-center gap-2">
+                      <Calendar className="w-4 h-4 text-gray-400" />
+                      <p className="text-xs text-gray-400">
+                        Próximo registro: {nextDate.toLocaleDateString('es-ES', { 
+                          weekday: 'long', 
+                          year: 'numeric', 
+                          month: 'long', 
+                          day: 'numeric' 
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
           </CardContent>
         </Card>
       )}
