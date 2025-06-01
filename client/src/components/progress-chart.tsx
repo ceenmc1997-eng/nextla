@@ -257,14 +257,27 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   }, [todayProgress, isDialogOpen]);
 
   const handleNext = () => {
-    if (currentStep === 1 && !formData.peso) {
-      toast({
-        title: "⚠️ Campo requerido",
-        description: "El peso es obligatorio para continuar.",
-        variant: "destructive"
-      });
-      return;
+    if (currentStep === 1) {
+      if (!formData.peso || formData.peso.trim() === "") {
+        toast({
+          title: "⚠️ Campo requerido",
+          description: "El peso es obligatorio para continuar.",
+          variant: "destructive"
+        });
+        return;
+      }
+      
+      const pesoNum = parseFloat(formData.peso);
+      if (isNaN(pesoNum) || pesoNum <= 0) {
+        toast({
+          title: "⚠️ Error de validación",
+          description: "El peso debe ser un número válido mayor que 0.",
+          variant: "destructive"
+        });
+        return;
+      }
     }
+    
     if (currentStep < totalSteps) {
       setCurrentStep(currentStep + 1);
     }
@@ -279,7 +292,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.peso) {
+    if (!formData.peso || formData.peso.trim() === "") {
       toast({
         title: "⚠️ Error de validación",
         description: "El peso es obligatorio.",
@@ -287,22 +300,33 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       });
       return;
     }
+
+    // Validate peso is a valid number
+    const pesoNum = parseFloat(formData.peso);
+    if (isNaN(pesoNum) || pesoNum <= 0) {
+      toast({
+        title: "⚠️ Error de validación",
+        description: "El peso debe ser un número válido mayor que 0.",
+        variant: "destructive"
+      });
+      return;
+    }
     
     const medidas = {
-      brazo: formData.brazo || null,
-      pecho: formData.pecho || null,
-      cintura: formData.cintura || null,
-      cadera: formData.cadera || null,
-      muslo: formData.muslo || null
+      brazo: formData.brazo && formData.brazo.trim() !== "" ? formData.brazo : null,
+      pecho: formData.pecho && formData.pecho.trim() !== "" ? formData.pecho : null,
+      cintura: formData.cintura && formData.cintura.trim() !== "" ? formData.cintura : null,
+      cadera: formData.cadera && formData.cadera.trim() !== "" ? formData.cadera : null,
+      muslo: formData.muslo && formData.muslo.trim() !== "" ? formData.muslo : null
     };
     
     const progressData = {
       usuarioId: userId,
-      peso: parseFloat(formData.peso),
-      porcentajeGrasa: formData.porcentajeGrasa ? parseFloat(formData.porcentajeGrasa) : null,
-      masa_muscular: formData.masa_muscular ? parseFloat(formData.masa_muscular) : null,
+      peso: formData.peso,
+      porcentajeGrasa: formData.porcentajeGrasa && formData.porcentajeGrasa.trim() !== "" ? formData.porcentajeGrasa : null,
+      masa_muscular: formData.masa_muscular && formData.masa_muscular.trim() !== "" ? formData.masa_muscular : null,
       medidas: medidas,
-      notas: formData.notas || null,
+      notas: formData.notas && formData.notas.trim() !== "" ? formData.notas : null,
       fecha: formData.fecha
     };
 

@@ -184,8 +184,9 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
 });
 
 export const insertProgresoSchema = createInsertSchema(progreso).omit({
-  id: true,
-  fecha: true
+  id: true
+}).extend({
+  fecha: z.string().optional()
 });
 
 export const insertMensajeSchema = createInsertSchema(mensajes).omit({
