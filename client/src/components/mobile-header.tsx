@@ -43,7 +43,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
         <div className="flex items-center space-x-4">
           <Avatar className="h-12 w-12 border-2 border-blue-100">
             <AvatarImage 
-              src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.nombre}&backgroundColor=3B82F6&textColor=ffffff&fontSize=40`} 
+              src={`https://api.dicebear.com/7.x/personas/svg?seed=${user.nombre}&backgroundColor=transparent`} 
               alt={user.nombre} 
             />
             <AvatarFallback className="bg-blue-500 text-white text-lg font-semibold">
