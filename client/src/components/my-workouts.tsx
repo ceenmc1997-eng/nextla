@@ -75,9 +75,6 @@ export default function MyWorkouts({ userId, onStartWorkout }: MyWorkoutsProps) 
     <section className="px-4 py-4">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-bold text-foreground">Mis Rutinas</h3>
-        <Button variant="ghost" size="sm" className="text-primary text-sm font-medium">
-          Ver todas <ArrowRight className="ml-1 w-3 h-3" />
-        </Button>
       </div>
 
       {rutinas && rutinas.length > 0 ? (
