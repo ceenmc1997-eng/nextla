@@ -37,36 +37,38 @@ export default function QuickStats({ userId }: QuickStatsProps) {
     ? (parseFloat(currentWeight) - parseFloat(previousWeight)).toFixed(1)
     : null;
 
+  const hasRealData = stats && Object.keys(stats).length > 0;
+  
   const statsData = [
     {
       icon: Flame,
       label: "Calorías quemadas",
-      value: stats?.caloriasQuemadas || "2,350",
-      change: "+5%",
+      value: stats?.caloriasQuemadas ? `${stats.caloriasQuemadas}` : "0",
+      change: hasRealData ? "+5%" : "0%",
       changeType: "positive" as const,
       gradient: "from-secondary-500 to-secondary-600"
     },
     {
       icon: Clock,
       label: "Tiempo activo",
-      value: stats?.tiempoActivo || "4h 25m",
-      change: "+12 min",
+      value: stats?.tiempoActivo || "0h 0m",
+      change: hasRealData ? "+12 min" : "0 min",
       changeType: "positive" as const,
       gradient: "from-primary-500 to-primary-600"
     },
     {
       icon: Weight,
       label: "Peso actual",
-      value: currentWeight ? `${currentWeight} kg` : "68.2 kg",
-      change: weightChange ? `${weightChange > 0 ? '+' : ''}${weightChange}kg` : "-0.8kg",
-      changeType: weightChange && parseFloat(weightChange) < 0 ? "positive" as const : "negative" as const,
+      value: currentWeight ? `${currentWeight} kg` : "Sin datos",
+      change: weightChange ? `${weightChange > 0 ? '+' : ''}${weightChange}kg` : "0kg",
+      changeType: weightChange && parseFloat(weightChange) < 0 ? "positive" as const : "neutral" as const,
       gradient: "from-accent-500 to-accent-600"
     },
     {
       icon: Trophy,
       label: "Entrenamientos",
-      value: `${stats?.rutinasCompletadas || 18}/${stats?.totalRutinas || 20}`,
-      change: "+2",
+      value: hasRealData ? `${stats?.rutinasCompletadas || 0}/${stats?.totalRutinas || 0}` : "0/0",
+      change: hasRealData ? "+2" : "0",
       changeType: "positive" as const,
       gradient: "from-yellow-500 to-orange-500"
     }

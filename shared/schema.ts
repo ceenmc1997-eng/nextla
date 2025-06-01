@@ -114,17 +114,17 @@ export const progreso = pgTable("progreso", {
   id: serial("id").primaryKey(),
   usuarioId: integer("usuario_id").references(() => users.id).notNull(),
   fecha: timestamp("fecha").defaultNow(),
-  peso: decimal("peso", { precision: 5, scale: 2 }),
-  porcentajeGrasa: decimal("porcentaje_grasa", { precision: 5, scale: 2 }),
-  masa_muscular: decimal("masa_muscular", { precision: 5, scale: 2 }),
+  peso: text("peso"),
+  porcentajeGrasa: text("porcentaje_grasa"),
+  masa_muscular: text("masa_muscular"),
   fotos: json("fotos").$type<string[]>(),
   notas: text("notas"),
   medidas: json("medidas").$type<{
-    pecho?: number;
-    cintura?: number;
-    cadera?: number;
-    brazo?: number;
-    muslo?: number;
+    pecho?: string;
+    cintura?: string;
+    cadera?: string;
+    brazo?: string;
+    muslo?: string;
   }>()
 });
 

@@ -478,15 +478,25 @@ export class MemStorage implements IStorage {
   async getProgreso(usuarioId: number): Promise<Progreso[]> {
     return Array.from(this.progresos.values())
       .filter(progreso => progreso.usuarioId === usuarioId)
-      .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+      .sort((a, b) => {
+        const fechaA = a.fecha ? new Date(a.fecha).getTime() : 0;
+        const fechaB = b.fecha ? new Date(b.fecha).getTime() : 0;
+        return fechaB - fechaA;
+      });
   }
 
   async createProgreso(insertProgreso: InsertProgreso): Promise<Progreso> {
     const id = this.currentProgresoId++;
     const progreso: Progreso = { 
-      ...insertProgreso, 
       id,
-      fecha: new Date()
+      usuarioId: insertProgreso.usuarioId,
+      fecha: new Date(),
+      peso: insertProgreso.peso || null,
+      porcentajeGrasa: insertProgreso.porcentajeGrasa || null,
+      masa_muscular: insertProgreso.masa_muscular || null,
+      notas: insertProgreso.notas || null,
+      fotos: null,
+      medidas: insertProgreso.medidas || null
     };
     this.progresos.set(id, progreso);
     return progreso;
