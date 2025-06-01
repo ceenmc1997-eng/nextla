@@ -22,7 +22,7 @@ export default function Dashboard() {
   }
 
   if (!user.registroCompleto) {
-    setLocation("/complete-registration");
+    setLocation("/user/complete-registration");
     return null;
   }
 

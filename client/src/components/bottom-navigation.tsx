@@ -12,11 +12,11 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
   const [, setLocation] = useLocation();
 
   const navItems = [
-    { icon: Home, label: "Inicio", path: "/" },
-    { icon: MessageCircle, label: "Mi Coach", path: "/coach" },
-    { icon: Dumbbell, label: "Rutinas", path: "/routines" },
-    { icon: Apple, label: "Nutrición", path: "/nutrition" },
-    { icon: TrendingUp, label: "Progreso", path: "/progress" }
+    { icon: Home, label: "Inicio", path: "/user/dashboard" },
+    { icon: MessageCircle, label: "Mi Coach", path: "/user/coach" },
+    { icon: Dumbbell, label: "Rutinas", path: "/user/routines" },
+    { icon: Apple, label: "Nutrición", path: "/user/nutrition" },
+    { icon: TrendingUp, label: "Progreso", path: "/user/progress" }
   ];
 
   return (
