@@ -724,180 +724,291 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     <section className="px-4 py-4">
       <Card className="shadow-lg border-0 bg-white">
         <CardContent className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h3 className="text-2xl font-bold text-gray-900">Mi Progreso</h3>
-              {hasData && (
-                <p className="text-sm text-gray-600 mt-1">
-                  {progreso.length} registro{progreso.length !== 1 ? 's' : ''} guardado{progreso.length !== 1 ? 's' : ''}
-                </p>
-              )}
-            </div>
-            
-            <div className="flex flex-col gap-3 max-w-xs">
-              {/* Alert for next progress availability */}
-              {!canAdd && !todayProgress && (
-                <div className="bg-orange-50 border border-orange-200 rounded-xl p-3">
-                  <div className="flex items-center gap-2 text-orange-800">
-                    <Clock className="w-4 h-4 flex-shrink-0" />
-                    <div className="text-xs">
-                      <p className="font-semibold">Próximo progreso disponible</p>
-                      <p>En {daysUntilNext()} días</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Today's progress status */}
-              {todayProgress && (
-                <div className="bg-green-50 border border-green-200 rounded-xl p-3">
-                  <div className="flex items-center gap-2 text-green-800">
-                    <Check className="w-4 h-4 flex-shrink-0" />
-                    <div className="text-xs">
-                      <p className="font-semibold">Progreso de hoy registrado</p>
-                      <p>Peso: {todayProgress.peso} kg</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Action buttons */}
-              <div className="flex gap-2">
-                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                  <DialogTrigger asChild>
-                    <Button 
-                      size="sm"
-                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg flex-1"
-                      disabled={!canAdd && !todayProgress}
-                    >
-                      {todayProgress ? (
-                        <>
-                          <Ruler className="w-4 h-4 mr-2" />
-                          Editar
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-4 h-4 mr-2" />
-                          Registrar
-                        </>
-                      )}
-                    </Button>
-                  </DialogTrigger>
-
-                  <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
-                    <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
-                      <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
-                        {todayProgress ? "Editar Progreso de Hoy" : "Registro de Progreso"}
-                      </DialogTitle>
-                      <p className="text-gray-600 text-sm mb-4">
-                        Paso {currentStep} de {totalSteps}
-                      </p>
-                      <Progress value={progressPercent} className="h-2" />
-                    </DialogHeader>
-
-                    {/* Steps indicator */}
-                    <div className="px-6 py-4 bg-white flex-shrink-0">
-                      <div className="flex justify-center space-x-2">
-                        {steps.map((step, index) => {
-                          const StepIcon = step.icon;
-                          const isActive = currentStep === step.id;
-                          const isCompleted = currentStep > step.id;
-
-                          return (
-                            <div
-                              key={step.id}
-                              className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
-                                isCompleted
-                                  ? 'bg-green-500 text-white'
-                                  : isActive
-                                  ? `bg-gradient-to-r ${step.color} text-white`
-                                  : 'bg-gray-200 text-gray-400'
-                              }`}
-                            >
-                              {isCompleted ? (
-                                <Check className="w-5 h-5" />
-                              ) : (
-                                <StepIcon className="w-5 h-5" />
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
-                      <div className="flex-1 overflow-y-auto px-6 py-4">
-                        {renderStepContent()}
-                      </div>
-
-                      {/* Navigation buttons */}
-                      <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl flex-shrink-0">
-                        {currentStep > 1 && (
-                          <Button
-                            type="button"
-                            variant="outline"
-                            onClick={handlePrevious}
-                            className="flex-1 h-12 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-semibold"
-                          >
-                            <ChevronLeft className="w-4 h-4 mr-2" />
-                            Anterior
-                          </Button>
-                        )}
-
-                        {currentStep < totalSteps ? (
-                          <Button
-                            type="button"
-                            onClick={handleNext}
-                            className={`flex-1 h-12 font-semibold rounded-xl bg-gradient-to-r ${steps[currentStep - 1].color} hover:opacity-90 text-white shadow-lg`}
-                          >
-                            Siguiente
-                            <ChevronRight className="w-4 h-4 ml-2" />
-                          </Button>
-                        ) : (
-                          <Button
-                            type="submit"
-                            disabled={addProgressMutation.isPending}
-                            className="flex-1 h-12 font-bold rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg"
-                          >
-                            {addProgressMutation.isPending ? (
-                              <div className="flex items-center gap-2">
-                                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                                Guardando...
-                              </div>
-                            ) : (
-                              <div className="flex items-center gap-2">
-                                <Check className="w-4 h-4" />
-                                Guardar progreso
-                              </div>
-                            )}
-                          </Button>
-                        )}
-                      </div>
-                    </form>
-                  </DialogContent>
-                </Dialog>
-
-                {todayProgress && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
-                    onClick={() => {
-                      if (window.confirm("¿Estás seguro de que quieres eliminar el registro de progreso de hoy?\n\nEsta acción no se puede deshacer.")) {
-                        deleteProgressMutation.mutate(todayProgress.id);
-                      }
-                    }}
-                    disabled={deleteProgressMutation.isPending}
-                  >
-                    {deleteProgressMutation.isPending ? (
-                      <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
-                    ) : (
-                      <Minus className="w-4 h-4" />
-                    )}
-                  </Button>
+          {/* Header Section */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-2xl font-bold text-gray-900">Mi Progreso</h3>
+                {hasData && (
+                  <p className="text-sm text-gray-600 mt-1">
+                    {progreso.length} registro{progreso.length !== 1 ? 's' : ''} guardado{progreso.length !== 1 ? 's' : ''}
+                  </p>
                 )}
               </div>
             </div>
+
+            {/* Status and Actions Section */}
+            <div className="space-y-4">
+              {/* Today's progress status or waiting alert */}
+              {todayProgress ? (
+                <div className="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-2xl p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center shadow-md">
+                        <Check className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-green-900">Progreso de hoy completado</p>
+                        <p className="text-sm text-green-700">Peso: {todayProgress.peso} kg</p>
+                      </div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                        <DialogTrigger asChild>
+                          <Button 
+                            size="sm"
+                            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg"
+                          >
+                            <Ruler className="w-4 h-4 mr-2" />
+                            Editar
+                          </Button>
+                        </DialogTrigger>
+
+                  <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
+                          <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
+                            <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
+                              Editar Progreso de Hoy
+                            </DialogTitle>
+                            <p className="text-gray-600 text-sm mb-4">
+                              Paso {currentStep} de {totalSteps}
+                            </p>
+                            <Progress value={progressPercent} className="h-2" />
+                          </DialogHeader>
+
+                          {/* Steps indicator */}
+                          <div className="px-6 py-4 bg-white flex-shrink-0">
+                            <div className="flex justify-center space-x-2">
+                              {steps.map((step, index) => {
+                                const StepIcon = step.icon;
+                                const isActive = currentStep === step.id;
+                                const isCompleted = currentStep > step.id;
+
+                                return (
+                                  <div
+                                    key={step.id}
+                                    className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                                      isCompleted
+                                        ? 'bg-green-500 text-white'
+                                        : isActive
+                                        ? `bg-gradient-to-r ${step.color} text-white`
+                                        : 'bg-gray-200 text-gray-400'
+                                    }`}
+                                  >
+                                    {isCompleted ? (
+                                      <Check className="w-5 h-5" />
+                                    ) : (
+                                      <StepIcon className="w-5 h-5" />
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
+                            <div className="flex-1 overflow-y-auto px-6 py-4">
+                              {renderStepContent()}
+                            </div>
+
+                            {/* Navigation buttons */}
+                            <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl flex-shrink-0">
+                              {currentStep > 1 && (
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  onClick={handlePrevious}
+                                  className="flex-1 h-12 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-semibold"
+                                >
+                                  <ChevronLeft className="w-4 h-4 mr-2" />
+                                  Anterior
+                                </Button>
+                              )}
+
+                              {currentStep < totalSteps ? (
+                                <Button
+                                  type="button"
+                                  onClick={handleNext}
+                                  className={`flex-1 h-12 font-semibold rounded-xl bg-gradient-to-r ${steps[currentStep - 1].color} hover:opacity-90 text-white shadow-lg`}
+                                >
+                                  Siguiente
+                                  <ChevronRight className="w-4 h-4 ml-2" />
+                                </Button>
+                              ) : (
+                                <Button
+                                  type="submit"
+                                  disabled={addProgressMutation.isPending}
+                                  className="flex-1 h-12 font-bold rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg"
+                                >
+                                  {addProgressMutation.isPending ? (
+                                    <div className="flex items-center gap-2">
+                                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                      Actualizando...
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center gap-2">
+                                      <Check className="w-4 h-4" />
+                                      Actualizar progreso
+                                    </div>
+                                  )}
+                                </Button>
+                              )}
+                            </div>
+                          </form>
+                        </DialogContent>
+                      </Dialog>
+                      
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300"
+                        onClick={() => {
+                          if (window.confirm("¿Estás seguro de que quieres eliminar el registro de progreso de hoy?\n\nEsta acción no se puede deshacer.")) {
+                            deleteProgressMutation.mutate(todayProgress.id);
+                          }
+                        }}
+                        disabled={deleteProgressMutation.isPending}
+                      >
+                        {deleteProgressMutation.isPending ? (
+                          <div className="w-4 h-4 border-2 border-red-600 border-t-transparent rounded-full animate-spin"></div>
+                        ) : (
+                          <Minus className="w-4 h-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ) : !canAdd ? (
+                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-4 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center shadow-md">
+                      <Clock className="w-5 h-5 text-white" />
+                    </div>
+                    <div>
+                      <p className="font-semibold text-amber-900">Siguiente progreso disponible</p>
+                      <p className="text-sm text-amber-700">En {daysUntilNext()} días - Espera 15 días entre registros</p>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 shadow-sm">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center shadow-md">
+                        <Plus className="w-5 h-5 text-white" />
+                      </div>
+                      <div>
+                        <p className="font-semibold text-blue-900">¡Registra tu progreso!</p>
+                        <p className="text-sm text-blue-700">Puedes agregar un nuevo registro hoy</p>
+                      </div>
+                    </div>
+                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button 
+                          size="sm"
+                          className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg"
+                        >
+                          <Plus className="w-4 h-4 mr-2" />
+                          Registrar
+                        </Button>
+                      </DialogTrigger>
+                      
+                      <DialogContent className="w-[95vw] max-w-lg mx-auto h-[90vh] rounded-3xl border-0 shadow-2xl bg-gray-50 flex flex-col overflow-hidden">
+                        <DialogHeader className="text-center py-6 bg-white rounded-t-3xl border-b border-gray-100 flex-shrink-0">
+                          <DialogTitle className="text-2xl font-bold text-gray-900 mb-2">
+                            Registro de Progreso
+                          </DialogTitle>
+                          <p className="text-gray-600 text-sm mb-4">
+                            Paso {currentStep} de {totalSteps}
+                          </p>
+                          <Progress value={progressPercent} className="h-2" />
+                        </DialogHeader>
+
+                        {/* Steps indicator */}
+                        <div className="px-6 py-4 bg-white flex-shrink-0">
+                          <div className="flex justify-center space-x-2">
+                            {steps.map((step, index) => {
+                              const StepIcon = step.icon;
+                              const isActive = currentStep === step.id;
+                              const isCompleted = currentStep > step.id;
+
+                              return (
+                                <div
+                                  key={step.id}
+                                  className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                                    isCompleted
+                                      ? 'bg-green-500 text-white'
+                                      : isActive
+                                      ? `bg-gradient-to-r ${step.color} text-white`
+                                      : 'bg-gray-200 text-gray-400'
+                                  }`}
+                                >
+                                  {isCompleted ? (
+                                    <Check className="w-5 h-5" />
+                                  ) : (
+                                    <StepIcon className="w-5 h-5" />
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
+                          <div className="flex-1 overflow-y-auto px-6 py-4">
+                            {renderStepContent()}
+                          </div>
+
+                          {/* Navigation buttons */}
+                          <div className="px-6 py-6 bg-white border-t border-gray-100 flex gap-3 rounded-b-3xl flex-shrink-0">
+                            {currentStep > 1 && (
+                              <Button
+                                type="button"
+                                variant="outline"
+                                onClick={handlePrevious}
+                                className="flex-1 h-12 border-2 border-gray-200 rounded-xl hover:bg-gray-50 font-semibold"
+                              >
+                                <ChevronLeft className="w-4 h-4 mr-2" />
+                                Anterior
+                              </Button>
+                            )}
+
+                            {currentStep < totalSteps ? (
+                              <Button
+                                type="button"
+                                onClick={handleNext}
+                                className={`flex-1 h-12 font-semibold rounded-xl bg-gradient-to-r ${steps[currentStep - 1].color} hover:opacity-90 text-white shadow-lg`}
+                              >
+                                Siguiente
+                                <ChevronRight className="w-4 h-4 ml-2" />
+                              </Button>
+                            ) : (
+                              <Button
+                                type="submit"
+                                disabled={addProgressMutation.isPending}
+                                className="flex-1 h-12 font-bold rounded-xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white shadow-lg"
+                              >
+                                {addProgressMutation.isPending ? (
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                                    Guardando...
+                                  </div>
+                                ) : (
+                                  <div className="flex items-center gap-2">
+                                    <Check className="w-4 h-4" />
+                                    Guardar progreso
+                                  </div>
+                                )}
+                              </Button>
+                            )}
+                          </div>
+                        </form>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
           </div>
 
           {hasData ? (
