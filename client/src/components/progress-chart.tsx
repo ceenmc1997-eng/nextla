@@ -449,6 +449,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               )}
               
               {weeklyStatus.canCreateNew && (
+                <>
                 <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                   <DialogTrigger asChild>
                     <Button 
@@ -779,7 +780,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 </DialogContent>
               </Dialog>
-            </div>
+            </>
+          )}
           </div>
 
           {/* Mensaje de notificación semanal */}
