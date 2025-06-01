@@ -261,21 +261,11 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
     }
   };
 
-  // Generar días de la semana para el calendario
-  const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
-  const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 
-  const goToPreviousWeek = () => {
-    setSelectedDate(prev => addDays(prev, -7));
-  };
-
-  const goToNextWeek = () => {
-    setSelectedDate(prev => addDays(prev, 7));
-  };
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
+      <div className="flex items-center justify-center min-h-screen bg-gray-50">
         <div className="text-center">
           <h2 className="text-2xl font-bold text-gray-900">Inicia sesión</h2>
           <p className="text-gray-600">Debes iniciar sesión para ver los ejercicios</p>
