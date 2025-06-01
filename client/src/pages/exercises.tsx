@@ -294,7 +294,7 @@ export default function ExercisesPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center justify-between mb-4">
               <div></div>
               
               {isTrainer && (
@@ -329,7 +329,7 @@ export default function ExercisesPage() {
             </div>
 
             {/* Search bar */}
-            <div className="relative mb-8">
+            <div className="relative mb-6">
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 h-5 w-5" />
               <Input
                 placeholder="Buscar ejercicios..."
@@ -341,8 +341,8 @@ export default function ExercisesPage() {
 
             {/* Categories Section - Horizontal Scroll */}
             {!selectedCategory && (
-              <div className="mb-8">
-                <div className="flex items-center gap-3 mb-4">
+              <div className="mb-6">
+                <div className="flex items-center gap-3 mb-3">
                   <div className="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-600 rounded-full"></div>
                   <h2 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Categorías</h2>
                 </div>
@@ -398,7 +398,7 @@ export default function ExercisesPage() {
 
             {/* Exercises Section */}
             <div>
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-3">
                   <div className="w-1 h-6 bg-gradient-to-b from-blue-500 to-purple-600 rounded-full"></div>
                   <h2 className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
