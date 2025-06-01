@@ -727,8 +727,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 {currentStep === 3 && (
                   <div className="space-y-4">
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold text-white">Medidas corporales</Label>
-                      <p className="text-xs text-gray-400">Usa una cinta métrica para obtener medidas precisas</p>
+                      <Label className="text-sm font-bold text-gray-900">Medidas corporales</Label>
+                      <p className="text-xs text-gray-600">Usa una cinta métrica para obtener medidas precisas</p>
 
                       <div className="grid grid-cols-2 gap-3">
                         {[
@@ -738,29 +738,29 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           { key: 'cadera', label: 'Cadera', placeholder: '88.5' }
                         ].map((field) => (
                           <div key={field.key} className="space-y-1">
-                            <Label className="text-xs font-medium text-gray-300">{field.label}</Label>
+                            <Label className="text-xs font-medium text-gray-700">{field.label}</Label>
                             <div className="relative">
                               <Input
                                 placeholder={field.placeholder}
                                 value={formData[field.key as keyof typeof formData]}
                                 onChange={(e) => setFormData({ ...formData, [field.key]: e.target.value })}
-                                className="h-10 border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 text-center font-semibold text-white text-sm"
+                                className="h-10 border-2 border-gray-300 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-white text-center font-semibold text-gray-900 text-sm"
                               />
-                              <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-400">cm</span>
+                              <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-500">cm</span>
                             </div>
                           </div>
                         ))}
                       </div>
                       <div className="space-y-1">
-                        <Label className="text-xs font-medium text-gray-300">Muslo</Label>
+                        <Label className="text-xs font-medium text-gray-700">Muslo</Label>
                         <div className="relative">
                           <Input
                             placeholder="58.0"
                             value={formData.muslo}
                             onChange={(e) => setFormData({ ...formData, muslo: e.target.value })}
-                            className="h-10 border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 text-center font-semibold text-white text-sm"
+                            className="h-10 border-2 border-gray-300 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-white text-center font-semibold text-gray-900 text-sm"
                           />
-                          <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-400">cm</span>
+                          <span className="absolute right-2 top-1/2 transform -translate-y-1/2 text-xs font-medium text-gray-500">cm</span>
                         </div>
                       </div>
                     </div>
@@ -771,12 +771,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 {currentStep === 4 && (
                   <div className="space-y-4">
                     <div className="space-y-3">
-                      <Label className="text-sm font-bold text-white">Notas y observaciones</Label>
+                      <Label className="text-sm font-bold text-gray-900">Notas y observaciones</Label>
                       <Textarea
                         placeholder="¿Cómo te sientes? ¿Has notado cambios? ¿Alcanzaste algún objetivo?..."
                         value={formData.notas}
                         onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
-                        className="border-2 border-gray-600 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-gray-700 resize-none text-white text-sm"
+                        className="border-2 border-gray-300 rounded-xl focus:border-yellow-500 focus:ring-yellow-500 focus:ring-1 transition-all bg-white resize-none text-gray-900 text-sm"
                         rows={4}
                       />
                     </div>
@@ -813,13 +813,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 )}
 
                 {/* Navigation Buttons */}
-                
+                <div className="flex gap-3 mt-6">
                   {currentStep > 1 && (
                     <Button 
                       type="button"
                       variant="outline"
                       onClick={() => setCurrentStep(currentStep - 1)}
-                      className="flex-1 h-10 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 rounded-xl font-semibold bg-gray-800 text-sm"
+                      className="flex-1 h-10 border-2 border-gray-300 text-gray-600 hover:bg-gray-100 rounded-xl font-semibold bg-white text-sm"
                     >
                       Anterior
                     </Button>
@@ -835,12 +835,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       Siguiente
                     </Button>
                   ) : (
-                    
+                    <>
                       <Button 
                         type="button"
                         variant="outline"
                         onClick={() => setIsDialogOpen(false)}
-                        className="flex-1 h-10 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 rounded-xl font-semibold bg-gray-800 text-sm"
+                        className="flex-1 h-10 border-2 border-gray-300 text-gray-600 hover:bg-gray-100 rounded-xl font-semibold bg-white text-sm"
                       >
                         Cancelar
                       </Button>
@@ -851,8 +851,9 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       >
                         {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar" : "Guardar")}
                       </Button>
-                    
+                    </>
                   )}
+                </div>
                 
 
               </form>

@@ -19,7 +19,7 @@ export default function Progress() {
       <MobileHeader user={user} />
 
       {/* Content */}
-      <div className="px-0 pt-4">
+      <div className="px-0">
         <ProgressChart userId={user.id} />
       </div>
 
