@@ -67,9 +67,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'video/mp2t', 'video/mpeg', 'video/ogg', 'video/webm'
       ];
       const allowedAudioTypes = ['audio/webm', 'audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/m4a'];
-      
+
       console.log('File type received:', file.mimetype, 'Original name:', file.originalname);
-      
+
       if (allowedImageTypes.includes(file.mimetype) || 
           allowedVideoTypes.includes(file.mimetype) || 
           allowedAudioTypes.includes(file.mimetype)) {
@@ -452,7 +452,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Datos validados:", progresoData);
 
       const progreso = await storage.createProgreso(progresoData);
-      
+
       // Crear notificación de progreso
       await storage.createNotificacion({
         usuarioId: req.user!.id,
@@ -461,7 +461,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mensaje: `Has registrado un nuevo progreso con peso ${progresoData.peso}kg. ¡Excelente trabajo!`,
         leida: false
       });
-      
+
       res.status(201).json(progreso);
     } catch (error) {
       console.error("Error al crear progreso:", error);
@@ -507,13 +507,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.id;
       let conversacionId = req.query.conversacionId as string;
-      
+
       // Si no se proporciona conversationId, crear uno automático con el entrenador
       if (!conversacionId) {
         const entrenadorId = 999; // ID del entrenador por defecto
         conversacionId = `${userId}-${entrenadorId}`;
       }
-      
+
       const [usuarioId, entrenadorId] = conversacionId.split("-").map(Number);
 
       if (req.user.id !== usuarioId && req.user.id !== entrenadorId) {
@@ -543,7 +543,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/conversaciones/iniciar", requireTrainer, async (req, res) => {
     try {
       const { usuarioId, mensaje } = req.body;
-      
+
       if (!usuarioId || !mensaje) {
         return res.status(400).json({ message: "Usuario ID y mensaje son requeridos" });
       }
@@ -634,7 +634,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Crear notificación según el tipo de usuario
       const remitente = await storage.getUser(userId);
       const destinatario = await storage.getUser(destinatarioId);
-      
+
       if (remitente && destinatario) {
         if (remitente.rol === "entrenador") {
           // Entrenador enviando mensaje a usuario
@@ -729,14 +729,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const usuarios = await storage.getUsuarios();
       const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
-      
+
       const stats = {
         rutinasCreadas: 24, // TODO: Implementar conteo real
         dietasCreadas: 12,  // TODO: Implementar conteo real
         mensajesHoy: conversaciones.length,
         clientesActivos: usuarios.filter(u => u.registroCompleto).length
       };
-      
+
       res.json(stats);
     } catch (error) {
       console.error("Error getting trainer stats:", error);
@@ -788,8 +788,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { fecha } = req.query;
       const eventos = await storage.getEventosCalendario(req.user.id, fecha as string);
-      res.json(eventos);
-    } catch (error) {
+      res.json(eventos);} catch (error) {
       res.status(500).json({ message: "Error al obtener eventos del calendario" });
     }
   });
@@ -846,7 +845,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         usuarioId: userId,
         fecha: new Date(data.fecha)
       });
-      
+
       // Crear notificación de rutina completada
       await storage.createNotificacion({
         usuarioId: userId,
@@ -855,11 +854,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mensaje: "Has completado exitosamente tu rutina de entrenamiento. ¡Felicitaciones por tu dedicación!",
         leida: false
       });
-      
+
       res.json(rutina);
     } catch (error) {
       console.error("Error al completar rutina:", error);
       res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Authentication route modification to track session and active days
+  app.post("/api/auth/login", async (req: any, res) => {
+    const { email, password } = req.body;
+  
+    try {
+      const user = await storage.authenticateUser(email, password);
+      if (!user) {
+        return res.status(401).json({ message: "Credenciales inválidas" });
+      }
+  
+      req.login(user, async (err: any) => {
+        if (err) {
+          console.error("Login error:", err);
+          return res.status(500).json({ message: "Error al iniciar sesión" });
+        }
+
+        // Crear notificación de login
+        await storage.createNotificacion({
+          usuarioId: user.id,
+          tipo: "login",
+          titulo: "¡Bienvenido de vuelta!",
+          mensaje: "Has iniciado sesión exitosamente en tu cuenta",
+          leida: false
+        });
+
+        // Registrar sesión de usuario
+        await storage.registrarSesionUsuario(user.id);
+
+        // Programar marcar día activo después de 1 minuto
+        setTimeout(async () => {
+          try {
+            await storage.marcarDiaActivo(user.id);
+            console.log(`Día marcado como activo para usuario ${user.id}`);
+          } catch (error) {
+            console.error(`Error marcando día activo para usuario ${user.id}:`, error);
+          }
+        }, 60000); // 60 segundos
+
+        console.log(`Authentication successful for user: ${email}`);
+        res.json({ id: user.id, email: user.email, nombre: user.nombre, rol: user.rol, planMembresia: user.planMembresia, registroCompleto: user.registroCompleto });
+      });
+    } catch (error) {
+      console.error("Authentication error:", error);
+      res.status(500).json({ message: "Error al autenticar usuario" });
     }
   });
 

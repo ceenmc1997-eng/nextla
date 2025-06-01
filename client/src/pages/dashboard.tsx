@@ -166,7 +166,7 @@ export default function Dashboard() {
     goals.push({
       icon: Calendar,
       title: "Días activos",
-      current: metrics.weekProgress > 0 ? Math.ceil(metrics.weekProgress / 14.3) : 0, // Aproximación de días basada en progreso semanal
+      current: stats?.rachaDiasActivos || 0, // Usar racha real de días activos
       target: 7,
       color: "bg-purple-500"
     });

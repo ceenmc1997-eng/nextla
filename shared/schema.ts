@@ -201,6 +201,15 @@ export const notificaciones = pgTable("notificaciones", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const sesionesUsuario = pgTable("sesiones_usuario", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  fecha: timestamp("fecha").defaultNow().notNull(),
+  diaActivo: boolean("dia_activo").default(false),
+  tiempoEnSesion: integer("tiempo_en_sesion").default(0), // en segundos
+  ultimaActividad: timestamp("ultima_actividad").defaultNow()
+});
+
 // Esquemas de inserción
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -279,6 +288,12 @@ export const insertNotificacionSchema = createInsertSchema(notificaciones).omit(
   createdAt: true
 });
 
+export const insertSesionUsuarioSchema = createInsertSchema(sesionesUsuario).omit({
+  id: true,
+  fecha: true,
+  ultimaActividad: true
+});
+
 export const loginSchema = z.object({
   email: z.string().email("Email inválido"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres")
@@ -328,3 +343,6 @@ export type CalendarioEvento = typeof calendarioEventos.$inferSelect;
 
 export type Notificacion = typeof notificaciones.$inferSelect;
 export type InsertNotificacion = z.infer<typeof insertNotificacionSchema>;
+
+export type SesionUsuario = typeof sesionesUsuario.$inferSelect;
+export type InsertSesionUsuario = z.infer<typeof insertSesionUsuarioSchema>;

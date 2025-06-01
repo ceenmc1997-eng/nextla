@@ -1,11 +1,11 @@
 import { 
-  users, categorias, ejercicios, rutinas, rutinaAsignada, dietas, dietaAsignada, 
-  progreso, mensajes, calendarioEventos, notificaciones,
+  users, categorias, ejercicios, rutinas, rutinaAsignada, dietas, dietaAsignada, dietaCompletada, 
+  progreso, mensajes, rutinaCompletada, calendarioEventos, notificaciones, sesionesUsuario,
   type User, type InsertUser, type Categoria, type InsertCategoria,
   type Ejercicio, type InsertEjercicio, type Rutina, type InsertRutina, 
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
-  type Mensaje, type InsertMensaje, type CalendarioEvento,
-  type Notificacion, type InsertNotificacion
+  type Mensaje, type InsertMensaje, type DietaCompletada, type RutinaCompletada, type CalendarioEvento,
+  type Notificacion, type InsertNotificacion, type SesionUsuario
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -84,6 +84,18 @@ export interface IStorage {
   getConversacionesEntrenador(entrenadorId: number): Promise<any[]>;
   marcarMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void>;
   iniciarConversacionConUsuario(entrenadorId: number, usuarioId: number, mensajeInicial: string): Promise<any>;
+
+  // Crear o actualizar sesión de usuario
+  registrarSesionUsuario(usuarioId: number): Promise<any | null>;
+
+  // Marcar día como activo después de 1 minuto
+  marcarDiaActivo(usuarioId: number): Promise<void>;
+
+  // Obtener días activos del usuario
+  getDiasActivos(usuarioId: number): Promise<number>;
+
+  // Obtener racha de días activos (días consecutivos)
+  getRachaDiasActivos(usuarioId: number): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
@@ -102,6 +114,7 @@ export class MemStorage implements IStorage {
   private mensajes: Map<number, Mensaje>;
   private eventos: Map<number, CalendarioEvento>;
   private notificaciones: Map<number, Notificacion>;
+  private sesionesUsuario: Map<number, any>; // Map to store user sessions
 
   private currentUserId: number = 1;
   private currentCategoriaId: number = 1;
@@ -116,6 +129,7 @@ export class MemStorage implements IStorage {
   private currentMensajeId: number = 1;
   private currentEventoId: number = 1;
   private currentNotificacionId: number = 1;
+  private currentSesionUsuarioId: number = 1; // ID for session
 
   constructor() {
     this.sessionStore = new MemoryStore({ checkPeriod: 86400000 });
@@ -132,6 +146,7 @@ export class MemStorage implements IStorage {
     this.mensajes = new Map();
     this.eventos = new Map();
     this.notificaciones = new Map();
+    this.sesionesUsuario = new Map(); // Initialize user sessions
 
     this.initializeDefaultData();
     this.createSampleNotifications();
@@ -518,7 +533,7 @@ export class MemStorage implements IStorage {
     // Si no es entrenador, crear mensaje inicial automático del entrenador
     if (insertUser.rol !== "entrenador") {
       const entrenadorId = 999; // ID del entrenador principal
-      
+
       // Initial trainer message
       await this.iniciarConversacionConUsuario(
         entrenadorId,
@@ -895,11 +910,28 @@ export class MemStorage implements IStorage {
   }
 
   async getDashboardStats(usuarioId: number): Promise<any> {
+    let rutinasCompletadas = 0;
+    let dietasCompletadas = 0;
+    let registrosProgreso = 0;
+    let diasActivos = 0;
+    let rachaDiasActivos = 0;
+    try {
+      rutinasCompletadas = Array.from(this.rutinasCompletadas.values()).filter(rc => rc.usuarioId === usuarioId).length;
+      dietasCompletadas = Array.from(this.dietasCompletadas.values()).filter(dc => dc.usuarioId === usuarioId).length;
+      registrosProgreso = Array.from(this.progresos.values()).filter(p => p.usuarioId === usuarioId).length;
+      diasActivos = await this.getDiasActivos(usuarioId);
+      rachaDiasActivos = await this.getRachaDiasActivos(usuarioId);
+    } catch (error) {
+        console.error("Error getting dashboard stats:", error);
+    }
     return {
-      rutinasCompletadas: 0,
-      dietasCompletadas: 0,
-      pesoActual: "70kg",
-      ejerciciosFavoritos: 5
+        rutinasCompletadas,
+        dietasCompletadas,
+        registrosProgreso,
+        diasActivos,
+        rachaDiasActivos,
+        caloriasQuemadas: 0, // Placeholder
+        tiempoActivo: "0h 0m" // Placeholder
     };
   }
 
@@ -1041,6 +1073,92 @@ export class MemStorage implements IStorage {
     if (notificacion && notificacion.usuarioId === usuarioId) {
       this.notificaciones.delete(id);
     }
+  }
+
+    // Crear o actualizar sesión de usuario
+  async registrarSesionUsuario(usuarioId: number) {
+    const id = this.currentSesionUsuarioId++;
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    let sesionHoy = Array.from(this.sesionesUsuario.values()).find(sesion =>
+      sesion.usuarioId === usuarioId &&
+      sesion.fecha.getTime() >= hoy.getTime() &&
+      sesion.fecha.getTime() < (new Date(hoy.setDate(hoy.getDate() + 1))).getTime()
+    );
+
+    if (!sesionHoy) {
+      // Crear nueva sesión para hoy
+      const nuevaSesion = {
+        id,
+        usuarioId,
+        fecha: new Date(),
+        diaActivo: false,
+        tiempoEnSesion: 0,
+        ultimaActividad: new Date()
+      };
+      this.sesionesUsuario.set(id, nuevaSesion);
+      return nuevaSesion;
+    } else {
+      // Actualizar actividad
+      sesionHoy.ultimaActividad = new Date();
+      this.sesionesUsuario.set(sesionHoy.id, sesionHoy);
+      return sesionHoy;
+    }
+  }
+
+  // Marcar día como activo después de 1 minuto
+  async marcarDiaActivo(usuarioId: number) {
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+
+    let sesionHoy = Array.from(this.sesionesUsuario.values()).find(sesion =>
+      sesion.usuarioId === usuarioId &&
+      sesion.fecha.getTime() >= hoy.getTime() &&
+      sesion.fecha.getTime() < (new Date(hoy.setDate(hoy.getDate() + 1))).getTime() &&
+      sesion.diaActivo === false
+    );
+
+    if (sesionHoy) {
+      sesionHoy.diaActivo = true;
+      sesionHoy.tiempoEnSesion += 60;
+      this.sesionesUsuario.set(sesionHoy.id, sesionHoy);
+    }
+  }
+
+  // Obtener días activos del usuario
+  async getDiasActivos(usuarioId: number): Promise<number> {
+    return Array.from(this.sesionesUsuario.values())
+      .filter(sesion => sesion.usuarioId === usuarioId && sesion.diaActivo === true).length;
+  }
+
+  // Obtener racha de días activos (días consecutivos)
+  async getRachaDiasActivos(usuarioId: number): Promise<number> {
+    const sesiones = Array.from(this.sesionesUsuario.values())
+      .filter(sesion => sesion.usuarioId === usuarioId && sesion.diaActivo === true)
+      .sort((a, b) => b.fecha.getTime() - a.fecha.getTime());
+
+    if (sesiones.length === 0) return 0;
+
+    let racha = 0;
+    let fechaAnterior = new Date();
+    fechaAnterior.setHours(0, 0, 0, 0);
+
+    for (const sesion of sesiones) {
+      const fechaSesion = new Date(sesion.fecha);
+      fechaSesion.setHours(0, 0, 0, 0);
+
+      const diferenciaDias = Math.floor((fechaAnterior.getTime() - fechaSesion.getTime()) / (1000 * 60 * 60 * 24));
+
+      if (diferenciaDias === 0 || diferenciaDias === 1) {
+        racha++;
+        fechaAnterior = fechaSesion;
+      } else {
+        break;
+      }
+    }
+
+    return racha;
   }
 }
 
