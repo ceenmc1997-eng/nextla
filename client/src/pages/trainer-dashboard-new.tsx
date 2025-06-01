@@ -144,18 +144,25 @@ export default function TrainerDashboardNew() {
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <Dumbbell className="w-5 h-5" />
-                <span>Rutinas de Ejercicio</span>
+                <span>Ejercicios y Rutinas</span>
               </CardTitle>
               <CardDescription>
-                Crear y gestionar rutinas de entrenamiento
+                Gestionar ejercicios, categorías y rutinas
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-3">
               <Button 
                 className="w-full bg-green-600 hover:bg-green-700"
+                onClick={() => setLocation("/trainer/exercises")}
+              >
+                Gestionar Ejercicios
+              </Button>
+              <Button 
+                variant="outline"
+                className="w-full"
                 onClick={() => setLocation("/trainer/routines")}
               >
-                Gestionar Rutinas
+                Crear Rutinas
               </Button>
             </CardContent>
           </Card>
