@@ -118,7 +118,7 @@ export function NotificationBell() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0 shadow-lg z-50" align="end" sideOffset={8}>
+      <PopoverContent className="w-80 p-0 shadow-lg" align="end" sideOffset={8} style={{ zIndex: 9999 }}>
         <Card className="border-0 shadow-lg">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg flex items-center justify-between">
@@ -210,16 +210,8 @@ export function NotificationList() {
   const queryClient = useQueryClient();
 
   // Obtener todas las notificaciones
-  const [notifications, setNotifications] = useState<Notificacion[]>([]);
-  const [unreadCount, setUnreadCount] = useState<number>(0);
-
-  // Obtener todas las notificaciones
   const { data: notificaciones = [], isLoading } = useQuery<Notificacion[]>({
     queryKey: ["/api/notificaciones"],
-    onSuccess: (data) => {
-      setNotifications(data);
-      setUnreadCount(data.filter(notif => !notif.leida).length);
-    }
   });
 
   // Marcar como leída
@@ -244,61 +236,12 @@ export function NotificationList() {
     },
   });
 
-  const markAsRead = async (id: number) => {
-    try {
-      const response = await fetch(`/api/notificaciones/${id}/leida`, {
-        method: 'PATCH',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        setNotifications(prev => 
-          prev.map(notif => 
-            notif.id === id ? { ...notif, leida: true } : notif
-          )
-        );
-
-        // Actualizar contador
-        setUnreadCount(prev => Math.max(0, prev - 1));
-      }
-    } catch (error) {
-      console.error('Error marking notification as read:', error);
-    }
-  };
-
-  const deleteNotification = async (id: number) => {
-    try {
-      const response = await fetch(`/api/notificaciones/${id}`, {
-        method: 'DELETE',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        const notificationToDelete = notifications.find(n => n.id === id);
-        setNotifications(prev => prev.filter(notif => notif.id !== id));
-
-        // Actualizar contador si la notificación no estaba leída
-        if (notificationToDelete && !notificationToDelete.leida) {
-          setUnreadCount(prev => Math.max(0, prev - 1));
-        }
-      }
-    } catch (error) {
-      console.error('Error deleting notification:', error);
-    }
-  };
-
   const handleMarcarLeida = (id: number) => {
-    markAsRead(id);
+    marcarLeidaMutation.mutate(id);
   };
 
   const handleEliminar = (id: number) => {
-    deleteNotification(id);
+    eliminarMutation.mutate(id);
   };
 
   if (isLoading) {
