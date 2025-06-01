@@ -533,82 +533,22 @@ export default function RoutinesPage() {
               </CardContent>
             </Card>
 
-            {/* Rutinas del día seleccionado */}
-            <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-gray-900">
-                Rutinas para {format(selectedDate, "EEEE d 'de' MMMM", { locale: es })}
-              </h3>
-
-              {rutinasDelDia.length === 0 ? (
-                <Card>
-                  <CardContent className="p-6 text-center">
-                    <Calendar className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-600">No tienes rutinas asignadas para este día</p>
-                    <p className="text-sm text-gray-500 mt-1">¡Perfecto día para descansar!</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                rutinasDelDia.map((rutina: RutinaAsignada) => {
-                  const completada = rutinaCompletadaHoy(rutina.id);
-
-                  return (
-                    <Card key={rutina.id} className={`${completada?.completada ? 'bg-green-50 border-green-200' : ''}`}>
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <h4 className="font-semibold text-gray-900">{rutina.rutina.nombre}</h4>
-                              {completada?.completada && (
-                                <Badge variant="secondary" className="bg-green-100 text-green-800">
-                                  <Check className="w-3 h-3 mr-1" />
-                                  Completada
-                                </Badge>
-                              )}
-                            </div>
-
-                            <p className="text-sm text-gray-600 mb-3">{rutina.rutina.descripcion}</p>
-
-                            <div className="flex items-center gap-4 text-xs text-gray-500">
-                              <div className="flex items-center">
-                                <Clock className="w-3 h-3 mr-1" />
-                                {rutina.rutina.tiempoEstimado}min
-                              </div>
-                              <div className="flex items-center">
-                                <Dumbbell className="w-3 h-3 mr-1" />
-                                {rutina.rutina.ejercicios?.length || 0} ejercicios
-                              </div>
-                              <Badge variant="outline" className="text-xs">
-                                {rutina.rutina.dificultad}
-                              </Badge>
-                            </div>
-                          </div>
-
-                          <div className="ml-4">
-                            {completada?.completada ? (
-                              <div className="text-center">
-                                <div className="w-12 h-12 bg-green-500 text-white rounded-full flex items-center justify-center mb-1">
-                                  <Check className="w-6 h-6" />
-                                </div>
-                                <span className="text-xs text-green-600 font-medium">Hecho</span>
-                              </div>
-                            ) : (
-                              <Button
-                                onClick={() => iniciarRutinaMutation.mutate(rutina.id)}
-                                disabled={iniciarRutinaMutation.isPending}
-                                className="bg-blue-600 hover:bg-blue-700"
-                              >
-                                <Play className="w-4 h-4 mr-2" />
-                                Iniciar
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })
-              )}
-            </div>
+            {/* Información sobre los indicadores del calendario */}
+            <Card>
+              <CardContent className="p-6 text-center">
+                <h3 className="font-semibold text-gray-900 mb-3">Leyenda del calendario</h3>
+                <div className="flex justify-center gap-6 text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+                    <span className="text-gray-600">Rutina programada</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span className="text-gray-600">Rutina completada</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="rutinas" className="space-y-4">
