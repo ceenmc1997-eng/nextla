@@ -553,6 +553,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log("Message created:", nuevoMensaje);
 
+      // Crear notificación si el remitente es un entrenador
+      const remitente = await storage.getUser(userId);
+      if (remitente && remitente.rol === "entrenador") {
+        await storage.createNotificacion({
+          usuarioId: destinatarioId,
+          tipo: "mensaje_entrenador",
+          titulo: "Nuevo mensaje de tu entrenador",
+          mensaje: `${remitente.nombre} te ha enviado un nuevo mensaje`,
+          leida: false,
+          accionUrl: `/coach?conversation=${conversacionId}`
+        });
+      }
+
       // Notificar via WebSocket
       if (clients.has(destinatarioId)) {
         const clientWs = clients.get(destinatarioId);

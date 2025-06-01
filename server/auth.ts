@@ -96,7 +96,24 @@ export function setupAuth(app: Express) {
     });
   });
 
-  app.post("/api/login", passport.authenticate("local"), (req, res) => {
+  app.post("/api/login", passport.authenticate("local"), async (req, res) => {
+    // Crear notificación de bienvenida al iniciar sesión
+    if (req.user) {
+      const now = new Date();
+      const hour = now.getHours();
+      let greeting = "Buenos días";
+      if (hour >= 12 && hour < 18) greeting = "Buenas tardes";
+      else if (hour >= 18) greeting = "Buenas noches";
+
+      await storage.createNotificacion({
+        usuarioId: (req.user as any).id,
+        tipo: "bienvenida",
+        titulo: `${greeting}, ${(req.user as any).nombre.split(' ')[0]}!`,
+        mensaje: "¡Bienvenido de vuelta! Revisa tus rutinas y mantén tu progreso activo.",
+        leida: false
+      });
+    }
+    
     res.status(200).json(req.user);
   });
 
