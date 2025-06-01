@@ -44,6 +44,12 @@ export interface IStorage {
   getDietasCompletadas(usuarioId: number): Promise<any[]>;
   marcarDietaCompletada(data: { usuarioId: number; dietaAsignadaId: number; fecha: Date; completada: boolean; notas?: string | null }): Promise<any>;
 
+  // Rutinas completadas
+  getRutinasCompletadas(usuarioId: number): Promise<any[]>;
+  marcarRutinaCompletada(data: { usuarioId: number; rutinaAsignadaId: number; fecha: Date; completada: boolean; ejerciciosCompletados?: any[]; tiempoTotal?: number; notas?: string | null }): Promise<any>;
+  iniciarRutina(usuarioId: number, rutinaAsignadaId: number): Promise<any>;
+  actualizarEjercicioCompletado(rutinaCompletadaId: number, ejercicioId: number, completado: boolean): Promise<any>;
+
   // Progreso
   getProgreso(usuarioId: number): Promise<Progreso[]>;
   createProgreso(progreso: InsertProgreso): Promise<Progreso>;
@@ -66,6 +72,7 @@ export class MemStorage implements IStorage {
   private ejercicios: Map<number, Ejercicio>;
   private rutinas: Map<number, Rutina>;
   private rutinasAsignadas: Map<number, any>;
+  private rutinasCompletadas: Map<number, any>;
   private dietas: Map<number, Dieta>;
   private dietasAsignadas: Map<number, any>;
   private dietasCompletadas: Map<number, any>;
@@ -77,6 +84,7 @@ export class MemStorage implements IStorage {
   private currentEjercicioId: number = 1;
   private currentRutinaId: number = 1;
   private currentRutinaAsignadaId: number = 1;
+  private currentRutinaCompletadaId: number = 1;
   private currentDietaId: number = 1;
   private currentDietaAsignadaId: number = 1;
   private currentDietaCompletadaId: number = 1;

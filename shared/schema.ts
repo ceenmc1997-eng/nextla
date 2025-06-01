@@ -148,6 +148,18 @@ export const mensajes = pgTable("mensajes", {
   timestamp: timestamp("timestamp").defaultNow()
 });
 
+export const rutinaCompletada = pgTable("rutina_completada", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  rutinaAsignadaId: integer("rutina_asignada_id").references(() => rutinaAsignada.id).notNull(),
+  fecha: timestamp("fecha").notNull(),
+  completada: boolean("completada").default(false),
+  ejerciciosCompletados: json("ejercicios_completados").$type<{ejercicioId: number; completado: boolean; series: number; repeticiones: number;}[]>(),
+  tiempoTotal: integer("tiempo_total"), // en minutos
+  notas: text("notas"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const calendarioEventos = pgTable("calendario_eventos", {
   id: serial("id").primaryKey(),
   usuarioId: integer("usuario_id").references(() => users.id).notNull(),
@@ -214,6 +226,11 @@ export const insertMensajeSchema = createInsertSchema(mensajes).omit({
   timestamp: true
 });
 
+export const insertRutinaCompletadaSchema = createInsertSchema(rutinaCompletada).omit({
+  id: true,
+  createdAt: true
+});
+
 export const insertDietaCompletadaSchema = createInsertSchema(dietaCompletada).omit({
   id: true,
   fechaCompletado: true
@@ -257,5 +274,8 @@ export type InsertMensaje = z.infer<typeof insertMensajeSchema>;
 
 export type DietaCompletada = typeof dietaCompletada.$inferSelect;
 export type InsertDietaCompletada = z.infer<typeof insertDietaCompletadaSchema>;
+
+export type RutinaCompletada = typeof rutinaCompletada.$inferSelect;
+export type InsertRutinaCompletada = z.infer<typeof insertRutinaCompletadaSchema>;
 
 export type CalendarioEvento = typeof calendarioEventos.$inferSelect;
