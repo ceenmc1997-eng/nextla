@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dumbbell, Clock, Zap, Target, Search } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import type { Ejercicio } from "@/shared/schema";
+import type { Ejercicio } from "@shared/schema";
 
 export default function ExercisesPage() {
   const { user } = useAuth();
@@ -16,14 +16,14 @@ export default function ExercisesPage() {
   const [filterDificultad, setFilterDificultad] = useState("");
   const [filterEquipamiento, setFilterEquipamiento] = useState("");
 
-  const { data: ejercicios = [], isLoading } = useQuery({
+  const { data: ejercicios = [], isLoading } = useQuery<Ejercicio[]>({
     queryKey: ["/api/ejercicios", { parteCuerpo: filterParte, dificultad: filterDificultad, equipamiento: filterEquipamiento }],
     enabled: !!user,
   });
 
   const filteredEjercicios = ejercicios.filter((ejercicio: Ejercicio) =>
     ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    ejercicio.descripcion.toLowerCase().includes(searchTerm.toLowerCase())
+    (ejercicio.descripcion && ejercicio.descripcion.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
   const getDificultadColor = (dificultad: string) => {
