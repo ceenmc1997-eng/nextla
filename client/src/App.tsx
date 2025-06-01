@@ -18,8 +18,8 @@ function Router() {
       <ProtectedRoute path="/" component={Dashboard} />
       <ProtectedRoute path="/trainer" component={TrainerDashboard} />
       <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
+      <ProtectedRoute path="/progress" component={Progress} />
       <Route path="/auth" component={AuthPage} />
-      <Route path="/progress" component={() => <ProtectedRoute><Progress /></ProtectedRoute>} />
       <Route component={NotFound} />
     </Switch>
   );
