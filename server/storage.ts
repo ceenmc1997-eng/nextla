@@ -93,11 +93,11 @@ export class MemStorage implements IStorage {
 
   private initializeDefaultData() {
     // Crear cuenta de entrenador por defecto
-    // Contraseña hasheada para "trainer123" usando bcrypt
+    // Contraseña: trainer123 (será hasheada correctamente)
     const trainerUser: User = {
       id: 999,
       email: "entrenador@nextlevelfitness.com",
-      password: "$2a$10$XqJDzKQaYf8kOUHLHBGCK.TT8yL5gA4rLRpz3lQG7n3cZ9bV7r2QK", // password: trainer123
+      password: "2882b5c39f1243abe7eed6254146600c2ab03cb5c201c14417f09da1fc18bf1189cbc1f5131cc1daa882c21a81df1b952441bbdfeac43be8da285fe3c920b4a1.bc6bac903ac02433bc4724f1b43483bc", // hash de "trainer123"
       nombre: "Entrenador NextLevel",
       rol: "entrenador",
       planMembresia: "premium",
