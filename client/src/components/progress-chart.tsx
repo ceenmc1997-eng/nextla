@@ -392,36 +392,20 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     <section className="px-4 py-4">
       <Card>
         <CardContent className="p-4">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-bold text-foreground">Progreso de Peso</h3>
-            <div className="flex gap-2">
-              {!weeklyStatus.canCreateNew && weeklyStatus.recentProgress && (
-                <Button 
-                  size="sm" 
-                  variant="outline" 
-                  onClick={handleEditProgress}
-                  className="border-orange-500 text-orange-600 hover:bg-orange-50"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Editar progreso
-                </Button>
-              )}
-
-              <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button 
-                    size="sm" 
-                    onClick={weeklyStatus.canCreateNew ? handleNewProgress : () => {}}
-                    disabled={!weeklyStatus.canCreateNew}
-                    className={`${weeklyStatus.canCreateNew 
-                      ? 'bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700' 
-                      : 'bg-gray-400 cursor-not-allowed'
-                    }`}
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    {weeklyStatus.canCreateNew ? "Registrar progreso" : `Espera ${weeklyStatus.daysRemaining} días`}
-                  </Button>
-                </DialogTrigger>
+          <div className="progress-header">
+            <h3 className="progress-title text-lg font-bold text-foreground mb-4 text-center">Progreso de Peso</h3>
+            <div className="mobile-button-stack">
+              {weeklyStatus.canCreateNew && (
+                <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button 
+                      onClick={handleNewProgress}
+                      className="w-full bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Registrar progreso
+                    </Button>
+                  </DialogTrigger>
                 <DialogContent className="max-w-md max-h-[85vh] overflow-y-auto sm:max-w-lg mx-4 my-8 dialog-content-mobile">
                   <div className="space-y-6">
                     {/* Header del step */}
@@ -743,15 +727,26 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
               </Dialog>
               )}
 
-              {!weeklyStatus.canCreateNew && (
-                <div className="w-full bg-gray-100 rounded-lg p-3 text-center">
-                  <p className="text-sm text-gray-600 font-medium">
-                    Próximo registro en {weeklyStatus.daysRemaining} día{weeklyStatus.daysRemaining !== 1 ? 's' : ''}
-                  </p>
-                </div>
+              {!weeklyStatus.canCreateNew && weeklyStatus.recentProgress && (
+                <Button 
+                  variant="outline" 
+                  onClick={handleEditProgress}
+                  className="w-full border-orange-500 text-orange-600 hover:bg-orange-50"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Editar progreso
+                </Button>
               )}
             </div>
           </div>
+
+          {!weeklyStatus.canCreateNew && (
+            <div className="w-full bg-gray-100 rounded-lg p-3 text-center mb-4">
+              <p className="text-sm text-gray-600 font-medium">
+                Próximo registro en {weeklyStatus.daysRemaining} día{weeklyStatus.daysRemaining !== 1 ? 's' : ''}
+              </p>
+            </div>
+          )}
 
           {/* Mensaje de notificación semanal */}
           {!weeklyStatus.canCreateNew && weeklyStatus.recentProgress && (
