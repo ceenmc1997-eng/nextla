@@ -280,39 +280,7 @@ export default function ExercisesPage({ embedded = false }: ExercisesPageProps) 
         {/* Main View */}
         {currentView === 'main' && (
           <>
-            {/* Header Banner - Estilo claro profesional */}
-            <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200 mb-6 -mt-2">
-              <div className="relative z-10">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    {selectedCategory && (
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => setSelectedCategory(null)}
-                        className="p-2 hover:bg-white/80 rounded-full"
-                      >
-                        <ArrowLeft className="h-5 w-5" />
-                      </Button>
-                    )}
-                    <div>
-                      <h1 className="text-2xl font-bold mb-2">
-                        {selectedCategory ? selectedCategory.nombre : 'Ejercicios'}
-                      </h1>
-                      <p className="text-gray-600">
-                        {selectedCategory 
-                          ? `${filteredExercises.length} ejercicios disponibles`
-                          : 'Encuentra el ejercicio perfecto para tu entrenamiento'
-                        }
-                      </p>
-                    </div>
-                  </div>
-                  <div className="w-16 h-16 bg-orange-500 rounded-2xl flex items-center justify-center">
-                    <Dumbbell className="w-8 h-8 text-white" />
-                  </div>
-                </div>
-              </div>
-            </div>
+            
 
             {/* Weekly Calendar - Same design as routines */}
             <Card className="bg-white border-0 shadow-sm mb-6">
