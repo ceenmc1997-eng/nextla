@@ -505,9 +505,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Rutas de mensajes
   app.get("/api/mensajes", requireAuth, async (req, res) => {
     try {
-      const conversacionId = req.query.conversacionId as string;
+      const userId = req.user.id;
+      let conversacionId = req.query.conversacionId as string;
+      
+      // Si no se proporciona conversationId, crear uno automático con el entrenador
       if (!conversacionId) {
-        return res.status(400).json({ message: "conversacionId es requerido" });
+        const entrenadorId = 999; // ID del entrenador por defecto
+        conversacionId = `${userId}-${entrenadorId}`;
       }
       
       const [usuarioId, entrenadorId] = conversacionId.split("-").map(Number);
