@@ -21,13 +21,25 @@ export default function AuthPage() {
   // Handle redirects after all hooks are initialized
   useEffect(() => {
     if (user) {
+      console.log('User detected in AuthPage:', user);
       if (user.registroCompleto) {
+        console.log('User registration complete, redirecting to dashboard');
         setLocation(user.rol === "entrenador" ? "/trainer" : "/");
       } else {
+        console.log('User registration incomplete, redirecting to complete registration');
         setLocation("/complete-registration");
       }
     }
   }, [user, setLocation]);
+
+  // Don't render form if user is authenticated
+  if (user) {
+    return <div className="min-h-screen flex items-center justify-center">
+      <div className="text-center">
+        <p>Redirigiendo...</p>
+      </div>
+    </div>;
+  }
 
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
