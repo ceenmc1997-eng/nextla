@@ -882,6 +882,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
           </CardContent>
         </Card>
       )}
-    
+    </div>
   );
+}
 }
