@@ -157,6 +157,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Rutas para dietas completadas
+  app.get("/api/dietas/completadas/:userId", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (req.user.id !== userId && req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
+      const dietasCompletadas = await storage.getDietasCompletadas(userId);
+      res.json(dietasCompletadas);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener dietas completadas" });
+    }
+  });
+
+  app.post("/api/dietas/completar", requireAuth, async (req, res) => {
+    try {
+      const { usuarioId, dietaAsignadaId, fecha, notas } = req.body;
+      
+      // Verificar que el usuario solo pueda marcar sus propias dietas
+      if (req.user.id !== usuarioId) {
+        return res.status(403).json({ message: "Solo puedes marcar tus propias dietas" });
+      }
+
+      const dietaCompletada = await storage.marcarDietaCompletada({
+        usuarioId,
+        dietaAsignadaId,
+        fecha: new Date(fecha),
+        completada: true,
+        notas: notas || null
+      });
+      
+      res.status(201).json(dietaCompletada);
+    } catch (error) {
+      res.status(500).json({ message: "Error al marcar dieta como completada" });
+    }
+  });
+
   // Rutas de progreso
   app.get("/api/progreso/:userId", requireAuth, async (req, res) => {
     try {

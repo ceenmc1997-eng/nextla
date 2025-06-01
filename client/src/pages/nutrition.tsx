@@ -670,3 +670,386 @@ export default function Nutrition() {
     </div>
   );
 }
+
+// Componente para vista de usuario
+function UserNutritionView({ user }: { user: User }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [showDietDetails, setShowDietDetails] = useState(false);
+  const [selectedDietForDay, setSelectedDietForDay] = useState<any>(null);
+
+  const { data: dietas, isLoading: dietasLoading } = useQuery({
+    queryKey: ["/api/dietas/usuario", user.id],
+    enabled: !!user.id
+  });
+
+  const { data: dietasCompletadas } = useQuery({
+    queryKey: ["/api/dietas/completadas", user.id],
+    enabled: !!user.id
+  });
+
+  const completarDietaMutation = useMutation({
+    mutationFn: async (data: { dietaAsignadaId: number; fecha: Date; notas?: string }) => {
+      return await apiRequest("/api/dietas/completar", {
+        method: "POST",
+        body: JSON.stringify({
+          ...data,
+          usuarioId: user.id,
+          fecha: data.fecha.toISOString()
+        })
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Dieta completada",
+        description: "Has marcado la dieta del día como completada"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas/completadas", user.id] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo marcar la dieta como completada",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Generar días de la semana para el calendario
+  const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
+  const weekEnd = endOfWeek(selectedDate, { weekStartsOn: 1 });
+  const weekDays = eachDayOfInterval({ start: weekStart, end: weekEnd });
+
+  const getDietForDate = (date: Date) => {
+    if (!dietas) return null;
+    
+    return dietas.find((dietaAsig: any) => {
+      const fechaInicio = dietaAsig.fechaInicio ? new Date(dietaAsig.fechaInicio) : null;
+      const fechaFin = dietaAsig.fechaFin ? new Date(dietaAsig.fechaFin) : null;
+      
+      if (fechaInicio && date < startOfDay(fechaInicio)) return false;
+      if (fechaFin && date > startOfDay(fechaFin)) return false;
+      
+      return dietaAsig.activa;
+    });
+  };
+
+  const isDietCompleted = (date: Date, dietaAsignadaId: number) => {
+    if (!dietasCompletadas) return false;
+    
+    return dietasCompletadas.some((completada: any) => 
+      completada.dietaAsignadaId === dietaAsignadaId && 
+      isSameDay(new Date(completada.fecha), date)
+    );
+  };
+
+  const shouldShowAlert = (date: Date, dietaAsignadaId: number) => {
+    const isPast = isBefore(date, startOfDay(new Date())) && !isToday(date);
+    const isCompleted = isDietCompleted(date, dietaAsignadaId);
+    return isPast && !isCompleted;
+  };
+
+  const handleCompleteDiet = (dietaAsignadaId: number, fecha: Date) => {
+    completarDietaMutation.mutate({
+      dietaAsignadaId,
+      fecha,
+      notas: ""
+    });
+  };
+
+  const viewDietDetails = (date: Date) => {
+    const diet = getDietForDate(date);
+    if (diet) {
+      setSelectedDietForDay({ ...diet, selectedDate: date });
+      setShowDietDetails(true);
+    }
+  };
+
+  const dietaHoy = getDietForDate(new Date());
+
+  return (
+    <div className="container mx-auto p-4 space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-3xl font-bold">Mi Nutrición</h1>
+          <p className="text-muted-foreground">Sigue tu plan de alimentación diario</p>
+        </div>
+      </div>
+
+      {/* Alerta si hay dietas sin completar */}
+      {dietas && dietas.some((dietaAsig: any) => {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        return shouldShowAlert(yesterday, dietaAsig.id);
+      }) && (
+        <Alert className="border-orange-200 bg-orange-50">
+          <AlertTriangle className="h-4 w-4 text-orange-600" />
+          <AlertDescription className="text-orange-800">
+            Tienes dietas de días anteriores sin marcar como completadas. Puedes marcarlas desde el calendario.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {/* Dieta de hoy */}
+      {dietaHoy ? (
+        <Card className="border-primary/20">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-xl">{dietaHoy.dieta?.nombre}</CardTitle>
+                <p className="text-muted-foreground">Plan de hoy</p>
+              </div>
+              <div className="flex items-center gap-2">
+                {isDietCompleted(new Date(), dietaHoy.id) ? (
+                  <Badge className="bg-green-100 text-green-800 border-green-200">
+                    <CheckCircle className="h-3 w-3 mr-1" />
+                    Completada
+                  </Badge>
+                ) : (
+                  <Button
+                    onClick={() => handleCompleteDiet(dietaHoy.id, new Date())}
+                    disabled={completarDietaMutation.isPending}
+                    size="sm"
+                  >
+                    <Check className="h-4 w-4 mr-2" />
+                    Marcar Completada
+                  </Button>
+                )}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => viewDietDetails(new Date())}
+                >
+                  <Eye className="h-4 w-4 mr-2" />
+                  Ver Detalles
+                </Button>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="flex items-center gap-2">
+                <Target className="h-4 w-4 text-primary" />
+                <span className="text-sm">
+                  <strong>{dietaHoy.dieta?.objetivoCaloriasdiarias || 0}</strong> calorías objetivo
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Utensils className="h-4 w-4 text-primary" />
+                <span className="text-sm">
+                  <strong>{dietaHoy.dieta?.comidas?.length || 0}</strong> comidas planificadas
+                </span>
+              </div>
+            </div>
+            
+            {dietaHoy.dieta?.comidas && (
+              <div className="mt-4">
+                <h4 className="font-semibold mb-2">Comidas de Hoy</h4>
+                <div className="grid gap-2">
+                  {dietaHoy.dieta.comidas.map((comida: any, index: number) => (
+                    <div key={index} className="flex items-center justify-between p-2 bg-muted/30 rounded">
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-3 w-3 text-muted-foreground" />
+                        <span className="capitalize font-medium">{comida.tipo}</span>
+                        <span className="text-sm text-muted-foreground">- {comida.nombre}</span>
+                      </div>
+                      <span className="text-xs text-muted-foreground">{comida.calorias} cal</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardContent className="p-6 text-center">
+            <ChefHat className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+            <h3 className="text-lg font-semibold mb-2">Sin dieta para hoy</h3>
+            <p className="text-muted-foreground">
+              No tienes una dieta asignada para el día de hoy.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Calendario semanal */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <CalendarIcon className="h-5 w-5" />
+            Calendario de Dietas
+          </CardTitle>
+          <p className="text-sm text-muted-foreground">
+            Semana del {format(weekStart, "d 'de' MMMM", { locale: es })} al {format(weekEnd, "d 'de' MMMM", { locale: es })}
+          </p>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-7 gap-2">
+            {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
+              <div key={day} className="text-center text-sm font-medium text-muted-foreground p-2">
+                {day}
+              </div>
+            ))}
+            
+            {weekDays.map((day) => {
+              const dietForDay = getDietForDate(day);
+              const isCompleted = dietForDay ? isDietCompleted(day, dietForDay.id) : false;
+              const hasAlert = dietForDay ? shouldShowAlert(day, dietForDay.id) : false;
+              const isTodayDate = isToday(day);
+              
+              return (
+                <div
+                  key={day.toISOString()}
+                  className={cn(
+                    "p-3 rounded-lg border transition-colors cursor-pointer",
+                    isTodayDate ? "bg-primary text-primary-foreground border-primary" : "border-border hover:bg-muted",
+                    dietForDay ? "border-green-300" : "",
+                    hasAlert ? "border-orange-300 bg-orange-50" : ""
+                  )}
+                  onClick={() => dietForDay && viewDietDetails(day)}
+                >
+                  <div className="text-center">
+                    <div className="font-medium">{format(day, "d")}</div>
+                    
+                    {dietForDay && (
+                      <div className="mt-1 space-y-1">
+                        <div className="text-xs truncate">{dietForDay.dieta?.nombre}</div>
+                        
+                        <div className="flex justify-center">
+                          {isCompleted ? (
+                            <CheckCircle className="h-4 w-4 text-green-600" />
+                          ) : hasAlert ? (
+                            <AlertTriangle className="h-4 w-4 text-orange-600" />
+                          ) : isTodayDate ? (
+                            <Clock className="h-4 w-4" />
+                          ) : (
+                            <div className="w-2 h-2 bg-primary rounded-full"></div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          
+          <div className="flex items-center justify-center gap-6 mt-4 text-xs text-muted-foreground">
+            <div className="flex items-center gap-1">
+              <div className="w-3 h-3 bg-primary rounded-full"></div>
+              <span>Hoy</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <CheckCircle className="h-3 w-3 text-green-600" />
+              <span>Completada</span>
+            </div>
+            <div className="flex items-center gap-1">
+              <AlertTriangle className="h-3 w-3 text-orange-600" />
+              <span>Pendiente</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Dialog de detalles de dieta */}
+      <Dialog open={showDietDetails} onOpenChange={setShowDietDetails}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-between">
+              <span>{selectedDietForDay?.dieta?.nombre}</span>
+              <Badge variant="outline">
+                {format(selectedDietForDay?.selectedDate || new Date(), "EEEE, d 'de' MMMM", { locale: es })}
+              </Badge>
+            </DialogTitle>
+            {selectedDietForDay?.dieta?.descripcion && (
+              <p className="text-muted-foreground">{selectedDietForDay.dieta.descripcion}</p>
+            )}
+          </DialogHeader>
+          
+          {selectedDietForDay && (
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-muted/30 rounded-lg">
+                <div className="flex items-center gap-4 text-sm">
+                  <div className="flex items-center gap-1">
+                    <Target className="h-4 w-4" />
+                    <span>{selectedDietForDay.dieta?.objetivoCaloriasdiarias || 0} cal</span>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Utensils className="h-4 w-4" />
+                    <span>{selectedDietForDay.dieta?.comidas?.length || 0} comidas</span>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  {isDietCompleted(selectedDietForDay.selectedDate, selectedDietForDay.id) ? (
+                    <Badge className="bg-green-100 text-green-800 border-green-200">
+                      <CheckCircle className="h-3 w-3 mr-1" />
+                      Completada
+                    </Badge>
+                  ) : (
+                    <Button
+                      onClick={() => handleCompleteDiet(selectedDietForDay.id, selectedDietForDay.selectedDate)}
+                      disabled={completarDietaMutation.isPending}
+                      size="sm"
+                    >
+                      <Check className="h-4 w-4 mr-2" />
+                      Marcar Completada
+                    </Button>
+                  )}
+                </div>
+              </div>
+              
+              {selectedDietForDay.dieta?.comidas && (
+                <div>
+                  <h4 className="font-semibold mb-3">Plan de Comidas</h4>
+                  <div className="space-y-4">
+                    {selectedDietForDay.dieta.comidas.map((comida: any, index: number) => (
+                      <Card key={index} className="border-l-4 border-l-primary">
+                        <CardContent className="p-4">
+                          <div className="flex justify-between items-start mb-2">
+                            <div>
+                              <h5 className="font-semibold">{comida.nombre}</h5>
+                              <Badge variant="outline" className="text-xs capitalize">{comida.tipo}</Badge>
+                            </div>
+                            <div className="text-right text-sm">
+                              <div className="font-semibold">{comida.calorias} cal</div>
+                              <div className="text-muted-foreground text-xs">
+                                P: {comida.proteinas}g | C: {comida.carbohidratos}g | G: {comida.grasas}g
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <Separator className="my-3" />
+                          
+                          <div className="space-y-2 text-sm">
+                            <div>
+                              <strong>Ingredientes:</strong>
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {comida.ingredientes?.map((ingrediente: string, i: number) => (
+                                  <Badge key={i} variant="secondary" className="text-xs">
+                                    {ingrediente}
+                                  </Badge>
+                                ))}
+                              </div>
+                            </div>
+                            
+                            <div>
+                              <strong>Preparación:</strong>
+                              <p className="mt-1 text-muted-foreground">{comida.instrucciones}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

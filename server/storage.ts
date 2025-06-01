@@ -40,6 +40,10 @@ export interface IStorage {
   getDietasUsuario(usuarioId: number): Promise<any[]>;
   asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
 
+  // Dietas completadas
+  getDietasCompletadas(usuarioId: number): Promise<any[]>;
+  marcarDietaCompletada(data: { usuarioId: number; dietaAsignadaId: number; fecha: Date; completada: boolean; notas?: string | null }): Promise<any>;
+
   // Progreso
   getProgreso(usuarioId: number): Promise<Progreso[]>;
   createProgreso(progreso: InsertProgreso): Promise<Progreso>;
@@ -64,6 +68,7 @@ export class MemStorage implements IStorage {
   private rutinasAsignadas: Map<number, any>;
   private dietas: Map<number, Dieta>;
   private dietasAsignadas: Map<number, any>;
+  private dietasCompletadas: Map<number, any>;
   private progresos: Map<number, Progreso>;
   private mensajes: Map<number, Mensaje>;
   private eventos: Map<number, CalendarioEvento>;
@@ -74,6 +79,7 @@ export class MemStorage implements IStorage {
   private currentRutinaAsignadaId: number = 1;
   private currentDietaId: number = 1;
   private currentDietaAsignadaId: number = 1;
+  private currentDietaCompletadaId: number = 1;
   private currentProgresoId: number = 1;
   private currentMensajeId: number = 1;
   private currentEventoId: number = 1;
@@ -86,6 +92,7 @@ export class MemStorage implements IStorage {
     this.rutinasAsignadas = new Map();
     this.dietas = new Map();
     this.dietasAsignadas = new Map();
+    this.dietasCompletadas = new Map();
     this.progresos = new Map();
     this.mensajes = new Map();
     this.eventos = new Map();
@@ -586,6 +593,23 @@ export class MemStorage implements IStorage {
     }
 
     return eventos.sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+  }
+
+  // Implementación de métodos de dietas completadas
+  async getDietasCompletadas(usuarioId: number): Promise<any[]> {
+    return Array.from(this.dietasCompletadas.values())
+      .filter(completada => completada.usuarioId === usuarioId);
+  }
+
+  async marcarDietaCompletada(data: { usuarioId: number; dietaAsignadaId: number; fecha: Date; completada: boolean; notas?: string | null }): Promise<any> {
+    const id = this.currentDietaCompletadaId++;
+    const dietaCompletada = {
+      id,
+      ...data,
+      fechaCompletado: new Date()
+    };
+    this.dietasCompletadas.set(id, dietaCompletada);
+    return dietaCompletada;
   }
 }
 
