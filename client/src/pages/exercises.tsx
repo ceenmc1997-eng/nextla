@@ -27,7 +27,7 @@ import {
   Timer,
   TrendingUp
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react"; // Import useEffect
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
 
@@ -44,6 +44,8 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
   const [selectedEquipment, setSelectedEquipment] = useState<string>("all");
   const [selectedExercise, setSelectedExercise] = useState<any>(null);
   const [activeTab, setActiveTab] = useState("categories");
+  const [page, setPage] = useState(1); // Track the current page
+  const [exercisesPerPage] = useState(10); // Number of exercises per page
 
   if (!user) {
     setLocation("/auth");
@@ -68,7 +70,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
       if (selectedCategory !== "all") params.append("categoriaId", selectedCategory);
       if (selectedDifficulty !== "all") params.append("dificultad", selectedDifficulty);
       if (selectedEquipment !== "all") params.append("equipamiento", selectedEquipment);
-      
+
       return fetch(`/api/ejercicios?${params.toString()}`).then(res => res.json());
     }
   });
@@ -79,6 +81,26 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
     ejercicio.descripcion?.toLowerCase().includes(searchTerm.toLowerCase()) ||
     ejercicio.parteCuerpo?.toLowerCase().includes(searchTerm.toLowerCase())
   );
+  
+  // Paginación
+  const indexOfLastExercise = page * exercisesPerPage;
+  const indexOfFirstExercise = indexOfLastExercise - exercisesPerPage;
+  const displayedEjercicios = filteredEjercicios.slice(indexOfFirstExercise, indexOfLastExercise);
+
+  // Load more when scrolling reaches the bottom
+  const handleScroll = () => {
+    if (
+      window.innerHeight + document.documentElement.scrollTop ===
+      document.documentElement.offsetHeight
+    ) {
+      setPage((prevPage) => prevPage + 1);
+    }
+  };
+
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const getDifficultyColor = (dificultad: string) => {
     switch (dificultad) {
@@ -110,7 +132,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
       'HIIT': <Zap className="w-6 h-6" />,
       'Yoga': <Heart className="w-6 h-6" />
     };
-    
+
     return iconMap[categoria.nombre] || <Activity className="w-6 h-6" />;
   };
 
@@ -134,7 +156,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
                   </div>
                 </DialogTitle>
               </DialogHeader>
-              
+
               <div className="flex items-center gap-2 mt-4">
                 <Badge className={`${getDifficultyColor(selectedExercise.dificultad)} bg-white/20 text-white border-white/30`}>
                   {selectedExercise.dificultad}
@@ -146,7 +168,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
                 )}
               </div>
             </div>
-            
+
             <ScrollArea className="max-h-[60vh] p-6">
               <div className="space-y-6">
                 {/* Estadísticas del ejercicio */}
@@ -160,7 +182,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
                       <div className="text-xs text-blue-500 font-medium">minutos</div>
                     </div>
                   )}
-                  
+
                   {selectedExercise.calorias && (
                     <div className="text-center p-4 bg-orange-50 rounded-2xl">
                       <Flame className="w-6 h-6 text-orange-600 mx-auto mb-2" />
@@ -170,7 +192,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
                       <div className="text-xs text-orange-500 font-medium">calorías</div>
                     </div>
                   )}
-                  
+
                   {selectedExercise.series && (
                     <div className="text-center p-4 bg-green-50 rounded-2xl">
                       <Repeat className="w-6 h-6 text-green-600 mx-auto mb-2" />
@@ -250,7 +272,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
-          
+
           <div className="flex gap-3 overflow-x-auto pb-2">
             <Select value={selectedCategory} onValueChange={setSelectedCategory}>
               <SelectTrigger className="min-w-[120px] rounded-xl h-10 border-gray-200">
@@ -265,7 +287,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
                 ))}
               </SelectContent>
             </Select>
-            
+
             <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
               <SelectTrigger className="min-w-[120px] rounded-xl h-10 border-gray-200">
                 <SelectValue placeholder="Dificultad" />
@@ -295,7 +317,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
 
         {/* Lista de ejercicios */}
         <div className="space-y-3">
-          {filteredEjercicios.map((ejercicio: any) => {
+          {displayedEjercicios.map((ejercicio: any) => {
             const categoria = categorias.find((c: any) => c.id === ejercicio.categoriaId);
             return (
               <Card 
@@ -311,7 +333,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
                         <Dumbbell className="w-8 h-8" />
                       </div>
                     </div>
-                    
+
                     {/* Información del ejercicio */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between mb-2">
@@ -320,7 +342,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
                         </h3>
                         <ChevronRight className="w-5 h-5 text-gray-400 flex-shrink-0 mt-1" />
                       </div>
-                      
+
                       {/* Badges */}
                       <div className="flex items-center gap-2 mb-2">
                         <Badge className={`${getDifficultyColor(ejercicio.dificultad)} border text-xs font-medium`}>
@@ -337,7 +359,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
                           </Badge>
                         )}
                       </div>
-                      
+
                       {/* Descripción */}
                       {ejercicio.descripcion && (
                         <p className="text-sm text-gray-600 line-clamp-2 leading-relaxed">
@@ -364,7 +386,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
   }
 
   return (
-    
+
 <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-indigo-50">
   <MobileHeader user={user} />
 
@@ -434,7 +456,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
 
       {/* Lista de ejercicios */}
       <div className="space-y-3">
-        {filteredEjercicios.map((ejercicio: any) => {
+        {displayedEjercicios.map((ejercicio: any) => {
           const categoria = categorias.find((c: any) => c.id === ejercicio.categoriaId);
           return (
             <Card 
