@@ -28,9 +28,15 @@ export default function LiveChatWidget() {
   const { sendMessage: sendWebSocketMessage, isConnected } = useWebSocket(user?.id || 0);
 
   // Solo mostrar para entrenadores
+  console.log("LiveChatWidget - User:", user);
+  console.log("LiveChatWidget - User role:", user?.rol);
+  
   if (!user || user.rol !== "entrenador") {
+    console.log("LiveChatWidget - Not showing: user not trainer");
     return null;
   }
+  
+  console.log("LiveChatWidget - Showing widget for trainer");
 
   // Queries
   const { data: conversaciones = [], isLoading: loadingConversaciones } = useQuery({
