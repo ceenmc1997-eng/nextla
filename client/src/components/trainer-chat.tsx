@@ -30,13 +30,30 @@ export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
     refetchInterval: 30000, // Actualizar cada 30 segundos
   });
 
+  // Mensajes aleatorios del entrenador
+  const trainerMessages = [
+    "¡Excelente progreso esta semana! Recuerda mantener la hidratación y descansar bien. 💪",
+    "¡Sigue así! Tu dedicación está dando excelentes resultados. No olvides estirar después de cada sesión. 🔥",
+    "Hoy es un gran día para superar tus límites. Confío en tu capacidad para lograrlo. ⚡",
+    "Tu constancia es inspiradora. Recuerda que cada pequeño paso te acerca más a tu objetivo. 🎯",
+    "¡Increíble trabajo! La disciplina que muestras es la clave del éxito. Mantén el ritmo. 🏆"
+  ];
+
+  // Función para obtener mensaje basado en el día
+  const getDailyMessage = () => {
+    const today = new Date();
+    const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+    const messageIndex = dayOfYear % trainerMessages.length;
+    return trainerMessages[messageIndex];
+  };
+
   const trainer = {
     id: trainerId,
     name: "Entrenador NextLevel",
     role: "Entrenador Personal Certificado",
     isOnline: trainerStatus?.online || false,
     lastSeen: trainerStatus?.lastSeen,
-    lastMessage: "¡Excelente progreso esta semana! Recuerda mantener la hidratación y descansar bien. 💪",
+    lastMessage: getDailyMessage(),
     lastMessageTime: "Hace 2 horas",
     avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face"
   };

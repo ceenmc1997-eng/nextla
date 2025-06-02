@@ -539,19 +539,51 @@ export class MemStorage implements IStorage {
     if (insertUser.rol !== "entrenador") {
       const entrenadorId = 999; // ID del entrenador principal
 
-      // Initial trainer message
-      await this.iniciarConversacionConUsuario(
-        entrenadorId,
-        id,
-        `¡Hola ${insertUser.nombre}! Soy tu entrenador personal. Estoy aquí para ayudarte a alcanzar tus objetivos fitness.`
-      );
+      // Mensajes iniciales aleatorios del entrenador
+    const welcomeMessages = [
+      [
+        "¡Hola! Soy tu entrenador personal. Estoy aquí para ayudarte a alcanzar tus objetivos fitness.",
+        "He revisado tu perfil y veo que quieres perder peso. Te ayudaré a crear un plan personalizado."
+      ],
+      [
+        "¡Bienvenido a NextLevel! Soy tu entrenador y juntos lograremos resultados increíbles.",
+        "Vi que tu objetivo es perder peso. Tengo experiencia ayudando a personas como tú a conseguir sus metas."
+      ],
+      [
+        "¡Hola! Me da mucho gusto ser tu entrenador personal en esta aventura fitness.",
+        "Después de revisar tu información, ya tengo algunas ideas para tu plan de entrenamiento personalizado."
+      ],
+      [
+        "¡Saludos! Soy tu entrenador NextLevel y estoy emocionado de trabajar contigo.",
+        "Tu perfil muestra que estás determinado a perder peso. ¡Esa actitud es el primer paso hacia el éxito!"
+      ],
+      [
+        "¡Hola! Bienvenido al equipo NextLevel. Seré tu guía en este camino hacia una mejor versión de ti.",
+        "He analizado tus objetivos y experiencia. Prepárate para un plan que se adapte perfectamente a ti."
+      ]
+    ];
 
-      // Second trainer message based on user objective
-      await this.iniciarConversacionConUsuario(
-        entrenadorId,
-        id,
-        `He revisado tu perfil y veo que quieres ${insertUser.objetivo}. Te ayudaré a crear un plan personalizado.`
-      );
+    // Seleccionar mensajes basados en el día de registro
+    const today = new Date();
+    const dayOfYear = Math.floor((today - new Date(today.getFullYear(), 0, 0)) / (1000 * 60 * 60 * 24));
+    const messageSet = welcomeMessages[dayOfYear % welcomeMessages.length];
+
+    // Crear mensajes iniciales
+    await this.createMensaje({
+      conversacionId: `${id}-999`,
+      remitenteId: 999,
+      destinatarioId: id,
+      mensaje: messageSet[0],
+      tipo: "texto"
+    });
+
+    await this.createMensaje({
+      conversacionId: `${id}-999`,
+      remitenteId: 999,
+      destinatarioId: id,
+      mensaje: messageSet[1],
+      tipo: "texto"
+    });
     }
 
     return user;
@@ -773,7 +805,8 @@ export class MemStorage implements IStorage {
     }
 
     const updatedProgreso = { ...progreso, ...data };
-    this.progresos.set(id, updatedProgreso);
+    ```text
+this.progresos.set(id, updatedProgreso);
     return updatedProgreso;
   }
 
