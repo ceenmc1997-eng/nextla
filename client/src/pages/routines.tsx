@@ -873,8 +873,19 @@ export default function RoutinesPage() {
                           onClick={() => setSelectedExercise(ejercicio)}>
                       <CardContent className="p-4">
                         <div className="flex items-center space-x-4">
-                          <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
-                            <Activity className="w-8 h-8 text-white" />
+                          {/* Imagen del ejercicio o ícono con gradiente */}
+                          <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
+                            {ejercicio.imagenUrl ? (
+                              <img 
+                                src={ejercicio.imagenUrl} 
+                                alt={ejercicio.nombre}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
+                                <Activity className="w-8 h-8 text-white" />
+                              </div>
+                            )}
                           </div>
 
                           <div className="flex-1 min-w-0">
