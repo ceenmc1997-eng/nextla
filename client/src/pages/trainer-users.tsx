@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useWebSocket } from "@/hooks/use-websocket";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import MobileHeader from "@/components/mobile-header";
@@ -120,8 +121,24 @@ export default function TrainerUsersPage() {
       return response;
     },
     enabled: !!user,
-    refetchInterval: 5000, // Actualizar cada 5 segundos
+    refetchInterval: 3000, // Actualizar cada 3 segundos
+    refetchIntervalInBackground: true,
+    staleTime: 0, // Considerar datos como obsoletos inmediatamente
   });
+
+  // WebSocket para actualizaciones en tiempo real
+  const { lastMessage } = useWebSocket(user?.id);
+
+  // Actualizar conteos cuando llegan nuevos mensajes via WebSocket
+  useEffect(() => {
+    if (lastMessage && lastMessage.type === "new_message") {
+      console.log("Nuevo mensaje detectado via WebSocket, invalidando queries...");
+      // Invalidar inmediatamente la query de mensajes no leídos
+      queryClient.invalidateQueries({
+        queryKey: ["/api/mensajes/no-leidos-todos"]
+      });
+    }
+  }, [lastMessage, queryClient]);
 
   // Filtrar usuarios (solo mostrar usuarios, no entrenadores)
   const filteredUsers = usuarios.filter(usuario => {

@@ -526,198 +526,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Rutas de mensajes
-  app.get("/api/mensajes", requireAuth, async (req, res) => {
-    try {
-      const userId = req.user.id;
-      let conversacionId = req.query.conversacionId as string;
-
-      // Si no se proporciona conversationId, crear uno automático con el entrenador
-      if (!conversacionId) {
-        const entrenadorId = 999; // ID del entrenador por defecto
-        conversacionId = `${userId}-${entrenadorId}`;
-      }
-
-      const [usuarioId, entrenadorId] = conversacionId.split("-").map(Number);
-
-      if (req.user.id !== usuarioId && req.user.id !== entrenadorId) {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-
-      const mensajes = await storage.getMensajes(conversacionId);
-      console.log(`Retornando ${mensajes.length} mensajes para conversación ${conversacionId}`);
-      res.json(mensajes);
-    } catch (error) {
-      console.error("Error al obtener mensajes:", error);
-      res.status(500).json({ message: "Error al obtener mensajes" });
-    }
-  });
-
-  // Ruta para obtener lista de conversaciones del entrenador
-  app.get("/api/conversaciones", requireTrainer, async (req, res) => {
-    try {
-      const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
-      res.json(conversaciones);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener conversaciones" });
-    }
-  });
-
-  // Ruta para que el entrenador inicie conversación con un usuario
-  app.post("/api/conversaciones/iniciar", requireTrainer, async (req, res) => {
-    try {
-      const { usuarioId, mensaje } = req.body;
-
-      if (!usuarioId || !mensaje) {
-        return res.status(400).json({ message: "Usuario ID y mensaje son requeridos" });
-      }
-
-      const nuevoMensaje = await storage.iniciarConversacionConUsuario(
-        req.user.id, 
-        usuarioId, 
-        mensaje
-      );
-
-      // Crear notificación para el usuario
-      await storage.createNotificacion({
-        usuarioId: usuarioId,
-        tipo: "mensaje_entrenador",
-        titulo: "Nuevo mensaje de tu entrenador",
-        mensaje: `Tu entrenador te ha enviado un mensaje`,
-        leida: false,
-        accionUrl: `/coach?conversation=${usuarioId}-${req.user.id}`
-      });
-
-      // Notificar via WebSocket
-      if (clients.has(usuarioId)) {
-        const clientWs = clients.get(usuarioId);
-        if (clientWs && clientWs.readyState === WebSocket.OPEN) {
-          clientWs.send(JSON.stringify({
-            type: "new_message",
-            mensaje: nuevoMensaje,
-            conversacion: `${usuarioId}-${req.user.id}`
-          }));
-        }
-      }
-
-      res.status(201).json(nuevoMensaje);
-    } catch (error) {
-      console.error("Error iniciando conversación:", error);
-      res.status(500).json({ message: "Error al iniciar conversación" });
-    }
-  });
-
-  // Ruta para subir archivos al chat
-  app.post("/api/chat/upload", requireAuth, (req, res) => {
-    chatUpload.single('file')(req, res, (err) => {
-      if (err) {
-        console.error("Error en upload de archivo:", err.message);
-        return res.status(400).json({ 
-          message: err.message || "Error al subir archivo",
-          details: err.toString()
-        });
-      }
-
-      if (!req.file) {
-        return res.status(400).json({ message: "No se proporcionó archivo" });
-      }
-
-      console.log("Archivo subido exitosamente:", {
-        filename: req.file.filename,
-        originalname: req.file.originalname,
-        mimetype: req.file.mimetype,
-        size: req.file.size
-      });
-
-      const processAudioConversion = async () => {
-        let finalFileName = req.file!.filename;
-        let finalFilePath = `/uploads/chat/${req.file!.filename}`;
-        let tipo = 'archivo';
-        
-        if (req.file!.mimetype.startsWith('image/')) {
-          tipo = 'imagen';
-        } else if (req.file!.mimetype.startsWith('video/')) {
-          tipo = 'video';
-        } else if (req.file!.mimetype.startsWith('audio/') || req.file!.originalname.includes('grabacion-')) {
-          tipo = 'audio';
-          
-          // Convertir WebM a MP3 para mejor compatibilidad móvil
-          if (req.file!.mimetype === 'audio/webm' || req.file!.originalname.includes('.webm')) {
-            console.log("🔄 Convirtiendo archivo WebM a MP3 para compatibilidad móvil...");
-            
-            try {
-              const inputPath = path.join(chatDir, req.file!.filename);
-              const mp3FileName = req.file!.filename.replace(/\.(webm|wav|ogg)$/i, '.mp3');
-              const outputPath = path.join(chatDir, mp3FileName);
-              
-              await new Promise<void>((resolve, reject) => {
-                ffmpeg(inputPath)
-                  .toFormat('mp3')
-                  .audioBitrate(128)
-                  .audioCodec('libmp3lame')
-                  .on('end', () => {
-                    console.log("✅ Conversión a MP3 completada");
-                    // Eliminar archivo WebM original
-                    try {
-                      fs.unlinkSync(inputPath);
-                    } catch (unlinkError) {
-                      console.log("Archivo original ya eliminado o no encontrado");
-                    }
-                    resolve();
-                  })
-                  .on('error', (error) => {
-                    console.error("❌ Error en conversión a MP3:", error);
-                    reject(error);
-                  })
-                  .save(outputPath);
-              });
-              
-              finalFileName = mp3FileName;
-              finalFilePath = `/uploads/chat/${mp3FileName}`;
-              
-            } catch (conversionError) {
-              console.error("Error convirtiendo a MP3:", conversionError);
-              // Si falla la conversión, mantener el archivo original
-            }
-          }
-        } else if (req.file!.mimetype === 'application/pdf' || 
-                   req.file!.mimetype === 'text/plain' || 
-                   req.file!.mimetype === 'application/msword' || 
-                   req.file!.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-                   req.file!.mimetype === 'application/vnd.ms-excel' ||
-                   req.file!.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-          tipo = 'documento';
-        }
-
-        // Detectar audio por extensión si el MIME type no es claro
-        const audioExtensions = /\.(mp3|wav|m4a|webm|ogg|aac|opus)$/i;
-        if (audioExtensions.test(req.file!.originalname)) {
-          tipo = 'audio';
-        }
-
-        const response = { 
-          url: finalFilePath,
-          tipo: tipo,
-          nombre: req.file!.originalname,
-          tamaño: req.file!.size
-        };
-
-        console.log("Enviando respuesta de upload:", response);
-        res.json(response);
-      };
-
-      processAudioConversion().catch(error => {
-        console.error("Error procesando archivo:", error);
-        res.status(500).json({ 
-          message: "Error al procesar archivo",
-          error: error instanceof Error ? error.message : String(error)
-        });
-      });
-    });
-  });
-
   // Crear mensaje
-  app.post("/api/mensajes", requireAuth, async (req: any, res) => {
+  app.post("/api/mensajes", requireAuth, async (req, res) => {
     try {
       const { conversacionId, destinatarioId, mensaje, tipo = "texto", archivoUrl, nombreArchivo, tamañoArchivo } = req.body;
       const userId = req.user.id;
@@ -958,7 +768,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rutina = await storage.actualizarEjercicioCompletado(
         parseInt(rutinaCompletadaId), 
         parseInt(ejercicioId), 
-        completado
+        ```text
+completado
       );
       res.json(rutina);
     } catch (error) {
@@ -1349,6 +1160,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error completing exercise:", error);
       res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Crear mensaje
+  app.post("/api/mensajes", requireAuth, async (req, res) => {
+    try {
+      const messageData = {
+        conversacionId: req.body.conversacionId,
+        destinatarioId: req.body.destinatarioId,
+        mensaje: req.body.mensaje,
+        tipo: req.body.tipo || 'texto',
+        userId: req.user.id
+      };
+
+      console.log("Creating message:", messageData);
+
+      const newMessage = await storage.createMensaje(messageData);
+      console.log("Message created:", newMessage);
+
+      // Notificar via WebSocket a TODOS los usuarios conectados para actualizar conteos
+      if (clients) {
+        clients.forEach((socket, userId) => {
+          if (socket && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify({
+              type: "new_message",
+              mensaje: newMessage,
+              remitenteId: req.user.id,
+              destinatarioId: messageData.destinatarioId
+            }));
+          }
+        });
+        console.log(`Mensaje notificado via WebSocket a todos los usuarios conectados`);
+      }
+
+      res.status(201).json(newMessage);
+    } catch (error) {
+      console.error("Error creating message:", error);
+      res.status(500).json({ message: "Error al crear mensaje" });
     }
   });
 
