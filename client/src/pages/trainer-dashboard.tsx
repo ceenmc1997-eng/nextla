@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+import TrainerIntercomChat from "@/components/trainer-intercom-chat";
 
 export default function TrainerDashboard() {
   const { user } = useAuth();
@@ -477,6 +478,7 @@ export default function TrainerDashboard() {
       </main>
 
       <BottomNavigation currentPath="/trainer" />
+      <TrainerIntercomChat />
     </div>
   );
 }
