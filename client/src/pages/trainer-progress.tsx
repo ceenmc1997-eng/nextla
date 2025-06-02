@@ -487,6 +487,54 @@ export default function TrainerProgress() {
                         </span>
                       </div>
                     </div>
+                    
+                    {/* Notas de progreso de los últimos 15 días */}
+                    {(() => {
+                      const hace15Dias = new Date();
+                      hace15Dias.setDate(hace15Dias.getDate() - 15);
+                      
+                      const notasRecientes = progresoUsuario
+                        .filter(p => p.notas && new Date(p.fecha) >= hace15Dias)
+                        .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
+                        .slice(0, 5); // Mostrar máximo 5 notas más recientes
+                      
+                      return notasRecientes.length > 0 ? (
+                        <div className="bg-white rounded-lg p-3 mt-3 border-l-4 border-purple-500">
+                          <h4 className="font-semibold text-gray-900 mb-2 text-sm flex items-center">
+                            <svg className="w-4 h-4 mr-1 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                            </svg>
+                            Notas de progreso (últimos 15 días)
+                          </h4>
+                          <div className="space-y-2 max-h-32 overflow-y-auto">
+                            {notasRecientes.map((item, index) => (
+                              <div key={index} className="bg-purple-50 rounded-lg p-2">
+                                <div className="flex items-start justify-between">
+                                  <p className="text-xs text-gray-700 leading-relaxed flex-1">
+                                    "{item.notas}"
+                                  </p>
+                                  <div className="ml-2 flex-shrink-0">
+                                    <span className="text-xs text-purple-600 font-medium">
+                                      {item.peso}kg
+                                    </span>
+                                  </div>
+                                </div>
+                                <p className="text-xs text-gray-500 mt-1">
+                                  {format(new Date(item.fecha), 'dd/MM/yyyy', { locale: es })}
+                                </p>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="bg-gray-50 rounded-lg p-3 mt-3 text-center">
+                          <svg className="w-8 h-8 text-gray-300 mx-auto mb-1" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                          </svg>
+                          <p className="text-xs text-gray-500">Sin notas en los últimos 15 días</p>
+                        </div>
+                      );
+                    })()}
                   </div>
                 ) : (
                   <div className="text-center py-6">
