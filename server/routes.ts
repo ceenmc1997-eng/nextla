@@ -837,9 +837,9 @@ completado
         setTimeout(async () => {
           try {
             await storage.marcarDiaActivo(user.id);
-            console.log(`Day marked as active for user ${user.id}`);
+            console.log("Day marked as active for user", user.id);
           } catch (error) {
-            console.error(`Error marking active day for user ${user.id}:`, error);
+            console.error("Error marking active day for user", user.id, ":", error);
           }
         }, 60000); // 60 segundos
 
