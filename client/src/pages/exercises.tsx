@@ -408,38 +408,46 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
 
   {/* Modal de ejercicio con diseño mejorado */}
   <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
-    <DialogContent className="max-w-md max-h-[90vh] p-0 overflow-hidden">
+    <DialogContent className="max-w-lg max-h-[85vh] p-0 overflow-hidden rounded-2xl border-0 shadow-2xl">
       {selectedExercise && (
         <>
-          {/* Header con gradiente */}
-          <div className="bg-gradient-to-br from-blue-600 to-purple-700 text-white p-6 pb-8">
-            <DialogHeader>
-              <DialogTitle className="text-xl font-bold flex items-center gap-3">
+          {/* Header con gradiente - Sin padding lateral */}
+          <div className="bg-gradient-to-br from-blue-600 to-purple-700 text-white relative rounded-t-2xl">
+            {/* Botón cerrar personalizado */}
+            <button
+              onClick={() => setSelectedExercise(null)}
+              className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+            >
+              ✕
+            </button>
+            
+            <div className="p-6 pb-8">
+              <div className="flex items-center gap-3 mb-4">
                 <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
                   <Dumbbell className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="text-xl">{selectedExercise.nombre}</div>
-                  <div className="text-blue-100 text-sm font-normal mt-1">
+                  <h2 className="text-xl font-bold">{selectedExercise.nombre}</h2>
+                  <p className="text-blue-100 text-sm font-normal mt-1">
                     {selectedExercise.parteCuerpo}
-                  </div>
+                  </p>
                 </div>
-              </DialogTitle>
-            </DialogHeader>
+              </div>
 
-            <div className="flex items-center gap-2 mt-4">
-              <Badge className={`${getDifficultyColor(selectedExercise.dificultad)} bg-white/20 text-white border-white/30`}>
-                {selectedExercise.dificultad}
-              </Badge>
-              {selectedExercise.equipamiento && (
-                <Badge variant="outline" className="text-white border-white/30 bg-white/10">
-                  {selectedExercise.equipamiento}
+              <div className="flex items-center gap-2">
+                <Badge className={`${getDifficultyColor(selectedExercise.dificultad)} bg-white/20 text-white border-white/30`}>
+                  {selectedExercise.dificultad}
                 </Badge>
-              )}
+                {selectedExercise.equipamiento && (
+                  <Badge variant="outline" className="text-white border-white/30 bg-white/10">
+                    {selectedExercise.equipamiento}
+                  </Badge>
+                )}
+              </div>
             </div>
           </div>
 
-          <ScrollArea className="max-h-[60vh] p-6">
+          <ScrollArea className="max-h-[50vh] p-6">
             <div className="space-y-6">
               {selectedExercise.descripcion && (
                 <div>
@@ -477,7 +485,7 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
           </ScrollArea>
 
           {/* Footer con botones */}
-          <div className="p-6 bg-gray-50 border-t">
+          <div className="p-6 bg-gray-50 border-t rounded-b-2xl">
             <div className="flex gap-3">
               <Button className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg">
                 <Play className="w-5 h-5 mr-2" />
