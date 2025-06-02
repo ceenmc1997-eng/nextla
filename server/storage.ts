@@ -806,7 +806,7 @@ this.progresos.set(id, updatedProgreso);
       })
       .sort((a, b) => a.fechaEnvio.getTime() - b.fechaEnvio.getTime());
 
-    console.log(`Recuperando ${mensajesFiltrados.length} mensajes para conversacion ${conversacionId}`);
+    console.log("Retornando " + mensajesFiltrados.length + " mensajes para conversacion " + conversacionId);
     return mensajesFiltrados;
   }
 
@@ -1163,7 +1163,7 @@ this.progresos.set(id, updatedProgreso);
         this.sesionesUsuario.set(sesionHoy.id, sesionHoy);
 
         const tipoConexion = esRecuperacion ? "recuperación de fin de semana" : "día activo";
-        console.log(`Día marcado como activo (${tipoConexion}) para usuario ${usuarioId}`);
+        console.log("Dia marcado como activo (" + tipoConexion + ") para usuario " + usuarioId);
       } else {
         // Registrar la sesión sin marcar como día activo
         if (!sesionHoy) {
@@ -1178,7 +1178,7 @@ this.progresos.set(id, updatedProgreso);
            };
            this.sesionesUsuario.set(id, sesionHoy);
         }
-        console.log(`Sesión registrada sin día activo para usuario ${usuarioId} (fin de semana sin recuperación)`);
+        console.log("Sesion registrada sin dia activo para usuario " + usuarioId + " (fin de semana sin recuperacion)");
       }
     }
   }
