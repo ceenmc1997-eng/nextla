@@ -31,6 +31,7 @@ import {
 import { formatDistanceToNow, format, isToday, isYesterday } from "date-fns";
 import { es } from "date-fns/locale";
 import { apiRequest } from "@/lib/queryClient";
+import EnhancedChatModal from "@/components/enhanced-chat-modal";
 
 interface Mensaje {
   id: number;
@@ -86,6 +87,8 @@ export default function CoachPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const [showChat, setShowChat] = useState(false); // Estado para controlar el modal de chat
 
   // Si el usuario no es entrenador, mostrar página de chat normal
   const esEntrenador = user?.rol === "entrenador";
@@ -558,7 +561,7 @@ export default function CoachPage() {
                         <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
                       )}
                     </div>
-                    
+
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-1">
                         <h4 className={`font-medium truncate ${isUnread ? 'text-gray-900' : 'text-gray-700'}`}>
@@ -632,8 +635,15 @@ export default function CoachPage() {
         <MobileHeader user={user} />
         <TrainerChat 
           userId={user?.id || 0} 
-          onOpenChat={() => {/* Esta función se manejará desde el componente padre */}} 
+          onOpenChat={() => setShowChat(true)}
         />
+        {/* Chat Modal */}
+        {showChat && (
+          <EnhancedChatModal
+            userId={user.id}
+            onClose={() => setShowChat(false)}
+          />
+        )}
         <BottomNavigation currentPath="/coach" />
       </div>
     );
