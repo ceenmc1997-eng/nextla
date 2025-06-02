@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -40,6 +39,7 @@ interface Usuario {
   peso: string;
   altura: number;
   createdAt: string;
+  rol: string;
 }
 
 interface ProgresoData {
@@ -83,15 +83,15 @@ export default function TrainerProgress() {
     }
   });
 
-  // Filtrar usuarios
-  const usuariosClientes = usuarios.filter((u: Usuario) => u.registroCompleto);
-  
+  // Filtrar usuarios, solo mostrar los de rol "usuario"
+  const usuariosClientes = usuarios.filter((u: Usuario) => u.rol === "usuario" && u.registroCompleto);
+
   const filteredUsuarios = usuariosClientes.filter((usuario: Usuario) => {
     const matchesSearch = usuario.nombre?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          usuario.email?.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     const matchesObjective = filterObjective === "all" || usuario.objetivo === filterObjective;
-    
+
     return matchesSearch && matchesObjective;
   });
 
@@ -194,8 +194,12 @@ export default function TrainerProgress() {
                 <div className="flex items-center space-x-2">
                   <Activity className="w-4 h-4 flex-shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs opacity-90 leading-tight">Con Progreso</p>
-                    <p className="text-lg font-bold leading-tight">{usuariosClientes.filter(u => u.registroCompleto).length}</p>
+                    <p className="text-xs opacity-90 leading-tight">Activos Hoy</p>
+                    <p className="text-lg font-bold leading-tight">{usuariosClientes.filter(u => {
+                      const today = new Date().toDateString();
+                      const userDate = new Date(u.createdAt).toDateString();
+                      return userDate === today;
+                    }).length}</p>
                   </div>
                 </div>
               </div>
@@ -284,9 +288,9 @@ export default function TrainerProgress() {
                             {formatObjetivo(usuario.objetivo)}
                           </Badge>
                         </div>
-                        
+
                         <p className="text-xs text-gray-500 truncate mb-2">{usuario.email}</p>
-                        
+
                         <div className="flex flex-wrap gap-3 text-xs text-gray-500">
                           <div className="flex items-center space-x-1">
                             <Weight className="w-3 h-3 flex-shrink-0" />
@@ -332,26 +336,26 @@ export default function TrainerProgress() {
 
         {/* Dialog de Progreso del Usuario */}
         <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
-          <DialogContent className="w-full max-w-sm mx-auto max-h-[85vh] p-4">
-            <DialogHeader className="pb-3">
-              <DialogTitle className="flex items-center space-x-2 text-lg">
-                <Avatar className="w-7 h-7">
-                  <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold text-xs">
+          <DialogContent className="w-full max-w-md mx-auto max-h-[85vh] p-6 bg-white rounded-xl shadow-lg border">
+            <DialogHeader className="pb-4">
+              <DialogTitle className="flex items-center space-x-3 text-xl font-semibold text-gray-900">
+                <Avatar className="w-8 h-8">
+                  <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold text-sm">
                     {selectedUser?.nombre?.charAt(0)?.toUpperCase() || 'U'}
                   </AvatarFallback>
                 </Avatar>
                 <span className="truncate">Progreso de {selectedUser?.nombre}</span>
               </DialogTitle>
-              <DialogDescription className="text-sm">
+              <DialogDescription className="text-gray-600">
                 Historial de progreso y estadísticas del cliente
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-3 max-h-80 overflow-y-auto">
+            <div className="space-y-4 max-h-[60vh] overflow-y-auto scrollbar-thin scrollbar-thumb-rounded scrollbar-track-gray-100 scrollbar-thumb-gray-300">
               {loadingProgress ? (
                 <div className="space-y-3">
                   {Array.from({ length: 3 }).map((_, i) => (
-                    <div key={i} className="h-16 bg-gray-200 rounded animate-pulse"></div>
+                    <div key={i} className="h-20 bg-gray-100 rounded animate-pulse"></div>
                   ))}
                 </div>
               ) : progresoUsuario.length > 0 ? (
@@ -360,36 +364,36 @@ export default function TrainerProgress() {
                   {(() => {
                     const stats = calcularEstadisticasProgreso(progresoUsuario);
                     return stats ? (
-                      <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
-                        <CardContent className="p-3">
-                          <div className="grid grid-cols-2 gap-3 text-center">
+                      <Card className="bg-blue-50 border border-blue-100">
+                        <CardContent className="p-4">
+                          <div className="grid grid-cols-2 gap-4 text-center">
                             <div>
-                              <p className="text-xs text-gray-600 mb-1">Peso Inicial</p>
-                              <p className="text-sm font-bold text-gray-900">{stats.pesoInicial}kg</p>
+                              <p className="text-sm font-medium text-gray-700 mb-1">Peso Inicial</p>
+                              <p className="text-lg font-bold text-blue-900">{stats.pesoInicial} kg</p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-600 mb-1">Peso Actual</p>
-                              <p className="text-sm font-bold text-gray-900">{stats.pesoActual}kg</p>
+                              <p className="text-sm font-medium text-gray-700 mb-1">Peso Actual</p>
+                              <p className="text-lg font-bold text-blue-900">{stats.pesoActual} kg</p>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-600 mb-1">Cambio Total</p>
+                              <p className="text-sm font-medium text-gray-700 mb-1">Cambio Total</p>
                               <div className="flex items-center justify-center space-x-1">
                                 {getTendenciaIcon(stats.tendencia)}
-                                <span className={`text-sm font-bold ${
+                                <span className={`text-lg font-bold ${
                                   stats.cambioTotal > 0 ? 'text-orange-600' : 
                                   stats.cambioTotal < 0 ? 'text-green-600' : 'text-gray-600'
                                 }`}>
-                                  {stats.cambioTotal > 0 ? '+' : ''}{stats.cambioTotal.toFixed(1)}kg
+                                  {stats.cambioTotal > 0 ? '+' : ''}{stats.cambioTotal.toFixed(1)} kg
                                 </span>
                               </div>
                             </div>
                             <div>
-                              <p className="text-xs text-gray-600 mb-1">Registros</p>
-                              <p className="text-sm font-bold text-gray-900">{stats.registros}</p>
+                              <p className="text-sm font-medium text-gray-700 mb-1">Registros</p>
+                              <p className="text-lg font-bold text-blue-900">{stats.registros}</p>
                             </div>
                           </div>
-                          <div className="mt-2 pt-2 border-t border-blue-200">
-                            <p className="text-xs text-gray-600 text-center leading-tight">
+                          <div className="mt-3 pt-3 border-t border-blue-200">
+                            <p className="text-sm text-gray-600 text-center leading-tight">
                               Última actualización: {formatDistanceToNow(new Date(stats.ultimaActualizacion), { 
                                 addSuffix: true, 
                                 locale: es 
@@ -403,41 +407,41 @@ export default function TrainerProgress() {
 
                   {/* Historial de Progreso */}
                   <div className="space-y-3">
-                    <h4 className="font-medium text-gray-900 flex items-center space-x-2">
-                      <Activity className="w-4 h-4" />
+                    <h4 className="font-semibold text-gray-900 flex items-center space-x-2">
+                      <Activity className="w-5 h-5 text-gray-500" />
                       <span>Historial de Registros</span>
                     </h4>
-                    
+
                     {progresoUsuario
                       .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
                       .map((progreso) => (
-                        <Card key={progreso.id} className="bg-gray-50">
-                          <CardContent className="p-3">
-                            <div className="flex items-center justify-between mb-2">
+                        <Card key={progreso.id} className="bg-gray-50 border border-gray-100">
+                          <CardContent className="p-4">
+                            <div className="flex items-center justify-between mb-3">
                               <div className="flex items-center space-x-2">
-                                <Weight className="w-3 h-3 text-blue-600 flex-shrink-0" />
-                                <span className="font-semibold text-gray-900 text-sm">{progreso.peso}kg</span>
+                                <Weight className="w-4 h-4 text-blue-600 flex-shrink-0" />
+                                <span className="font-bold text-gray-900">{progreso.peso} kg</span>
                               </div>
-                              <span className="text-xs text-gray-500">
+                              <span className="text-sm text-gray-500">
                                 {format(new Date(progreso.fecha), 'dd/MM/yyyy', { locale: es })}
                               </span>
                             </div>
-                            
+
                             {progreso.porcentajeGrasaCorporal && (
-                              <div className="text-xs text-gray-600 mb-1">
+                              <div className="text-sm text-gray-600 mb-2">
                                 <span>Grasa corporal: {progreso.porcentajeGrasaCorporal}%</span>
                               </div>
                             )}
-                            
+
                             {progreso.masaMuscular && (
-                              <div className="text-xs text-gray-600 mb-1">
-                                <span>Masa muscular: {progreso.masaMuscular}kg</span>
+                              <div className="text-sm text-gray-600 mb-2">
+                                <span>Masa muscular: {progreso.masaMuscular} kg</span>
                               </div>
                             )}
-                            
+
                             {progreso.notas && (
-                              <div className="mt-2 p-2 bg-white rounded border-l-2 border-blue-200">
-                                <p className="text-xs text-gray-600 italic leading-tight">"{progreso.notas}"</p>
+                              <div className="mt-3 p-3 bg-gray-100 rounded-md border-l-2 border-blue-300">
+                                <p className="text-sm text-gray-600 italic leading-relaxed">"{progreso.notas}"</p>
                               </div>
                             )}
                           </CardContent>
@@ -446,7 +450,7 @@ export default function TrainerProgress() {
                   </div>
                 </>
               ) : (
-                <div className="text-center py-8">
+                <div className="text-center py-10">
                   <BarChart3 className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                   <h4 className="font-semibold text-gray-900 mb-2">Sin registros de progreso</h4>
                   <p className="text-sm text-gray-500">
@@ -456,9 +460,9 @@ export default function TrainerProgress() {
               )}
             </div>
 
-            <div className="flex space-x-2 pt-4 border-t">
+            <div className="flex space-x-3 pt-5 border-t border-gray-200">
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => setShowProgressDialog(false)}
                 className="flex-1"
               >
