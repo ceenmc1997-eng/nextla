@@ -346,7 +346,7 @@ export default function TrainerProgress() {
 
       {/* Modal de Progreso Detallado */}
       <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
-        <DialogContent className="max-w-md mx-4 max-h-[85vh] overflow-y-auto rounded-3xl border-0 shadow-2xl bg-white/98 backdrop-blur-sm">
+        <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 rounded-none border-0 bg-white overflow-y-auto">
           <DialogHeader className="pb-4 border-b border-gray-100 rounded-t-3xl bg-gradient-to-r from-blue-50 to-green-50 -m-6 mb-6 p-6 text-left">
             <div className="flex items-center space-x-3">
               <Avatar className="w-12 h-12 ring-2 ring-white shadow-md">
