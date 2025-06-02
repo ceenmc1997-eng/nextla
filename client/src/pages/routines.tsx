@@ -482,10 +482,9 @@ export default function RoutinesPage() {
         )}
 
         <Tabs defaultValue="calendario" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="calendario">Calendario</TabsTrigger>
             <TabsTrigger value="rutinas">Mis Rutinas</TabsTrigger>
-            <TabsTrigger value="ejercicios">Ejercicios</TabsTrigger>
           </TabsList>
 
           <TabsContent value="calendario" className="space-y-4">
@@ -665,13 +664,129 @@ export default function RoutinesPage() {
                   )}
                 </CardContent>
               </Card>
-            </div>
-          </TabsContent>
 
-          <TabsContent value="ejercicios" className="space-y-0">
-            {/* Usar el mismo componente de ejercicios pero sin header ni bottom navigation */}
-            <div className="exercises-embedded -mt-6">
-              <Exercises embedded={true} />
+              {/* Sección de Ejercicios */}
+              <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200">
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h2 className="text-2xl font-bold mb-2">Ejercicios</h2>
+                      <p className="text-gray-600">Biblioteca de ejercicios disponibles</p>
+                    </div>
+                    <div className="w-16 h-16 bg-orange-500 rounded-2xl flex items-center justify-center">
+                      <Activity className="w-8 h-8 text-white" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Buscador de ejercicios */}
+              <div className="relative">
+                <Input
+                  type="text"
+                  placeholder="Buscar ejercicios..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                  <div className="w-4 h-4 text-gray-400">🔍</div>
+                </div>
+              </div>
+
+              {/* Filtros */}
+              <div className="grid grid-cols-3 gap-2">
+                <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
+                  <SelectTrigger className="text-sm">
+                    <SelectValue placeholder="Dificultad" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas</SelectItem>
+                    <SelectItem value="principiante">Principiante</SelectItem>
+                    <SelectItem value="intermedio">Intermedio</SelectItem>
+                    <SelectItem value="avanzado">Avanzado</SelectItem>
+                  </SelectContent>
+                </Select>
+
+                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                  <SelectTrigger className="text-sm">
+                    <SelectValue placeholder="Categoría" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todas</SelectItem>
+                    {categorias.map((categoria: any) => (
+                      <SelectItem key={categoria.id} value={categoria.id.toString()}>
+                        {categoria.nombre}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <Select value={selectedEquipment} onValueChange={setSelectedEquipment}>
+                  <SelectTrigger className="text-sm">
+                    <SelectValue placeholder="Equipo" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos</SelectItem>
+                    <SelectItem value="sin equipamiento">Sin equipo</SelectItem>
+                    <SelectItem value="mancuernas">Mancuernas</SelectItem>
+                    <SelectItem value="bandas de resistencia">Bandas</SelectItem>
+                    <SelectItem value="barras">Barras</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Lista de ejercicios */}
+              <div className="space-y-3">
+                {ejercicios
+                  .filter((ejercicio: any) => {
+                    const matchesSearch = ejercicio.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                        ejercicio.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
+                    const matchesDifficulty = selectedDifficulty === "all" || ejercicio.dificultad === selectedDifficulty;
+                    const matchesCategory = selectedCategory === "all" || ejercicio.categoriaId?.toString() === selectedCategory;
+                    const matchesEquipment = selectedEquipment === "all" || ejercicio.equipamiento === selectedEquipment;
+                    
+                    return matchesSearch && matchesDifficulty && matchesCategory && matchesEquipment;
+                  })
+                  .map((ejercicio: any) => (
+                    <Card key={ejercicio.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                          onClick={() => setSelectedExercise(ejercicio)}>
+                      <CardContent className="p-4">
+                        <div className="flex items-center space-x-4">
+                          <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
+                            <Activity className="w-8 h-8 text-white" />
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-semibold text-gray-900 truncate">{ejercicio.nombre}</h3>
+                            <p className="text-sm text-gray-500 line-clamp-2 mt-1">{ejercicio.descripcion}</p>
+                            
+                            <div className="flex items-center space-x-2 mt-2">
+                              <Badge 
+                                variant="outline" 
+                                className={`text-xs ${
+                                  ejercicio.dificultad === 'principiante' ? 'bg-green-100 text-green-700' :
+                                  ejercicio.dificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
+                                  'bg-red-100 text-red-700'
+                                }`}
+                              >
+                                {ejercicio.dificultad}
+                              </Badge>
+                              {ejercicio.parteCuerpo && (
+                                <Badge variant="outline" className="text-xs">
+                                  {ejercicio.parteCuerpo}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+
+                          <ChevronRight className="w-5 h-5 text-gray-400" />
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))
+                }
+              </div>
             </div>
           </TabsContent>
         </Tabs>
@@ -680,6 +795,74 @@ export default function RoutinesPage() {
       </main>
 
       <BottomNavigation currentPath="/routines" />
+
+      {/* Dialog de detalles del ejercicio */}
+      {selectedExercise && (
+        <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
+          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Activity className="w-5 h-5" />
+                {selectedExercise.nombre}
+              </DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-4">
+              {selectedExercise.imagenUrl && (
+                <div className="w-full h-48 bg-gray-100 rounded-lg overflow-hidden">
+                  <img 
+                    src={selectedExercise.imagenUrl} 
+                    alt={selectedExercise.nombre}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+              )}
+
+              <div>
+                <h4 className="font-semibold mb-2">Descripción</h4>
+                <p className="text-sm text-gray-600">{selectedExercise.descripcion}</p>
+              </div>
+
+              {selectedExercise.instrucciones && (
+                <div>
+                  <h4 className="font-semibold mb-2">Instrucciones</h4>
+                  <p className="text-sm text-gray-600">{selectedExercise.instrucciones}</p>
+                </div>
+              )}
+
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="font-medium">Dificultad:</span>
+                  <Badge 
+                    variant="outline" 
+                    className={`ml-2 ${
+                      selectedExercise.dificultad === 'principiante' ? 'bg-green-100 text-green-700' :
+                      selectedExercise.dificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-red-100 text-red-700'
+                    }`}
+                  >
+                    {selectedExercise.dificultad}
+                  </Badge>
+                </div>
+                
+                {selectedExercise.parteCuerpo && (
+                  <div>
+                    <span className="font-medium">Parte del cuerpo:</span>
+                    <span className="ml-2 text-gray-600">{selectedExercise.parteCuerpo}</span>
+                  </div>
+                )}
+                
+                {selectedExercise.equipamiento && (
+                  <div>
+                    <span className="font-medium">Equipamiento:</span>
+                    <span className="ml-2 text-gray-600">{selectedExercise.equipamiento}</span>
+                  </div>
+                )}
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      )}
     </div>
   );
 }
