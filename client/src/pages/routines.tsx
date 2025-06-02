@@ -923,38 +923,42 @@ export default function RoutinesPage() {
 
       <BottomNavigation currentPath="/routines" />
 
-      {/* Modal de ejercicio - Diseño moderno y compacto */}
+      {/* Modal de ejercicio - Diseño moderno con fondo aleatorio */}
       {selectedExercise && (
         <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
           <DialogContent className="max-w-sm p-0 gap-0 border-0 shadow-xl rounded-2xl overflow-hidden">
-            {/* Header compacto con badges horizontales */}
-            <div className="bg-white p-4 border-b border-gray-100">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-lg font-bold text-gray-900">{selectedExercise.nombre}</h2>
-                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                  <Activity className="w-4 h-4 text-blue-600" />
+            {/* Header con gradiente aleatorio y título */}
+            <div className={`relative ${getRandomGradient()} p-4 text-white`}>
+              {/* Botón cerrar más arriba */}
+              <button
+                onClick={() => setSelectedExercise(null)}
+                className="absolute top-3 right-3 w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 border border-white/20"
+              >
+                <svg className="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+
+              {/* Título y badges horizontales */}
+              <div className="pr-12">
+                <h2 className="text-lg font-bold mb-3">{selectedExercise.nombre}</h2>
+                
+                {/* Badges horizontales pequeños */}
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white/20 backdrop-blur-sm border border-white/30">
+                    {selectedExercise.dificultad}
+                  </span>
+                  {selectedExercise.equipamiento && (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white/20 backdrop-blur-sm border border-white/30">
+                      {selectedExercise.equipamiento}
+                    </span>
+                  )}
+                  {selectedExercise.parteCuerpo && (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-white/20 backdrop-blur-sm border border-white/30">
+                      {selectedExercise.parteCuerpo}
+                    </span>
+                  )}
                 </div>
-              </div>
-              
-              {/* Badges horizontales pequeños */}
-              <div className="flex items-center gap-2 mb-3">
-                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
-                  selectedExercise.dificultad === 'principiante' ? 'bg-green-100 text-green-700' :
-                  selectedExercise.dificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
-                  'bg-red-100 text-red-700'
-                }`}>
-                  {selectedExercise.dificultad}
-                </span>
-                {selectedExercise.equipamiento && (
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                    {selectedExercise.equipamiento}
-                  </span>
-                )}
-                {selectedExercise.parteCuerpo && (
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
-                    {selectedExercise.parteCuerpo}
-                  </span>
-                )}
               </div>
             </div>
 
@@ -967,7 +971,7 @@ export default function RoutinesPage() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600">
+                <div className={`w-full h-full flex items-center justify-center ${getRandomGradient()}`}>
                   <div className="text-center text-white">
                     <Dumbbell className="w-12 h-12 mx-auto mb-2 opacity-80" />
                     <p className="text-sm opacity-90">Sin imagen</p>
@@ -1019,36 +1023,6 @@ export default function RoutinesPage() {
                   <p className="text-gray-700 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg">
                     {selectedExercise.instrucciones}
                   </p>
-                </div>
-              )}
-
-              {/* Información adicional si hay series, repeticiones, etc. */}
-              {(selectedExercise.series || selectedExercise.repeticiones || selectedExercise.descanso) && (
-                <div>
-                  <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <Trophy className="w-4 h-4 text-orange-600" />
-                    Configuración
-                  </h3>
-                  <div className="grid grid-cols-3 gap-2">
-                    {selectedExercise.series && (
-                      <div className="text-center p-2 bg-blue-50 rounded-lg">
-                        <div className="font-semibold text-blue-700 text-sm">{selectedExercise.series}</div>
-                        <div className="text-blue-600 text-xs">Series</div>
-                      </div>
-                    )}
-                    {selectedExercise.repeticiones && (
-                      <div className="text-center p-2 bg-orange-50 rounded-lg">
-                        <div className="font-semibold text-orange-700 text-sm">{selectedExercise.repeticiones}</div>
-                        <div className="text-orange-600 text-xs">Reps</div>
-                      </div>
-                    )}
-                    {selectedExercise.descanso && (
-                      <div className="text-center p-2 bg-purple-50 rounded-lg">
-                        <div className="font-semibold text-purple-700 text-sm">{selectedExercise.descanso}s</div>
-                        <div className="text-purple-600 text-xs">Descanso</div>
-                      </div>
-                    )}
-                  </div>
                 </div>
               )}
             </div>
