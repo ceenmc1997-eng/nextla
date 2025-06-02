@@ -77,11 +77,16 @@ export default function TrainerUsersPage() {
   });
 
   // Obtener datos de progreso del usuario seleccionado
-  const { data: userProgress = [] } = useQuery({
+  const { data: userProgress = [], refetch: refetchProgress } = useQuery({
     queryKey: ["/api/progreso", selectedUserProfile?.id],
     enabled: !!selectedUserProfile?.id,
+    refetchInterval: 10000, // Refrescar cada 10 segundos
+    refetchOnWindowFocus: true,
+    staleTime: 0, // Considerar datos como obsoletos inmediatamente
     queryFn: async () => {
+      console.log("Fetching progress for user:", selectedUserProfile?.id);
       const response = await apiRequest(`/api/progreso/${selectedUserProfile?.id}`);
+      console.log("Progress data received:", response);
       return response;
     }
   });
@@ -206,6 +211,13 @@ export default function TrainerUsersPage() {
   const handleViewProfile = (usuario: UserType) => {
     setSelectedUserProfile(usuario);
     setShowProfileModal(true);
+    
+    // Refrescar datos del progreso cuando se abra el modal
+    setTimeout(() => {
+      queryClient.invalidateQueries({
+        queryKey: ["/api/progreso", usuario.id]
+      });
+    }, 100);
   };
 
   const activeUsers = usuarios.filter(u => u.registroCompleto && u.rol !== "entrenador");
@@ -638,52 +650,54 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   <Activity className="w-6 h-6 text-green-600 mx-auto mb-1" />
                   <p className="text-2xl font-bold text-gray-900">
                     {(() => {
-                      // Obtener peso actual de los últimos 15 días
+                      console.log("userProgress data:", userProgress);
+                      
+                      // Primero intentar obtener el peso del progreso más reciente (sin límite de días)
                       if (userProgress && userProgress.length > 0) {
-                        const fechaLimite = new Date();
-                        fechaLimite.setDate(fechaLimite.getDate() - 15);
-                        
-                        const registrosRecientes = userProgress
-                          .filter(registro => new Date(registro.fecha) >= fechaLimite)
+                        const progresoOrdenado = [...userProgress]
                           .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
                         
-                        if (registrosRecientes.length > 0) {
-                          return registrosRecientes[0].peso;
+                        console.log("Progreso ordenado:", progresoOrdenado);
+                        
+                        if (progresoOrdenado.length > 0) {
+                          console.log("Peso más reciente:", progresoOrdenado[0].peso);
+                          return progresoOrdenado[0].peso;
                         }
                       }
-                      // Si no hay registros recientes, usar el peso del registro del usuario
+                      
+                      // Si no hay progreso registrado, usar el peso del perfil del usuario
+                      console.log("Usando peso del perfil:", user.peso);
                       return user.peso;
                     })()}
                   </p>
                   <p className="text-xs text-gray-600">Peso Actual (kg)</p>
                   {(() => {
-                    // Mostrar información adicional sobre la antigüedad del dato
+                    // Mostrar información sobre cuándo fue el último registro
                     if (userProgress && userProgress.length > 0) {
-                      const fechaLimite = new Date();
-                      fechaLimite.setDate(fechaLimite.getDate() - 15);
-                      
-                      const registrosRecientes = userProgress
-                        .filter(registro => new Date(registro.fecha) >= fechaLimite)
+                      const progresoOrdenado = [...userProgress]
                         .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
                       
-                      if (registrosRecientes.length > 0) {
-                        const ultimoRegistro = registrosRecientes[0];
+                      if (progresoOrdenado.length > 0) {
+                        const ultimoRegistro = progresoOrdenado[0];
+                        const fechaUltimoRegistro = new Date(ultimoRegistro.fecha);
                         const diasDesdeUltimoRegistro = Math.floor(
-                          (new Date().getTime() - new Date(ultimoRegistro.fecha).getTime()) / (1000 * 60 * 60 * 24)
+                          (new Date().getTime() - fechaUltimoRegistro.getTime()) / (1000 * 60 * 60 * 24)
                         );
                         
                         return (
                           <p className="text-xs text-gray-500 mt-1">
                             {diasDesdeUltimoRegistro === 0 
                               ? 'Actualizado hoy' 
-                              : `Hace ${diasDesdeUltimoRegistro} día${diasDesdeUltimoRegistro > 1 ? 's' : ''}`}
+                              : diasDesdeUltimoRegistro === 1
+                                ? 'Actualizado ayer'
+                                : `Hace ${diasDesdeUltimoRegistro} días`}
                           </p>
                         );
                       }
                     }
                     return (
                       <p className="text-xs text-gray-500 mt-1">
-                        Peso del registro inicial
+                        Peso del perfil inicial
                       </p>
                     );
                   })()}
