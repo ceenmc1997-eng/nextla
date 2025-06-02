@@ -634,6 +634,8 @@ export default function TrainerDashboardNew() {
       </main>
 
       <BottomNavigation currentPath="/trainer" />
+      
+      {/* Chat flotante del entrenador */}
       <TrainerIntercomChat />
     </div>
   );

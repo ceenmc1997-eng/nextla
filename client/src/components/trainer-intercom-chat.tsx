@@ -49,7 +49,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
   const { toast } = useToast();
 
   // Verificar si es entrenador
-  const isTrainer = user && (user.rol === "entrenador" || user.email === "entrenador@nextlevelfitness.com");
+  const isTrainer = user && user.rol === "entrenador";
   
   // Debug logging
   useEffect(() => {
@@ -58,8 +58,8 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
     console.log("TrainerIntercomChat - Is minimized:", isMinimized);
   }, [user, isTrainer, isMinimized]);
   
-  if (!isTrainer) {
-    console.log("TrainerIntercomChat - Not trainer, returning null");
+  if (!user || !isTrainer) {
+    console.log("TrainerIntercomChat - Not trainer or no user, returning null");
     return null;
   }
 
@@ -69,19 +69,19 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
   // Queries
   const { data: conversaciones = [], isLoading: loadingConversaciones } = useQuery({
     queryKey: ["/api/conversaciones"],
-    enabled: !!user && user.rol === "entrenador" && !isMinimized,
+    enabled: isTrainer && !isMinimized,
     refetchInterval: isMinimized ? false : 5000,
     retry: 1
   });
 
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery({
     queryKey: ["/api/usuarios"],
-    enabled: !!user && user.rol === "entrenador" && !isMinimized
+    enabled: isTrainer && !isMinimized
   });
 
   const { data: messages = [], isLoading: loadingMessages } = useQuery({
     queryKey: ["/api/mensajes", selectedConversation],
-    enabled: !!selectedConversation && !!user && user.rol === "entrenador" && !isMinimized,
+    enabled: !!selectedConversation && isTrainer && !isMinimized,
     refetchInterval: selectedConversation && !isMinimized ? 3000 : false,
     retry: 1
   });
@@ -208,7 +208,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
       if (!response.ok) throw new Error('Error fetching conversations');
       return response.json();
     },
-    enabled: !!user && user.rol === "entrenador" && isMinimized,
+    enabled: isTrainer && isMinimized,
     refetchInterval: isMinimized ? 10000 : false,
     retry: 1
   });
