@@ -95,11 +95,11 @@ export default function TrainerDashboard() {
 
   const handleClientClick = (clienteId: number) => {
     // Navegar al chat con ese cliente específico
-    setLocation(`/coach?cliente=${clienteId}`);
+    setLocation(`/coach?conversation=${clienteId}-${user.id}`);
   };
 
   const handleIniciarChat = (clienteId: number, clienteNombre: string) => {
-        setLocation(`/coach?cliente=${clienteId}`);
+    setLocation(`/coach?conversation=${clienteId}-${user.id}`);
   };
 
   // Mostrar loading si está cargando datos críticos

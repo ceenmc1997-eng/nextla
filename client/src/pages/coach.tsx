@@ -493,7 +493,7 @@ export default function CoachPage() {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const clienteId = urlParams.get('cliente');
-    
+
     if (esEntrenador && clienteId) {
       const conversacionId = `${clienteId}-${user?.id}`;
       setConversacionSeleccionada(conversacionId);
@@ -530,53 +530,46 @@ export default function CoachPage() {
             <div className="p-4 space-y-3">
               {conversaciones.map((conv: any) => (
                 <div
-                  key={conv.id}
-                  className="bg-white rounded-lg p-4 shadow-sm hover:shadow-md transition-shadow cursor-pointer border border-gray-100"
-                  onClick={() => setConversacionSeleccionada(conv.id)}
+                  key={conv.conversacionId}
+                  className={`p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 ${
+                    conversacionSeleccionada === conv.conversacionId ? 'bg-blue-50 border-l-4 border-l-blue-500' : ''
+                  }`}
+                  onClick={() => {
+                    setConversacionSeleccionada(conv.conversacionId);
+                    // Actualizar URL para mantener el estado
+                    window.history.pushState({}, '', `/coach?conversation=${conv.conversacionId}`);
+                  }}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <div className="relative">
-                        <Avatar className="w-12 h-12">
-                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
-                            {conv.usuario?.nombre?.charAt(0)?.toUpperCase() || '?'}
+                        <Avatar className="w-10 h-10">
+                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
+                            {conv.usuario?.nombre?.charAt(0)?.toUpperCase() || 'U'}
                           </AvatarFallback>
                         </Avatar>
-                        {conv.mensajesNoLeidos > 0 && (
-                          <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
-                            <span className="text-xs text-white font-bold">
-                              {conv.mensajesNoLeidos > 9 ? '9+' : conv.mensajesNoLeidos}
-                            </span>
-                          </div>
+                        {userStatuses[conv.usuario?.id]?.online && (
+                          <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 truncate">
-                          {conv.usuario?.nombre || 'Usuario'}
-                        </h3>
-                        <p className="text-sm text-gray-500 truncate">
-                          {conv.ultimoMensaje || 'Sin mensajes'}
-                        </p>
+                        <h4 className="font-medium text-gray-900">{conv.usuario?.nombre || 'Usuario'}</h4>
+                        <p className="text-sm text-gray-500 truncate">{conv.ultimoMensaje || 'Sin mensajes'}</p>
                         <p className="text-xs text-gray-400">
-                          {formatDistanceToNow(new Date(conv.fechaUltimoMensaje), { 
+                          {conv.fechaUltimoMensaje && formatDistanceToNow(new Date(conv.fechaUltimoMensaje), { 
                             addSuffix: true, 
                             locale: es 
                           })}
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-col items-end space-y-1">
                       {conv.mensajesNoLeidos > 0 && (
-                        <Badge className="bg-red-100 text-red-700 border-red-200">
-                          <MessageCircle className="w-3 h-3 mr-1" />
-                          {conv.mensajesNoLeidos}
+                        <Badge className="bg-red-500 text-white text-xs">
+                          {conv.mensajesNoLeidos > 9 ? '9+' : conv.mensajesNoLeidos}
                         </Badge>
                       )}
-                      <div className="text-gray-400">
-                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                          <path fillRule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clipRule="evenodd" />
-                        </svg>
-                      </div>
+                      <MessageCircle className="w-4 h-4 text-gray-400" />
                     </div>
                   </div>
                 </div>
