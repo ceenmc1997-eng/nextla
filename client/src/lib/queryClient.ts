@@ -61,9 +61,19 @@ export const getQueryFn: <T>(options: {
         throw new Error(errorMessage);
       }
 
-      return await res.json();
+      const contentType = res.headers.get("content-type");
+      if (contentType && contentType.indexOf("application/json") !== -1) {
+        return await res.json();
+      } else {
+        // Handle non-JSON responses
+        const text = await res.text();
+        return text;
+      }
     } catch (error) {
       console.error(`Network error for ${url}:`, error);
+      if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+        throw new Error('Error de conexión. Verifica tu conexión a internet.');
+      }
       throw error;
     }
   };

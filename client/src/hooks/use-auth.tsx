@@ -38,21 +38,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnWindowFocus: false,
-    refetchOnMount: true
+    refetchOnMount: true,
+    onError: (error) => {
+      console.error("Auth query error:", error);
+    }
   });
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      const res = await apiRequest("POST", "/api/login", credentials);
-      return await res.json();
+      try {
+        const res = await apiRequest("POST", "/api/login", credentials);
+        if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(errorText || "Error de autenticación");
+        }
+        return await res.json();
+      } catch (error) {
+        console.error("Login error:", error);
+        throw error;
+      }
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
     },
     onError: (error: Error) => {
+      console.error("Login mutation error:", error);
       toast({
-        title: "Login failed",
-        description: error.message,
+        title: "Error de inicio de sesión",
+        description: error.message || "No se pudo iniciar sesión",
         variant: "destructive",
       });
     },
