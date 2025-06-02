@@ -672,7 +672,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               )}
             </div>
 
-            {/* Historial Completo de Progreso - Movido aquí */}
+            {/* Historial Completo de Progreso - Movido aquí después de medidas actuales */}
             {userProgress && userProgress.length > 0 && (
               <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
                 <h4 className="font-semibold text-gray-900 mb-3 text-base flex items-center justify-between">
@@ -829,6 +829,8 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                 )}
               </div>
             )}
+
+            
 
             {/* Progreso Detallado en Tiempo Real */}
             {statsProgreso && (
