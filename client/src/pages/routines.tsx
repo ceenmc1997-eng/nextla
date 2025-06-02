@@ -873,19 +873,26 @@ export default function RoutinesPage() {
                           onClick={() => setSelectedExercise(ejercicio)}>
                       <CardContent className="p-4">
                         <div className="flex items-center space-x-4">
-                          {/* Imagen del ejercicio o ícono con gradiente */}
-                          <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0">
-                            {ejercicio.imagenUrl ? (
+                          {/* Imagen del ejercicio o placeholder */}
+                          <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-gray-100">
+                            {ejercicio.imagenUrl || ejercicio.imagen_url ? (
                               <img 
-                                src={ejercicio.imagenUrl} 
+                                src={ejercicio.imagenUrl || ejercicio.imagen_url} 
                                 alt={ejercicio.nombre}
                                 className="w-full h-full object-cover"
+                                onError={(e) => {
+                                  // Si la imagen falla al cargar, mostrar el placeholder
+                                  e.currentTarget.style.display = 'none';
+                                  e.currentTarget.nextElementSibling.style.display = 'flex';
+                                }}
                               />
-                            ) : (
-                              <div className="w-full h-full bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center">
-                                <Activity className="w-8 h-8 text-white" />
-                              </div>
-                            )}
+                            ) : null}
+                            <div className={`w-full h-full bg-gray-200 flex flex-col items-center justify-center text-gray-500 ${
+                              ejercicio.imagenUrl || ejercicio.imagen_url ? 'hidden' : 'flex'
+                            }`}>
+                              <Activity className="w-6 h-6 mb-1" />
+                              <span className="text-xs font-medium">Sin imagen</span>
+                            </div>
                           </div>
 
                           <div className="flex-1 min-w-0">
@@ -974,21 +981,26 @@ export default function RoutinesPage() {
             </div>
 
             {/* Imagen/Cover del ejercicio */}
-            <div className="relative h-48 bg-gradient-to-br from-gray-100 to-gray-200">
-              {selectedExercise.imagenUrl ? (
+            <div className="relative h-48 bg-gray-100">
+              {selectedExercise.imagenUrl || selectedExercise.imagen_url ? (
                 <img 
-                  src={selectedExercise.imagenUrl} 
+                  src={selectedExercise.imagenUrl || selectedExercise.imagen_url} 
                   alt={selectedExercise.nombre}
                   className="w-full h-full object-cover"
+                  onError={(e) => {
+                    // Si la imagen falla al cargar, mostrar el placeholder
+                    e.currentTarget.style.display = 'none';
+                    e.currentTarget.nextElementSibling.style.display = 'flex';
+                  }}
                 />
-              ) : (
-                <div className={`w-full h-full flex items-center justify-center ${getRandomGradient()}`}>
-                  <div className="text-center text-white">
-                    <Dumbbell className="w-12 h-12 mx-auto mb-2 opacity-80" />
-                    <p className="text-sm opacity-90">Sin imagen</p>
-                  </div>
-                </div>
-              )}
+              ) : null}
+              <div className={`absolute inset-0 bg-gray-200 flex flex-col items-center justify-center text-gray-500 ${
+                selectedExercise.imagenUrl || selectedExercise.imagen_url ? 'hidden' : 'flex'
+              }`}>
+                <Dumbbell className="w-12 h-12 mb-2 opacity-60" />
+                <p className="text-sm font-medium">Sin imagen</p>
+                <p className="text-xs opacity-75">El entrenador puede asignar una imagen</p>
+              </div>
               
               {/* Overlay con dificultad */}
               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
