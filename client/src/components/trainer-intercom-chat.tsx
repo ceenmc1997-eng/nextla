@@ -240,7 +240,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
           size="lg"
         >
           <MessageCircle className="w-6 h-6 text-white" />
-          {totalUnreadMessages > 0 || unreadFromMinimized > 0 && (
+          {(totalUnreadMessages > 0 || unreadFromMinimized > 0) && (
             <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
               <span className="text-xs text-white font-medium">
                 {(totalUnreadMessages || unreadFromMinimized) > 9 ? '9+' : (totalUnreadMessages || unreadFromMinimized)}
