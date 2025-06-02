@@ -1073,7 +1073,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                 <User className="w-4 h-4 mr-2" />
                 Información de Registro
               </h3>
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-2 gap-4 text-sm mb-4">
                 <div>
                   <p className="text-gray-500">Miembro desde:</p>
                   <p className="font-medium">{formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}</p>
@@ -1083,6 +1083,32 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   <Badge className={`${user.registroCompleto ? 'bg-green-500' : 'bg-orange-500'} text-white text-xs`}>
                     {user.registroCompleto ? 'Registro Completo' : 'Pendiente'}
                   </Badge>
+                </div>
+              </div>
+
+              {/* Menú de Acciones Horizontal */}
+              <div className="border-t border-gray-200 pt-4">
+                <div className="flex space-x-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 h-12 flex items-center justify-center space-x-2 border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300"
+                    onClick={() => {
+                      // Ya estamos en el modal de ver perfil, podemos cerrar
+                      onClose();
+                    }}
+                  >
+                    <Eye className="w-4 h-4" />
+                    <span className="font-medium">Ver Perfil</span>
+                  </Button>
+                  
+                  <Button
+                    className="flex-1 h-12 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white"
+                    onClick={onChat}
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span className="font-medium">Chat</span>
+                  </Button>
                 </div>
               </div>
             </div>
