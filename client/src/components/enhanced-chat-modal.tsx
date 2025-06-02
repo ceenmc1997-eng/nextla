@@ -17,6 +17,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
   const [isPlaying, setIsPlaying] = useState(false);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   // Simular ondas de audio (en una implementación real, podrías usar Web Audio API)
@@ -25,18 +26,37 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
     return height;
   });
 
-  const togglePlayPause = () => {
-    if (audioRef.current) {
+  // Configurar el audio cuando cambia la URL
+  useEffect(() => {
+    if (audioRef.current && audioUrl) {
+      audioRef.current.src = audioUrl;
+      audioRef.current.load();
+    }
+  }, [audioUrl]);
+
+  const togglePlayPause = async () => {
+    if (!audioRef.current) return;
+
+    try {
       if (isPlaying) {
         audioRef.current.pause();
+        setIsPlaying(false);
       } else {
-        audioRef.current.play();
+        // Asegurar que el audio esté cargado
+        if (!isLoaded) {
+          await audioRef.current.load();
+        }
+        await audioRef.current.play();
+        setIsPlaying(true);
       }
-      setIsPlaying(!isPlaying);
+    } catch (error) {
+      console.error('Error al reproducir audio:', error);
+      setIsPlaying(false);
     }
   };
 
   const formatTime = (seconds: number) => {
+    if (!seconds || isNaN(seconds)) return '0:00';
     const mins = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60);
     return `${mins}:${secs.toString().padStart(2, '0')}`;
@@ -66,7 +86,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
       <div className="flex-1 flex items-center space-x-1">
         <div className="flex items-center space-x-0.5 flex-1 h-8">
           {waveformBars.map((height, index) => {
-            const progress = currentTime / duration;
+            const progress = duration > 0 ? currentTime / duration : 0;
             const barProgress = index / waveformBars.length;
             const isActive = progress > barProgress;
             
@@ -97,13 +117,14 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
         </span>
       </div>
 
-      {/* Audio element oculto */}
+      {/* Audio element */}
       <audio
         ref={audioRef}
         preload="metadata"
         onLoadedMetadata={() => {
-          if (audioRef.current) {
+          if (audioRef.current && !isNaN(audioRef.current.duration)) {
             setDuration(audioRef.current.duration);
+            setIsLoaded(true);
           }
         }}
         onTimeUpdate={() => {
@@ -115,17 +136,21 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
           setIsPlaying(false);
           setCurrentTime(0);
         }}
-        onError={(e) => {
-          console.error('Error al cargar audio:', audioUrl);
+        onPlay={() => {
+          setIsPlaying(true);
         }}
-      >
-        <source src={audioUrl} type="audio/webm" />
-        <source src={audioUrl} type="audio/wav" />
-        <source src={audioUrl} type="audio/mpeg" />
-        <source src={audioUrl} type="audio/mp4" />
-        <source src={audioUrl} type="audio/m4a" />
-        <source src={audioUrl} type="audio/ogg" />
-      </audio>
+        onPause={() => {
+          setIsPlaying(false);
+        }}
+        onError={(e) => {
+          console.error('Error al cargar audio:', audioUrl, e);
+          setIsPlaying(false);
+          setIsLoaded(false);
+        }}
+        onCanPlay={() => {
+          setIsLoaded(true);
+        }}
+      />
     </div>
   );
 };
