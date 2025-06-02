@@ -177,10 +177,15 @@ export default function TrainerProgress() {
               </div>
               <div className="bg-white bg-opacity-20 rounded-lg p-3">
                 <div className="flex items-center space-x-2">
-                  <BarChart3 className="w-4 h-4 flex-shrink-0" />
+                  <Timer className="w-4 h-4 flex-shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs opacity-90 leading-tight">Seguimiento</p>
-                    <p className="text-lg font-bold leading-tight">{Math.round((usuariosClientes.length / Math.max(usuariosClientes.length, 1)) * 100)}%</p>
+                    <p className="text-xs opacity-90 leading-tight">Días/Semana</p>
+                    <p className="text-lg font-bold leading-tight">
+                      {usuariosClientes.length > 0 
+                        ? Math.round(usuariosClientes.reduce((sum, u) => sum + (u.entrenamientosPorSemana || 0), 0) / usuariosClientes.length)
+                        : 0
+                      }
+                    </p>
                   </div>
                 </div>
               </div>
@@ -258,8 +263,8 @@ export default function TrainerProgress() {
                             <span>{usuario.peso}kg</span>
                           </div>
                           <div className="flex items-center space-x-1">
-                            <Ruler className="w-3 h-3 flex-shrink-0" />
-                            <span>{usuario.altura}cm</span>
+                            <Timer className="w-3 h-3 flex-shrink-0" />
+                            <span>{usuario.entrenamientosPorSemana || 0}/semana</span>
                           </div>
                           <div className="flex items-center space-x-1">
                             <Calendar className="w-3 h-3 flex-shrink-0" />
