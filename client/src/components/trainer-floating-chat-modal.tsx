@@ -22,9 +22,15 @@ export default function TrainerFloatingChatModal({ className }: TrainerFloatingC
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   // Solo mostrar para entrenadores
+  console.log("TrainerFloatingChatModal - User:", user);
+  console.log("TrainerFloatingChatModal - User role:", user?.rol);
+  
   if (!user || user.rol !== "entrenador") {
+    console.log("TrainerFloatingChatModal - Not showing for user role:", user?.rol);
     return null;
   }
+
+  console.log("TrainerFloatingChatModal - Showing for trainer");
 
   // Consultar conversaciones del entrenador
   const { data: conversaciones = [], isLoading: loadingConversaciones } = useQuery({
