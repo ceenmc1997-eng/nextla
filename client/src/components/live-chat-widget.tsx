@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { MessageCircle, Users, Send, Search, ArrowLeft } from "lucide-react";
-import { useWebSocket } from "@/hooks/use-websocket";
+// import { useWebSocket } from "@/hooks/use-websocket";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { formatDistanceToNow } from "date-fns";
@@ -24,8 +24,10 @@ export default function LiveChatWidget() {
   const [searchQuery, setSearchQuery] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // WebSocket connection
-  const { sendMessage: sendWebSocketMessage, isConnected } = useWebSocket(user?.id || 0);
+  // WebSocket connection (temporarily disabled)
+  // const { sendMessage: sendWebSocketMessage, isConnected } = useWebSocket(user?.id || 0);
+  const isConnected = false;
+  const sendWebSocketMessage = null;
 
   // Solo mostrar para entrenadores
   console.log("LiveChatWidget - User:", user);
