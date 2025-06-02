@@ -25,7 +25,10 @@ export default function TrainerFloatingChatModal({ className }: TrainerFloatingC
   console.log("TrainerFloatingChatModal - User:", user);
   console.log("TrainerFloatingChatModal - User role:", user?.rol);
   
-  if (!user || user.rol !== "entrenador") {
+  // Verificar si es entrenador por email también como respaldo
+  const isTrainer = user && (user.rol === "entrenador" || user.email === "entrenador@nextlevelfitness.com");
+  
+  if (!isTrainer) {
     console.log("TrainerFloatingChatModal - Not showing for user role:", user?.rol);
     return null;
   }
@@ -120,7 +123,10 @@ export default function TrainerFloatingChatModal({ className }: TrainerFloatingC
       {!isOpen && (
         <div className={cn("fixed bottom-20 right-4 z-50", className)}>
           <Button
-            onClick={() => setIsOpen(true)}
+            onClick={() => {
+              console.log("TrainerFloatingChatModal - Button clicked!");
+              setIsOpen(true);
+            }}
             className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg flex items-center justify-center relative"
           >
             <MessageCircle className="w-6 h-6 text-white" />
