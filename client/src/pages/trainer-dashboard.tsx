@@ -90,8 +90,8 @@ export default function TrainerDashboard() {
   const mensajesNoLeidos = Array.isArray(conversaciones) ? conversaciones.reduce((total: number, conv: any) => total + conv.mensajesNoLeidos, 0) : 0;
 
   const handleChatAction = () => {
-    // Navegar al chat del entrenador (debe ser una ruta específica para entrenadores)
-    setLocation("/trainer/chat");
+    // Navegar al chat del entrenador
+    setLocation("/coach");
   };
 
   const handleClientClick = (clienteId: number) => {

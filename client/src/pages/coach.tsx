@@ -218,14 +218,6 @@ export default function Coach() {
     }
   }, [user, esEntrenador, conversacionSeleccionada, loadingConversaciones, loadingUsuarios, conversaciones, usuarios, conversacionesError, usuariosError]);
 
-  // Redireccionar entrenadores al dashboard correcto si acceden por error
-  useEffect(() => {
-    if (user && user.rol === "entrenador" && !conversacionSeleccionada) {
-      // Si es entrenador y no hay conversación específica, mostrar lista de conversaciones del entrenador
-      console.log("Entrenador accediendo a su chat dashboard");
-    }
-  }, [user, conversacionSeleccionada]);
-
   // Si no es entrenador, mostrar TrainerChat component
   if (!esEntrenador) {
     return (

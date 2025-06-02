@@ -23,7 +23,6 @@ import Exercises from "@/pages/exercises";
 import CoachPage from "@/pages/coach";
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
-import TrainerChat from "./pages/trainer-chat";
 
 function Router() {
   return (
