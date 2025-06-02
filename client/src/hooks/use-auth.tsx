@@ -58,15 +58,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return user;
     },
     onSuccess: (user) => {
-      // Solo actualizar el cache si el login es exitoso y no hay problemas de rol
-      if (user && user.id) {
-        queryClient.setQueryData(["/api/user"], user);
-        queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-      }
+      console.log("Login exitoso:", user);
+      console.log("Usuario rol:", user.rol);
+      console.log("Registro completo:", user.registroCompleto);
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      // La redirección se maneja en AuthPage mediante el effect de user
     },
-    onError: () => {
-      // En caso de error, limpiar cualquier estado de usuario
-      queryClient.setQueryData(["/api/user"], null);
+    onError: (error) => {
+      console.error("Error en login:", error);
     },
   });
 
