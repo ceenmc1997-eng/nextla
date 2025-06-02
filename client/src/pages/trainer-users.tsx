@@ -405,7 +405,10 @@ function UserCard({ user, onViewProfile }: UserCardProps) {
   };
 
   return (
-    <Card className="bg-white shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:border-blue-200">
+    <Card 
+      className="bg-white shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:border-blue-200 cursor-pointer"
+      onClick={onViewProfile}
+    >
       <CardContent className="p-4">
         <div className="flex items-center space-x-3">          
           <div className="relative flex-shrink-0">
@@ -433,7 +436,10 @@ function UserCard({ user, onViewProfile }: UserCardProps) {
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={onViewProfile}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onViewProfile();
+                }}
                 className="text-blue-600 hover:bg-blue-50 hover:text-blue-700 p-2 h-8 w-8"
               >
                 <Eye className="w-4 h-4" />
@@ -497,8 +503,8 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="pb-4">
+      <DialogContent className="w-[95vw] max-w-4xl h-[95vh] max-h-[95vh] overflow-y-auto p-0 gap-0">
+        <DialogHeader className="pb-4 p-6 border-b bg-white sticky top-0 z-10">
           <div className="flex items-center justify-between">
             <DialogTitle className="text-2xl font-bold">Perfil del Cliente</DialogTitle>
             <Button variant="ghost" size="sm" onClick={onClose}>
@@ -507,7 +513,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           </div>
         </DialogHeader>
 
-        <div className="space-y-6">
+        <div className="space-y-6 p-6">
           {/* Header del perfil */}
           <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white">
             <div className="flex items-center space-x-4">
