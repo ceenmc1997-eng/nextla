@@ -581,112 +581,249 @@ export default function TrainerProgress() {
                       );
                     })()}
 
-                    {/* Gráfica de evolución del peso */}
+                    {/* Gráfica de evolución completa del progreso */}
                     {progresoUsuario.length >= 1 && (
                       <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <h4 className="font-semibold text-gray-900 mb-3 text-sm flex items-center">
                           <svg className="w-4 h-4 mr-1 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                           </svg>
-                          Evolución del Peso
+                          Evolución Completa del Progreso
                         </h4>
                         
-                        <div className="h-48">
+                        <div className="h-64">
                           {(() => {
                             const sortedData = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
                             
+                            // Verificar qué tipos de datos están disponibles
+                            const hasPeso = sortedData.some(p => p.peso);
+                            const hasGrasa = sortedData.some(p => p.porcentajeGrasa);
+                            const hasMusculo = sortedData.some(p => p.masa_muscular);
+                            const hasMedidas = sortedData.some(p => p.medidas && (p.medidas.pecho || p.medidas.cintura || p.medidas.cadera || p.medidas.brazo || p.medidas.muslo));
+                            
+                            const datasets = [];
+                            
+                            // Dataset para peso (siempre presente)
+                            if (hasPeso) {
+                              datasets.push({
+                                label: 'Peso (kg)',
+                                data: sortedData.map(p => p.peso ? parseFloat(p.peso.toString()) : null),
+                                borderColor: '#3B82F6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                pointBackgroundColor: '#3B82F6',
+                                pointBorderColor: '#FFFFFF',
+                                pointBorderWidth: 2,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: false,
+                                yAxisID: 'y'
+                              });
+                            }
+                            
+                            // Dataset para masa muscular
+                            if (hasMusculo) {
+                              datasets.push({
+                                label: 'Masa Muscular (kg)',
+                                data: sortedData.map(p => p.masa_muscular ? parseFloat(p.masa_muscular.toString()) : null),
+                                borderColor: '#10B981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                borderWidth: 3,
+                                pointBackgroundColor: '#10B981',
+                                pointBorderColor: '#FFFFFF',
+                                pointBorderWidth: 2,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: false,
+                                yAxisID: 'y'
+                              });
+                            }
+                            
+                            // Dataset para porcentaje de grasa
+                            if (hasGrasa) {
+                              datasets.push({
+                                label: 'Grasa Corporal (%)',
+                                data: sortedData.map(p => p.porcentajeGrasa ? parseFloat(p.porcentajeGrasa.toString()) : null),
+                                borderColor: '#F59E0B',
+                                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                                borderWidth: 3,
+                                pointBackgroundColor: '#F59E0B',
+                                pointBorderColor: '#FFFFFF',
+                                pointBorderWidth: 2,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: false,
+                                yAxisID: 'y1'
+                              });
+                            }
+                            
+                            // Datasets para medidas corporales principales
+                            if (hasMedidas) {
+                              const medidaColors = {
+                                pecho: '#8B5CF6',
+                                cintura: '#EF4444', 
+                                cadera: '#F97316',
+                                brazo: '#06B6D4',
+                                muslo: '#84CC16'
+                              };
+                              
+                              Object.entries(medidaColors).forEach(([medida, color]) => {
+                                const hasThisMedida = sortedData.some(p => p.medidas && p.medidas[medida as keyof typeof p.medidas]);
+                                if (hasThisMedida) {
+                                  datasets.push({
+                                    label: `${medida.charAt(0).toUpperCase() + medida.slice(1)} (cm)`,
+                                    data: sortedData.map(p => p.medidas && p.medidas[medida as keyof typeof p.medidas] ? 
+                                      parseFloat(p.medidas[medida as keyof typeof p.medidas].toString()) : null),
+                                    borderColor: color,
+                                    backgroundColor: color + '20',
+                                    borderWidth: 2,
+                                    pointBackgroundColor: color,
+                                    pointBorderColor: '#FFFFFF',
+                                    pointBorderWidth: 1,
+                                    pointRadius: 4,
+                                    pointHoverRadius: 6,
+                                    tension: 0.4,
+                                    fill: false,
+                                    yAxisID: 'y2'
+                                  });
+                                }
+                              });
+                            }
+                            
                             const chartData = {
                               labels: sortedData.map(p => format(new Date(p.fecha), 'dd/MM', { locale: es })),
-                              datasets: [
-                                {
-                                  label: 'Peso (kg)',
-                                  data: sortedData.map(p => parseFloat(p.peso.toString())),
-                                  borderColor: '#3B82F6',
-                                  backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                                  borderWidth: 3,
-                                  pointBackgroundColor: '#3B82F6',
-                                  pointBorderColor: '#FFFFFF',
-                                  pointBorderWidth: 2,
-                                  pointRadius: 5,
-                                  pointHoverRadius: 7,
-                                  tension: 0.4,
-                                  fill: true
-                                }
-                              ]
+                              datasets
                             };
 
                             const chartOptions = {
                               responsive: true,
                               maintainAspectRatio: false,
-                              elements: {
-                                point: {
-                                  radius: 4,
-                                  hoverRadius: 6,
-                                  backgroundColor: '#3B82F6',
-                                  borderColor: '#1E40AF',
-                                  borderWidth: 2
-                                },
-                                line: {
-                                  tension: 0.3
-                                }
+                              interaction: {
+                                mode: 'index' as const,
+                                intersect: false,
                               },
                               plugins: {
                                 legend: {
-                                  display: false
+                                  display: true,
+                                  position: 'top' as const,
+                                  labels: {
+                                    usePointStyle: true,
+                                    padding: 15,
+                                    font: {
+                                      size: 10
+                                    },
+                                    filter: function(legendItem: any) {
+                                      // Solo mostrar datasets que tienen datos
+                                      return legendItem.text !== undefined;
+                                    }
+                                  }
                                 },
                                 tooltip: {
                                   backgroundColor: '#1F2937',
                                   titleColor: '#F9FAFB',
                                   bodyColor: '#F9FAFB',
-                                  borderColor: '#3B82F6',
+                                  borderColor: '#374151',
                                   borderWidth: 1,
                                   cornerRadius: 8,
-                                  displayColors: false,
+                                  displayColors: true,
                                   titleFont: { size: 12 },
                                   bodyFont: { size: 11 },
-                                  padding: 8,
+                                  padding: 12,
                                   callbacks: {
                                     title: function(context: any) {
                                       const index = context[0].dataIndex;
                                       return format(new Date(sortedData[index].fecha), 'dd MMMM yyyy', { locale: es });
                                     },
                                     label: function(context: any) {
-                                      return `Peso: ${context.parsed.y} kg`;
+                                      const label = context.dataset.label || '';
+                                      const value = context.parsed.y;
+                                      if (value === null) return null;
+                                      
+                                      if (label.includes('kg')) {
+                                        return `${label}: ${value} kg`;
+                                      } else if (label.includes('%')) {
+                                        return `${label}: ${value}%`;
+                                      } else if (label.includes('cm')) {
+                                        return `${label}: ${value} cm`;
+                                      }
+                                      return `${label}: ${value}`;
+                                    },
+                                    afterBody: function(context: any) {
+                                      const index = context[0].dataIndex;
+                                      const registro = sortedData[index];
+                                      if (registro.notas) {
+                                        return [``, `Nota: "${registro.notas}"`];
+                                      }
+                                      return [];
                                     }
                                   }
                                 }
                               },
                               scales: {
+                                x: {
+                                  grid: { 
+                                    display: false 
+                                  },
+                                  ticks: {
+                                    color: '#6B7280',
+                                    font: { size: 10 },
+                                    padding: 4,
+                                    maxTicksLimit: 8
+                                  },
+                                  border: { display: false }
+                                },
                                 y: {
-                                  beginAtZero: false,
+                                  type: 'linear' as const,
+                                  display: true,
+                                  position: 'left' as const,
+                                  title: {
+                                    display: true,
+                                    text: 'Peso / Masa Muscular (kg)',
+                                    font: { size: 10 },
+                                    color: '#6B7280'
+                                  },
                                   grid: {
                                     color: '#E5E7EB',
                                     lineWidth: 1
                                   },
                                   ticks: {
                                     color: '#6B7280',
+                                    font: { size: 9 },
+                                    padding: 4
+                                  },
+                                  border: { display: false }
+                                },
+                                y1: {
+                                  type: 'linear' as const,
+                                  display: hasGrasa,
+                                  position: 'right' as const,
+                                  title: {
+                                    display: hasGrasa,
+                                    text: 'Grasa Corporal (%)',
                                     font: { size: 10 },
+                                    color: '#F59E0B'
+                                  },
+                                  grid: {
+                                    drawOnChartArea: false,
+                                  },
+                                  ticks: {
+                                    color: '#F59E0B',
+                                    font: { size: 9 },
                                     padding: 4,
                                     callback: function(value: any) {
-                                      return value + ' kg';
+                                      return value + '%';
                                     }
                                   },
                                   border: { display: false }
                                 },
-                                x: {
-                                  grid: { display: false },
-                                  ticks: {
-                                    color: '#6B7280',
-                                    font: { size: 10 },
-                                    padding: 4,
-                                    maxTicksLimit: 6
-                                  },
-                                  border: { display: false }
+                                y2: {
+                                  type: 'linear' as const,
+                                  display: false, // Oculto para no saturar, pero los datos se muestran
+                                  position: 'right' as const,
                                 }
-                              },
-                              interaction: {
-                                intersect: false,
-                                mode: 'index' as const
                               }
                             };
 
@@ -694,16 +831,78 @@ export default function TrainerProgress() {
                           })()}
                         </div>
                         
-                        {/* Indicadores de tendencia */}
-                        <div className="mt-3 flex items-center justify-between text-xs">
-                          <div className="flex items-center space-x-3">
-                            <div className="flex items-center space-x-1">
-                              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                              <span className="text-gray-600">Peso registrado</span>
-                            </div>
+                        {/* Leyenda personalizada y estadísticas */}
+                        <div className="mt-4 space-y-3">
+                          <div className="flex flex-wrap gap-2 justify-center text-xs">
+                            {(() => {
+                              const sortedData = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+                              const indicators = [];
+                              
+                              if (sortedData.some(p => p.peso)) {
+                                indicators.push(
+                                  <div key="peso" className="flex items-center space-x-1">
+                                    <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                    <span className="text-gray-600">Peso</span>
+                                  </div>
+                                );
+                              }
+                              
+                              if (sortedData.some(p => p.masa_muscular)) {
+                                indicators.push(
+                                  <div key="musculo" className="flex items-center space-x-1">
+                                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span className="text-gray-600">Masa Muscular</span>
+                                  </div>
+                                );
+                              }
+                              
+                              if (sortedData.some(p => p.porcentajeGrasa)) {
+                                indicators.push(
+                                  <div key="grasa" className="flex items-center space-x-1">
+                                    <div className="w-3 h-3 bg-amber-500 rounded-full"></div>
+                                    <span className="text-gray-600">% Grasa</span>
+                                  </div>
+                                );
+                              }
+                              
+                              const medidas = ['pecho', 'cintura', 'cadera', 'brazo', 'muslo'];
+                              const medidaColors = ['bg-purple-500', 'bg-red-500', 'bg-orange-500', 'bg-cyan-500', 'bg-lime-500'];
+                              
+                              medidas.forEach((medida, index) => {
+                                if (sortedData.some(p => p.medidas && p.medidas[medida as keyof typeof p.medidas])) {
+                                  indicators.push(
+                                    <div key={medida} className="flex items-center space-x-1">
+                                      <div className={`w-3 h-3 ${medidaColors[index]} rounded-full`}></div>
+                                      <span className="text-gray-600 capitalize">{medida}</span>
+                                    </div>
+                                  );
+                                }
+                              });
+                              
+                              return indicators;
+                            })()}
                           </div>
-                          <div className="text-gray-500">
-                            {progresoUsuario.length} puntos de datos
+                          
+                          <div className="bg-gray-50 rounded-lg p-3 border">
+                            <div className="grid grid-cols-2 gap-4 text-xs">
+                              <div className="text-center">
+                                <p className="text-gray-500 mb-1">Total de registros</p>
+                                <p className="text-lg font-bold text-gray-900">{progresoUsuario.length}</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-gray-500 mb-1">Período de seguimiento</p>
+                                <p className="text-lg font-bold text-gray-900">
+                                  {(() => {
+                                    const sorted = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+                                    const firstDate = new Date(sorted[0].fecha);
+                                    const lastDate = new Date(sorted[sorted.length - 1].fecha);
+                                    const diffTime = Math.abs(lastDate.getTime() - firstDate.getTime());
+                                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                    return diffDays > 0 ? `${diffDays} días` : 'Hoy';
+                                  })()}
+                                </p>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>
