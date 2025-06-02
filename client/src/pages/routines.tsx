@@ -979,25 +979,29 @@ export default function RoutinesPage() {
                 </div>
               )}
               
-              {/* Overlay con información adicional */}
-              {(selectedExercise.calorias || selectedExercise.duracion) && (
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent p-4">
-                  <div className="flex items-center gap-4 text-white text-sm">
-                    {selectedExercise.calorias && (
-                      <div className="flex items-center gap-1">
-                        <Flame className="w-4 h-4" />
-                        <span>{selectedExercise.calorias} cal</span>
-                      </div>
-                    )}
-                    {selectedExercise.duracion && (
-                      <div className="flex items-center gap-1">
-                        <Clock className="w-4 h-4" />
-                        <span>{selectedExercise.duracion} min</span>
-                      </div>
-                    )}
+              {/* Overlay con dificultad */}
+              <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-4">
+                <div className="flex items-center justify-center">
+                  <div className={`px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-sm border ${
+                    selectedExercise.dificultad === 'principiante' 
+                      ? 'bg-green-500/80 text-white border-green-300/30' 
+                      : selectedExercise.dificultad === 'intermedio'
+                      ? 'bg-yellow-500/80 text-white border-yellow-300/30'
+                      : 'bg-red-500/80 text-white border-red-300/30'
+                  }`}>
+                    <div className="flex items-center gap-2">
+                      <div className={`w-2 h-2 rounded-full ${
+                        selectedExercise.dificultad === 'principiante' 
+                          ? 'bg-green-200' 
+                          : selectedExercise.dificultad === 'intermedio'
+                          ? 'bg-yellow-200'
+                          : 'bg-red-200'
+                      }`} />
+                      Nivel {selectedExercise.dificultad}
+                    </div>
                   </div>
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Contenido */}
