@@ -728,18 +728,25 @@ export default function RoutinesPage() {
 
                   {/* Partes del cuerpo predefinidas */}
                   {[
-                    { name: 'Pecho', icon: '💪', gradient: 'from-red-400 to-pink-500' },
-                    { name: 'Brazos', icon: '🔥', gradient: 'from-orange-400 to-red-500' },
-                    { name: 'Espalda', icon: '⚡', gradient: 'from-blue-400 to-indigo-500' },
-                    { name: 'Piernas', icon: '🏃', gradient: 'from-green-400 to-emerald-500' },
-                    { name: 'Abdomen', icon: '🎯', gradient: 'from-purple-400 to-violet-500' },
-                    { name: 'Hombros', icon: '🌟', gradient: 'from-yellow-400 to-orange-500' },
-                    { name: 'Glúteos', icon: '🔺', gradient: 'from-pink-400 to-rose-500' },
-                    { name: 'Cardio', icon: '❤️', gradient: 'from-red-500 to-pink-600' },
-                    { name: 'Core', icon: '⚡', gradient: 'from-cyan-400 to-blue-500' },
-                    { name: 'Pantorrillas', icon: '🦵', gradient: 'from-teal-400 to-cyan-500' }
+                    { name: 'Pecho', gradient: 'from-red-400 to-pink-500' },
+                    { name: 'Brazos', gradient: 'from-orange-400 to-red-500' },
+                    { name: 'Espalda', gradient: 'from-blue-400 to-indigo-500' },
+                    { name: 'Piernas', gradient: 'from-green-400 to-emerald-500' },
+                    { name: 'Abdomen', gradient: 'from-purple-400 to-violet-500' },
+                    { name: 'Hombros', gradient: 'from-yellow-400 to-orange-500' },
+                    { name: 'Glúteos', gradient: 'from-pink-400 to-rose-500' },
+                    { name: 'Cardio', gradient: 'from-red-500 to-pink-600' },
+                    { name: 'Core', gradient: 'from-cyan-400 to-blue-500' },
+                    { name: 'Pantorrillas', gradient: 'from-teal-400 to-cyan-500' },
+                    { name: 'Cuello', gradient: 'from-indigo-400 to-purple-500' },
+                    { name: 'Muñecas', gradient: 'from-emerald-400 to-teal-500' },
+                    { name: 'Antebrazos', gradient: 'from-amber-400 to-yellow-500' },
+                    { name: 'Isquiotibiales', gradient: 'from-violet-400 to-purple-500' },
+                    { name: 'Cuádriceps', gradient: 'from-lime-400 to-green-500' }
                   ].map((parte) => {
                     const isSelected = selectedCategory === parte.name;
+                    // Obtener la primera letra de la categoría
+                    const initialLetter = parte.name.charAt(0).toUpperCase();
                     
                     return (
                       <button
@@ -751,12 +758,12 @@ export default function RoutinesPage() {
                             : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
                         }`}
                       >
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg ${
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold ${
                           isSelected 
                             ? 'bg-blue-500 text-white' 
-                            : `bg-gradient-to-br ${parte.gradient} text-white`
+                            : `bg-gradient-to-br ${parte.gradient} text-white shadow-md`
                         }`}>
-                          {parte.icon}
+                          {initialLetter}
                         </div>
                         <span className="text-xs mt-2 font-medium text-center max-w-16 truncate">
                           {parte.name}
