@@ -43,13 +43,13 @@ export default function TrainerDashboardNew() {
   const [activeTab, setActiveTab] = useState("overview");
   const [searchQuery, setSearchQuery] = useState("");
 
-  if (!user) {
-    setLocation("/auth");
-    return null;
-  }
+  useEffect(() => {
+    if (!user || user.rol !== "entrenador") {
+      setLocation("/auth");
+    }
+  }, [user, setLocation]);
 
-  if (user.rol !== "entrenador") {
-    setLocation("/");
+  if (!user || user.rol !== "entrenador") {
     return null;
   }
 
@@ -61,7 +61,7 @@ export default function TrainerDashboardNew() {
     staleTime: 30000
   });
 
-  const { data: conversaciones = [], isLoading: loadingChats, error: chatsError } = useQuery({
+  const { data: conversaciones = [], isLoading: loadingChats, error: conversacionesError } = useQuery({
     queryKey: ["/api/conversaciones"],
     enabled: !!user && user.rol === "entrenador" && user.registroCompleto,
     retry: 2,
