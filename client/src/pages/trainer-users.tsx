@@ -637,14 +637,56 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                 <div className="text-center bg-gray-50 rounded-lg p-3">
                   <Activity className="w-6 h-6 text-green-600 mx-auto mb-1" />
                   <p className="text-2xl font-bold text-gray-900">
-                    {statsProgreso ? statsProgreso.pesoActual : user.peso}
+                    {(() => {
+                      // Obtener peso actual de los últimos 15 días
+                      if (userProgress && userProgress.length > 0) {
+                        const fechaLimite = new Date();
+                        fechaLimite.setDate(fechaLimite.getDate() - 15);
+                        
+                        const registrosRecientes = userProgress
+                          .filter(registro => new Date(registro.fecha) >= fechaLimite)
+                          .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+                        
+                        if (registrosRecientes.length > 0) {
+                          return registrosRecientes[0].peso;
+                        }
+                      }
+                      // Si no hay registros recientes, usar el peso del registro del usuario
+                      return user.peso;
+                    })()}
                   </p>
                   <p className="text-xs text-gray-600">Peso Actual (kg)</p>
-                  {statsProgreso && (
-                    <p className="text-xs text-gray-500 mt-1">
-                      Inicial: {statsProgreso.pesoInicial}kg
-                    </p>
-                  )}
+                  {(() => {
+                    // Mostrar información adicional sobre la antigüedad del dato
+                    if (userProgress && userProgress.length > 0) {
+                      const fechaLimite = new Date();
+                      fechaLimite.setDate(fechaLimite.getDate() - 15);
+                      
+                      const registrosRecientes = userProgress
+                        .filter(registro => new Date(registro.fecha) >= fechaLimite)
+                        .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+                      
+                      if (registrosRecientes.length > 0) {
+                        const ultimoRegistro = registrosRecientes[0];
+                        const diasDesdeUltimoRegistro = Math.floor(
+                          (new Date().getTime() - new Date(ultimoRegistro.fecha).getTime()) / (1000 * 60 * 60 * 24)
+                        );
+                        
+                        return (
+                          <p className="text-xs text-gray-500 mt-1">
+                            {diasDesdeUltimoRegistro === 0 
+                              ? 'Actualizado hoy' 
+                              : `Hace ${diasDesdeUltimoRegistro} día${diasDesdeUltimoRegistro > 1 ? 's' : ''}`}
+                          </p>
+                        );
+                      }
+                    }
+                    return (
+                      <p className="text-xs text-gray-500 mt-1">
+                        Peso del registro inicial
+                      </p>
+                    );
+                  })()}
                 </div>
                 <div className="text-center bg-gray-50 rounded-lg p-3">
                   <Activity className="w-6 h-6 text-blue-600 mx-auto mb-1" />
