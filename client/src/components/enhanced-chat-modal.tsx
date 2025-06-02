@@ -216,9 +216,21 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       };
 
       if (selectedFile) {
+        // Mostrar toast específico según el tipo de archivo
+        let uploadMessage = "Subiendo archivo...";
+        if (selectedFile.type.startsWith('image/')) {
+          uploadMessage = "📷 Subiendo imagen...";
+        } else if (selectedFile.type.startsWith('video/')) {
+          uploadMessage = "🎥 Subiendo video...";
+        } else if (selectedFile.type.startsWith('audio/') || selectedFile.name.includes('grabacion-')) {
+          uploadMessage = "🎙️ Subiendo nota de voz...";
+        } else {
+          uploadMessage = "📄 Subiendo documento...";
+        }
+
         toast({
-          title: "Subiendo archivo...",
-          description: "Por favor espera mientras se sube el archivo"
+          title: uploadMessage,
+          description: "Procesando archivo, por favor espera un momento..."
         });
 
         // Subir archivo primero
