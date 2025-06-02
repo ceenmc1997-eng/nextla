@@ -107,24 +107,48 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     const file = event.target.files?.[0];
     if (!file) return;
 
-    // Validar tamaño (50MB máximo)
-    if (file.size > 50 * 1024 * 1024) {
+    console.log('Archivo seleccionado:', {
+      name: file.name,
+      type: file.type,
+      size: file.size
+    });
+
+    // Validar tamaño específico por tipo
+    const maxSize = file.type.startsWith('video/') ? 100 * 1024 * 1024 : 50 * 1024 * 1024; // 100MB para videos, 50MB para otros
+    
+    if (file.size > maxSize) {
+      const maxSizeText = file.type.startsWith('video/') ? "100MB" : "50MB";
       toast({
         title: "Archivo muy grande",
-        description: "El archivo no puede superar los 50MB",
+        description: `El archivo no puede superar los ${maxSizeText}`,
         variant: "destructive"
       });
       return;
     }
 
-    // Validar tipos permitidos
-    const allowedTypes = [
-      'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
-      'video/mp4', 'video/mov', 'video/avi', 'video/webm',
-      'audio/mpeg', 'audio/wav', 'audio/m4a', 'audio/webm', 'audio/ogg'
+    // Validar tipos permitidos con mejor detección
+    const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    const allowedVideoTypes = [
+      'video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/quicktime',
+      'video/x-msvideo', 'video/3gpp', 'video/3gpp2'
+    ];
+    const allowedAudioTypes = ['audio/mpeg', 'audio/wav', 'audio/m4a', 'audio/webm', 'audio/ogg', 'audio/mp3'];
+
+    const isAllowedType = [
+      ...allowedImageTypes,
+      ...allowedVideoTypes,
+      ...allowedAudioTypes
+    ].includes(file.type);
+
+    // También verificar por extensión si el tipo MIME no es reconocido
+    const extension = file.name.toLowerCase().split('.').pop();
+    const allowedExtensions = [
+      'jpg', 'jpeg', 'png', 'gif', 'webp',
+      'mp4', 'mov', 'avi', 'webm', '3gp',
+      'mp3', 'wav', 'm4a', 'ogg'
     ];
 
-    if (!allowedTypes.includes(file.type)) {
+    if (!isAllowedType && !allowedExtensions.includes(extension || '')) {
       toast({
         title: "Tipo de archivo no permitido",
         description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP), videos (MP4, MOV, AVI, WebM) y audios (MP3, WAV, M4A, WebM, OGG)",
@@ -142,11 +166,12 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
         setPreviewUrl(e.target?.result as string);
       };
       reader.readAsDataURL(file);
-    } else if (file.type.startsWith('video/')) {
-      setPreviewUrl(null);
-    } else if (file.type.startsWith('audio/')) {
+    } else {
       setPreviewUrl(null);
     }
+
+    // Limpiar el input para permitir seleccionar el mismo archivo otra vez
+    event.target.value = '';
   };
 
   const handleSendMessage = async () => {
@@ -460,27 +485,69 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
               accept="image/*,video/*,audio/*"
               onChange={handleFileSelect}
               className="hidden"
+              multiple={false}
             />
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploadFileMutation.isPending || isRecording}
-              className="p-2"
-            >
-              <Paperclip className="w-4 h-4" />
-            </Button>
+            <div className="flex items-center space-x-1">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (fileInputRef.current) {
+                    fileInputRef.current.accept = "image/*";
+                    fileInputRef.current.click();
+                  }
+                }}
+                disabled={uploadFileMutation.isPending || isRecording}
+                className="p-2"
+                title="Subir imagen"
+              >
+                <Image className="w-4 h-4" />
+              </Button>
 
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={isRecording ? stopRecording : startRecording}
-              disabled={uploadFileMutation.isPending}
-              className={`p-2 ${isRecording ? 'bg-red-100 text-red-600' : ''}`}
-            >
-              {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-            </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (fileInputRef.current) {
+                    fileInputRef.current.accept = "video/*";
+                    fileInputRef.current.click();
+                  }
+                }}
+                disabled={uploadFileMutation.isPending || isRecording}
+                className="p-2"
+                title="Subir video"
+              >
+                <Video className="w-4 h-4" />
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={isRecording ? stopRecording : startRecording}
+                disabled={uploadFileMutation.isPending}
+                className={`p-2 ${isRecording ? 'bg-red-100 text-red-600' : ''}`}
+                title={isRecording ? "Detener grabación" : "Grabar nota de voz"}
+              >
+                {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              </Button>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  if (fileInputRef.current) {
+                    fileInputRef.current.accept = "*/*";
+                    fileInputRef.current.click();
+                  }
+                }}
+                disabled={uploadFileMutation.isPending || isRecording}
+                className="p-2"
+                title="Subir archivo"
+              >
+                <Paperclip className="w-4 h-4" />
+              </Button>
+            </div>
 
             <div className="flex-1">
               <Input

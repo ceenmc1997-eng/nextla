@@ -58,23 +58,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const chatUpload = multer({ 
     storage: chatStorageConfig,
-    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB para multimedia
+    limits: { fileSize: 100 * 1024 * 1024 }, // 100MB para multimedia (especialmente videos)
     fileFilter: (req, file, cb) => {
       const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
       const allowedVideoTypes = [
         'video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/quicktime',
         'video/x-msvideo', 'video/3gpp', 'video/3gpp2', 'video/x-ms-wmv',
-        'video/mp2t', 'video/mpeg', 'video/ogg', 'video/webm'
+        'video/mp2t', 'video/mpeg', 'video/ogg'
       ];
       const allowedAudioTypes = ['audio/webm', 'audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/m4a'];
 
-      console.log('File type received:', file.mimetype, 'Original name:', file.originalname);
+      console.log('File type received:', file.mimetype, 'Original name:', file.originalname, 'Size:', file.size);
 
-      if (allowedImageTypes.includes(file.mimetype) || 
-          allowedVideoTypes.includes(file.mimetype) || 
-          allowedAudioTypes.includes(file.mimetype)) {
+      // Verificar por tipo MIME
+      const isValidType = allowedImageTypes.includes(file.mimetype) || 
+                         allowedVideoTypes.includes(file.mimetype) || 
+                         allowedAudioTypes.includes(file.mimetype);
+
+      // También verificar por extensión como fallback
+      const extension = file.originalname.toLowerCase().split('.').pop();
+      const allowedExtensions = [
+        'jpg', 'jpeg', 'png', 'gif', 'webp',
+        'mp4', 'mov', 'avi', 'webm', '3gp',
+        'mp3', 'wav', 'm4a', 'ogg'
+      ];
+      const isValidExtension = allowedExtensions.includes(extension || '');
+
+      if (isValidType || isValidExtension) {
         cb(null, true);
       } else {
+        console.error(`Tipo de archivo rechazado: ${file.mimetype}, extensión: ${extension}`);
         cb(new Error(`Tipo de archivo no permitido: ${file.mimetype}. Solo se permiten archivos de imagen, video o audio.`));
       }
     }
