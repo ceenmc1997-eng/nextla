@@ -55,35 +55,53 @@ export default function TrainerDashboardNew() {
   }
 
   // Queries para obtener datos
-  const { data: stats } = useQuery({
+  const { data: stats, error: statsError } = useQuery({
     queryKey: ["/api/trainer/stats"],
-    refetchInterval: 30000
+    refetchInterval: 30000,
+    retry: false
   });
 
-  const { data: usuarios = [] } = useQuery({
+  const { data: usuarios = [], error: usuariosError } = useQuery({
     queryKey: ["/api/usuarios"],
-    refetchInterval: 30000
+    refetchInterval: 30000,
+    retry: false
   });
 
-  const { data: conversaciones = [] } = useQuery({
+  const { data: conversaciones = [], error: conversacionesError } = useQuery({
     queryKey: ["/api/conversaciones"],
-    refetchInterval: 5000 // Actualizar mensajes más frecuentemente
+    refetchInterval: 5000,
+    retry: false
   });
 
-  const { data: rutinas = [] } = useQuery({
+  const { data: rutinas = [], error: rutinasError } = useQuery({
     queryKey: ["/api/rutinas"],
-    refetchInterval: 30000
+    refetchInterval: 30000,
+    retry: false
   });
 
-  const { data: ejercicios = [] } = useQuery({
+  const { data: ejercicios = [], error: ejerciciosError } = useQuery({
     queryKey: ["/api/ejercicios"],
-    refetchInterval: 30000
+    refetchInterval: 30000,
+    retry: false
   });
 
-  const { data: categorias = [] } = useQuery({
+  const { data: categorias = [], error: categoriasError } = useQuery({
     queryKey: ["/api/categorias"],
-    refetchInterval: 30000
+    refetchInterval: 30000,
+    retry: false
   });
+
+  // Manejar errores de carga
+  if (statsError || usuariosError || conversacionesError || rutinasError || ejerciciosError || categoriasError) {
+    console.error('Dashboard errors:', {
+      statsError,
+      usuariosError,
+      conversacionesError,
+      rutinasError,
+      ejerciciosError,
+      categoriasError
+    });
+  }
 
   // Filtrar y procesar datos
   const usuariosClientes = usuarios.filter((u: any) => u.rol === "usuario");
@@ -301,10 +319,10 @@ export default function TrainerDashboardNew() {
                             {conv.usuario?.nombre} envió un mensaje
                           </p>
                           <p className="text-xs text-gray-500">
-                            {formatDistanceToNow(new Date(conv.fechaUltimoMensaje), { 
+                            {conv.fechaUltimoMensaje ? formatDistanceToNow(new Date(conv.fechaUltimoMensaje), { 
                               addSuffix: true, 
                               locale: es 
-                            })}
+                            }) : 'Sin fecha'}
                           </p>
                         </div>
                         {conv.mensajesNoLeidos > 0 && (
