@@ -1,4 +1,3 @@
-
 import { Home, Users, Dumbbell, BarChart3, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
@@ -16,7 +15,7 @@ export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNa
     { icon: Users, label: "Clientes", path: "/trainer/users" },
     { icon: Dumbbell, label: "Rutinas", path: "/trainer/routines" },
     { icon: BarChart3, label: "Progreso", path: "/trainer/progress" },
-    { icon: MessageCircle, label: "Chat", path: "/coach" }
+    { icon: MessageCircle, label: "Chat", path: "/trainer/chat" }
   ];
 
   return (
@@ -36,7 +35,7 @@ export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNa
                   : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
               )}
             >
-              {path === "/coach" ? (
+              {path === "/trainer/chat" ? (
                 <div className="relative flex flex-col items-center space-y-1">
                   <div className="relative">
                     <MessageCircle className={cn("w-5 h-5", isActive && "stroke-2")} />
@@ -54,3 +53,4 @@ export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNa
     </nav>
   );
 }
+```export default TrainerBottomNavigation;

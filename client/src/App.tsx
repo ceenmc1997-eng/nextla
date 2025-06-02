@@ -23,6 +23,7 @@ import Exercises from "@/pages/exercises";
 import CoachPage from "@/pages/coach";
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
+import TrainerChat from "./pages/trainer-chat";
 
 function Router() {
   return (
@@ -60,19 +61,12 @@ function ErrorBoundary({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     const handleError = (error: ErrorEvent) => {
       console.error('Global error:', error);
-      // Solo marcar error si es crítico
-      if (error.error && error.error.name !== 'NetworkError') {
-        setHasError(true);
-      }
+      setHasError(true);
     };
 
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
       console.error('Unhandled promise rejection:', event.reason);
-      // Prevenir solo errores críticos
-      if (event.reason && event.reason.message && !event.reason.message.includes('WebSocket')) {
-        event.preventDefault();
-        setHasError(true);
-      }
+      event.preventDefault();
     };
 
     window.addEventListener('error', handleError);
