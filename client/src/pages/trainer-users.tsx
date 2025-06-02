@@ -639,93 +639,36 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               </Badge>
             </div>
 
-            {/* Medidas Actuales - Usando datos reales de progreso */}
+            {/* Medidas al Registrarse */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
               <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                 <Activity className="w-4 h-4 mr-2" />
-                Medidas Actuales
+                Medidas al Registrarse
               </h3>
               <div className="grid grid-cols-2 gap-4">
                 <div className="text-center bg-gray-50 rounded-lg p-3">
-                  <Activity className="w-6 h-6 text-green-600 mx-auto mb-1" />
-                  <p className="text-2xl font-bold text-gray-900">
-                    {(() => {
-                      console.log("userProgress data:", userProgress);
-                      
-                      // Primero intentar obtener el peso del progreso más reciente (sin límite de días)
-                      if (userProgress && userProgress.length > 0) {
-                        const progresoOrdenado = [...userProgress]
-                          .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
-                        
-                        console.log("Progreso ordenado:", progresoOrdenado);
-                        
-                        if (progresoOrdenado.length > 0) {
-                          console.log("Peso más reciente:", progresoOrdenado[0].peso);
-                          return progresoOrdenado[0].peso;
-                        }
-                      }
-                      
-                      // Si no hay progreso registrado, usar el peso del perfil del usuario
-                      console.log("Usando peso del perfil:", user.peso);
-                      return user.peso;
-                    })()}
-                  </p>
-                  <p className="text-xs text-gray-600">Peso Actual (kg)</p>
-                  {(() => {
-                    // Mostrar información sobre cuándo fue el último registro
-                    if (userProgress && userProgress.length > 0) {
-                      const progresoOrdenado = [...userProgress]
-                        .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
-                      
-                      if (progresoOrdenado.length > 0) {
-                        const ultimoRegistro = progresoOrdenado[0];
-                        const fechaUltimoRegistro = new Date(ultimoRegistro.fecha);
-                        const diasDesdeUltimoRegistro = Math.floor(
-                          (new Date().getTime() - fechaUltimoRegistro.getTime()) / (1000 * 60 * 60 * 24)
-                        );
-                        
-                        return (
-                          <p className="text-xs text-gray-500 mt-1">
-                            {diasDesdeUltimoRegistro === 0 
-                              ? 'Actualizado hoy' 
-                              : diasDesdeUltimoRegistro === 1
-                                ? 'Actualizado ayer'
-                                : `Hace ${diasDesdeUltimoRegistro} días`}
-                          </p>
-                        );
-                      }
-                    }
-                    return (
-                      <p className="text-xs text-gray-500 mt-1">
-                        Peso del perfil inicial
-                      </p>
-                    );
-                  })()}
+                  <Activity className="w-6 h-6 text-blue-600 mx-auto mb-1" />
+                  <p className="text-2xl font-bold text-gray-900">{user.peso}</p>
+                  <p className="text-xs text-gray-600">Peso Inicial (kg)</p>
+                  <p className="text-xs text-gray-500 mt-1">Al momento del registro</p>
                 </div>
                 <div className="text-center bg-gray-50 rounded-lg p-3">
-                  <Activity className="w-6 h-6 text-blue-600 mx-auto mb-1" />
+                  <Activity className="w-6 h-6 text-green-600 mx-auto mb-1" />
                   <p className="text-2xl font-bold text-gray-900">{user.altura}</p>
                   <p className="text-xs text-gray-600">Altura (cm)</p>
-                  <p className="text-xs text-gray-500 mt-1">Sin cambios</p>
+                  <p className="text-xs text-gray-500 mt-1">Al momento del registro</p>
                 </div>
               </div>
 
-              {/* Indicador visual del cambio */}
-              {statsProgreso && statsProgreso.cambioTotal !== 0 && (
-                <div className="mt-3 text-center">
-                  <div className={`inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-medium ${
-                    statsProgreso.cambioTotal > 0 
-                      ? 'bg-green-100 text-green-700' 
-                      : 'bg-red-100 text-red-700'
-                  }`}>
-                    {statsProgreso.tendencia === 'aumento' && <TrendingUp className="w-3 h-3" />}
-                    {statsProgreso.tendencia === 'disminucion' && <TrendingDown className="w-3 h-3" />}
-                    <span>
-                      {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg desde el registro inicial
-                    </span>
-                  </div>
+              {/* Mostrar fecha de registro */}
+              <div className="mt-3 text-center">
+                <div className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                  <Calendar className="w-3 h-3" />
+                  <span>
+                    Registrado {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
+                  </span>
                 </div>
-              )}
+              </div>
             </div>
 
             {/* Historial Completo de Progreso - Movido aquí después de medidas actuales */}
