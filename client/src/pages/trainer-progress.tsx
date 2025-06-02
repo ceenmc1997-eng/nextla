@@ -167,35 +167,35 @@ export default function TrainerProgress() {
 
       <main className="pb-20">
         {/* Header */}
-        <section className="px-4 py-6">
-          <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-2xl p-6 text-white">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h1 className="text-2xl font-bold mb-2">Progreso de Clientes</h1>
-                <p className="text-purple-100">Monitorea el progreso de tus usuarios</p>
+        <section className="px-3 py-4">
+          <div className="bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl p-4 text-white">
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex-1 min-w-0">
+                <h1 className="text-xl font-bold mb-1 leading-tight">Progreso de Clientes</h1>
+                <p className="text-purple-100 text-sm">Monitorea el progreso de tus usuarios</p>
               </div>
-              <div className="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                <BarChart3 className="w-8 h-8" />
+              <div className="w-12 h-12 bg-white bg-opacity-20 rounded-full flex items-center justify-center ml-3 flex-shrink-0">
+                <BarChart3 className="w-6 h-6" />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white bg-opacity-20 rounded-xl p-4">
-                <div className="flex items-center space-x-3">
-                  <Users className="w-5 h-5" />
-                  <div>
-                    <p className="text-sm opacity-90">Total Clientes</p>
-                    <p className="text-xl font-bold">{usuariosClientes.length}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-white bg-opacity-20 rounded-lg p-3">
+                <div className="flex items-center space-x-2">
+                  <Users className="w-4 h-4 flex-shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs opacity-90 leading-tight">Total Clientes</p>
+                    <p className="text-lg font-bold leading-tight">{usuariosClientes.length}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-white bg-opacity-20 rounded-xl p-4">
-                <div className="flex items-center space-x-3">
-                  <Activity className="w-5 h-5" />
-                  <div>
-                    <p className="text-sm opacity-90">Con Progreso</p>
-                    <p className="text-xl font-bold">{usuariosClientes.filter(u => u.registroCompleto).length}</p>
+              <div className="bg-white bg-opacity-20 rounded-lg p-3">
+                <div className="flex items-center space-x-2">
+                  <Activity className="w-4 h-4 flex-shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-xs opacity-90 leading-tight">Con Progreso</p>
+                    <p className="text-lg font-bold leading-tight">{usuariosClientes.filter(u => u.registroCompleto).length}</p>
                   </div>
                 </div>
               </div>
@@ -204,24 +204,24 @@ export default function TrainerProgress() {
         </section>
 
         {/* Filtros */}
-        <section className="px-4 mb-6">
+        <section className="px-3 mb-4">
           <Card className="bg-white shadow-sm">
-            <CardContent className="p-4">
-              <div className="space-y-4">
+            <CardContent className="p-3">
+              <div className="space-y-3">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <Input
                     placeholder="Buscar por nombre o email..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
+                    className="pl-10 text-sm"
                   />
                 </div>
 
                 <div className="flex items-center space-x-2">
-                  <Filter className="w-4 h-4 text-gray-500" />
+                  <Filter className="w-4 h-4 text-gray-500 flex-shrink-0" />
                   <Select value={filterObjective} onValueChange={setFilterObjective}>
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="w-full text-sm">
                       <SelectValue placeholder="Filtrar por objetivo" />
                     </SelectTrigger>
                     <SelectContent>
@@ -239,18 +239,18 @@ export default function TrainerProgress() {
         </section>
 
         {/* Lista de Usuarios */}
-        <section className="px-4 mb-6">
-          <div className="space-y-3">
+        <section className="px-3 mb-6">
+          <div className="space-y-2">
             {loadingUsers ? (
               // Loading skeleton
               Array.from({ length: 3 }).map((_, i) => (
                 <Card key={i} className="bg-white shadow-sm">
-                  <CardContent className="p-4">
+                  <CardContent className="p-3">
                     <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 bg-gray-200 rounded-full animate-pulse"></div>
-                      <div className="flex-1">
-                        <div className="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
-                        <div className="h-3 bg-gray-200 rounded animate-pulse w-2/3"></div>
+                      <div className="w-10 h-10 bg-gray-200 rounded-full animate-pulse flex-shrink-0"></div>
+                      <div className="flex-1 min-w-0">
+                        <div className="h-3 bg-gray-200 rounded animate-pulse mb-2"></div>
+                        <div className="h-2 bg-gray-200 rounded animate-pulse w-2/3"></div>
                       </div>
                     </div>
                   </CardContent>
@@ -259,36 +259,46 @@ export default function TrainerProgress() {
             ) : filteredUsuarios.length > 0 ? (
               filteredUsuarios.map((usuario: Usuario) => (
                 <Card key={usuario.id} className="bg-white shadow-sm hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="w-12 h-12">
-                        <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold">
+                  <CardContent className="p-3">
+                    <div className="flex items-start space-x-3">
+                      <Avatar className="w-10 h-10 flex-shrink-0">
+                        <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold text-sm">
                           {usuario.nombre?.charAt(0)?.toUpperCase() || 'U'}
                         </AvatarFallback>
                       </Avatar>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center space-x-2 mb-1">
-                          <h4 className="font-semibold text-gray-900 truncate">{usuario.nombre}</h4>
-                          <Badge className={getObjetivoColor(usuario.objetivo)}>
+                        <div className="flex flex-col space-y-1 mb-2">
+                          <div className="flex items-start justify-between">
+                            <h4 className="font-semibold text-gray-900 text-sm leading-tight truncate pr-2">{usuario.nombre}</h4>
+                            <Button
+                              size="sm"
+                              onClick={() => handleViewProgress(usuario)}
+                              className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-2 py-1 h-7 flex-shrink-0"
+                            >
+                              <Eye className="w-3 h-3 mr-1" />
+                              Ver
+                            </Button>
+                          </div>
+                          <Badge className={`${getObjetivoColor(usuario.objetivo)} text-xs w-fit`}>
                             {formatObjetivo(usuario.objetivo)}
                           </Badge>
                         </div>
                         
-                        <p className="text-sm text-gray-500 truncate">{usuario.email}</p>
+                        <p className="text-xs text-gray-500 truncate mb-2">{usuario.email}</p>
                         
-                        <div className="flex items-center space-x-4 mt-2 text-xs text-gray-500">
+                        <div className="flex flex-wrap gap-3 text-xs text-gray-500">
                           <div className="flex items-center space-x-1">
-                            <Weight className="w-3 h-3" />
+                            <Weight className="w-3 h-3 flex-shrink-0" />
                             <span>{usuario.peso}kg</span>
                           </div>
                           <div className="flex items-center space-x-1">
-                            <Target className="w-3 h-3" />
+                            <Target className="w-3 h-3 flex-shrink-0" />
                             <span>{usuario.altura}cm</span>
                           </div>
                           <div className="flex items-center space-x-1">
-                            <Calendar className="w-3 h-3" />
-                            <span>
+                            <Calendar className="w-3 h-3 flex-shrink-0" />
+                            <span className="truncate">
                               {formatDistanceToNow(new Date(usuario.createdAt), { 
                                 addSuffix: true, 
                                 locale: es 
@@ -297,15 +307,6 @@ export default function TrainerProgress() {
                           </div>
                         </div>
                       </div>
-
-                      <Button
-                        size="sm"
-                        onClick={() => handleViewProgress(usuario)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white flex items-center space-x-1"
-                      >
-                        <Eye className="w-3 h-3" />
-                        <span>Ver Progreso</span>
-                      </Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -331,22 +332,22 @@ export default function TrainerProgress() {
 
         {/* Dialog de Progreso del Usuario */}
         <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
-          <DialogContent className="w-full max-w-md mx-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center space-x-2">
-                <Avatar className="w-8 h-8">
-                  <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold text-sm">
+          <DialogContent className="w-full max-w-sm mx-auto max-h-[85vh] p-4">
+            <DialogHeader className="pb-3">
+              <DialogTitle className="flex items-center space-x-2 text-lg">
+                <Avatar className="w-7 h-7">
+                  <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold text-xs">
                     {selectedUser?.nombre?.charAt(0)?.toUpperCase() || 'U'}
                   </AvatarFallback>
                 </Avatar>
-                <span>Progreso de {selectedUser?.nombre}</span>
+                <span className="truncate">Progreso de {selectedUser?.nombre}</span>
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-sm">
                 Historial de progreso y estadísticas del cliente
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 max-h-96 overflow-y-auto">
+            <div className="space-y-3 max-h-80 overflow-y-auto">
               {loadingProgress ? (
                 <div className="space-y-3">
                   {Array.from({ length: 3 }).map((_, i) => (
@@ -360,21 +361,21 @@ export default function TrainerProgress() {
                     const stats = calcularEstadisticasProgreso(progresoUsuario);
                     return stats ? (
                       <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-blue-200">
-                        <CardContent className="p-4">
-                          <div className="grid grid-cols-2 gap-4 text-center">
+                        <CardContent className="p-3">
+                          <div className="grid grid-cols-2 gap-3 text-center">
                             <div>
                               <p className="text-xs text-gray-600 mb-1">Peso Inicial</p>
-                              <p className="text-lg font-bold text-gray-900">{stats.pesoInicial}kg</p>
+                              <p className="text-sm font-bold text-gray-900">{stats.pesoInicial}kg</p>
                             </div>
                             <div>
                               <p className="text-xs text-gray-600 mb-1">Peso Actual</p>
-                              <p className="text-lg font-bold text-gray-900">{stats.pesoActual}kg</p>
+                              <p className="text-sm font-bold text-gray-900">{stats.pesoActual}kg</p>
                             </div>
                             <div>
                               <p className="text-xs text-gray-600 mb-1">Cambio Total</p>
                               <div className="flex items-center justify-center space-x-1">
                                 {getTendenciaIcon(stats.tendencia)}
-                                <span className={`text-lg font-bold ${
+                                <span className={`text-sm font-bold ${
                                   stats.cambioTotal > 0 ? 'text-orange-600' : 
                                   stats.cambioTotal < 0 ? 'text-green-600' : 'text-gray-600'
                                 }`}>
@@ -384,11 +385,11 @@ export default function TrainerProgress() {
                             </div>
                             <div>
                               <p className="text-xs text-gray-600 mb-1">Registros</p>
-                              <p className="text-lg font-bold text-gray-900">{stats.registros}</p>
+                              <p className="text-sm font-bold text-gray-900">{stats.registros}</p>
                             </div>
                           </div>
-                          <div className="mt-3 pt-3 border-t border-blue-200">
-                            <p className="text-xs text-gray-600 text-center">
+                          <div className="mt-2 pt-2 border-t border-blue-200">
+                            <p className="text-xs text-gray-600 text-center leading-tight">
                               Última actualización: {formatDistanceToNow(new Date(stats.ultimaActualizacion), { 
                                 addSuffix: true, 
                                 locale: es 
@@ -414,8 +415,8 @@ export default function TrainerProgress() {
                           <CardContent className="p-3">
                             <div className="flex items-center justify-between mb-2">
                               <div className="flex items-center space-x-2">
-                                <Weight className="w-4 h-4 text-blue-600" />
-                                <span className="font-semibold text-gray-900">{progreso.peso}kg</span>
+                                <Weight className="w-3 h-3 text-blue-600 flex-shrink-0" />
+                                <span className="font-semibold text-gray-900 text-sm">{progreso.peso}kg</span>
                               </div>
                               <span className="text-xs text-gray-500">
                                 {format(new Date(progreso.fecha), 'dd/MM/yyyy', { locale: es })}
@@ -423,20 +424,20 @@ export default function TrainerProgress() {
                             </div>
                             
                             {progreso.porcentajeGrasaCorporal && (
-                              <div className="flex items-center space-x-2 text-sm text-gray-600 mb-1">
+                              <div className="text-xs text-gray-600 mb-1">
                                 <span>Grasa corporal: {progreso.porcentajeGrasaCorporal}%</span>
                               </div>
                             )}
                             
                             {progreso.masaMuscular && (
-                              <div className="flex items-center space-x-2 text-sm text-gray-600 mb-1">
+                              <div className="text-xs text-gray-600 mb-1">
                                 <span>Masa muscular: {progreso.masaMuscular}kg</span>
                               </div>
                             )}
                             
                             {progreso.notas && (
-                              <div className="mt-2 p-2 bg-white rounded border-l-4 border-blue-200">
-                                <p className="text-xs text-gray-600 italic">"{progreso.notas}"</p>
+                              <div className="mt-2 p-2 bg-white rounded border-l-2 border-blue-200">
+                                <p className="text-xs text-gray-600 italic leading-tight">"{progreso.notas}"</p>
                               </div>
                             )}
                           </CardContent>
