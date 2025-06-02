@@ -8,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import MobileHeader from "@/components/mobile-header";
-import BottomNavigation from "@/components/bottom-navigation";
+import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -356,7 +356,7 @@ export default function TrainerRoutinesPage() {
         </section>
       </main>
 
-      <BottomNavigation currentPath="/trainer" />
+      <TrainerBottomNavigation currentPath="/trainer/routines" />
     </div>
   );
 }

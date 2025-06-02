@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import MobileHeader from "@/components/mobile-header";
-import BottomNavigation from "@/components/bottom-navigation";
+import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -324,7 +324,7 @@ export default function TrainerUsersPage() {
         </section>
       </main>
 
-      <BottomNavigation currentPath="/trainer" />
+      <TrainerBottomNavigation currentPath="/trainer/users" />
     </div>
   );
 }
