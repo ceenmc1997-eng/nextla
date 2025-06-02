@@ -39,7 +39,7 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
-import type { User, Rutina, Dieta } from "../../../shared/schema";
+import type { User as UserType, Rutina, Dieta } from "../../../shared/schema";
 
 export default function TrainerUsersPage() {
   const { user } = useAuth();
@@ -52,7 +52,7 @@ export default function TrainerUsersPage() {
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [assignmentType, setAssignmentType] = useState<"routine" | "diet">("routine");
   const [showProfileModal, setShowProfileModal] = useState(false);
-  const [selectedUserProfile, setSelectedUserProfile] = useState<User | null>(null);
+  const [selectedUserProfile, setSelectedUserProfile] = useState<UserType | null>(null);
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -60,7 +60,7 @@ export default function TrainerUsersPage() {
   }
 
   // Queries
-  const { data: usuarios = [], isLoading: loadingUsers } = useQuery<User[]>({
+  const { data: usuarios = [], isLoading: loadingUsers } = useQuery<UserType[]>({
     queryKey: ["/api/usuarios"],
     enabled: !!user,
     refetchInterval: 30000 // Actualizar cada 30 segundos
@@ -207,7 +207,7 @@ export default function TrainerUsersPage() {
     }
   };
 
-  const handleViewProfile = (usuario: User) => {
+  const handleViewProfile = (usuario: UserType) => {
     setSelectedUserProfile(usuario);
     setShowProfileModal(true);
   };
@@ -426,7 +426,7 @@ export default function TrainerUsersPage() {
 }
 
 interface UserCardProps {
-  user: User;
+  user: UserType;
   isSelected: boolean;
   onSelect: () => void;
   onViewProfile: () => void;
@@ -573,7 +573,7 @@ function UserCard({ user, isSelected, onSelect, onViewProfile, onChat }: UserCar
 }
 
 interface UserProfileModalProps {
-  user: User | null;
+  user: UserType | null;
   isOpen: boolean;
   onClose: () => void;
   userProgress: any[];
