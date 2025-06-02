@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
-import LiveChatWidget from "@/components/live-chat-widget";
+import SimpleLiveChatWidget from "@/components/simple-live-chat-widget";
 
 
 export default function TrainerDashboard() {
@@ -276,7 +276,7 @@ export default function TrainerDashboard() {
         {/* Widget de Live Chat */}
         <section className="px-4 mb-6">
           <h3 className="text-lg font-bold text-gray-900 mb-4">Live Chat</h3>
-          <LiveChatWidget />
+          <SimpleLiveChatWidget />
         </section>
 
         {/* Conversaciones recientes */}
