@@ -2,7 +2,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useEffect } from "react";
 
-export default function RoleRedirect() {
+export function RoleRedirect() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
 
@@ -39,3 +39,5 @@ export default function RoleRedirect() {
 
   return null;
 }
+
+export default RoleRedirect;
