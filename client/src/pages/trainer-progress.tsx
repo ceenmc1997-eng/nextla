@@ -346,27 +346,37 @@ export default function TrainerProgress() {
 
       {/* Modal de Progreso Detallado */}
       <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
-        <DialogContent className="max-w-md mx-4 max-h-[85vh] overflow-y-auto rounded-3xl border-0 shadow-2xl bg-white/98 backdrop-blur-sm">
-          <DialogHeader className="pb-4 border-b border-gray-100 rounded-t-3xl bg-gradient-to-r from-blue-50 to-green-50 -m-6 mb-6 p-6 text-left">
-            <div className="flex items-center space-x-3">
-              <Avatar className="w-12 h-12 ring-2 ring-white shadow-md">
-                <AvatarFallback className="bg-gradient-to-r from-blue-500 to-green-500 text-white font-semibold">
-                  {selectedUser?.nombre?.charAt(0)?.toUpperCase() || '?'}
-                </AvatarFallback>
-              </Avatar>
-              <div className="text-left">
-                <DialogTitle className="text-lg font-bold text-gray-800 text-left">{selectedUser?.nombre}</DialogTitle>
-                <DialogDescription className="text-sm text-gray-600 text-left">
-                  Progreso y estadísticas detalladas
-                </DialogDescription>
+        <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-gray-50 overflow-y-auto">
+          <DialogHeader className="pb-4 border-b border-gray-200 bg-gradient-to-r from-green-600 to-blue-600 text-white p-6 sticky top-0 z-10 shadow-lg">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                <Avatar className="w-12 h-12 ring-2 ring-white shadow-md">
+                  <AvatarFallback className="bg-white/20 text-white font-semibold">
+                    {selectedUser?.nombre?.charAt(0)?.toUpperCase() || '?'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="text-left">
+                  <DialogTitle className="text-lg font-bold text-white text-left">{selectedUser?.nombre}</DialogTitle>
+                  <DialogDescription className="text-sm text-green-100 text-left">
+                    Progreso y estadísticas detalladas
+                  </DialogDescription>
+                </div>
               </div>
+              <button
+                onClick={() => setShowProgressDialog(false)}
+                className="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 border border-white/20"
+              >
+                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
             </div>
           </DialogHeader>
 
           {selectedUser && (
-            <div className="space-y-5 px-6 pb-6">
+            <div className="space-y-5 p-6 pb-20">
               {/* Información Básica */}
-              <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+              <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
                 <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
                   <User className="w-5 h-5 mr-2 text-blue-600" />
                   Información del Usuario
@@ -402,7 +412,7 @@ export default function TrainerProgress() {
               </div>
 
               {/* Objetivo */}
-              <div className="bg-blue-50 rounded-xl p-4">
+              <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                   <Target className="w-4 h-4 mr-2" />
                   Objetivo
@@ -414,7 +424,7 @@ export default function TrainerProgress() {
               </div>
 
               {/* Medidas Actuales */}
-              <div className="bg-green-50 rounded-xl p-4">
+              <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                   <Scale className="w-4 h-4 mr-2" />
                   Medidas Actuales
@@ -1060,7 +1070,7 @@ export default function TrainerProgress() {
               </div>
 
               {/* Información de Registro */}
-              <div className="bg-gray-50 rounded-xl p-4">
+              <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
                 <h3 className="font-semibold text-gray-900 mb-2 flex items-center">
                   <User className="w-4 h-4 mr-2" />
                   Registro
