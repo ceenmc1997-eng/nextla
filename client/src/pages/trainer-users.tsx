@@ -63,7 +63,7 @@ export default function TrainerUsersPage() {
   const { data: usuarios = [], isLoading: loadingUsers } = useQuery<UserType[]>({
     queryKey: ["/api/usuarios"],
     enabled: !!user,
-    refetchInterval: 60000 // Actualizar cada 60 segundos
+    refetchInterval: 30000 // Actualizar cada 30 segundos
   });
 
   const { data: rutinas = [] } = useQuery<Rutina[]>({
@@ -91,7 +91,25 @@ export default function TrainerUsersPage() {
     }
   });
 
-  
+  // Obtener rutinas asignadas del usuario seleccionado
+  const { data: userRoutines = [] } = useQuery({
+    queryKey: ["/api/rutinas/usuario", selectedUserProfile?.id],
+    enabled: !!selectedUserProfile?.id,
+    queryFn: async () => {
+      const response = await apiRequest(`/api/rutinas/usuario/${selectedUserProfile?.id}`);
+      return response;
+    }
+  });
+
+  // Obtener dietas asignadas del usuario seleccionado
+  const { data: userDiets = [] } = useQuery({
+    queryKey: ["/api/dietas/usuario", selectedUserProfile?.id],
+    enabled: !!selectedUserProfile?.id,
+    queryFn: async () => {
+      const response = await apiRequest(`/api/dietas/usuario/${selectedUserProfile?.id}`);
+      return response;
+    }
+  });
 
   // Filtrar usuarios (solo mostrar usuarios, no entrenadores)
   const filteredUsers = usuarios.filter(usuario => {
@@ -338,6 +356,8 @@ export default function TrainerUsersPage() {
           setSelectedUserProfile(null);
         }}
         userProgress={userProgress}
+        userRoutines={userRoutines}
+        userDiets={userDiets}
         onChat={() => {
           setShowProfileModal(false);
           setSelectedUserProfile(null);
@@ -481,10 +501,12 @@ interface UserProfileModalProps {
   isOpen: boolean;
   onClose: () => void;
   userProgress: any[];
+  userRoutines: any[];
+  userDiets: any[];
   onChat: () => void;
 }
 
-function UserProfileModal({ user, isOpen, onClose, userProgress, onChat }: UserProfileModalProps) {
+function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, userDiets, onChat }: UserProfileModalProps) {
   if (!user) return null;
 
   // Calcular estadísticas del progreso igual que en trainer-progress.tsx
@@ -1000,7 +1022,66 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, onChat }: UserP
 
             
 
-            
+            {/* Rutinas y dietas asignadas */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
+              <Card className="shadow-sm">
+                <CardHeader className="pb-2 sm:pb-3">
+                  <CardTitle className="flex items-center space-x-2 text-base">
+                    <Dumbbell className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                    <span>Rutinas Asignadas ({userRoutines.length})</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  {userRoutines.length > 0 ? (
+                    <div className="space-y-2 sm:space-y-3">
+                      {userRoutines.slice(0, 2).map((rutina: any, index: number) => (
+                        <div key={index} className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+                          <h4 className="font-medium text-sm sm:text-base">{rutina.rutina?.nombre || 'Rutina sin nombre'}</h4>
+                          <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">{rutina.rutina?.descripcion}</p>
+                          <Badge variant="outline" className="mt-1 text-xs">
+                            {rutina.rutina?.dificultad}
+                          </Badge>
+                        </div>
+                      ))}
+                      {userRoutines.length > 2 && (
+                        <p className="text-xs sm:text-sm text-gray-500">+{userRoutines.length - 2} rutinas más</p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm">Sin rutinas asignadas</p>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card className="shadow-sm">
+                <CardHeader className="pb-2 sm:pb-3">
+                  <CardTitle className="flex items-center space-x-2 text-base">
+                    <Apple className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
+                    <span>Dietas Asignadas ({userDiets.length})</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  {userDiets.length > 0 ? (
+                    <div className="space-y-2 sm:space-y-3">
+                      {userDiets.slice(0, 2).map((dieta: any, index: number) => (
+                        <div key={index} className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+                          <h4 className="font-medium text-sm sm:text-base">{dieta.dieta?.nombre || 'Dieta sin nombre'}</h4>
+                          <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">{dieta.dieta?.descripcion}</p>
+                          <Badge variant="outline" className="mt-1 text-xs">
+                            {dieta.dieta?.objetivoCaloriasdiarias} cal/día
+                          </Badge>
+                        </div>
+                      ))}
+                      {userDiets.length > 2 && (
+                        <p className="text-xs sm:text-sm text-gray-500">+{userDiets.length - 2} dietas más</p>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="text-gray-500 text-sm">Sin dietas asignadas</p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
 
             {/* Información de Registro */}
             <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">

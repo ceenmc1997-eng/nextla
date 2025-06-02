@@ -90,22 +90,22 @@ export default function TrainerProgress() {
   const { isConnected } = useWebSocket({
     onMessage: (data) => {
       console.log("WebSocket message received:", data);
-
+      
       if (data.type === "progress_updated") {
         console.log("Actualizando progreso en tiempo real para usuario:", data.userId);
-
+        
         // Invalidar y refrescar el progreso del usuario específico
         queryClient.invalidateQueries({
           queryKey: [`/api/progreso/${data.userId}`]
         });
-
+        
         // Si el usuario actualizado está siendo visualizado actualmente, refrescar también
         if (selectedUser && selectedUser.id === data.userId) {
           queryClient.refetchQueries({
             queryKey: [`/api/progreso/${data.userId}`]
           });
         }
-
+        
         // Refrescar la lista de usuarios para mostrar estadísticas actualizadas
         queryClient.invalidateQueries({
           queryKey: ["/api/usuarios"]
@@ -118,16 +118,17 @@ export default function TrainerProgress() {
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery<Usuario[]>({
     queryKey: ["/api/usuarios"],
     enabled: !!user,
-    refetchInterval: 120000, // Actualizar cada 2 minutos para reducir carga en móvil
-    retry: false,
-    staleTime: 60000 // Considerar datos frescos por 1 minuto
+    refetchInterval: 30000, // Refrescar cada 30 segundos
+    staleTime: 10000, // Considerar datos obsoletos después de 10 segundos
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true
   });
 
   // Obtener progreso de un usuario específico con actualizaciones automáticas
   const { data: progresoUsuario = [], isLoading: loadingProgreso } = useQuery<ProgresoData[]>({
     queryKey: [`/api/progreso/${selectedUser?.id}`],
     enabled: !!selectedUser?.id,
-    refetchInterval: 60000, // Actualizar cada 60 segundos como fallback
+    refetchInterval: 30000, // Refrescar cada 30 segundos como fallback
     staleTime: 5000, // Considerar datos obsoletos después de 5 segundos
     refetchOnWindowFocus: true, // Refrescar cuando la ventana recibe foco
     refetchOnReconnect: true // Refrescar cuando se reestablece la conexión
@@ -234,7 +235,7 @@ export default function TrainerProgress() {
                   <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`} title={isConnected ? 'Actualizaciones en tiempo real activas' : 'Sin conexión en tiempo real'}></div>
                 </div>
                 <p className="text-green-100 text-sm">
-                  {isConnected ? 'Actualizaciones cada 60 segundos' : 'Monitorea el avance de tus usuarios'}
+                  {isConnected ? 'Monitoreo en tiempo real activo' : 'Monitorea el avance de tus usuarios'}
                 </p>
               </div>
               <div className="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center flex-shrink-0">
@@ -648,4 +649,499 @@ export default function TrainerProgress() {
                       <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
                         <h4 className="font-semibold text-gray-900 mb-4 text-sm flex items-center">
                           <svg className="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7
+                            <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                          </svg>
+                          Evolución Completa del Progreso
+                        </h4>
+
+                        <div className="h-64">
+                          {(() => {
+                            const sortedData = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+
+                            // Verificar qué tipos de datos están disponibles
+                            const hasPeso = sortedData.some(p => p.peso);
+                            const hasGrasa = sortedData.some(p => p.porcentajeGrasa);
+                            const hasMusculo = sortedData.some(p => p.masa_muscular);
+                            const hasMedidas = sortedData.some(p => p.medidas && (p.medidas.pecho || p.medidas.cintura || p.medidas.cadera || p.medidas.brazo || p.medidas.muslo));
+
+                            const datasets = [];
+
+                            // Dataset para peso (siempre presente)
+                            if (hasPeso) {
+                              datasets.push({
+                                label: 'Peso (kg)',
+                                data: sortedData.map(p => p.peso ? parseFloat(p.peso.toString()) : null),
+                                borderColor: '#3B82F6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                borderWidth: 3,
+                                pointBackgroundColor: '#3B82F6',
+                                pointBorderColor: '#FFFFFF',
+                                pointBorderWidth: 2,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: false,
+                                yAxisID: 'y'
+                              });
+                            }
+
+                            // Dataset para masa muscular
+                            if (hasMusculo) {
+                              datasets.push({
+                                label: 'Masa Muscular (kg)',
+                                data: sortedData.map(p => p.masa_muscular ? parseFloat(p.masa_muscular.toString()) : null),
+                                borderColor: '#10B981',
+                                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                                borderWidth: 3,
+                                pointBackgroundColor: '#10B981',
+                                pointBorderColor: '#FFFFFF',
+                                pointBorderWidth: 2,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: false,
+                                yAxisID: 'y'
+                              });
+                            }
+
+                            // Dataset para porcentaje de grasa
+                            if (hasGrasa) {
+                              datasets.push({
+                                label: 'Grasa Corporal (%)',
+                                data: sortedData.map(p => p.porcentajeGrasa ? parseFloat(p.porcentajeGrasa.toString()) : null),
+                                borderColor: '#F59E0B',
+                                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                                borderWidth: 3,
+                                pointBackgroundColor: '#F59E0B',
+                                pointBorderColor: '#FFFFFF',
+                                pointBorderWidth: 2,
+                                pointRadius: 5,
+                                pointHoverRadius: 7,
+                                tension: 0.4,
+                                fill: false,
+                                yAxisID: 'y1'
+                              });
+                            }
+
+                            // Datasets para medidas corporales principales
+                            if (hasMedidas) {
+                              const medidaColors = {
+                                pecho: '#8B5CF6',
+                                cintura: '#EF4444', 
+                                cadera: '#F97316',
+                                brazo: '#06B6D4',
+                                muslo: '#84CC16'
+                              };
+
+                              Object.entries(medidaColors).forEach(([medida, color]) => {
+                                const hasThisMedida = sortedData.some(p => p.medidas && p.medidas[medida as keyof typeof p.medidas]);
+                                if (hasThisMedida) {
+                                  datasets.push({
+                                    label: `${medida.charAt(0).toUpperCase() + medida.slice(1)} (cm)`,
+                                    data: sortedData.map(p => p.medidas && p.medidas[medida as keyof typeof p.medidas] ? 
+                                      parseFloat(p.medidas[medida as keyof typeof p.medidas].toString()) : null),
+                                    borderColor: color,
+                                    backgroundColor: color + '20',
+                                    borderWidth: 2,
+                                    pointBackgroundColor: color,
+                                    pointBorderColor: '#FFFFFF',
+                                    pointBorderWidth: 1,
+                                    pointRadius: 4,
+                                    pointHoverRadius: 6,
+                                    tension: 0.4,
+                                    fill: false,
+                                    yAxisID: 'y2'
+                                  });
+                                }
+                              });
+                            }
+
+                            const chartData = {
+                              labels: sortedData.map(p => format(new Date(p.fecha), 'dd/MM', { locale: es })),
+                              datasets
+                            };
+
+                            const chartOptions = {
+                              responsive: true,
+                              maintainAspectRatio: false,
+                              interaction: {
+                                mode: 'index' as const,
+                                intersect: false,
+                              },
+                              plugins: {
+                                legend: {
+                                  display: true,
+                                  position: 'top' as const,
+                                  labels: {
+                                    usePointStyle: true,
+                                    padding: 15,
+                                    font: {
+                                      size: 10
+                                    },
+                                    filter: function(legendItem: any) {
+                                      // Solo mostrar datasets que tienen datos
+                                      return legendItem.text !== undefined;
+                                    }
+                                  }
+                                },
+                                tooltip: {
+                                  backgroundColor: '#1F2937',
+                                  titleColor: '#F9FAFB',
+                                  bodyColor: '#F9FAFB',
+                                  borderColor: '#374151',
+                                  borderWidth: 1,
+                                  cornerRadius: 8,
+                                  displayColors: true,
+                                  titleFont: { size: 12 },
+                                  bodyFont: { size: 11 },
+                                  padding: 12,
+                                  callbacks: {
+                                    title: function(context: any) {
+                                      const index = context[0].dataIndex;
+                                      return format(new Date(sortedData[index].fecha), 'dd MMMM yyyy', { locale: es });
+                                    },
+                                    label: function(context: any) {
+                                      const label = context.dataset.label || '';
+                                      const value = context.parsed.y;
+                                      if (value === null) return null;
+
+                                      if (label.includes('kg')) {
+                                        return `${label}: ${value} kg`;
+                                      } else if (label.includes('%')) {
+                                        return `${label}: ${value}%`;
+                                      } else if (label.includes('cm')) {
+                                        return `${label}: ${value} cm`;
+                                      }
+                                      return `${label}: ${value}`;
+                                    },
+                                    afterBody: function(context: any) {
+                                      const index = context[0].dataIndex;
+                                      const registro = sortedData[index];
+                                      if (registro.notas) {
+                                        return [``, `Nota: "${registro.notas}"`];
+                                      }
+                                      return [];
+                                    }
+                                  }
+                                }
+                              },
+                              scales: {
+                                x: {
+                                  grid: { 
+                                    display: false 
+                                  },
+                                  ticks: {
+                                    color: '#6B7280',
+                                    font: { size: 10 },
+                                    padding: 4,
+                                    maxTicksLimit: 8
+                                  },
+                                  border: { display: false }
+                                },
+                                y: {
+                                  type: 'linear' as const,
+                                  display: true,
+                                  position: 'left' as const,
+                                  title: {
+                                    display: true,
+                                    text: 'Peso / Masa Muscular (kg)',
+                                    font: { size: 10 },
+                                    color: '#6B7280'
+                                  },
+                                  grid: {
+                                    color: '#E5E7EB',
+                                    lineWidth: 1
+                                  },
+                                  ticks: {
+                                    color: '#6B7280',
+                                    font: { size: 9 },
+                                    padding: 4
+                                  },
+                                  border: { display: false }
+                                },
+                                y1: {
+                                  type: 'linear' as const,
+                                  display: hasGrasa,
+                                  position: 'right' as const,
+                                  title: {
+                                    display: hasGrasa,
+                                    text: 'Grasa Corporal (%)',
+                                    font: { size: 10 },
+                                    color: '#F59E0B'
+                                  },
+                                  grid: {
+                                    drawOnChartArea: false,
+                                  },
+                                  ticks: {
+                                    color: '#F59E0B',
+                                    font: { size: 9 },
+                                    padding: 4,
+                                    callback: function(value: any) {
+                                      return value + '%';
+                                    }
+                                  },
+                                  border: { display: false }
+                                },
+                                y2: {
+                                  type: 'linear' as const,
+                                  display: false, // Oculto para no saturar, pero los datos se muestran
+                                  position: 'right' as const,
+                                }
+                              }
+                            };
+
+                            return <Line data={chartData} options={chartOptions} />;
+                          })()}
+                        </div>
+
+                        {/* Leyenda personalizada y estadísticas */}
+                        <div className="mt-4 space-y-3">
+                          <div className="flex flex-wrap gap-2 justify-center text-xs">
+                            {(() => {
+                              const sortedData = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+                              const indicators = [];
+
+                              if (sortedData.some(p => p.peso)) {
+                                indicators.push(
+                                  <div key="peso" className="flex items-center space-x-1">
+                                    <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                    <span className="text-gray-600">Peso</span>
+                                  </div>
+                                );
+                              }
+
+                              if (sortedData.some(p => p.masa_muscular)) {
+                                indicators.push(
+                                  <div key="musculo" className="flex items-center space-x-1">
+                                    <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                    <span className="text-gray-600">Masa Muscular</span>
+                                  </div>
+                                );
+                              }
+
+                              if (sortedData.some(p => p.porcentajeGrasa)) {
+                                indicators.push(
+                                  <div key="grasa" className="flex items-center space-x-1">
+                                    <div className="w-3 h-3 bg-amber-500 rounded-full"></div>
+                                    <span className="text-gray-600">% Grasa</span>
+                                  </div>
+                                );
+                              }
+
+                              const medidas = ['pecho', 'cintura', 'cadera', 'brazo', 'muslo'];
+                              const medidaColors = ['bg-purple-500', 'bg-red-500', 'bg-orange-500', 'bg-cyan-500', 'bg-lime-500'];
+
+                              medidas.forEach((medida, index) => {
+                                if (sortedData.some(p => p.medidas && p.medidas[medida as keyof typeof p.medidas])) {
+                                  indicators.push(
+                                    <div key={medida} className="flex items-center space-x-1">
+                                      <div className={`w-3 h-3 ${medidaColors[index]} rounded-full`}></div>
+                                      <span className="text-gray-600 capitalize">{medida}</span>
+                                    </div>
+                                  );
+                                }
+                              });
+
+                              return indicators;
+                            })()}
+                          </div>
+
+                          <div className="bg-gray-50 rounded-lg p-3 border">
+                            <div className="grid grid-cols-2 gap-4 text-xs">
+                              <div className="text-center">
+                                <p className="text-gray-500 mb-1">Total de registros</p>
+                                <p className="text-lg font-bold text-gray-900">{progresoUsuario.length}</p>
+                              </div>
+                              <div className="text-center">
+                                <p className="text-gray-500 mb-1">Período de seguimiento</p>
+                                <p className="text-lg font-bold text-gray-900">
+                                  {(() => {
+                                    const sorted = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+                                    const firstDate = new Date(sorted[0].fecha);
+                                    const lastDate = new Date(sorted[sorted.length - 1].fecha);
+                                    const diffTime = Math.abs(lastDate.getTime() - firstDate.getTime());
+                                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                                    return diffDays > 0 ? `${diffDays} días` : 'Hoy';
+                                  })()}
+                                </p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Historial de registros */}
+                    <div className="bg-white rounded-lg p-3">
+                      <h4 className="font-semibold text-gray-900 mb-2 text-sm flex items-center">
+                        <svg className="w-4 h-4 mr-1 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+                        </svg>
+                        Historial Completo ({progresoUsuario.length} registros)
+                      </h4>
+
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {progresoUsuario
+                          .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
+                          .slice(0, 10) // Mostrar últimos 10 registros
+                          .map((registro, index) => (
+                            <div key={index} className="bg-purple-50 rounded-lg p-2 border border-purple-200">
+                              <div className="flex items-center justify-between mb-1">
+                                <div className="flex items-center space-x-2">
+                                  <span className="text-sm font-bold text-purple-700">
+                                    {registro.peso}kg
+                                  </span>
+                                  {registro.porcentajeGrasa && (
+                                    <span className="text-xs bg-red-100 text-red-700 px-1 rounded">
+                                      {registro.porcentajeGrasa}% grasa
+                                    </span>
+                                  )}
+                                  {registro.masa_muscular && (
+                                    <span className="text-xs bg-green-100 text-green-700 px-1 rounded">
+                                      {registro.masa_muscular}kg músculo
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-xs text-purple-600 font-medium">
+                                  {format(new Date(registro.fecha), 'dd/MM/yyyy', { locale: es })}
+                                </span>
+                              </div>
+
+                              {registro.medidas && Object.values(registro.medidas).some(v => v !== null) && (
+                                <div className="text-xs text-gray-600 mt-1">
+                                  <span className="font-medium">Medidas: </span>
+                                  {[
+                                    registro.medidas.pecho && `Pecho: ${registro.medidas.pecho}cm`,
+                                    registro.medidas.cintura && `Cintura: ${registro.medidas.cintura}cm`,
+                                    registro.medidas.cadera && `Cadera: ${registro.medidas.cadera}cm`,
+                                    registro.medidas.brazo && `Brazo: ${registro.medidas.brazo}cm`,
+                                    registro.medidas.muslo && `Muslo: ${registro.medidas.muslo}cm`
+                                  ].filter(Boolean).join(', ')}
+                                </div>
+                              )}
+
+                              {registro.notas && (
+                                <div className="text-xs text-gray-700 italic mt-1 border-t border-purple-200 pt-1">
+                                  "{registro.notas}"
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                      </div>
+
+                      <div className="mt-3 pt-2 border-t border-purple-200 text-center">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-gray-600">Total de registros:</span>
+                          <span className="font-semibold">{statsProgreso.registros}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-gray-600">Última actualización:</span>
+                          <span className="font-semibold">
+                            {format(new Date(statsProgreso.ultimaActualizacion), 'dd/MM/yyyy', { locale: es })}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+
+                  </div>
+                ) : (
+                  <div className="text-center py-6">
+                    <BarChart3 className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+                    <p className="text-sm text-gray-600">Sin registros de progreso</p>
+                    <p className="text-xs text-gray-500">El usuario aún no ha registrado su progreso</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Actividad Semanal */}
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-5 border border-blue-100">
+                <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
+                  <Calendar className="w-5 h-5 mr-2 text-blue-600" />
+                  Actividad Semanal
+                </h3>
+
+                {loadingSesiones ? (
+                  <div className="text-center py-4">
+                    <div className="w-6 h-6 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-2"></div>
+                    <p className="text-sm text-gray-600">Cargando actividad...</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-sm text-gray-600 text-center">
+                      Últimos 7 días de actividad
+                    </p>
+
+                    <div className="flex justify-center space-x-2">
+                      {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((dia, index) => {
+                        const sesionDelDia = sesionesUsuario[index];
+                        const isActive = sesionDelDia?.activo || false;
+                        const fecha = sesionDelDia?.fecha || '';
+                        const fechaObj = fecha ? new Date(fecha) : null;
+                        const esHoy = fechaObj ? format(fechaObj, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') : false;
+
+                        return (
+                          <div key={index} className="flex flex-col items-center space-y-1">
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${
+                              isActive 
+                                ? 'bg-green-500 text-white border-green-600' 
+                                : 'bg-red-100 text-red-600 border-red-300'
+                            } ${esHoy ? 'ring-2 ring-blue-400 ring-offset-2' : ''}`}>
+                              {dia}
+                            </div>
+                            {fechaObj && (
+                              <span className="text-xs text-gray-500">
+                                {format(fechaObj, 'd')}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center justify-center gap-4 text-xs text-gray-600 mt-4">
+                      <div className="flex items-center gap-1">
+                        <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <span>Activo</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div className="w-3 h-3 bg-red-100 border border-red-300 rounded-full"></div>
+                        <span>Inactivo</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div className="w-3 h-3 bg-blue-400 rounded-full"></div>
+                        <span>Hoy</span>
+                      </div>
+                    </div>
+
+                    <div className="text-center pt-2 border-t border-blue-200">
+                      <p className="text-sm font-medium text-gray-700">
+                        Días activos esta semana: {sesionesUsuario.filter(s => s.activo).length}/7
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Información de Registro */}
+              <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                <h3 className="font-semibold text-gray-900 mb-2 flex items-center">
+                  <User className="w-4 h-4 mr-2" />
+                  Registro
+                </h3>
+                <p className="text-sm text-gray-600">
+                  Miembro desde {formatDistanceToNow(new Date(selectedUser.createdAt), { 
+                    addSuffix: true, 
+                    locale: es 
+                  })}
+                </p>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <TrainerBottomNavigation currentPath="/trainer/progress" />
+    </div>
+  );
+}

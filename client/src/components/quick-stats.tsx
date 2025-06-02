@@ -16,13 +16,13 @@ export default function QuickStats({ userId }: QuickStatsProps) {
   const { data: stats, isLoading } = useQuery({
     queryKey: ["/api/dashboard/stats", userId],
     enabled: !!userId,
-    refetchInterval: 60000 // Actualizar cada 60 segundos como fallback
+    refetchInterval: 30000 // Actualizar cada 30 segundos como fallback
   });
 
   const { data: progreso } = useQuery({
     queryKey: [`/api/progreso/${userId}`],
     enabled: !!userId,
-    refetchInterval: 60000 // Actualizar cada 60 segundos como fallback
+    refetchInterval: 30000 // Actualizar cada 30 segundos como fallback
   });
 
   // Escuchar mensajes WebSocket para actualizaciones en tiempo real

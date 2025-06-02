@@ -135,114 +135,13 @@ export function useWebSocket(userId?: number) {
   };
 
   useEffect(() => {
-    let ws: WebSocket | null = null;
-    let reconnectTimeoutId: NodeJS.Timeout;
-    let pingIntervalId: NodeJS.Timeout;
-    let connectionStable = false;
-
-    const connect = () => {
-      if (ws?.readyState === WebSocket.OPEN) {
-        return;
-      }
-
-      try {
-        const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const wsUrl = `${protocol}//${window.location.host}/ws`;
-
-        ws = new WebSocket(wsUrl);
-
-        ws.onopen = () => {
-          console.log('WebSocket connected');
-
-          // Esperar un momento antes de marcar como conectado para evitar parpadeo
-          setTimeout(() => {
-            setIsConnected(true);
-            connectionStable = true;
-          }, 500);
-
-          setReconnectAttempts(0);
-
-          // Configurar ping para mantener la conexión activa (menos frecuente en móvil)
-          pingIntervalId = setInterval(() => {
-            if (ws?.readyState === WebSocket.OPEN) {
-              ws.send(JSON.stringify({ type: 'ping' }));
-            }
-          }, 45000); // Aumentado a 45 segundos para móvil
-        };
-
-        ws.onmessage = (event) => {
-          try {
-            const message = JSON.parse(event.data);
-            console.log("WebSocket message received:", message);
-            setLastMessage(message);
-
-            // Handle user status changes
-            if (message.type === "user_status_change") {
-              setUserStatuses(prev => {
-                const newMap = new Map(prev);
-                newMap.set(message.userId, {
-                  online: message.online,
-                  lastSeen: new Date(message.lastSeen)
-                });
-                return newMap;
-              });
-            }
-
-            // Handle new messages - trigger notifications or UI updates
-            if (message.type === "new_message") {
-              console.log("New message received via WebSocket:", message.mensaje);
-              // You can add additional logic here to show notifications
-              // or update UI elements immediately
-            }
-          } catch (error) {
-            console.error("Error parsing WebSocket message:", error);
-          }
-        };
-
-        ws.onclose = (event) => {
-          console.log('WebSocket disconnected', { code: event.code, reason: event.reason });
-
-          // Solo cambiar estado si la conexión era estable
-          if (connectionStable) {
-            setIsConnected(false);
-            connectionStable = false;
-          }
-
-          clearInterval(pingIntervalId);
-
-          // Solo intentar reconectar si no fue un cierre manual y con mayor delay en móvil
-          if (event.code !== 1000 && reconnectAttempts < maxReconnectAttempts) {
-            const delay = Math.min(2000 * Math.pow(2, reconnectAttempts), 60000); // Delays más largos
-            console.log(`Attempting to reconnect (${reconnectAttempts + 1}/${maxReconnectAttempts})`);
-
-            setReconnectAttempts(prev => prev + 1);
-            reconnectTimeoutId = setTimeout(connect, delay);
-          }
-        };
-
-        ws.onerror = (error) => {
-          console.error('WebSocket error:', error);
-          if (connectionStable) {
-            setIsConnected(false);
-            connectionStable = false;
-          }
-        };
-
-      } catch (error) {
-        console.error('Error creating WebSocket connection:', error);
-        setIsConnected(false);
-      }
-    };
-
     const currentUserId = userId || user?.id;
     if (currentUserId) {
       connect();
     }
 
     return () => {
-      if (reconnectTimeoutId) clearTimeout(reconnectTimeoutId);
-      if (pingIntervalId) clearInterval(pingIntervalId);
-      ws?.close();
+      disconnect();
     };
   }, [userId, user?.id]);
 
