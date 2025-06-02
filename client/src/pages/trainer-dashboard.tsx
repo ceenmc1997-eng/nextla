@@ -21,7 +21,10 @@ import {
   ChevronRight,
   Dumbbell,
   Apple,
-  Target
+  Target,
+  Activity,
+  Star,
+  Zap
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -287,7 +290,7 @@ export default function TrainerDashboard() {
               { key: 'overview', label: 'Resumen', icon: BarChart3 },
               { key: 'clients', label: 'Clientes', icon: Users },
               { key: 'routines', label: 'Rutinas', icon: Target },
-              { key: 'exercises', label: 'Ejercicios', icon: Dumbbell },
+              { key: 'exercises', label: 'Ejercicios', icon: Activity },
               { key: 'messages', label: 'Mensajes', icon: MessageCircle },
             ].map((tab) => {
               const Icon = tab.icon;
@@ -542,19 +545,17 @@ export default function TrainerDashboard() {
             {/* Categorías de Ejercicios */}
             <Card>
               <CardHeader>
-                <CardTitle>Ejercicios por Grupo Muscular</CardTitle>
+                <CardTitle>Ejercicios por Categoría</CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                   {[
-                    { name: "Pecho", count: 12, color: "bg-red-100 text-red-700", icon: "💪" },
-                    { name: "Espalda", count: 15, color: "bg-blue-100 text-blue-700", icon: "🏋️" },
-                    { name: "Piernas", count: 18, color: "bg-green-100 text-green-700", icon: "🦵" },
-                    { name: "Hombros", count: 10, color: "bg-yellow-100 text-yellow-700", icon: "💪" },
-                    { name: "Brazos", count: 14, color: "bg-purple-100 text-purple-700", icon: "💪" },
-                    { name: "Abdomen", count: 8, color: "bg-orange-100 text-orange-700", icon: "🔥" },
-                    { name: "Cardio", count: 6, color: "bg-pink-100 text-pink-700", icon: "❤️" },
-                    { name: "Cuerpo Completo", count: 5, color: "bg-indigo-100 text-indigo-700", icon: "🎯" },
+                    { name: "Cardio", count: 8, color: "bg-red-100 text-red-700", icon: "❤️", description: "Ejercicios cardiovasculares" },
+                    { name: "Fuerza", count: 15, color: "bg-blue-100 text-blue-700", icon: "💪", description: "Entrenamiento de fuerza" },
+                    { name: "Flexibilidad", count: 6, color: "bg-green-100 text-green-700", icon: "🧘", description: "Ejercicios de flexibilidad" },
+                    { name: "Resistencia", count: 12, color: "bg-yellow-100 text-yellow-700", icon: "⚡", description: "Entrenamiento de resistencia" },
+                    { name: "Equilibrio", count: 5, color: "bg-purple-100 text-purple-700", icon: "⚖️", description: "Ejercicios de equilibrio" },
+                    { name: "Funcional", count: 10, color: "bg-orange-100 text-orange-700", icon: "🎯", description: "Entrenamiento funcional" },
                   ].map((category, index) => (
                     <div key={index} className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
                       <div className="flex items-center justify-between mb-2">
@@ -564,7 +565,8 @@ export default function TrainerDashboard() {
                         </span>
                       </div>
                       <h3 className="font-semibold text-gray-900">{category.name}</h3>
-                      <p className="text-sm text-gray-600">ejercicios</p>
+                      <p className="text-xs text-gray-600 mb-1">{category.description}</p>
+                      <p className="text-sm text-gray-500">ejercicios</p>
                     </div>
                   ))}
                 </div>
