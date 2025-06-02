@@ -959,17 +959,7 @@ export default function RoutinesPage() {
           <DialogContent className="max-w-sm p-0 gap-0 border-0 shadow-xl rounded-2xl overflow-hidden">
             {/* Header con gradiente variable */}
             <div className={`relative ${getRandomGradient()} p-6 pb-4`}>
-              {/* Botón cerrar circular mejorado */}
-              <button
-                onClick={() => setSelectedExercise(null)}
-                className="absolute top-4 right-4 w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 z-10 border border-white/20"
-              >
-                <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-              
-              <div className="flex items-start gap-4 pr-16">
+              <div className="flex items-start gap-4 pr-12"></div>
                 <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
                   <span className="text-xl font-bold text-white">
                     {selectedExercise.nombre.charAt(0).toUpperCase()}
