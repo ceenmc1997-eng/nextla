@@ -31,6 +31,23 @@ interface Mensaje {
   leido: boolean;
 }
 
+// Agregar estilos CSS para audio
+const audioStyles = `
+  .audio-inverted {
+    filter: invert(1) hue-rotate(180deg);
+  }
+  .audio-inverted::-webkit-media-controls-panel {
+    background-color: transparent;
+  }
+`;
+
+// Inyectar estilos
+if (typeof document !== 'undefined') {
+  const styleSheet = document.createElement('style');
+  styleSheet.innerText = audioStyles;
+  document.head.appendChild(styleSheet);
+}
+
 export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
   const [message, setMessage] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -207,9 +224,19 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
         // Subir archivo primero
         const uploadResult = await uploadFileMutation.mutateAsync(selectedFile);
 
+        // Ajustar el mensaje para notas de voz
+        let mensajeTexto = message.trim();
+        if (!mensajeTexto) {
+          if (selectedFile.name.includes('grabacion-') || uploadResult.tipo === 'audio') {
+            mensajeTexto = "Nota de voz";
+          } else {
+            mensajeTexto = `Archivo compartido: ${selectedFile.name}`;
+          }
+        }
+
         messageData = {
           ...messageData,
-          mensaje: message.trim() || `Archivo compartido: ${selectedFile.name}`,
+          mensaje: mensajeTexto,
           tipo: uploadResult.tipo,
           archivoUrl: uploadResult.url,
           nombreArchivo: uploadResult.nombre,
@@ -223,7 +250,8 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
 
       toast({
         title: "Mensaje enviado",
-        description: selectedFile ? "El archivo se ha enviado correctamente" : "El mensaje se ha enviado"
+        description: selectedFile && selectedFile.name.includes('grabacion-') ? "Nota de voz enviada correctamente" : 
+                    selectedFile ? "El archivo se ha enviado correctamente" : "El mensaje se ha enviado"
       });
 
     } catch (error) {
@@ -494,11 +522,11 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                                 <audio 
                                   src={msg.archivoUrl} 
                                   controls 
-                                  className="w-full max-w-xs"
+                                  className={`w-full max-w-xs ${isUser ? 'audio-inverted' : ''}`}
                                   preload="metadata"
                                   style={{ 
-                                    filter: isUser ? 'invert(1)' : 'none',
-                                    height: '32px'
+                                    height: '32px',
+                                    outline: 'none'
                                   }}
                                 >
                                   Tu navegador no soporta audio
