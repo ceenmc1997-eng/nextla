@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Send, Paperclip, Image, Video, X, Download } from "lucide-react";
+import { ArrowLeft, Send, Paperclip, Image, Video, X, Download, Mic, Square } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useWebSocket } from "@/hooks/use-websocket";
@@ -35,6 +35,8 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
   const [message, setMessage] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isRecording, setIsRecording] = useState(false);
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -213,6 +215,45 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     }
   };
 
+  const startRecording = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const recorder = new MediaRecorder(stream);
+      const chunks: BlobPart[] = [];
+
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) {
+          chunks.push(event.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: 'audio/webm' });
+        const file = new File([blob], `grabacion-${Date.now()}.webm`, { type: 'audio/webm' });
+        setSelectedFile(file);
+        stream.getTracks().forEach(track => track.stop());
+      };
+
+      setMediaRecorder(recorder);
+      recorder.start();
+      setIsRecording(true);
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "No se pudo acceder al micrófono",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const stopRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+      setIsRecording(false);
+      setMediaRecorder(null);
+    }
+  };
+
   // Scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -385,6 +426,10 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
             <div className="flex items-center space-x-3">
               {previewUrl ? (
                 <img src={previewUrl} alt="Preview" className="w-12 h-12 object-cover rounded" />
+              ) : selectedFile?.type.startsWith('audio/') ? (
+                <div className="w-12 h-12 bg-blue-100 rounded flex items-center justify-center">
+                  <Mic className="w-6 h-6 text-blue-600" />
+                </div>
               ) : (
                 <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center">
                   <Video className="w-6 h-6 text-gray-500" />
@@ -421,10 +466,20 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
               variant="ghost"
               size="sm"
               onClick={() => fileInputRef.current?.click()}
-              disabled={uploadFileMutation.isPending}
+              disabled={uploadFileMutation.isPending || isRecording}
               className="p-2"
             >
               <Paperclip className="w-4 h-4" />
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={isRecording ? stopRecording : startRecording}
+              disabled={uploadFileMutation.isPending}
+              className={`p-2 ${isRecording ? 'bg-red-100 text-red-600' : ''}`}
+            >
+              {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
             </Button>
 
             <div className="flex-1">
