@@ -16,7 +16,7 @@ export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNa
     { icon: Users, label: "Clientes", path: "/trainer/users" },
     { icon: Dumbbell, label: "Rutinas", path: "/trainer/routines" },
     { icon: BarChart3, label: "Progreso", path: "/trainer/progress" },
-    { icon: MessageCircle, label: "Chat", path: "/coach" }
+    { icon: MessageCircle, label: "Chat", path: "/trainer-chat" }
   ];
 
   return (
