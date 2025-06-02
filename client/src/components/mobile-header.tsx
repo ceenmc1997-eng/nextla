@@ -1,14 +1,6 @@
-import { LogOut, User as UserIcon, Settings } from "lucide-react";
+import { Power } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 import type { User } from "@shared/schema";
 
@@ -54,43 +46,14 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
         </div>
 
         <div className="flex items-center space-x-3">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" className="relative h-10 w-10 rounded-full bg-gray-50 hover:bg-gray-100">
-                <Settings className="w-5 h-5 text-gray-600" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-56 bg-white border-gray-200" align="end" sideOffset={4} forceMount>
-              <div className="flex items-center justify-start gap-2 p-3">
-                <div className="flex flex-col space-y-1 leading-none">
-                  <p className="font-medium text-gray-900">{user.nombre}</p>
-                  <p className="w-[200px] truncate text-sm text-gray-500">
-                    {user.email}
-                  </p>
-                  <Badge variant="outline" className="w-fit text-xs border-blue-500 text-blue-600 bg-blue-50">
-                    Plan {user.planMembresia || 'Gratuito'}
-                  </Badge>
-                </div>
-              </div>
-              <DropdownMenuSeparator className="bg-gray-200" />
-              <DropdownMenuItem className="cursor-pointer text-gray-700 hover:bg-gray-50 focus:bg-gray-50">
-                <UserIcon className="mr-2 h-4 w-4" />
-                <span>Perfil</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-gray-700 hover:bg-gray-50 focus:bg-gray-50">
-                <Settings className="mr-2 h-4 w-4" />
-                <span>Configuración</span>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="bg-gray-200" />
-              <DropdownMenuItem 
-                className="cursor-pointer text-red-600 hover:bg-red-50 focus:bg-red-50 focus:text-red-600"
-                onClick={handleLogout}
-              >
-                <LogOut className="mr-2 h-4 w-4" />
-                <span>Cerrar sesión</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button 
+            variant="ghost" 
+            className="relative h-10 w-10 rounded-full bg-red-50 hover:bg-red-100 transition-colors"
+            onClick={handleLogout}
+            title="Cerrar sesión"
+          >
+            <Power className="w-5 h-5 text-red-600" />
+          </Button>
         </div>
       </div>
     </header>
