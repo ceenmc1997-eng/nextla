@@ -332,11 +332,6 @@
       border-radius: 0 !important;
     }
 
-    /* Safe area for mobile devices */
-    .safe-area-top {
-      padding-top: env(safe-area-inset-top, 20px);
-    }
-
     /* Ensure dialog content is properly contained on mobile */
     .dialog-content-mobile {
       max-width: calc(100vw - 32px);

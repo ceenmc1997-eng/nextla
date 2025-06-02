@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -109,10 +108,10 @@ export default function TrainerUsersPage() {
   // Filtrar usuarios (solo mostrar usuarios, no entrenadores)
   const filteredUsers = usuarios.filter(usuario => {
     if (usuario.rol === "entrenador") return false;
-    
+
     const matchesSearch = usuario.nombre?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          usuario.email?.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     return matchesSearch;
   });
 
@@ -227,7 +226,7 @@ export default function TrainerUsersPage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
-      
+
       <main className="pb-20">
         {/* Header con estadísticas mejoradas */}
         <section className="px-4 py-6">
@@ -243,7 +242,7 @@ export default function TrainerUsersPage() {
                   <Users className="w-10 h-10" />
                 </div>
               </div>
-              
+
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white bg-opacity-20 rounded-2xl p-4 text-center backdrop-blur-sm">
                   <div className="flex items-center justify-center mb-2">
@@ -445,7 +444,7 @@ function UserCard({ user, onViewProfile }: UserCardProps) {
                 <Eye className="w-4 h-4" />
               </Button>
             </div>
-            
+
             <div className="space-y-1">
               <div className="flex items-center text-sm text-gray-600">
                 <Mail className="w-3 h-3 mr-1 flex-shrink-0" />
@@ -514,10 +513,10 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
         </DialogHeader>
 
         <div className="flex-1 overflow-y-auto">
-          <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 pb-20 sm:pb-6">
+          <div className="space-y-6 p-6 overflow-y-auto flex-1">
           {/* Header del perfil */}
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-white">
-            <div className="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white">
+            <div className="flex items-center space-x-4">
               <Avatar className="w-16 h-16 sm:w-20 sm:h-20 border-4 border-white flex-shrink-0">
                 <AvatarFallback className="bg-gray-600 text-white text-xl sm:text-2xl font-bold">
                   {user.nombre?.charAt(0)?.toUpperCase() || '?'}
@@ -711,7 +710,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                     </div>
                   ))}
                 </div>
-              </CardContent>
+                            </CardContent>
             </Card>
           )}
           </div>
