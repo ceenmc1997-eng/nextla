@@ -3,20 +3,24 @@ import { useLocation } from "wouter";
 import { useEffect } from "react";
 
 export function RoleRedirect() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    if (user) {
-      if (user.rol === "entrenador") {
-        setLocation("/trainer");
+    if (!isLoading) {
+      if (user) {
+        if (!user.registroCompleto) {
+          setLocation("/complete-registration");
+        } else if (user.rol === "entrenador") {
+          setLocation("/trainer");
+        } else {
+          setLocation("/user/dashboard");
+        }
       } else {
-        setLocation("/user/dashboard");
+        setLocation("/auth");
       }
-    } else {
-      setLocation("/auth");
     }
-  }, [user, setLocation]);
+  }, [user, isLoading, setLocation]);
 
   return (
     <div className="flex items-center justify-center min-h-screen">

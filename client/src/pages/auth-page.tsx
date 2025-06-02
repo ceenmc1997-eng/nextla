@@ -17,12 +17,13 @@ export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState("login");
 
   // Redirect if already logged in
   useEffect(() => {
     if (user) {
       if (user.registroCompleto) {
-        setLocation(user.rol === "entrenador" ? "/trainer" : "/");
+        setLocation(user.rol === "entrenador" ? "/trainer" : "/user/dashboard");
       } else {
         setLocation("/complete-registration");
       }
@@ -30,6 +31,14 @@ export default function AuthPage() {
   }, [user, setLocation]);
 
   const loginForm = useForm<LoginData>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: ""
+    }
+  });
+
+  const trainerLoginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
@@ -50,6 +59,15 @@ export default function AuthPage() {
   });
 
   const onLogin = async (data: LoginData) => {
+    setIsLoading(true);
+    try {
+      await loginMutation.mutateAsync(data);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onTrainerLogin = async (data: LoginData) => {
     setIsLoading(true);
     try {
       await loginMutation.mutateAsync(data);
@@ -133,7 +151,7 @@ export default function AuthPage() {
       {/* Auth Form Section */}
       <div className="lg:w-1/2 p-8 flex items-center justify-center">
         <div className="w-full max-w-md">
-          <Tabs defaultValue="login" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-3 mb-8">
               <TabsTrigger value="login">Usuario</TabsTrigger>
               <TabsTrigger value="trainer">Entrenador</TabsTrigger>
@@ -209,10 +227,10 @@ export default function AuthPage() {
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <Form {...loginForm}>
-                    <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
+                  <Form {...trainerLoginForm}>
+                    <form onSubmit={trainerLoginForm.handleSubmit(onTrainerLogin)} className="space-y-4">
                       <FormField
-                        control={loginForm.control}
+                        control={trainerLoginForm.control}
                         name="email"
                         render={({ field }) => (
                           <FormItem>
@@ -230,7 +248,7 @@ export default function AuthPage() {
                       />
 
                       <FormField
-                        control={loginForm.control}
+                        control={trainerLoginForm.control}
                         name="password"
                         render={({ field }) => (
                           <FormItem>
