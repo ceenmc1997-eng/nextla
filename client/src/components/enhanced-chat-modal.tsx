@@ -742,13 +742,17 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
         // Subir archivo primero
         const uploadResult = await uploadFileMutation.mutateAsync(selectedFile);
 
-        // Ajustar el mensaje para notas de voz
+        // Ajustar el mensaje según el tipo de archivo
         let mensajeTexto = message.trim();
         if (!mensajeTexto) {
           if (selectedFile.name.includes('grabacion-') || uploadResult.tipo === 'audio') {
             mensajeTexto = "Nota de voz";
+          } else if (uploadResult.tipo === 'imagen') {
+            mensajeTexto = ""; // Sin mensaje para imágenes
+          } else if (uploadResult.tipo === 'video') {
+            mensajeTexto = ""; // Sin mensaje para videos
           } else {
-            mensajeTexto = selectedFile.name; // Solo el nombre del archivo sin "Archivo compartido:"
+            mensajeTexto = selectedFile.name; // Solo para documentos y otros archivos
           }
         }
 
@@ -1274,7 +1278,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                           </div>
                         )}
 
-                        {msg.mensaje && (
+                        {msg.mensaje && !msg.tipo.match(/^(imagen|video)$/) && (
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.mensaje}</p>
                         )}
                       </div>
