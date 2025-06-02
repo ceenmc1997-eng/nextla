@@ -705,9 +705,9 @@ export default function RoutinesPage() {
                 </div>
               </div>
 
-              {/* Selector de categorías visual */}
+              {/* Selector de partes del cuerpo */}
               <div className="space-y-3">
-                <h3 className="text-sm font-medium text-gray-700">Categorías</h3>
+                <h3 className="text-sm font-medium text-gray-700">Partes del Cuerpo</h3>
                 <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
                   {/* Opción "Todas" */}
                   <button
@@ -726,28 +726,40 @@ export default function RoutinesPage() {
                     <span className="text-xs mt-2 font-medium text-center">Todas</span>
                   </button>
 
-                  {/* Categorías dinámicas */}
-                  {categorias.map((categoria: any) => {
-                    const isSelected = selectedCategory === categoria.id.toString();
-                    const inicial = categoria.nombre.charAt(0).toUpperCase();
+                  {/* Partes del cuerpo predefinidas */}
+                  {[
+                    { name: 'Pecho', icon: '💪', gradient: 'from-red-400 to-pink-500' },
+                    { name: 'Brazos', icon: '🔥', gradient: 'from-orange-400 to-red-500' },
+                    { name: 'Espalda', icon: '⚡', gradient: 'from-blue-400 to-indigo-500' },
+                    { name: 'Piernas', icon: '🏃', gradient: 'from-green-400 to-emerald-500' },
+                    { name: 'Abdomen', icon: '🎯', gradient: 'from-purple-400 to-violet-500' },
+                    { name: 'Hombros', icon: '🌟', gradient: 'from-yellow-400 to-orange-500' },
+                    { name: 'Glúteos', icon: '🔺', gradient: 'from-pink-400 to-rose-500' },
+                    { name: 'Cardio', icon: '❤️', gradient: 'from-red-500 to-pink-600' },
+                    { name: 'Core', icon: '⚡', gradient: 'from-cyan-400 to-blue-500' },
+                    { name: 'Pantorrillas', icon: '🦵', gradient: 'from-teal-400 to-cyan-500' }
+                  ].map((parte) => {
+                    const isSelected = selectedCategory === parte.name;
                     
                     return (
                       <button
-                        key={categoria.id}
-                        onClick={() => setSelectedCategory(categoria.id.toString())}
+                        key={parte.name}
+                        onClick={() => setSelectedCategory(parte.name)}
                         className={`flex-shrink-0 flex flex-col items-center p-3 rounded-2xl transition-all ${
                           isSelected
                             ? 'bg-blue-100 border-2 border-blue-500'
                             : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
                         }`}
                       >
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold ${
-                          isSelected ? 'bg-blue-500 text-white' : 'bg-gradient-to-br from-purple-400 to-blue-500 text-white'
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg ${
+                          isSelected 
+                            ? 'bg-blue-500 text-white' 
+                            : `bg-gradient-to-br ${parte.gradient} text-white`
                         }`}>
-                          {inicial}
+                          {parte.icon}
                         </div>
                         <span className="text-xs mt-2 font-medium text-center max-w-16 truncate">
-                          {categoria.nombre}
+                          {parte.name}
                         </span>
                       </button>
                     );
@@ -811,10 +823,10 @@ export default function RoutinesPage() {
                     const matchesSearch = ejercicio.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                                         ejercicio.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
                     const matchesDifficulty = selectedDifficulty === "all" || ejercicio.dificultad === selectedDifficulty;
-                    const matchesCategory = selectedCategory === "all" || ejercicio.categoriaId?.toString() === selectedCategory;
+                    const matchesBodyPart = selectedCategory === "all" || ejercicio.parteCuerpo?.toLowerCase().includes(selectedCategory.toLowerCase());
                     const matchesEquipment = selectedEquipment === "all" || ejercicio.equipamiento === selectedEquipment;
 
-                    return matchesSearch && matchesDifficulty && matchesCategory && matchesEquipment;
+                    return matchesSearch && matchesDifficulty && matchesBodyPart && matchesEquipment;
                   })
                   .sort((a: any, b: any) => {
                     // Ordenar por dificultad: principiante -> intermedio -> avanzado
@@ -830,7 +842,7 @@ export default function RoutinesPage() {
                     return a.nombre.localeCompare(b.nombre);
                   })
                   .map((ejercicio: any) => (
-                    <Card key={ejercicio.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer"
+                    <Card key={ejercicio.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer relative overflow-hidden"
                           onClick={() => setSelectedExercise(ejercicio)}>
                       <CardContent className="p-4">
                         <div className="flex items-center space-x-4">
@@ -863,6 +875,13 @@ export default function RoutinesPage() {
 
                           <ChevronRight className="w-5 h-5 text-gray-400" />
                         </div>
+                        
+                        {/* Barra de dificultad */}
+                        <div className={`absolute bottom-0 left-0 right-0 h-1 ${
+                          ejercicio.dificultad === 'principiante' ? 'bg-green-500' :
+                          ejercicio.dificultad === 'intermedio' ? 'bg-yellow-500' :
+                          'bg-red-500'
+                        }`} />
                       </CardContent>
                     </Card>
                   ))
