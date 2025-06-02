@@ -768,6 +768,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener sesiones de login de la semana
+  app.get("/api/sesiones/semana/:userId", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (req.user.id !== userId && req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
+      const sesiones = await storage.getSesionesUsuarioSemana(userId);
+      res.json(sesiones);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener sesiones" });
+    }
+  });
+
   // Ruta para obtener eventos del calendario
   app.get("/api/calendario/:userId", requireAuth, async (req, res) => {
     try {

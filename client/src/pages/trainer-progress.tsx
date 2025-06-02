@@ -45,6 +45,11 @@ interface ProgresoData {
   notas?: string;
 }
 
+interface SesionData {
+  fecha: string;
+  activo: boolean;
+}
+
 export default function TrainerProgress() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
@@ -66,6 +71,12 @@ export default function TrainerProgress() {
   // Obtener progreso de un usuario específico
   const { data: progresoUsuario = [], isLoading: loadingProgreso } = useQuery<ProgresoData[]>({
     queryKey: [`/api/progreso/${selectedUser?.id}`],
+    enabled: !!selectedUser?.id
+  });
+
+  // Obtener sesiones de login de la semana del usuario seleccionado
+  const { data: sesionesUsuario = [], isLoading: loadingSesiones } = useQuery<SesionData[]>({
+    queryKey: [`/api/sesiones/semana/${selectedUser?.id}`],
     enabled: !!selectedUser?.id
   });
 
@@ -177,12 +188,12 @@ export default function TrainerProgress() {
               </div>
               <div className="bg-white bg-opacity-20 rounded-lg p-3">
                 <div className="flex items-center space-x-2">
-                  <Timer className="w-4 h-4 flex-shrink-0" />
+                  <Calendar className="w-4 h-4 flex-shrink-0" />
                   <div className="min-w-0">
-                    <p className="text-xs opacity-90 leading-tight">Días/Semana</p>
+                    <p className="text-xs opacity-90 leading-tight">Días Activos</p>
                     <p className="text-lg font-bold leading-tight">
                       {usuariosClientes.length > 0 
-                        ? Math.round(usuariosClientes.reduce((sum, u) => sum + (u.entrenamientosPorSemana || 0), 0) / usuariosClientes.length)
+                        ? Math.round(usuariosClientes.reduce((sum, u) => sum + (u.rachaDiasActivos || 0), 0) / usuariosClientes.length)
                         : 0
                       }
                     </p>
@@ -263,8 +274,8 @@ export default function TrainerProgress() {
                             <span>{usuario.peso}kg</span>
                           </div>
                           <div className="flex items-center space-x-1">
-                            <Timer className="w-3 h-3 flex-shrink-0" />
-                            <span>{usuario.entrenamientosPorSemana || 0}/semana</span>
+                            <Activity className="w-3 h-3 flex-shrink-0" />
+                            <span>Días activos: {usuario.rachaDiasActivos || 0}</span>
                           </div>
                           <div className="flex items-center space-x-1">
                             <Calendar className="w-3 h-3 flex-shrink-0" />
@@ -486,10 +497,79 @@ export default function TrainerProgress() {
                 )}
               </div>
 
+              {/* Días de Login */}
+              <div className="bg-blue-50 rounded-xl p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+                  <Calendar className="w-4 h-4 mr-2" />
+                  Actividad Semanal
+                </h3>
+                
+                {loadingSesiones ? (
+                  <div className="text-center py-4">
+                    <div className="w-6 h-6 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-2"></div>
+                    <p className="text-sm text-gray-600">Cargando actividad...</p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    <p className="text-sm text-gray-600 text-center">
+                      Últimos 7 días de actividad
+                    </p>
+                    
+                    <div className="flex justify-center space-x-2">
+                      {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((dia, index) => {
+                        const sesionDelDia = sesionesUsuario[index];
+                        const isActive = sesionDelDia?.activo || false;
+                        const fecha = sesionDelDia?.fecha || '';
+                        const fechaObj = fecha ? new Date(fecha) : null;
+                        const esHoy = fechaObj ? format(fechaObj, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') : false;
+                        
+                        return (
+                          <div key={index} className="flex flex-col items-center space-y-1">
+                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${
+                              isActive 
+                                ? 'bg-green-500 text-white border-green-600' 
+                                : 'bg-red-100 text-red-600 border-red-300'
+                            } ${esHoy ? 'ring-2 ring-blue-400 ring-offset-2' : ''}`}>
+                              {dia}
+                            </div>
+                            {fechaObj && (
+                              <span className="text-xs text-gray-500">
+                                {format(fechaObj, 'd')}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                    
+                    <div className="flex items-center justify-center gap-4 text-xs text-gray-600 mt-4">
+                      <div className="flex items-center gap-1">
+                        <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <span>Activo</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div className="w-3 h-3 bg-red-100 border border-red-300 rounded-full"></div>
+                        <span>Inactivo</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div className="w-3 h-3 bg-blue-400 rounded-full"></div>
+                        <span>Hoy</span>
+                      </div>
+                    </div>
+                    
+                    <div className="text-center pt-2 border-t border-blue-200">
+                      <p className="text-sm font-medium text-gray-700">
+                        Días activos esta semana: {sesionesUsuario.filter(s => s.activo).length}/7
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Información de Registro */}
               <div className="bg-gray-50 rounded-xl p-4">
                 <h3 className="font-semibold text-gray-900 mb-2 flex items-center">
-                  <Calendar className="w-4 h-4 mr-2" />
+                  <User className="w-4 h-4 mr-2" />
                   Registro
                 </h3>
                 <p className="text-sm text-gray-600">

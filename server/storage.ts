@@ -98,6 +98,9 @@ export interface IStorage {
   getRachaDiasActivos(usuarioId: number): Promise<number>;
 
   getMensajesNoLeidosCount(userId: number): Promise<number>;
+
+  // Obtener sesiones de login de la última semana
+  getSesionesUsuarioSemana(usuarioId: number): Promise<{ fecha: string; activo: boolean }[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -804,7 +807,7 @@ export class MemStorage implements IStorage {
       })
       .sort((a, b) => a.fechaEnvio.getTime() - b.fechaEnvio.getTime());
 
-    console.log(`Recuperando ${mensajesFiltrados.length} mensajes para conversación ${conversacionId}`);
+    console.log(`Recuperando ${mensajesfiltrados.length} mensajes para conversación ${conversacionId}`);
     return mensajesFiltrados;
   }
 
@@ -1184,7 +1187,42 @@ export class MemStorage implements IStorage {
   // Obtener días activos del usuario
   async getDiasActivos(usuarioId: number): Promise<number> {
     return Array.from(this.sesionesUsuario.values())
-      .filter(sesion => sesion.usuarioId === usuarioId && sesion.diaActivo === true).length;
+      .filter(sesion => sesion.usuarioId === usuarioId && sesion.diaActivo).length;
+  }
+
+  // Obtener sesiones de login de la última semana
+  async getSesionesUsuarioSemana(usuarioId: number): Promise<{ fecha: string; activo: boolean }[]> {
+    const hoy = new Date();
+    const hace7Dias = new Date();
+    hace7Dias.setDate(hoy.getDate() - 6); // Últimos 7 días incluyendo hoy
+
+    const sesiones = Array.from(this.sesionesUsuario.values())
+      .filter(sesion => {
+        const fechaSesion = new Date(sesion.fecha);
+        return sesion.usuarioId === usuarioId && 
+               fechaSesion >= hace7Dias && 
+               fechaSesion <= hoy;
+      });
+
+    // Crear array con los 7 días
+    const diasSemana = [];
+    for (let i = 6; i >= 0; i--) {
+      const fecha = new Date();
+      fecha.setDate(hoy.getDate() - i);
+      const fechaStr = fecha.toISOString().split('T')[0];
+
+      const sesionDelDia = sesiones.find(sesion => {
+        const fechaSesion = new Date(sesion.fecha).toISOString().split('T')[0];
+        return fechaSesion === fechaStr;
+      });
+
+      diasSemana.push({
+        fecha: fechaStr,
+        activo: !!sesionDelDia
+      });
+    }
+
+    return diasSemana;
   }
 
   async getRachaDiasActivos(usuarioId: number): Promise<number> {
