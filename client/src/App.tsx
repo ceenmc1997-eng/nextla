@@ -60,12 +60,19 @@ function ErrorBoundary({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     const handleError = (error: ErrorEvent) => {
       console.error('Global error:', error);
-      setHasError(true);
+      // Solo marcar error si es crítico
+      if (error.error && error.error.name !== 'NetworkError') {
+        setHasError(true);
+      }
     };
 
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
       console.error('Unhandled promise rejection:', event.reason);
-      event.preventDefault();
+      // Prevenir solo errores críticos
+      if (event.reason && event.reason.message && !event.reason.message.includes('WebSocket')) {
+        event.preventDefault();
+        setHasError(true);
+      }
     };
 
     window.addEventListener('error', handleError);

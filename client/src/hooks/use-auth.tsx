@@ -27,18 +27,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     error,
     isLoading,
   } = useQuery<SelectUser | undefined, Error>({
-    queryKey: ["/api/user"],
-    queryFn: getQueryFn({ on401: "returnNull" }),
-    retry: (failureCount, error: any) => {
-      // Don't retry on 401 errors
-      if (error?.status === 401) {
-        return false;
+    queryKey: ["user"],
+    queryFn: async () => {
+      try {
+        const response = await fetch("/api/user", {
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          if (response.status === 401) {
+            return null;
+          }
+          throw new Error(`Failed to fetch user: ${response.status}`);
+        }
+
+        const userData = await response.json();
+        console.log("Usuario cargado:", userData);
+        return userData;
+      } catch (error) {
+        console.error("Error al cargar usuario:", error);
+        throw error;
       }
-      return failureCount < 3;
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    refetchOnWindowFocus: false,
-    refetchOnMount: true
+    retry: false,
+    staleTime: 1000 * 60 * 5, // 5 minutes
   });
 
   const loginMutation = useMutation({
