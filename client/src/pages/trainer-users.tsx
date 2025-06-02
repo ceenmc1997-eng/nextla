@@ -1055,31 +1055,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                 </div>
               </div>
 
-              {/* Menú de Acciones Horizontal */}
-              <div className="border-t border-gray-200 pt-4">
-                <div className="flex space-x-3">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1 h-12 flex items-center justify-center space-x-2 border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300"
-                    onClick={() => {
-                      // Ya estamos en el modal de ver perfil, podemos cerrar
-                      onClose();
-                    }}
-                  >
-                    <Eye className="w-4 h-4" />
-                    <span className="font-medium">Ver Perfil</span>
-                  </Button>
-
-                  <Button
-                    className="flex-1 h-12 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white"
-                    onClick={onChat}
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span className="font-medium">Chat</span>
-                  </Button>
-                </div>
-              </div>
+              
             </div>
           </div>
         </div>
