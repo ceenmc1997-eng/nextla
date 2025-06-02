@@ -34,12 +34,12 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
       setIsPlaying(false);
       setCurrentTime(0);
       setDuration(0);
-      
+
       // Configurar el audio
       audioRef.current.src = audioUrl;
       audioRef.current.preload = 'auto';
       audioRef.current.load();
-      
+
       // Forzar la carga en dispositivos móviles
       const loadAudio = async () => {
         try {
@@ -56,7 +56,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
           console.error('Error cargando audio:', error);
         }
       };
-      
+
       loadAudio();
     }
   }, [audioUrl]);
@@ -75,14 +75,14 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
           // Esperar un poco para que se cargue en móviles
           await new Promise(resolve => setTimeout(resolve, 100));
         }
-        
+
         // Configurar el audio para móviles antes de reproducir
         audioRef.current.preload = 'auto';
         audioRef.current.volume = 1.0;
-        
+
         // Intentar reproducir con manejo específico para móviles
         const playPromise = audioRef.current.play();
-        
+
         if (playPromise !== undefined) {
           await playPromise;
           setIsPlaying(true);
@@ -91,7 +91,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
     } catch (error) {
       console.error('Error al reproducir audio:', error);
       setIsPlaying(false);
-      
+
       // Mostrar alerta específica para móviles
       toast({
         title: "Error de reproducción",
@@ -141,7 +141,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
             const progress = duration > 0 ? currentTime / duration : 0;
             const barProgress = index / waveformBars.length;
             const isActive = progress > barProgress;
-            
+
             return (
               <div
                 key={index}
@@ -627,18 +627,18 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
   const isAudioFile = (msg: Mensaje) => {
     if (msg.tipo === "audio") return true;
     if (!msg.archivoUrl && !msg.nombreArchivo) return false;
-    
+
     // Verificar por extensión de archivo en la URL
     const audioExtensions = /\.(mp3|wav|m4a|webm|ogg|aac|opus)$/i;
     if (msg.archivoUrl && audioExtensions.test(msg.archivoUrl)) return true;
-    
+
     // Verificar por nombre de archivo (para grabaciones y archivos subidos)
     if (msg.nombreArchivo) {
       if (msg.nombreArchivo.includes('grabacion-') || audioExtensions.test(msg.nombreArchivo)) {
         return true;
       }
     }
-    
+
     // Verificar si la URL contiene "chat" y podría ser un archivo de audio
     if (msg.archivoUrl && msg.archivoUrl.includes('/uploads/chat/')) {
       // Si no tiene extensión clara, pero está en la carpeta de chat, podría ser audio
@@ -647,7 +647,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
         return true;
       }
     }
-    
+
     return false;
   };
 
@@ -671,6 +671,183 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       }
     };
   }, []);
+
+  const handleFileUpload = async (file: File) => {
+      if (!file) return;
+
+      toast({
+        title: "Subiendo archivo",
+        description: "Procesando archivo, por favor espera...",
+      });
+
+      try {
+        const formData = new FormData();
+        formData.append('file', file);
+
+        const response = await fetch('/api/chat/upload', {
+          method: 'POST',
+          body: formData,
+          credentials: 'include'
+        });
+
+        if (!response.ok) {
+          throw new Error('Error al subir archivo');
+        }
+
+        const result = await response.json();
+
+        toast({
+          variant: "success",
+          title: "Archivo enviado",
+          description: "El archivo se ha compartido correctamente.",
+        });
+
+        return result;
+      } catch (error) {
+        console.error('Error al subir archivo:', error);
+        toast({
+          variant: "destructive",
+          title: "Error al enviar",
+          description: "No se pudo enviar el archivo. Inténtalo nuevamente.",
+        });
+        throw error;
+      }
+    };
+
+    const sendMessage = async (mensaje: string, archivoUrl?: string, tipo: 'texto' | 'imagen' | 'video' | 'audio' | 'documento' = 'texto', archivoInfo?: any) => {
+      if (!mensaje.trim() && !archivoUrl) return;
+
+      try {
+        const messageData = {
+          conversacionId: `${userId}-${trainerId}`,
+          destinatarioId: trainerId,
+          mensaje: mensaje.trim(),
+          tipo,
+          ...(archivoUrl && { archivoUrl }),
+          ...(archivoInfo && {
+            nombreArchivo: archivoInfo.nombre,
+            tamañoArchivo: archivoInfo.tamaño
+          })
+        };
+
+        const response = await fetch('/api/mensajes', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include',
+          body: JSON.stringify(messageData)
+        });
+
+        if (!response.ok) {
+          throw new Error('Error al enviar mensaje');
+        }
+
+        const newMessage = await response.json();
+
+        // El mensaje se agregará automáticamente a través del WebSocket
+        //setNewMessage(newMessage.mensaje);
+        //setIsTyping(false);
+
+        if (tipo === 'texto') {
+          toast({
+            variant: "success",
+            title: "Mensaje enviado",
+            description: "Tu mensaje ha sido entregado exitosamente.",
+          });
+        }
+
+        // Limpiar input
+        //if (tipo === 'texto') {
+          //setNewMessage('');
+        //}
+
+      } catch (error) {
+        console.error('Error al enviar mensaje:', error);
+        toast({
+          variant: "destructive",
+          title: "Error de envío",
+          description: "No se pudo enviar el mensaje. Inténtalo nuevamente.",
+        });
+      }
+    };
+
+    const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+    const audioChunksRef = useRef<BlobPart[]>([]);
+
+    const startRecording2 = async () => {
+      if (isRecording) {
+        mediaRecorderRef.current?.stop();
+        setIsRecording(false);
+
+        toast({
+          title: "Grabación finalizada",
+          description: "Procesando nota de voz...",
+        });
+      } else {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+          toast({
+            title: "Grabando audio",
+            description: "Mantén presionado para grabar tu mensaje.",
+          });
+
+          const mediaRecorder = new MediaRecorder(stream);
+          mediaRecorderRef.current = mediaRecorder;
+          audioChunksRef.current = [];
+
+          mediaRecorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+              audioChunksRef.current.push(event.data);
+            }
+          };
+
+          mediaRecorder.onstop = async () => {
+            const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+
+            try {
+              const uploadResult = await handleFileUpload(
+                new File([audioBlob], `grabacion-${Date.now()}.webm`, { type: 'audio/webm' })
+              );
+
+              if (uploadResult) {
+                await sendMessage('Nota de voz', uploadResult.url, 'audio', {
+                  nombre: uploadResult.nombre,
+                  tamaño: uploadResult.tamaño
+                });
+
+                toast({
+                  variant: "success",
+                  title: "Mensaje enviado",
+                  description: "Tu nota de voz ha sido enviada exitosamente.",
+                });
+              }
+            } catch (error) {
+              console.error('Error al procesar audio:', error);
+              toast({
+                variant: "destructive",
+                title: "Error de envío",
+                description: "No se pudo enviar la nota de voz.",
+              });
+            }
+
+            // Limpiar stream
+            stream.getTracks().forEach(track => track.stop());
+          };
+
+          mediaRecorder.start();
+          setIsRecording(true);
+        } catch (error) {
+          console.error('Error al acceder al micrófono:', error);
+          toast({
+            variant: "destructive",
+            title: "Error de permisos",
+            description: "No se pudo acceder al micrófono. Verifica los permisos.",
+          });
+        }
+      }
+    };
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
