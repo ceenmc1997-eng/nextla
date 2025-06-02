@@ -503,38 +503,39 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] max-w-4xl h-[95vh] max-h-[95vh] overflow-y-auto p-0 gap-0">
-        <DialogHeader className="pb-4 p-6 border-b bg-white sticky top-0 z-10">
+      <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
+        <DialogHeader className="pb-3 p-4 sm:p-6 border-b bg-white sticky top-0 z-10 shadow-sm">
           <div className="flex items-center justify-between">
-            <DialogTitle className="text-2xl font-bold">Perfil del Cliente</DialogTitle>
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="w-5 h-5" />
+            <DialogTitle className="text-lg sm:text-2xl font-bold text-gray-900">Perfil del Cliente</DialogTitle>
+            <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </Button>
           </div>
         </DialogHeader>
 
-        <div className="space-y-6 p-6">
+        <div className="flex-1 overflow-y-auto">
+          <div className="space-y-4 sm:space-y-6 p-4 sm:p-6 pb-20 sm:pb-6">
           {/* Header del perfil */}
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white">
-            <div className="flex items-center space-x-4">
-              <Avatar className="w-20 h-20 border-4 border-white">
-                <AvatarFallback className="bg-gray-600 text-white text-2xl font-bold">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl sm:rounded-2xl p-4 sm:p-6 text-white">
+            <div className="flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-4">
+              <Avatar className="w-16 h-16 sm:w-20 sm:h-20 border-4 border-white flex-shrink-0">
+                <AvatarFallback className="bg-gray-600 text-white text-xl sm:text-2xl font-bold">
                   {user.nombre?.charAt(0)?.toUpperCase() || '?'}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1">
-                <h3 className="text-2xl font-bold">{user.nombre}</h3>
-                <p className="text-blue-100">{user.email}</p>
-                <div className="flex items-center space-x-4 mt-2">
-                  <Badge className={`${user.registroCompleto ? 'bg-green-500' : 'bg-orange-500'} text-white`}>
+              <div className="flex-1 text-center sm:text-left">
+                <h3 className="text-xl sm:text-2xl font-bold">{user.nombre}</h3>
+                <p className="text-blue-100 text-sm sm:text-base break-all">{user.email}</p>
+                <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4 mt-2">
+                  <Badge className={`${user.registroCompleto ? 'bg-green-500' : 'bg-orange-500'} text-white text-xs`}>
                     {user.registroCompleto ? 'Activo' : 'Pendiente'}
                   </Badge>
-                  <span className="text-sm">
+                  <span className="text-xs sm:text-sm">
                     Miembro desde {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
                   </span>
                 </div>
               </div>
-              <Button onClick={onChat} className="bg-white text-blue-600 hover:bg-blue-50">
+              <Button onClick={onChat} className="bg-white text-blue-600 hover:bg-blue-50 w-full sm:w-auto text-sm">
                 <MessageCircle className="w-4 h-4 mr-2" />
                 Abrir Chat
               </Button>
@@ -543,63 +544,72 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
           {/* Información básica */}
           {user.registroCompleto && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-medium text-gray-600">Información Personal</CardTitle>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
+              <Card className="shadow-sm">
+                <CardHeader className="pb-2 sm:pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600 flex items-center">
+                    <User className="w-4 h-4 mr-2" />
+                    Información Personal
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2 sm:space-y-3 pt-0">
                   <div className="flex items-center space-x-2">
-                    <Calendar className="w-4 h-4 text-gray-500" />
-                    <span>{user.edad} años</span>
+                    <Calendar className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                    <span className="text-sm">{user.edad} años</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Activity className="w-4 h-4 text-gray-500" />
-                    <span>{user.peso}kg / {user.altura}cm</span>
+                    <Activity className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                    <span className="text-sm">{user.peso}kg / {user.altura}cm</span>
                   </div>
                   {user.telefono && (
                     <div className="flex items-center space-x-2">
-                      <Phone className="w-4 h-4 text-gray-500" />
-                      <span>{user.telefono}</span>
+                      <Phone className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                      <span className="text-sm break-all">{user.telefono}</span>
                     </div>
                   )}
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-medium text-gray-600">Objetivos y Experiencia</CardTitle>
+              <Card className="shadow-sm">
+                <CardHeader className="pb-2 sm:pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600 flex items-center">
+                    <Target className="w-4 h-4 mr-2" />
+                    Objetivos y Experiencia
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2 sm:space-y-3 pt-0">
                   <div className="flex items-center space-x-2">
-                    <Target className="w-4 h-4 text-gray-500" />
-                    <span className="capitalize">{user.objetivo?.replace('_', ' ')}</span>
+                    <Target className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                    <span className="capitalize text-sm">{user.objetivo?.replace('_', ' ')}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Award className="w-4 h-4 text-gray-500" />
-                    <span className="capitalize">{user.experiencia}</span>
+                    <Award className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                    <span className="capitalize text-sm">{user.experiencia}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Dumbbell className="w-4 h-4 text-gray-500" />
-                    <span>{user.entrenamientosPorSemana} entrenamientos/semana</span>
+                    <Dumbbell className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                    <span className="text-sm">{user.entrenamientosPorSemana} entrenamientos/semana</span>
                   </div>
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-medium text-gray-600">Progreso Actual</CardTitle>
+              <Card className="shadow-sm sm:col-span-2 lg:col-span-1">
+                <CardHeader className="pb-2 sm:pb-3">
+                  <CardTitle className="text-sm font-medium text-gray-600 flex items-center">
+                    <TrendingUp className="w-4 h-4 mr-2" />
+                    Progreso Actual
+                  </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2 sm:space-y-3 pt-0">
                   {latestProgress ? (
                     <>
                       <div className="flex items-center space-x-2">
-                        <TrendingUp className="w-4 h-4 text-gray-500" />
-                        <span>Peso actual: {latestProgress.peso}kg</span>
+                        <TrendingUp className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                        <span className="text-sm">Peso actual: {latestProgress.peso}kg</span>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Activity className="w-4 h-4 text-gray-500" />
-                        <span className={progressTrend >= 0 ? 'text-green-600' : 'text-red-600'}>
+                        <Activity className="w-4 h-4 text-gray-500 flex-shrink-0" />
+                        <span className={`text-sm ${progressTrend >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                           {progressTrend > 0 ? '+' : ''}{progressTrend.toFixed(1)}kg
                         </span>
                       </div>
@@ -608,7 +618,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                       </div>
                     </>
                   ) : (
-                    <p className="text-gray-500">Sin registros de progreso</p>
+                    <p className="text-gray-500 text-sm">Sin registros de progreso</p>
                   )}
                 </CardContent>
               </Card>
@@ -616,61 +626,61 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           )}
 
           {/* Rutinas y dietas asignadas */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Dumbbell className="w-5 h-5" />
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
+            <Card className="shadow-sm">
+              <CardHeader className="pb-2 sm:pb-3">
+                <CardTitle className="flex items-center space-x-2 text-base">
+                  <Dumbbell className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
                   <span>Rutinas Asignadas ({userRoutines.length})</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-0">
                 {userRoutines.length > 0 ? (
-                  <div className="space-y-3">
-                    {userRoutines.slice(0, 3).map((rutina: any, index: number) => (
-                      <div key={index} className="p-3 bg-gray-50 rounded-lg">
-                        <h4 className="font-medium">{rutina.rutina?.nombre || 'Rutina sin nombre'}</h4>
-                        <p className="text-sm text-gray-500">{rutina.rutina?.descripcion}</p>
-                        <Badge variant="outline" className="mt-1">
+                  <div className="space-y-2 sm:space-y-3">
+                    {userRoutines.slice(0, 2).map((rutina: any, index: number) => (
+                      <div key={index} className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+                        <h4 className="font-medium text-sm sm:text-base">{rutina.rutina?.nombre || 'Rutina sin nombre'}</h4>
+                        <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">{rutina.rutina?.descripcion}</p>
+                        <Badge variant="outline" className="mt-1 text-xs">
                           {rutina.rutina?.dificultad}
                         </Badge>
                       </div>
                     ))}
-                    {userRoutines.length > 3 && (
-                      <p className="text-sm text-gray-500">+{userRoutines.length - 3} rutinas más</p>
+                    {userRoutines.length > 2 && (
+                      <p className="text-xs sm:text-sm text-gray-500">+{userRoutines.length - 2} rutinas más</p>
                     )}
                   </div>
                 ) : (
-                  <p className="text-gray-500">Sin rutinas asignadas</p>
+                  <p className="text-gray-500 text-sm">Sin rutinas asignadas</p>
                 )}
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <Apple className="w-5 h-5" />
+            <Card className="shadow-sm">
+              <CardHeader className="pb-2 sm:pb-3">
+                <CardTitle className="flex items-center space-x-2 text-base">
+                  <Apple className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
                   <span>Dietas Asignadas ({userDiets.length})</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-0">
                 {userDiets.length > 0 ? (
-                  <div className="space-y-3">
-                    {userDiets.slice(0, 3).map((dieta: any, index: number) => (
-                      <div key={index} className="p-3 bg-gray-50 rounded-lg">
-                        <h4 className="font-medium">{dieta.dieta?.nombre || 'Dieta sin nombre'}</h4>
-                        <p className="text-sm text-gray-500">{dieta.dieta?.descripcion}</p>
-                        <Badge variant="outline" className="mt-1">
+                  <div className="space-y-2 sm:space-y-3">
+                    {userDiets.slice(0, 2).map((dieta: any, index: number) => (
+                      <div key={index} className="p-2 sm:p-3 bg-gray-50 rounded-lg">
+                        <h4 className="font-medium text-sm sm:text-base">{dieta.dieta?.nombre || 'Dieta sin nombre'}</h4>
+                        <p className="text-xs sm:text-sm text-gray-500 line-clamp-2">{dieta.dieta?.descripcion}</p>
+                        <Badge variant="outline" className="mt-1 text-xs">
                           {dieta.dieta?.objetivoCaloriasdiarias} cal/día
                         </Badge>
                       </div>
                     ))}
-                    {userDiets.length > 3 && (
-                      <p className="text-sm text-gray-500">+{userDiets.length - 3} dietas más</p>
+                    {userDiets.length > 2 && (
+                      <p className="text-xs sm:text-sm text-gray-500">+{userDiets.length - 2} dietas más</p>
                     )}
                   </div>
                 ) : (
-                  <p className="text-gray-500">Sin dietas asignadas</p>
+                  <p className="text-gray-500 text-sm">Sin dietas asignadas</p>
                 )}
               </CardContent>
             </Card>
@@ -678,25 +688,25 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
           {/* Historial de progreso */}
           {userProgress.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <TrendingUp className="w-5 h-5" />
+            <Card className="shadow-sm">
+              <CardHeader className="pb-2 sm:pb-3">
+                <CardTitle className="flex items-center space-x-2 text-base">
+                  <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 flex-shrink-0" />
                   <span>Historial de Progreso</span>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-3 max-h-40 overflow-y-auto">
+              <CardContent className="pt-0">
+                <div className="space-y-2 sm:space-y-3 max-h-48 sm:max-h-40 overflow-y-auto">
                   {userProgress.slice(-5).reverse().map((progress: any, index: number) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                      <div>
-                        <p className="font-medium">{progress.peso}kg</p>
-                        <p className="text-sm text-gray-500">
+                    <div key={index} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-2 sm:p-3 bg-gray-50 rounded-lg space-y-1 sm:space-y-0">
+                      <div className="flex-shrink-0">
+                        <p className="font-medium text-sm sm:text-base">{progress.peso}kg</p>
+                        <p className="text-xs sm:text-sm text-gray-500">
                           {formatDistanceToNow(new Date(progress.fecha), { addSuffix: true, locale: es })}
                         </p>
                       </div>
                       {progress.notas && (
-                        <p className="text-sm text-gray-600 italic">"{progress.notas}"</p>
+                        <p className="text-xs sm:text-sm text-gray-600 italic break-words">"{progress.notas}"</p>
                       )}
                     </div>
                   ))}
@@ -704,6 +714,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               </CardContent>
             </Card>
           )}
+          </div>
         </div>
       </DialogContent>
     </Dialog>
