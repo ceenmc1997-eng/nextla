@@ -336,7 +336,6 @@
     .safe-area-top {
       padding-top: env(safe-area-inset-top, 20px);
     }
-  }
 
     /* Ensure dialog content is properly contained on mobile */
     .dialog-content-mobile {
