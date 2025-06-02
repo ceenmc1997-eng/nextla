@@ -67,20 +67,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'video/mp2t', 'video/mpeg', 'video/ogg'
       ];
       const allowedAudioTypes = ['audio/webm', 'audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/m4a'];
+      const allowedDocumentTypes = [
+        'application/pdf', 
+        'text/plain', 
+        'application/msword', 
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      ];
 
       console.log('File type received:', file.mimetype, 'Original name:', file.originalname, 'Size:', file.size);
 
       // Verificar por tipo MIME
       const isValidType = allowedImageTypes.includes(file.mimetype) || 
                          allowedVideoTypes.includes(file.mimetype) || 
-                         allowedAudioTypes.includes(file.mimetype);
+                         allowedAudioTypes.includes(file.mimetype) ||
+                         allowedDocumentTypes.includes(file.mimetype);
 
       // También verificar por extensión como fallback
       const extension = file.originalname.toLowerCase().split('.').pop();
       const allowedExtensions = [
         'jpg', 'jpeg', 'png', 'gif', 'webp',
         'mp4', 'mov', 'avi', 'webm', '3gp',
-        'mp3', 'wav', 'm4a', 'ogg'
+        'mp3', 'wav', 'm4a', 'ogg',
+        'pdf', 'txt', 'doc', 'docx', 'xls', 'xlsx'
       ];
       const isValidExtension = allowedExtensions.includes(extension || '');
 
@@ -88,7 +98,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         cb(null, true);
       } else {
         console.error(`Tipo de archivo rechazado: ${file.mimetype}, extensión: ${extension}`);
-        cb(new Error(`Tipo de archivo no permitido: ${file.mimetype}. Solo se permiten archivos de imagen, video o audio.`));
+        cb(new Error(`Tipo de archivo no permitido: ${file.mimetype}. Solo se permiten archivos de imagen, video, audio y documentos (PDF, TXT, DOC, DOCX, XLS, XLSX).`));
       }
     }
   });
@@ -614,7 +624,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else if (req.file.mimetype === 'application/pdf' || 
                  req.file.mimetype === 'text/plain' || 
                  req.file.mimetype === 'application/msword' || 
-                 req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+                 req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+                 req.file.mimetype === 'application/vnd.ms-excel' ||
+                 req.file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
         tipo = 'documento';
       }
 

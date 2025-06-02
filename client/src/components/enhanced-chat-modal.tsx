@@ -135,7 +135,14 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       'video/x-msvideo', 'video/3gpp', 'video/3gpp2'
     ];
     const allowedAudioTypes = ['audio/mpeg', 'audio/wav', 'audio/m4a', 'audio/webm', 'audio/ogg', 'audio/mp3'];
-    const allowedDocumentTypes = ['application/pdf', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    const allowedDocumentTypes = [
+      'application/pdf', 
+      'text/plain', 
+      'application/msword', 
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'application/vnd.ms-excel',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    ];
 
     const isAllowedType = [
       ...allowedImageTypes,
@@ -150,13 +157,13 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       'jpg', 'jpeg', 'png', 'gif', 'webp',
       'mp4', 'mov', 'avi', 'webm', '3gp',
       'mp3', 'wav', 'm4a', 'ogg',
-      'pdf', 'txt', 'doc', 'docx'
+      'pdf', 'txt', 'doc', 'docx', 'xls', 'xlsx'
     ];
 
     if (!isAllowedType && !allowedExtensions.includes(extension || '')) {
       toast({
         title: "Tipo de archivo no permitido",
-        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP), videos (MP4, MOV, AVI, WebM), audios (MP3, WAV, M4A, WebM, OGG) y documentos (PDF, TXT, DOC, DOCX)",
+        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP), videos (MP4, MOV, AVI, WebM), audios (MP3, WAV, M4A, WebM, OGG) y documentos (PDF, TXT, DOC, DOCX, XLS, XLSX)",
         variant: "destructive"
       });
       return;
@@ -482,6 +489,34 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                           </div>
                         )}
 
+                        {/* Renderizado para documentos */}
+                        {(msg.tipo === "documento" || (msg.archivoUrl && msg.archivoUrl.match(/\.(pdf|txt|doc|docx|xls|xlsx)$/i))) && (
+                          <div className="mb-2 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                                <span className="text-green-600 text-sm">📄</span>
+                              </div>
+                              <div className="flex-1">
+                                <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
+                                  {msg.nombreArchivo || "Documento"}
+                                </p>
+                                {msg.tamañoArchivo && (
+                                  <p className="text-xs text-gray-500">{formatFileSize(msg.tamañoArchivo)}</p>
+                                )}
+                              </div>
+                              <a
+                                href={msg.archivoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 hover:text-blue-800 p-1"
+                                title="Descargar documento"
+                              >
+                                <Download className="w-4 h-4" />
+                              </a>
+                            </div>
+                          </div>
+                        )}
+
                         {msg.mensaje && (
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.mensaje}</p>
                         )}
@@ -630,13 +665,13 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                   size="sm"
                   onClick={() => {
                     if (fileInputRef.current) {
-                      fileInputRef.current.accept = ".pdf,.txt,.doc,.docx,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+                      fileInputRef.current.accept = ".pdf,.txt,.doc,.docx,.xls,.xlsx,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
                       fileInputRef.current.click();
                     }
                   }}
                   disabled={uploadFileMutation.isPending || isRecording}
                   className="p-2"
-                  title="Subir documento (PDF, TXT, DOC, DOCX)"
+                  title="Subir documento (PDF, TXT, DOC, DOCX, XLS, XLSX)"
                 >
                   <Paperclip className="w-4 h-4" />
                 </Button>
