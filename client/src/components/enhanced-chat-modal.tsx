@@ -1280,12 +1280,18 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                           </div>
                         )}
 
-                        {msg.mensaje && !msg.tipo.match(/^(imagen|video)$/) && (
+                        {/* Solo mostrar mensaje de texto si no es un archivo multimedia o documento */}
+                        {msg.mensaje && !msg.tipo.match(/^(imagen|video|documento)$/) && (
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.mensaje}</p>
                         )}
                         
                         {/* Solo mostrar mensaje para videos si hay contenido adicional al nombre del archivo */}
                         {msg.tipo === "video" && msg.mensaje && msg.mensaje !== msg.nombreArchivo && msg.mensaje.trim() !== "" && (
+                          <p className="text-sm whitespace-pre-wrap break-words mt-2">{msg.mensaje}</p>
+                        )}
+                        
+                        {/* Solo mostrar mensaje para documentos si hay contenido adicional al nombre del archivo */}
+                        {msg.tipo === "documento" && msg.mensaje && msg.mensaje !== msg.nombreArchivo && msg.mensaje.trim() !== "" && (
                           <p className="text-sm whitespace-pre-wrap break-words mt-2">{msg.mensaje}</p>
                         )}
                       </div>
