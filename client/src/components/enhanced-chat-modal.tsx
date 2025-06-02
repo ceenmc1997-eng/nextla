@@ -397,6 +397,24 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // Función helper para detectar si es archivo de audio
+  const isAudioFile = (msg: Mensaje) => {
+    if (msg.tipo === "audio") return true;
+    if (!msg.archivoUrl) return false;
+    
+    // Verificar por extensión de archivo
+    const audioExtensions = /\.(mp3|wav|m4a|webm|ogg|aac)$/i;
+    if (audioExtensions.test(msg.archivoUrl)) return true;
+    
+    // Verificar por nombre de archivo (para grabaciones)
+    if (msg.nombreArchivo && (
+      msg.nombreArchivo.includes('grabacion-') || 
+      audioExtensions.test(msg.nombreArchivo)
+    )) return true;
+    
+    return false;
+  };
+
   // Scroll to bottom when new messages arrive
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -524,8 +542,14 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                           </div>
                         )}
 
-                        {(msg.tipo === "audio" || (msg.archivoUrl && msg.archivoUrl.match(/\.(mp3|wav|m4a|webm|ogg)$/i))) && (
+                        {isAudioFile(msg) && (
                           <div className={`mb-2 rounded-lg p-3 ${isUser ? 'bg-blue-500/20' : 'bg-gray-50 dark:bg-gray-800'}`}>
+                            {/* Debug info - remover en producción */}
+                            {process.env.NODE_ENV === 'development' && (
+                              <div className="text-xs text-gray-500 mb-1">
+                                Debug: URL={msg.archivoUrl}, Tipo={msg.tipo}, Archivo={msg.nombreArchivo}
+                              </div>
+                            )}
                             <div className="flex items-center space-x-3">
                               <div className={`w-8 h-8 rounded-full flex items-center justify-center ${isUser ? 'bg-white/20' : 'bg-green-100'}`}>
                                 <Mic className={`w-4 h-4 ${isUser ? 'text-white' : 'text-green-600'}`} />
@@ -536,11 +560,22 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                                   controls 
                                   className={`w-full max-w-xs ${isUser ? 'audio-inverted' : ''}`}
                                   preload="metadata"
+                                  controlsList="nodownload"
                                   style={{ 
                                     height: '32px',
                                     outline: 'none'
                                   }}
+                                  onError={(e) => {
+                                    console.error('Error al cargar audio:', msg.archivoUrl);
+                                    console.error('Error details:', e);
+                                  }}
+                                  onLoadedData={() => {
+                                    console.log('Audio cargado correctamente:', msg.archivoUrl);
+                                  }}
                                 >
+                                  <source src={msg.archivoUrl} type="audio/webm" />
+                                  <source src={msg.archivoUrl} type="audio/wav" />
+                                  <source src={msg.archivoUrl} type="audio/mp3" />
                                   Tu navegador no soporta audio
                                 </audio>
                               </div>
