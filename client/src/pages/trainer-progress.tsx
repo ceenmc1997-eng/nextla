@@ -384,15 +384,40 @@ export default function TrainerProgress() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="text-center bg-white rounded-lg p-3">
                     <Weight className="w-6 h-6 text-green-600 mx-auto mb-1" />
-                    <p className="text-2xl font-bold text-gray-900">{selectedUser.peso}</p>
-                    <p className="text-xs text-gray-600">Peso (kg)</p>
+                    <p className="text-2xl font-bold text-gray-900">
+                      {statsProgreso ? statsProgreso.pesoActual : selectedUser.peso}
+                    </p>
+                    <p className="text-xs text-gray-600">Peso Actual (kg)</p>
+                    {statsProgreso && (
+                      <p className="text-xs text-gray-500 mt-1">
+                        Inicial: {selectedUser.peso}kg
+                      </p>
+                    )}
                   </div>
                   <div className="text-center bg-white rounded-lg p-3">
                     <Ruler className="w-6 h-6 text-blue-600 mx-auto mb-1" />
                     <p className="text-2xl font-bold text-gray-900">{selectedUser.altura}</p>
                     <p className="text-xs text-gray-600">Altura (cm)</p>
+                    <p className="text-xs text-gray-500 mt-1">Sin cambios</p>
                   </div>
                 </div>
+                
+                {/* Indicador visual del cambio */}
+                {statsProgreso && statsProgreso.cambioTotal !== 0 && (
+                  <div className="mt-3 text-center">
+                    <div className={`inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-medium ${
+                      statsProgreso.cambioTotal > 0 
+                        ? 'bg-green-100 text-green-700' 
+                        : 'bg-red-100 text-red-700'
+                    }`}>
+                      {statsProgreso.tendencia === 'aumento' && <TrendingUp className="w-3 h-3" />}
+                      {statsProgreso.tendencia === 'disminucion' && <TrendingDown className="w-3 h-3" />}
+                      <span>
+                        {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg desde el registro inicial
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* Progreso de Peso */}
