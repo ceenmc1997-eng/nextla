@@ -63,11 +63,13 @@ export default function FloatingTrainerChat({ className }: FloatingTrainerChatPr
     refetchInterval: conversacionSeleccionada ? 5000 : false
   });
 
-  const { data: mensajesNoLeidos = 0 } = useQuery({
+  const { data: mensajesNoLeidosData } = useQuery({
     queryKey: ["/api/mensajes/no-leidos", user.id],
     enabled: !!user,
     refetchInterval: 5000
   });
+
+  const mensajesNoLeidos = mensajesNoLeidosData?.count || 0;
 
   // Mutation para enviar mensajes
   const sendMessageMutation = useMutation({
