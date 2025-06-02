@@ -504,10 +504,10 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
-        <DialogHeader className="pb-3 p-4 sm:p-6 border-b bg-white sticky top-0 z-10 shadow-sm">
-          <div className="flex items-center justify-between">
+        <DialogHeader className="pb-3 p-4 sm:p-6 border-b bg-white relative z-10 shadow-sm safe-area-top">
+          <div className="flex items-center justify-between mt-2 sm:mt-0">
             <DialogTitle className="text-lg sm:text-2xl font-bold text-gray-900">Perfil del Cliente</DialogTitle>
-            <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0">
+            <Button variant="ghost" size="sm" onClick={onClose} className="h-8 w-8 p-0 flex-shrink-0">
               <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </Button>
           </div>
