@@ -804,49 +804,161 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               </div>
             )}
 
-            {/* Historial de Progreso Reciente */}
+            {/* Historial Completo de Progreso */}
             {userProgress && userProgress.length > 0 && (
-              <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
-                <h4 className="font-semibold text-gray-900 mb-2 text-sm flex items-center">
-                  <Calendar className="w-4 h-4 mr-1 text-purple-600" />
-                  Últimos Registros ({Math.min(userProgress.length, 5)})
+              <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+                <h4 className="font-semibold text-gray-900 mb-3 text-base flex items-center justify-between">
+                  <div className="flex items-center">
+                    <Calendar className="w-5 h-5 mr-2 text-purple-600" />
+                    Historial Completo de Progreso
+                  </div>
+                  <Badge className="bg-purple-100 text-purple-700 text-xs">
+                    {userProgress.length} registros
+                  </Badge>
                 </h4>
 
-                <div className="space-y-2 max-h-32 overflow-y-auto">
+                <div className="space-y-3 max-h-80 overflow-y-auto">
                   {userProgress
                     .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
-                    .slice(0, 5)
-                    .map((registro, index) => (
-                      <div key={index} className="bg-purple-50 rounded-lg p-2 border border-purple-200">
-                        <div className="flex items-center justify-between mb-1">
-                          <div className="flex items-center space-x-2">
-                            <span className="text-sm font-bold text-purple-700">
-                              {registro.peso}kg
+                    .map((registro, index) => {
+                      const fechaRegistro = new Date(registro.fecha);
+                      const fechaFormateada = fechaRegistro.toLocaleDateString('es-ES', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric'
+                      });
+
+                      return (
+                        <div key={index} className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-3 border border-purple-200 hover:shadow-md transition-shadow">
+                          {/* Fecha y peso principal */}
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
+                                {index + 1}
+                              </div>
+                              <div>
+                                <span className="text-lg font-bold text-purple-800">
+                                  {registro.peso}kg
+                                </span>
+                                <p className="text-xs text-gray-600 capitalize">
+                                  {fechaFormateada}
+                                </p>
+                              </div>
+                            </div>
+                            <span className="text-xs text-purple-600 font-medium bg-white px-2 py-1 rounded-full">
+                              {formatDistanceToNow(new Date(registro.fecha), { addSuffix: true, locale: es })}
                             </span>
+                          </div>
+
+                          {/* Métricas adicionales */}
+                          <div className="grid grid-cols-2 gap-2 mb-2">
                             {registro.porcentajeGrasa && (
-                              <span className="text-xs bg-red-100 text-red-700 px-1 rounded">
-                                {registro.porcentajeGrasa}% grasa
-                              </span>
+                              <div className="bg-red-100 rounded-lg p-2 text-center border border-red-200">
+                                <p className="text-sm font-bold text-red-700">{registro.porcentajeGrasa}%</p>
+                                <p className="text-xs text-red-600">Grasa Corporal</p>
+                              </div>
                             )}
                             {registro.masa_muscular && (
-                              <span className="text-xs bg-green-100 text-green-700 px-1 rounded">
-                                {registro.masa_muscular}kg músculo
-                              </span>
+                              <div className="bg-green-100 rounded-lg p-2 text-center border border-green-200">
+                                <p className="text-sm font-bold text-green-700">{registro.masa_muscular}kg</p>
+                                <p className="text-xs text-green-600">Masa Muscular</p>
+                              </div>
                             )}
                           </div>
-                          <span className="text-xs text-purple-600 font-medium">
-                            {formatDistanceToNow(new Date(registro.fecha), { addSuffix: true, locale: es })}
-                          </span>
-                        </div>
 
-                        {registro.notas && (
-                          <div className="text-xs text-gray-700 italic mt-1 border-t border-purple-200 pt-1">
-                            "{registro.notas}"
-                          </div>
-                        )}
-                      </div>
-                    ))}
+                          {/* Medidas corporales */}
+                          {registro.medidas && Object.values(registro.medidas).some(medida => medida) && (
+                            <div className="bg-blue-50 rounded-lg p-2 border border-blue-200 mb-2">
+                              <h5 className="text-xs font-medium text-blue-700 mb-1 flex items-center">
+                                <Activity className="w-3 h-3 mr-1" />
+                                Medidas Corporales:
+                              </h5>
+                              <div className="grid grid-cols-3 gap-1 text-xs">
+                                {registro.medidas.pecho && (
+                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
+                                    <span className="text-blue-600">Pecho: </span>
+                                    <span className="font-medium text-blue-800">{registro.medidas.pecho}cm</span>
+                                  </div>
+                                )}
+                                {registro.medidas.cintura && (
+                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
+                                    <span className="text-blue-600">Cintura: </span>
+                                    <span className="font-medium text-blue-800">{registro.medidas.cintura}cm</span>
+                                  </div>
+                                )}
+                                {registro.medidas.cadera && (
+                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
+                                    <span className="text-blue-600">Cadera: </span>
+                                    <span className="font-medium text-blue-800">{registro.medidas.cadera}cm</span>
+                                  </div>
+                                )}
+                                {registro.medidas.brazo && (
+                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
+                                    <span className="text-blue-600">Brazo: </span>
+                                    <span className="font-medium text-blue-800">{registro.medidas.brazo}cm</span>
+                                  </div>
+                                )}
+                                {registro.medidas.muslo && (
+                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
+                                    <span className="text-blue-600">Muslo: </span>
+                                    <span className="font-medium text-blue-800">{registro.medidas.muslo}cm</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Notas del usuario */}
+                          {registro.notas && (
+                            <div className="bg-white rounded-lg p-2 border border-gray-300">
+                              <h5 className="text-xs font-medium text-gray-700 mb-1 flex items-center">
+                                <MessageCircle className="w-3 h-3 mr-1" />
+                                Notas del usuario:
+                              </h5>
+                              <p className="text-xs text-gray-700 italic">"{registro.notas}"</p>
+                            </div>
+                          )}
+
+                          {/* Indicador si es el registro más reciente */}
+                          {index === 0 && (
+                            <div className="mt-2">
+                              <Badge className="bg-green-500 text-white text-xs">
+                                <Clock className="w-3 h-3 mr-1" />
+                                Registro más reciente
+                              </Badge>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
                 </div>
+
+                {/* Resumen del progreso */}
+                {statsProgreso && (
+                  <div className="mt-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200">
+                    <h5 className="font-semibold text-sm text-gray-900 mb-2 flex items-center">
+                      <TrendingUp className="w-4 h-4 mr-1 text-blue-600" />
+                      Resumen del Progreso Total
+                    </h5>
+                    <div className="grid grid-cols-3 gap-3 text-xs">
+                      <div className="text-center">
+                        <p className="font-bold text-blue-900">{statsProgreso.pesoInicial}kg → {statsProgreso.pesoActual}kg</p>
+                        <p className="text-blue-600">Evolución de Peso</p>
+                      </div>
+                      <div className="text-center">
+                        <p className={`font-bold ${statsProgreso.cambioTotal > 0 ? 'text-green-600' : statsProgreso.cambioTotal < 0 ? 'text-red-600' : 'text-blue-600'}`}>
+                          {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg
+                        </p>
+                        <p className="text-gray-600">Cambio Total</p>
+                      </div>
+                      <div className="text-center">
+                        <p className="font-bold text-purple-900">{statsProgreso.registros}</p>
+                        <p className="text-purple-600">Total Registros</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
