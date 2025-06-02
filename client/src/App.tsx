@@ -42,7 +42,6 @@ function Router() {
       <ProtectedRoute path="/user/coach" component={CoachPage} />
 
       <ProtectedRoute path="/trainer" component={TrainerDashboardSimple} />
-      <ProtectedRoute path="/trainer/dashboard" component={TrainerDashboard} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutinesPage} />
       <ProtectedRoute path="/trainer/exercises" component={TrainerExercises} />
