@@ -652,16 +652,16 @@ export default function RoutinesPage() {
 
                                   <p className="text-sm text-gray-600 mb-3">{rutina.rutina.descripcion}</p>
 
-                                  <div className="flex items-center gap-4 text-xs text-gray-500">
-                                    <div className="flex items-center">
+                                  <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
+                                    <div className="flex items-center whitespace-nowrap">
                                       <Clock className="w-3 h-3 mr-1" />
                                       {rutina.rutina.tiempoEstimado}min
                                     </div>
-                                    <div className="flex items-center">
+                                    <div className="flex items-center whitespace-nowrap">
                                       <Dumbbell className="w-3 h-3 mr-1" />
                                       {rutina.rutina.ejercicios?.length || 0} ejercicios
                                     </div>
-                                    <Badge variant="outline" className="text-xs">
+                                    <Badge variant="outline" className="text-xs whitespace-nowrap">
                                       {rutina.rutina.dificultad}
                                     </Badge>
                                   </div>
@@ -881,10 +881,10 @@ export default function RoutinesPage() {
                             <h3 className="font-semibold text-gray-900 truncate">{ejercicio.nombre}</h3>
                             <p className="text-sm text-gray-500 line-clamp-2 mt-1">{ejercicio.descripcion}</p>
 
-                            <div className="flex items-center space-x-2 mt-2">
+                            <div className="flex flex-wrap items-center gap-2 mt-2">
                               <Badge 
                                 variant="outline" 
-                                className={`text-xs ${
+                                className={`text-xs whitespace-nowrap ${
                                   ejercicio.dificultad === 'principiante' ? 'bg-green-100 text-green-700' :
                                   ejercicio.dificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
                                   'bg-red-100 text-red-700'
@@ -893,7 +893,7 @@ export default function RoutinesPage() {
                                 {ejercicio.dificultad}
                               </Badge>
                               {ejercicio.parteCuerpo && (
-                                <Badge variant="outline" className="text-xs">
+                                <Badge variant="outline" className="text-xs whitespace-nowrap">
                                   {ejercicio.parteCuerpo}
                                 </Badge>
                               )}
@@ -948,8 +948,8 @@ export default function RoutinesPage() {
                 <div className="flex-1 min-w-0">
                   <h2 className="text-lg font-bold text-white mb-1 leading-tight">{selectedExercise.nombre}</h2>
                   <p className="text-gray-100 text-sm opacity-90">{selectedExercise.parteCuerpo}</p>
-                  <div className="flex gap-2 mt-3">
-                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
+                  <div className="flex flex-wrap gap-2 mt-3">
+                    <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap ${
                       selectedExercise.dificultad === 'principiante' 
                         ? 'bg-white/20 text-white border border-white/30' :
                       selectedExercise.dificultad === 'intermedio' 
@@ -959,7 +959,7 @@ export default function RoutinesPage() {
                       {selectedExercise.dificultad}
                     </span>
                     {selectedExercise.equipamiento && (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-white/20 text-white border border-white/30">
+                      <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-white/20 text-white border border-white/30 whitespace-nowrap">
                         {selectedExercise.equipamiento}
                       </span>
                     )}
