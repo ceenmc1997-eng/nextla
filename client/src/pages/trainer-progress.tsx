@@ -440,7 +440,7 @@ export default function TrainerProgress() {
               <div className="bg-purple-50 rounded-xl p-4">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                   <BarChart3 className="w-4 h-4 mr-2" />
-                  Progreso de Peso
+                  Historial de Progreso
                 </h3>
                 
                 {loadingProgreso ? (
@@ -449,7 +449,8 @@ export default function TrainerProgress() {
                     <p className="text-sm text-gray-600">Cargando progreso...</p>
                   </div>
                 ) : statsProgreso ? (
-                  <div className="space-y-3">
+                  <div className="space-y-4">
+                    {/* Métricas principales */}
                     <div className="grid grid-cols-3 gap-3">
                       <div className="text-center bg-white rounded-lg p-3">
                         <p className="text-lg font-bold text-gray-900">{statsProgreso.pesoInicial}kg</p>
@@ -474,67 +475,162 @@ export default function TrainerProgress() {
                         <p className="text-xs text-gray-600">Cambio Total</p>
                       </div>
                     </div>
-                    
-                    <div className="bg-white rounded-lg p-3">
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-600">Total de registros:</span>
-                        <span className="font-semibold">{statsProgreso.registros}</span>
-                      </div>
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="text-gray-600">Última actualización:</span>
-                        <span className="font-semibold">
-                          {format(new Date(statsProgreso.ultimaActualizacion), 'dd/MM/yyyy', { locale: es })}
-                        </span>
-                      </div>
-                    </div>
-                    
-                    {/* Notas de progreso de los últimos 15 días */}
+
+                    {/* Datos adicionales del último registro */}
                     {(() => {
-                      const hace15Dias = new Date();
-                      hace15Dias.setDate(hace15Dias.getDate() - 15);
+                      const ultimoRegistro = progresoUsuario
+                        .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0];
                       
-                      const notasRecientes = progresoUsuario
-                        .filter(p => p.notas && new Date(p.fecha) >= hace15Dias)
-                        .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
-                        .slice(0, 5); // Mostrar máximo 5 notas más recientes
-                      
-                      return notasRecientes.length > 0 ? (
-                        <div className="bg-white rounded-lg p-3 mt-3 border-l-4 border-purple-500">
+                      if (!ultimoRegistro) return null;
+
+                      const hasAdditionalData = ultimoRegistro.porcentajeGrasa || 
+                                              ultimoRegistro.masa_muscular || 
+                                              ultimoRegistro.medidas;
+
+                      if (!hasAdditionalData) return null;
+
+                      return (
+                        <div className="bg-white rounded-lg p-3 border-l-4 border-blue-500">
                           <h4 className="font-semibold text-gray-900 mb-2 text-sm flex items-center">
-                            <svg className="w-4 h-4 mr-1 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                            <svg className="w-4 h-4 mr-1 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6zM14 9a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" clipRule="evenodd" />
                             </svg>
-                            Notas de progreso (últimos 15 días)
+                            Composición Corporal Actual
+                            <span className="ml-2 text-xs text-gray-500">
+                              ({format(new Date(ultimoRegistro.fecha), 'dd/MM/yyyy', { locale: es })})
+                            </span>
                           </h4>
-                          <div className="space-y-2 max-h-32 overflow-y-auto">
-                            {notasRecientes.map((item, index) => (
-                              <div key={index} className="bg-purple-50 rounded-lg p-2">
-                                <div className="flex items-start justify-between">
-                                  <p className="text-xs text-gray-700 leading-relaxed flex-1">
-                                    "{item.notas}"
-                                  </p>
-                                  <div className="ml-2 flex-shrink-0">
-                                    <span className="text-xs text-purple-600 font-medium">
-                                      {item.peso}kg
-                                    </span>
-                                  </div>
-                                </div>
-                                <p className="text-xs text-gray-500 mt-1">
-                                  {format(new Date(item.fecha), 'dd/MM/yyyy', { locale: es })}
-                                </p>
+                          
+                          <div className="grid grid-cols-2 gap-3">
+                            {ultimoRegistro.porcentajeGrasa && (
+                              <div className="bg-red-50 rounded-lg p-2 text-center">
+                                <p className="text-sm font-bold text-red-700">{ultimoRegistro.porcentajeGrasa}%</p>
+                                <p className="text-xs text-red-600">Grasa Corporal</p>
                               </div>
-                            ))}
+                            )}
+                            {ultimoRegistro.masa_muscular && (
+                              <div className="bg-green-50 rounded-lg p-2 text-center">
+                                <p className="text-sm font-bold text-green-700">{ultimoRegistro.masa_muscular}kg</p>
+                                <p className="text-xs text-green-600">Masa Muscular</p>
+                              </div>
+                            )}
                           </div>
-                        </div>
-                      ) : (
-                        <div className="bg-gray-50 rounded-lg p-3 mt-3 text-center">
-                          <svg className="w-8 h-8 text-gray-300 mx-auto mb-1" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-                          </svg>
-                          <p className="text-xs text-gray-500">Sin notas en los últimos 15 días</p>
+
+                          {/* Medidas corporales */}
+                          {ultimoRegistro.medidas && (
+                            <div className="mt-3 pt-3 border-t border-gray-200">
+                              <h5 className="text-xs font-medium text-gray-700 mb-2">Medidas Corporales:</h5>
+                              <div className="grid grid-cols-3 gap-2 text-xs">
+                                {ultimoRegistro.medidas.pecho && (
+                                  <div className="bg-gray-50 rounded p-1 text-center">
+                                    <span className="text-gray-600">Pecho: </span>
+                                    <span className="font-medium">{ultimoRegistro.medidas.pecho}cm</span>
+                                  </div>
+                                )}
+                                {ultimoRegistro.medidas.cintura && (
+                                  <div className="bg-gray-50 rounded p-1 text-center">
+                                    <span className="text-gray-600">Cintura: </span>
+                                    <span className="font-medium">{ultimoRegistro.medidas.cintura}cm</span>
+                                  </div>
+                                )}
+                                {ultimoRegistro.medidas.cadera && (
+                                  <div className="bg-gray-50 rounded p-1 text-center">
+                                    <span className="text-gray-600">Cadera: </span>
+                                    <span className="font-medium">{ultimoRegistro.medidas.cadera}cm</span>
+                                  </div>
+                                )}
+                                {ultimoRegistro.medidas.brazo && (
+                                  <div className="bg-gray-50 rounded p-1 text-center">
+                                    <span className="text-gray-600">Brazo: </span>
+                                    <span className="font-medium">{ultimoRegistro.medidas.brazo}cm</span>
+                                  </div>
+                                )}
+                                {ultimoRegistro.medidas.muslo && (
+                                  <div className="bg-gray-50 rounded p-1 text-center">
+                                    <span className="text-gray-600">Muslo: </span>
+                                    <span className="font-medium">{ultimoRegistro.medidas.muslo}cm</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
                         </div>
                       );
                     })()}
+
+                    {/* Historial de registros */}
+                    <div className="bg-white rounded-lg p-3">
+                      <h4 className="font-semibold text-gray-900 mb-2 text-sm flex items-center">
+                        <svg className="w-4 h-4 mr-1 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clipRule="evenodd" />
+                        </svg>
+                        Historial Completo ({progresoUsuario.length} registros)
+                      </h4>
+                      
+                      <div className="space-y-2 max-h-40 overflow-y-auto">
+                        {progresoUsuario
+                          .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
+                          .slice(0, 10) // Mostrar últimos 10 registros
+                          .map((registro, index) => (
+                            <div key={index} className="bg-purple-50 rounded-lg p-2 border border-purple-200">
+                              <div className="flex items-center justify-between mb-1">
+                                <div className="flex items-center space-x-2">
+                                  <span className="text-sm font-bold text-purple-700">
+                                    {registro.peso}kg
+                                  </span>
+                                  {registro.porcentajeGrasa && (
+                                    <span className="text-xs bg-red-100 text-red-700 px-1 rounded">
+                                      {registro.porcentajeGrasa}% grasa
+                                    </span>
+                                  )}
+                                  {registro.masa_muscular && (
+                                    <span className="text-xs bg-green-100 text-green-700 px-1 rounded">
+                                      {registro.masa_muscular}kg músculo
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-xs text-purple-600 font-medium">
+                                  {format(new Date(registro.fecha), 'dd/MM/yyyy', { locale: es })}
+                                </span>
+                              </div>
+                              
+                              {registro.medidas && Object.values(registro.medidas).some(v => v !== null) && (
+                                <div className="text-xs text-gray-600 mt-1">
+                                  <span className="font-medium">Medidas: </span>
+                                  {[
+                                    registro.medidas.pecho && `Pecho: ${registro.medidas.pecho}cm`,
+                                    registro.medidas.cintura && `Cintura: ${registro.medidas.cintura}cm`,
+                                    registro.medidas.cadera && `Cadera: ${registro.medidas.cadera}cm`,
+                                    registro.medidas.brazo && `Brazo: ${registro.medidas.brazo}cm`,
+                                    registro.medidas.muslo && `Muslo: ${registro.medidas.muslo}cm`
+                                  ].filter(Boolean).join(', ')}
+                                </div>
+                              )}
+                              
+                              {registro.notas && (
+                                <div className="text-xs text-gray-700 italic mt-1 border-t border-purple-200 pt-1">
+                                  "{registro.notas}"
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                      </div>
+                      
+                      <div className="mt-3 pt-2 border-t border-purple-200 text-center">
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-gray-600">Total de registros:</span>
+                          <span className="font-semibold">{statsProgreso.registros}</span>
+                        </div>
+                        <div className="flex items-center justify-between text-sm">
+                          <span className="text-gray-600">Última actualización:</span>
+                          <span className="font-semibold">
+                            {format(new Date(statsProgreso.ultimaActualizacion), 'dd/MM/yyyy', { locale: es })}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    
                   </div>
                 ) : (
                   <div className="text-center py-6">
