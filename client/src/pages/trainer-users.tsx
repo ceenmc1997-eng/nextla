@@ -113,11 +113,7 @@ export default function TrainerUsersPage() {
     const matchesSearch = usuario.nombre?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          usuario.email?.toLowerCase().includes(searchQuery.toLowerCase());
     
-    const matchesFilter = filterStatus === "all" || 
-                         (filterStatus === "active" && usuario.registroCompleto) ||
-                         (filterStatus === "pending" && !usuario.registroCompleto);
-    
-    return matchesSearch && matchesFilter;
+    return matchesSearch;
   });
 
   // Mutations para asignaciones
@@ -282,92 +278,31 @@ export default function TrainerUsersPage() {
           </div>
         </section>
 
-        {/* Filtros y búsqueda mejorados */}
-        <section className="px-4 mb-6">
-          <Card className="bg-white shadow-lg border-0">
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                {/* Búsqueda */}
-                <div className="relative">
-                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                  <Input
-                    placeholder="Buscar por nombre o email..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-12 h-12 text-lg border-2 focus:border-blue-500"
-                  />
-                </div>
-
-                {/* Filtros */}
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-center space-x-4">
-                    <div className="flex items-center space-x-2">
-                      <Filter className="w-5 h-5 text-gray-500" />
-                      <Select value={filterStatus} onValueChange={(value: any) => setFilterStatus(value)}>
-                        <SelectTrigger className="w-48 h-10">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="all">Todos los usuarios</SelectItem>
-                          <SelectItem value="active">Usuarios activos</SelectItem>
-                          <SelectItem value="pending">Pendientes de activar</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    
-                    {filteredUsers.length > 0 && (
-                      <Button 
-                        variant="outline" 
-                        size="sm"
-                        onClick={handleSelectAll}
-                        className="h-10"
-                      >
-                        {selectedUsers.length === filteredUsers.length ? "Deseleccionar" : "Seleccionar"} todos
-                      </Button>
-                    )}
-                  </div>
-
-                  {selectedUsers.length > 0 && (
-                    <div className="flex items-center space-x-3">
-                      <Badge variant="secondary" className="px-3 py-1">
-                        {selectedUsers.length} seleccionado(s)
-                      </Badge>
-                      <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-                        <DialogTrigger asChild>
-                          <Button size="sm" className="h-10">
-                            Asignar contenido
-                          </Button>
-                        </DialogTrigger>
-                        <AssignmentDialog
-                          selectedUsers={selectedUsers}
-                          assignmentType={assignmentType}
-                          setAssignmentType={setAssignmentType}
-                          rutinas={rutinas}
-                          dietas={dietas}
-                          onAssign={handleAssignContent}
-                          isLoading={assignRoutineMutation.isPending || assignDietMutation.isPending}
-                        />
-                      </Dialog>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </CardContent>
-          </Card>
+        {/* Búsqueda */}
+        <section className="px-4 mb-4">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+            <Input
+              placeholder="Buscar por nombre o email..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-12 h-12 text-base border-2 focus:border-blue-500 bg-white shadow-sm rounded-xl"
+            />
+          </div>
         </section>
 
-        {/* Lista de usuarios mejorada */}
+        {/* Lista de usuarios */}
         <section className="px-4">
           {loadingUsers ? (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {[1, 2, 3, 4, 5].map((i) => (
                 <Card key={i} className="bg-white shadow-sm">
-                  <CardContent className="p-6">
-                    <div className="flex items-center space-x-4">
-                      <div className="w-16 h-16 bg-gray-200 rounded-full animate-pulse"></div>
+                  <CardContent className="p-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-12 h-12 bg-gray-200 rounded-full animate-pulse"></div>
                       <div className="flex-1">
-                        <div className="h-5 bg-gray-200 rounded animate-pulse mb-2"></div>
-                        <div className="h-4 bg-gray-200 rounded animate-pulse w-3/4"></div>
+                        <div className="h-4 bg-gray-200 rounded animate-pulse mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded animate-pulse w-3/4"></div>
                       </div>
                     </div>
                   </CardContent>
@@ -375,26 +310,23 @@ export default function TrainerUsersPage() {
               ))}
             </div>
           ) : filteredUsers.length > 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-3">
               {filteredUsers.map((usuario) => (
                 <UserCard
                   key={usuario.id}
                   user={usuario}
-                  isSelected={selectedUsers.includes(usuario.id)}
-                  onSelect={() => handleUserSelect(usuario.id)}
                   onViewProfile={() => handleViewProfile(usuario)}
-                  onChat={() => setLocation(`/coach?cliente=${usuario.id}`)}
                 />
               ))}
             </div>
           ) : (
-            <Card className="bg-white shadow-lg border-0">
-              <CardContent className="p-12 text-center">
-                <Users className="w-24 h-24 text-gray-300 mx-auto mb-6" />
-                <h3 className="text-2xl font-semibold text-gray-900 mb-3">
+            <Card className="bg-white shadow-sm border border-gray-100">
+              <CardContent className="p-8 text-center">
+                <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
                   No se encontraron usuarios
                 </h3>
-                <p className="text-gray-500 text-lg">
+                <p className="text-gray-500">
                   {searchQuery ? "Intenta con otros términos de búsqueda" : "No hay usuarios registrados aún"}
                 </p>
               </CardContent>
@@ -416,6 +348,7 @@ export default function TrainerUsersPage() {
         userDiets={userDiets}
         onChat={() => {
           setShowProfileModal(false);
+          setSelectedUserProfile(null);
           setLocation(`/coach?cliente=${selectedUserProfile?.id}`);
         }}
       />
@@ -427,24 +360,21 @@ export default function TrainerUsersPage() {
 
 interface UserCardProps {
   user: UserType;
-  isSelected: boolean;
-  onSelect: () => void;
   onViewProfile: () => void;
-  onChat: () => void;
 }
 
-function UserCard({ user, isSelected, onSelect, onViewProfile, onChat }: UserCardProps) {
+function UserCard({ user, onViewProfile }: UserCardProps) {
   const getStatusBadge = () => {
     if (user.registroCompleto) {
       return (
-        <Badge className="bg-green-100 text-green-700 border-green-200 font-medium">
+        <Badge className="bg-green-100 text-green-700 border-green-200 font-medium text-xs">
           <CheckCircle className="w-3 h-3 mr-1" />
           Activo
         </Badge>
       );
     } else {
       return (
-        <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200 font-medium">
+        <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200 font-medium text-xs">
           <AlertCircle className="w-3 h-3 mr-1" />
           Pendiente
         </Badge>
@@ -455,15 +385,15 @@ function UserCard({ user, isSelected, onSelect, onViewProfile, onChat }: UserCar
   const getObjectiveIcon = () => {
     switch (user.objetivo) {
       case "ganar_musculo":
-        return <Dumbbell className="w-4 h-4 text-blue-600" />;
+        return <Dumbbell className="w-3 h-3 text-blue-600" />;
       case "perder_peso":
-        return <Activity className="w-4 h-4 text-red-600" />;
+        return <Activity className="w-3 h-3 text-red-600" />;
       case "mantenimiento":
-        return <Target className="w-4 h-4 text-green-600" />;
+        return <Target className="w-3 h-3 text-green-600" />;
       case "resistencia":
-        return <Award className="w-4 h-4 text-purple-600" />;
+        return <Award className="w-3 h-3 text-purple-600" />;
       default:
-        return <Target className="w-4 h-4 text-gray-600" />;
+        return <Target className="w-3 h-3 text-gray-600" />;
     }
   };
 
@@ -475,66 +405,62 @@ function UserCard({ user, isSelected, onSelect, onViewProfile, onChat }: UserCar
   };
 
   return (
-    <Card className={`bg-white shadow-lg border-0 transition-all duration-300 hover:shadow-xl ${isSelected ? 'ring-2 ring-blue-500 shadow-blue-100' : ''}`}>
-      <CardContent className="p-6">
-        <div className="flex items-center space-x-4">
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={onSelect}
-            className="data-[state=checked]:bg-blue-600 w-5 h-5"
-          />
-          
-          <div className="relative">
-            <Avatar className="w-16 h-16 border-2 border-gray-100">
-              <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold text-lg">
+    <Card className="bg-white shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:border-blue-200">
+      <CardContent className="p-4">
+        <div className="flex items-center space-x-3">          
+          <div className="relative flex-shrink-0">
+            <Avatar className="w-12 h-12 border-2 border-gray-100">
+              <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-bold text-sm">
                 {user.nombre?.charAt(0)?.toUpperCase() || '?'}
               </AvatarFallback>
             </Avatar>
             {isNewUser() && (
-              <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white">
+              <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white">
                 <span className="sr-only">Nuevo usuario</span>
               </div>
             )}
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center space-x-3 mb-2">
-              <h4 className="font-bold text-gray-900 truncate text-lg">{user.nombre}</h4>
-              {getStatusBadge()}
-              {isNewUser() && (
-                <Badge className="bg-green-500 text-white text-xs">NUEVO</Badge>
-              )}
+            <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center space-x-2">
+                <h4 className="font-semibold text-gray-900 truncate text-base">{user.nombre}</h4>
+                {getStatusBadge()}
+                {isNewUser() && (
+                  <Badge className="bg-green-500 text-white text-xs px-1 py-0">NUEVO</Badge>
+                )}
+              </div>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={onViewProfile}
+                className="text-blue-600 hover:bg-blue-50 hover:text-blue-700 p-2 h-8 w-8"
+              >
+                <Eye className="w-4 h-4" />
+              </Button>
             </div>
             
             <div className="space-y-1">
-              <div className="flex items-center space-x-4 text-sm text-gray-600">
-                <div className="flex items-center space-x-1">
-                  <Mail className="w-4 h-4" />
-                  <span className="truncate">{user.email}</span>
-                </div>
-                {user.telefono && (
-                  <div className="flex items-center space-x-1">
-                    <Phone className="w-4 h-4" />
-                    <span>{user.telefono}</span>
-                  </div>
-                )}
+              <div className="flex items-center text-sm text-gray-600">
+                <Mail className="w-3 h-3 mr-1 flex-shrink-0" />
+                <span className="truncate">{user.email}</span>
               </div>
 
               {user.registroCompleto && (
-                <div className="flex items-center space-x-4 text-sm text-gray-500">
+                <div className="flex items-center space-x-3 text-xs text-gray-500">
                   <div className="flex items-center space-x-1">
                     {getObjectiveIcon()}
                     <span className="capitalize">{user.objetivo?.replace('_', ' ')}</span>
                   </div>
                   {user.experiencia && (
                     <div className="flex items-center space-x-1">
-                      <Award className="w-4 h-4" />
+                      <Award className="w-3 h-3" />
                       <span className="capitalize">{user.experiencia}</span>
                     </div>
                   )}
                   {user.edad && (
                     <div className="flex items-center space-x-1">
-                      <Calendar className="w-4 h-4" />
+                      <Calendar className="w-3 h-3" />
                       <span>{user.edad} años</span>
                     </div>
                   )}
@@ -545,26 +471,6 @@ function UserCard({ user, isSelected, onSelect, onViewProfile, onChat }: UserCar
                 Registrado {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
               </div>
             </div>
-          </div>
-
-          <div className="flex flex-col space-y-2">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={onViewProfile}
-              className="text-sm hover:bg-blue-50 hover:text-blue-600 border-blue-200"
-            >
-              <Eye className="w-4 h-4 mr-1" />
-              Ver Perfil
-            </Button>
-            <Button
-              size="sm"
-              onClick={onChat}
-              className="text-sm bg-blue-600 hover:bg-blue-700"
-            >
-              <MessageCircle className="w-4 h-4 mr-1" />
-              Chat
-            </Button>
           </div>
         </div>
       </CardContent>
@@ -624,7 +530,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               </div>
               <Button onClick={onChat} className="bg-white text-blue-600 hover:bg-blue-50">
                 <MessageCircle className="w-4 h-4 mr-2" />
-                Enviar Mensaje
+                Abrir Chat
               </Button>
             </div>
           </div>
