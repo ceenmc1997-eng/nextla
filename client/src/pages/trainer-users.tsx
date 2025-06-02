@@ -502,20 +502,38 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0 }: User
           </div>
         </div>
 
-        {/* Barra de estado de mensajes */}
-        <div className={`h-1 w-full ${unreadCount > 0 ? 'bg-red-500' : 'bg-gray-200'} transition-colors duration-300`}>
+        {/* Barra de estado de mensajes profesional */}
+        <div className={`h-2 w-full transition-all duration-500 ${
+          unreadCount > 0 
+            ? 'bg-gradient-to-r from-red-500 via-red-400 to-red-600 shadow-sm' 
+            : 'bg-gradient-to-r from-gray-200 to-gray-300'
+        }`}>
+          {unreadCount > 0 && (
+            <div className="h-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
+          )}
         </div>
         
-        {/* Indicador de mensajes */}
-        <div className={`px-4 py-2 text-center text-xs font-medium ${
+        {/* Indicador de mensajes mejorado */}
+        <div className={`px-4 py-3 text-center text-xs font-semibold transition-all duration-300 ${
           unreadCount > 0 
-            ? 'bg-red-50 text-red-700 border-t border-red-100' 
-            : 'bg-gray-50 text-gray-500 border-t border-gray-100'
+            ? 'bg-gradient-to-r from-red-50 via-red-25 to-red-50 text-red-700 border-t border-red-200/50' 
+            : 'bg-gradient-to-r from-gray-50 to-gray-100 text-gray-500 border-t border-gray-200/50'
         }`}>
-          {unreadCount > 0 
-            ? `${unreadCount} mensaje${unreadCount > 1 ? 's' : ''} sin responder`
-            : 'Sin mensajes pendientes'
-          }
+          <div className="flex items-center justify-center space-x-2">
+            {unreadCount > 0 ? (
+              <>
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-sm"></div>
+                <span>{unreadCount} mensaje{unreadCount > 1 ? 's' : ''} sin responder</span>
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-sm"></div>
+              </>
+            ) : (
+              <>
+                <div className="w-2 h-2 bg-green-400 rounded-full shadow-sm"></div>
+                <span>Sin mensajes pendientes</span>
+                <div className="w-2 h-2 bg-green-400 rounded-full shadow-sm"></div>
+              </>
+            )}
+          </div>
         </div>
       </CardContent>
     </Card>
