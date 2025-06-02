@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
-import TrainerLiveChat from "@/components/trainer-live-chat";
+import TrainerFloatingChatModal from "@/components/trainer-floating-chat-modal";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -293,7 +293,7 @@ export default function TrainerDashboardSimple() {
       </main>
 
       <TrainerBottomNavigation currentPath="/trainer" />
-      <TrainerLiveChat />
+      <TrainerFloatingChatModal />
     </div>
   );
 }
