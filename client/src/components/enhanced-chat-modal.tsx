@@ -43,12 +43,12 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
     setDuration(0);
 
     const audio = audioRef.current;
-    
+
     // Configuración optimizada para móviles
     audio.src = audioUrl;
     audio.preload = 'none'; // Cambiar a 'none' para móviles
     audio.controls = false;
-    
+
     // Timeout para manejo de carga fallida
     const loadTimeout = setTimeout(() => {
       if (!isLoaded) {
@@ -70,15 +70,15 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
 
     try {
       const audio = audioRef.current;
-      
+
       // Si ya está inicializado, no hacer nada
       if (audio.readyState >= 2) return true;
 
       console.log('Inicializando audio para móvil...');
-      
+
       // Cargar el audio
       audio.load();
-      
+
       // Esperar a que esté listo
       await new Promise((resolve, reject) => {
         const handleCanPlay = () => {
@@ -86,7 +86,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
           audio.removeEventListener('error', handleError);
           resolve(true);
         };
-        
+
         const handleError = () => {
           audio.removeEventListener('canplay', handleCanPlay);
           audio.removeEventListener('error', handleError);
@@ -95,7 +95,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
 
         audio.addEventListener('canplay', handleCanPlay);
         audio.addEventListener('error', handleError);
-        
+
         // Timeout de seguridad
         setTimeout(() => {
           audio.removeEventListener('canplay', handleCanPlay);
@@ -128,7 +128,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
 
       // Inicializar audio si es necesario
       const initialized = await initializeAudio();
-      
+
       if (!initialized) {
         throw new Error('No se pudo inicializar el audio');
       }
@@ -139,10 +139,10 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
       audio.muted = false;
 
       console.log('Intentando reproducir audio en móvil...');
-      
+
       // Reproducir
       const playPromise = audio.play();
-      
+
       if (playPromise !== undefined) {
         await playPromise;
         setIsPlaying(true);
@@ -154,7 +154,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
       console.error('Error al reproducir audio en móvil:', error);
       setIsPlaying(false);
       setLoadError(true);
-      
+
       toast({
         title: "Error de audio",
         description: "No se pudo reproducir el audio. Tu dispositivo podría no soportar este formato.",
@@ -176,7 +176,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
     if (isLoading) {
       return <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />;
     }
-    
+
     if (loadError) {
       return (
         <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
@@ -184,7 +184,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
         </svg>
       );
     }
-    
+
     if (isPlaying) {
       return (
         <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
@@ -192,7 +192,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
         </svg>
       );
     }
-    
+
     return (
       <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
         <path d="M8 5v14l11-7z"/>
@@ -265,14 +265,17 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
       {/* Elemento de audio optimizado para móviles */}
       <audio
         ref={audioRef}
-        preload="none"
+        preload="metadata"
         playsInline
         webkit-playsinline="true"
+        x-webkit-airplay="allow"
         controls={false}
+        crossOrigin="anonymous"
         style={{ display: 'none' }}
         onLoadedMetadata={() => {
           const audio = audioRef.current;
           if (audio && !isNaN(audio.duration) && audio.duration !== Infinity) {
+            console.log('Audio metadata cargada:', { duration: audio.duration, readyState: audio.readyState });
             setDuration(audio.duration);
             setIsLoaded(true);
             setLoadError(false);
@@ -280,6 +283,13 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
           setIsLoading(false);
         }}
         onCanPlay={() => {
+          console.log('Audio can play - estado:', audioRef.current?.readyState);
+          setIsLoaded(true);
+          setLoadError(false);
+          setIsLoading(false);
+        }}
+        onCanPlayThrough={() => {
+          console.log('Audio can play through - listo para reproducir');
           setIsLoaded(true);
           setLoadError(false);
           setIsLoading(false);
@@ -290,37 +300,50 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
           }
         }}
         onEnded={() => {
+          console.log('Audio terminado');
           setIsPlaying(false);
           setCurrentTime(0);
         }}
         onPlay={() => {
+          console.log('Audio iniciado');
           setIsPlaying(true);
           setLoadError(false);
         }}
         onPause={() => {
+          console.log('Audio pausado');
           setIsPlaying(false);
         }}
         onError={(e) => {
-          console.error('Error de audio:', e);
+          console.error('Error de audio:', e, 'Audio src:', audioRef.current?.src);
           setLoadError(true);
           setIsLoading(false);
           setIsPlaying(false);
         }}
         onWaiting={() => {
+          console.log('Audio esperando...');
           setIsLoading(true);
         }}
         onLoadStart={() => {
+          console.log('Audio iniciando carga...');
           setIsLoading(true);
         }}
         onLoadedData={() => {
+          console.log('Audio datos cargados');
           setIsLoading(false);
           setIsLoaded(true);
         }}
+        onSuspend={() => {
+          console.log('Audio suspendido');
+        }}
+        onStalled={() => {
+          console.log('Audio estancado');
+        }}
       >
+        <source src={audioUrl} type="audio/webm;codecs=opus" />
         <source src={audioUrl} type="audio/webm" />
-        <source src={audioUrl} type="audio/wav" />
-        <source src={audioUrl} type="audio/mpeg" />
         <source src={audioUrl} type="audio/mp4" />
+        <source src={audioUrl} type="audio/mpeg" />
+        <source src={audioUrl} type="audio/wav" />
         <source src={audioUrl} type="audio/m4a" />
         <source src={audioUrl} type="audio/ogg" />
         Tu navegador no soporta la reproducción de audio.
