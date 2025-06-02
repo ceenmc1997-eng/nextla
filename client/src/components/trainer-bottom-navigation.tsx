@@ -2,7 +2,7 @@
 import { Home, Users, Dumbbell, BarChart3, MessageCircle } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { ChatNotificationBadge } from "@/components/chat-notification-badge";
+
 
 interface TrainerBottomNavigationProps {
   currentPath: string;
