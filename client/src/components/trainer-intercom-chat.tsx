@@ -43,7 +43,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [isMinimized, setIsMinimized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(true); // Iniciar minimizado
   const [isMaximized, setIsMaximized] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
@@ -51,7 +51,15 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
   // Verificar si es entrenador
   const isTrainer = user && (user.rol === "entrenador" || user.email === "entrenador@nextlevelfitness.com");
   
+  // Debug logging
+  useEffect(() => {
+    console.log("TrainerIntercomChat - User:", user);
+    console.log("TrainerIntercomChat - Is trainer:", isTrainer);
+    console.log("TrainerIntercomChat - Is minimized:", isMinimized);
+  }, [user, isTrainer, isMinimized]);
+  
   if (!isTrainer) {
+    console.log("TrainerIntercomChat - Not trainer, returning null");
     return null;
   }
 
@@ -61,20 +69,20 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
   // Queries
   const { data: conversaciones = [], isLoading: loadingConversaciones } = useQuery({
     queryKey: ["/api/conversaciones"],
-    enabled: !!user,
-    refetchInterval: 5000,
+    enabled: !!user && user.rol === "entrenador" && !isMinimized,
+    refetchInterval: isMinimized ? false : 5000,
     retry: 1
   });
 
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery({
     queryKey: ["/api/usuarios"],
-    enabled: !!user
+    enabled: !!user && user.rol === "entrenador" && !isMinimized
   });
 
   const { data: messages = [], isLoading: loadingMessages } = useQuery({
     queryKey: ["/api/mensajes", selectedConversation],
-    enabled: !!selectedConversation && !!user,
-    refetchInterval: 3000,
+    enabled: !!selectedConversation && !!user && user.rol === "entrenador" && !isMinimized,
+    refetchInterval: selectedConversation && !isMinimized ? 3000 : false,
     retry: 1
   });
 
@@ -190,20 +198,47 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
     conv.ultimoMensaje?.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  // Query para obtener conversaciones incluso cuando está minimizado (para mostrar badge)
+  const { data: conversacionesMinimized = [] } = useQuery({
+    queryKey: ["/api/conversaciones/minimized"],
+    queryFn: async () => {
+      const response = await fetch("/api/conversaciones", {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Error fetching conversations');
+      return response.json();
+    },
+    enabled: !!user && user.rol === "entrenador" && isMinimized,
+    refetchInterval: isMinimized ? 10000 : false,
+    retry: 1
+  });
+
+  // Calcular mensajes no leídos para el badge
+  const unreadFromMinimized = React.useMemo(() => {
+    if (!isMinimized || !Array.isArray(conversacionesMinimized)) return 0;
+    return conversacionesMinimized.reduce((total: number, conv: any) => {
+      const unread = conv?.mensajesNoLeidos || 0;
+      return total + (typeof unread === 'number' ? unread : 0);
+    }, 0);
+  }, [conversacionesMinimized, isMinimized]);
+
   if (isMinimized) {
     return (
-      <div className={cn("fixed bottom-4 right-4 z-50", className)}>
+      <div className={cn("fixed bottom-20 right-4 z-50", className)}>
         <Button
-          onClick={() => setIsMinimized(false)}
-          className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 shadow-xl flex items-center justify-center relative"
+          onClick={() => {
+            console.log("Opening trainer chat...");
+            setIsMinimized(false);
+          }}
+          className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 shadow-xl flex items-center justify-center relative border-2 border-white"
         >
           <MessageCircle className="w-7 h-7 text-white" />
-          {totalUnreadMessages > 0 && (
+          {(totalUnreadMessages > 0 || unreadFromMinimized > 0) && (
             <Badge 
               variant="destructive" 
               className="absolute -top-2 -right-2 w-7 h-7 rounded-full p-0 flex items-center justify-center text-sm font-bold"
             >
-              {totalUnreadMessages > 99 ? "99+" : totalUnreadMessages}
+              {(totalUnreadMessages || unreadFromMinimized) > 99 ? "99+" : (totalUnreadMessages || unreadFromMinimized)}
             </Badge>
           )}
         </Button>
@@ -262,7 +297,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
         </div>
       </div>
 
-      <div className="flex h-full">
+      <div className="flex h-full max-h-[550px]">
         {/* Sidebar - Lista de conversaciones */}
         <div className={cn(
           "border-r border-gray-200 bg-gray-50",
@@ -277,7 +312,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
                 placeholder="Buscar conversaciones..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-white"
+                className="pl-10 bg-white h-9"
               />
             </div>
           </div>
@@ -297,7 +332,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
           </div>
 
           {/* Lista de conversaciones */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto min-h-0">
             {loadingConversaciones ? (
               <div className="space-y-3 p-3">
                 {[1, 2, 3].map((i) => (
@@ -312,13 +347,46 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
                   </div>
                 ))}
               </div>
+            ) : !Array.isArray(conversaciones) ? (
+              <div className="flex flex-col items-center justify-center h-full text-gray-500 p-6">
+                <Users className="w-12 h-12 mb-4 text-gray-300" />
+                <h3 className="font-semibold mb-2">Error al cargar</h3>
+                <p className="text-sm text-center">
+                  No se pudieron cargar las conversaciones
+                </p>
+                <Button 
+                  onClick={() => {
+                    queryClient.invalidateQueries({ queryKey: ["/api/conversaciones"] });
+                  }}
+                  variant="outline" 
+                  size="sm" 
+                  className="mt-3"
+                >
+                  Reintentar
+                </Button>
+              </div>
             ) : filteredConversaciones.length === 0 ? (
               <div className="flex flex-col items-center justify-center h-full text-gray-500 p-6">
                 <Users className="w-12 h-12 mb-4 text-gray-300" />
-                <h3 className="font-semibold mb-2">No hay conversaciones</h3>
+                <h3 className="font-semibold mb-2">
+                  {searchQuery ? "Sin resultados" : "No hay conversaciones"}
+                </h3>
                 <p className="text-sm text-center">
-                  {searchQuery ? "No se encontraron conversaciones que coincidan con la búsqueda" : "Cuando los usuarios te escriban, verás sus conversaciones aquí"}
+                  {searchQuery 
+                    ? "No se encontraron conversaciones que coincidan con la búsqueda" 
+                    : "Cuando los usuarios te escriban, verás sus conversaciones aquí"
+                  }
                 </p>
+                {searchQuery && (
+                  <Button 
+                    onClick={() => setSearchQuery("")}
+                    variant="outline" 
+                    size="sm" 
+                    className="mt-3"
+                  >
+                    Limpiar búsqueda
+                  </Button>
+                )}
               </div>
             ) : (
               <div className="space-y-1 p-2">
@@ -330,7 +398,10 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
                   return (
                     <div
                       key={conversacion.conversacionId}
-                      onClick={() => setSelectedConversation(conversacion.conversacionId)}
+                      onClick={() => {
+                        console.log("Selecting conversation:", conversacion.conversacionId);
+                        setSelectedConversation(conversacion.conversacionId);
+                      }}
                       className={cn(
                         "bg-white rounded-lg p-3 cursor-pointer transition-all duration-200 border",
                         isSelected 
@@ -352,7 +423,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center space-x-2">
                               <h4 className={cn(
-                                "font-medium text-gray-900 truncate",
+                                "font-medium text-gray-900 truncate text-sm",
                                 hasUnread ? "font-semibold" : ""
                               )}>
                                 {usuario?.nombre || "Usuario"}
@@ -363,12 +434,12 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-xs text-gray-500 mb-1">
+                            <p className="text-xs text-gray-500 mb-1 truncate">
                               {usuario?.email}
                             </p>
                             {conversacion.ultimoMensaje && (
                               <p className={cn(
-                                "text-sm text-gray-600 truncate",
+                                "text-xs text-gray-600 truncate",
                                 hasUnread ? "font-medium text-gray-900" : ""
                               )}>
                                 {conversacion.ultimoMensaje}
@@ -456,63 +527,67 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
                   </div>
 
                   {/* Messages */}
-                  <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+                  <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 min-h-0">
                     {loadingMessages ? (
-                      <div className="flex justify-center">
-                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+                      <div className="flex justify-center items-center h-full">
+                        <div className="text-center">
+                          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-2"></div>
+                          <p className="text-sm text-gray-500">Cargando mensajes...</p>
+                        </div>
                       </div>
-                    ) : messages.length === 0 ? (
-                      <div className="text-center text-gray-500 mt-8">
-                        <MessageCircle className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                        <p>No hay mensajes aún</p>
-                        <p className="text-sm">Envía el primer mensaje para comenzar la conversación</p>
+                    ) : !Array.isArray(messages) || messages.length === 0 ? (
+                      <div className="flex items-center justify-center h-full">
+                        <div className="text-center text-gray-500">
+                          <MessageCircle className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                          <h3 className="font-semibold mb-2">No hay mensajes aún</h3>
+                          <p className="text-sm">Envía el primer mensaje para comenzar la conversación</p>
+                        </div>
                       </div>
                     ) : (
-                      messages.map((msg: any) => (
-                        <div
-                          key={msg.id}
-                          className={`flex ${msg.remitenteId === user?.id ? 'justify-end' : 'justify-start'}`}
-                        >
-                          <div className="max-w-xs lg:max-w-md">
-                            <div
-                              className={`px-4 py-2 rounded-2xl ${
-                                msg.remitenteId === user?.id
-                                  ? 'bg-blue-600 text-white rounded-br-md'
-                                  : 'bg-white text-gray-900 shadow-sm border rounded-bl-md'
-                              }`}
-                            >
-                              <p className="text-sm">{msg.mensaje}</p>
-                            </div>
-                            <div className="flex items-center justify-between mt-1 px-1">
-                              <p className={`text-xs text-gray-500`}>
-                                {formatMessageTime(msg.fechaEnvio)}
-                              </p>
-                              {msg.remitenteId === user?.id && (
-                                <CheckCheck className={`w-3 h-3 ${
-                                  msg.leido ? 'text-blue-500' : 'text-gray-400'
-                                }`} />
-                              )}
+                      <>
+                        {messages.map((msg: any) => (
+                          <div
+                            key={msg.id}
+                            className={`flex ${msg.remitenteId === user?.id ? 'justify-end' : 'justify-start'}`}
+                          >
+                            <div className="max-w-xs lg:max-w-md">
+                              <div
+                                className={`px-3 py-2 rounded-2xl ${
+                                  msg.remitenteId === user?.id
+                                    ? 'bg-blue-600 text-white rounded-br-md'
+                                    : 'bg-white text-gray-900 shadow-sm border rounded-bl-md'
+                                }`}
+                              >
+                                <p className="text-sm">{msg.mensaje}</p>
+                              </div>
+                              <div className="flex items-center justify-between mt-1 px-1">
+                                <p className="text-xs text-gray-500">
+                                  {formatMessageTime(msg.fechaEnvio || msg.timestamp)}
+                                </p>
+                                {msg.remitenteId === user?.id && (
+                                  <CheckCheck className={`w-3 h-3 ${
+                                    msg.leido ? 'text-blue-500' : 'text-gray-400'
+                                  }`} />
+                                )}
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))
+                        ))}
+                        <div ref={messagesEndRef} />
+                      </>
                     )}
-                    <div ref={messagesEndRef} />
                   </div>
 
                   {/* Message Input */}
-                  <div className="bg-white border-t border-gray-200 p-4">
+                  <div className="bg-white border-t border-gray-200 p-3">
                     <div className="flex items-end space-x-2">
-                      <Button variant="ghost" size="sm" className="p-2">
-                        <Paperclip className="w-4 h-4" />
-                      </Button>
                       <div className="flex-1 relative">
                         <Textarea
                           value={message}
                           onChange={(e) => setMessage(e.target.value)}
                           onKeyPress={handleKeyPress}
                           placeholder="Escribe un mensaje..."
-                          className="resize-none min-h-[40px] max-h-32 pr-10"
+                          className="resize-none min-h-[40px] max-h-24 pr-10"
                           disabled={sendMessageMutation.isPending}
                         />
                         <Button
@@ -526,9 +601,14 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
                       <Button
                         onClick={handleSendMessage}
                         disabled={!message.trim() || sendMessageMutation.isPending}
-                        className="bg-blue-600 hover:bg-blue-700 p-3"
+                        className="bg-blue-600 hover:bg-blue-700 p-2"
+                        size="sm"
                       >
-                        <Send className="w-4 h-4" />
+                        {sendMessageMutation.isPending ? (
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        ) : (
+                          <Send className="w-4 h-4" />
+                        )}
                       </Button>
                     </div>
                   </div>

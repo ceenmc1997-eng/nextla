@@ -633,8 +633,8 @@ export default function TrainerDashboardNew() {
         </section>
       </main>
 
-      <BottomNavigation currentPath="/trainer"
-      <TrainerIntercomChat /> />
+      <BottomNavigation currentPath="/trainer" />
+      <TrainerIntercomChat />
     </div>
   );
 }
