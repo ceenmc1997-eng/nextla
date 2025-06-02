@@ -61,7 +61,10 @@ export default function AuthPage() {
   const onLogin = async (data: LoginData) => {
     setIsLoading(true);
     try {
-      await loginMutation.mutateAsync(data);
+      const result = await loginMutation.mutateAsync(data);
+      console.log("Login exitoso:", result);
+    } catch (error) {
+      console.error("Error en login:", error);
     } finally {
       setIsLoading(false);
     }
@@ -70,7 +73,10 @@ export default function AuthPage() {
   const onTrainerLogin = async (data: LoginData) => {
     setIsLoading(true);
     try {
-      await loginMutation.mutateAsync(data);
+      const result = await loginMutation.mutateAsync(data);
+      console.log("Login de entrenador exitoso:", result);
+    } catch (error) {
+      console.error("Error en login de entrenador:", error);
     } finally {
       setIsLoading(false);
     }
@@ -79,7 +85,10 @@ export default function AuthPage() {
   const onRegister = async (data: RegisterData) => {
     setIsLoading(true);
     try {
-      await registerMutation.mutateAsync(data);
+      const result = await registerMutation.mutateAsync(data);
+      console.log("Registro exitoso:", result);
+    } catch (error) {
+      console.error("Error en registro:", error);
     } finally {
       setIsLoading(false);
     }
