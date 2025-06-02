@@ -169,7 +169,7 @@ export class MemStorage implements IStorage {
     Array.from(this.mensajes.entries()).forEach(([id, mensaje]) => {
       if (mensaje.fechaEnvio < hace15Dias) {
         this.mensajes.delete(id);
-        console.log(`Mensaje ${id} eliminado automáticamente por antigüedad`);
+        console.log("Mensaje " + id + " eliminado automaticamente por antiguedad");
       }
     });
   }
@@ -544,7 +544,7 @@ export class MemStorage implements IStorage {
 
       // Crear mensaje inicial
       await this.createMensaje({
-        conversacionId: `${id}-999`,
+        conversacionId: id + "-999",
         remitenteId: 999,
         destinatarioId: id,
         mensaje: mensajeBienvenida,
@@ -771,8 +771,7 @@ export class MemStorage implements IStorage {
     }
 
     const updatedProgreso = { ...progreso, ...data };
-    ```text
-this.progresos.set(id, updatedProgreso);
+    this.progresos.set(id, updatedProgreso);
     return updatedProgreso;
   }
 
@@ -882,7 +881,7 @@ this.progresos.set(id, updatedProgreso);
   }
 
   async iniciarConversacionConUsuario(entrenadorId: number, usuarioId: number, mensajeInicial: string) {
-    const conversacionId = `${usuarioId}-${entrenadorId}`;
+    const conversacionId = usuarioId + "-" + entrenadorId;
 
     // Crear mensaje inicial del entrenador
     const nuevoMensaje = await this.createMensaje({
@@ -1162,7 +1161,7 @@ this.progresos.set(id, updatedProgreso);
         sesionHoy.tiempoEnSesion += 60;
         this.sesionesUsuario.set(sesionHoy.id, sesionHoy);
 
-        const tipoConexion = esRecuperacion ? "recuperación de fin de semana" : "día activo";
+        const tipoConexion = esRecuperacion ? "recuperacion de fin de semana" : "dia activo";
         console.log("Dia marcado como activo (" + tipoConexion + ") para usuario " + usuarioId);
       } else {
         // Registrar la sesión sin marcar como día activo

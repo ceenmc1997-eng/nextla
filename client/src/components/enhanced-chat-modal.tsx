@@ -1,7 +1,4 @@
-The code is modified to include audio file rendering in chat messages using the audio tag and updating the UI.
-```
 
-```replit_final_file
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
