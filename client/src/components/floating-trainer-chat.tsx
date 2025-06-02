@@ -28,19 +28,8 @@ interface FloatingTrainerChatProps {
 }
 
 export default function FloatingTrainerChat({ className }: FloatingTrainerChatProps) {
-  const { user } = useAuth();
-  const [isOpen, setIsOpen] = useState(false);
-  const [isMinimized, setIsMinimized] = useState(false);
-  const [conversacionSeleccionada, setConversacionSeleccionada] = useState<string | null>(null);
-  const [message, setMessage] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { toast } = useToast();
-
-  // Solo mostrar si es entrenador
-  if (!user || user.rol !== "entrenador") {
-    return null;
-  }
+  // Este componente está deshabilitado para evitar conflictos con el modal flotante principal
+  return null;
 
   // WebSocket connection
   const { sendMessage: sendWebSocketMessage, isConnected } = useWebSocket(user.id);

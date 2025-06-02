@@ -14,17 +14,8 @@ interface TrainerLiveChatProps {
 }
 
 export default function TrainerLiveChat({ className }: TrainerLiveChatProps) {
-  const { user } = useAuth();
-  const queryClient = useQueryClient();
-  const [isOpen, setIsOpen] = useState(false);
-  const [selectedChat, setSelectedChat] = useState<string | null>(null);
-  const [newMessage, setNewMessage] = useState("");
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-
-  // Solo mostrar para entrenadores
-  if (!user || user.rol !== "entrenador") {
-    return null;
-  }
+  // Este componente está deshabilitado para evitar conflictos con el modal flotante principal
+  return null;
 
   // Consultar conversaciones del entrenador
   const { data: conversaciones = [], isLoading: loadingConversaciones } = useQuery({

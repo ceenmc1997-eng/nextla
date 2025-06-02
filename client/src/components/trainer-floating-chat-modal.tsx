@@ -114,10 +114,13 @@ export default function TrainerFloatingChatModal({ className }: TrainerFloatingC
     <>
       {/* Botón flotante */}
       {!isOpen && (
-        <div className={cn("fixed bottom-20 right-4 z-50", className)}>
+        <div className={cn("fixed bottom-20 right-4 z-[9999]", className)}>
           <Button
-            onClick={() => setIsOpen(true)}
-            className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg flex items-center justify-center relative"
+            onClick={() => {
+              console.log("Modal button clicked - opening chat");
+              setIsOpen(true);
+            }}
+            className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg flex items-center justify-center relative border-2 border-white"
           >
             <MessageCircle className="w-6 h-6 text-white" />
             {totalUnread > 0 && (
@@ -134,7 +137,7 @@ export default function TrainerFloatingChatModal({ className }: TrainerFloatingC
 
       {/* Modal flotante */}
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-end p-4">
+        <div className="fixed inset-0 z-[9999] flex items-end justify-end p-4">
           {/* Overlay para cerrar al hacer clic fuera */}
           <div 
             className="absolute inset-0 bg-black bg-opacity-25" 
