@@ -90,22 +90,22 @@ export default function TrainerProgress() {
   const { isConnected } = useWebSocket({
     onMessage: (data) => {
       console.log("WebSocket message received:", data);
-      
+
       if (data.type === "progress_updated") {
         console.log("Actualizando progreso en tiempo real para usuario:", data.userId);
-        
+
         // Invalidar y refrescar el progreso del usuario específico
         queryClient.invalidateQueries({
           queryKey: [`/api/progreso/${data.userId}`]
         });
-        
+
         // Si el usuario actualizado está siendo visualizado actualmente, refrescar también
         if (selectedUser && selectedUser.id === data.userId) {
           queryClient.refetchQueries({
             queryKey: [`/api/progreso/${data.userId}`]
           });
         }
-        
+
         // Refrescar la lista de usuarios para mostrar estadísticas actualizadas
         queryClient.invalidateQueries({
           queryKey: ["/api/usuarios"]
@@ -235,7 +235,7 @@ export default function TrainerProgress() {
                   <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`} title={isConnected ? 'Actualizaciones en tiempo real activas' : 'Sin conexión en tiempo real'}></div>
                 </div>
                 <p className="text-green-100 text-sm">
-                  {isConnected ? 'Monitoreo en tiempo real activo' : 'Monitorea el avance de tus usuarios'}
+                  {isConnected ? 'Actualizaciones cada 60 segundos' : 'Monitorea el avance de tus usuarios'}
                 </p>
               </div>
               <div className="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center flex-shrink-0">
