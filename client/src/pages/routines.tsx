@@ -705,46 +705,103 @@ export default function RoutinesPage() {
                 </div>
               </div>
 
-              {/* Filtros */}
-              <div className="grid grid-cols-3 gap-2">
-                <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
-                  <SelectTrigger className="text-sm">
-                    <SelectValue placeholder="Dificultad" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas</SelectItem>
-                    <SelectItem value="principiante">Principiante</SelectItem>
-                    <SelectItem value="intermedio">Intermedio</SelectItem>
-                    <SelectItem value="avanzado">Avanzado</SelectItem>
-                  </SelectContent>
-                </Select>
+              {/* Selector de categorías visual */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-700">Categorías</h3>
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                  {/* Opción "Todas" */}
+                  <button
+                    onClick={() => setSelectedCategory('all')}
+                    className={`flex-shrink-0 flex flex-col items-center p-3 rounded-2xl transition-all ${
+                      selectedCategory === 'all'
+                        ? 'bg-blue-100 border-2 border-blue-500'
+                        : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
+                    }`}
+                  >
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold ${
+                      selectedCategory === 'all' ? 'bg-blue-500 text-white' : 'bg-gray-200 text-gray-600'
+                    }`}>
+                      ∀
+                    </div>
+                    <span className="text-xs mt-2 font-medium text-center">Todas</span>
+                  </button>
 
-                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger className="text-sm">
-                    <SelectValue placeholder="Categoría" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas</SelectItem>
-                    {categorias.map((categoria: any) => (
-                      <SelectItem key={categoria.id} value={categoria.id.toString()}>
-                        {categoria.nombre}
+                  {/* Categorías dinámicas */}
+                  {categorias.map((categoria: any) => {
+                    const isSelected = selectedCategory === categoria.id.toString();
+                    const inicial = categoria.nombre.charAt(0).toUpperCase();
+                    
+                    return (
+                      <button
+                        key={categoria.id}
+                        onClick={() => setSelectedCategory(categoria.id.toString())}
+                        className={`flex-shrink-0 flex flex-col items-center p-3 rounded-2xl transition-all ${
+                          isSelected
+                            ? 'bg-blue-100 border-2 border-blue-500'
+                            : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
+                        }`}
+                      >
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold ${
+                          isSelected ? 'bg-blue-500 text-white' : 'bg-gradient-to-br from-purple-400 to-blue-500 text-white'
+                        }`}>
+                          {inicial}
+                        </div>
+                        <span className="text-xs mt-2 font-medium text-center max-w-16 truncate">
+                          {categoria.nombre}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Filtros adicionales */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">Dificultad</Label>
+                  <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
+                    <SelectTrigger className="text-sm">
+                      <SelectValue placeholder="Seleccionar" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas</SelectItem>
+                      <SelectItem value="principiante">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          Principiante
+                        </div>
                       </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                      <SelectItem value="intermedio">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                          Intermedio
+                        </div>
+                      </SelectItem>
+                      <SelectItem value="avanzado">
+                        <div className="flex items-center gap-2">
+                          <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                          Avanzado
+                        </div>
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-                <Select value={selectedEquipment} onValueChange={setSelectedEquipment}>
-                  <SelectTrigger className="text-sm">
-                    <SelectValue placeholder="Equipo" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todos</SelectItem>
-                    <SelectItem value="sin equipamiento">Sin equipo</SelectItem>
-                    <SelectItem value="mancuernas">Mancuernas</SelectItem>
-                    <SelectItem value="bandas de resistencia">Bandas</SelectItem>
-                    <SelectItem value="barras">Barras</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-700">Equipamiento</Label>
+                  <Select value={selectedEquipment} onValueChange={setSelectedEquipment}>
+                    <SelectTrigger className="text-sm">
+                      <SelectValue placeholder="Seleccionar" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todos</SelectItem>
+                      <SelectItem value="sin equipamiento">Sin equipo</SelectItem>
+                      <SelectItem value="mancuernas">Mancuernas</SelectItem>
+                      <SelectItem value="bandas de resistencia">Bandas</SelectItem>
+                      <SelectItem value="barras">Barras</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
               {/* Lista de ejercicios */}
@@ -758,6 +815,19 @@ export default function RoutinesPage() {
                     const matchesEquipment = selectedEquipment === "all" || ejercicio.equipamiento === selectedEquipment;
 
                     return matchesSearch && matchesDifficulty && matchesCategory && matchesEquipment;
+                  })
+                  .sort((a: any, b: any) => {
+                    // Ordenar por dificultad: principiante -> intermedio -> avanzado
+                    const difficultyOrder = { 'principiante': 1, 'intermedio': 2, 'avanzado': 3 };
+                    const orderA = difficultyOrder[a.dificultad as keyof typeof difficultyOrder] || 4;
+                    const orderB = difficultyOrder[b.dificultad as keyof typeof difficultyOrder] || 4;
+                    
+                    if (orderA !== orderB) {
+                      return orderA - orderB;
+                    }
+                    
+                    // Si tienen la misma dificultad, ordenar alfabéticamente
+                    return a.nombre.localeCompare(b.nombre);
                   })
                   .map((ejercicio: any) => (
                     <Card key={ejercicio.id} className="bg-white shadow-sm hover:shadow-md transition-shadow cursor-pointer"
