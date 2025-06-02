@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
-import FloatingTrainerChat from "@/components/floating-trainer-chat";
+import TrainerLiveChat from "@/components/trainer-live-chat";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -194,11 +194,15 @@ export default function TrainerDashboardSimple() {
                 
                 <Button 
                   variant="outline"
-                  className="h-16 flex flex-col items-center justify-center"
-                  onClick={() => setLocation("/trainer/routines")}
+                  className="h-16 flex flex-col items-center justify-center bg-green-50 border-green-200 text-green-700 hover:bg-green-100"
+                  onClick={() => {
+                    // El chat flotante se activará automáticamente
+                    const chatButton = document.querySelector('[data-chat-button]') as HTMLButtonElement;
+                    if (chatButton) chatButton.click();
+                  }}
                 >
-                  <Plus className="w-5 h-5 mb-1" />
-                  <span className="text-xs">Nueva Rutina</span>
+                  <MessageCircle className="w-5 h-5 mb-1" />
+                  <span className="text-xs">Chat en Vivo</span>
                 </Button>
                 
                 <Button 
@@ -289,7 +293,7 @@ export default function TrainerDashboardSimple() {
       </main>
 
       <TrainerBottomNavigation currentPath="/trainer" />
-      <FloatingTrainerChat />
+      <TrainerLiveChat />
     </div>
   );
 }
