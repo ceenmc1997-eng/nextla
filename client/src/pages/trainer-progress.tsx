@@ -118,10 +118,9 @@ export default function TrainerProgress() {
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery<Usuario[]>({
     queryKey: ["/api/usuarios"],
     enabled: !!user,
-    refetchInterval: 30000, // Refrescar cada 30 segundos
-    staleTime: 10000, // Considerar datos obsoletos después de 10 segundos
-    refetchOnWindowFocus: true,
-    refetchOnReconnect: true
+    refetchInterval: 120000, // Actualizar cada 2 minutos para reducir carga en móvil
+    retry: false,
+    staleTime: 60000 // Considerar datos frescos por 1 minuto
   });
 
   // Obtener progreso de un usuario específico con actualizaciones automáticas
