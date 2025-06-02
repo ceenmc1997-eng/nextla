@@ -903,70 +903,127 @@ export default function RoutinesPage() {
 
       <BottomNavigation currentPath="/routines" />
 
-      {/* Dialog de detalles del ejercicio */}
+      {/* Dialog de detalles del ejercicio - Diseño mejorado */}
       {selectedExercise && (
         <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
-          <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Activity className="w-5 h-5" />
-                {selectedExercise.nombre}
-              </DialogTitle>
-            </DialogHeader>
-
-            <div className="space-y-4">
-              {selectedExercise.imagenUrl && (
-                <div className="w-full h-48 bg-gray-100 rounded-lg overflow-hidden">
-                  <img 
-                    src={selectedExercise.imagenUrl} 
-                    alt={selectedExercise.nombre}
-                    className="w-full h-full object-cover"
-                  />
+          <DialogContent className="sm:max-w-lg max-h-[95vh] overflow-hidden p-0 gap-0 bg-white">
+            {/* Header con gradiente */}
+            <div className="relative bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white p-6 pb-8">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setSelectedExercise(null)}
+                className="absolute top-4 right-4 text-white hover:bg-white/20 h-8 w-8 p-0 rounded-full"
+              >
+                ✕
+              </Button>
+              
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm">
+                  <Activity className="w-6 h-6 text-white" />
                 </div>
-              )}
-
-              <div>
-                <h4 className="font-semibold mb-2">Descripción</h4>
-                <p className="text-sm text-gray-600">{selectedExercise.descripcion}</p>
-              </div>
-
-              {selectedExercise.instrucciones && (
                 <div>
-                  <h4 className="font-semibold mb-2">Instrucciones</h4>
-                  <p className="text-sm text-gray-600">{selectedExercise.instrucciones}</p>
-                </div>
-              )}
-
-              <div className="grid grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="font-medium">Dificultad:</span>
-                  <Badge 
-                    variant="outline" 
-                    className={`ml-2 ${
-                      selectedExercise.dificultad === 'principiante' ? 'bg-green-100 text-green-700' :
-                      selectedExercise.dificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
-                      'bg-red-100 text-red-700'
-                    }`}
-                  >
-                    {selectedExercise.dificultad}
-                  </Badge>
-                </div>
-
-                {selectedExercise.parteCuerpo && (
-                  <div>
-                    <span className="font-medium">Parte del cuerpo:</span>
-                    <span className="ml-2 text-gray-600">{selectedExercise.parteCuerpo}</span>
+                  <h1 className="text-xl font-bold leading-tight">{selectedExercise.nombre}</h1>
+                  <div className="flex items-center gap-2 mt-2">
+                    <Badge 
+                      className={`text-xs font-medium px-2 py-1 ${
+                        selectedExercise.dificultad === 'principiante' 
+                          ? 'bg-green-500/20 text-green-100 border-green-400/30' :
+                        selectedExercise.dificultad === 'intermedio' 
+                          ? 'bg-yellow-500/20 text-yellow-100 border-yellow-400/30' :
+                          'bg-red-500/20 text-red-100 border-red-400/30'
+                      }`}
+                    >
+                      {selectedExercise.dificultad}
+                    </Badge>
+                    {selectedExercise.parteCuerpo && (
+                      <span className="text-sm text-white/90">{selectedExercise.parteCuerpo}</span>
+                    )}
                   </div>
-                )}
-
-                {selectedExercise.equipamiento && (
-                  <div>
-                    <span className="font-medium">Equipamiento:</span>
-                    <span className="ml-2 text-gray-600">{selectedExercise.equipamiento}</span>
-                  </div>
-                )}
+                </div>
               </div>
             </div>
+
+            {/* Contenido scrolleable */}
+            <ScrollArea className="max-h-[60vh] p-6">
+              <div className="space-y-6">
+                {/* Imagen del ejercicio */}
+                {selectedExercise.imagenUrl && (
+                  <div className="w-full h-48 bg-gray-100 rounded-xl overflow-hidden">
+                    <img 
+                      src={selectedExercise.imagenUrl} 
+                      alt={selectedExercise.nombre}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+
+                {/* Descripción */}
+                {selectedExercise.descripcion && (
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-3">Descripción</h3>
+                    <p className="text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-xl">
+                      {selectedExercise.descripcion}
+                    </p>
+                  </div>
+                )}
+
+                {/* Instrucciones */}
+                {selectedExercise.instrucciones && (
+                  <div>
+                    <h3 className="text-lg font-bold text-gray-900 mb-3">Instrucciones</h3>
+                    <div className="bg-blue-50 border-l-4 border-blue-500 rounded-r-xl p-4">
+                      <p className="text-gray-800 leading-relaxed">{selectedExercise.instrucciones}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Información adicional */}
+                <div className="grid grid-cols-1 gap-4">
+                  <div className="bg-gray-50 rounded-xl p-4">
+                    <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
+                      <Target className="w-4 h-4 text-purple-600" />
+                      Detalles del ejercicio
+                    </h4>
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-600 font-medium">Dificultad:</span>
+                        <Badge 
+                          className={`${
+                            selectedExercise.dificultad === 'principiante' 
+                              ? 'bg-green-100 text-green-700 border-green-200' :
+                            selectedExercise.dificultad === 'intermedio' 
+                              ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
+                              'bg-red-100 text-red-700 border-red-200'
+                          }`}
+                        >
+                          {selectedExercise.dificultad}
+                        </Badge>
+                      </div>
+                      
+                      {selectedExercise.parteCuerpo && (
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-600 font-medium">Parte del cuerpo:</span>
+                          <span className="text-gray-900 font-medium">{selectedExercise.parteCuerpo}</span>
+                        </div>
+                      )}
+                      
+                      {selectedExercise.equipamiento ? (
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-600 font-medium">Equipamiento:</span>
+                          <span className="text-gray-900 font-medium">{selectedExercise.equipamiento}</span>
+                        </div>
+                      ) : (
+                        <div className="flex justify-between items-center">
+                          <span className="text-gray-600 font-medium">Equipamiento:</span>
+                          <span className="text-green-700 font-medium">sin equipamiento</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ScrollArea>
           </DialogContent>
         </Dialog>
       )}
