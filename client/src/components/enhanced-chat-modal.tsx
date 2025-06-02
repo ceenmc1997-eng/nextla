@@ -33,6 +33,8 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
 
   // Detectar si es dispositivo móvil
   const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isAndroid = /Android/i.test(navigator.userAgent);
 
   // Crear URL absoluta para el audio
   const getAbsoluteAudioUrl = (url: string) => {
@@ -49,16 +51,24 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
   useEffect(() => {
     if (!audioUrl || !audioRef.current) return;
 
+    // Detectar soporte de formatos
+    const testAudio = document.createElement('audio');
+    const formatSupport = {
+      webm: testAudio.canPlayType('audio/webm'),
+      mp4: testAudio.canPlayType('audio/mp4'),
+      mpeg: testAudio.canPlayType('audio/mpeg'),
+      wav: testAudio.canPlayType('audio/wav'),
+      ogg: testAudio.canPlayType('audio/ogg')
+    };
+
     console.log('🎵 Configurando audio:', {
       originalUrl: audioUrl,
       absoluteUrl: absoluteAudioUrl,
       isMobile,
+      isIOS,
+      isAndroid,
       userAgent: navigator.userAgent.substring(0, 100),
-      supports: {
-        webm: document.createElement('audio').canPlayType('audio/webm'),
-        mp4: document.createElement('audio').canPlayType('audio/mp4'),
-        mpeg: document.createElement('audio').canPlayType('audio/mpeg')
-      }
+      formatSupport
     });
 
     setIsLoading(true);
@@ -75,11 +85,27 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
     audio.preload = isMobile ? 'none' : 'metadata';
     audio.controls = false;
 
-    // Para dispositivos iOS y Android
+    // Para dispositivos iOS y Android - configuración optimizada
     if (isMobile) {
       audio.setAttribute('webkit-playsinline', 'true');
       audio.setAttribute('playsinline', 'true');
       audio.muted = false;
+      
+      // Configuración adicional para iOS que a menudo no soporta WebM
+      if (isIOS && formatSupport.webm === '') {
+        console.log('⚠️ iOS detectado sin soporte WebM nativo');
+        setLoadError(true);
+        setIsLoading(false);
+        return;
+      }
+      
+      // Para Android, verificar soporte de WebM
+      if (isAndroid && formatSupport.webm === '' && formatSupport.mp4 === '') {
+        console.log('⚠️ Android sin soporte de audio detectado');
+        setLoadError(true);
+        setIsLoading(false);
+        return;
+      }
     }
 
     // Configurar eventos inmediatamente
@@ -324,9 +350,12 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
 
     if (loadError) {
       return (
-        <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-          <path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/>
-        </svg>
+        <div className="flex items-center gap-1">
+          <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
+            <path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/>
+          </svg>
+          <span className="text-xs">Audio no soportado</span>
+        </div>
       );
     }
 
@@ -355,22 +384,35 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
   return (
     <div className="flex items-center space-x-3 w-full max-w-xs">
       {/* Botón de reproducción mejorado para móviles */}
-      <button
-        onClick={togglePlayPause}
-        disabled={isLoading}
-        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm ${
-          loadError
-            ? 'bg-red-100 hover:bg-red-200 text-red-600 border-2 border-red-200'
-            : isLoading
-              ? 'bg-gray-200 text-gray-500 cursor-wait'
-              : isUser 
-                ? 'bg-white/25 hover:bg-white/35 text-white border-2 border-white/30' 
-                : 'bg-green-500 hover:bg-green-600 text-white border-2 border-green-400'
-        }`}
-        title={getButtonTitle()}
-      >
-        {getPlayButtonIcon()}
-      </button>
+      {loadError && isMobile ? (
+        <a
+          href={absoluteAudioUrl}
+          download={fileName || 'audio.webm'}
+          className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm bg-blue-100 hover:bg-blue-200 text-blue-600 border-2 border-blue-200"
+          title="Descargar audio"
+        >
+          <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
+            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+          </svg>
+        </a>
+      ) : (
+        <button
+          onClick={togglePlayPause}
+          disabled={isLoading}
+          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm ${
+            loadError
+              ? 'bg-red-100 hover:bg-red-200 text-red-600 border-2 border-red-200'
+              : isLoading
+                ? 'bg-gray-200 text-gray-500 cursor-wait'
+                : isUser 
+                  ? 'bg-white/25 hover:bg-white/35 text-white border-2 border-white/30' 
+                  : 'bg-green-500 hover:bg-green-600 text-white border-2 border-green-400'
+          }`}
+          title={getButtonTitle()}
+        >
+          {getPlayButtonIcon()}
+        </button>
+      )}
 
       {/* Waveform visual */}
       <div className="flex-1 flex items-center space-x-1">
@@ -455,13 +497,7 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
           console.log('Audio estancado');
         }}
       >
-        {/* Múltiples fuentes para máxima compatibilidad */}
-        <source src={absoluteAudioUrl} type="audio/webm" />
-        <source src={absoluteAudioUrl} type="audio/mp4" />
-        <source src={absoluteAudioUrl} type="audio/mpeg" />
-        <source src={absoluteAudioUrl} type="audio/wav" />
-        <source src={absoluteAudioUrl} type="audio/ogg" />
-        <source src={absoluteAudioUrl} type="audio/m4a" />
+        {/* Fuente única - el navegador elegirá el mejor formato */}
         Tu navegador no soporta la reproducción de audio.
       </audio>
     </div>
