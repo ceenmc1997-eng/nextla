@@ -61,6 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log("Login exitoso:", user);
       console.log("Usuario rol:", user.rol);
       console.log("Registro completo:", user.registroCompleto);
+      // Establecer datos del usuario directamente en el cache
+      queryClient.setQueryData(["/api/user"], user);
+      // También invalidar para asegurar que se actualice
       queryClient.invalidateQueries({ queryKey: ["/api/user"] });
       // La redirección se maneja en AuthPage mediante el effect de user
     },
