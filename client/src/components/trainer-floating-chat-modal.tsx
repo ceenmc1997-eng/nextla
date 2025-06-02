@@ -21,19 +21,12 @@ export default function TrainerFloatingChatModal({ className }: TrainerFloatingC
   const [newMessage, setNewMessage] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Solo mostrar para entrenadores
-  console.log("TrainerFloatingChatModal - User:", user);
-  console.log("TrainerFloatingChatModal - User role:", user?.rol);
-  
-  // Verificar si es entrenador por email también como respaldo
+  // Verificar si es entrenador
   const isTrainer = user && (user.rol === "entrenador" || user.email === "entrenador@nextlevelfitness.com");
   
   if (!isTrainer) {
-    console.log("TrainerFloatingChatModal - Not showing for user role:", user?.rol);
     return null;
   }
-
-  console.log("TrainerFloatingChatModal - Showing for trainer");
 
   // Consultar conversaciones del entrenador
   const { data: conversaciones = [], isLoading: loadingConversaciones } = useQuery({
@@ -123,10 +116,7 @@ export default function TrainerFloatingChatModal({ className }: TrainerFloatingC
       {!isOpen && (
         <div className={cn("fixed bottom-20 right-4 z-50", className)}>
           <Button
-            onClick={() => {
-              console.log("TrainerFloatingChatModal - Button clicked!");
-              setIsOpen(true);
-            }}
+            onClick={() => setIsOpen(true)}
             className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg flex items-center justify-center relative"
           >
             <MessageCircle className="w-6 h-6 text-white" />

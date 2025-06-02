@@ -262,11 +262,14 @@ export default function TrainerDashboardSimple() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => setLocation(`/coach?cliente=${cliente.id}`)}
+                          onClick={() => {
+                            // El chat se maneja a través del modal flotante
+                            console.log("Chat con cliente:", cliente.id);
+                          }}
                           className="text-blue-600 border-blue-200 hover:bg-blue-50"
                         >
                           <MessageCircle className="w-3 h-3 mr-1" />
-                          Chat
+                          Ver perfil
                         </Button>
                         <Badge variant="default" className="bg-green-100 text-green-700 border-green-200">
                           Activo
