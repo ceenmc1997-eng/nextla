@@ -117,7 +117,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
 
     // Validar tamaño específico por tipo
     const maxSize = file.type.startsWith('video/') ? 100 * 1024 * 1024 : 50 * 1024 * 1024; // 100MB para videos, 50MB para otros
-    
+
     if (file.size > maxSize) {
       const maxSizeText = file.type.startsWith('video/') ? "100MB" : "50MB";
       toast({
@@ -135,11 +135,13 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       'video/x-msvideo', 'video/3gpp', 'video/3gpp2'
     ];
     const allowedAudioTypes = ['audio/mpeg', 'audio/wav', 'audio/m4a', 'audio/webm', 'audio/ogg', 'audio/mp3'];
+    const allowedDocumentTypes = ['application/pdf', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
 
     const isAllowedType = [
       ...allowedImageTypes,
       ...allowedVideoTypes,
-      ...allowedAudioTypes
+      ...allowedAudioTypes,
+      ...allowedDocumentTypes
     ].includes(file.type);
 
     // También verificar por extensión si el tipo MIME no es reconocido
@@ -147,13 +149,14 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     const allowedExtensions = [
       'jpg', 'jpeg', 'png', 'gif', 'webp',
       'mp4', 'mov', 'avi', 'webm', '3gp',
-      'mp3', 'wav', 'm4a', 'ogg'
+      'mp3', 'wav', 'm4a', 'ogg',
+      'pdf', 'txt', 'doc', 'docx'
     ];
 
     if (!isAllowedType && !allowedExtensions.includes(extension || '')) {
       toast({
         title: "Tipo de archivo no permitido",
-        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP), videos (MP4, MOV, AVI, WebM) y audios (MP3, WAV, M4A, WebM, OGG)",
+        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP), videos (MP4, MOV, AVI, WebM), audios (MP3, WAV, M4A, WebM, OGG) y documentos (PDF, TXT, DOC, DOCX)",
         variant: "destructive"
       });
       return;
@@ -259,7 +262,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
         const file = new File([blob], `grabacion-${Date.now()}.webm`, { type: 'audio/webm' });
         setSelectedFile(file);
         stream.getTracks().forEach(track => track.stop());
-        
+
         // Limpiar timer
         if (recordingIntervalRef.current) {
           clearInterval(recordingIntervalRef.current);
@@ -293,7 +296,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       setIsRecording(false);
       setMediaRecorder(null);
       setRecordingTime(0);
-      
+
       // Limpiar timer
       if (recordingIntervalRef.current) {
         clearInterval(recordingIntervalRef.current);
@@ -309,7 +312,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       setIsRecording(false);
       setMediaRecorder(null);
       setRecordingTime(0);
-      
+
       // Limpiar timer
       if (recordingIntervalRef.current) {
         clearInterval(recordingIntervalRef.current);
@@ -627,13 +630,13 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                   size="sm"
                   onClick={() => {
                     if (fileInputRef.current) {
-                      fileInputRef.current.accept = "*/*";
+                      fileInputRef.current.accept = ".pdf,.txt,.doc,.docx,application/pdf,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
                       fileInputRef.current.click();
                     }
                   }}
-                  disabled={uploadFileMutation.isPending}
+                  disabled={uploadFileMutation.isPending || isRecording}
                   className="p-2"
-                  title="Subir archivo"
+                  title="Subir documento (PDF, TXT, DOC, DOCX)"
                 >
                   <Paperclip className="w-4 h-4" />
                 </Button>

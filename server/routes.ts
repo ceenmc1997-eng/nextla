@@ -611,6 +611,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tipo = 'video';
       } else if (req.file.mimetype.startsWith('audio/')) {
         tipo = 'audio';
+      } else if (req.file.mimetype === 'application/pdf' || 
+                 req.file.mimetype === 'text/plain' || 
+                 req.file.mimetype === 'application/msword' || 
+                 req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+        tipo = 'documento';
       }
 
       res.json({ 
