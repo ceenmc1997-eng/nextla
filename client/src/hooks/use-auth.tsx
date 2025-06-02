@@ -38,10 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
     refetchOnWindowFocus: false,
-    refetchOnMount: true,
-    onError: (error) => {
-      console.error("Auth query error:", error);
-    }
+    refetchOnMount: true
   });
 
   const loginMutation = useMutation({
