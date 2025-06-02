@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Switch, Route } from "wouter";
 import { queryClient } from "./lib/queryClient";
@@ -28,27 +27,27 @@ function Router() {
   return (
     <Switch>
       <Route path="/auth" component={AuthPage} />
-      
+
       <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
-      
+
       <Route path="/">
         <RoleRedirect />
       </Route>
-      
+
       <ProtectedRoute path="/user/dashboard" component={Dashboard} />
       <ProtectedRoute path="/user/progress" component={Progress} />
       <ProtectedRoute path="/user/nutrition" component={Nutrition} />
       <ProtectedRoute path="/user/routines" component={Routines} />
       <ProtectedRoute path="/user/exercises" component={Exercises} />
       <ProtectedRoute path="/user/coach" component={CoachPage} />
-      
+
       <ProtectedRoute path="/trainer" component={TrainerDashboardNew} />
       <ProtectedRoute path="/trainer/dashboard" component={TrainerDashboard} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutinesPage} />
       <ProtectedRoute path="/trainer/exercises" component={TrainerExercises} />
       <ProtectedRoute path="/coach" component={CoachPage} />
-      
+
       <Route component={NotFound} />
     </Switch>
   );
