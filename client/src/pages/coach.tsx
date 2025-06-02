@@ -26,7 +26,8 @@ import {
   Play,
   Pause,
   StopCircle,
-  MessageCircle
+  MessageCircle,
+  Plus
 } from "lucide-react";
 import { formatDistanceToNow, format, isToday, isYesterday } from "date-fns";
 import { es } from "date-fns/locale";
@@ -105,7 +106,7 @@ export default function CoachPage() {
 
   // Auto-seleccionar la primera conversación si es entrenador y no hay ninguna seleccionada
   useEffect(() => {
-    if (esEntrenador && conversaciones && conversaciones.length > 0 && !conversacionSeleccionada) {
+    if (esEntrenador && conversaciones && Array.isArray(conversaciones) && conversaciones.length > 0 && !conversacionSeleccionada) {
       setConversacionSeleccionada(conversaciones[0].conversacionId);
     }
   }, [esEntrenador, conversaciones, conversacionSeleccionada]);
@@ -510,7 +511,7 @@ export default function CoachPage() {
     }
   }, [esEntrenador, user?.id]);
 
-  // Si es entrenador y no hay conversación seleccionada, mostrar lista estilo WhatsApp
+  // Si es entrenador y no hay conversación seleccionada, mostrar lista de conversaciones o chat directo
   if (esEntrenador && !conversacionSeleccionada) {
     return (
       <div className="min-h-screen bg-gray-50">
