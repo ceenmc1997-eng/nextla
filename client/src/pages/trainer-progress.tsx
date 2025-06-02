@@ -347,16 +347,16 @@ export default function TrainerProgress() {
       {/* Modal de Progreso Detallado */}
       <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
         <DialogContent className="max-w-md mx-4 max-h-[85vh] overflow-y-auto rounded-3xl border-0 shadow-2xl bg-white/98 backdrop-blur-sm">
-          <DialogHeader className="pb-4 border-b border-gray-100 rounded-t-3xl bg-gradient-to-r from-blue-50 to-green-50 -m-6 mb-6 p-6">
+          <DialogHeader className="pb-4 border-b border-gray-100 rounded-t-3xl bg-gradient-to-r from-blue-50 to-green-50 -m-6 mb-6 p-6 text-left">
             <div className="flex items-center space-x-3">
               <Avatar className="w-12 h-12 ring-2 ring-white shadow-md">
                 <AvatarFallback className="bg-gradient-to-r from-blue-500 to-green-500 text-white font-semibold">
                   {selectedUser?.nombre?.charAt(0)?.toUpperCase() || '?'}
                 </AvatarFallback>
               </Avatar>
-              <div>
-                <DialogTitle className="text-lg font-bold text-gray-800">{selectedUser?.nombre}</DialogTitle>
-                <DialogDescription className="text-sm text-gray-600">
+              <div className="text-left">
+                <DialogTitle className="text-lg font-bold text-gray-800 text-left">{selectedUser?.nombre}</DialogTitle>
+                <DialogDescription className="text-sm text-gray-600 text-left">
                   Progreso y estadísticas detalladas
                 </DialogDescription>
               </div>
