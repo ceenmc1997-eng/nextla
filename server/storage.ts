@@ -101,6 +101,9 @@ export interface IStorage {
 
   // Obtener sesiones de login de la última semana
   getSesionesUsuarioSemana(usuarioId: number): Promise<{ fecha: string; activo: boolean }[]>;
+
+   // Obtener todos los mensajes no leídos
+  getMensajesNoLeidosTodos(entrenadorId: number): Promise<Record<number, number>>;
 }
 
 export class MemStorage implements IStorage {
@@ -1296,6 +1299,17 @@ export class MemStorage implements IStorage {
     }
 
     return null;
+  }
+
+  async getMensajesNoLeidosTodos(entrenadorId: number): Promise<Record<number, number>> {
+    const result: Record<number, number> = {};
+    Array.from(this.mensajes.values()).forEach(mensaje => {
+      if (mensaje.destinatarioId === entrenadorId && !mensaje.leido) {
+        const remitenteId = mensaje.remitenteId;
+        result[remitenteId] = (result[remitenteId] || 0) + 1;
+      }
+    });
+    return result;
   }
 }
 

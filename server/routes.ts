@@ -1246,6 +1246,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener mensajes no leídos de todos los usuarios (solo entrenadores)
+  app.get("/api/mensajes/no-leidos-todos", requireTrainer, async (req, res) => {
+    try {
+      const unreadCounts = await storage.getMensajesNoLeidosTodos(req.user.id);
+      res.json(unreadCounts);
+    } catch (error) {
+      console.error("Error obteniendo conteos de mensajes no leídos:", error);
+      res.status(500).json({ message: "Error al obtener conteos" });
+    }
+  });
+
   // Crear nuevo progreso
   app.post("/api/progreso", requireAuth, async (req, res) => {
     try {

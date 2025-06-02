@@ -37,6 +37,7 @@ import {
   Eye,
   X
 } from "lucide-react";
+import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as UserType, Rutina, Dieta } from "../../../shared/schema";
@@ -109,6 +110,17 @@ export default function TrainerUsersPage() {
       const response = await apiRequest(`/api/dietas/usuario/${selectedUserProfile?.id}`);
       return response;
     }
+  });
+
+  // Query para obtener mensajes no leídos de todos los usuarios
+  const { data: unreadMessagesData = {} } = useQuery({
+    queryKey: ["/api/mensajes/no-leidos-todos"],
+    queryFn: async () => {
+      const response = await apiRequest("/api/mensajes/no-leidos-todos");
+      return response;
+    },
+    enabled: !!user,
+    refetchInterval: 5000, // Actualizar cada 5 segundos
   });
 
   // Filtrar usuarios (solo mostrar usuarios, no entrenadores)
@@ -220,6 +232,11 @@ export default function TrainerUsersPage() {
     }, 100);
   };
 
+  const handleChatWithUser = (usuarioId: number) => {
+    const conversacionId = `${usuarioId}-${user.id}`;
+    setLocation(`/coach?conversacion=${conversacionId}&cliente=${usuarioId}`);
+  };
+
   const activeUsers = usuarios.filter(u => u.registroCompleto && u.rol !== "entrenador");
   const pendingUsers = usuarios.filter(u => !u.registroCompleto && u.rol !== "entrenador");
   const totalUsers = usuarios.filter(u => u.rol !== "entrenador");
@@ -328,6 +345,8 @@ export default function TrainerUsersPage() {
                   key={usuario.id}
                   user={usuario}
                   onViewProfile={() => handleViewProfile(usuario)}
+                  onChatWithUser={handleChatWithUser}
+                  unreadCount={unreadMessagesData[usuario.id] || 0}
                 />
               ))}
             </div>
@@ -373,9 +392,11 @@ export default function TrainerUsersPage() {
 interface UserCardProps {
   user: UserType;
   onViewProfile: () => void;
+  onChatWithUser: (userId: number) => void;
+  unreadCount?: number;
 }
 
-function UserCard({ user, onViewProfile }: UserCardProps) {
+function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0 }: UserCardProps) {
   const getStatusBadge = () => {
     if (user.registroCompleto) {
       return (
@@ -445,17 +466,37 @@ function UserCard({ user, onViewProfile }: UserCardProps) {
                   <Badge className="bg-green-500 text-white text-xs px-1 py-0">NUEVO</Badge>
                 )}
               </div>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onViewProfile();
-                }}
-                className="text-blue-600 hover:bg-blue-50 hover:text-blue-700 p-2 h-8 w-8"
-              >
-                <Eye className="w-4 h-4" />
-              </Button>
+              <div className="flex items-center space-x-1">
+                <div className="relative">
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChatWithUser(user.id);
+                    }}
+                    className="text-green-600 hover:bg-green-50 hover:text-green-700 p-2 h-8 w-8"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                  </Button>
+                  {unreadCount > 0 && (
+                    <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-red-500 flex items-center justify-center text-xs font-bold text-white animate-pulse">
+                      {unreadCount > 9 ? '9+' : unreadCount}
+                    </div>
+                  )}
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onViewProfile();
+                  }}
+                  className="text-blue-600 hover:bg-blue-50 hover:text-blue-700 p-2 h-8 w-8"
+                >
+                  <Eye className="w-4 h-4" />
+                </Button>
+              </div>
             </div>
 
             <div className="space-y-1">
