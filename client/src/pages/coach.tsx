@@ -46,7 +46,14 @@ export default function Coach() {
   }, [user, setLocation]);
 
   if (!user) {
-    return null;
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+          <p className="mt-2 text-gray-600">Cargando...</p>
+        </div>
+      </div>
+    );
   }
 
   const esEntrenador = user.rol === "entrenador";
@@ -61,23 +68,35 @@ export default function Coach() {
   }, [esEntrenador]);
 
   // Queries para obtener datos
-  const { data: conversaciones = [], isLoading: loadingConversaciones } = useQuery({
+  const { data: conversaciones = [], isLoading: loadingConversaciones, error: conversacionesError } = useQuery({
     queryKey: ["/api/conversaciones"],
     enabled: !!user && esEntrenador,
-    retry: 1,
+    retry: 3,
     staleTime: 30000,
+    refetchOnWindowFocus: false,
     onError: (error) => {
       console.error("Error loading conversations:", error);
+      toast({
+        title: "Error",
+        description: "No se pudieron cargar las conversaciones",
+        variant: "destructive"
+      });
     }
   });
 
-  const { data: usuarios = [] } = useQuery({
+  const { data: usuarios = [], isLoading: loadingUsuarios, error: usuariosError } = useQuery({
     queryKey: ["/api/usuarios"],
     enabled: !!user && esEntrenador,
-    retry: 1,
+    retry: 3,
     staleTime: 30000,
+    refetchOnWindowFocus: false,
     onError: (error) => {
       console.error("Error loading users:", error);
+      toast({
+        title: "Error",
+        description: "No se pudieron cargar los usuarios",
+        variant: "destructive"
+      });
     }
   });
 
@@ -198,6 +217,18 @@ export default function Coach() {
     setConversacionSeleccionada(null);
   };
 
+  // Debug logs
+  useEffect(() => {
+    console.log("Coach page state:", {
+      user: user ? { id: user.id, rol: user.rol } : null,
+      esEntrenador,
+      conversacionSeleccionada,
+      loadingConversaciones,
+      conversacionesCount: conversaciones?.length,
+      usuariosCount: usuarios?.length
+    });
+  }, [user, esEntrenador, conversacionSeleccionada, loadingConversaciones, conversaciones, usuarios]);
+
   // Si no es entrenador, mostrar TrainerChat component
   if (!esEntrenador) {
     return (
@@ -249,7 +280,27 @@ export default function Coach() {
           {/* Lista de conversaciones */}
           <section className="px-4">
             <div className="space-y-3">
-              {loadingConversaciones ? (
+              {conversacionesError ? (
+                <Card className="bg-white shadow-sm">
+                  <CardContent className="p-8 text-center">
+                    <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <MessageCircle className="w-8 h-8 text-red-400" />
+                    </div>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                      Error al cargar conversaciones
+                    </h3>
+                    <p className="text-gray-500 mb-4">
+                      No se pudieron cargar las conversaciones
+                    </p>
+                    <Button
+                      onClick={() => window.location.reload()}
+                      variant="outline"
+                    >
+                      Reintentar
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : loadingConversaciones || loadingUsuarios ? (
                 <div className="space-y-3">
                   {[1, 2, 3].map((i) => (
                     <Card key={i} className="bg-white animate-pulse">
