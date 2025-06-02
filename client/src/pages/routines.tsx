@@ -927,37 +927,84 @@ export default function RoutinesPage() {
       {selectedExercise && (
         <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
           <DialogContent className="max-w-sm p-0 gap-0 border-0 shadow-xl rounded-2xl overflow-hidden">
-            {/* Header con gradiente variable */}
-            <div className={`relative ${getRandomGradient()} p-6 pb-4`}>
-              <div className="flex items-start gap-4 pr-12">
-                <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                  <span className="text-xl font-bold text-white">
-                    {selectedExercise.nombre.charAt(0).toUpperCase()}
+            {/* Header compacto con badges horizontales */}
+            <div className="bg-white p-4 border-b border-gray-100">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="text-lg font-bold text-gray-900">{selectedExercise.nombre}</h2>
+                <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                  <Activity className="w-4 h-4 text-blue-600" />
+                </div>
+              </div>
+              
+              {/* Badges horizontales pequeños */}
+              <div className="flex items-center gap-2 mb-3">
+                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${
+                  selectedExercise.dificultad === 'principiante' ? 'bg-green-100 text-green-700' :
+                  selectedExercise.dificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
+                  'bg-red-100 text-red-700'
+                }`}>
+                  {selectedExercise.dificultad}
+                </span>
+                {selectedExercise.equipamiento && (
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                    {selectedExercise.equipamiento}
                   </span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h2 className="text-lg font-bold text-white mb-1 leading-tight">{selectedExercise.nombre}</h2>
-                  <p className="text-white/80 text-sm">{selectedExercise.parteCuerpo}</p>
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-white/20 text-white border border-white/30 whitespace-nowrap">
-                      {selectedExercise.dificultad}
-                    </span>
-                    {selectedExercise.equipamiento && (
-                      <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-medium bg-white/20 text-white border border-white/30 whitespace-nowrap">
-                        {selectedExercise.equipamiento}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                )}
+                {selectedExercise.parteCuerpo && (
+                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-700">
+                    {selectedExercise.parteCuerpo}
+                  </span>
+                )}
               </div>
             </div>
 
+            {/* Imagen/Cover del ejercicio */}
+            <div className="relative h-48 bg-gradient-to-br from-gray-100 to-gray-200">
+              {selectedExercise.imagenUrl ? (
+                <img 
+                  src={selectedExercise.imagenUrl} 
+                  alt={selectedExercise.nombre}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-blue-500 to-purple-600">
+                  <div className="text-center text-white">
+                    <Dumbbell className="w-12 h-12 mx-auto mb-2 opacity-80" />
+                    <p className="text-sm opacity-90">Sin imagen</p>
+                  </div>
+                </div>
+              )}
+              
+              {/* Overlay con información adicional */}
+              {(selectedExercise.calorias || selectedExercise.duracion) && (
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent p-4">
+                  <div className="flex items-center gap-4 text-white text-sm">
+                    {selectedExercise.calorias && (
+                      <div className="flex items-center gap-1">
+                        <Flame className="w-4 h-4" />
+                        <span>{selectedExercise.calorias} cal</span>
+                      </div>
+                    )}
+                    {selectedExercise.duracion && (
+                      <div className="flex items-center gap-1">
+                        <Clock className="w-4 h-4" />
+                        <span>{selectedExercise.duracion} min</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             {/* Contenido */}
-            <div className="p-6 space-y-4">
+            <div className="p-4 space-y-4">
               {selectedExercise.descripcion && (
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Descripción</h3>
-                  <p className="text-gray-700 text-sm leading-relaxed">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <Target className="w-4 h-4 text-blue-600" />
+                    Descripción
+                  </h3>
+                  <p className="text-gray-700 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg">
                     {selectedExercise.descripcion}
                   </p>
                 </div>
@@ -965,10 +1012,43 @@ export default function RoutinesPage() {
 
               {selectedExercise.instrucciones && (
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Instrucciones</h3>
-                  <p className="text-gray-700 text-sm leading-relaxed">
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-green-600" />
+                    Instrucciones
+                  </h3>
+                  <p className="text-gray-700 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg">
                     {selectedExercise.instrucciones}
                   </p>
+                </div>
+              )}
+
+              {/* Información adicional si hay series, repeticiones, etc. */}
+              {(selectedExercise.series || selectedExercise.repeticiones || selectedExercise.descanso) && (
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                    <Trophy className="w-4 h-4 text-orange-600" />
+                    Configuración
+                  </h3>
+                  <div className="grid grid-cols-3 gap-2">
+                    {selectedExercise.series && (
+                      <div className="text-center p-2 bg-blue-50 rounded-lg">
+                        <div className="font-semibold text-blue-700 text-sm">{selectedExercise.series}</div>
+                        <div className="text-blue-600 text-xs">Series</div>
+                      </div>
+                    )}
+                    {selectedExercise.repeticiones && (
+                      <div className="text-center p-2 bg-orange-50 rounded-lg">
+                        <div className="font-semibold text-orange-700 text-sm">{selectedExercise.repeticiones}</div>
+                        <div className="text-orange-600 text-xs">Reps</div>
+                      </div>
+                    )}
+                    {selectedExercise.descanso && (
+                      <div className="text-center p-2 bg-purple-50 rounded-lg">
+                        <div className="font-semibold text-purple-700 text-sm">{selectedExercise.descanso}s</div>
+                        <div className="text-purple-600 text-xs">Descanso</div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
             </div>
