@@ -36,6 +36,29 @@ import {
 import { formatDistanceToNow, format } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as Usuario } from "../../../shared/schema";
+import { Line } from "react-chartjs-2";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler,
+} from "chart.js";
+
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+  Filler
+);
 
 interface ProgresoData {
   id: number;
@@ -557,6 +580,122 @@ export default function TrainerProgress() {
                         </div>
                       );
                     })()}
+
+                    {/* Gráfica de evolución del peso */}
+                    {progresoUsuario.length > 1 && (
+                      <div className="bg-white rounded-lg p-3 border border-gray-200">
+                        <h4 className="font-semibold text-gray-900 mb-3 text-sm flex items-center">
+                          <svg className="w-4 h-4 mr-1 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
+                          </svg>
+                          Evolución del Peso
+                        </h4>
+                        
+                        <div className="h-48">
+                          {(() => {
+                            const sortedData = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+                            
+                            const chartData = {
+                              labels: sortedData.map(p => format(new Date(p.fecha), 'dd/MM', { locale: es })),
+                              datasets: [
+                                {
+                                  label: 'Peso (kg)',
+                                  data: sortedData.map(p => parseFloat(p.peso)),
+                                  borderColor: '#3B82F6',
+                                  backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                  borderWidth: 2,
+                                  pointBackgroundColor: '#3B82F6',
+                                  pointBorderColor: '#1E40AF',
+                                  pointBorderWidth: 2,
+                                  pointRadius: 4,
+                                  pointHoverRadius: 6,
+                                  tension: 0.3,
+                                  fill: true
+                                }
+                              ]
+                            };
+
+                            const chartOptions = {
+                              responsive: true,
+                              maintainAspectRatio: false,
+                              plugins: {
+                                legend: {
+                                  display: false
+                                },
+                                tooltip: {
+                                  backgroundColor: '#1F2937',
+                                  titleColor: '#F9FAFB',
+                                  bodyColor: '#F9FAFB',
+                                  borderColor: '#3B82F6',
+                                  borderWidth: 1,
+                                  cornerRadius: 8,
+                                  displayColors: false,
+                                  titleFont: { size: 12 },
+                                  bodyFont: { size: 11 },
+                                  padding: 8,
+                                  callbacks: {
+                                    title: function(context: any) {
+                                      const index = context[0].dataIndex;
+                                      return format(new Date(sortedData[index].fecha), 'dd MMMM yyyy', { locale: es });
+                                    },
+                                    label: function(context: any) {
+                                      return `Peso: ${context.parsed.y} kg`;
+                                    }
+                                  }
+                                }
+                              },
+                              scales: {
+                                y: {
+                                  beginAtZero: false,
+                                  grid: {
+                                    color: '#E5E7EB',
+                                    lineWidth: 1
+                                  },
+                                  ticks: {
+                                    color: '#6B7280',
+                                    font: { size: 10 },
+                                    padding: 4,
+                                    callback: function(value: any) {
+                                      return value + ' kg';
+                                    }
+                                  },
+                                  border: { display: false }
+                                },
+                                x: {
+                                  grid: { display: false },
+                                  ticks: {
+                                    color: '#6B7280',
+                                    font: { size: 10 },
+                                    padding: 4,
+                                    maxTicksLimit: 6
+                                  },
+                                  border: { display: false }
+                                }
+                              },
+                              interaction: {
+                                intersect: false,
+                                mode: 'index' as const
+                              }
+                            };
+
+                            return <Line data={chartData} options={chartOptions} />;
+                          })()}
+                        </div>
+                        
+                        {/* Indicadores de tendencia */}
+                        <div className="mt-3 flex items-center justify-between text-xs">
+                          <div className="flex items-center space-x-3">
+                            <div className="flex items-center space-x-1">
+                              <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                              <span className="text-gray-600">Peso registrado</span>
+                            </div>
+                          </div>
+                          <div className="text-gray-500">
+                            {progresoUsuario.length} puntos de datos
+                          </div>
+                        </div>
+                      </div>
+                    )}
 
                     {/* Historial de registros */}
                     <div className="bg-white rounded-lg p-3">
