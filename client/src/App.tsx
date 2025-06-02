@@ -21,7 +21,7 @@ import Nutrition from "@/pages/nutrition";
 import Routines from "@/pages/routines";
 import Exercises from "@/pages/exercises";
 import CoachPage from "@/pages/coach";
-import { RoleRedirect } from "@/components/role-redirect";
+import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
 
 function Router() {
