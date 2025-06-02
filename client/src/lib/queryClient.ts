@@ -7,21 +7,41 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-export async function apiRequest(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
-): Promise<Response> {
-  const res = await fetch(url, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
-  });
+export const apiRequest = async (method: string, path: string, body?: any) => {
+  const headers: HeadersInit = {
+    "Content-Type": "application/json",
+  };
 
-  await throwIfResNotOk(res);
-  return res;
-}
+  const config: RequestInit = {
+    method,
+    headers,
+    credentials: "include",
+  };
+
+  if (body) {
+    config.body = JSON.stringify(body);
+  }
+
+  try {
+    const response = await fetch(path, config);
+
+    if (!response.ok) {
+      // Si es 401, no lanzar error para evitar promesas no manejadas
+      if (response.status === 401) {
+        console.warn(`Unauthorized request to ${path}`);
+        return response;
+      }
+
+      const errorData = await response.json().catch(() => ({ message: "Error de red" }));
+      throw new Error(errorData.message || `HTTP ${response.status}`);
+    }
+
+    return response;
+  } catch (error) {
+    console.error(`API request failed for ${path}:`, error);
+    throw error;
+  }
+};
 
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {
