@@ -278,6 +278,11 @@ export default function RoutinesPage() {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [activeWorkout, setActiveWorkout] = useState<{ rutina: RutinaAsignada; rutinaCompletada: RutinaCompletada } | null>(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedDifficulty, setSelectedDifficulty] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedEquipment, setSelectedEquipment] = useState('all');
+  const [selectedExercise, setSelectedExercise] = useState(null);
 
   if (!user) {
     return null;
@@ -301,10 +306,16 @@ export default function RoutinesPage() {
     enabled: user?.rol === 'entrenador',
   });
 
-  // Obtener ejercicios para crear rutinas
+  // Obtener ejercicios
   const { data: ejercicios = [] } = useQuery({
     queryKey: ['/api/ejercicios'],
-    enabled: user?.rol === 'entrenador',
+    enabled: !!user,
+  });
+
+  // Obtener categorías
+  const { data: categorias = [] } = useQuery({
+    queryKey: ['/api/categorias'],
+    enabled: !!user,
   });
 
   // Crear rutina
@@ -745,7 +756,7 @@ export default function RoutinesPage() {
                     const matchesDifficulty = selectedDifficulty === "all" || ejercicio.dificultad === selectedDifficulty;
                     const matchesCategory = selectedCategory === "all" || ejercicio.categoriaId?.toString() === selectedCategory;
                     const matchesEquipment = selectedEquipment === "all" || ejercicio.equipamiento === selectedEquipment;
-                    
+
                     return matchesSearch && matchesDifficulty && matchesCategory && matchesEquipment;
                   })
                   .map((ejercicio: any) => (
@@ -760,7 +771,7 @@ export default function RoutinesPage() {
                           <div className="flex-1 min-w-0">
                             <h3 className="font-semibold text-gray-900 truncate">{ejercicio.nombre}</h3>
                             <p className="text-sm text-gray-500 line-clamp-2 mt-1">{ejercicio.descripcion}</p>
-                            
+
                             <div className="flex items-center space-x-2 mt-2">
                               <Badge 
                                 variant="outline" 
@@ -806,7 +817,7 @@ export default function RoutinesPage() {
                 {selectedExercise.nombre}
               </DialogTitle>
             </DialogHeader>
-            
+
             <div className="space-y-4">
               {selectedExercise.imagenUrl && (
                 <div className="w-full h-48 bg-gray-100 rounded-lg overflow-hidden">
@@ -844,14 +855,14 @@ export default function RoutinesPage() {
                     {selectedExercise.dificultad}
                   </Badge>
                 </div>
-                
+
                 {selectedExercise.parteCuerpo && (
                   <div>
                     <span className="font-medium">Parte del cuerpo:</span>
                     <span className="ml-2 text-gray-600">{selectedExercise.parteCuerpo}</span>
                   </div>
                 )}
-                
+
                 {selectedExercise.equipamiento && (
                   <div>
                     <span className="font-medium">Equipamiento:</span>
