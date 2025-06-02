@@ -90,6 +90,7 @@ export default function TrainerDashboard() {
   const mensajesNoLeidos = Array.isArray(conversaciones) ? conversaciones.reduce((total: number, conv: any) => total + conv.mensajesNoLeidos, 0) : 0;
 
   const handleChatAction = () => {
+    // Navegar al chat del entrenador
     setLocation("/coach");
   };
 
@@ -479,3 +480,4 @@ export default function TrainerDashboard() {
     </div>
   );
 }
+```This code adds a complete chat functionality for trainers, including user list and chat interface.

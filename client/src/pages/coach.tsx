@@ -500,92 +500,124 @@ export default function CoachPage() {
     }
   }, [esEntrenador, user?.id]);
 
-  // Si es entrenador y no hay conversación seleccionada, mostrar lista
+  // Si es entrenador y no hay conversación seleccionada, mostrar lista estilo WhatsApp
   if (esEntrenador && !conversacionSeleccionada) {
     return (
       <div className="min-h-screen bg-gray-50">
         <MobileHeader user={user} />
 
         <div className="pt-4 pb-20">
-          <div className="bg-white border-b border-gray-200 p-4">
-            <h2 className="text-lg font-semibold text-gray-900">Chats de Clientes</h2>
-            <p className="text-sm text-gray-500">Mensajes de tus clientes</p>
+          {/* Header del chat estilo WhatsApp */}
+          <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-4 shadow-lg">
+            <div className="flex items-center space-x-3">
+              <div className="w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                <MessageCircle className="w-6 h-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold">Chats</h2>
+                <p className="text-sm opacity-90">Conversaciones con clientes</p>
+              </div>
+            </div>
           </div>
 
           {loadingConversaciones ? (
-            <div className="p-4 space-y-3">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white rounded-lg p-4 animate-pulse">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
-                    <div className="flex-1">
-                      <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                      <div className="h-3 bg-gray-200 rounded w-3/4"></div>
-                    </div>
+            <div className="bg-white">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className="flex items-center space-x-3 p-4 border-b border-gray-100 animate-pulse">
+                  <div className="w-12 h-12 bg-gray-200 rounded-full"></div>
+                  <div className="flex-1">
+                    <div className="h-4 bg-gray-200 rounded mb-2 w-3/4"></div>
+                    <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                  </div>
+                  <div className="text-right">
+                    <div className="h-3 bg-gray-200 rounded w-12 mb-1"></div>
                   </div>
                 </div>
               ))}
             </div>
           ) : conversaciones && conversaciones.length > 0 ? (
-            <div className="p-4 space-y-3">
-              {conversaciones.map((conv: any) => (
-                <div
-                  key={conv.conversacionId}
-                  className={`p-3 border-b border-gray-100 cursor-pointer hover:bg-gray-50 ${
-                    conversacionSeleccionada === conv.conversacionId ? 'bg-blue-50 border-l-4 border-l-blue-500' : ''
-                  }`}
-                  onClick={() => {
-                    setConversacionSeleccionada(conv.conversacionId);
-                    // Actualizar URL para mantener el estado
-                    window.history.pushState({}, '', `/coach?conversation=${conv.conversacionId}`);
-                  }}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="relative">
-                        <Avatar className="w-10 h-10">
-                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white">
-                            {conv.usuario?.nombre?.charAt(0)?.toUpperCase() || 'U'}
-                          </AvatarFallback>
-                        </Avatar>
+            <div className="bg-white">
+              {conversaciones.map((conv: any) => {
+                const isUnread = conv.mensajesNoLeidos > 0;
+                return (
+                  <div
+                    key={conv.conversacionId}
+                    className="flex items-center space-x-3 p-4 border-b border-gray-100 cursor-pointer hover:bg-gray-50 active:bg-gray-100 transition-colors"
+                    onClick={() => {
+                      setConversacionSeleccionada(conv.conversacionId);
+                      window.history.pushState({}, '', `/coach?conversation=${conv.conversacionId}`);
+                    }}
+                  >
+                    <div className="relative">
+                      <Avatar className="w-12 h-12">
+                        <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
+                          {conv.usuario?.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                      {userStatuses[conv.usuario?.id]?.online && (
+                        <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+                      )}
+                    </div>
+                    
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-1">
+                        <h4 className={`font-medium truncate ${isUnread ? 'text-gray-900' : 'text-gray-700'}`}>
+                          {conv.usuario?.nombre || 'Usuario'}
+                        </h4>
+                        <div className="flex items-center space-x-2">
+                          {conv.fechaUltimoMensaje && (
+                            <span className={`text-xs ${isUnread ? 'text-blue-600 font-medium' : 'text-gray-400'}`}>
+                              {formatLastMessageTime(conv.fechaUltimoMensaje)}
+                            </span>
+                          )}
+                          {isUnread && (
+                            <Badge className="bg-blue-600 text-white text-xs rounded-full min-w-[20px] h-5 flex items-center justify-center">
+                              {conv.mensajesNoLeidos > 9 ? '9+' : conv.mensajesNoLeidos}
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <p className={`text-sm truncate ${isUnread ? 'text-gray-600 font-medium' : 'text-gray-500'}`}>
+                          {conv.ultimoMensaje || 'Sin mensajes'}
+                        </p>
                         {userStatuses[conv.usuario?.id]?.online && (
-                          <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white"></div>
+                          <span className="text-xs text-green-600 font-medium ml-2">En línea</span>
                         )}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-medium text-gray-900">{conv.usuario?.nombre || 'Usuario'}</h4>
-                        <p className="text-sm text-gray-500 truncate">{conv.ultimoMensaje || 'Sin mensajes'}</p>
-                        <p className="text-xs text-gray-400">
-                          {conv.fechaUltimoMensaje && formatDistanceToNow(new Date(conv.fechaUltimoMensaje), { 
-                            addSuffix: true, 
-                            locale: es 
-                          })}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end space-y-1">
-                      {conv.mensajesNoLeidos > 0 && (
-                        <Badge className="bg-red-500 text-white text-xs">
-                          {conv.mensajesNoLeidos > 9 ? '9+' : conv.mensajesNoLeidos}
-                        </Badge>
-                      )}
-                      <MessageCircle className="w-4 h-4 text-gray-400" />
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           ) : (
-            <div className="p-8 text-center">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <MessageCircle className="w-8 h-8 text-gray-400" />
+            <div className="bg-white h-full flex items-center justify-center p-8">
+              <div className="text-center max-w-sm">
+                <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <MessageCircle className="w-10 h-10 text-gray-400" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-3">No hay conversaciones</h3>
+                <p className="text-gray-500 leading-relaxed">
+                  Los mensajes de tus clientes aparecerán aquí. Los usuarios pueden iniciarte una conversación desde su aplicación.
+                </p>
               </div>
-              <h3 className="font-semibold text-gray-900 mb-2">No hay conversaciones</h3>
-              <p className="text-sm text-gray-500">
-                Los mensajes de tus clientes aparecerán aquí
-              </p>
             </div>
           )}
+
+          {/* Botón flotante para nuevo chat */}
+          <div className="fixed bottom-24 right-4 z-30">
+            <Button
+              className="w-14 h-14 rounded-full bg-blue-600 hover:bg-blue-700 shadow-lg"
+              onClick={() => {
+                toast({
+                  title: "Próximamente",
+                  description: "La función de iniciar nuevas conversaciones estará disponible pronto",
+                });
+              }}
+            >
+              <Plus className="w-6 h-6" />
+            </Button>
+          </div>
         </div>
 
         <BottomNavigation currentPath="/coach" />
@@ -613,13 +645,13 @@ export default function CoachPage() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      {/* Header del chat */}
-      <div className="bg-white border-b border-gray-200 px-4 py-3 flex items-center justify-between sticky top-0 z-10">
+      {/* Header del chat estilo WhatsApp */}
+      <div className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-10 shadow-md">
         <div className="flex items-center space-x-3">
           <Button
             variant="ghost"
             size="sm"
-            className="rounded-full p-2"
+            className="rounded-full p-2 text-white hover:bg-white hover:bg-opacity-20"
             onClick={() => {
               if (esEntrenador) {
                 setConversacionSeleccionada(null);
@@ -633,26 +665,68 @@ export default function CoachPage() {
 
           <div className="flex items-center space-x-3">
             <div className="relative">
-              <Avatar className="w-10 h-10">
-                <AvatarFallback className="bg-blue-100 text-blue-600">
-                  {esEntrenador ? "U" : "CM"}
+              <Avatar className="w-10 h-10 border-2 border-white border-opacity-30">
+                <AvatarFallback className="bg-white bg-opacity-20 text-white font-semibold">
+                  {esEntrenador ? 
+                    (conversaciones?.find((c: any) => c.conversacionId === conversacionSeleccionada)?.usuario?.nombre?.charAt(0)?.toUpperCase() || "U") 
+                    : "E"
+                  }
                 </AvatarFallback>
               </Avatar>
-              {!esEntrenador && (
-                <div className={`absolute -bottom-1 -right-1 w-3 h-3 ${trainerStatusData.online ? 'bg-green-500' : 'bg-gray-400'} rounded-full border-2 border-white`}></div>
+              {!esEntrenador && trainerStatusData.online && (
+                <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+              )}
+              {esEntrenador && userStatuses && (
+                (() => {
+                  const [usuarioId] = conversationId?.split("-").map(Number) || [];
+                  return userStatuses[usuarioId]?.online && (
+                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
+                  );
+                })()
               )}
             </div>
             <div>
-              <h3 className="font-medium text-gray-900">
-                {esEntrenador ? "Usuario" : "Entrenador NextLevel"}
+              <h3 className="font-semibold text-white">
+                {esEntrenador ? 
+                  (conversaciones?.find((c: any) => c.conversacionId === conversacionSeleccionada)?.usuario?.nombre || "Usuario")
+                  : "Entrenador NextLevel"
+                }
               </h3>
               {!esEntrenador && (
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-blue-100">
                   {getStatusText(trainerStatusData.online, trainerStatusData.lastSeen)}
                 </p>
               )}
+              {esEntrenador && userStatuses && (
+                (() => {
+                  const [usuarioId] = conversationId?.split("-").map(Number) || [];
+                  const isOnline = userStatuses[usuarioId]?.online;
+                  return (
+                    <p className="text-xs text-blue-100">
+                      {isOnline ? "En línea" : "Desconectado"}
+                    </p>
+                  );
+                })()
+              )}
             </div>
           </div>
+        </div>
+
+        {/* Botones de acción del chat */}
+        <div className="flex items-center space-x-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="rounded-full p-2 text-white hover:bg-white hover:bg-opacity-20"
+            onClick={() => {
+              toast({
+                title: "Próximamente",
+                description: "Funciones adicionales del chat estarán disponibles pronto",
+              });
+            }}
+          >
+            <MessageCircle className="w-5 h-5" />
+          </Button>
         </div>
       </div>
 
@@ -777,7 +851,7 @@ export default function CoachPage() {
 
       {/* Input para entrenadores */}
       {esEntrenador && (
-        <div className="px-4 py-4 bg-white border-t border-gray-200">
+        <div className="px-4 py-4 bg-white border-t border-gray-200 shadow-lg">
           <div className="flex items-end space-x-2">
             <input
               ref={fileInputRef}
@@ -894,7 +968,13 @@ variant="ghost"
       )}
 
       {/* Mensajes */}
-      <div className={`flex-1 px-4 py-4 space-y-4 overflow-y-auto bg-gray-50 ${!esEntrenador ? 'pb-36' : ''}`} style={{ maxHeight: !esEntrenador ? 'calc(100vh - 280px)' : 'calc(100vh - 220px)' }}>
+      <div 
+        className={`flex-1 px-4 py-4 space-y-4 overflow-y-auto ${!esEntrenador ? 'pb-36' : ''}`} 
+        style={{ 
+          maxHeight: !esEntrenador ? 'calc(100vh - 280px)' : 'calc(100vh - 220px)',
+          background: 'linear-gradient(to bottom, #f0f9ff, #e0f2fe)'
+        }}
+      >
         {/* Alerta de privacidad profesional */}
         {showPrivacyAlert && (
           <div className="flex justify-center mb-4">
@@ -937,10 +1017,10 @@ variant="ghost"
               key={mensaje.id}
               className={`flex ${mensaje.remitenteId === user?.id ? 'justify-end' : 'justify-start'}`}
             >
-              <div className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${
+              <div className={`max-w-xs lg:max-w-md px-4 py-3 ${
                 mensaje.remitenteId === user?.id
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-white text-gray-900 border border-gray-200 shadow-sm'
+                  ? 'bg-blue-600 text-white rounded-tl-2xl rounded-tr-2xl rounded-bl-2xl rounded-br-md shadow-md'
+                  : 'bg-white text-gray-900 rounded-tl-2xl rounded-tr-2xl rounded-bl-md rounded-br-2xl shadow-md border border-gray-100'
               }`}>
                 {mensaje.tipo === "imagen" && mensaje.archivoUrl && (
                   <div className="mb-2">
