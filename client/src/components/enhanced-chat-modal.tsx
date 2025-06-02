@@ -328,7 +328,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                               </div>
                             )}
                           </div>
-                        ) : (msg.tipo === "audio" || (msg.archivoUrl && msg.archivoUrl.match(/\.(mp3|wav|m4a|webm|ogg)$/i))) && msg.archivoUrl ? (
+                        ) : (msg.tipo === "audio" || (msg.archivoUrl && msg.archivoUrl.match(/\.(mp3|wav|m4a|webm|ogg)$/i))) ? (
                           <div className="mb-2 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
                             <audio 
                               src={msg.archivoUrl} 
