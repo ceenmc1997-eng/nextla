@@ -663,12 +663,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (clients.has(destinatarioId)) {
         const clientWs = clients.get(destinatarioId);
         if (clientWs && clientWs.readyState === WebSocket.OPEN) {
+          console.log(`Enviando notificación WebSocket al destinatario ${destinatarioId}`);
           clientWs.send(JSON.stringify({
             type: "new_message",
             mensaje: nuevoMensaje,
             conversacion: conversacionId
           }));
         }
+      } else {
+        console.log(`Destinatario ${destinatarioId} no está conectado via WebSocket`);
       }
 
       // Notificar via WebSocket al remitente para confirmar
