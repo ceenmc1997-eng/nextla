@@ -103,6 +103,13 @@ export default function CoachPage() {
     enabled: esEntrenador,
   });
 
+  // Auto-seleccionar la primera conversación si es entrenador y no hay ninguna seleccionada
+  useEffect(() => {
+    if (esEntrenador && conversaciones && conversaciones.length > 0 && !conversacionSeleccionada) {
+      setConversacionSeleccionada(conversaciones[0].conversacionId);
+    }
+  }, [esEntrenador, conversaciones, conversacionSeleccionada]);
+
   // Query para mensajes de la conversación seleccionada
   const { data: messages, isLoading: loadingMessages, refetch: refetchMessages } = useQuery({
     queryKey: ["/api/mensajes", conversationId],
