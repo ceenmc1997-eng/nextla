@@ -209,56 +209,6 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
             {/* Content */}
             <ScrollArea className="max-h-[60vh]">
               <div className="p-6 space-y-8">
-                {/* Exercise Stats Grid */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                  {selectedExercise.duracion && (
-                    <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl border border-blue-200">
-                      <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <Clock className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="text-2xl font-bold text-blue-700 mb-1">
-                        {Math.round(selectedExercise.duracion / 60)}
-                      </div>
-                      <div className="text-xs text-blue-600 font-medium uppercase tracking-wide">minutos</div>
-                    </div>
-                  )}
-
-                  {selectedExercise.calorias && (
-                    <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl border border-orange-200">
-                      <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <Flame className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="text-2xl font-bold text-orange-700 mb-1">
-                        {selectedExercise.calorias}
-                      </div>
-                      <div className="text-xs text-orange-600 font-medium uppercase tracking-wide">calorías</div>
-                    </div>
-                  )}
-
-                  {selectedExercise.series && (
-                    <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-2xl border border-green-200">
-                      <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <Repeat className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="text-2xl font-bold text-green-700 mb-1">
-                        {selectedExercise.series}
-                      </div>
-                      <div className="text-xs text-green-600 font-medium uppercase tracking-wide">series</div>
-                    </div>
-                  )}
-
-                  {selectedExercise.repeticiones && (
-                    <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl border border-purple-200">
-                      <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                        <TrendingUp className="w-6 h-6 text-white" />
-                      </div>
-                      <div className="text-2xl font-bold text-purple-700 mb-1">
-                        {selectedExercise.repeticiones}
-                      </div>
-                      <div className="text-xs text-purple-600 font-medium uppercase tracking-wide">reps</div>
-                    </div>
-                  )}
-                </div>
 
                 {/* Description Section */}
                 {selectedExercise.descripcion && (
