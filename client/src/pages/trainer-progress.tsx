@@ -1,7 +1,8 @@
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useWebSocket } from "@/hooks/use-websocket";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -78,28 +79,67 @@ export default function TrainerProgress() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState<Usuario | null>(null);
   const [showProgressDialog, setShowProgressDialog] = useState(false);
+  const queryClient = useQueryClient();
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
     return null;
   }
 
-  // Obtener usuarios reales de la base de datos
-  const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery<Usuario[]>({
-    queryKey: ["/api/usuarios"],
-    enabled: !!user
+  // WebSocket para actualizaciones en tiempo real
+  const { isConnected } = useWebSocket({
+    onMessage: (data) => {
+      console.log("WebSocket message received:", data);
+      
+      if (data.type === "progress_updated") {
+        console.log("Actualizando progreso en tiempo real para usuario:", data.userId);
+        
+        // Invalidar y refrescar el progreso del usuario específico
+        queryClient.invalidateQueries({
+          queryKey: [`/api/progreso/${data.userId}`]
+        });
+        
+        // Si el usuario actualizado está siendo visualizado actualmente, refrescar también
+        if (selectedUser && selectedUser.id === data.userId) {
+          queryClient.refetchQueries({
+            queryKey: [`/api/progreso/${data.userId}`]
+          });
+        }
+        
+        // Refrescar la lista de usuarios para mostrar estadísticas actualizadas
+        queryClient.invalidateQueries({
+          queryKey: ["/api/usuarios"]
+        });
+      }
+    }
   });
 
-  // Obtener progreso de un usuario específico
+  // Obtener usuarios reales de la base de datos con actualizaciones frecuentes
+  const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery<Usuario[]>({
+    queryKey: ["/api/usuarios"],
+    enabled: !!user,
+    refetchInterval: 30000, // Refrescar cada 30 segundos
+    staleTime: 10000, // Considerar datos obsoletos después de 10 segundos
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true
+  });
+
+  // Obtener progreso de un usuario específico con actualizaciones automáticas
   const { data: progresoUsuario = [], isLoading: loadingProgreso } = useQuery<ProgresoData[]>({
     queryKey: [`/api/progreso/${selectedUser?.id}`],
-    enabled: !!selectedUser?.id
+    enabled: !!selectedUser?.id,
+    refetchInterval: 30000, // Refrescar cada 30 segundos como fallback
+    staleTime: 5000, // Considerar datos obsoletos después de 5 segundos
+    refetchOnWindowFocus: true, // Refrescar cuando la ventana recibe foco
+    refetchOnReconnect: true // Refrescar cuando se reestablece la conexión
   });
 
   // Obtener sesiones de login de la semana del usuario seleccionado
   const { data: sesionesUsuario = [], isLoading: loadingSesiones } = useQuery<SesionData[]>({
     queryKey: [`/api/sesiones/semana/${selectedUser?.id}`],
-    enabled: !!selectedUser?.id
+    enabled: !!selectedUser?.id,
+    refetchInterval: 60000, // Refrescar cada minuto para las sesiones
+    staleTime: 30000
   });
 
   // Filtrar solo usuarios con rol "usuario" y registro completo
@@ -138,6 +178,15 @@ export default function TrainerProgress() {
     setSelectedUser(usuario);
     setShowProgressDialog(true);
   };
+
+  // Efecto para mostrar indicador visual cuando hay actualizaciones en tiempo real
+  useEffect(() => {
+    if (isConnected) {
+      console.log("✅ Conectado a actualizaciones en tiempo real del progreso");
+    } else {
+      console.log("⚠️ Desconectado de actualizaciones en tiempo real");
+    }
+  }, [isConnected]);
 
   const getObjetivoIcon = (objetivo: string) => {
     switch (objetivo) {
@@ -181,8 +230,13 @@ export default function TrainerProgress() {
           <div className="bg-gradient-to-r from-green-600 to-blue-600 rounded-2xl p-4 text-white">
             <div className="flex items-center justify-between mb-4">
               <div className="flex-1">
-                <h1 className="text-xl font-bold mb-1">Progreso de Clientes</h1>
-                <p className="text-green-100 text-sm">Monitorea el avance de tus usuarios</p>
+                <div className="flex items-center space-x-2 mb-1">
+                  <h1 className="text-xl font-bold">Progreso de Clientes</h1>
+                  <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`} title={isConnected ? 'Actualizaciones en tiempo real activas' : 'Sin conexión en tiempo real'}></div>
+                </div>
+                <p className="text-green-100 text-sm">
+                  {isConnected ? 'Monitoreo en tiempo real activo' : 'Monitorea el avance de tus usuarios'}
+                </p>
               </div>
               <div className="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center flex-shrink-0">
                 <BarChart3 className="w-6 h-6" />

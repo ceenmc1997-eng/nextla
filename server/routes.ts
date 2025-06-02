@@ -1270,24 +1270,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         leida: false
       });
 
-      // Notificar via WebSocket sobre la actualización de progreso
-      if (wss) {
-        const message = {
-          type: "progress_updated",
-          userId: req.user.id,
-          timestamp: new Date().toISOString()
-        };
+      // Notificar via WebSocket a TODOS los clientes conectados sobre la actualización de progreso
+      const progressUpdateMessage = {
+        type: "progress_updated",
+        userId: req.user.id,
+        data: progreso,
+        timestamp: new Date().toISOString()
+      };
 
-        wss.clients.forEach((client) => {
-          if (client.readyState === WebSocket.OPEN) { // OPEN state
-            try {
-              client.send(JSON.stringify(message));
-            } catch (error) {
-              console.error("Error sending WebSocket message:", error);
-            }
+      console.log("Enviando notificación WebSocket de progreso actualizado:", progressUpdateMessage);
+
+      // Notificar a todos los usuarios conectados (especialmente entrenadores)
+      clients.forEach((ws, clientUserId) => {
+        if (ws.readyState === WebSocket.OPEN) {
+          try {
+            ws.send(JSON.stringify(progressUpdateMessage));
+            console.log(`Notificación de progreso enviada al usuario ${clientUserId}`);
+          } catch (error) {
+            console.error(`Error enviando notificación WebSocket al usuario ${clientUserId}:`, error);
           }
-        });
-      }
+        }
+      });
 
       res.status(201).json(progreso);
     } catch (error) {
