@@ -1,18 +1,21 @@
 
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Camera, Mic, Video } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+import EnhancedChatModal from "./enhanced-chat-modal";
 
 interface TrainerChatProps {
   userId: number;
-  onOpenChat: () => void;
+  onOpenChat?: () => void;
 }
 
 export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
+  const [showChatModal, setShowChatModal] = useState(false);
   // En una implementación real, obtendrías el entrenador asignado al usuario
   const trainerId = 999; // ID del entrenador de la aplicación
 
@@ -105,15 +108,44 @@ export default function TrainerChat({ userId, onOpenChat }: TrainerChatProps) {
           <p className="text-xs opacity-70 mt-2">{trainer.lastMessageTime}</p>
         </div>
 
-        <Button 
-          className="w-full bg-white bg-opacity-20 border border-white border-opacity-30 text-white hover:bg-white hover:bg-opacity-30"
-          variant="outline"
-          onClick={onOpenChat}
-        >
-          <MessageCircle className="w-4 h-4 mr-2" />
-          Enviar mensaje
-        </Button>
+        <div className="flex space-x-2">
+          <Button 
+            className="flex-1 bg-white bg-opacity-20 border border-white border-opacity-30 text-white hover:bg-white hover:bg-opacity-30"
+            variant="outline"
+            onClick={() => {
+              setShowChatModal(true);
+              onOpenChat?.();
+            }}
+          >
+            <MessageCircle className="w-4 h-4 mr-2" />
+            Chat
+          </Button>
+          <Button 
+            className="bg-white bg-opacity-20 border border-white border-opacity-30 text-white hover:bg-white hover:bg-opacity-30"
+            variant="outline"
+            size="icon"
+            onClick={() => setShowChatModal(true)}
+          >
+            <Camera className="w-4 h-4" />
+          </Button>
+          <Button 
+            className="bg-white bg-opacity-20 border border-white border-opacity-30 text-white hover:bg-white hover:bg-opacity-30"
+            variant="outline"
+            size="icon"
+            onClick={() => setShowChatModal(true)}
+          >
+            <Mic className="w-4 h-4" />
+          </Button>
+        </div>
       </div>
+
+      {/* Enhanced Chat Modal with multimedia support */}
+      {showChatModal && (
+        <EnhancedChatModal 
+          userId={userId} 
+          onClose={() => setShowChatModal(false)} 
+        />
+      )}
     </section>
   );
 }
