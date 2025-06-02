@@ -408,38 +408,38 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
 
   {/* Modal de ejercicio con diseño mejorado */}
   <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
-    <DialogContent className="max-w-lg max-h-[85vh] p-0 overflow-hidden rounded-2xl border-0 shadow-2xl">
+    <DialogContent className="max-w-md max-h-[75vh] p-0 overflow-hidden rounded-xl border-0 shadow-xl">
       {selectedExercise && (
         <>
           {/* Header con gradiente - Sin padding lateral */}
-          <div className="bg-gradient-to-br from-blue-600 to-purple-700 text-white relative rounded-t-2xl">
+          <div className="bg-gradient-to-br from-blue-600 to-purple-700 text-white relative rounded-t-xl">
             {/* Botón cerrar personalizado */}
             <button
               onClick={() => setSelectedExercise(null)}
-              className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-white hover:bg-white/30 transition-colors"
+              className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-white hover:bg-white/30 transition-colors text-sm"
             >
               ✕
             </button>
             
-            <div className="p-6 pb-8">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                  <Dumbbell className="w-6 h-6" />
+            <div className="p-4 pb-5">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                  <Dumbbell className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-bold">{selectedExercise.nombre}</h2>
-                  <p className="text-blue-100 text-sm font-normal mt-1">
+                  <h2 className="text-lg font-bold">{selectedExercise.nombre}</h2>
+                  <p className="text-blue-100 text-xs font-normal mt-1">
                     {selectedExercise.parteCuerpo}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
-                <Badge className={`${getDifficultyColor(selectedExercise.dificultad)} bg-white/20 text-white border-white/30`}>
+                <Badge className={`${getDifficultyColor(selectedExercise.dificultad)} bg-white/20 text-white border-white/30 text-xs`}>
                   {selectedExercise.dificultad}
                 </Badge>
                 {selectedExercise.equipamiento && (
-                  <Badge variant="outline" className="text-white border-white/30 bg-white/10">
+                  <Badge variant="outline" className="text-white border-white/30 bg-white/10 text-xs">
                     {selectedExercise.equipamiento}
                   </Badge>
                 )}
@@ -447,15 +447,15 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
             </div>
           </div>
 
-          <ScrollArea className="max-h-[50vh] p-6">
-            <div className="space-y-6">
+          <ScrollArea className="max-h-[40vh] p-4">
+            <div className="space-y-4">
               {selectedExercise.descripcion && (
                 <div>
-                  <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                    <Target className="w-5 h-5 text-blue-600" />
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 text-sm">
+                    <Target className="w-4 h-4 text-blue-600" />
                     Descripción
                   </h4>
-                  <p className="text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-xl">
+                  <p className="text-gray-700 text-sm leading-relaxed bg-gray-50 p-3 rounded-lg">
                     {selectedExercise.descripcion}
                   </p>
                 </div>
@@ -463,18 +463,18 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
 
               {selectedExercise.instrucciones && (
                 <div>
-                  <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                    <Activity className="w-5 h-5 text-blue-600" />
+                  <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 text-sm">
+                    <Activity className="w-4 h-4 text-blue-600" />
                     Instrucciones
                   </h4>
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {selectedExercise.instrucciones.split('\n').map((step: string, index: number) => (
                       step.trim() && (
-                        <div key={index} className="flex items-start gap-3 bg-gray-50 p-3 rounded-xl">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
+                        <div key={index} className="flex items-start gap-2 bg-gray-50 p-2 rounded-lg">
+                          <div className="w-6 h-6 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
                             {index + 1}
                           </div>
-                          <p className="text-gray-700 font-medium">{step.trim()}</p>
+                          <p className="text-gray-700 text-sm font-medium">{step.trim()}</p>
                         </div>
                       )
                     ))}
@@ -485,14 +485,14 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
           </ScrollArea>
 
           {/* Footer con botones */}
-          <div className="p-6 bg-gray-50 border-t rounded-b-2xl">
-            <div className="flex gap-3">
-              <Button className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg">
-                <Play className="w-5 h-5 mr-2" />
+          <div className="p-4 bg-gray-50 border-t rounded-b-xl">
+            <div className="flex gap-2">
+              <Button className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-2 rounded-lg shadow-lg text-sm">
+                <Play className="w-4 h-4 mr-2" />
                 Ver Detalles
               </Button>
-              <Button variant="outline" size="icon" className="rounded-xl p-3">
-                <Star className="w-5 h-5" />
+              <Button variant="outline" size="icon" className="rounded-lg p-2 h-auto">
+                <Star className="w-4 h-4" />
               </Button>
             </div>
           </div>
