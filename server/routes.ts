@@ -1086,6 +1086,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener mensajes usando query parameter
+  app.get("/api/mensajes", requireAuth, async (req, res) => {
+    try {
+      const { conversacionId } = req.query;
+      if (!conversacionId) {
+        return res.status(400).json({ message: "conversacionId es requerido" });
+      }
+      const mensajes = await storage.getMensajes(conversacionId as string);
+      res.json(mensajes);
+    } catch (error) {
+      console.error("Error obteniendo mensajes:", error);
+      res.status(500).json({ message: "Error al obtener mensajes" });
+    }
+  });
+
+  // Ruta para obtener conversaciones del entrenador
+  app.get("/api/conversaciones", requireTrainer, async (req, res) => {
+    try {
+      const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
+      res.json(conversaciones);
+    } catch (error) {
+      console.error("Error obteniendo conversaciones:", error);
+      res.status(500).json({ message: "Error al obtener conversaciones" });
+    }
+  });
+
   // Ruta para obtener el conteo de mensajes no leídos de un usuario
   app.get("/api/mensajes/no-leidos/:userId", requireAuth, async (req, res) => {
     try {
