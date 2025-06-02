@@ -27,17 +27,26 @@ export default function TrainerLiveChat({ className }: TrainerLiveChatProps) {
   }
 
   // Consultar conversaciones del entrenador
-  const { data: conversaciones = [] } = useQuery({
+  const { data: conversaciones = [], isLoading: loadingConversaciones } = useQuery({
     queryKey: ["/api/conversaciones"],
     enabled: !!user && isOpen,
-    refetchInterval: 5000
+    refetchInterval: 5000,
+    retry: 1
   });
 
   // Consultar mensajes de la conversación seleccionada
-  const { data: mensajes = [] } = useQuery({
-    queryKey: ["/api/mensajes", selectedChat],
+  const { data: mensajes = [], isLoading: loadingMensajes } = useQuery({
+    queryKey: ["/api/mensajes"],
     enabled: !!selectedChat && isOpen,
-    refetchInterval: 3000
+    refetchInterval: 3000,
+    retry: 1,
+    queryFn: async () => {
+      const response = await fetch(`/api/mensajes?conversacionId=${selectedChat}`, {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Error fetching messages');
+      return response.json();
+    }
   });
 
   // Mutation para enviar mensajes
@@ -84,12 +93,19 @@ export default function TrainerLiveChat({ className }: TrainerLiveChatProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [mensajes]);
 
-  // Contar mensajes no leídos
-  const totalUnread = Array.isArray(conversaciones) 
-    ? conversaciones.reduce((total: number, conv: any) => {
-        return total + (conv.mensajesNoLeidos || 0);
-      }, 0)
-    : 0;
+  // Contar mensajes no leídos de forma segura
+  const totalUnread = React.useMemo(() => {
+    try {
+      if (!Array.isArray(conversaciones)) return 0;
+      return conversaciones.reduce((total: number, conv: any) => {
+        const unread = conv?.mensajesNoLeidos || 0;
+        return total + (typeof unread === 'number' ? unread : 0);
+      }, 0);
+    } catch (error) {
+      console.error('Error calculating unread messages:', error);
+      return 0;
+    }
+  }, [conversaciones]);
 
   return (
     <div className={cn("fixed bottom-20 right-4 z-50", className)}>
