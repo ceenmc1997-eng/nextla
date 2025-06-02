@@ -85,9 +85,11 @@ export default function TrainerLiveChat({ className }: TrainerLiveChatProps) {
   }, [mensajes]);
 
   // Contar mensajes no leídos
-  const totalUnread = conversaciones.reduce((total: number, conv: any) => {
-    return total + (conv.mensajesNoLeidos || 0);
-  }, 0);
+  const totalUnread = Array.isArray(conversaciones) 
+    ? conversaciones.reduce((total: number, conv: any) => {
+        return total + (conv.mensajesNoLeidos || 0);
+      }, 0)
+    : 0;
 
   return (
     <div className={cn("fixed bottom-20 right-4 z-50", className)}>
@@ -144,7 +146,7 @@ export default function TrainerLiveChat({ className }: TrainerLiveChatProps) {
             {!selectedChat ? (
               // Lista de conversaciones
               <div className="flex-1 overflow-y-auto">
-                {conversaciones.length === 0 ? (
+                {!Array.isArray(conversaciones) || conversaciones.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-gray-500">
                     <Users className="w-8 h-8 mb-2" />
                     <p className="text-sm">No hay conversaciones</p>
@@ -184,7 +186,7 @@ export default function TrainerLiveChat({ className }: TrainerLiveChatProps) {
               // Vista de chat individual
               <>
                 <div className="flex-1 overflow-y-auto p-3 space-y-2">
-                  {mensajes.map((mensaje: any) => (
+                  {Array.isArray(mensajes) ? mensajes.map((mensaje: any) => (
                     <div
                       key={mensaje.id}
                       className={cn(
@@ -212,7 +214,7 @@ export default function TrainerLiveChat({ className }: TrainerLiveChatProps) {
                         </p>
                       </div>
                     </div>
-                  ))}
+                  )) : null}
                   <div ref={messagesEndRef} />
                 </div>
 
