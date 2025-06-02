@@ -1,7 +1,3 @@
-The code changes add a link to the trainer's dashboard that allows the trainer to view the progress of their clients.
-```
-
-```replit_final_file
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -231,10 +227,10 @@ export default function TrainerDashboardSimple() {
                 <Button 
                   variant="outline"
                   className="h-16 flex flex-col items-center justify-center"
-                  onClick={() => setLocation("/coach")}
+                  onClick={() => setLocation("/trainer/progress")}
                 >
-                  <MessageCircle className="w-5 h-5 mb-1" />
-                  <span className="text-xs">Ver Mensajes</span>
+                  <BarChart3 className="w-5 h-5 mb-1" />
+                  <span className="text-xs">Ver Progreso</span>
                 </Button>
               </div>
             </CardContent>
