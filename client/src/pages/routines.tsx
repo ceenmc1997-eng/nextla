@@ -794,52 +794,82 @@ export default function RoutinesPage() {
                 </div>
               </div>
 
-              {/* Filtros adicionales */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700">Dificultad</Label>
-                  <Select value={selectedDifficulty} onValueChange={setSelectedDifficulty}>
-                    <SelectTrigger className="text-sm">
-                      <SelectValue placeholder="Seleccionar" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todas</SelectItem>
-                      <SelectItem value="principiante">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                          Principiante
+              {/* Filtro de Dificultad */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-700">Dificultad</h3>
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                  {[
+                    { value: 'all', name: 'Todas', color: 'from-gray-400 to-gray-500', bgColor: 'bg-gray-100' },
+                    { value: 'principiante', name: 'Principiante', color: 'from-green-400 to-emerald-500', bgColor: 'bg-green-100' },
+                    { value: 'intermedio', name: 'Intermedio', color: 'from-yellow-400 to-orange-500', bgColor: 'bg-yellow-100' },
+                    { value: 'avanzado', name: 'Avanzado', color: 'from-red-400 to-rose-500', bgColor: 'bg-red-100' }
+                  ].map((dificultad) => {
+                    const isSelected = selectedDifficulty === dificultad.value;
+                    const initialLetter = dificultad.name.charAt(0).toUpperCase();
+                    
+                    return (
+                      <button
+                        key={dificultad.value}
+                        onClick={() => setSelectedDifficulty(dificultad.value)}
+                        className={`flex-shrink-0 flex flex-col items-center p-3 rounded-2xl transition-all ${
+                          isSelected
+                            ? `${dificultad.bgColor} border-2 border-blue-500`
+                            : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
+                        }`}
+                      >
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
+                          isSelected 
+                            ? 'bg-blue-500 text-white' 
+                            : `bg-gradient-to-br ${dificultad.color} text-white shadow-md`
+                        }`}>
+                          {initialLetter}
                         </div>
-                      </SelectItem>
-                      <SelectItem value="intermedio">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                          Intermedio
-                        </div>
-                      </SelectItem>
-                      <SelectItem value="avanzado">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                          Avanzado
-                        </div>
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
+                        <span className="text-xs mt-2 font-medium text-center max-w-16 truncate">
+                          {dificultad.name}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
+              </div>
 
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-700">Equipamiento</Label>
-                  <Select value={selectedEquipment} onValueChange={setSelectedEquipment}>
-                    <SelectTrigger className="text-sm">
-                      <SelectValue placeholder="Seleccionar" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todos</SelectItem>
-                      <SelectItem value="sin equipamiento">Sin equipo</SelectItem>
-                      <SelectItem value="mancuernas">Mancuernas</SelectItem>
-                      <SelectItem value="bandas de resistencia">Bandas</SelectItem>
-                      <SelectItem value="barras">Barras</SelectItem>
-                    </SelectContent>
-                  </Select>
+              {/* Filtro de Equipamiento */}
+              <div className="space-y-3">
+                <h3 className="text-sm font-medium text-gray-700">Equipamiento</h3>
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                  {[
+                    { value: 'all', name: 'Todos', color: 'from-gray-400 to-gray-500', bgColor: 'bg-gray-100' },
+                    { value: 'sin equipamiento', name: 'Sin equipo', color: 'from-blue-400 to-indigo-500', bgColor: 'bg-blue-100' },
+                    { value: 'mancuernas', name: 'Mancuernas', color: 'from-purple-400 to-violet-500', bgColor: 'bg-purple-100' },
+                    { value: 'bandas de resistencia', name: 'Bandas', color: 'from-pink-400 to-rose-500', bgColor: 'bg-pink-100' },
+                    { value: 'barras', name: 'Barras', color: 'from-orange-400 to-red-500', bgColor: 'bg-orange-100' }
+                  ].map((equipo) => {
+                    const isSelected = selectedEquipment === equipo.value;
+                    const initialLetter = equipo.name.charAt(0).toUpperCase();
+                    
+                    return (
+                      <button
+                        key={equipo.value}
+                        onClick={() => setSelectedEquipment(equipo.value)}
+                        className={`flex-shrink-0 flex flex-col items-center p-3 rounded-2xl transition-all ${
+                          isSelected
+                            ? `${equipo.bgColor} border-2 border-blue-500`
+                            : 'bg-gray-50 border-2 border-transparent hover:bg-gray-100'
+                        }`}
+                      >
+                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
+                          isSelected 
+                            ? 'bg-blue-500 text-white' 
+                            : `bg-gradient-to-br ${equipo.color} text-white shadow-md`
+                        }`}>
+                          {initialLetter}
+                        </div>
+                        <span className="text-xs mt-2 font-medium text-center max-w-16 truncate">
+                          {equipo.name}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
