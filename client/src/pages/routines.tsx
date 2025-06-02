@@ -926,10 +926,10 @@ export default function RoutinesPage() {
       {/* Modal de ejercicio - Diseño moderno con fondo aleatorio */}
       {selectedExercise && (
         <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
-          <DialogContent className="max-w-sm p-0 gap-0 border-0 shadow-xl rounded-2xl overflow-hidden">
+          <DialogContent className="max-w-sm p-0 gap-0 border-0 shadow-xl rounded-2xl overflow-hidden [&>button]:hidden">
             {/* Header con gradiente aleatorio y título */}
             <div className={`relative ${getRandomGradient()} p-4 text-white`}>
-              {/* Botón cerrar más arriba */}
+              {/* Botón cerrar circular */}
               <button
                 onClick={() => setSelectedExercise(null)}
                 className="absolute top-3 right-3 w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 border border-white/20"
