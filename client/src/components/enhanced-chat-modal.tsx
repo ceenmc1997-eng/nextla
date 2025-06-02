@@ -566,7 +566,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
           if (selectedFile.name.includes('grabacion-') || uploadResult.tipo === 'audio') {
             mensajeTexto = "Nota de voz";
           } else {
-            mensajeTexto = `Archivo compartido: ${selectedFile.name}`;
+            mensajeTexto = selectedFile.name; // Solo el nombre del archivo sin "Archivo compartido:"
           }
         }
 
