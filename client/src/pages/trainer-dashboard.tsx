@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
-import TrainerIntercomChat from "@/components/trainer-intercom-chat";
+
 
 export default function TrainerDashboard() {
   const { user } = useAuth();
@@ -92,7 +92,7 @@ export default function TrainerDashboard() {
 
   const handleChatAction = () => {
     // Navegar al chat del entrenador
-    setLocation("/coach");
+    setLocation("/trainer-chat");
   };
 
   const handleClientClick = (clienteId: number) => {
@@ -478,8 +478,6 @@ export default function TrainerDashboard() {
       </main>
 
       <BottomNavigation currentPath="/trainer" />
-      <TrainerIntercomChat />
     </div>
   );
 }
-```This code adds a complete chat functionality for trainers, including user list and chat interface.
