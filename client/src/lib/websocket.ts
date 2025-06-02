@@ -43,16 +43,16 @@ export class WebSocketManager {
   private connect() {
     if (!this.userId) return;
 
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws`;
-
     try {
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}/ws`;
+
       this.ws = new WebSocket(wsUrl);
 
       this.ws.onopen = () => {
         console.log("WebSocket connected");
         this.reconnectAttempts = 0;
-        
+
         // Authenticate
         this.send({
           type: "authenticate",
@@ -69,17 +69,21 @@ export class WebSocketManager {
         }
       };
 
-      this.ws.onclose = () => {
-        console.log("WebSocket disconnected");
-        this.attemptReconnect();
+      this.ws.onclose = (event) => {
+        console.log("WebSocket disconnected", event.code, event.reason);
+        if (event.code !== 1000) { // No fue un cierre normal
+          this.attemptReconnect();
+        }
       };
 
       this.ws.onerror = (error) => {
         console.error("WebSocket error:", error);
+        // No intentar reconectar inmediatamente en error
       };
 
     } catch (error) {
       console.error("Error creating WebSocket connection:", error);
+      this.attemptReconnect();
     }
   }
 
@@ -87,7 +91,7 @@ export class WebSocketManager {
     if (this.reconnectAttempts < this.maxReconnectAttempts) {
       this.reconnectAttempts++;
       const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
-      
+
       this.reconnectTimeout = setTimeout(() => {
         console.log(`Attempting to reconnect (${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
         this.connect();
@@ -126,12 +130,12 @@ export class WebSocketManager {
     if (this.reconnectTimeout) {
       clearTimeout(this.reconnectTimeout);
     }
-    
+
     if (this.ws) {
       this.ws.close();
       this.ws = null;
     }
-    
+
     this.messageHandlers.clear();
   }
 

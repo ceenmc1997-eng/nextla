@@ -74,11 +74,31 @@ export const queryClient = new QueryClient({
       queryFn: getQueryFn({ on401: "throw" }),
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
-      retry: false,
+      staleTime: 5 * 60 * 1000, // 5 minutos
+      retry: (failureCount, error) => {
+        // No reintentar en errores 401, 403, 404
+        if (error instanceof Error) {
+          const message = error.message.toLowerCase();
+          if (message.includes('401') || message.includes('403') || message.includes('404')) {
+            return false;
+          }
+        }
+        return failureCount < 3;
+      },
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     },
     mutations: {
       retry: false,
+      onError: (error) => {
+        console.error('Mutation error:', error);
+      },
     },
+  },
+});
+
+// Manejar errores globales
+queryClient.setMutationDefaults(['default'], {
+  onError: (error) => {
+    console.error('Global mutation error:', error);
   },
 });

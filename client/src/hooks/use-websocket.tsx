@@ -21,12 +21,12 @@ export function useWebSocket(userId?: number) {
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);
     }
-    
+
     if (wsRef.current) {
       wsRef.current.close(1000, "Manual disconnect");
       wsRef.current = null;
     }
-    
+
     setIsConnected(false);
     isConnectingRef.current = false;
   };
@@ -67,7 +67,7 @@ export function useWebSocket(userId?: number) {
           const message = JSON.parse(event.data);
           console.log("WebSocket message received:", message);
           setLastMessage(message);
-          
+
           // Handle user status changes
           if (message.type === "user_status_change") {
             setUserStatuses(prev => {
@@ -79,7 +79,7 @@ export function useWebSocket(userId?: number) {
               return newMap;
             });
           }
-          
+
           // Handle new messages - trigger notifications or UI updates
           if (message.type === "new_message") {
             console.log("New message received via WebSocket:", message.mensaje);
@@ -100,7 +100,7 @@ export function useWebSocket(userId?: number) {
         if (event.code !== 1000 && reconnectAttempts.current < maxReconnectAttempts) {
           reconnectAttempts.current++;
           const delay = Math.min(1000 * Math.pow(2, reconnectAttempts.current), 30000);
-          
+
           reconnectTimeoutRef.current = setTimeout(() => {
             console.log(`Attempting to reconnect (${reconnectAttempts.current}/${maxReconnectAttempts})`);
             connect();
