@@ -503,21 +503,23 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0 }: User
         </div>
 
         {/* Barra de estado de mensajes profesional */}
-        <div className={`h-2 w-full transition-all duration-500 ${
-          unreadCount > 0 
-            ? 'bg-gradient-to-r from-red-500 via-red-400 to-red-600 shadow-sm' 
-            : 'bg-gradient-to-r from-gray-200 to-gray-300'
-        }`}>
-          {unreadCount > 0 && (
-            <div className="h-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
-          )}
+        <div className="mt-3 mb-1 mx-4">
+          <div className={`h-2 w-full rounded-full transition-all duration-500 ${
+            unreadCount > 0 
+              ? 'bg-gradient-to-r from-red-500 via-red-400 to-red-600 shadow-sm' 
+              : 'bg-gradient-to-r from-gray-200 to-gray-300'
+          }`}>
+            {unreadCount > 0 && (
+              <div className="h-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse rounded-full"></div>
+            )}
+          </div>
         </div>
         
         {/* Indicador de mensajes mejorado */}
-        <div className={`px-4 py-3 text-center text-xs font-semibold transition-all duration-300 ${
+        <div className={`mx-4 mb-4 px-4 py-3 text-center text-xs font-semibold transition-all duration-300 rounded-lg ${
           unreadCount > 0 
-            ? 'bg-gradient-to-r from-red-50 via-red-25 to-red-50 text-red-700 border-t border-red-200/50' 
-            : 'bg-gradient-to-r from-gray-50 to-gray-100 text-gray-500 border-t border-gray-200/50'
+            ? 'bg-gradient-to-r from-red-50 via-red-25 to-red-50 text-red-700 border border-red-200/50' 
+            : 'bg-gradient-to-r from-gray-50 to-gray-100 text-gray-500 border border-gray-200/50'
         }`}>
           <div className="flex items-center justify-center space-x-2">
             {unreadCount > 0 ? (
