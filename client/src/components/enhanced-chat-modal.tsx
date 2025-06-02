@@ -1204,13 +1204,10 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                           <div className="mb-2">
                             <img 
                               src={msg.archivoUrl} 
-                              alt={msg.nombreArchivo || "Imagen"} 
+                              alt="Imagen compartida" 
                               className="rounded-lg max-w-full h-auto cursor-pointer"
                               onClick={() => window.open(msg.archivoUrl, '_blank')}
                             />
-                            {msg.nombreArchivo && (
-                              <p className="text-xs mt-1 opacity-75">{msg.nombreArchivo}</p>
-                            )}
                           </div>
                         )}
 
@@ -1224,14 +1221,6 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                             >
                               Tu navegador no soporta videos
                             </video>
-                            {msg.nombreArchivo && (
-                              <div className="flex items-center justify-between mt-1">
-                                <p className="text-xs opacity-75">{msg.nombreArchivo}</p>
-                                {msg.tamañoArchivo && (
-                                  <p className="text-xs opacity-75">{formatFileSize(msg.tamañoArchivo)}</p>
-                                )}
-                              </div>
-                            )}
                           </div>
                         )}
 
