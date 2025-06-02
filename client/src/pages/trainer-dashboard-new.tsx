@@ -635,8 +635,10 @@ export default function TrainerDashboardNew() {
 
       <BottomNavigation currentPath="/trainer" />
       
-      {/* Chat flotante del entrenador */}
-      <TrainerIntercomChat />
+      {/* Chat flotante del entrenador - SIEMPRE RENDERIZAR */}
+      {user && user.rol === "entrenador" && (
+        <TrainerIntercomChat />
+      )}
     </div>
   );
 }

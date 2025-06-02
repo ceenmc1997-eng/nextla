@@ -54,12 +54,19 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
   // Debug logging
   useEffect(() => {
     console.log("TrainerIntercomChat - User:", user);
+    console.log("TrainerIntercomChat - User role:", user?.rol);
     console.log("TrainerIntercomChat - Is trainer:", isTrainer);
     console.log("TrainerIntercomChat - Is minimized:", isMinimized);
   }, [user, isTrainer, isMinimized]);
   
-  if (!user || !isTrainer) {
-    console.log("TrainerIntercomChat - Not trainer or no user, returning null");
+  // Ensure we show for trainers
+  if (!user) {
+    console.log("TrainerIntercomChat - No user, returning null");
+    return null;
+  }
+  
+  if (user.rol !== "entrenador") {
+    console.log("TrainerIntercomChat - Not trainer role, returning null. Current role:", user.rol);
     return null;
   }
 
@@ -223,6 +230,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
   }, [conversacionesMinimized, isMinimized]);
 
   if (isMinimized) {
+    console.log("TrainerIntercomChat - Rendering minimized widget");
     return (
       <div className={cn("fixed bottom-20 right-4 z-50", className)}>
         <Button
@@ -231,6 +239,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
             setIsMinimized(false);
           }}
           className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 shadow-xl flex items-center justify-center relative border-2 border-white"
+          style={{ display: 'flex' }} // Force display
         >
           <MessageCircle className="w-7 h-7 text-white" />
           {(totalUnreadMessages > 0 || unreadFromMinimized > 0) && (
