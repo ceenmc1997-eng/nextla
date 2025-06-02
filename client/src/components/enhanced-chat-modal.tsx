@@ -171,7 +171,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
 
     setSelectedFile(file);
 
-    // Crear preview para imágenes
+    // Crear preview para imágenes y audio
     if (file.type.startsWith('image/')) {
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -327,6 +327,11 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
         clearInterval(recordingIntervalRef.current);
         recordingIntervalRef.current = null;
       }
+
+      toast({
+        title: "Grabación completada",
+        description: "Tu nota de voz está lista para enviar"
+      });
     }
   };
 
@@ -480,10 +485,10 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                         )}
 
                         {(msg.tipo === "audio" || (msg.archivoUrl && msg.archivoUrl.match(/\.(mp3|wav|m4a|webm|ogg)$/i))) && (
-                          <div className="mb-2 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                          <div className={`mb-2 rounded-lg p-3 ${isUser ? 'bg-blue-500/20' : 'bg-gray-50 dark:bg-gray-800'}`}>
                             <div className="flex items-center space-x-3">
-                              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                                <span className="text-blue-600 text-sm">🎵</span>
+                              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${isUser ? 'bg-white/20' : 'bg-green-100'}`}>
+                                <Mic className={`w-4 h-4 ${isUser ? 'text-white' : 'text-green-600'}`} />
                               </div>
                               <div className="flex-1">
                                 <audio 
@@ -491,16 +496,24 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                                   controls 
                                   className="w-full max-w-xs"
                                   preload="metadata"
+                                  style={{ 
+                                    filter: isUser ? 'invert(1)' : 'none',
+                                    height: '32px'
+                                  }}
                                 >
                                   Tu navegador no soporta audio
                                 </audio>
                               </div>
                             </div>
-                            {msg.nombreArchivo && (
+                            {(msg.nombreArchivo || msg.tamañoArchivo) && (
                               <div className="flex items-center justify-between mt-2">
-                                <p className="text-xs text-gray-600 dark:text-gray-400">{msg.nombreArchivo}</p>
+                                <p className={`text-xs ${isUser ? 'text-white/70' : 'text-gray-600 dark:text-gray-400'}`}>
+                                  {msg.nombreArchivo?.includes('grabacion-') ? 'Nota de voz' : msg.nombreArchivo}
+                                </p>
                                 {msg.tamañoArchivo && (
-                                  <p className="text-xs text-gray-500">{formatFileSize(msg.tamañoArchivo)}</p>
+                                  <p className={`text-xs ${isUser ? 'text-white/60' : 'text-gray-500'}`}>
+                                    {formatFileSize(msg.tamañoArchivo)}
+                                  </p>
                                 )}
                               </div>
                             )}
@@ -561,18 +574,27 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
             <div className="flex items-center space-x-3">
               {previewUrl ? (
                 <img src={previewUrl} alt="Preview" className="w-12 h-12 object-cover rounded" />
-              ) : selectedFile?.type.startsWith('audio/') ? (
-                <div className="w-12 h-12 bg-blue-100 rounded flex items-center justify-center">
-                  <Mic className="w-6 h-6 text-blue-600" />
+              ) : selectedFile?.type.startsWith('audio/') || selectedFile?.name.includes('grabacion-') ? (
+                <div className="w-12 h-12 bg-green-100 rounded flex items-center justify-center">
+                  <Mic className="w-6 h-6 text-green-600" />
+                </div>
+              ) : selectedFile?.type.startsWith('video/') ? (
+                <div className="w-12 h-12 bg-purple-100 rounded flex items-center justify-center">
+                  <Video className="w-6 h-6 text-purple-600" />
                 </div>
               ) : (
                 <div className="w-12 h-12 bg-gray-200 rounded flex items-center justify-center">
-                  <Video className="w-6 h-6 text-gray-500" />
+                  <Paperclip className="w-6 h-6 text-gray-500" />
                 </div>
               )}
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{selectedFile.name}</p>
+                <p className="text-sm font-medium truncate">
+                  {selectedFile?.name.includes('grabacion-') ? 'Nota de voz' : selectedFile.name}
+                </p>
                 <p className="text-xs text-gray-500">{formatFileSize(selectedFile.size)}</p>
+                {selectedFile?.type.startsWith('audio/') && (
+                  <p className="text-xs text-green-600">🎵 Audio listo para enviar</p>
+                )}
               </div>
               <Button
                 variant="ghost"
