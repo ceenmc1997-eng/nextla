@@ -1,3 +1,7 @@
+The code changes add a link to the trainer's dashboard that allows the trainer to view the progress of their clients.
+```
+
+```replit_final_file
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -18,7 +22,8 @@ import {
   Award,
   Activity,
   TrendingUp,
-  ChevronRight
+  ChevronRight,
+  BarChart3
 } from "lucide-react";
 
 export default function TrainerDashboardSimple() {
@@ -260,7 +265,7 @@ export default function TrainerDashboardSimple() {
                         {cliente.nombre?.charAt(0)?.toUpperCase() || '?'}
                       </AvatarFallback>
                     </Avatar>
-                    
+
                     <div className="flex-1">
                       <div className="flex items-center space-x-2 mb-1">
                         <h4 className="font-semibold text-gray-900">{cliente.nombre}</h4>
@@ -268,7 +273,7 @@ export default function TrainerDashboardSimple() {
                       </div>
                       <p className="text-sm text-gray-500">{cliente.email}</p>
                     </div>
-                    
+
                     <div className="flex items-center space-x-2">
                       <Button
                         variant="outline"
@@ -284,7 +289,7 @@ export default function TrainerDashboardSimple() {
                 </CardContent>
               </Card>
             ))}
-            
+
             {clientesActivos.length === 0 && (
               <Card className="bg-white shadow-sm">
                 <CardContent className="p-8 text-center">

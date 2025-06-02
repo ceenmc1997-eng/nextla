@@ -14,6 +14,7 @@ import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
 import TrainerUsersPage from "@/pages/trainer-users";
 import TrainerRoutinesPage from "@/pages/trainer-routines";
 import TrainerExercises from "@/pages/trainer-exercises";
+import TrainerProgress from "@/pages/trainer-progress";
 import ExtendedRegistration from "@/pages/extended-registration";
 import Progress from "@/pages/progress";
 import Nutrition from "@/pages/nutrition";
