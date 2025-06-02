@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -107,11 +106,11 @@ export default function TrainerProgress() {
   const usuariosClientes = usuarios.filter((u: Usuario) => 
     u.rol === "usuario" && u.registroCompleto
   );
-  
+
   const filteredUsuarios = usuariosClientes.filter((usuario: Usuario) => {
     const matchesSearch = usuario.nombre?.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          usuario.email?.toLowerCase().includes(searchQuery.toLowerCase());
-    
+
     return matchesSearch;
   });
 
@@ -175,7 +174,7 @@ export default function TrainerProgress() {
   return (
     <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
-      
+
       <main className="pb-20">
         {/* Header */}
         <section className="px-3 py-4">
@@ -189,7 +188,7 @@ export default function TrainerProgress() {
                 <BarChart3 className="w-6 h-6" />
               </div>
             </div>
-            
+
             <div className="grid grid-cols-3 gap-3">
               <div className="bg-white bg-opacity-20 rounded-lg p-3">
                 <div className="flex items-center space-x-2">
@@ -365,12 +364,12 @@ export default function TrainerProgress() {
           </DialogHeader>
 
           {selectedUser && (
-            <div className="space-y-6 py-4">
-              {/* Información Personal */}
-              <div className="bg-gray-50 rounded-xl p-4">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
-                  <User className="w-4 h-4 mr-2" />
-                  Información Personal
+            <div className="space-y-6 p-6 pb-8">
+              {/* Información Básica */}
+              <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100">
+                <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
+                  <User className="w-5 h-5 mr-2 text-blue-600" />
+                  Información del Usuario
                 </h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div className="flex items-center space-x-2">
@@ -440,7 +439,7 @@ export default function TrainerProgress() {
                     <p className="text-xs text-gray-500 mt-1">Sin cambios</p>
                   </div>
                 </div>
-                
+
                 {/* Indicador visual del cambio */}
                 {statsProgreso && statsProgreso.cambioTotal !== 0 && (
                   <div className="mt-3 text-center">
@@ -459,13 +458,13 @@ export default function TrainerProgress() {
                 )}
               </div>
 
-              {/* Progreso de Peso */}
-              <div className="bg-purple-50 rounded-xl p-4">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
-                  <BarChart3 className="w-4 h-4 mr-2" />
-                  Historial de Progreso
-                </h3>
-                
+              {/* Historial de Progreso */}
+                    <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+                      <h4 className="font-semibold text-gray-900 mb-4 text-sm flex items-center">
+                        <BarChart3 className="w-5 h-5 mr-2 text-green-600" />
+                        Historial de Progreso
+                      </h4>
+
                 {loadingProgreso ? (
                   <div className="text-center py-4">
                     <div className="w-8 h-8 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mx-auto mb-2"></div>
@@ -503,7 +502,7 @@ export default function TrainerProgress() {
                     {(() => {
                       const ultimoRegistro = progresoUsuario
                         .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0];
-                      
+
                       if (!ultimoRegistro) return null;
 
                       const hasAdditionalData = ultimoRegistro.porcentajeGrasa || 
@@ -523,7 +522,7 @@ export default function TrainerProgress() {
                               ({format(new Date(ultimoRegistro.fecha), 'dd/MM/yyyy', { locale: es })})
                             </span>
                           </h4>
-                          
+
                           <div className="grid grid-cols-2 gap-3">
                             {ultimoRegistro.porcentajeGrasa && (
                               <div className="bg-red-50 rounded-lg p-2 text-center">
@@ -581,28 +580,28 @@ export default function TrainerProgress() {
                       );
                     })()}
 
-                    {/* Gráfica de evolución completa del progreso */}
+                    {/* Gráfica de evolución del peso */}
                     {progresoUsuario.length >= 1 && (
-                      <div className="bg-white rounded-lg p-3 border border-gray-200">
-                        <h4 className="font-semibold text-gray-900 mb-3 text-sm flex items-center">
-                          <svg className="w-4 h-4 mr-1 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                      <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+                        <h4 className="font-semibold text-gray-900 mb-4 text-sm flex items-center">
+                          <svg className="w-5 h-5 mr-2 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
                             <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
                           </svg>
                           Evolución Completa del Progreso
                         </h4>
-                        
+
                         <div className="h-64">
                           {(() => {
                             const sortedData = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
-                            
+
                             // Verificar qué tipos de datos están disponibles
                             const hasPeso = sortedData.some(p => p.peso);
                             const hasGrasa = sortedData.some(p => p.porcentajeGrasa);
                             const hasMusculo = sortedData.some(p => p.masa_muscular);
                             const hasMedidas = sortedData.some(p => p.medidas && (p.medidas.pecho || p.medidas.cintura || p.medidas.cadera || p.medidas.brazo || p.medidas.muslo));
-                            
+
                             const datasets = [];
-                            
+
                             // Dataset para peso (siempre presente)
                             if (hasPeso) {
                               datasets.push({
@@ -621,7 +620,7 @@ export default function TrainerProgress() {
                                 yAxisID: 'y'
                               });
                             }
-                            
+
                             // Dataset para masa muscular
                             if (hasMusculo) {
                               datasets.push({
@@ -640,7 +639,7 @@ export default function TrainerProgress() {
                                 yAxisID: 'y'
                               });
                             }
-                            
+
                             // Dataset para porcentaje de grasa
                             if (hasGrasa) {
                               datasets.push({
@@ -659,7 +658,7 @@ export default function TrainerProgress() {
                                 yAxisID: 'y1'
                               });
                             }
-                            
+
                             // Datasets para medidas corporales principales
                             if (hasMedidas) {
                               const medidaColors = {
@@ -669,7 +668,7 @@ export default function TrainerProgress() {
                                 brazo: '#06B6D4',
                                 muslo: '#84CC16'
                               };
-                              
+
                               Object.entries(medidaColors).forEach(([medida, color]) => {
                                 const hasThisMedida = sortedData.some(p => p.medidas && p.medidas[medida as keyof typeof p.medidas]);
                                 if (hasThisMedida) {
@@ -692,7 +691,7 @@ export default function TrainerProgress() {
                                 }
                               });
                             }
-                            
+
                             const chartData = {
                               labels: sortedData.map(p => format(new Date(p.fecha), 'dd/MM', { locale: es })),
                               datasets
@@ -741,7 +740,7 @@ export default function TrainerProgress() {
                                       const label = context.dataset.label || '';
                                       const value = context.parsed.y;
                                       if (value === null) return null;
-                                      
+
                                       if (label.includes('kg')) {
                                         return `${label}: ${value} kg`;
                                       } else if (label.includes('%')) {
@@ -830,14 +829,14 @@ export default function TrainerProgress() {
                             return <Line data={chartData} options={chartOptions} />;
                           })()}
                         </div>
-                        
+
                         {/* Leyenda personalizada y estadísticas */}
                         <div className="mt-4 space-y-3">
                           <div className="flex flex-wrap gap-2 justify-center text-xs">
                             {(() => {
                               const sortedData = [...progresoUsuario].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
                               const indicators = [];
-                              
+
                               if (sortedData.some(p => p.peso)) {
                                 indicators.push(
                                   <div key="peso" className="flex items-center space-x-1">
@@ -846,7 +845,7 @@ export default function TrainerProgress() {
                                   </div>
                                 );
                               }
-                              
+
                               if (sortedData.some(p => p.masa_muscular)) {
                                 indicators.push(
                                   <div key="musculo" className="flex items-center space-x-1">
@@ -855,7 +854,7 @@ export default function TrainerProgress() {
                                   </div>
                                 );
                               }
-                              
+
                               if (sortedData.some(p => p.porcentajeGrasa)) {
                                 indicators.push(
                                   <div key="grasa" className="flex items-center space-x-1">
@@ -864,10 +863,10 @@ export default function TrainerProgress() {
                                   </div>
                                 );
                               }
-                              
+
                               const medidas = ['pecho', 'cintura', 'cadera', 'brazo', 'muslo'];
                               const medidaColors = ['bg-purple-500', 'bg-red-500', 'bg-orange-500', 'bg-cyan-500', 'bg-lime-500'];
-                              
+
                               medidas.forEach((medida, index) => {
                                 if (sortedData.some(p => p.medidas && p.medidas[medida as keyof typeof p.medidas])) {
                                   indicators.push(
@@ -878,11 +877,11 @@ export default function TrainerProgress() {
                                   );
                                 }
                               });
-                              
+
                               return indicators;
                             })()}
                           </div>
-                          
+
                           <div className="bg-gray-50 rounded-lg p-3 border">
                             <div className="grid grid-cols-2 gap-4 text-xs">
                               <div className="text-center">
@@ -916,7 +915,7 @@ export default function TrainerProgress() {
                         </svg>
                         Historial Completo ({progresoUsuario.length} registros)
                       </h4>
-                      
+
                       <div className="space-y-2 max-h-40 overflow-y-auto">
                         {progresoUsuario
                           .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
@@ -943,7 +942,7 @@ export default function TrainerProgress() {
                                   {format(new Date(registro.fecha), 'dd/MM/yyyy', { locale: es })}
                                 </span>
                               </div>
-                              
+
                               {registro.medidas && Object.values(registro.medidas).some(v => v !== null) && (
                                 <div className="text-xs text-gray-600 mt-1">
                                   <span className="font-medium">Medidas: </span>
@@ -956,7 +955,7 @@ export default function TrainerProgress() {
                                   ].filter(Boolean).join(', ')}
                                 </div>
                               )}
-                              
+
                               {registro.notas && (
                                 <div className="text-xs text-gray-700 italic mt-1 border-t border-purple-200 pt-1">
                                   "{registro.notas}"
@@ -965,7 +964,7 @@ export default function TrainerProgress() {
                             </div>
                           ))}
                       </div>
-                      
+
                       <div className="mt-3 pt-2 border-t border-purple-200 text-center">
                         <div className="flex items-center justify-between text-sm">
                           <span className="text-gray-600">Total de registros:</span>
@@ -979,8 +978,8 @@ export default function TrainerProgress() {
                         </div>
                       </div>
                     </div>
-                    
-                    
+
+
                   </div>
                 ) : (
                   <div className="text-center py-6">
@@ -991,13 +990,13 @@ export default function TrainerProgress() {
                 )}
               </div>
 
-              {/* Días de Login */}
-              <div className="bg-blue-50 rounded-xl p-4">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
-                  <Calendar className="w-4 h-4 mr-2" />
+              {/* Actividad Semanal */}
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-5 border border-blue-100">
+                <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
+                  <Calendar className="w-5 h-5 mr-2 text-blue-600" />
                   Actividad Semanal
                 </h3>
-                
+
                 {loadingSesiones ? (
                   <div className="text-center py-4">
                     <div className="w-6 h-6 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin mx-auto mb-2"></div>
@@ -1008,7 +1007,7 @@ export default function TrainerProgress() {
                     <p className="text-sm text-gray-600 text-center">
                       Últimos 7 días de actividad
                     </p>
-                    
+
                     <div className="flex justify-center space-x-2">
                       {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((dia, index) => {
                         const sesionDelDia = sesionesUsuario[index];
@@ -1016,7 +1015,7 @@ export default function TrainerProgress() {
                         const fecha = sesionDelDia?.fecha || '';
                         const fechaObj = fecha ? new Date(fecha) : null;
                         const esHoy = fechaObj ? format(fechaObj, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd') : false;
-                        
+
                         return (
                           <div key={index} className="flex flex-col items-center space-y-1">
                             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 ${
@@ -1035,7 +1034,7 @@ export default function TrainerProgress() {
                         );
                       })}
                     </div>
-                    
+
                     <div className="flex items-center justify-center gap-4 text-xs text-gray-600 mt-4">
                       <div className="flex items-center gap-1">
                         <div className="w-3 h-3 bg-green-500 rounded-full"></div>
@@ -1050,7 +1049,7 @@ export default function TrainerProgress() {
                         <span>Hoy</span>
                       </div>
                     </div>
-                    
+
                     <div className="text-center pt-2 border-t border-blue-200">
                       <p className="text-sm font-medium text-gray-700">
                         Días activos esta semana: {sesionesUsuario.filter(s => s.activo).length}/7
