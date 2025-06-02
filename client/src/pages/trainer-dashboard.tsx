@@ -31,6 +31,7 @@ import { es } from "date-fns/locale";
 export default function TrainerDashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const [activeTab, setActiveTab] = React.useState('overview');
 
   if (!user) {
     setLocation("/auth");
@@ -55,6 +56,11 @@ export default function TrainerDashboard() {
     enabled: !!user && user.rol === "entrenador",
     retry: 3,
     staleTime: 30000
+  });
+
+    // Obtener ejercicios
+  const { data: ejercicios = [] } = useQuery({
+    queryKey: ["/api/ejercicios"],
   });
 
   const { data: stats, error: statsError } = useQuery({
@@ -273,6 +279,347 @@ export default function TrainerDashboard() {
           </div>
         </section>
 
+        {/* Navigation */}
+      <div className="bg-white border-b border-gray-200 sticky top-0 z-40">
+        <div className="px-6">
+          <nav className="flex space-x-8">
+            {[
+              { key: 'overview', label: 'Resumen', icon: BarChart3 },
+              { key: 'clients', label: 'Clientes', icon: Users },
+              { key: 'routines', label: 'Rutinas', icon: Target },
+              { key: 'exercises', label: 'Ejercicios', icon: Dumbbell },
+              { key: 'messages', label: 'Mensajes', icon: MessageCircle },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`py-4 px-1 border-b-2 font-medium text-sm transition-colors ${
+                    activeTab === tab.key
+                      ? 'border-blue-500 text-blue-600'
+                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                  }`}
+                >
+                  <div className="flex items-center space-x-2">
+                    <Icon className="w-4 h-4" />
+                    <span>{tab.label}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </div>
+
+        {/* Overview Tab */}
+        {activeTab === 'overview' && (
+          <section className="px-4 mb-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Clientes</h3>
+
+            <div className="space-y-3">
+              {/* Clientes activos primero */}
+              {clientesActivos.slice(0, 5).map((cliente: any) => (
+                    <div 
+                      key={cliente.id} 
+                      className="flex items-center justify-between p-3 bg-white rounded-lg border hover:shadow-md transition-shadow"
+                    >
+                      <div className="flex items-center space-x-3">
+                        <Avatar className="w-10 h-10">
+                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white font-semibold">
+                            {cliente.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <h4 className="font-medium text-gray-900">{cliente.nombre || 'Usuario'}</h4>
+                          <p className="text-sm text-gray-500">{cliente.email}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-2">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleIniciarChat(cliente.id, cliente.nombre)}
+                          className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                        >
+                          <MessageCircle className="w-3 h-3 mr-1" />
+                          Chat
+                        </Button>
+                        <Badge variant="default" className="bg-green-100 text-green-700 border-green-200">
+                          Activo
+                        </Badge>
+                      </div>
+                    </div>
+                  ))}
+
+              {/* Clientes pendientes */}
+              {clientesPendientes.slice(0, 2).map((cliente: any) => (
+                <Card key={cliente.id} className="bg-white shadow-sm border-orange-200">
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <Avatar className="w-12 h-12">
+                          <AvatarFallback className="bg-gray-300 text-gray-700 font-semibold">
+                            {cliente.nombre?.charAt(0)?.toUpperCase() || '?'}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <h4 className="font-semibold text-gray-900">{cliente.nombre}</h4>
+                          <p className="text-sm text-gray-500">{cliente.email}</p>
+                          <p className="text-xs text-orange-600 font-medium mt-1">Completar registro</p>
+                        </div>
+                      </div>
+                      <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200">
+                        <AlertCircle className="w-3 h-3 mr-1" />
+                        Pendiente
+                      </Badge>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Clients Tab */}
+        {activeTab === 'clients' && (
+          <section className="px-4 mb-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Todos los Clientes</h3>
+            {/* Aquí puedes mostrar la lista completa de clientes */}
+            <p>Lista completa de clientes aquí...</p>
+          </section>
+        )}
+
+        {/* Routines Tab */}
+        {activeTab === 'routines' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold text-gray-900">Gestión de Rutinas</h2>
+              <Button onClick={() => setLocation("/trainer/routines")} className="bg-blue-600 hover:bg-blue-700">
+                <Plus className="w-4 h-4 mr-2" />
+                Nueva Rutina
+              </Button>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {/* Rutinas Activas */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Target className="w-5 h-5 text-green-600" />
+                    <span>Rutinas Activas</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-green-600 mb-2">12</div>
+                  <p className="text-gray-600">En uso por clientes</p>
+                </CardContent>
+              </Card>
+
+              {/* Rutinas Favoritas */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Star className="w-5 h-5 text-yellow-600" />
+                    <span>Más Populares</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-yellow-600 mb-2">8</div>
+                  <p className="text-gray-600">Con mejores ratings</p>
+                </CardContent>
+              </Card>
+
+              {/* Total Rutinas */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Activity className="w-5 h-5 text-blue-600" />
+                    <span>Total Rutinas</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-blue-600 mb-2">24</div>
+                  <p className="text-gray-600">Rutinas creadas</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Lista de Rutinas Recientes */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Rutinas Recientes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {[
+                    { name: "Rutina Full Body Principiante", clients: 8, created: "2 días atrás" },
+                    { name: "HIIT Cardiovascular", clients: 6, created: "5 días atrás" },
+                    { name: "Fuerza Tren Superior", clients: 4, created: "1 semana atrás" },
+                  ].map((routine, index) => (
+                    <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                      <div>
+                        <h3 className="font-semibold text-gray-900">{routine.name}</h3>
+                        <p className="text-sm text-gray-600">{routine.clients} clientes • {routine.created}</p>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-gray-400" />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Exercises Tab */}
+        {activeTab === 'exercises' && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <h2 className="text-2xl font-bold text-gray-900">Biblioteca de Ejercicios</h2>
+              <Button onClick={() => setLocation("/trainer/exercises")} className="bg-blue-600 hover:bg-blue-700">
+                <Plus className="w-4 h-4 mr-2" />
+                Nuevo Ejercicio
+              </Button>
+            </div>
+
+            {/* Estadísticas de Ejercicios */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Dumbbell className="w-5 h-5 text-blue-600" />
+                    <span>Total Ejercicios</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-blue-600 mb-2">
+                    {ejercicios?.length || 0}
+                  </div>
+                  <p className="text-gray-600">En biblioteca</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Target className="w-5 h-5 text-green-600" />
+                    <span>Por Grupo Muscular</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-green-600 mb-2">8</div>
+                  <p className="text-gray-600">Grupos diferentes</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <Zap className="w-5 h-5 text-yellow-600" />
+                    <span>Más Usados</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-yellow-600 mb-2">15</div>
+                  <p className="text-gray-600">En rutinas activas</p>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center space-x-2">
+                    <TrendingUp className="w-5 h-5 text-purple-600" />
+                    <span>Nuevos esta semana</span>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-3xl font-bold text-purple-600 mb-2">3</div>
+                  <p className="text-gray-600">Ejercicios agregados</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Categorías de Ejercicios */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Ejercicios por Grupo Muscular</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  {[
+                    { name: "Pecho", count: 12, color: "bg-red-100 text-red-700", icon: "💪" },
+                    { name: "Espalda", count: 15, color: "bg-blue-100 text-blue-700", icon: "🏋️" },
+                    { name: "Piernas", count: 18, color: "bg-green-100 text-green-700", icon: "🦵" },
+                    { name: "Hombros", count: 10, color: "bg-yellow-100 text-yellow-700", icon: "💪" },
+                    { name: "Brazos", count: 14, color: "bg-purple-100 text-purple-700", icon: "💪" },
+                    { name: "Abdomen", count: 8, color: "bg-orange-100 text-orange-700", icon: "🔥" },
+                    { name: "Cardio", count: 6, color: "bg-pink-100 text-pink-700", icon: "❤️" },
+                    { name: "Cuerpo Completo", count: 5, color: "bg-indigo-100 text-indigo-700", icon: "🎯" },
+                  ].map((category, index) => (
+                    <div key={index} className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-2xl">{category.icon}</span>
+                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${category.color}`}>
+                          {category.count}
+                        </span>
+                      </div>
+                      <h3 className="font-semibold text-gray-900">{category.name}</h3>
+                      <p className="text-sm text-gray-600">ejercicios</p>
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Ejercicios Recientes */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Ejercicios Más Recientes</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {ejercicios?.slice(0, 5).map((ejercicio: any, index: number) => (
+                    <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                      <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                          <Dumbbell className="w-6 h-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold text-gray-900">{ejercicio.nombre}</h3>
+                          <div className="flex items-center space-x-2">
+                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                              ejercicio.dificultad === 'principiante' ? 'bg-green-100 text-green-700' :
+                              ejercicio.dificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
+                              'bg-red-100 text-red-700'
+                            }`}>
+                              {ejercicio.dificultad}
+                            </span>
+                            <span className="text-sm text-gray-600">{ejercicio.parteCuerpo}</span>
+                          </div>
+                        </div>
+                      </div>
+                      <ChevronRight className="w-5 h-5 text-gray-400" />
+                    </div>
+                  )) || (
+                    <div className="text-center py-8">
+                      <Dumbbell className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+                      <p className="text-gray-500">No hay ejercicios disponibles</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+
+        {/* Messages Tab */}
+        {activeTab === 'messages' && (
+          <section className="px-4 mb-6">
+            <h3 className="text-lg font-bold text-gray-900 mb-4">Mensajes</h3>
+            {/* Aquí puedes mostrar la lista de mensajes */}
+            <p>Lista de mensajes aquí...</p>
+          </section>
+        )}
 
 
         {/* Conversaciones recientes */}
@@ -317,7 +664,7 @@ export default function TrainerDashboard() {
                       <div className="flex items-center space-x-2">
                         {conv.mensajesNoLeidos > 0 && (
                           <Badge className="bg-red-100 text-red-700 border-red-200">
-                            <MessageCircle className="w-3 h-3 mr-1" />
+                            <MessageCircle className="w-3 h-3 mr-1"/><replit_final_file>
                             Nuevo
                           </Badge>
                         )}

@@ -28,7 +28,7 @@ const categoriaSchema = z.object({
 const ejercicioSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
   categoriaId: z.number().min(1, "Selecciona una categoría"),
-  parteCuerpo: z.string().min(1, "Selecciona parte del cuerpo"),
+  parteCuerpo: z.string().min(1, "Selecciona grupo muscular"),
   dificultad: z.string().min(1, "Selecciona dificultad"),
   equipamiento: z.string().min(1, "Selecciona equipamiento"),
   descripcion: z.string().optional(),
@@ -552,21 +552,24 @@ export default function TrainerExercises() {
                           name="parteCuerpo"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel>Parte del cuerpo</FormLabel>
+                              <FormLabel>Grupo Muscular</FormLabel>
                               <Select onValueChange={field.onChange} value={field.value}>
                                 <FormControl>
                                   <SelectTrigger>
-                                    <SelectValue placeholder="Selecciona" />
+                                    <SelectValue placeholder="Selecciona grupo muscular" />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  <SelectItem value="pecho">Pecho</SelectItem>
-                                  <SelectItem value="espalda">Espalda</SelectItem>
-                                  <SelectItem value="brazos">Brazos</SelectItem>
-                                  <SelectItem value="piernas">Piernas</SelectItem>
-                                  <SelectItem value="abdomen">Abdomen</SelectItem>
-                                  <SelectItem value="cardio">Cardio</SelectItem>
-                                  <SelectItem value="cuerpo_completo">Cuerpo completo</SelectItem>
+                                  <SelectItem value="pecho">💪 Pecho</SelectItem>
+                                  <SelectItem value="espalda">🏋️ Espalda</SelectItem>
+                                  <SelectItem value="piernas">🦵 Piernas</SelectItem>
+                                  <SelectItem value="hombros">💪 Hombros</SelectItem>
+                                  <SelectItem value="brazos">💪 Brazos</SelectItem>
+                                  <SelectItem value="abdomen">🔥 Abdomen</SelectItem>
+                                  <SelectItem value="cardio">❤️ Cardio</SelectItem>
+                                  <SelectItem value="cuerpo_completo">🎯 Cuerpo Completo</SelectItem>
+                                  <SelectItem value="gluteos">🍑 Glúteos</SelectItem>
+                                  <SelectItem value="pantorrillas">🦵 Pantorrillas</SelectItem>
                                 </SelectContent>
                               </Select>
                               <FormMessage />
@@ -783,7 +786,22 @@ export default function TrainerExercises() {
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-2 text-sm">
-                        <p><strong>Parte del cuerpo:</strong> {ejercicio.parteCuerpo}</p>
+                        <div className="flex items-center space-x-2">
+                          <strong>Grupo muscular:</strong>
+                          <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                            {ejercicio.parteCuerpo === 'pecho' && '💪 Pecho'}
+                            {ejercicio.parteCuerpo === 'espalda' && '🏋️ Espalda'}
+                            {ejercicio.parteCuerpo === 'piernas' && '🦵 Piernas'}
+                            {ejercicio.parteCuerpo === 'hombros' && '💪 Hombros'}
+                            {ejercicio.parteCuerpo === 'brazos' && '💪 Brazos'}
+                            {ejercicio.parteCuerpo === 'abdomen' && '🔥 Abdomen'}
+                            {ejercicio.parteCuerpo === 'cardio' && '❤️ Cardio'}
+                            {ejercicio.parteCuerpo === 'cuerpo_completo' && '🎯 Cuerpo Completo'}
+                            {ejercicio.parteCuerpo === 'gluteos' && '🍑 Glúteos'}
+                            {ejercicio.parteCuerpo === 'pantorrillas' && '🦵 Pantorrillas'}
+                            {!['pecho', 'espalda', 'piernas', 'hombros', 'brazos', 'abdomen', 'cardio', 'cuerpo_completo', 'gluteos', 'pantorrillas'].includes(ejercicio.parteCuerpo) && ejercicio.parteCuerpo}
+                          </span>
+                        </div>
                         <p><strong>Equipamiento:</strong> {ejercicio.equipamiento}</p>
                         {ejercicio.calorias && (
                           <p><strong>Calorías:</strong> {ejercicio.calorias}/min</p>
@@ -792,7 +810,7 @@ export default function TrainerExercises() {
                           <p><strong>Duración:</strong> {ejercicio.duracion} min</p>
                         )}
                         {ejercicio.descripcion && (
-                          <p className="text-gray-600">{ejercicio.descripcion}</p>
+                          <p className="text-gray-600 mt-2">{ejercicio.descripcion}</p>
                         )}
                       </div>
                     </CardContent>
