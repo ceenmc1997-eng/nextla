@@ -1,9 +1,8 @@
-
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, Send, Paperclip, Image, Video, X, Download, Mic } from "lucide-react";
+import { ArrowLeft, Send, Paperclip, Image, Video, X, Download } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useWebSocket } from "@/hooks/use-websocket";
@@ -119,14 +118,13 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     // Validar tipos permitidos
     const allowedTypes = [
       'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
-      'video/mp4', 'video/mov', 'video/avi', 'video/webm',
-      'audio/mpeg', 'audio/wav', 'audio/mp3', 'audio/ogg'
+      'video/mp4', 'video/mov', 'video/avi', 'video/webm'
     ];
 
     if (!allowedTypes.includes(file.type)) {
       toast({
         title: "Tipo de archivo no permitido",
-        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP), videos (MP4, MOV, AVI, WebM) y audios (MP3, WAV, OGG)",
+        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP) y videos (MP4, MOV, AVI, WebM)",
         variant: "destructive"
       });
       return;
@@ -328,24 +326,9 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                               </div>
                             )}
                           </div>
-                        ) : (msg.tipo === "audio" || (msg.archivoUrl && msg.archivoUrl.match(/\.(mp3|wav|m4a|webm|ogg)$/i))) ? (
-                          <div className="mb-2 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
-                            <audio 
-                              src={msg.archivoUrl} 
-                              controls 
-                              className="w-full"
-                            />
-                            {msg.nombreArchivo && (
-                              <p className="text-xs mt-2 opacity-75 flex items-center">
-                                <Mic className="w-3 h-3 mr-1" />
-                                {msg.nombreArchivo}
-                                {msg.tamañoArchivo && (
-                                  <span className="ml-2">({formatFileSize(msg.tamañoArchivo)})</span>
-                                )}
-                              </p>
-                            )}
-                          </div>
-                        ) : msg.mensaje && (
+                        )}
+
+                        {msg.mensaje && (
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.mensaje}</p>
                         )}
                       </div>
@@ -398,7 +381,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/*,audio/*"
+              accept="image/*,video/*"
               onChange={handleFileSelect}
               className="hidden"
             />

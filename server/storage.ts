@@ -169,7 +169,7 @@ export class MemStorage implements IStorage {
     Array.from(this.mensajes.entries()).forEach(([id, mensaje]) => {
       if (mensaje.fechaEnvio < hace15Dias) {
         this.mensajes.delete(id);
-        console.log("Mensaje " + id + " eliminado automaticamente por antiguedad");
+        console.log(`Mensaje ${id} eliminado automáticamente por antigüedad`);
       }
     });
   }
@@ -539,17 +539,19 @@ export class MemStorage implements IStorage {
     if (insertUser.rol !== "entrenador") {
       const entrenadorId = 999; // ID del entrenador principal
 
-      // Mensaje profesional de bienvenida único
-      const mensajeBienvenida = "Bienvenido a NextLevel Fitness. Soy tu entrenador personal certificado y estaré acompañándote en tu proceso de transformación. He revisado tu perfil y estoy preparando un plan personalizado que se adapte a tus objetivos y necesidades específicas. Estoy aquí para resolver cualquier duda y apoyarte en cada paso de tu camino hacia una vida más saludable.";
+      // Initial trainer message
+      await this.iniciarConversacionConUsuario(
+        entrenadorId,
+        id,
+        `¡Hola ${insertUser.nombre}! Soy tu entrenador personal. Estoy aquí para ayudarte a alcanzar tus objetivos fitness.`
+      );
 
-      // Crear mensaje inicial
-      await this.createMensaje({
-        conversacionId: id + "-999",
-        remitenteId: 999,
-        destinatarioId: id,
-        mensaje: mensajeBienvenida,
-        tipo: "texto"
-      });
+      // Second trainer message based on user objective
+      await this.iniciarConversacionConUsuario(
+        entrenadorId,
+        id,
+        `He revisado tu perfil y veo que quieres ${insertUser.objetivo}. Te ayudaré a crear un plan personalizado.`
+      );
     }
 
     return user;
@@ -805,7 +807,7 @@ export class MemStorage implements IStorage {
       })
       .sort((a, b) => a.fechaEnvio.getTime() - b.fechaEnvio.getTime());
 
-    console.log("Retornando " + mensajesFiltrados.length + " mensajes para conversacion " + conversacionId);
+    console.log(`Recuperando ${mensajesFiltrados.length} mensajes para conversación ${conversacionId}`);
     return mensajesFiltrados;
   }
 
@@ -881,7 +883,7 @@ export class MemStorage implements IStorage {
   }
 
   async iniciarConversacionConUsuario(entrenadorId: number, usuarioId: number, mensajeInicial: string) {
-    const conversacionId = usuarioId + "-" + entrenadorId;
+    const conversacionId = `${usuarioId}-${entrenadorId}`;
 
     // Crear mensaje inicial del entrenador
     const nuevoMensaje = await this.createMensaje({
@@ -1161,8 +1163,8 @@ export class MemStorage implements IStorage {
         sesionHoy.tiempoEnSesion += 60;
         this.sesionesUsuario.set(sesionHoy.id, sesionHoy);
 
-        const tipoConexion = esRecuperacion ? "recuperacion de fin de semana" : "dia activo";
-        console.log("Dia marcado como activo (" + tipoConexion + ") para usuario " + usuarioId);
+        const tipoConexion = esRecuperacion ? "recuperación de fin de semana" : "día activo";
+        console.log(`Día marcado como activo (${tipoConexion}) para usuario ${usuarioId}`);
       } else {
         // Registrar la sesión sin marcar como día activo
         if (!sesionHoy) {
@@ -1177,7 +1179,7 @@ export class MemStorage implements IStorage {
            };
            this.sesionesUsuario.set(id, sesionHoy);
         }
-        console.log("Sesion registrada sin dia activo para usuario " + usuarioId + " (fin de semana sin recuperacion)");
+        console.log(`Sesión registrada sin día activo para usuario ${usuarioId} (fin de semana sin recuperación)`);
       }
     }
   }
