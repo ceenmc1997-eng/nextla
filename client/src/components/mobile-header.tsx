@@ -24,8 +24,13 @@ const getFirstName = (fullName: string) => {
 export default function MobileHeader({ user }: MobileHeaderProps) {
   const { logoutMutation } = useAuth();
 
-  const handleLogout = () => {
-    logoutMutation.mutate();
+  const handleLogout = async () => {
+    try {
+      await logoutMutation.mutateAsync();
+      // La redirección se maneja automáticamente en el AuthContext
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error);
+    }
   };
 
   return (
@@ -51,6 +56,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
             className="relative h-10 w-10 rounded-full bg-red-50 hover:bg-red-100 transition-colors"
             onClick={handleLogout}
             title="Cerrar sesión"
+            disabled={logoutMutation.isPending}
           >
             <Power className="w-5 h-5 text-red-600" />
           </Button>
