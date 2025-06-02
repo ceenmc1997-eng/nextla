@@ -1216,12 +1216,14 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                         )}
 
                         {msg.tipo === "video" && msg.archivoUrl && (
-                          <div className="mb-2">
+                          <div className="mb-2 relative">
                             <video 
                               src={msg.archivoUrl} 
                               controls 
                               className="rounded-lg max-w-full h-auto"
                               style={{ maxHeight: '200px' }}
+                              preload="metadata"
+                              playsInline
                             >
                               Tu navegador no soporta videos
                             </video>
@@ -1280,6 +1282,11 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
 
                         {msg.mensaje && !msg.tipo.match(/^(imagen|video)$/) && (
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.mensaje}</p>
+                        )}
+                        
+                        {/* Solo mostrar mensaje para videos si hay contenido adicional al nombre del archivo */}
+                        {msg.tipo === "video" && msg.mensaje && msg.mensaje !== msg.nombreArchivo && msg.mensaje.trim() !== "" && (
+                          <p className="text-sm whitespace-pre-wrap break-words mt-2">{msg.mensaje}</p>
                         )}
                       </div>
                       <p className={`text-xs text-muted-foreground mt-1 ${isUser ? "text-right" : "text-left"}`}>
