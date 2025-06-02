@@ -591,9 +591,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const fileUrl = `/uploads/chat/${req.file.filename}`;
+      let tipo = 'archivo';
+      if (req.file.mimetype.startsWith('image/')) {
+        tipo = 'imagen';
+      } else if (req.file.mimetype.startsWith('video/')) {
+        tipo = 'video';
+      } else if (req.file.mimetype.startsWith('audio/')) {
+        tipo = 'audio';
+      }
+
       res.json({ 
         url: fileUrl,
-        tipo: req.file.mimetype.startsWith('image/') ? 'imagen' : 'video',
+        tipo: tipo,
         nombre: req.file.originalname,
         tamaño: req.file.size
       });

@@ -23,7 +23,7 @@ interface Mensaje {
   remitenteId: number;
   destinatarioId: number;
   mensaje?: string;
-  tipo: "texto" | "imagen" | "video";
+  tipo: "texto" | "imagen" | "video" | "audio";
   archivoUrl?: string;
   nombreArchivo?: string;
   tamañoArchivo?: number;
@@ -118,13 +118,14 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     // Validar tipos permitidos
     const allowedTypes = [
       'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp',
-      'video/mp4', 'video/mov', 'video/avi', 'video/webm'
+      'video/mp4', 'video/mov', 'video/avi', 'video/webm',
+      'audio/mpeg', 'audio/wav', 'audio/m4a', 'audio/webm', 'audio/ogg'
     ];
 
     if (!allowedTypes.includes(file.type)) {
       toast({
         title: "Tipo de archivo no permitido",
-        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP) y videos (MP4, MOV, AVI, WebM)",
+        description: "Solo se permiten imágenes (JPEG, PNG, GIF, WebP), videos (MP4, MOV, AVI, WebM) y audios (MP3, WAV, M4A, WebM, OGG)",
         variant: "destructive"
       });
       return;
@@ -139,7 +140,9 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
         setPreviewUrl(e.target?.result as string);
       };
       reader.readAsDataURL(file);
-    } else {
+    } else if (file.type.startsWith('video/')) {
+      setPreviewUrl(null);
+    } else if (file.type.startsWith('audio/')) {
       setPreviewUrl(null);
     }
   };
@@ -328,6 +331,34 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                           </div>
                         )}
 
+                        {(msg.tipo === "audio" || (msg.archivoUrl && msg.archivoUrl.match(/\.(mp3|wav|m4a|webm|ogg)$/i))) && (
+                          <div className="mb-2 bg-gray-50 dark:bg-gray-800 rounded-lg p-3">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span className="text-blue-600 text-sm">🎵</span>
+                              </div>
+                              <div className="flex-1">
+                                <audio 
+                                  src={msg.archivoUrl} 
+                                  controls 
+                                  className="w-full max-w-xs"
+                                  preload="metadata"
+                                >
+                                  Tu navegador no soporta audio
+                                </audio>
+                              </div>
+                            </div>
+                            {msg.nombreArchivo && (
+                              <div className="flex items-center justify-between mt-2">
+                                <p className="text-xs text-gray-600 dark:text-gray-400">{msg.nombreArchivo}</p>
+                                {msg.tamañoArchivo && (
+                                  <p className="text-xs text-gray-500">{formatFileSize(msg.tamañoArchivo)}</p>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         {msg.mensaje && (
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.mensaje}</p>
                         )}
@@ -381,7 +412,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/*"
+              accept="image/*,video/*,audio/*"
               onChange={handleFileSelect}
               className="hidden"
             />
