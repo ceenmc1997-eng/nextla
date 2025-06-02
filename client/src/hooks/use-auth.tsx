@@ -42,29 +42,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const loginMutation = useMutation({
-    mutationFn: async (credentials: LoginData) => {
-      try {
-        const res = await apiRequest("POST", "/api/login", credentials);
-        if (!res.ok) {
-          const errorText = await res.text();
-          throw new Error(errorText || "Error de autenticación");
-        }
-        return await res.json();
-      } catch (error) {
-        console.error("Login error:", error);
-        throw error;
+    mutationFn: async (data: LoginData) => {
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Error en el login");
+      }
+
+      const user = await response.json();
+      return user;
+    },
+    onSuccess: (user) => {
+      // Solo actualizar el cache si el login es exitoso y no hay problemas de rol
+      if (user && user.id) {
+        queryClient.setQueryData(["/api/user"], user);
+        queryClient.invalidateQueries({ queryKey: ["/api/user"] });
       }
     },
-    onSuccess: (user: SelectUser) => {
-      queryClient.setQueryData(["/api/user"], user);
-    },
-    onError: (error: Error) => {
-      console.error("Login mutation error:", error);
-      toast({
-        title: "Error de inicio de sesión",
-        description: error.message || "No se pudo iniciar sesión",
-        variant: "destructive",
-      });
+    onError: () => {
+      // En caso de error, limpiar cualquier estado de usuario
+      queryClient.setQueryData(["/api/user"], null);
     },
   });
 
