@@ -400,17 +400,27 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
   // Función helper para detectar si es archivo de audio
   const isAudioFile = (msg: Mensaje) => {
     if (msg.tipo === "audio") return true;
-    if (!msg.archivoUrl) return false;
+    if (!msg.archivoUrl && !msg.nombreArchivo) return false;
     
-    // Verificar por extensión de archivo
-    const audioExtensions = /\.(mp3|wav|m4a|webm|ogg|aac)$/i;
-    if (audioExtensions.test(msg.archivoUrl)) return true;
+    // Verificar por extensión de archivo en la URL
+    const audioExtensions = /\.(mp3|wav|m4a|webm|ogg|aac|opus)$/i;
+    if (msg.archivoUrl && audioExtensions.test(msg.archivoUrl)) return true;
     
-    // Verificar por nombre de archivo (para grabaciones)
-    if (msg.nombreArchivo && (
-      msg.nombreArchivo.includes('grabacion-') || 
-      audioExtensions.test(msg.nombreArchivo)
-    )) return true;
+    // Verificar por nombre de archivo (para grabaciones y archivos subidos)
+    if (msg.nombreArchivo) {
+      if (msg.nombreArchivo.includes('grabacion-') || audioExtensions.test(msg.nombreArchivo)) {
+        return true;
+      }
+    }
+    
+    // Verificar si la URL contiene "chat" y podría ser un archivo de audio
+    if (msg.archivoUrl && msg.archivoUrl.includes('/uploads/chat/')) {
+      // Si no tiene extensión clara, pero está en la carpeta de chat, podría ser audio
+      const fileName = msg.archivoUrl.split('/').pop() || '';
+      if (fileName.includes('chat-') && msg.tipo === 'audio') {
+        return true;
+      }
+    }
     
     return false;
   };
@@ -556,7 +566,6 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                               </div>
                               <div className="flex-1">
                                 <audio 
-                                  src={msg.archivoUrl} 
                                   controls 
                                   className={`w-full max-w-xs ${isUser ? 'audio-inverted' : ''}`}
                                   preload="metadata"
@@ -567,16 +576,26 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                                   }}
                                   onError={(e) => {
                                     console.error('Error al cargar audio:', msg.archivoUrl);
-                                    console.error('Error details:', e);
+                                    console.error('Error details:', e.target);
                                   }}
                                   onLoadedData={() => {
                                     console.log('Audio cargado correctamente:', msg.archivoUrl);
                                   }}
+                                  onCanPlay={() => {
+                                    console.log('Audio listo para reproducir:', msg.archivoUrl);
+                                  }}
                                 >
+                                  <source src={msg.archivoUrl} type="audio/webm;codecs=opus" />
                                   <source src={msg.archivoUrl} type="audio/webm" />
                                   <source src={msg.archivoUrl} type="audio/wav" />
-                                  <source src={msg.archivoUrl} type="audio/mp3" />
-                                  Tu navegador no soporta audio
+                                  <source src={msg.archivoUrl} type="audio/mpeg" />
+                                  <source src={msg.archivoUrl} type="audio/mp4" />
+                                  <source src={msg.archivoUrl} type="audio/m4a" />
+                                  <source src={msg.archivoUrl} type="audio/ogg" />
+                                  Tu navegador no soporta la reproducción de audio. 
+                                  <a href={msg.archivoUrl} download={msg.nombreArchivo || 'audio.webm'}>
+                                    Descargar archivo de audio
+                                  </a>
                                 </audio>
                               </div>
                             </div>

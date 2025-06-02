@@ -66,7 +66,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         'video/x-msvideo', 'video/3gpp', 'video/3gpp2', 'video/x-ms-wmv',
         'video/mp2t', 'video/mpeg', 'video/ogg'
       ];
-      const allowedAudioTypes = ['audio/webm', 'audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/m4a'];
+      const allowedAudioTypes = ['audio/webm', 'audio/mp3', 'audio/mpeg', 'audio/wav', 'audio/ogg', 'audio/m4a', 'audio/x-m4a', 'audio/mp4', 'audio/aac', 'audio/opus'];
       const allowedDocumentTypes = [
         'application/pdf', 
         'text/plain', 
@@ -636,7 +636,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           tipo = 'imagen';
         } else if (req.file.mimetype.startsWith('video/')) {
           tipo = 'video';
-        } else if (req.file.mimetype.startsWith('audio/')) {
+        } else if (req.file.mimetype.startsWith('audio/') || req.file.originalname.includes('grabacion-')) {
           tipo = 'audio';
         } else if (req.file.mimetype === 'application/pdf' || 
                    req.file.mimetype === 'text/plain' || 
@@ -645,6 +645,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
                    req.file.mimetype === 'application/vnd.ms-excel' ||
                    req.file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
           tipo = 'documento';
+        }
+
+        // Detectar audio por extensión si el MIME type no es claro
+        const audioExtensions = /\.(mp3|wav|m4a|webm|ogg|aac|opus)$/i;
+        if (audioExtensions.test(req.file.originalname)) {
+          tipo = 'audio';
         }
 
         const response = { 
