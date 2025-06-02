@@ -29,8 +29,35 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
   // Configurar el audio cuando cambia la URL
   useEffect(() => {
     if (audioRef.current && audioUrl) {
+      // Resetear estados
+      setIsLoaded(false);
+      setIsPlaying(false);
+      setCurrentTime(0);
+      setDuration(0);
+      
+      // Configurar el audio
       audioRef.current.src = audioUrl;
+      audioRef.current.preload = 'auto';
       audioRef.current.load();
+      
+      // Forzar la carga en dispositivos móviles
+      const loadAudio = async () => {
+        try {
+          if (audioRef.current) {
+            await audioRef.current.load();
+            // Pequeña pausa para asegurar que se carga
+            setTimeout(() => {
+              if (audioRef.current && audioRef.current.readyState >= 2) {
+                setIsLoaded(true);
+              }
+            }, 500);
+          }
+        } catch (error) {
+          console.error('Error cargando audio:', error);
+        }
+      };
+      
+      loadAudio();
     }
   }, [audioUrl]);
 
@@ -44,14 +71,33 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
       } else {
         // Asegurar que el audio esté cargado
         if (!isLoaded) {
-          await audioRef.current.load();
+          audioRef.current.load();
+          // Esperar un poco para que se cargue en móviles
+          await new Promise(resolve => setTimeout(resolve, 100));
         }
-        await audioRef.current.play();
-        setIsPlaying(true);
+        
+        // Configurar el audio para móviles antes de reproducir
+        audioRef.current.preload = 'auto';
+        audioRef.current.volume = 1.0;
+        
+        // Intentar reproducir con manejo específico para móviles
+        const playPromise = audioRef.current.play();
+        
+        if (playPromise !== undefined) {
+          await playPromise;
+          setIsPlaying(true);
+        }
       }
     } catch (error) {
       console.error('Error al reproducir audio:', error);
       setIsPlaying(false);
+      
+      // Mostrar alerta específica para móviles
+      toast({
+        title: "Error de reproducción",
+        description: "No se pudo reproducir el audio. Inténtalo de nuevo.",
+        variant: "destructive"
+      });
     }
   };
 
@@ -64,16 +110,22 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
 
   return (
     <div className="flex items-center space-x-3 w-full max-w-xs">
-      {/* Botón de play/pause */}
+      {/* Botón de play/pause con indicador de carga */}
       <button
         onClick={togglePlayPause}
+        disabled={!isLoaded}
         className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-          isUser 
-            ? 'bg-white/20 hover:bg-white/30 text-white' 
-            : 'bg-green-100 hover:bg-green-200 text-green-600'
+          !isLoaded 
+            ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+            : isUser 
+              ? 'bg-white/20 hover:bg-white/30 text-white' 
+              : 'bg-green-100 hover:bg-green-200 text-green-600'
         }`}
+        title={!isLoaded ? 'Cargando audio...' : isPlaying ? 'Pausar' : 'Reproducir'}
       >
-        {isPlaying ? (
+        {!isLoaded ? (
+          <div className="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin" />
+        ) : isPlaying ? (
           <Square className="w-4 h-4" />
         ) : (
           <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
@@ -117,15 +169,25 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
         </span>
       </div>
 
-      {/* Audio element */}
+      {/* Audio element optimizado para móviles */}
       <audio
         ref={audioRef}
-        preload="metadata"
+        preload="auto"
+        playsInline
+        webkit-playsinline="true"
+        controls={false}
+        style={{ display: 'none' }}
         onLoadedMetadata={() => {
           if (audioRef.current && !isNaN(audioRef.current.duration)) {
             setDuration(audioRef.current.duration);
             setIsLoaded(true);
           }
+        }}
+        onLoadedData={() => {
+          setIsLoaded(true);
+        }}
+        onCanPlayThrough={() => {
+          setIsLoaded(true);
         }}
         onTimeUpdate={() => {
           if (audioRef.current) {
@@ -150,7 +212,21 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
         onCanPlay={() => {
           setIsLoaded(true);
         }}
-      />
+        onSuspend={() => {
+          console.log('Audio suspendido');
+        }}
+        onStalled={() => {
+          console.log('Audio estancado');
+        }}
+      >
+        <source src={audioUrl} type="audio/webm" />
+        <source src={audioUrl} type="audio/wav" />
+        <source src={audioUrl} type="audio/mpeg" />
+        <source src={audioUrl} type="audio/mp4" />
+        <source src={audioUrl} type="audio/m4a" />
+        <source src={audioUrl} type="audio/ogg" />
+        Tu navegador no soporta el elemento audio.
+      </audio>
     </div>
   );
 };
