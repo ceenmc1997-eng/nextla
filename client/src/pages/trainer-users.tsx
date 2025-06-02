@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useWebSocket } from "@/hooks/use-websocket";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import MobileHeader from "@/components/mobile-header";
@@ -121,24 +120,8 @@ export default function TrainerUsersPage() {
       return response;
     },
     enabled: !!user,
-    refetchInterval: 3000, // Actualizar cada 3 segundos
-    refetchIntervalInBackground: true,
-    staleTime: 0, // Considerar datos como obsoletos inmediatamente
+    refetchInterval: 5000, // Actualizar cada 5 segundos
   });
-
-  // WebSocket para actualizaciones en tiempo real
-  const { lastMessage } = useWebSocket(user?.id);
-
-  // Actualizar conteos cuando llegan nuevos mensajes via WebSocket
-  useEffect(() => {
-    if (lastMessage && lastMessage.type === "new_message") {
-      console.log("Nuevo mensaje detectado via WebSocket, invalidando queries...");
-      // Invalidar inmediatamente la query de mensajes no leídos
-      queryClient.invalidateQueries({
-        queryKey: ["/api/mensajes/no-leidos-todos"]
-      });
-    }
-  }, [lastMessage, queryClient]);
 
   // Filtrar usuarios (solo mostrar usuarios, no entrenadores)
   const filteredUsers = usuarios.filter(usuario => {
@@ -516,42 +499,6 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0 }: User
                 Registrado {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Barra de estado de mensajes profesional */}
-        <div className="mt-3 mb-1 mx-4">
-          <div className={`h-2 w-full rounded-full transition-all duration-500 ${
-            unreadCount > 0 
-              ? 'bg-gradient-to-r from-red-500 via-red-400 to-red-600 shadow-sm' 
-              : 'bg-gradient-to-r from-gray-200 to-gray-300'
-          }`}>
-            {unreadCount > 0 && (
-              <div className="h-full bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse rounded-full"></div>
-            )}
-          </div>
-        </div>
-        
-        {/* Indicador de mensajes mejorado */}
-        <div className={`mx-4 mb-4 px-4 py-3 text-center text-xs font-semibold transition-all duration-300 rounded-lg ${
-          unreadCount > 0 
-            ? 'bg-gradient-to-r from-red-50 via-red-25 to-red-50 text-red-700 border border-red-200/50' 
-            : 'bg-gradient-to-r from-gray-50 to-gray-100 text-gray-500 border border-gray-200/50'
-        }`}>
-          <div className="flex items-center justify-center space-x-2">
-            {unreadCount > 0 ? (
-              <>
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-sm"></div>
-                <span>{unreadCount} mensaje{unreadCount > 1 ? 's' : ''} sin responder</span>
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse shadow-sm"></div>
-              </>
-            ) : (
-              <>
-                <div className="w-2 h-2 bg-green-400 rounded-full shadow-sm"></div>
-                <span>Sin mensajes pendientes</span>
-                <div className="w-2 h-2 bg-green-400 rounded-full shadow-sm"></div>
-              </>
-            )}
           </div>
         </div>
       </CardContent>
@@ -1110,13 +1057,28 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
               {/* Menú de Acciones Horizontal */}
               <div className="border-t border-gray-200 pt-4">
-                <Button
-                  className="w-full h-12 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white"
-                  onClick={onChat}
-                >
-                  <MessageCircle className="w-4 h-4" />
-                  <span className="font-medium">Chat</span>
-                </Button>
+                <div className="flex space-x-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 h-12 flex items-center justify-center space-x-2 border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300"
+                    onClick={() => {
+                      // Ya estamos en el modal de ver perfil, podemos cerrar
+                      onClose();
+                    }}
+                  >
+                    <Eye className="w-4 h-4" />
+                    <span className="font-medium">Ver Perfil</span>
+                  </Button>
+
+                  <Button
+                    className="flex-1 h-12 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white"
+                    onClick={onChat}
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span className="font-medium">Chat</span>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

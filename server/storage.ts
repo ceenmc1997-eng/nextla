@@ -807,7 +807,7 @@ export class MemStorage implements IStorage {
         // Agregar timestamp para compatibilidad con frontend
         (mensaje as any).timestamp = mensaje.fechaEnvio.toISOString();
         return mensaje;
-            })
+      })
       .sort((a, b) => a.fechaEnvio.getTime() - b.fechaEnvio.getTime());
 
     console.log(`Recuperando ${mensajesFiltrados.length} mensajes para conversación ${conversacionId}`);
@@ -1301,35 +1301,15 @@ export class MemStorage implements IStorage {
     return null;
   }
 
-  
   async getMensajesNoLeidosTodos(entrenadorId: number): Promise<Record<number, number>> {
-    try {
-      const result: Record<number, number> = {};
-
-      // Obtener todos los usuarios (excluyendo entrenadores)
-      const usuarios = Array.from(this.users.values()).filter(u => u.rol === "usuario");
-
-      for (const usuario of usuarios) {
-        const conversacionId = `${usuario.id}-${entrenadorId}`;
-        const mensajesNoLeidos = Array.from(this.mensajes.values()).filter(m => 
-          m.conversacionId === conversacionId && 
-          m.remitenteId === usuario.id && 
-          !m.leido
-        );
-        result[usuario.id] = mensajesNoLeidos.length;
-
-        // Log para debug
-        if (mensajesNoLeidos.length > 0) {
-          console.log(`Usuario ${usuario.id} tiene ${mensajesNoLeidos.length} mensajes no leídos`);
-        }
+    const result: Record<number, number> = {};
+    Array.from(this.mensajes.values()).forEach(mensaje => {
+      if (mensaje.destinatarioId === entrenadorId && !mensaje.leido) {
+        const remitenteId = mensaje.remitenteId;
+        result[remitenteId] = (result[remitenteId] || 0) + 1;
       }
-
-      console.log("Conteos de mensajes no leídos:", result);
-      return result;
-    } catch (error) {
-      console.error("Error en getMensajesNoLeidosTodos:", error);
-      return {};
-    }
+    });
+    return result;
   }
 }
 
