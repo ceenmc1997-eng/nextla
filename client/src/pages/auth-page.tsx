@@ -77,6 +77,9 @@ export default function AuthPage() {
         
         // Cambiar a la pestaña de entrenador automáticamente
         setActiveTab("trainer");
+        
+        // Limpiar el formulario de usuario
+        loginForm.reset();
         return;
       }
     } catch (error) {
@@ -105,6 +108,9 @@ export default function AuthPage() {
         
         // Cambiar a la pestaña de usuario automáticamente
         setActiveTab("login");
+        
+        // Limpiar el formulario de entrenador
+        trainerLoginForm.reset();
         return;
       }
     } catch (error) {
