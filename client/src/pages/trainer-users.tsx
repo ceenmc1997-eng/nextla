@@ -501,6 +501,22 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0 }: User
             </div>
           </div>
         </div>
+
+        {/* Barra de estado de mensajes */}
+        <div className={`h-1 w-full ${unreadCount > 0 ? 'bg-red-500' : 'bg-gray-200'} transition-colors duration-300`}>
+        </div>
+        
+        {/* Indicador de mensajes */}
+        <div className={`px-4 py-2 text-center text-xs font-medium ${
+          unreadCount > 0 
+            ? 'bg-red-50 text-red-700 border-t border-red-100' 
+            : 'bg-gray-50 text-gray-500 border-t border-gray-100'
+        }`}>
+          {unreadCount > 0 
+            ? `${unreadCount} mensaje${unreadCount > 1 ? 's' : ''} sin responder`
+            : 'Sin mensajes pendientes'
+          }
+        </div>
       </CardContent>
     </Card>
   );
@@ -1057,28 +1073,13 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
               {/* Menú de Acciones Horizontal */}
               <div className="border-t border-gray-200 pt-4">
-                <div className="flex space-x-3">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="flex-1 h-12 flex items-center justify-center space-x-2 border-blue-200 text-blue-600 hover:bg-blue-50 hover:border-blue-300"
-                    onClick={() => {
-                      // Ya estamos en el modal de ver perfil, podemos cerrar
-                      onClose();
-                    }}
-                  >
-                    <Eye className="w-4 h-4" />
-                    <span className="font-medium">Ver Perfil</span>
-                  </Button>
-
-                  <Button
-                    className="flex-1 h-12 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white"
-                    onClick={onChat}
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span className="font-medium">Chat</span>
-                  </Button>
-                </div>
+                <Button
+                  className="w-full h-12 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white"
+                  onClick={onChat}
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span className="font-medium">Chat</span>
+                </Button>
               </div>
             </div>
           </div>
