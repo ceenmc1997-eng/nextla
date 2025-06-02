@@ -10,7 +10,7 @@ import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import TrainerDashboard from "@/pages/trainer-dashboard";
-import TrainerDashboardNew from "@/pages/trainer-dashboard-new";
+import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
 import TrainerUsersPage from "@/pages/trainer-users";
 import TrainerRoutinesPage from "@/pages/trainer-routines";
 import TrainerExercises from "@/pages/trainer-exercises";
@@ -41,7 +41,7 @@ function Router() {
       <ProtectedRoute path="/user/exercises" component={Exercises} />
       <ProtectedRoute path="/user/coach" component={CoachPage} />
 
-      <ProtectedRoute path="/trainer" component={TrainerDashboardNew} />
+      <ProtectedRoute path="/trainer" component={TrainerDashboardSimple} />
       <ProtectedRoute path="/trainer/dashboard" component={TrainerDashboard} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutinesPage} />

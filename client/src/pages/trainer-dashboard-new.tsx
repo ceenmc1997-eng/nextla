@@ -54,14 +54,14 @@ export default function TrainerDashboardNew() {
   }
 
   // Queries para obtener datos del dashboard
-  const { data: usuarios = [], isLoading: loadingUsers, error: usersError } = useQuery({
+  const { data: usuarios = [], isLoading: loadingUsers, error: usuariosError } = useQuery({
     queryKey: ["/api/usuarios"],
     enabled: !!user && user.rol === "entrenador" && user.registroCompleto,
     retry: 2,
     staleTime: 30000
   });
 
-  const { data: conversaciones = [], isLoading: loadingChats, error: conversacionesError } = useQuery({
+  const { data: conversaciones = [], error: conversacionesError } = useQuery({
     queryKey: ["/api/conversaciones"],
     enabled: !!user && user.rol === "entrenador" && user.registroCompleto,
     retry: 2,
@@ -112,10 +112,10 @@ export default function TrainerDashboardNew() {
   });
 
   // Manejar errores de carga
-  if (statsError || usersError || conversacionesError || rutinasError || ejerciciosError || categoriasError) {
+  if (statsError || usuariosError || conversacionesError || rutinasError || ejerciciosError || categoriasError) {
     console.error('Dashboard errors:', {
       statsError,
-      usersError,
+      usuariosError,
       conversacionesError,
       rutinasError,
       ejerciciosError,
