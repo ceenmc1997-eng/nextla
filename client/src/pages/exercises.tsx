@@ -138,115 +138,223 @@ export default function Exercises({ embedded = false }: ExercisesPageProps) {
 
   const ExerciseModal = () => (
     <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
-      <DialogContent className="max-w-md max-h-[90vh] p-0 overflow-hidden">
+      <DialogContent className="max-w-2xl max-h-[95vh] p-0 overflow-hidden bg-white">
         {selectedExercise && (
           <>
-            {/* Header con gradiente */}
-            <div className="bg-gradient-to-br from-blue-600 to-purple-700 text-white p-6 pb-8">
-              <DialogHeader>
-                <DialogTitle className="text-xl font-bold flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
-                    <Play className="w-6 h-6" />
+            {/* Header Hero Section */}
+            <div className="relative">
+              {/* Background with image or gradient */}
+              <div className="h-64 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 relative overflow-hidden">
+                {selectedExercise.imagenUrl ? (
+                  <>
+                    <img 
+                      src={selectedExercise.imagenUrl} 
+                      alt={selectedExercise.nombre}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                  </>
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <Dumbbell className="w-20 h-20 text-white/30" />
                   </div>
-                  <div>
-                    <div className="text-xl">{selectedExercise.nombre}</div>
-                    <div className="text-blue-100 text-sm font-normal mt-1">
-                      {selectedExercise.parteCuerpo}
+                )}
+                
+                {/* Content overlay */}
+                <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <h1 className="text-3xl font-bold mb-2">{selectedExercise.nombre}</h1>
+                      <p className="text-white/90 text-lg">{selectedExercise.parteCuerpo}</p>
+                    </div>
+                    
+                    {/* Quick stats badges */}
+                    <div className="flex flex-col gap-2">
+                      <Badge className={`${getDifficultyColor(selectedExercise.dificultad).replace('bg-', 'bg-')} bg-white/20 text-white border-white/30 backdrop-blur-sm`}>
+                        {selectedExercise.dificultad}
+                      </Badge>
+                      {selectedExercise.equipamiento && (
+                        <Badge variant="outline" className="text-white border-white/30 bg-white/10 backdrop-blur-sm">
+                          {selectedExercise.equipamiento}
+                        </Badge>
+                      )}
                     </div>
                   </div>
-                </DialogTitle>
-              </DialogHeader>
-
-              <div className="flex items-center gap-2 mt-4">
-                <Badge className={`${getDifficultyColor(selectedExercise.dificultad)} bg-white/20 text-white border-white/30`}>
-                  {selectedExercise.dificultad}
-                </Badge>
-                {selectedExercise.equipamiento && (
-                  <Badge variant="outline" className="text-white border-white/30 bg-white/10">
-                    {selectedExercise.equipamiento}
-                  </Badge>
-                )}
+                  
+                  {/* Quick metrics */}
+                  <div className="flex items-center gap-4 text-sm">
+                    {selectedExercise.duracion && (
+                      <div className="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">
+                        <Clock className="w-4 h-4" />
+                        <span>{Math.round(selectedExercise.duracion / 60)} min</span>
+                      </div>
+                    )}
+                    {selectedExercise.calorias && (
+                      <div className="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">
+                        <Flame className="w-4 h-4" />
+                        <span>{selectedExercise.calorias} cal</span>
+                      </div>
+                    )}
+                    {selectedExercise.series && (
+                      <div className="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">
+                        <Repeat className="w-4 h-4" />
+                        <span>{selectedExercise.series} series</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
 
-            <ScrollArea className="max-h-[60vh] p-6">
-              <div className="space-y-6">
-                {/* Estadísticas del ejercicio */}
-                <div className="grid grid-cols-3 gap-3">
+            {/* Content */}
+            <ScrollArea className="max-h-[60vh]">
+              <div className="p-6 space-y-8">
+                {/* Exercise Stats Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   {selectedExercise.duracion && (
-                    <div className="text-center p-4 bg-blue-50 rounded-2xl">
-                      <Clock className="w-6 h-6 text-blue-600 mx-auto mb-2" />
-                      <div className="text-lg font-bold text-blue-700">
+                    <div className="text-center p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl border border-blue-200">
+                      <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Clock className="w-6 h-6 text-white" />
+                      </div>
+                      <div className="text-2xl font-bold text-blue-700 mb-1">
                         {Math.round(selectedExercise.duracion / 60)}
                       </div>
-                      <div className="text-xs text-blue-500 font-medium">minutos</div>
+                      <div className="text-xs text-blue-600 font-medium uppercase tracking-wide">minutos</div>
                     </div>
                   )}
 
                   {selectedExercise.calorias && (
-                    <div className="text-center p-4 bg-orange-50 rounded-2xl">
-                      <Flame className="w-6 h-6 text-orange-600 mx-auto mb-2" />
-                      <div className="text-lg font-bold text-orange-700">
+                    <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl border border-orange-200">
+                      <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Flame className="w-6 h-6 text-white" />
+                      </div>
+                      <div className="text-2xl font-bold text-orange-700 mb-1">
                         {selectedExercise.calorias}
                       </div>
-                      <div className="text-xs text-orange-500 font-medium">calorías</div>
+                      <div className="text-xs text-orange-600 font-medium uppercase tracking-wide">calorías</div>
                     </div>
                   )}
 
                   {selectedExercise.series && (
-                    <div className="text-center p-4 bg-green-50 rounded-2xl">
-                      <Repeat className="w-6 h-6 text-green-600 mx-auto mb-2" />
-                      <div className="text-lg font-bold text-green-700">
+                    <div className="text-center p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-2xl border border-green-200">
+                      <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Repeat className="w-6 h-6 text-white" />
+                      </div>
+                      <div className="text-2xl font-bold text-green-700 mb-1">
                         {selectedExercise.series}
                       </div>
-                      <div className="text-xs text-green-500 font-medium">series</div>
+                      <div className="text-xs text-green-600 font-medium uppercase tracking-wide">series</div>
+                    </div>
+                  )}
+
+                  {selectedExercise.repeticiones && (
+                    <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl border border-purple-200">
+                      <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <TrendingUp className="w-6 h-6 text-white" />
+                      </div>
+                      <div className="text-2xl font-bold text-purple-700 mb-1">
+                        {selectedExercise.repeticiones}
+                      </div>
+                      <div className="text-xs text-purple-600 font-medium uppercase tracking-wide">reps</div>
                     </div>
                   )}
                 </div>
 
+                {/* Description Section */}
                 {selectedExercise.descripcion && (
-                  <div>
-                    <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                      <Target className="w-5 h-5 text-blue-600" />
-                      Descripción
-                    </h4>
-                    <p className="text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-xl">
+                  <div className="bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center">
+                        <Target className="w-5 h-5 text-white" />
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900">Descripción del Ejercicio</h3>
+                    </div>
+                    <p className="text-gray-700 leading-relaxed text-base">
                       {selectedExercise.descripcion}
                     </p>
                   </div>
                 )}
 
+                {/* Instructions Section */}
                 {selectedExercise.instrucciones && (
-                  <div>
-                    <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                      <Activity className="w-5 h-5 text-blue-600" />
-                      Instrucciones
-                    </h4>
-                    <div className="space-y-3">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200">
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                        <Activity className="w-5 h-5 text-white" />
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900">Instrucciones Paso a Paso</h3>
+                    </div>
+                    
+                    <div className="space-y-4">
                       {selectedExercise.instrucciones.split('\n').map((step: string, index: number) => (
                         step.trim() && (
-                          <div key={index} className="flex items-start gap-3 bg-gray-50 p-3 rounded-xl">
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-600 flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
+                          <div key={index} className="flex items-start gap-4 bg-white p-4 rounded-xl shadow-sm border border-blue-100">
+                            <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
                               {index + 1}
                             </div>
-                            <p className="text-gray-700 font-medium">{step.trim()}</p>
+                            <div className="flex-1">
+                              <p className="text-gray-800 font-medium leading-relaxed">{step.trim()}</p>
+                            </div>
                           </div>
                         )
                       ))}
                     </div>
                   </div>
                 )}
+
+                {/* Equipment Section */}
+                {selectedExercise.equipamiento && selectedExercise.equipamiento !== 'ninguno' && (
+                  <div className="bg-amber-50 rounded-2xl p-6 border border-amber-200">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 bg-amber-500 rounded-xl flex items-center justify-center">
+                        <Dumbbell className="w-5 h-5 text-white" />
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900">Equipamiento Necesario</h3>
+                    </div>
+                    <div className="bg-white p-4 rounded-xl border border-amber-200">
+                      <p className="text-gray-800 font-medium capitalize">{selectedExercise.equipamiento}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Category Information */}
+                {(() => {
+                  const categoria = categorias.find((c: any) => c.id === selectedExercise.categoriaId);
+                  return categoria && (
+                    <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-6 border border-purple-200">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+                          <Trophy className="w-5 h-5 text-white" />
+                        </div>
+                        <h3 className="text-xl font-bold text-gray-900">Categoría</h3>
+                      </div>
+                      <div className="bg-white p-4 rounded-xl border border-purple-200">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+                            {categoria.nombre.charAt(0)}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-gray-900">{categoria.nombre}</p>
+                            {categoria.descripcion && (
+                              <p className="text-sm text-gray-600">{categoria.descripcion}</p>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             </ScrollArea>
 
-            {/* Footer con botones */}
-            <div className="p-6 bg-gray-50 border-t">
+            {/* Action Footer */}
+            <div className="p-6 bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-200">
               <div className="flex gap-3">
-                <Button className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-3 rounded-xl shadow-lg">
+                <Button className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300">
                   <Play className="w-5 h-5 mr-2" />
-                  Iniciar Ejercicio
+                  Ver Rutinas con este Ejercicio
                 </Button>
-                <Button variant="outline" size="icon" className="rounded-xl p-3">
+                <Button variant="outline" size="icon" className="rounded-xl p-4 hover:bg-yellow-50 hover:border-yellow-300 transition-colors">
                   <Star className="w-5 h-5" />
                 </Button>
               </div>
