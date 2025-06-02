@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -50,7 +49,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
 
   // Verificar si es entrenador
   const isTrainer = user && user.rol === "entrenador";
-  
+
   // Debug logging
   useEffect(() => {
     console.log("TrainerIntercomChat - User:", user);
@@ -58,13 +57,13 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
     console.log("TrainerIntercomChat - Is trainer:", isTrainer);
     console.log("TrainerIntercomChat - Is minimized:", isMinimized);
   }, [user, isTrainer, isMinimized]);
-  
+
   // Ensure we show for trainers
   if (!user) {
     console.log("TrainerIntercomChat - No user, returning null");
     return null;
   }
-  
+
   if (user.rol !== "entrenador") {
     console.log("TrainerIntercomChat - Not trainer role, returning null. Current role:", user.rol);
     return null;
@@ -232,26 +231,27 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
   if (isMinimized) {
     console.log("TrainerIntercomChat - Rendering minimized widget");
     return (
-      <div className={cn("fixed bottom-20 right-4 z-50", className)}>
+    <div className={cn("fixed bottom-6 right-6 z-50", className)}>
+      {isMinimized ? (
+        // Burbuja flotante - SIEMPRE VISIBLE para entrenadores
         <Button
-          onClick={() => {
-            console.log("Opening trainer chat...");
-            setIsMinimized(false);
-          }}
-          className="w-16 h-16 rounded-full bg-blue-600 hover:bg-blue-700 shadow-xl flex items-center justify-center relative border-2 border-white"
-          style={{ display: 'flex' }} // Force display
+          onClick={() => setIsMinimized(false)}
+          className="w-16 h-16 rounded-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 shadow-lg hover:shadow-xl transition-all duration-200 relative border-2 border-white"
+          size="lg"
         >
-          <MessageCircle className="w-7 h-7 text-white" />
-          {(totalUnreadMessages > 0 || unreadFromMinimized > 0) && (
-            <Badge 
-              variant="destructive" 
-              className="absolute -top-2 -right-2 w-7 h-7 rounded-full p-0 flex items-center justify-center text-sm font-bold"
-            >
-              {(totalUnreadMessages || unreadFromMinimized) > 99 ? "99+" : (totalUnreadMessages || unreadFromMinimized)}
-            </Badge>
+          <MessageCircle className="w-6 h-6 text-white" />
+          {totalUnreadMessages > 0 || unreadFromMinimized > 0 && (
+            <div className="absolute -top-2 -right-2 w-6 h-6 bg-red-500 rounded-full flex items-center justify-center">
+              <span className="text-xs text-white font-medium">
+                {(totalUnreadMessages || unreadFromMinimized) > 9 ? '9+' : (totalUnreadMessages || unreadFromMinimized)}
+              </span>
+            </div>
           )}
         </Button>
-      </div>
+      ) : (
+        null
+      )}
+    </div>
     );
   }
 
@@ -487,7 +487,7 @@ export default function TrainerIntercomChat({ className }: TrainerIntercomChatPr
           )}>
             {(() => {
               const usuario = getConversationUser(selectedConversation);
-              
+
               return (
                 <>
                   {/* Chat Header */}
