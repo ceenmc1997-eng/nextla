@@ -582,7 +582,7 @@ export default function TrainerProgress() {
                     })()}
 
                     {/* Gráfica de evolución del peso */}
-                    {progresoUsuario.length > 1 && (
+                    {progresoUsuario.length >= 1 && (
                       <div className="bg-white rounded-lg p-3 border border-gray-200">
                         <h4 className="font-semibold text-gray-900 mb-3 text-sm flex items-center">
                           <svg className="w-4 h-4 mr-1 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
@@ -600,16 +600,16 @@ export default function TrainerProgress() {
                               datasets: [
                                 {
                                   label: 'Peso (kg)',
-                                  data: sortedData.map(p => parseFloat(p.peso)),
+                                  data: sortedData.map(p => parseFloat(p.peso.toString())),
                                   borderColor: '#3B82F6',
                                   backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                                  borderWidth: 2,
+                                  borderWidth: 3,
                                   pointBackgroundColor: '#3B82F6',
-                                  pointBorderColor: '#1E40AF',
+                                  pointBorderColor: '#FFFFFF',
                                   pointBorderWidth: 2,
-                                  pointRadius: 4,
-                                  pointHoverRadius: 6,
-                                  tension: 0.3,
+                                  pointRadius: 5,
+                                  pointHoverRadius: 7,
+                                  tension: 0.4,
                                   fill: true
                                 }
                               ]
@@ -618,6 +618,18 @@ export default function TrainerProgress() {
                             const chartOptions = {
                               responsive: true,
                               maintainAspectRatio: false,
+                              elements: {
+                                point: {
+                                  radius: 4,
+                                  hoverRadius: 6,
+                                  backgroundColor: '#3B82F6',
+                                  borderColor: '#1E40AF',
+                                  borderWidth: 2
+                                },
+                                line: {
+                                  tension: 0.3
+                                }
+                              },
                               plugins: {
                                 legend: {
                                   display: false
