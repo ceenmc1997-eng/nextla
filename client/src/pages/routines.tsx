@@ -874,7 +874,7 @@ export default function RoutinesPage() {
                       <CardContent className="p-4">
                         <div className="flex items-center space-x-4">
                           {/* Imagen del ejercicio o placeholder */}
-                          <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-gray-100">
+                          <div className="w-16 h-16 rounded-full overflow-hidden flex-shrink-0 bg-gray-100 relative">
                             {ejercicio.imagenUrl || ejercicio.imagen_url ? (
                               <img 
                                 src={ejercicio.imagenUrl || ejercicio.imagen_url} 
@@ -882,12 +882,16 @@ export default function RoutinesPage() {
                                 className="w-full h-full object-cover"
                                 onError={(e) => {
                                   // Si la imagen falla al cargar, mostrar el placeholder
-                                  e.currentTarget.style.display = 'none';
-                                  e.currentTarget.nextElementSibling.style.display = 'flex';
+                                  const target = e.currentTarget as HTMLImageElement;
+                                  target.style.display = 'none';
+                                  const placeholder = target.nextElementSibling as HTMLElement;
+                                  if (placeholder) {
+                                    placeholder.style.display = 'flex';
+                                  }
                                 }}
                               />
                             ) : null}
-                            <div className={`w-full h-full bg-gray-200 flex flex-col items-center justify-center text-gray-500 ${
+                            <div className={`absolute inset-0 bg-gray-200 flex flex-col items-center justify-center text-gray-500 ${
                               ejercicio.imagenUrl || ejercicio.imagen_url ? 'hidden' : 'flex'
                             }`}>
                               <Activity className="w-6 h-6 mb-1" />
@@ -989,8 +993,12 @@ export default function RoutinesPage() {
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     // Si la imagen falla al cargar, mostrar el placeholder
-                    e.currentTarget.style.display = 'none';
-                    e.currentTarget.nextElementSibling.style.display = 'flex';
+                    const target = e.currentTarget as HTMLImageElement;
+                    target.style.display = 'none';
+                    const placeholder = target.nextElementSibling as HTMLElement;
+                    if (placeholder) {
+                      placeholder.style.display = 'flex';
+                    }
                   }}
                 />
               ) : null}

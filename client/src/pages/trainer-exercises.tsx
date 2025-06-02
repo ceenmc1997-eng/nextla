@@ -35,6 +35,7 @@ const ejercicioSchema = z.object({
   instrucciones: z.string().optional(),
   calorias: z.number().optional(),
   duracion: z.number().optional(),
+  imagenUrl: z.string().optional(), // Añadido campo para la URL de la imagen
 });
 
 const colores = [
@@ -60,7 +61,7 @@ export default function TrainerExercises() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   const [selectedTab, setSelectedTab] = useState<"categorias" | "ejercicios">("categorias");
   const [showCategoriaForm, setShowCategoriaForm] = useState(false);
   const [showEjercicioForm, setShowEjercicioForm] = useState(false);
@@ -105,6 +106,7 @@ export default function TrainerExercises() {
       instrucciones: "",
       calorias: 0,
       duracion: 0,
+      imagenUrl: "", // Inicializar el campo de la imagen
     },
   });
 
@@ -254,6 +256,7 @@ export default function TrainerExercises() {
       instrucciones: ejercicio.instrucciones || "",
       calorias: ejercicio.calorias || 0,
       duracion: ejercicio.duracion || 0,
+      imagenUrl: ejercicio.imagenUrl || "", // Cargar la URL de la imagen al editar
     });
     setShowEjercicioForm(true);
   };
@@ -678,12 +681,47 @@ export default function TrainerExercises() {
                                   placeholder="0" 
                                   {...field}
                                   onChange={(e) => field.onChange(e.target.value ? parseInt(e.target.value) : 0)}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label>Imagen del ejercicio</Label>
+                          <Input 
+                            type="file" 
+                            accept="image/*"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                // Aquí podrías implementar la subida de archivo
+                                const url = URL.createObjectURL(file);
+                                ejercicioForm.setValue('imagenUrl', url);
+                              }
+                            }}
+                          />
+                          <p className="text-xs text-gray-500">Formatos: JPG, PNG, WEBP (máx. 5MB)</p>
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Vista previa</Label>
+                          {ejercicioForm.watch('imagenUrl') ? (
+                            <div className="w-20 h-20 rounded-lg overflow-hidden border">
+                              <img 
+                                src={ejercicioForm.watch('imagenUrl')} 
+                                alt="Vista previa"
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          ) : (
+                            <div className="w-20 h-20 rounded-lg border border-dashed border-gray-300 flex items-center justify-center bg-gray-50">
+                              <span className="text-xs text-gray-400">Sin imagen</span>
+                            </div>
                           )}
-                        />
+                        </div>
                       </div>
 
                       <DialogFooter>
