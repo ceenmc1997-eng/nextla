@@ -86,40 +86,18 @@ export default function TrainerProgress() {
     return null;
   }
 
-  // WebSocket para actualizaciones en tiempo real - solo cuando es necesario
-  const { isConnected } = useWebSocket({
-    onMessage: (data) => {
-      console.log("WebSocket message received:", data);
-      
-      if (data.type === "progress_updated") {
-        console.log("Actualizando progreso en tiempo real para usuario:", data.userId);
-        
-        // Solo invalidar las queries específicas necesarias
-        queryClient.invalidateQueries({
-          queryKey: [`/api/progreso/${data.userId}`]
-        });
-        
-        // Solo refrescar si es el usuario que se está visualizando actualmente
-        if (selectedUser && selectedUser.id === data.userId) {
-          queryClient.refetchQueries({
-            queryKey: [`/api/progreso/${data.userId}`]
-          });
-        }
-        
-        // No refrescar automáticamente la lista completa de usuarios
-        // para evitar recargas innecesarias
-      }
-    }
-  });
+  // Eliminamos WebSocket temporalmente para evitar reconexiones constantes
+  // const { isConnected } = useWebSocket({...});
+  const isConnected = false;
 
-  // Obtener usuarios reales de la base de datos con actualizaciones más controladas
+  // Obtener usuarios reales de la base de datos con actualizaciones muy controladas
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery<Usuario[]>({
     queryKey: ["/api/usuarios"],
     enabled: !!user,
-    refetchInterval: 120000, // Refrescar cada 2 minutos en lugar de 30 segundos
-    staleTime: 60000, // Considerar datos obsoletos después de 1 minuto
-    refetchOnWindowFocus: false, // Desactivar para evitar recargas innecesarias
-    refetchOnReconnect: true
+    refetchInterval: false, // Desactivar refetch automático completamente
+    staleTime: 300000, // 5 minutos de cache
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false
   });
 
   // Obtener progreso de un usuario específico con actualizaciones más controladas
@@ -178,11 +156,7 @@ export default function TrainerProgress() {
     setShowProgressDialog(true);
   };
 
-  // Efecto simplificado para el estado de conexión WebSocket
-  useEffect(() => {
-    // Solo log cuando cambia el estado, no efectos adicionales
-    console.log(isConnected ? "✅ WebSocket conectado" : "⚠️ WebSocket desconectado");
-  }, [isConnected]);
+  // Eliminamos el efecto del WebSocket para evitar logs innecesarios
 
   const getObjetivoIcon = (objetivo: string) => {
     switch (objetivo) {
@@ -228,10 +202,9 @@ export default function TrainerProgress() {
               <div className="flex-1">
                 <div className="flex items-center space-x-2 mb-1">
                   <h1 className="text-xl font-bold">Progreso de Clientes</h1>
-                  <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`} title={isConnected ? 'Actualizaciones en tiempo real activas' : 'Sin conexión en tiempo real'}></div>
                 </div>
                 <p className="text-green-100 text-sm">
-                  {isConnected ? 'Monitoreo en tiempo real activo' : 'Monitorea el avance de tus usuarios'}
+                  Monitorea el avance de tus usuarios
                 </p>
               </div>
               <div className="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center flex-shrink-0">
