@@ -12,12 +12,15 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
 import { 
   Trophy, 
   Target, 
   Calendar, 
   Flame, 
   TrendingUp, 
+  TrendingDown,
   Clock,
   Heart,
   Award,
@@ -375,8 +378,182 @@ export default function Dashboard() {
           />
         )}
         
-        {/* Mini preview del progreso */}
+        {/* Historial de progreso detallado */}
         {metrics.registrosProgreso > 0 && (
+          <section className="px-4 py-4">
+            <div className="flex items-center mb-4">
+              <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center mr-4 flex-shrink-0 shadow-lg">
+                <TrendingUp className="w-5 h-5 text-white" />
+              </div>
+              <h3 className="text-xl font-bold text-slate-800 leading-tight">Mi Historial de Progreso</h3>
+            </div>
+
+            <Card className="bg-white border-0 shadow-xl hover:shadow-2xl transition-all duration-300">
+              <CardContent className="p-0">
+                {/* Estadísticas generales */}
+                {(() => {
+                  if (!progreso || progreso.length === 0) return null;
+
+                  const progresoOrdenado = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+                  const pesoInicial = parseFloat(progresoOrdenado[0].peso);
+                  const pesoActual = parseFloat(progresoOrdenado[progresoOrdenado.length - 1].peso);
+                  const cambioTotal = pesoActual - pesoInicial;
+                  
+                  let tendencia = 'mantenimiento';
+                  if (Math.abs(cambioTotal) > 0.5) {
+                    tendencia = cambioTotal > 0 ? 'aumento' : 'disminucion';
+                  }
+
+                  const ultimaActualizacion = progresoOrdenado[progresoOrdenado.length - 1].fecha;
+
+                  return (
+                    <div className="p-6">
+                      {/* Métricas principales */}
+                      <div className="grid grid-cols-3 gap-4 mb-6">
+                        <div className="text-center bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100">
+                          <p className="text-lg font-bold text-slate-900">{pesoInicial}kg</p>
+                          <p className="text-xs text-slate-600 font-medium">Peso Inicial</p>
+                        </div>
+                        <div className="text-center bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl p-4 border border-purple-100">
+                          <p className="text-lg font-bold text-slate-900">{pesoActual}kg</p>
+                          <p className="text-xs text-slate-600 font-medium">Peso Actual</p>
+                        </div>
+                        <div className="text-center bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-4 border border-emerald-100">
+                          <div className="flex items-center justify-center space-x-1">
+                            {tendencia === 'aumento' && <TrendingUp className="w-4 h-4 text-green-600" />}
+                            {tendencia === 'disminucion' && <TrendingDown className="w-4 h-4 text-red-600" />}
+                            {tendencia === 'mantenimiento' && <Target className="w-4 h-4 text-blue-600" />}
+                            <p className={`text-lg font-bold ${
+                              cambioTotal > 0 ? 'text-green-600' : 
+                              cambioTotal < 0 ? 'text-red-600' : 'text-blue-600'
+                            }`}>
+                              {cambioTotal > 0 ? '+' : ''}{cambioTotal.toFixed(1)}kg
+                            </p>
+                          </div>
+                          <p className="text-xs text-slate-600 font-medium">Cambio Total</p>
+                        </div>
+                      </div>
+
+                      {/* Indicador de tendencia */}
+                      {cambioTotal !== 0 && (
+                        <div className="mb-6 text-center">
+                          <div className={`inline-flex items-center space-x-2 px-4 py-2 rounded-full text-sm font-medium ${
+                            tendencia === 'aumento' 
+                              ? 'bg-green-100 text-green-700 border border-green-200' 
+                              : tendencia === 'disminucion'
+                              ? 'bg-red-100 text-red-700 border border-red-200'
+                              : 'bg-blue-100 text-blue-700 border border-blue-200'
+                          }`}>
+                            {tendencia === 'aumento' && <TrendingUp className="w-4 h-4" />}
+                            {tendencia === 'disminucion' && <TrendingDown className="w-4 h-4" />}
+                            {tendencia === 'mantenimiento' && <Target className="w-4 h-4" />}
+                            <span>
+                              {cambioTotal > 0 ? '+' : ''}{cambioTotal.toFixed(1)}kg desde el registro inicial
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Historial de registros recientes */}
+                      <div className="bg-slate-50 rounded-xl p-4 mb-4">
+                        <h4 className="font-semibold text-slate-900 mb-3 text-sm flex items-center">
+                          <Calendar className="w-4 h-4 mr-2 text-purple-600" />
+                          Últimos Registros ({progreso.length} total{progreso.length !== 1 ? 'es' : ''})
+                        </h4>
+                        
+                        <div className="space-y-2 max-h-40 overflow-y-auto">
+                          {progresoOrdenado
+                            .slice(-5) // Últimos 5 registros
+                            .reverse() // Más reciente primero
+                            .map((registro, index) => (
+                              <div key={index} className="bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
+                                <div className="flex items-center justify-between mb-2">
+                                  <div className="flex items-center space-x-2">
+                                    <span className="text-sm font-bold text-purple-700">
+                                      {registro.peso}kg
+                                    </span>
+                                    {registro.porcentajeGrasa && (
+                                      <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700">
+                                        {registro.porcentajeGrasa}% grasa
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  <span className="text-xs text-slate-500 font-medium">
+                                    {format(new Date(registro.fecha), 'dd MMM yyyy', { locale: es })}
+                                  </span>
+                                </div>
+                                
+                                {/* Medidas corporales si existen */}
+                                {registro.medidas && Object.values(registro.medidas).some(v => v !== null) && (
+                                  <div className="grid grid-cols-2 gap-2 mb-2">
+                                    {registro.medidas.pecho && (
+                                      <div className="text-xs">
+                                        <span className="text-slate-500">Pecho:</span>
+                                        <span className="ml-1 font-medium">{registro.medidas.pecho}cm</span>
+                                      </div>
+                                    )}
+                                    {registro.medidas.cintura && (
+                                      <div className="text-xs">
+                                        <span className="text-slate-500">Cintura:</span>
+                                        <span className="ml-1 font-medium">{registro.medidas.cintura}cm</span>
+                                      </div>
+                                    )}
+                                    {registro.medidas.brazo && (
+                                      <div className="text-xs">
+                                        <span className="text-slate-500">Brazo:</span>
+                                        <span className="ml-1 font-medium">{registro.medidas.brazo}cm</span>
+                                      </div>
+                                    )}
+                                    {registro.medidas.muslo && (
+                                      <div className="text-xs">
+                                        <span className="text-slate-500">Muslo:</span>
+                                        <span className="ml-1 font-medium">{registro.medidas.muslo}cm</span>
+                                      </div>
+                                    )}
+                                  </div>
+                                )}
+
+                                {/* Notas si existen */}
+                                {registro.notas && (
+                                  <div className="bg-slate-50 rounded-lg p-2 border border-slate-100">
+                                    <p className="text-xs text-slate-600 italic">"{registro.notas}"</p>
+                                  </div>
+                                )}
+                              </div>
+                            ))}
+                        </div>
+                      </div>
+
+                      {/* Información de última actualización */}
+                      <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl p-3 mb-4 border border-blue-100">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-2">
+                            <Clock className="w-4 h-4 text-blue-600" />
+                            <span className="text-sm font-medium text-blue-800">Última actualización:</span>
+                          </div>
+                          <span className="text-sm font-bold text-blue-700">
+                            {format(new Date(ultimaActualizacion), 'dd/MM/yyyy', { locale: es })}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Botón para ver detalles completos */}
+                      <Button 
+                        onClick={() => setLocation("/user/progress")}
+                        className="w-full bg-gradient-to-r from-emerald-600 to-green-700 text-white py-3 rounded-xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-0"
+                      >
+                        <span className="font-semibold">Ver análisis completo y gráficas</span>
+                      </Button>
+                    </div>
+                  );
+                })()}
+              </CardContent>
+            </Card>
+          </section>
+        )}
+
+        {/* Card simple si no hay progreso */}
+        {metrics.registrosProgreso === 0 && (
           <section className="px-4 py-4">
             <Card className="bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 border-0 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1">
               <CardContent className="p-6">
@@ -386,9 +563,9 @@ export default function Dashboard() {
                       <TrendingUp className="w-8 h-8 text-white" />
                     </div>
                     <div className="flex-1 min-w-0 py-2">
-                      <h4 className="font-bold text-slate-900 text-xl leading-tight mb-2">Tu Progreso</h4>
+                      <h4 className="font-bold text-slate-900 text-xl leading-tight mb-2">Comenzar Progreso</h4>
                       <p className="text-base text-slate-600 font-medium leading-relaxed">
-                        {metrics.registrosProgreso} registro{metrics.registrosProgreso !== 1 ? 's' : ''} realizados
+                        Registra tu primer peso para comenzar a hacer seguimiento
                       </p>
                     </div>
                   </div>
@@ -396,7 +573,7 @@ export default function Dashboard() {
                     onClick={() => setLocation("/user/progress")}
                     className="bg-gradient-to-r from-emerald-600 to-green-700 text-white px-6 py-3 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-0 flex-shrink-0 ml-4"
                   >
-                    <span className="font-semibold text-sm">Ver detalles</span>
+                    <span className="font-semibold text-sm">Empezar</span>
                   </Button>
                 </div>
               </CardContent>
