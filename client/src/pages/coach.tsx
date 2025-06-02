@@ -71,53 +71,31 @@ export default function Coach() {
   const { data: conversaciones = [], isLoading: loadingConversaciones, error: conversacionesError } = useQuery({
     queryKey: ["/api/conversaciones"],
     enabled: !!user && esEntrenador,
-    retry: 3,
+    retry: 2,
     staleTime: 30000,
-    refetchOnWindowFocus: false,
-    onError: (error) => {
-      console.error("Error loading conversations:", error);
-      toast({
-        title: "Error",
-        description: "No se pudieron cargar las conversaciones",
-        variant: "destructive"
-      });
-    }
+    refetchOnWindowFocus: false
   });
 
   const { data: usuarios = [], isLoading: loadingUsuarios, error: usuariosError } = useQuery({
     queryKey: ["/api/usuarios"],
     enabled: !!user && esEntrenador,
-    retry: 3,
+    retry: 2,
     staleTime: 30000,
-    refetchOnWindowFocus: false,
-    onError: (error) => {
-      console.error("Error loading users:", error);
-      toast({
-        title: "Error",
-        description: "No se pudieron cargar los usuarios",
-        variant: "destructive"
-      });
-    }
+    refetchOnWindowFocus: false
   });
 
   const { data: messages = [], isLoading: loadingMessages } = useQuery({
     queryKey: ["/api/mensajes", conversacionSeleccionada],
     enabled: !!conversacionSeleccionada && esEntrenador,
     retry: 1,
-    staleTime: 5000,
-    onError: (error) => {
-      console.error("Error loading messages:", error);
-    }
+    staleTime: 5000
   });
 
   const { data: trainerStatus } = useQuery({
     queryKey: ["/api/user/status", 999],
     enabled: !esEntrenador,
     retry: 1,
-    refetchInterval: 30000,
-    onError: () => {
-      // Silenciar errores del estado del entrenador
-    }
+    refetchInterval: 30000
   });
 
   const { sendMessage: sendWebSocketMessage, isConnected } = useWebSocket(user.id);
@@ -217,17 +195,28 @@ export default function Coach() {
     setConversacionSeleccionada(null);
   };
 
-  // Debug logs
+  // Debug logs y manejo de errores
   useEffect(() => {
     console.log("Coach page state:", {
       user: user ? { id: user.id, rol: user.rol } : null,
       esEntrenador,
       conversacionSeleccionada,
       loadingConversaciones,
+      loadingUsuarios,
       conversacionesCount: conversaciones?.length,
-      usuariosCount: usuarios?.length
+      usuariosCount: usuarios?.length,
+      conversacionesError: conversacionesError ? conversacionesError.message : null,
+      usuariosError: usuariosError ? usuariosError.message : null
     });
-  }, [user, esEntrenador, conversacionSeleccionada, loadingConversaciones, conversaciones, usuarios]);
+
+    // Si hay errores, mostrar en console para debug
+    if (conversacionesError) {
+      console.error("Error en conversaciones:", conversacionesError);
+    }
+    if (usuariosError) {
+      console.error("Error en usuarios:", usuariosError);
+    }
+  }, [user, esEntrenador, conversacionSeleccionada, loadingConversaciones, loadingUsuarios, conversaciones, usuarios, conversacionesError, usuariosError]);
 
   // Si no es entrenador, mostrar TrainerChat component
   if (!esEntrenador) {
@@ -280,20 +269,26 @@ export default function Coach() {
           {/* Lista de conversaciones */}
           <section className="px-4">
             <div className="space-y-3">
-              {conversacionesError ? (
+              {(conversacionesError || usuariosError) ? (
                 <Card className="bg-white shadow-sm">
                   <CardContent className="p-8 text-center">
                     <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
                       <MessageCircle className="w-8 h-8 text-red-400" />
                     </div>
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                      Error al cargar conversaciones
+                      Error al cargar datos
                     </h3>
                     <p className="text-gray-500 mb-4">
-                      No se pudieron cargar las conversaciones
+                      {conversacionesError ? "Error cargando conversaciones" : "Error cargando usuarios"}
+                    </p>
+                    <p className="text-xs text-gray-400 mb-4">
+                      {conversacionesError?.message || usuariosError?.message}
                     </p>
                     <Button
-                      onClick={() => window.location.reload()}
+                      onClick={() => {
+                        queryClient.invalidateQueries({ queryKey: ["/api/conversaciones"] });
+                        queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+                      }}
                       variant="outline"
                     >
                       Reintentar
