@@ -63,22 +63,6 @@ export default function AuthPage() {
     try {
       const result = await loginMutation.mutateAsync(data);
       console.log("Login exitoso:", result);
-      
-      // Verificar si el usuario es entrenador pero intenta ingresar como usuario
-      if (result.rol === "entrenador") {
-        // Hacer logout inmediatamente
-        await fetch("/api/logout", {
-          method: "POST",
-          credentials: "include"
-        });
-        
-        // Mostrar alerta al usuario
-        alert("Esta cuenta es de entrenador. Por favor, selecciona la pestaña 'Entrenador' para acceder.");
-        
-        // Cambiar a la pestaña de entrenador automáticamente
-        setActiveTab("trainer");
-        return;
-      }
     } catch (error) {
       console.error("Error en login:", error);
     } finally {
@@ -91,22 +75,6 @@ export default function AuthPage() {
     try {
       const result = await loginMutation.mutateAsync(data);
       console.log("Login de entrenador exitoso:", result);
-      
-      // Verificar si el usuario es regular pero intenta ingresar como entrenador
-      if (result.rol === "usuario") {
-        // Hacer logout inmediatamente
-        await fetch("/api/logout", {
-          method: "POST",
-          credentials: "include"
-        });
-        
-        // Mostrar alerta al usuario
-        alert("Esta cuenta es de usuario regular. Por favor, selecciona la pestaña 'Usuario' para acceder.");
-        
-        // Cambiar a la pestaña de usuario automáticamente
-        setActiveTab("login");
-        return;
-      }
     } catch (error) {
       console.error("Error en login de entrenador:", error);
     } finally {
