@@ -903,88 +903,60 @@ export default function RoutinesPage() {
 
       <BottomNavigation currentPath="/routines" />
 
-      {/* Dialog de detalles del ejercicio - Diseño compacto y profesional */}
+      {/* Modal de ejercicio - Diseño moderno y compacto */}
       {selectedExercise && (
         <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
-          <DialogContent className="sm:max-w-md max-h-[70vh] overflow-hidden p-0 gap-0 bg-white">
-            {/* Header compacto */}
-            <div className="relative h-32 bg-gradient-to-br from-blue-600 to-purple-700 overflow-hidden">
-              {/* Contenido del header */}
-              <div className="absolute inset-0 p-4 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl border border-white/30 flex items-center justify-center">
-                    <span className="text-lg font-bold text-white">
-                      {selectedExercise.nombre.charAt(0).toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="text-white">
-                    <div className="text-xs uppercase tracking-wider text-white/70 font-medium">Ejercicio</div>
-                    <div className="text-sm font-medium text-white/90">{selectedExercise.parteCuerpo}</div>
-                  </div>
+          <DialogContent className="max-w-sm p-0 gap-0 border-0 shadow-xl rounded-2xl overflow-hidden">
+            {/* Header minimalista */}
+            <div className="relative bg-gradient-to-r from-gray-900 to-gray-800 p-6 pb-4">
+              <div className="flex items-start gap-4">
+                <div className="w-14 h-14 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                  <span className="text-xl font-bold text-white">
+                    {selectedExercise.nombre.charAt(0).toUpperCase()}
+                  </span>
                 </div>
-              </div>
-              
-              {/* Título y badges en la parte inferior */}
-              <div className="absolute bottom-4 left-4 right-4 text-white">
-                <h1 className="text-xl font-bold mb-2 leading-tight">{selectedExercise.nombre}</h1>
-                <div className="flex flex-wrap gap-2">
-                  <div className={`px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md border ${
-                    selectedExercise.dificultad === 'principiante' 
-                      ? 'bg-emerald-500/20 border-emerald-400/30 text-emerald-100' :
-                    selectedExercise.dificultad === 'intermedio' 
-                      ? 'bg-amber-500/20 border-amber-400/30 text-amber-100' :
-                      'bg-red-500/20 border-red-400/30 text-red-100'
-                  }`}>
-                    {selectedExercise.dificultad}
-                  </div>
-                  <div className="px-3 py-1 rounded-full text-xs font-semibold bg-white/10 border border-white/20 text-white backdrop-blur-md">
-                    {selectedExercise.equipamiento || 'sin equipamiento'}
+                <div className="flex-1 min-w-0">
+                  <h2 className="text-lg font-bold text-white mb-1 leading-tight">{selectedExercise.nombre}</h2>
+                  <p className="text-gray-300 text-sm">{selectedExercise.parteCuerpo}</p>
+                  <div className="flex gap-2 mt-3">
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${
+                      selectedExercise.dificultad === 'principiante' 
+                        ? 'bg-green-100 text-green-800' :
+                      selectedExercise.dificultad === 'intermedio' 
+                        ? 'bg-yellow-100 text-yellow-800' :
+                        'bg-red-100 text-red-800'
+                    }`}>
+                      {selectedExercise.dificultad}
+                    </span>
+                    {selectedExercise.equipamiento && (
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                        {selectedExercise.equipamiento}
+                      </span>
+                    )}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Contenido compacto */}
-            <ScrollArea className="max-h-[35vh]">
-              <div className="p-4 space-y-4">
-                {/* Descripción */}
-                {selectedExercise.descripcion && (
-                  <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Target className="w-4 h-4 text-blue-600" />
-                      <h3 className="text-sm font-bold text-gray-900">Descripción</h3>
-                    </div>
-                    <p className="text-gray-800 text-sm leading-relaxed">
-                      {selectedExercise.descripcion}
-                    </p>
-                  </div>
-                )}
+            {/* Contenido */}
+            <div className="p-6 space-y-4">
+              {selectedExercise.descripcion && (
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Descripción</h3>
+                  <p className="text-gray-700 text-sm leading-relaxed">
+                    {selectedExercise.descripcion}
+                  </p>
+                </div>
+              )}
 
-                {/* Instrucciones */}
-                {selectedExercise.instrucciones && (
-                  <div className="bg-green-50 rounded-lg p-3 border border-green-100">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Trophy className="w-4 h-4 text-green-600" />
-                      <h3 className="text-sm font-bold text-gray-900">Instrucciones</h3>
-                    </div>
-                    <p className="text-gray-800 text-sm leading-relaxed">
-                      {selectedExercise.instrucciones}
-                    </p>
-                  </div>
-                )}
-              </div>
-            </ScrollArea>
-
-            {/* Footer compacto */}
-            <div className="p-3 bg-gray-50 border-t">
-              <div className="flex gap-2">
-                <Button className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold py-2 rounded-lg text-sm">
-                  Ver más detalles
-                </Button>
-                <Button variant="outline" size="icon" className="rounded-lg p-2 h-auto">
-                  <Star className="w-4 h-4" />
-                </Button>
-              </div>
+              {selectedExercise.instrucciones && (
+                <div>
+                  <h3 className="text-sm font-semibold text-gray-900 mb-2">Instrucciones</h3>
+                  <p className="text-gray-700 text-sm leading-relaxed">
+                    {selectedExercise.instrucciones}
+                  </p>
+                </div>
+              )}
             </div>
           </DialogContent>
         </Dialog>
