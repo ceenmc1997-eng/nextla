@@ -4,6 +4,7 @@ import { WebSocketServer, WebSocket } from "ws";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import ffmpeg from "fluent-ffmpeg";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertCategoriaSchema, insertEjercicioSchema, insertRutinaSchema, insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
@@ -617,58 +618,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      try {
-        if (!req.file) {
-          return res.status(400).json({ message: "No se proporcionó archivo" });
-        }
+      if (!req.file) {
+        return res.status(400).json({ message: "No se proporcionó archivo" });
+      }
 
-        console.log("Archivo subido exitosamente:", {
-          filename: req.file.filename,
-          originalname: req.file.originalname,
-          mimetype: req.file.mimetype,
-          size: req.file.size
-        });
+      console.log("Archivo subido exitosamente:", {
+        filename: req.file.filename,
+        originalname: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size
+      });
 
-        const fileUrl = `/uploads/chat/${req.file.filename}`;
+      const processAudioConversion = async () => {
+        let finalFileName = req.file!.filename;
+        let finalFilePath = `/uploads/chat/${req.file!.filename}`;
         let tipo = 'archivo';
         
-        if (req.file.mimetype.startsWith('image/')) {
+        if (req.file!.mimetype.startsWith('image/')) {
           tipo = 'imagen';
-        } else if (req.file.mimetype.startsWith('video/')) {
+        } else if (req.file!.mimetype.startsWith('video/')) {
           tipo = 'video';
-        } else if (req.file.mimetype.startsWith('audio/') || req.file.originalname.includes('grabacion-')) {
+        } else if (req.file!.mimetype.startsWith('audio/') || req.file!.originalname.includes('grabacion-')) {
           tipo = 'audio';
-        } else if (req.file.mimetype === 'application/pdf' || 
-                   req.file.mimetype === 'text/plain' || 
-                   req.file.mimetype === 'application/msword' || 
-                   req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-                   req.file.mimetype === 'application/vnd.ms-excel' ||
-                   req.file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+          
+          // Convertir WebM a MP3 para mejor compatibilidad móvil
+          if (req.file!.mimetype === 'audio/webm' || req.file!.originalname.includes('.webm')) {
+            console.log("🔄 Convirtiendo archivo WebM a MP3 para compatibilidad móvil...");
+            
+            try {
+              const inputPath = path.join(chatDir, req.file!.filename);
+              const mp3FileName = req.file!.filename.replace(/\.(webm|wav|ogg)$/i, '.mp3');
+              const outputPath = path.join(chatDir, mp3FileName);
+              
+              await new Promise<void>((resolve, reject) => {
+                ffmpeg(inputPath)
+                  .toFormat('mp3')
+                  .audioBitrate(128)
+                  .audioCodec('libmp3lame')
+                  .on('end', () => {
+                    console.log("✅ Conversión a MP3 completada");
+                    // Eliminar archivo WebM original
+                    try {
+                      fs.unlinkSync(inputPath);
+                    } catch (unlinkError) {
+                      console.log("Archivo original ya eliminado o no encontrado");
+                    }
+                    resolve();
+                  })
+                  .on('error', (error) => {
+                    console.error("❌ Error en conversión a MP3:", error);
+                    reject(error);
+                  })
+                  .save(outputPath);
+              });
+              
+              finalFileName = mp3FileName;
+              finalFilePath = `/uploads/chat/${mp3FileName}`;
+              
+            } catch (conversionError) {
+              console.error("Error convirtiendo a MP3:", conversionError);
+              // Si falla la conversión, mantener el archivo original
+            }
+          }
+        } else if (req.file!.mimetype === 'application/pdf' || 
+                   req.file!.mimetype === 'text/plain' || 
+                   req.file!.mimetype === 'application/msword' || 
+                   req.file!.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+                   req.file!.mimetype === 'application/vnd.ms-excel' ||
+                   req.file!.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
           tipo = 'documento';
         }
 
         // Detectar audio por extensión si el MIME type no es claro
         const audioExtensions = /\.(mp3|wav|m4a|webm|ogg|aac|opus)$/i;
-        if (audioExtensions.test(req.file.originalname)) {
+        if (audioExtensions.test(req.file!.originalname)) {
           tipo = 'audio';
         }
 
         const response = { 
-          url: fileUrl,
+          url: finalFilePath,
           tipo: tipo,
-          nombre: req.file.originalname,
-          tamaño: req.file.size
+          nombre: req.file!.originalname,
+          tamaño: req.file!.size
         };
 
         console.log("Enviando respuesta de upload:", response);
         res.json(response);
-      } catch (error) {
-        console.error("Error procesando upload:", error);
+      };
+
+      processAudioConversion().catch(error => {
+        console.error("Error procesando archivo:", error);
         res.status(500).json({ 
           message: "Error al procesar archivo",
           error: error instanceof Error ? error.message : String(error)
         });
-      }
+      });
     });
   });
 
