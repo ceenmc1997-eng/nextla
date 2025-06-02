@@ -607,38 +607,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Ruta para subir archivos al chat
-  app.post("/api/chat/upload", requireAuth, chatUpload.single('file'), async (req, res) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ message: "No se proporcionó archivo" });
+  app.post("/api/chat/upload", requireAuth, (req, res) => {
+    chatUpload.single('file')(req, res, (err) => {
+      if (err) {
+        console.error("Error en upload de archivo:", err.message);
+        return res.status(400).json({ 
+          message: err.message || "Error al subir archivo",
+          details: err.toString()
+        });
       }
 
-      const fileUrl = `/uploads/chat/${req.file.filename}`;
-      let tipo = 'archivo';
-      if (req.file.mimetype.startsWith('image/')) {
-        tipo = 'imagen';
-      } else if (req.file.mimetype.startsWith('video/')) {
-        tipo = 'video';
-      } else if (req.file.mimetype.startsWith('audio/')) {
-        tipo = 'audio';
-      } else if (req.file.mimetype === 'application/pdf' || 
-                 req.file.mimetype === 'text/plain' || 
-                 req.file.mimetype === 'application/msword' || 
-                 req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-                 req.file.mimetype === 'application/vnd.ms-excel' ||
-                 req.file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-        tipo = 'documento';
-      }
+      try {
+        if (!req.file) {
+          return res.status(400).json({ message: "No se proporcionó archivo" });
+        }
 
-      res.json({ 
-        url: fileUrl,
-        tipo: tipo,
-        nombre: req.file.originalname,
-        tamaño: req.file.size
-      });
-    } catch (error) {
-      res.status(500).json({ message: "Error al subir archivo" });
-    }
+        console.log("Archivo subido exitosamente:", {
+          filename: req.file.filename,
+          originalname: req.file.originalname,
+          mimetype: req.file.mimetype,
+          size: req.file.size
+        });
+
+        const fileUrl = `/uploads/chat/${req.file.filename}`;
+        let tipo = 'archivo';
+        
+        if (req.file.mimetype.startsWith('image/')) {
+          tipo = 'imagen';
+        } else if (req.file.mimetype.startsWith('video/')) {
+          tipo = 'video';
+        } else if (req.file.mimetype.startsWith('audio/')) {
+          tipo = 'audio';
+        } else if (req.file.mimetype === 'application/pdf' || 
+                   req.file.mimetype === 'text/plain' || 
+                   req.file.mimetype === 'application/msword' || 
+                   req.file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
+                   req.file.mimetype === 'application/vnd.ms-excel' ||
+                   req.file.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
+          tipo = 'documento';
+        }
+
+        const response = { 
+          url: fileUrl,
+          tipo: tipo,
+          nombre: req.file.originalname,
+          tamaño: req.file.size
+        };
+
+        console.log("Enviando respuesta de upload:", response);
+        res.json(response);
+      } catch (error) {
+        console.error("Error procesando upload:", error);
+        res.status(500).json({ 
+          message: "Error al procesar archivo",
+          error: error instanceof Error ? error.message : String(error)
+        });
+      }
+    });
   });
 
   // Crear mensaje

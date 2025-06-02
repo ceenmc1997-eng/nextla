@@ -183,7 +183,9 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     }
 
     // Limpiar el input para permitir seleccionar el mismo archivo otra vez
-    event.target.value = '';
+    if (event.target) {
+      event.target.value = '';
+    }
   };
 
   const handleSendMessage = async () => {
@@ -197,6 +199,11 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       };
 
       if (selectedFile) {
+        toast({
+          title: "Subiendo archivo...",
+          description: "Por favor espera mientras se sube el archivo"
+        });
+
         // Subir archivo primero
         const uploadResult = await uploadFileMutation.mutateAsync(selectedFile);
 
@@ -213,8 +220,19 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       }
 
       await sendMessageMutation.mutateAsync(messageData);
+
+      toast({
+        title: "Mensaje enviado",
+        description: selectedFile ? "El archivo se ha enviado correctamente" : "El mensaje se ha enviado"
+      });
+
     } catch (error) {
       console.error("Error sending message:", error);
+      toast({
+        title: "Error",
+        description: "No se pudo enviar el mensaje. Inténtalo de nuevo.",
+        variant: "destructive"
+      });
     }
   };
 
@@ -609,7 +627,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
             <input
               ref={fileInputRef}
               type="file"
-              accept="image/*,video/*,audio/*"
+              accept="image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx"
               onChange={handleFileSelect}
               className="hidden"
               multiple={false}
@@ -626,7 +644,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                       fileInputRef.current.click();
                     }
                   }}
-                  disabled={uploadFileMutation.isPending}
+                  disabled={uploadFileMutation.isPending || isRecording}
                   className="p-2"
                   title="Subir imagen"
                 >
@@ -642,7 +660,7 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
                       fileInputRef.current.click();
                     }
                   }}
-                  disabled={uploadFileMutation.isPending}
+                  disabled={uploadFileMutation.isPending || isRecording}
                   className="p-2"
                   title="Subir video"
                 >
