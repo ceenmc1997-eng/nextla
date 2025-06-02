@@ -36,7 +36,9 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
   const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -257,15 +259,29 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
         const file = new File([blob], `grabacion-${Date.now()}.webm`, { type: 'audio/webm' });
         setSelectedFile(file);
         stream.getTracks().forEach(track => track.stop());
+        
+        // Limpiar timer
+        if (recordingIntervalRef.current) {
+          clearInterval(recordingIntervalRef.current);
+          recordingIntervalRef.current = null;
+        }
       };
 
       setMediaRecorder(recorder);
       recorder.start();
       setIsRecording(true);
+      setRecordingTime(0);
+
+      // Iniciar timer
+      recordingIntervalRef.current = setInterval(() => {
+        setRecordingTime(prev => prev + 1);
+      }, 1000);
+
     } catch (error) {
+      console.error("Error al acceder al micrófono:", error);
       toast({
         title: "Error",
-        description: "No se pudo acceder al micrófono",
+        description: "No se pudo acceder al micrófono. Verifica que tengas permisos habilitados.",
         variant: "destructive"
       });
     }
@@ -276,7 +292,36 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       mediaRecorder.stop();
       setIsRecording(false);
       setMediaRecorder(null);
+      setRecordingTime(0);
+      
+      // Limpiar timer
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+        recordingIntervalRef.current = null;
+      }
     }
+  };
+
+  const cancelRecording = () => {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+      mediaRecorder.stop();
+      // No guardamos el archivo cuando cancelamos
+      setIsRecording(false);
+      setMediaRecorder(null);
+      setRecordingTime(0);
+      
+      // Limpiar timer
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+        recordingIntervalRef.current = null;
+      }
+    }
+  };
+
+  const formatRecordingTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
   // Scroll to bottom when new messages arrive
@@ -290,6 +335,15 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
       queryClient.invalidateQueries({ queryKey: ["/api/mensajes", conversationId] });
     }
   }, [lastMessage, conversationId]);
+
+  // Cleanup timer on unmount
+  useEffect(() => {
+    return () => {
+      if (recordingIntervalRef.current) {
+        clearInterval(recordingIntervalRef.current);
+      }
+    };
+  }, []);
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
@@ -478,6 +532,41 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
 
         {/* Input */}
         <div className="p-4 border-t">
+          {/* Interfaz de grabación activa */}
+          {isRecording && (
+            <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+                  <span className="text-red-700 font-medium">Grabando...</span>
+                  <span className="text-red-600 font-mono">{formatRecordingTime(recordingTime)}</span>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={cancelRecording}
+                    className="text-gray-600 hover:text-gray-800"
+                  >
+                    <X className="w-4 h-4" />
+                  </Button>
+                  <Button
+                    variant="default"
+                    size="sm"
+                    onClick={stopRecording}
+                    className="bg-red-600 hover:bg-red-700 text-white"
+                  >
+                    <Square className="w-4 h-4 mr-1" />
+                    Detener
+                  </Button>
+                </div>
+              </div>
+              <div className="mt-2 text-xs text-red-600">
+                🎙️ Mantén presionado el micrófono o haz clic en "Detener" cuando termines
+              </div>
+            </div>
+          )}
+
           <div className="flex items-end space-x-2">
             <input
               ref={fileInputRef}
@@ -488,85 +577,89 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
               multiple={false}
             />
 
-            <div className="flex items-center space-x-1">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  if (fileInputRef.current) {
-                    fileInputRef.current.accept = "image/*";
-                    fileInputRef.current.click();
-                  }
-                }}
-                disabled={uploadFileMutation.isPending || isRecording}
-                className="p-2"
-                title="Subir imagen"
-              >
-                <Image className="w-4 h-4" />
-              </Button>
+            {!isRecording && (
+              <div className="flex items-center space-x-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (fileInputRef.current) {
+                      fileInputRef.current.accept = "image/*";
+                      fileInputRef.current.click();
+                    }
+                  }}
+                  disabled={uploadFileMutation.isPending}
+                  className="p-2"
+                  title="Subir imagen"
+                >
+                  <Image className="w-4 h-4" />
+                </Button>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  if (fileInputRef.current) {
-                    fileInputRef.current.accept = "video/*";
-                    fileInputRef.current.click();
-                  }
-                }}
-                disabled={uploadFileMutation.isPending || isRecording}
-                className="p-2"
-                title="Subir video"
-              >
-                <Video className="w-4 h-4" />
-              </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (fileInputRef.current) {
+                      fileInputRef.current.accept = "video/*";
+                      fileInputRef.current.click();
+                    }
+                  }}
+                  disabled={uploadFileMutation.isPending}
+                  className="p-2"
+                  title="Subir video"
+                >
+                  <Video className="w-4 h-4" />
+                </Button>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={isRecording ? stopRecording : startRecording}
-                disabled={uploadFileMutation.isPending}
-                className={`p-2 ${isRecording ? 'bg-red-100 text-red-600' : ''}`}
-                title={isRecording ? "Detener grabación" : "Grabar nota de voz"}
-              >
-                {isRecording ? <Square className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
-              </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={startRecording}
+                  disabled={uploadFileMutation.isPending}
+                  className="p-2 hover:bg-green-100 hover:text-green-600"
+                  title="Grabar nota de voz"
+                >
+                  <Mic className="w-4 h-4" />
+                </Button>
 
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  if (fileInputRef.current) {
-                    fileInputRef.current.accept = "*/*";
-                    fileInputRef.current.click();
-                  }
-                }}
-                disabled={uploadFileMutation.isPending || isRecording}
-                className="p-2"
-                title="Subir archivo"
-              >
-                <Paperclip className="w-4 h-4" />
-              </Button>
-            </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    if (fileInputRef.current) {
+                      fileInputRef.current.accept = "*/*";
+                      fileInputRef.current.click();
+                    }
+                  }}
+                  disabled={uploadFileMutation.isPending}
+                  className="p-2"
+                  title="Subir archivo"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
 
             <div className="flex-1">
               <Input
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 onKeyPress={handleKeyPress}
-                placeholder="Escribe un mensaje..."
-                disabled={sendMessageMutation.isPending || uploadFileMutation.isPending}
+                placeholder={isRecording ? "Grabando audio..." : "Escribe un mensaje..."}
+                disabled={sendMessageMutation.isPending || uploadFileMutation.isPending || isRecording}
                 className="resize-none"
               />
             </div>
 
-            <Button
-              onClick={handleSendMessage}
-              disabled={(!message.trim() && !selectedFile) || sendMessageMutation.isPending || uploadFileMutation.isPending}
-              className="px-3"
-            >
-              <Send className="w-4 h-4" />
-            </Button>
+            {!isRecording && (
+              <Button
+                onClick={handleSendMessage}
+                disabled={(!message.trim() && !selectedFile) || sendMessageMutation.isPending || uploadFileMutation.isPending}
+                className="px-3"
+              >
+                <Send className="w-4 h-4" />
+              </Button>
+            )}
           </div>
         </div>
       </div>
