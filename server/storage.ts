@@ -807,7 +807,7 @@ export class MemStorage implements IStorage {
       })
       .sort((a, b) => a.fechaEnvio.getTime() - b.fechaEnvio.getTime());
 
-    console.log(`Recuperando ${mensajesfiltrados.length} mensajes para conversación ${conversacionId}`);
+    console.log(`Recuperando ${mensajesFiltrados.length} mensajes para conversación ${conversacionId}`);
     return mensajesFiltrados;
   }
 
@@ -1281,6 +1281,21 @@ export class MemStorage implements IStorage {
   async getMensajesNoLeidosCount(userId: number): Promise<number> {
     return Array.from(this.mensajes.values())
       .filter(m => m.destinatarioId === userId && !m.leido).length;
+  }
+
+  async authenticateUser(email: string, password: string): Promise<User | null> {
+    const user = await this.getUserByEmail(email);
+    if (!user) {
+      return null;
+    }
+
+    // En un entorno real, aquí verificarías el hash de la contraseña
+    // Por simplicidad en desarrollo, comparamos directamente
+    if (user.password === password) {
+      return user;
+    }
+
+    return null;
   }
 }
 
