@@ -480,4 +480,3 @@ export default function TrainerDashboard() {
     </div>
   );
 }
-```This code adds a complete chat functionality for trainers, including user list and chat interface.
