@@ -515,29 +515,28 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
         <div className="flex-1 overflow-y-auto">
           <div className="space-y-6 p-6 overflow-y-auto flex-1">
           {/* Header del perfil */}
-          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white">
-            <div className="flex items-center space-x-4">
-              <Avatar className="w-16 h-16 sm:w-20 sm:h-20 border-4 border-white flex-shrink-0">
-                <AvatarFallback className="bg-gray-600 text-white text-xl sm:text-2xl font-bold">
+          <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl p-6 text-white text-center">
+            <div className="flex flex-col items-center space-y-4">
+              <Avatar className="w-20 h-20 border-4 border-white">
+                <AvatarFallback className="bg-gray-600 text-white text-2xl font-bold">
                   {user.nombre?.charAt(0)?.toUpperCase() || '?'}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1 text-center sm:text-left">
-                <h3 className="text-xl sm:text-2xl font-bold">{user.nombre}</h3>
-                <p className="text-blue-100 text-sm sm:text-base break-all">{user.email}</p>
-                <div className="flex flex-col sm:flex-row items-center space-y-2 sm:space-y-0 sm:space-x-4 mt-2">
-                  <Badge className={`${user.registroCompleto ? 'bg-green-500' : 'bg-orange-500'} text-white text-xs`}>
+              
+              <div className="text-center space-y-2">
+                <h3 className="text-2xl font-bold">{user.nombre}</h3>
+                <p className="text-blue-100 text-base break-all">{user.email}</p>
+                
+                <div className="flex justify-center">
+                  <Badge className={`${user.registroCompleto ? 'bg-green-500' : 'bg-orange-500'} text-white text-sm px-3 py-1`}>
                     {user.registroCompleto ? 'Activo' : 'Pendiente'}
                   </Badge>
-                  <span className="text-xs sm:text-sm">
-                    Miembro desde {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
-                  </span>
                 </div>
+                
+                <p className="text-blue-100 text-sm">
+                  Miembro desde {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
+                </p>
               </div>
-              <Button onClick={onChat} className="bg-white text-blue-600 hover:bg-blue-50 w-full sm:w-auto text-sm">
-                <MessageCircle className="w-4 h-4 mr-2" />
-                Abrir Chat
-              </Button>
             </div>
           </div>
 
