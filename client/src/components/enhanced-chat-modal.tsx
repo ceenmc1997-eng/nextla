@@ -12,6 +12,124 @@ import { useToast } from "@/hooks/use-toast";
 import { formatDistanceToNow, format, isToday, isYesterday } from "date-fns";
 import { es } from "date-fns/locale";
 
+// Componente AudioWaveform con efecto de ondas estilo WhatsApp
+const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUser: boolean; fileName?: string }) => {
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [duration, setDuration] = useState(0);
+  const [currentTime, setCurrentTime] = useState(0);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  // Simular ondas de audio (en una implementación real, podrías usar Web Audio API)
+  const waveformBars = Array.from({ length: 20 }, (_, i) => {
+    const height = Math.random() * 100 + 20; // Altura aleatoria entre 20-120%
+    return height;
+  });
+
+  const togglePlayPause = () => {
+    if (audioRef.current) {
+      if (isPlaying) {
+        audioRef.current.pause();
+      } else {
+        audioRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  return (
+    <div className="flex items-center space-x-3 w-full max-w-xs">
+      {/* Botón de play/pause */}
+      <button
+        onClick={togglePlayPause}
+        className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+          isUser 
+            ? 'bg-white/20 hover:bg-white/30 text-white' 
+            : 'bg-green-100 hover:bg-green-200 text-green-600'
+        }`}
+      >
+        {isPlaying ? (
+          <Square className="w-4 h-4" />
+        ) : (
+          <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+        )}
+      </button>
+
+      {/* Waveform */}
+      <div className="flex-1 flex items-center space-x-1">
+        <div className="flex items-center space-x-0.5 flex-1 h-8">
+          {waveformBars.map((height, index) => {
+            const progress = currentTime / duration;
+            const barProgress = index / waveformBars.length;
+            const isActive = progress > barProgress;
+            
+            return (
+              <div
+                key={index}
+                className={`w-1 rounded-full transition-all duration-150 ${
+                  isActive
+                    ? isUser 
+                      ? 'bg-white' 
+                      : 'bg-green-600'
+                    : isUser 
+                      ? 'bg-white/40' 
+                      : 'bg-gray-400'
+                }`}
+                style={{ 
+                  height: `${Math.max(height * 0.3, 8)}px`,
+                  transform: isPlaying && isActive ? 'scaleY(1.2)' : 'scaleY(1)'
+                }}
+              />
+            );
+          })}
+        </div>
+
+        {/* Duración */}
+        <span className={`text-xs font-mono ${isUser ? 'text-white/70' : 'text-gray-500'}`}>
+          {duration > 0 ? formatTime(duration) : '0:00'}
+        </span>
+      </div>
+
+      {/* Audio element oculto */}
+      <audio
+        ref={audioRef}
+        preload="metadata"
+        onLoadedMetadata={() => {
+          if (audioRef.current) {
+            setDuration(audioRef.current.duration);
+          }
+        }}
+        onTimeUpdate={() => {
+          if (audioRef.current) {
+            setCurrentTime(audioRef.current.currentTime);
+          }
+        }}
+        onEnded={() => {
+          setIsPlaying(false);
+          setCurrentTime(0);
+        }}
+        onError={(e) => {
+          console.error('Error al cargar audio:', audioUrl);
+        }}
+      >
+        <source src={audioUrl} type="audio/webm" />
+        <source src={audioUrl} type="audio/wav" />
+        <source src={audioUrl} type="audio/mpeg" />
+        <source src={audioUrl} type="audio/mp4" />
+        <source src={audioUrl} type="audio/m4a" />
+        <source src={audioUrl} type="audio/ogg" />
+      </audio>
+    </div>
+  );
+};
+
 interface ChatModalProps {
   userId: number;
   onClose: () => void;
@@ -38,6 +156,13 @@ const audioStyles = `
   }
   .audio-inverted::-webkit-media-controls-panel {
     background-color: transparent;
+  }
+  .waveform-bar {
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(1.3); }
   }
 `;
 
@@ -554,51 +679,11 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
 
                         {isAudioFile(msg) && (
                           <div className={`mb-2 rounded-lg p-3 ${isUser ? 'bg-blue-500/20' : 'bg-gray-50 dark:bg-gray-800'}`}>
-                            {/* Debug info - remover en producción */}
-                            {process.env.NODE_ENV === 'development' && (
-                              <div className="text-xs text-gray-500 mb-1">
-                                Debug: URL={msg.archivoUrl}, Tipo={msg.tipo}, Archivo={msg.nombreArchivo}
-                              </div>
-                            )}
-                            <div className="flex items-center space-x-3">
-                              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${isUser ? 'bg-white/20' : 'bg-green-100'}`}>
-                                <Mic className={`w-4 h-4 ${isUser ? 'text-white' : 'text-green-600'}`} />
-                              </div>
-                              <div className="flex-1">
-                                <audio 
-                                  controls 
-                                  className={`w-full max-w-xs ${isUser ? 'audio-inverted' : ''}`}
-                                  preload="metadata"
-                                  controlsList="nodownload"
-                                  style={{ 
-                                    height: '32px',
-                                    outline: 'none'
-                                  }}
-                                  onError={(e) => {
-                                    console.error('Error al cargar audio:', msg.archivoUrl);
-                                    console.error('Error details:', e.target);
-                                  }}
-                                  onLoadedData={() => {
-                                    console.log('Audio cargado correctamente:', msg.archivoUrl);
-                                  }}
-                                  onCanPlay={() => {
-                                    console.log('Audio listo para reproducir:', msg.archivoUrl);
-                                  }}
-                                >
-                                  <source src={msg.archivoUrl} type="audio/webm;codecs=opus" />
-                                  <source src={msg.archivoUrl} type="audio/webm" />
-                                  <source src={msg.archivoUrl} type="audio/wav" />
-                                  <source src={msg.archivoUrl} type="audio/mpeg" />
-                                  <source src={msg.archivoUrl} type="audio/mp4" />
-                                  <source src={msg.archivoUrl} type="audio/m4a" />
-                                  <source src={msg.archivoUrl} type="audio/ogg" />
-                                  Tu navegador no soporta la reproducción de audio. 
-                                  <a href={msg.archivoUrl} download={msg.nombreArchivo || 'audio.webm'}>
-                                    Descargar archivo de audio
-                                  </a>
-                                </audio>
-                              </div>
-                            </div>
+                            <AudioWaveform 
+                              audioUrl={msg.archivoUrl} 
+                              isUser={isUser}
+                              fileName={msg.nombreArchivo}
+                            />
                             {(msg.nombreArchivo || msg.tamañoArchivo) && (
                               <div className="flex items-center justify-between mt-2">
                                 <p className={`text-xs ${isUser ? 'text-white/70' : 'text-gray-600 dark:text-gray-400'}`}>
