@@ -91,20 +91,19 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
       audio.setAttribute('playsinline', 'true');
       audio.muted = false;
       
-      // Configuración adicional para iOS que a menudo no soporta WebM
+      // Para iOS que no soporta WebM, intentar con configuración especial
       if (isIOS && formatSupport.webm === '') {
-        console.log('⚠️ iOS detectado sin soporte WebM nativo');
-        setLoadError(true);
-        setIsLoading(false);
-        return;
+        console.log('📱 iOS detectado - configurando para compatibilidad WebM');
+        // iOS puede reproducir WebM a través del elemento audio aunque no lo reporte
+        audio.setAttribute('type', 'audio/webm');
+        audio.load(); // Forzar carga
       }
       
-      // Para Android, verificar soporte de WebM
-      if (isAndroid && formatSupport.webm === '' && formatSupport.mp4 === '') {
-        console.log('⚠️ Android sin soporte de audio detectado');
-        setLoadError(true);
-        setIsLoading(false);
-        return;
+      // Para Android con problemas de WebM
+      if (isAndroid && formatSupport.webm === '') {
+        console.log('🤖 Android - configurando reproducción especial');
+        audio.setAttribute('type', 'audio/webm');
+        audio.load();
       }
     }
 
@@ -197,29 +196,49 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
         buffered: audio.buffered.length
       });
 
-      // Para móviles, necesitamos cargar explícitamente
-      if (isMobile && audio.readyState < 2) {
-        console.log('⚡ Cargando audio para móvil...');
+      // Configuración especial para dispositivos móviles
+      if (isMobile) {
+        // Resetear el elemento de audio para forzar recarga
+        const originalSrc = audio.src;
+        audio.src = '';
+        audio.load();
+        
+        // Configurar atributos específicos para móviles
+        audio.crossOrigin = null; // Remover crossOrigin que puede causar problemas
+        audio.preload = 'auto'; // Cambiar a auto para móviles
+        
+        // Restaurar la fuente
+        audio.src = originalSrc;
+        
+        console.log('⚡ Recargando audio para móvil...');
         
         return new Promise<boolean>((resolve) => {
-          const handleCanPlay = () => {
+          let resolved = false;
+          
+          const cleanup = () => {
+            if (resolved) return;
+            resolved = true;
             audio.removeEventListener('canplaythrough', handleCanPlay);
             audio.removeEventListener('loadeddata', handleCanPlay);
+            audio.removeEventListener('loadedmetadata', handleCanPlay);
             audio.removeEventListener('error', handleError);
-            console.log('Audio listo para reproducir en móvil');
+          };
+          
+          const handleCanPlay = () => {
+            cleanup();
+            console.log('✅ Audio móvil listo para reproducir');
             resolve(true);
           };
 
           const handleError = () => {
-            audio.removeEventListener('canplaythrough', handleCanPlay);
-            audio.removeEventListener('loadeddata', handleCanPlay);
-            audio.removeEventListener('error', handleError);
-            console.log('Error cargando audio en móvil');
+            cleanup();
+            console.log('❌ Error cargando audio en móvil');
             resolve(false);
           };
 
           audio.addEventListener('canplaythrough', handleCanPlay);
           audio.addEventListener('loadeddata', handleCanPlay);
+          audio.addEventListener('loadedmetadata', handleCanPlay);
           audio.addEventListener('error', handleError);
 
           // Intentar cargar
@@ -227,17 +246,18 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
             audio.load();
           } catch (loadError) {
             console.error('Error al cargar audio:', loadError);
+            cleanup();
             resolve(false);
           }
 
-          // Timeout de seguridad
+          // Timeout de seguridad más largo para móviles
           setTimeout(() => {
-            audio.removeEventListener('canplaythrough', handleCanPlay);
-            audio.removeEventListener('loadeddata', handleCanPlay);
-            audio.removeEventListener('error', handleError);
-            console.log('Timeout de inicialización - continuando');
-            resolve(true);
-          }, 3000);
+            if (!resolved) {
+              cleanup();
+              console.log('⏰ Timeout de inicialización - marcando como listo');
+              resolve(true);
+            }
+          }, 5000);
         });
       }
 
@@ -384,35 +404,22 @@ const AudioWaveform = ({ audioUrl, isUser, fileName }: { audioUrl: string; isUse
   return (
     <div className="flex items-center space-x-3 w-full max-w-xs">
       {/* Botón de reproducción mejorado para móviles */}
-      {loadError && isMobile ? (
-        <a
-          href={absoluteAudioUrl}
-          download={fileName || 'audio.webm'}
-          className="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm bg-blue-100 hover:bg-blue-200 text-blue-600 border-2 border-blue-200"
-          title="Descargar audio"
-        >
-          <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-            <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
-          </svg>
-        </a>
-      ) : (
-        <button
-          onClick={togglePlayPause}
-          disabled={isLoading}
-          className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm ${
-            loadError
-              ? 'bg-red-100 hover:bg-red-200 text-red-600 border-2 border-red-200'
-              : isLoading
-                ? 'bg-gray-200 text-gray-500 cursor-wait'
-                : isUser 
-                  ? 'bg-white/25 hover:bg-white/35 text-white border-2 border-white/30' 
-                  : 'bg-green-500 hover:bg-green-600 text-white border-2 border-green-400'
-          }`}
-          title={getButtonTitle()}
-        >
-          {getPlayButtonIcon()}
-        </button>
-      )}
+      <button
+        onClick={togglePlayPause}
+        disabled={isLoading}
+        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 shadow-sm ${
+          loadError
+            ? 'bg-orange-100 hover:bg-orange-200 text-orange-600 border-2 border-orange-200'
+            : isLoading
+              ? 'bg-gray-200 text-gray-500 cursor-wait'
+              : isUser 
+                ? 'bg-white/25 hover:bg-white/35 text-white border-2 border-white/30' 
+                : 'bg-green-500 hover:bg-green-600 text-white border-2 border-green-400'
+        }`}
+        title={getButtonTitle()}
+      >
+        {getPlayButtonIcon()}
+      </button>
 
       {/* Waveform visual */}
       <div className="flex-1 flex items-center space-x-1">
