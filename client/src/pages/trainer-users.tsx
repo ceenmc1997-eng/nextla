@@ -672,139 +672,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               )}
             </div>
 
-            {/* Progreso Detallado en Tiempo Real */}
-            {statsProgreso && (
-              <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
-                <h4 className="font-semibold text-gray-900 mb-4 text-sm flex items-center">
-                  <TrendingUp className="w-5 h-5 mr-2 text-green-600" />
-                  Progreso en Tiempo Real
-                </h4>
-
-                {/* Métricas principales */}
-                <div className="grid grid-cols-3 gap-3 mb-4">
-                  <div className="text-center bg-blue-50 rounded-lg p-3">
-                    <p className="text-lg font-bold text-blue-900">{statsProgreso.pesoInicial}kg</p>
-                    <p className="text-xs text-blue-600">Peso Inicial</p>
-                  </div>
-                  <div className="text-center bg-green-50 rounded-lg p-3">
-                    <p className="text-lg font-bold text-green-900">{statsProgreso.pesoActual}kg</p>
-                    <p className="text-xs text-green-600">Peso Actual</p>
-                  </div>
-                  <div className="text-center bg-purple-50 rounded-lg p-3">
-                    <div className="flex items-center justify-center space-x-1">
-                      {statsProgreso.tendencia === 'aumento' && <TrendingUp className="w-4 h-4 text-green-600" />}
-                      {statsProgreso.tendencia === 'disminucion' && <TrendingDown className="w-4 h-4 text-red-600" />}
-                      {statsProgreso.tendencia === 'mantenimiento' && <Activity className="w-4 h-4 text-blue-600" />}
-                      <p className={`text-lg font-bold ${
-                        statsProgreso.cambioTotal > 0 ? 'text-green-600' : 
-                        statsProgreso.cambioTotal < 0 ? 'text-red-600' : 'text-blue-600'
-                      }`}>
-                        {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg
-                      </p>
-                    </div>
-                    <p className="text-xs text-purple-600">Cambio Total</p>
-                  </div>
-                </div>
-
-                {/* Datos de composición corporal del último registro */}
-                {(() => {
-                  const ultimoRegistro = userProgress
-                    ?.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0];
-
-                  if (!ultimoRegistro) return null;
-
-                  const hasAdditionalData = ultimoRegistro.porcentajeGrasa || 
-                                          ultimoRegistro.masa_muscular || 
-                                          ultimoRegistro.medidas;
-
-                  if (!hasAdditionalData) return null;
-
-                  return (
-                    <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200">
-                      <h4 className="font-semibold text-gray-900 mb-2 text-sm flex items-center">
-                        <Activity className="w-4 h-4 mr-1 text-blue-600" />
-                        Composición Corporal Actual
-                        <span className="ml-2 text-xs text-gray-500">
-                          ({formatDistanceToNow(new Date(ultimoRegistro.fecha), { addSuffix: true, locale: es })})
-                        </span>
-                      </h4>
-
-                      <div className="grid grid-cols-2 gap-3 mb-3">
-                        {ultimoRegistro.porcentajeGrasa && (
-                          <div className="bg-red-50 rounded-lg p-2 text-center">
-                            <p className="text-sm font-bold text-red-700">{ultimoRegistro.porcentajeGrasa}%</p>
-                            <p className="text-xs text-red-600">Grasa Corporal</p>
-                          </div>
-                        )}
-                        {ultimoRegistro.masa_muscular && (
-                          <div className="bg-green-50 rounded-lg p-2 text-center">
-                            <p className="text-sm font-bold text-green-700">{ultimoRegistro.masa_muscular}kg</p>
-                            <p className="text-xs text-green-600">Masa Muscular</p>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Medidas corporales */}
-                      {ultimoRegistro.medidas && (
-                        <div className="pt-2 border-t border-blue-200">
-                          <h5 className="text-xs font-medium text-gray-700 mb-2">Medidas Corporales:</h5>
-                          <div className="grid grid-cols-3 gap-2 text-xs">
-                            {ultimoRegistro.medidas.pecho && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Pecho: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.pecho}cm</span>
-                              </div>
-                            )}
-                            {ultimoRegistro.medidas.cintura && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Cintura: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.cintura}cm</span>
-                              </div>
-                            )}
-                            {ultimoRegistro.medidas.cadera && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Cadera: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.cadera}cm</span>
-                              </div>
-                            )}
-                            {ultimoRegistro.medidas.brazo && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Brazo: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.brazo}cm</span>
-                              </div>
-                            )}
-                            {ultimoRegistro.medidas.muslo && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Muslo: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.muslo}cm</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                {/* Estadísticas del progreso */}
-                <div className="mt-4 bg-gray-50 rounded-lg p-3 border">
-                  <div className="grid grid-cols-2 gap-4 text-xs">
-                    <div className="text-center">
-                      <p className="text-gray-500 mb-1">Total de registros</p>
-                      <p className="text-lg font-bold text-gray-900">{statsProgreso.registros}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-gray-500 mb-1">Última actualización</p>
-                      <p className="text-sm font-bold text-gray-900">
-                        {formatDistanceToNow(new Date(statsProgreso.ultimaActualizacion), { addSuffix: true, locale: es })}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Historial Completo de Progreso */}
+            {/* Historial Completo de Progreso - Movido aquí */}
             {userProgress && userProgress.length > 0 && (
               <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
                 <h4 className="font-semibold text-gray-900 mb-3 text-base flex items-center justify-between">
@@ -817,7 +685,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   </Badge>
                 </h4>
 
-                <div className="space-y-3 max-h-80 overflow-y-auto">
+                <div className="space-y-3 max-h-96 overflow-y-auto">
                   {userProgress
                     .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
                     .map((registro, index) => {
@@ -961,6 +829,140 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                 )}
               </div>
             )}
+
+            {/* Progreso Detallado en Tiempo Real */}
+            {statsProgreso && (
+              <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+                <h4 className="font-semibold text-gray-900 mb-4 text-sm flex items-center">
+                  <TrendingUp className="w-5 h-5 mr-2 text-green-600" />
+                  Progreso en Tiempo Real
+                </h4>
+
+                {/* Métricas principales */}
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                  <div className="text-center bg-blue-50 rounded-lg p-3">
+                    <p className="text-lg font-bold text-blue-900">{statsProgreso.pesoInicial}kg</p>
+                    <p className="text-xs text-blue-600">Peso Inicial</p>
+                  </div>
+                  <div className="text-center bg-green-50 rounded-lg p-3">
+                    <p className="text-lg font-bold text-green-900">{statsProgreso.pesoActual}kg</p>
+                    <p className="text-xs text-green-600">Peso Actual</p>
+                  </div>
+                  <div className="text-center bg-purple-50 rounded-lg p-3">
+                    <div className="flex items-center justify-center space-x-1">
+                      {statsProgreso.tendencia === 'aumento' && <TrendingUp className="w-4 h-4 text-green-600" />}
+                      {statsProgreso.tendencia === 'disminucion' && <TrendingDown className="w-4 h-4 text-red-600" />}
+                      {statsProgreso.tendencia === 'mantenimiento' && <Activity className="w-4 h-4 text-blue-600" />}
+                      <p className={`text-lg font-bold ${
+                        statsProgreso.cambioTotal > 0 ? 'text-green-600' : 
+                        statsProgreso.cambioTotal < 0 ? 'text-red-600' : 'text-blue-600'
+                      }`}>
+                        {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg
+                      </p>
+                    </div>
+                    <p className="text-xs text-purple-600">Cambio Total</p>
+                  </div>
+                </div>
+
+                {/* Datos de composición corporal del último registro */}
+                {(() => {
+                  const ultimoRegistro = userProgress
+                    ?.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0];
+
+                  if (!ultimoRegistro) return null;
+
+                  const hasAdditionalData = ultimoRegistro.porcentajeGrasa || 
+                                          ultimoRegistro.masa_muscular || 
+                                          ultimoRegistro.medidas;
+
+                  if (!hasAdditionalData) return null;
+
+                  return (
+                    <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200">
+                      <h4 className="font-semibold text-gray-900 mb-2 text-sm flex items-center">
+                        <Activity className="w-4 h-4 mr-1 text-blue-600" />
+                        Composición Corporal Actual
+                        <span className="ml-2 text-xs text-gray-500">
+                          ({formatDistanceToNow(new Date(ultimoRegistro.fecha), { addSuffix: true, locale: es })})
+                        </span>
+                      </h4>
+
+                      <div className="grid grid-cols-2 gap-3 mb-3">
+                        {ultimoRegistro.porcentajeGrasa && (
+                          <div className="bg-red-50 rounded-lg p-2 text-center">
+                            <p className="text-sm font-bold text-red-700">{ultimoRegistro.porcentajeGrasa}%</p>
+                            <p className="text-xs text-red-600">Grasa Corporal</p>
+                          </div>
+                        )}
+                        {ultimoRegistro.masa_muscular && (
+                          <div className="bg-green-50 rounded-lg p-2 text-center">
+                            <p className="text-sm font-bold text-green-700">{ultimoRegistro.masa_muscular}kg</p>
+                            <p className="text-xs text-green-600">Masa Muscular</p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Medidas corporales */}
+                      {ultimoRegistro.medidas && (
+                        <div className="pt-2 border-t border-blue-200">
+                          <h5 className="text-xs font-medium text-gray-700 mb-2">Medidas Corporales:</h5>
+                          <div className="grid grid-cols-3 gap-2 text-xs">
+                            {ultimoRegistro.medidas.pecho && (
+                              <div className="bg-white rounded p-1 text-center border">
+                                <span className="text-gray-600">Pecho: </span>
+                                <span className="font-medium">{ultimoRegistro.medidas.pecho}cm</span>
+                              </div>
+                            )}
+                            {ultimoRegistro.medidas.cintura && (
+                              <div className="bg-white rounded p-1 text-center border">
+                                <span className="text-gray-600">Cintura: </span>
+                                <span className="font-medium">{ultimoRegistro.medidas.cintura}cm</span>
+                              </div>
+                            )}
+                            {ultimoRegistro.medidas.cadera && (
+                              <div className="bg-white rounded p-1 text-center border">
+                                <span className="text-gray-600">Cadera: </span>
+                                <span className="font-medium">{ultimoRegistro.medidas.cadera}cm</span>
+                              </div>
+                            )}
+                            {ultimoRegistro.medidas.brazo && (
+                              <div className="bg-white rounded p-1 text-center border">
+                                <span className="text-gray-600">Brazo: </span>
+                                <span className="font-medium">{ultimoRegistro.medidas.brazo}cm</span>
+                              </div>
+                            )}
+                            {ultimoRegistro.medidas.muslo && (
+                              <div className="bg-white rounded p-1 text-center border">
+                                <span className="text-gray-600">Muslo: </span>
+                                <span className="font-medium">{ultimoRegistro.medidas.muslo}cm</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Estadísticas del progreso */}
+                <div className="mt-4 bg-gray-50 rounded-lg p-3 border">
+                  <div className="grid grid-cols-2 gap-4 text-xs">
+                    <div className="text-center">
+                      <p className="text-gray-500 mb-1">Total de registros</p>
+                      <p className="text-lg font-bold text-gray-900">{statsProgreso.registros}</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-gray-500 mb-1">Última actualización</p>
+                      <p className="text-sm font-bold text-gray-900">
+                        {formatDistanceToNow(new Date(statsProgreso.ultimaActualizacion), { addSuffix: true, locale: es })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            
 
             {/* Rutinas y dietas asignadas */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
