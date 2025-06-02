@@ -223,7 +223,7 @@ export default function TrainerUsersPage() {
   const handleViewProfile = (usuario: UserType) => {
     setSelectedUserProfile(usuario);
     setShowProfileModal(true);
-    
+
     // Refrescar datos del progreso cuando se abra el modal
     setTimeout(() => {
       queryClient.invalidateQueries({
@@ -459,45 +459,14 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0 }: User
 
           <div className="flex-1 min-w-0">
             <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center space-x-2">
-                <h4 className="font-semibold text-gray-900 truncate text-base">{user.nombre}</h4>
-                {getStatusBadge()}
-                {isNewUser() && (
-                  <Badge className="bg-green-500 text-white text-xs px-1 py-0">NUEVO</Badge>
-                )}
-              </div>
-              <div className="flex items-center space-x-1">
-                <div className="relative">
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onChatWithUser(user.id);
-                    }}
-                    className="text-green-600 hover:bg-green-50 hover:text-green-700 p-2 h-8 w-8"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                  </Button>
-                  {unreadCount > 0 && (
-                    <div className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-red-500 flex items-center justify-center text-xs font-bold text-white animate-pulse">
-                      {unreadCount > 9 ? '9+' : unreadCount}
-                    </div>
+                <div className="flex items-center space-x-2">
+                  <h4 className="font-semibold text-gray-900 truncate text-base">{user.nombre}</h4>
+                  {getStatusBadge()}
+                  {isNewUser() && (
+                    <Badge className="bg-green-500 text-white text-xs px-1 py-0">NUEVO</Badge>
                   )}
                 </div>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onViewProfile();
-                  }}
-                  className="text-blue-600 hover:bg-blue-50 hover:text-blue-700 p-2 h-8 w-8"
-                >
-                  <Eye className="w-4 h-4" />
-                </Button>
               </div>
-            </div>
 
             <div className="space-y-1">
               <div className="flex items-center text-sm text-gray-600">
@@ -870,7 +839,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               </div>
             )}
 
-            
+
 
             {/* Progreso Detallado en Tiempo Real */}
             {statsProgreso && (
@@ -1004,7 +973,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               </div>
             )}
 
-            
+
 
             {/* Rutinas y dietas asignadas */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
@@ -1101,7 +1070,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                     <Eye className="w-4 h-4" />
                     <span className="font-medium">Ver Perfil</span>
                   </Button>
-                  
+
                   <Button
                     className="flex-1 h-12 flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white"
                     onClick={onChat}
