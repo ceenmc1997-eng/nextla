@@ -22,7 +22,6 @@ import Routines from "@/pages/routines";
 import Exercises from "@/pages/exercises";
 import CoachPage from "@/pages/coach";
 import TrainerRoutines from "@/pages/trainer-routines";
-import TrainerNutrition from "@/pages/trainer-nutrition";
 
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
