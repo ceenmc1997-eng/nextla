@@ -1014,7 +1014,6 @@ export default function TrainerNutrition() {
                   </Form>
                 </div>
               </div>
-            </div>
 
               {/* Footer fijo optimizado para móviles */}
               <div className="border-t p-3 sm:p-6 flex-shrink-0 bg-white">
