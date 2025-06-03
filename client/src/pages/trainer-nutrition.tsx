@@ -624,8 +624,8 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido scrolleable con mejor padding móvil */}
-              <div className="flex-1 overflow-y-auto min-h-0">
-                <div className="p-3 sm:p-6 h-full">
+              <div className="flex-1 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
+                <div className="p-3 sm:p-6">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
                       {/* Step 1: Información básica optimizada para móviles */}
@@ -800,7 +800,7 @@ export default function TrainerNutrition() {
                           <Separator className="flex-shrink-0" />
 
                           {/* Formulario de comida individual */}
-                          <div className="space-y-4 flex-1 overflow-y-auto min-h-0">
+                          <div className="space-y-4 flex-1 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
                             <h4 className="font-medium">O crea comidas individuales</h4>
                             
                             <div className="grid grid-cols-2 gap-3">
@@ -970,7 +970,7 @@ export default function TrainerNutrition() {
                           </div>
 
                           {planSemanal.size > 0 ? (
-                            <div className="space-y-3 flex-1 overflow-y-auto min-h-0 pr-2">
+                            <div className="space-y-3 flex-1 overflow-y-auto min-h-0 pr-2" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
                               {diasSemana.map((dia) => {
                                 const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
                                 if (comidasDelDia.length === 0) return null;
