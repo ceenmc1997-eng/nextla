@@ -106,10 +106,13 @@ export default function TrainerNutrition() {
   }
 
   // Queries
-  const { data: dietas = [], isLoading: dietasLoading } = useQuery({
+  const { data: dietasData, isLoading: dietasLoading } = useQuery({
     queryKey: ["/api/dietas"],
     enabled: !!user
   });
+
+  // Asegurarse de que dietas siempre sea un array
+  const dietas = Array.isArray(dietasData) ? dietasData : [];
 
   const { data: usuarios = [] } = useQuery({
     queryKey: ["/api/usuarios"],
@@ -900,7 +903,7 @@ export default function TrainerNutrition() {
         </Dialog>
       </main>
 
-      <TrainerBottomNavigation currentPath="/trainer/dietas" />
+      <TrainerBottomNavigation currentPath="/trainer/nutrition-plans" />
     </div>
   );
 }
