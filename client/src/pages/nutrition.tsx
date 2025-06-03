@@ -716,11 +716,13 @@ function UserNutritionView({ user }: { user: User }) {
 
   const { data: dietas, isLoading: dietasLoading } = useQuery({
     queryKey: ["/api/dietas/usuario", user.id],
+    queryFn: () => apiRequest(`/api/dietas/usuario/${user.id}`),
     enabled: !!user.id
   });
 
   const { data: dietasCompletadas, isLoading: dietasCompletadasLoading } = useQuery({
     queryKey: ["/api/dietas/completadas", user.id],
+    queryFn: () => apiRequest(`/api/dietas/completadas/${user.id}`),
     enabled: !!user.id
   });
 

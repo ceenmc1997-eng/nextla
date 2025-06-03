@@ -372,8 +372,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/dietas/usuario", requireAuth, async (req, res) => {
     try {
       const dietas = await storage.getDietasUsuario(req.user.id);
-      res.json(dietas);
+      res.json(Array.isArray(dietas) ? dietas : []);
     } catch (error) {
+      console.error("Error obteniendo dietas del usuario:", error);
       res.status(500).json({ message: "Error al obtener dietas del usuario" });
     }
   });
@@ -429,8 +430,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/dietas/completadas", requireAuth, async (req, res) => {
     try {
       const dietasCompletadas = await storage.getDietasCompletadas(req.user.id);
-      res.json(dietasCompletadas);
+      res.json(Array.isArray(dietasCompletadas) ? dietasCompletadas : []);
     } catch (error) {
+      console.error("Error obteniendo dietas completadas:", error);
       res.status(500).json({ message: "Error al obtener dietas completadas" });
     }
   });

@@ -1,8 +1,10 @@
+
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ArrowRight, Utensils, Flame, Target } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { apiRequest } from "@/lib/queryClient";
 
 interface NutritionPlanProps {
   userId: number;
@@ -11,6 +13,7 @@ interface NutritionPlanProps {
 export default function NutritionPlan({ userId }: NutritionPlanProps) {
   const { data: dietas, isLoading } = useQuery({
     queryKey: ["/api/dietas/usuario", userId],
+    queryFn: () => apiRequest(`/api/dietas/usuario/${userId}`),
     enabled: !!userId
   });
 
@@ -43,14 +46,14 @@ export default function NutritionPlan({ userId }: NutritionPlanProps) {
     );
   }
 
-  const dietaActiva = dietas && Array.isArray(dietas) && dietas.length > 0 ? dietas[0] : null;
+  const dietaActiva = dietas && Array.isArray(dietas) && dietas.length > 0 ? dietas.find((d: any) => d.activa) || dietas[0] : null;
 
   // Datos simulados de progreso diario (en una implementación real vendría del backend)
   const nutritionStats = {
     consumed: 1234,
     burned: 567,
     remaining: 433,
-    target: 2000
+    target: dietaActiva?.dieta?.objetivoCaloriasdiarias || 2000
   };
 
   const meals = [
