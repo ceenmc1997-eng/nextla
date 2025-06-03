@@ -615,7 +615,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           </div>
 
           {/* Contenido scrolleable */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 bg-gray-50">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 bg-gray-50 pb-0">
             {/* Información del Usuario */}
             <Card className="bg-white shadow-sm">
               <CardContent className="p-3 sm:p-4">
@@ -700,8 +700,8 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
             </Card>
 
             {/* Información de Registro */}
-            <Card className="bg-white shadow-sm">
-              <CardContent className="p-3 sm:p-4">
+            <Card className="bg-white shadow-sm mb-0">
+              <CardContent className="p-3 sm:p-4 pb-3">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
                   <User className="w-4 h-4 mr-2 text-gray-500" />
                   Información de Registro
