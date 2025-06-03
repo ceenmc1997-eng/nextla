@@ -124,17 +124,34 @@ export default function TrainerNutrition() {
   const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
     queryFn: () => apiRequest("/api/dietas"),
-    enabled: !!user,
+    enabled: !!user && user.rol === "entrenador",
     staleTime: 5 * 60 * 1000, // 5 minutos
-    retry: 2
+    retry: (failureCount, error) => {
+      console.log(`Query failed ${failureCount} times:`, error);
+      return failureCount < 2;
+    },
+    onError: (error) => {
+      console.error("Error loading dietas:", error);
+      toast({
+        title: "Error al cargar dietas",
+        description: "No se pudieron cargar las dietas. Por favor recarga la página.",
+        variant: "destructive"
+      });
+    }
   });
 
   const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
     queryKey: ["/api/usuarios"],
     queryFn: () => apiRequest("/api/usuarios"),
-    enabled: !!user,
+    enabled: !!user && user.rol === "entrenador",
     staleTime: 5 * 60 * 1000,
-    retry: 2
+    retry: (failureCount, error) => {
+      console.log(`Query failed ${failureCount} times:`, error);
+      return failureCount < 2;
+    },
+    onError: (error) => {
+      console.error("Error loading usuarios:", error);
+    }
   });
 
   // Forms
@@ -634,7 +651,7 @@ export default function TrainerNutrition() {
                   willChange: 'scroll-position'
                 }}
               >
-                <div className="p-3 sm:p-6"></div>
+                <div className="p-3 sm:p-6">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
                       {/* Step 1: Información básica optimizada para móviles */}

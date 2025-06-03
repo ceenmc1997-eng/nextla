@@ -7,44 +7,56 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-export async function apiRequest(
-  method: string,
-  url: string,
-  data?: any
-): Promise<Response> {
+export async function apiRequest(url: string, options: RequestInit = {}) {
+  // Construir URL correctamente
+  const baseUrl = typeof window !== 'undefined' 
+    ? `${window.location.protocol}//${window.location.host}`
+    : '';
+  const fullUrl = baseUrl + url;
+
+  console.log(`Making ${options.method || 'GET'} request to ${fullUrl}`);
+
   const config: RequestInit = {
-    method,
+    ...options,
+    credentials: 'include',
     headers: {
-      "Content-Type": "application/json",
+      'Content-Type': 'application/json',
+      ...options.headers,
     },
-    credentials: "include",
   };
 
-  if (data) {
-    config.body = JSON.stringify(data);
-  }
-
-  console.log(`Making ${method} request to ${url}`);
-
   try {
-    const response = await fetch(url, config);
+    const res = await fetch(fullUrl, config);
 
-    console.log(`Response status: ${response.status}`);
+    if (!res.ok) {
+      const errorText = await res.text();
+      let errorMessage = `HTTP ${res.status}`;
 
-    if (!response.ok) {
-      if (response.status === 401) {
-        console.log("Unauthorized - clearing user data");
-        queryClient.setQueryData(["/api/user"], null);
+      try {
+        const errorJson = JSON.parse(errorText);
+        errorMessage = errorJson.message || errorMessage;
+      } catch {
+        errorMessage = errorText || errorMessage;
       }
 
-      const errorText = await response.text();
-      console.error(`API Error: ${response.status} - ${errorText}`);
-      throw new Error(errorText || `HTTP error! status: ${response.status}`);
+      console.error(`API request failed:`, { url: fullUrl, status: res.status, message: errorMessage });
+      throw new Error(errorMessage);
     }
 
-    return response;
+    // Check if response is JSON
+    const contentType = res.headers.get("content-type");
+    if (contentType && contentType.indexOf("application/json") !== -1) {
+      return await res.json();
+    } else {
+      // Handle non-JSON responses
+      const text = await res.text();
+      return text;
+    }
   } catch (error) {
-    console.error("API request failed:", error);
+    console.error(`API request failed:`, { url: fullUrl, error });
+    if (error instanceof TypeError && error.message.includes('Failed to fetch')) {
+      throw new Error('Error de conexión. Verifica tu conexión a internet.');
+    }
     throw error;
   }
 }
