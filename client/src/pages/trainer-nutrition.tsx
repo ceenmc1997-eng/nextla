@@ -624,8 +624,17 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido scrolleable con mejor padding móvil */}
-              <div className="flex-1 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
-                <div className="p-3 sm:p-6">
+              <div 
+                className="flex-1 overflow-y-auto min-h-0 scrollbar-hide" 
+                style={{ 
+                  WebkitOverflowScrolling: 'touch', 
+                  overscrollBehavior: 'contain',
+                  touchAction: 'pan-y',
+                  transform: 'translateZ(0)',
+                  willChange: 'scroll-position'
+                }}
+              >
+                <div className="p-3 sm:p-6"></div>
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
                       {/* Step 1: Información básica optimizada para móviles */}

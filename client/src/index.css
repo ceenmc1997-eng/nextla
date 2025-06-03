@@ -187,6 +187,13 @@
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior: contain !important;
     touch-action: pan-y !important;
+    transform: translateZ(0) !important;
+    will-change: scroll-position !important;
+  }
+
+  /* Específico para modales de diálogo */
+  [data-radix-dialog-content] {
+    transform: translateZ(0) !important;
   }
 
   /* Prevenir zoom en inputs en iOS */
@@ -381,6 +388,16 @@
       -webkit-overflow-scrolling: touch !important;
       overscroll-behavior: contain !important;
       touch-action: pan-y !important;
+      transform: translateZ(0) !important;
+      will-change: scroll-position !important;
+      position: relative !important;
+    }
+
+    /* Mejorar scroll en secciones específicas del modal de nutrición */
+    [data-radix-dialog-content] .space-y-4.flex-1.overflow-y-auto {
+      scroll-behavior: auto !important;
+      -webkit-transform: translateZ(0) !important;
+      transform: translateZ(0) !important;
     }
 
     /* Ensure nested scrollable areas work */
