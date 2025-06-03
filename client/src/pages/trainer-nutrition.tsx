@@ -568,8 +568,8 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
-            <div className="flex flex-col h-full max-h-full">
+          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
+            <div className="flex flex-col h-full">
               {/* Header fijo con mejoras móviles */}
               <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 flex-shrink-0">
                 <DialogHeader>
@@ -623,8 +623,8 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido scrolleable mejorado para móviles */}
-              <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ maxHeight: 'calc(100vh - 240px)' }}>
-                <div className="p-3 sm:p-6 pb-4">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden">
+                <div className="p-3 sm:p-6 pb-20 sm:pb-4">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
                       {/* Step 1: Información básica optimizada para móviles */}
@@ -750,215 +750,202 @@ export default function TrainerNutrition() {
 
                       {/* Step 2: Asignación rápida de días */}
                       {currentStep === 2 && (
-                        <div className="space-y-4 pb-4">
-                          <div className="text-center">
-                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                              <Calendar className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-                            </div>
-                            <h3 className="text-lg sm:text-xl font-bold mb-2">Plan Semanal</h3>
-                            <p className="text-sm sm:text-base text-muted-foreground">
-                              Diseña las comidas para cada día de la semana
+                        <div className="space-y-4">
+                          <div>
+                            <h3 className="text-lg font-semibold">Asignación Rápida</h3>
+                            <p className="text-muted-foreground text-sm">
+                              Selecciona múltiples días para asignar automáticamente las 4 comidas
                             </p>
                           </div>
 
-                          <div className="p-3 sm:p-4 bg-muted/30 rounded-lg">
-                            <h4 className="font-medium mb-2 sm:mb-3 flex items-center gap-2 text-sm">
-                              <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4" />
-                              Asignación Rápida
-                            </h4>
-                            <p className="text-xs sm:text-sm text-muted-foreground mb-3">
-                              Selecciona múltiples días para asignar automáticamente las 4 comidas
-                            </p>
-
-                            <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-3">
-                              {diasSemana.map((dia) => (
-                                <Button
-                                  key={dia.id}
-                                  type="button"
-                                  variant={selectedDays.includes(dia.id) ? "default" : "outline"}
-                                  size="sm"
-                                  onClick={() => toggleDaySelection(dia.id)}
-                                  className="text-xs h-auto py-2 sm:py-3 px-1"
-                                >
-                                  <div className="text-center">
-                                    <div className="font-medium text-[10px] sm:text-xs">{dia.nombre.slice(0, 3)}</div>
-                                    <div className="text-[8px] sm:text-[10px] opacity-75">{dia.id}</div>
-                                  </div>
-                                </Button>
-                              ))}
-                            </div>
-
-                            {selectedDays.length > 0 && (
-                              <Card className="p-4 bg-muted/30">
-                                <div className="text-sm mb-3">
-                                  <span className="font-medium">{selectedDays.length} días seleccionados:</span>
-                                  <div className="text-muted-foreground">
-                                    {selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}
-                                  </div>
+                          <div className="grid grid-cols-7 gap-2">
+                            {diasSemana.map((dia) => (
+                              <Button
+                                key={dia.id}
+                                type="button"
+                                variant={selectedDays.includes(dia.id) ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => toggleDaySelection(dia.id)}
+                                className="text-xs h-auto py-3 px-1"
+                              >
+                                <div className="text-center">
+                                  <div className="font-medium">{dia.nombre.slice(0, 3)}</div>
+                                  <div className="text-[10px] opacity-75">{dia.id}</div>
                                 </div>
-                                <Button 
-                                  type="button" 
-                                  size="sm"
-                                  onClick={assignToSelectedDays}
-                                  className="w-full bg-green-600 hover:bg-green-700"
-                                >
-                                  <CheckCircle className="h-4 w-4 mr-2" />
-                                  Asignar Plan Completo a Días Seleccionados
-                                </Button>
-                              </Card>
-                            )}
+                              </Button>
+                            ))}
+                          </div>
 
-                            <Separator />
-
-                            {/* Formulario de comida individual */}
-                            <div className="space-y-4">
-                              <h4 className="font-medium">O crea comidas individuales</h4>
-
-                              <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                  <Label className="text-sm font-medium">Día</Label>
-                                  <Select
-                                    value={activeDay.toString()}
-                                    onValueChange={(value) => setActiveDay(Number(value))}
-                                  >
-                                    <SelectTrigger className="mt-1">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      {diasSemana.map((dia) => (
-                                        <SelectItem key={dia.id} value={dia.id.toString()}>
-                                          {dia.nombre}
-                                        </SelectItem>
-                                      ))}
-                                    </SelectContent>
-                                  </Select>
-                                </div>
-
-                                <div>
-                                  <Label className="text-sm font-medium">Tipo de Comida</Label>
-                                  <Select
-                                    value={activeMealType}
-                                    onValueChange={(value) => {
-                                      setActiveMealType(value as any);
-                                      setCurrentComida(prev => ({ ...prev, tipo: value as any }));
-                                    }}
-                                  >
-                                    <SelectTrigger className="mt-1">
-                                      <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                      <SelectItem value="desayuno">🌅 Desayuno</SelectItem>
-                                      <SelectItem value="almuerzo">🌞 Almuerzo</SelectItem>
-                                      <SelectItem value="merienda">🥨 Merienda</SelectItem>
-                                      <SelectItem value="cena">🌙 Cena</SelectItem>
-                                    </SelectContent>
-                                  </Select>
+                          {selectedDays.length > 0 && (
+                            <Card className="p-4 bg-muted/30">
+                              <div className="text-sm mb-3">
+                                <span className="font-medium">{selectedDays.length} días seleccionados:</span>
+                                <div className="text-muted-foreground">
+                                  {selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}
                                 </div>
                               </div>
-
-                              <div>
-                                <Label className="text-sm font-medium">Nombre de la Comida</Label>
-                                <Input
-                                  value={currentComida.nombre || ""}
-                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, nombre: e.target.value }))}
-                                  placeholder="Ej: Ensalada de pollo a la plancha"
-                                  className="mt-1"
-                                />
-                              </div>
-
-                              <div>
-                                <Label className="text-sm font-medium mb-2 block">Información Nutricional</Label>
-                                <div className="grid grid-cols-2 gap-3">
-                                  <div>
-                                    <Label className="text-xs text-muted-foreground">Calorías</Label>
-                                    <Input
-                                      type="number"
-                                      value={currentComida.calorias || ""}
-                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, calorias: Number(e.target.value) }))}
-                                      placeholder="0"
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs text-muted-foreground">Proteínas (g)</Label>
-                                    <Input
-                                      type="number"
-                                      value={currentComida.proteinas || ""}
-                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, proteinas: Number(e.target.value) }))}
-                                      placeholder="0"
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs text-muted-foreground">Carbohidratos (g)</Label>
-                                    <Input
-                                      type="number"
-                                      value={currentComida.carbohidratos || ""}
-                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, carbohidratos: Number(e.target.value) }))}
-                                      placeholder="0"
-                                    />
-                                  </div>
-                                  <div>
-                                    <Label className="text-xs text-muted-foreground">Grasas (g)</Label>
-                                    <Input
-                                      type="number"
-                                      value={currentComida.grasas || ""}
-                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, grasas: Number(e.target.value) }))}
-                                      placeholder="0"
-                                    />
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div>
-                                <Label className="text-sm font-medium">Ingredientes</Label>
-                                <div className="flex gap-2 mb-2 mt-1">
-                                  <Input
-                                    value={ingredienteActual}
-                                    onChange={(e) => setIngredienteActual(e.target.value)}
-                                    placeholder="Agregar ingrediente..."
-                                    onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addIngrediente())}
-                                  />
-                                  <Button type="button" onClick={addIngrediente} size="sm">
-                                    <Plus className="h-4 w-4" />
-                                  </Button>
-                                </div>
-                                {currentComida.ingredientes && currentComida.ingredientes.length > 0 && (
-                                  <div className="flex flex-wrap gap-2">
-                                    {currentComida.ingredientes.map((ingrediente, index) => (
-                                      <Badge key={index} variant="secondary" className="text-xs">
-                                        {ingrediente}
-                                        <button
-                                          type="button"
-                                          onClick={() => removeIngrediente(index)}
-                                          className="ml-1 text-red-500 hover:text-red-700"
-                                        >
-                                          ×
-                                        </button>
-                                      </Badge>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div>
-                                <Label className="text-sm font-medium">Instrucciones</Label>
-                                <Textarea
-                                  value={currentComida.instrucciones || ""}
-                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, instrucciones: e.target.value }))}
-                                  placeholder="Instrucciones de preparación..."
-                                  rows={3}
-                                  className="mt-1"
-                                />
-                              </div>
-
                               <Button 
                                 type="button" 
-                                onClick={saveComidaToPlan} 
-                                className="w-full"
+                                size="sm"
+                                onClick={assignToSelectedDays}
+                                className="w-full bg-green-600 hover:bg-green-700"
                               >
-                                <Save className="h-4 w-4 mr-2" />
-                                Agregar Comida al Plan
+                                <CheckCircle className="h-4 w-4 mr-2" />
+                                Asignar Plan Completo a Días Seleccionados
                               </Button>
+                            </Card>
+                          )}
+
+                          <Separator />
+
+                          {/* Formulario de comida individual */}
+                          <div className="space-y-4">
+                            <h4 className="font-medium">O crea comidas individuales</h4>
+
+                            <div className="grid grid-cols-2 gap-3">
+                              <div>
+                                <Label className="text-sm font-medium">Día</Label>
+                                <Select
+                                  value={activeDay.toString()}
+                                  onValueChange={(value) => setActiveDay(Number(value))}
+                                >
+                                  <SelectTrigger className="mt-1">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {diasSemana.map((dia) => (
+                                      <SelectItem key={dia.id} value={dia.id.toString()}>
+                                        {dia.nombre}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                              </div>
+
+                              <div>
+                                <Label className="text-sm font-medium">Tipo de Comida</Label>
+                                <Select
+                                  value={activeMealType}
+                                  onValueChange={(value) => {
+                                    setActiveMealType(value as any);
+                                    setCurrentComida(prev => ({ ...prev, tipo: value as any }));
+                                  }}
+                                >
+                                  <SelectTrigger className="mt-1">
+                                    <SelectValue />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    <SelectItem value="desayuno">🌅 Desayuno</SelectItem>
+                                    <SelectItem value="almuerzo">🌞 Almuerzo</SelectItem>
+                                    <SelectItem value="merienda">🥨 Merienda</SelectItem>
+                                    <SelectItem value="cena">🌙 Cena</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                              </div>
                             </div>
+
+                            <div>
+                              <Label className="text-sm font-medium">Nombre de la Comida</Label>
+                              <Input
+                                value={currentComida.nombre || ""}
+                                onChange={(e) => setCurrentComida(prev => ({ ...prev, nombre: e.target.value }))}
+                                placeholder="Ej: Ensalada de pollo a la plancha"
+                                className="mt-1"
+                              />
+                            </div>
+
+                            <div>
+                              <Label className="text-sm font-medium mb-2 block">Información Nutricional</Label>
+                              <div className="grid grid-cols-2 gap-3">
+                                <div>
+                                  <Label className="text-xs text-muted-foreground">Calorías</Label>
+                                  <Input
+                                    type="number"
+                                    value={currentComida.calorias || ""}
+                                    onChange={(e) => setCurrentComida(prev => ({ ...prev, calorias: Number(e.target.value) }))}
+                                    placeholder="0"
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-xs text-muted-foreground">Proteínas (g)</Label>
+                                  <Input
+                                    type="number"
+                                    value={currentComida.proteinas || ""}
+                                    onChange={(e) => setCurrentComida(prev => ({ ...prev, proteinas: Number(e.target.value) }))}
+                                    placeholder="0"
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-xs text-muted-foreground">Carbohidratos (g)</Label>
+                                  <Input
+                                    type="number"
+                                    value={currentComida.carbohidratos || ""}
+                                    onChange={(e) => setCurrentComida(prev => ({ ...prev, carbohidratos: Number(e.target.value) }))}
+                                    placeholder="0"
+                                  />
+                                </div>
+                                <div>
+                                  <Label className="text-xs text-muted-foreground">Grasas (g)</Label>
+                                  <Input
+                                    type="number"
+                                    value={currentComida.grasas || ""}
+                                    onChange={(e) => setCurrentComida(prev => ({ ...prev, grasas: Number(e.target.value) }))}
+                                    placeholder="0"
+                                  />
+                                </div>
+                              </div>
+                            </div>
+
+                            <div>
+                              <Label className="text-sm font-medium">Ingredientes</Label>
+                              <div className="flex gap-2 mb-2 mt-1">
+                                <Input
+                                  value={ingredienteActual}
+                                  onChange={(e) => setIngredienteActual(e.target.value)}
+                                  placeholder="Agregar ingrediente..."
+                                  onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), addIngrediente())}
+                                />
+                                <Button type="button" onClick={addIngrediente} size="sm">
+                                  <Plus className="h-4 w-4" />
+                                </Button>
+                              </div>
+                              {currentComida.ingredientes && currentComida.ingredientes.length > 0 && (
+                                <div className="flex flex-wrap gap-2">
+                                  {currentComida.ingredientes.map((ingrediente, index) => (
+                                    <Badge key={index} variant="secondary" className="text-xs">
+                                      {ingrediente}
+                                      <button
+                                        type="button"
+                                        onClick={() => removeIngrediente(index)}
+                                        className="ml-1 text-red-500 hover:text-red-700"
+                                      >
+                                        ×
+                                      </button>
+                                    </Badge>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            <div>
+                              <Label className="text-sm font-medium">Instrucciones</Label>
+                              <Textarea
+                                value={currentComida.instrucciones || ""}
+                                onChange={(e) => setCurrentComida(prev => ({ ...prev, instrucciones: e.target.value }))}
+                                placeholder="Instrucciones de preparación..."
+                                rows={3}
+                                className="mt-1"
+                              />
+                            </div>
+
+                            <Button 
+                              type="button" 
+                              onClick={saveComidaToPlan} 
+                              className="w-full"
+                            >
+                              <Save className="h-4 w-4 mr-2" />
+                              Agregar Comida al Plan
+                            </Button>
                           </div>
                         </div>
                       )}
@@ -1028,14 +1015,14 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Footer fijo optimizado para móviles */}
-              <div className="border-t p-3 sm:p-4 bg-white flex-shrink-0">
-                <div className="flex flex-col gap-2 sm:gap-3">
+              <div className="border-t p-4 bg-white sticky bottom-0 z-10">
+                <div className="flex flex-col gap-3">
                   <div className="flex gap-2">
                     {currentStep < totalSteps ? (
                       <Button 
                         type="button"
                         onClick={() => setCurrentStep(prev => prev + 1)}
-                        className="flex-1 h-10 sm:h-12 text-sm sm:text-base"
+                        className="flex-1 h-12 text-base"
                       >
                         <span>Siguiente</span>
                         <ArrowRight className="h-4 w-4 ml-2" />
@@ -1045,7 +1032,7 @@ export default function TrainerNutrition() {
                         type="button" 
                         onClick={() => dietForm.handleSubmit(onSubmit)()}
                         disabled={createDietMutation.isPending || planSemanal.size === 0}
-                        className="flex-1 h-10 sm:h-12 text-sm sm:text-base"
+                        className="flex-1 h-12 text-base"
                       >
                         {createDietMutation.isPending ? (
                           <>
@@ -1067,9 +1054,9 @@ export default function TrainerNutrition() {
                       type="button" 
                       variant="outline" 
                       onClick={resetForm}
-                      className="flex-1 h-8 sm:h-10 text-xs sm:text-sm"
+                      className="flex-1 h-10"
                     >
-                      <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                      <X className="h-4 w-4 mr-2" />
                       <span>Cancelar</span>
                     </Button>
 
@@ -1078,9 +1065,9 @@ export default function TrainerNutrition() {
                         type="button" 
                         variant="outline"
                         onClick={() => setCurrentStep(prev => prev - 1)}
-                        className="flex-1 h-8 sm:h-10 text-xs sm:text-sm"
+                        className="flex-1 h-10"
                       >
-                        <ArrowLeft className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                        <ArrowLeft className="h-4 w-4 mr-2" />
                         <span>Anterior</span>
                       </Button>
                     )}
