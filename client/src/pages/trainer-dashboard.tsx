@@ -19,12 +19,9 @@ import {
   CheckCircle,
   AlertCircle,
   ChevronRight,
-  Dumbbell,
   Apple,
   Target,
-  Activity,
-  Star,
-  Zap
+  Star
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -61,10 +58,7 @@ export default function TrainerDashboard() {
     staleTime: 30000
   });
 
-    // Obtener ejercicios
-  const { data: ejercicios = [] } = useQuery({
-    queryKey: ["/api/ejercicios"],
-  });
+    
 
   const { data: stats, error: statsError } = useQuery({
     queryKey: ["/api/trainer/stats"],
@@ -181,7 +175,7 @@ export default function TrainerDashboard() {
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-3">
                   <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Dumbbell className="w-5 h-5 text-blue-600" />
+                    <Target className="w-5 h-5 text-blue-600" />
                   </div>
                   <span className="text-xs text-green-600 font-medium">+{Math.floor(Math.random() * 20)}%</span>
                 </div>
@@ -290,7 +284,6 @@ export default function TrainerDashboard() {
               { key: 'overview', label: 'Resumen', icon: BarChart3 },
               { key: 'clients', label: 'Clientes', icon: Users },
               { key: 'routines', label: 'Rutinas', icon: Target },
-              { key: 'exercises', label: 'Ejercicios', icon: Activity },
               { key: 'messages', label: 'Mensajes', icon: MessageCircle },
             ].map((tab) => {
               const Icon = tab.icon;
@@ -474,145 +467,7 @@ export default function TrainerDashboard() {
           </div>
         )}
 
-        {/* Exercises Tab */}
-        {activeTab === 'exercises' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
-              <h2 className="text-2xl font-bold text-gray-900">Biblioteca de Ejercicios</h2>
-              <Button onClick={() => setLocation("/trainer/exercises")} className="bg-blue-600 hover:bg-blue-700">
-                <Plus className="w-4 h-4 mr-2" />
-                Nuevo Ejercicio
-              </Button>
-            </div>
-
-            {/* Estadísticas de Ejercicios */}
-            <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Dumbbell className="w-5 h-5 text-blue-600" />
-                    <span>Total Ejercicios</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-blue-600 mb-2">
-                    {ejercicios?.length || 0}
-                  </div>
-                  <p className="text-gray-600">En biblioteca</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Target className="w-5 h-5 text-green-600" />
-                    <span>Por Grupo Muscular</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-green-600 mb-2">8</div>
-                  <p className="text-gray-600">Grupos diferentes</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <Zap className="w-5 h-5 text-yellow-600" />
-                    <span>Más Usados</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-yellow-600 mb-2">15</div>
-                  <p className="text-gray-600">En rutinas activas</p>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center space-x-2">
-                    <TrendingUp className="w-5 h-5 text-purple-600" />
-                    <span>Nuevos esta semana</span>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-3xl font-bold text-purple-600 mb-2">3</div>
-                  <p className="text-gray-600">Ejercicios agregados</p>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Categorías de Ejercicios */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Ejercicios por Categoría</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {[
-                    { name: "Cardio", count: 8, color: "bg-red-100 text-red-700", icon: "❤️", description: "Ejercicios cardiovasculares" },
-                    { name: "Fuerza", count: 15, color: "bg-blue-100 text-blue-700", icon: "💪", description: "Entrenamiento de fuerza" },
-                    { name: "Flexibilidad", count: 6, color: "bg-green-100 text-green-700", icon: "🧘", description: "Ejercicios de flexibilidad" },
-                    { name: "Resistencia", count: 12, color: "bg-yellow-100 text-yellow-700", icon: "⚡", description: "Entrenamiento de resistencia" },
-                    { name: "Equilibrio", count: 5, color: "bg-purple-100 text-purple-700", icon: "⚖️", description: "Ejercicios de equilibrio" },
-                    { name: "Funcional", count: 10, color: "bg-orange-100 text-orange-700", icon: "🎯", description: "Entrenamiento funcional" },
-                  ].map((category, index) => (
-                    <div key={index} className="p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-2xl">{category.icon}</span>
-                        <span className={`px-2 py-1 rounded-full text-xs font-semibold ${category.color}`}>
-                          {category.count}
-                        </span>
-                      </div>
-                      <h3 className="font-semibold text-gray-900">{category.name}</h3>
-                      <p className="text-xs text-gray-600 mb-1">{category.description}</p>
-                      <p className="text-sm text-gray-500">ejercicios</p>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Ejercicios Recientes */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Ejercicios Más Recientes</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {ejercicios?.slice(0, 5).map((ejercicio: any, index: number) => (
-                    <div key={index} className="flex items-center justify-between p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-                      <div className="flex items-center space-x-4">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
-                          <Dumbbell className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                          <h3 className="font-semibold text-gray-900">{ejercicio.nombre}</h3>
-                          <div className="flex items-center space-x-2">
-                            <span className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                              ejercicio.dificultad === 'principiante' ? 'bg-green-100 text-green-700' :
-                              ejercicio.dificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
-                              'bg-red-100 text-red-700'
-                            }`}>
-                              {ejercicio.dificultad}
-                            </span>
-                            <span className="text-sm text-gray-600">{ejercicio.parteCuerpo}</span>
-                          </div>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-5 h-5 text-gray-400" />
-                    </div>
-                  )) || (
-                    <div className="text-center py-8">
-                      <Dumbbell className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                      <p className="text-gray-500">No hay ejercicios disponibles</p>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+        
 
         {/* Messages Tab */}
         {activeTab === 'messages' && (

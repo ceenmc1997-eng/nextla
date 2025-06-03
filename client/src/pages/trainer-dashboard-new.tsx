@@ -303,10 +303,10 @@ export default function TrainerDashboardNew() {
                     <Button 
                       variant="outline"
                       className="h-14 flex flex-col items-center justify-center"
-                      onClick={() => setLocation("/trainer/exercises")}
+                      onClick={() => setLocation("/trainer/routines")}
                     >
-                      <Dumbbell className="w-4 h-4 mb-1" />
-                      <span className="text-xs leading-tight text-center">Ejercicios</span>
+                      <Target className="w-4 h-4 mb-1" />
+                      <span className="text-xs leading-tight text-center">Rutinas</span>
                     </Button>
                     <Button 
                       variant="outline"

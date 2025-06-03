@@ -12,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { 
   Users, 
-  Dumbbell, 
   Apple, 
   MessageCircle, 
   Plus, 
@@ -204,10 +203,10 @@ export default function TrainerDashboardSimple() {
                 <Button 
                   variant="outline"
                   className="h-16 flex flex-col items-center justify-center"
-                  onClick={() => setLocation("/trainer/exercises")}
+                  onClick={() => setLocation("/trainer/routines")}
                 >
-                  <Dumbbell className="w-5 h-5 mb-1" />
-                  <span className="text-xs">Ejercicios</span>
+                  <Target className="w-5 h-5 mb-1" />
+                  <span className="text-xs">Rutinas</span>
                 </Button>
                 
                 <Button 
