@@ -99,6 +99,8 @@ export default function TrainerNutrition() {
   const [activeMealType, setActiveMealType] = useState<"desayuno" | "almuerzo" | "merienda" | "cena">("desayuno");
   const [planSemanal, setPlanSemanal] = useState<Map<string, z.infer<typeof comidaSchema>>>(new Map());
   const [currentStep, setCurrentStep] = useState(1);
+  const [dietaCreada, setDietaCreada] = useState<any>(null);
+  const [showAssignAfterCreate, setShowAssignAfterCreate] = useState(false);
   const totalSteps = 3;
 
   // Estados para comida actual
@@ -268,11 +270,11 @@ export default function TrainerNutrition() {
     );
   };
 
-  const assignToSelectedDays = () => {
-    if (!currentComida.nombre || !currentComida.tipo || selectedDays.length === 0) {
+  const createCompleteWeekPlan = () => {
+    if (selectedDays.length === 0) {
       toast({
-        title: "⚠️ Datos incompletos",
-        description: "Por favor completa todos los campos y selecciona al menos un día",
+        title: "⚠️ Selecciona días",
+        description: "Por favor selecciona al menos un día para crear el plan completo",
         variant: "destructive"
       });
       return;
@@ -284,41 +286,35 @@ export default function TrainerNutrition() {
     selectedDays.forEach(dia => {
       tiposComida.forEach(tipoComida => {
         const key = `${dia}-${tipoComida}`;
-        const comidaCompleta = {
-          ...currentComida,
-          calorias: currentComida.calorias || 0,
-          proteinas: currentComida.proteinas || 0,
-          carbohidratos: currentComida.carbohidratos || 0,
-          grasas: currentComida.grasas || 0,
-          ingredientes: currentComida.ingredientes || [],
-          instrucciones: currentComida.instrucciones || "",
-          dia: dia,
-          tipo: tipoComida
-        } as z.infer<typeof comidaSchema>;
+        // Solo crear si no existe ya una comida para ese día y tipo
+        if (!planSemanal.has(key)) {
+          const calorias = tipoComida === "desayuno" ? 400 : 
+                          tipoComida === "almuerzo" ? 600 : 
+                          tipoComida === "merienda" ? 200 : 500;
+          
+          const comidaCompleta = {
+            nombre: `${tipoComida.charAt(0).toUpperCase() + tipoComida.slice(1)} - ${diasSemana.find(d => d.id === dia)?.nombre}`,
+            calorias: calorias,
+            proteinas: Math.round(calorias * 0.2 / 4), // 20% de calorías de proteína
+            carbohidratos: Math.round(calorias * 0.5 / 4), // 50% de calorías de carbohidratos
+            grasas: Math.round(calorias * 0.3 / 9), // 30% de calorías de grasa
+            ingredientes: [],
+            instrucciones: `Preparar ${tipoComida} saludable y balanceado`,
+            dia: dia,
+            tipo: tipoComida
+          } as z.infer<typeof comidaSchema>;
 
-        newPlan.set(key, comidaCompleta);
+          newPlan.set(key, comidaCompleta);
+        }
       });
     });
 
     setPlanSemanal(newPlan);
-
-    // Reset form
-    setCurrentComida({
-      tipo: activeMealType,
-      calorias: 0,
-      proteinas: 0,
-      carbohidratos: 0,
-      grasas: 0,
-      ingredientes: [],
-      nombre: "",
-      instrucciones: "",
-      dia: activeDay
-    });
     setSelectedDays([]);
 
     toast({
-      title: "✅ Plan asignado",
-      description: `Se ha asignado el plan completo (4 comidas) para: ${diasTexto}`
+      title: "✅ Plan semanal creado",
+      description: `Se ha creado un plan completo (4 comidas por día) para: ${diasTexto}`
     });
   };
 
@@ -400,7 +396,13 @@ export default function TrainerNutrition() {
       });
       return;
     }
-    createDietMutation.mutate(data);
+    
+    const dietaConComidas = {
+      ...data,
+      comidas: Array.from(planSemanal.values())
+    };
+    
+    createDietMutation.mutate(dietaConComidas);
   };
 
   const onSubmitAssign = (data: z.infer<typeof asignacionSchema>) => {
@@ -780,11 +782,11 @@ export default function TrainerNutrition() {
                                 </div>
                                 <button 
                                   type="button" 
-                                  onClick={assignToSelectedDays}
+                                  onClick={createCompleteWeekPlan}
                                   className="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
                                 >
                                   <CheckCircle className="h-4 w-4" />
-                                  Asignar Plan Completo
+                                  Crear Plan Completo
                                 </button>
                               </div>
                             )}
@@ -985,25 +987,47 @@ export default function TrainerNutrition() {
                               <h4 className="font-semibold text-gray-900">Plan Detallado</h4>
                               <div className="space-y-3 max-h-80 overflow-y-auto">
                                 {diasSemana.map((dia) => {
-                                  const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
-                                  if (comidasDelDia.length === 0) return null;
+                                  const totalCalorias = getTotalCaloriasDia(dia.id);
+                                  const tieneComidas = tiposComida.some(tipo => getComidaFromPlan(dia.id, tipo));
 
                                   return (
-                                    <div key={dia.id} className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                                    <div key={dia.id} className={`rounded-xl p-4 border ${
+                                      tieneComidas ? 'bg-gray-50 border-gray-200' : 'bg-gray-25 border-gray-100'
+                                    }`}>
                                       <div className="flex justify-between items-center mb-3">
-                                        <h5 className="font-semibold text-gray-900">{dia.nombre}</h5>
-                                        <div className="bg-gray-200 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">
-                                          {getTotalCaloriasDia(dia.id)} cal
+                                        <h5 className={`font-semibold ${tieneComidas ? 'text-gray-900' : 'text-gray-500'}`}>
+                                          {dia.nombre}
+                                        </h5>
+                                        <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                          tieneComidas 
+                                            ? 'bg-green-100 text-green-700' 
+                                            : 'bg-gray-100 text-gray-500'
+                                        }`}>
+                                          {totalCalorias > 0 ? `${totalCalorias} cal` : 'Sin comidas'}
                                         </div>
                                       </div>
                                       <div className="grid grid-cols-2 gap-2">
-                                        {comidasDelDia.map((tipo) => {
+                                        {tiposComida.map((tipo) => {
                                           const comida = getComidaFromPlan(dia.id, tipo);
                                           return (
-                                            <div key={tipo} className="bg-white p-3 rounded-lg border border-gray-200">
-                                              <div className="font-medium text-gray-900 capitalize text-sm">{tipo}</div>
-                                              <div className="text-gray-600 text-xs truncate">{comida?.nombre}</div>
-                                              <div className="text-gray-500 text-xs">{comida?.calorias} cal</div>
+                                            <div key={tipo} className={`p-3 rounded-lg border ${
+                                              comida 
+                                                ? 'bg-white border-gray-200' 
+                                                : 'bg-gray-50 border-gray-100 border-dashed'
+                                            }`}>
+                                              <div className={`font-medium capitalize text-sm ${
+                                                comida ? 'text-gray-900' : 'text-gray-400'
+                                              }`}>
+                                                {tipo}
+                                              </div>
+                                              {comida ? (
+                                                <>
+                                                  <div className="text-gray-600 text-xs truncate">{comida.nombre}</div>
+                                                  <div className="text-gray-500 text-xs">{comida.calorias} cal</div>
+                                                </>
+                                              ) : (
+                                                <div className="text-gray-400 text-xs">No asignada</div>
+                                              )}
                                             </div>
                                           );
                                         })}
