@@ -90,7 +90,7 @@ export default function TodaySchedule({ userId, onStartWorkout }: TodayScheduleP
         )}
 
         {/* Plan nutricional */}
-        {dietas && dietas.length > 0 && (
+        {dietas && Array.isArray(dietas) && dietas.length > 0 && (
           <Card className="hover-lift">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">

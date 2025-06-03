@@ -805,8 +805,7 @@ export class MemStorage implements IStorage {
       .filter(m => m.conversacionId === conversacionId)
       .map(mensaje => {
         // Agregar timestamp para compatibilidad con frontend
-        (mensaje as any).timestamp = mensaje.fechaEnvio.toISOString();        return mensaje;
-      })
+        (mensaje as any).timestamp = mensaje.fechaEnvio.toISOString();        return mensaje;      })
       .sort((a, b) => a.fechaEnvio.getTime() - b.fechaEnvio.getTime());
 
     console.log(`Recuperando ${mensajesFiltrados.length} mensajes para conversación ${conversacionId}`);

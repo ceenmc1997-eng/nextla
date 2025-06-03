@@ -714,12 +714,12 @@ function UserNutritionView({ user }: { user: User }) {
   const [showDietDetails, setShowDietDetails] = useState(false);
   const [selectedDietForDay, setSelectedDietForDay] = useState<any>(null);
 
-  const { data: dietas } = useQuery({
+  const { data: dietas, isLoading: dietasLoading } = useQuery({
     queryKey: ["/api/dietas/usuario", user.id],
     enabled: !!user.id
   });
 
-  const { data: dietasCompletadas } = useQuery({
+  const { data: dietasCompletadas, isLoading: dietasCompletadasLoading } = useQuery({
     queryKey: ["/api/dietas/completadas", user.id],
     enabled: !!user.id
   });

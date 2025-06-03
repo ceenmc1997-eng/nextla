@@ -346,6 +346,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Rutas de dietas
+  app.get("/api/dietas", requireTrainer, async (req, res) => {
+    try {
+      const dietas = await storage.getDietas();
+      res.json(dietas);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener dietas" });
+    }
+  });
+
   app.get("/api/dietas/usuario/:userId", requireAuth, async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);

@@ -3,8 +3,6 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import MobileHeader from "@/components/mobile-header";
-import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +16,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -26,30 +23,11 @@ import { insertDietaSchema, type InsertDieta, type User } from "@shared/schema";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { 
-  Plus, 
-  Calendar as CalendarIcon, 
-  Users, 
-  Utensils, 
-  Target, 
-  Clock, 
-  ChefHat, 
-  Check, 
-  AlertTriangle, 
-  Eye, 
-  CheckCircle,
-  Edit,
-  Trash2,
-  Search,
-  Filter,
-  TrendingUp,
-  Activity,
-  Apple,
-  Dumbbell
-} from "lucide-react";
+import { Plus, Calendar as CalendarIcon, Users, Utensils, Target, Clock, ChefHat, Check, AlertTriangle, Eye, CheckCircle, Search, Filter, User as UserIcon, Apple } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, isBefore, startOfDay } from "date-fns";
+import { format } from "date-fns";
 import { es } from "date-fns/locale";
+import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 
 const comidaSchema = z.object({
   tipo: z.enum(["desayuno", "almuerzo", "merienda", "cena"]),
@@ -105,21 +83,43 @@ export default function TrainerNutrition() {
     return null;
   }
 
-  // Queries
-  const { data: dietasData, isLoading: dietasLoading } = useQuery({
+  const { data: dietas, isLoading: dietasLoading } = useQuery({
     queryKey: ["/api/dietas"],
-    enabled: !!user
+    enabled: user?.rol === "entrenador"
   });
 
-  // Asegurarse de que dietas siempre sea un array
-  const dietas = Array.isArray(dietasData) ? dietasData : [];
-
-  const { data: usuarios = [] } = useQuery({
+  const { data: usuarios } = useQuery({
     queryKey: ["/api/usuarios"],
-    enabled: !!user
+    enabled: user?.rol === "entrenador"
   });
 
-  // Forms
+  // Obtener asignaciones de dietas para mostrar en la pestaña de asignaciones
+  const { data: asignaciones, isLoading: asignacionesLoading } = useQuery({
+    queryKey: ["/api/dietas/asignaciones"],
+    queryFn: async () => {
+      // Por ahora simularemos las asignaciones combinando usuarios con sus dietas
+      const usuariosData = await apiRequest("/api/usuarios");
+      const asignacionesData = [];
+      
+      for (const usuario of usuariosData.filter((u: User) => u.rol === "usuario")) {
+        try {
+          const dietasUsuario = await apiRequest(`/api/dietas/usuario/${usuario.id}`);
+          if (dietasUsuario && Array.isArray(dietasUsuario) && dietasUsuario.length > 0) {
+            asignacionesData.push({
+              usuario,
+              dietas: dietasUsuario
+            });
+          }
+        } catch (error) {
+          console.log(`No se pudieron obtener dietas para usuario ${usuario.id}`);
+        }
+      }
+      
+      return asignacionesData;
+    },
+    enabled: user?.rol === "entrenador"
+  });
+
   const dietForm = useForm<InsertDieta>({
     resolver: zodResolver(insertDietaSchema),
     defaultValues: {
@@ -138,7 +138,6 @@ export default function TrainerNutrition() {
     }
   });
 
-  // Mutations
   const createDietMutation = useMutation({
     mutationFn: async (data: InsertDieta) => {
       return await apiRequest("/api/dietas", {
@@ -155,16 +154,6 @@ export default function TrainerNutrition() {
       setShowCreateDialog(false);
       dietForm.reset();
       setComidas([]);
-      setCurrentComida({
-        tipo: "desayuno",
-        calorias: 0,
-        proteinas: 0,
-        carbohidratos: 0,
-        grasas: 0,
-        ingredientes: [],
-        nombre: "",
-        instrucciones: ""
-      });
     },
     onError: () => {
       toast({
@@ -187,9 +176,9 @@ export default function TrainerNutrition() {
         title: "Dieta asignada",
         description: "La dieta ha sido asignada exitosamente al usuario"
       });
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
       setShowAssignDialog(false);
       assignForm.reset();
-      setSelectedDiet(null);
     },
     onError: () => {
       toast({
@@ -200,7 +189,6 @@ export default function TrainerNutrition() {
     }
   });
 
-  // Funciones para manejar comidas
   const agregarIngrediente = () => {
     if (ingredienteActual.trim()) {
       setCurrentComida(prev => ({
@@ -262,115 +250,39 @@ export default function TrainerNutrition() {
     assignDietMutation.mutate(data);
   };
 
-  // Filtrar usuarios
-  const filteredUsuarios = usuarios.filter((usuario: User) => {
-    if (usuario.rol !== "usuario") return false;
-    if (searchQuery && !usuario.nombre.toLowerCase().includes(searchQuery.toLowerCase()) && 
-        !usuario.email.toLowerCase().includes(searchQuery.toLowerCase())) {
-      return false;
-    }
-    return true;
-  });
-
-  // Estadísticas
-  const stats = {
-    totalDietas: dietas.length,
-    usuariosConDieta: filteredUsuarios.length,
-    dietasAsignadas: 0, // Esto vendría de la API
-    completionRate: 85 // Esto vendría de la API
-  };
+  // Filtrar usuarios para búsqueda
+  const filteredUsuarios = usuarios?.filter((usuario: User) => 
+    usuario.rol === "usuario" && 
+    usuario.nombre.toLowerCase().includes(searchQuery.toLowerCase())
+  ) || [];
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <MobileHeader user={user} />
+      <div className="bg-white border-b px-4 py-3">
+        <h1 className="text-xl font-bold text-gray-900">Gestión Nutricional</h1>
+        <p className="text-sm text-gray-600">Administra dietas y asignaciones</p>
+      </div>
 
       <main className="pb-20">
         <div className="container mx-auto p-4 space-y-6">
-          {/* Header Banner */}
-          <div className="bg-gradient-to-br from-green-50 to-blue-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-gray-200">
-            <div className="relative z-10">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-2xl font-bold mb-2">Panel de Nutrición</h1>
-                  <p className="text-gray-600">Gestiona planes de dieta y asignaciones a usuarios</p>
-                </div>
-                <div className="w-16 h-16 bg-green-500 rounded-2xl flex items-center justify-center">
-                  <ChefHat className="w-8 h-8 text-white" />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Estadísticas */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Dietas Creadas</p>
-                    <p className="text-2xl font-bold">{stats.totalDietas}</p>
-                  </div>
-                  <Utensils className="h-8 w-8 text-green-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Usuarios Activos</p>
-                    <p className="text-2xl font-bold">{stats.usuariosConDieta}</p>
-                  </div>
-                  <Users className="h-8 w-8 text-blue-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Asignadas</p>
-                    <p className="text-2xl font-bold">{stats.dietasAsignadas}</p>
-                  </div>
-                  <Target className="h-8 w-8 text-orange-500" />
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Completion</p>
-                    <p className="text-2xl font-bold">{stats.completionRate}%</p>
-                  </div>
-                  <TrendingUp className="h-8 w-8 text-purple-500" />
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Tabs principales */}
           <Tabs defaultValue="dietas" className="w-full">
             <TabsList className="grid w-full grid-cols-3">
-              <TabsTrigger value="dietas">Gestión de Dietas</TabsTrigger>
-              <TabsTrigger value="usuarios">Usuarios</TabsTrigger>
+              <TabsTrigger value="dietas">Dietas</TabsTrigger>
               <TabsTrigger value="asignaciones">Asignaciones</TabsTrigger>
+              <TabsTrigger value="estadisticas">Estadísticas</TabsTrigger>
             </TabsList>
 
-            {/* Tab: Gestión de Dietas */}
+            {/* Tab: Dietas */}
             <TabsContent value="dietas" className="space-y-6">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center space-x-4">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                     <Input
                       placeholder="Buscar dietas..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-10 w-80"
+                      className="pl-10 w-64"
                     />
                   </div>
                 </div>
@@ -599,311 +511,449 @@ export default function TrainerNutrition() {
                 </Dialog>
               </div>
 
-              {/* Lista de dietas */}
-              <div className="grid gap-4">
-                {dietasLoading ? (
-                  <div className="text-center py-8">Cargando dietas...</div>
-                ) : !dietas || dietas.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
-                    <ChefHat className="mx-auto h-12 w-12 mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">No hay dietas creadas</h3>
-                    <p>Comienza creando tu primera dieta personalizada</p>
-                  </div>
-                ) : (
-                  dietas.map((dieta: any) => (
-                    <Card key={dieta.id} className="border border-border hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex justify-between items-start">
-                          <div className="flex-1">
-                            <h3 className="font-semibold text-lg mb-2">{dieta.nombre}</h3>
-                            <p className="text-muted-foreground mb-3">{dieta.descripcion}</p>
-
-                            <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
-                              <div className="flex items-center gap-1">
-                                <Target className="h-4 w-4" />
-                                {dieta.objetivoCaloriasdiarias} cal/día
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <Utensils className="h-4 w-4" />
-                                {dieta.comidas?.length || 0} comidas
-                              </div>
-                            </div>
-
-                            {dieta.comidas && dieta.comidas.length > 0 && (
-                              <div className="flex flex-wrap gap-2">
-                                {dieta.comidas.slice(0, 3).map((comida: any, index: number) => (
-                                  <Badge key={index} variant="secondary" className="text-xs">
-                                    {comida.nombre}
-                                  </Badge>
-                                ))}
-                                {dieta.comidas.length > 3 && (
-                                  <Badge variant="outline" className="text-xs">
-                                    +{dieta.comidas.length - 3} más
-                                  </Badge>
-                                )}
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex gap-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => {
-                                setSelectedDiet(dieta);
-                                setShowAssignDialog(true);
-                              }}
-                            >
-                              <Users className="h-4 w-4 mr-1" />
-                              Asignar
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                )}
-              </div>
-            </TabsContent>
-
-            {/* Tab: Usuarios */}
-            <TabsContent value="usuarios" className="space-y-6">
-              <div className="flex items-center gap-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                  <Input
-                    placeholder="Buscar usuarios..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-4">
-                {filteredUsuarios.map((usuario: User) => (
-                  <Card key={usuario.id} className="border border-border hover:shadow-md transition-shadow">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <Avatar className="h-12 w-12">
-                            <AvatarFallback className="bg-primary text-primary-foreground">
-                              {usuario.nombre.split(' ').map(n => n[0]).join('').substring(0, 2)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <h3 className="font-semibold">{usuario.nombre}</h3>
-                            <p className="text-sm text-muted-foreground">{usuario.email}</p>
-                            <div className="flex gap-2 mt-1">
-                              <Badge variant="outline" className="text-xs">
-                                {usuario.planMembresia}
-                              </Badge>
-                              {usuario.objetivo && (
-                                <Badge variant="secondary" className="text-xs">
-                                  {usuario.objetivo}
-                                </Badge>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedUser(usuario);
-                              setShowUserDietDetails(true);
-                            }}
-                          >
-                            <Eye className="h-4 w-4 mr-1" />
-                            Ver Dietas
-                          </Button>
-                          <Button
-                            size="sm"
-                            onClick={() => {
-                              setSelectedUser(usuario);
-                              // Lógica para asignar dieta rápida
-                            }}
-                          >
-                            <Apple className="h-4 w-4 mr-1" />
-                            Asignar Dieta
-                          </Button>
-                        </div>
+              <div className="grid gap-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Utensils className="h-5 w-5" />
+                      Dietas Disponibles
+                    </CardTitle>
+                    <CardDescription>
+                      Gestiona todas las dietas creadas y asígnalas a usuarios
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {dietasLoading ? (
+                      <div className="text-center py-8">Cargando dietas...</div>
+                    ) : !dietas || dietas.length === 0 ? (
+                      <div className="text-center py-8 text-muted-foreground">
+                        <ChefHat className="mx-auto h-12 w-12 mb-4" />
+                        <h3 className="text-lg font-semibold mb-2">No hay dietas creadas</h3>
+                        <p>Comienza creando tu primera dieta personalizada</p>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                    ) : (
+                      <div className="grid gap-4">
+                        {dietas.map((dieta: any) => (
+                          <Card key={dieta.id} className="border border-border hover:shadow-md transition-shadow">
+                            <CardContent className="p-4">
+                              <div className="flex justify-between items-start">
+                                <div className="flex-1">
+                                  <h3 className="font-semibold text-lg mb-2">{dieta.nombre}</h3>
+                                  <p className="text-muted-foreground mb-3">{dieta.descripcion}</p>
+
+                                  <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
+                                    <div className="flex items-center gap-1">
+                                      <Target className="h-4 w-4" />
+                                      {dieta.objetivoCaloriasdiarias} cal/día
+                                    </div>
+                                    <div className="flex items-center gap-1">
+                                      <Utensils className="h-4 w-4" />
+                                      {dieta.comidas?.length || 0} comidas
+                                    </div>
+                                  </div>
+
+                                  {dieta.comidas && dieta.comidas.length > 0 && (
+                                    <div className="flex flex-wrap gap-2">
+                                      {dieta.comidas.map((comida: any, index: number) => (
+                                        <Badge key={index} variant="secondary" className="text-xs">
+                                          {comida.nombre}
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+
+                                <div className="flex gap-2">
+                                  <Button 
+                                    variant="outline" 
+                                    size="sm"
+                                    onClick={() => {
+                                      setSelectedDiet(dieta);
+                                      setShowAssignDialog(true);
+                                    }}
+                                  >
+                                    <Users className="h-4 w-4 mr-1" />
+                                    Asignar
+                                  </Button>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
               </div>
             </TabsContent>
 
             {/* Tab: Asignaciones */}
             <TabsContent value="asignaciones" className="space-y-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Users className="h-5 w-5" />
+                    Dietas Asignadas
+                  </CardTitle>
+                  <CardDescription>
+                    Vista de todas las asignaciones de dietas activas
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {asignacionesLoading ? (
+                    <div className="text-center py-8">Cargando asignaciones...</div>
+                  ) : !asignaciones || asignaciones.length === 0 ? (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <UserIcon className="mx-auto h-12 w-12 mb-4" />
+                      <h3 className="text-lg font-semibold mb-2">No hay dietas asignadas</h3>
+                      <p>Asigna dietas a tus usuarios desde la pestaña de Dietas</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-4">
+                      {asignaciones.map((asignacion: any, index: number) => (
+                        <Card key={index} className="border border-border">
+                          <CardContent className="p-4">
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-center space-x-4">
+                                <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                                  <UserIcon className="w-6 h-6 text-primary" />
+                                </div>
+                                <div>
+                                  <h4 className="font-semibold">{asignacion.usuario.nombre}</h4>
+                                  <p className="text-sm text-muted-foreground">{asignacion.usuario.email}</p>
+                                  <div className="flex items-center gap-2 mt-1">
+                                    <Badge variant="outline" className="text-xs">
+                                      {asignacion.dietas.length} dieta(s) asignada(s)
+                                    </Badge>
+                                  </div>
+                                </div>
+                              </div>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedUser(asignacion);
+                                  setShowUserDietDetails(true);
+                                }}
+                              >
+                                <Eye className="h-4 w-4 mr-1" />
+                                Ver Detalles
+                              </Button>
+                            </div>
+
+                            {asignacion.dietas.length > 0 && (
+                              <div className="mt-4 border-t pt-4">
+                                <h5 className="text-sm font-medium mb-2">Dietas activas:</h5>
+                                <div className="space-y-2">
+                                  {asignacion.dietas.slice(0, 2).map((dietaAsig: any, idx: number) => (
+                                    <div key={idx} className="flex items-center justify-between p-2 bg-muted/30 rounded">
+                                      <div>
+                                        <span className="font-medium text-sm">{dietaAsig.dieta?.nombre}</span>
+                                        <p className="text-xs text-muted-foreground">
+                                          {dietaAsig.dieta?.objetivoCaloriasdiarias} cal/día
+                                        </p>
+                                      </div>
+                                      <Badge variant={dietaAsig.activa ? "default" : "secondary"} className="text-xs">
+                                        {dietaAsig.activa ? "Activa" : "Inactiva"}
+                                      </Badge>
+                                    </div>
+                                  ))}
+                                  {asignacion.dietas.length > 2 && (
+                                    <p className="text-xs text-muted-foreground">
+                                      +{asignacion.dietas.length - 2} dietas más
+                                    </p>
+                                  )}
+                                </div>
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            </TabsContent>
+
+            {/* Tab: Estadísticas */}
+            <TabsContent value="estadisticas" className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <ChefHat className="w-6 h-6 text-green-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Dietas Creadas</p>
+                        <p className="text-2xl font-bold">{dietas?.length || 0}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <Users className="w-6 h-6 text-blue-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Usuarios con Dieta</p>
+                        <p className="text-2xl font-bold">{asignaciones?.length || 0}</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
+                        <Target className="w-6 h-6 text-orange-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Comidas Totales</p>
+                        <p className="text-2xl font-bold">
+                          {dietas?.reduce((total: number, dieta: any) => total + (dieta.comidas?.length || 0), 0) || 0}
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center space-x-4">
+                      <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                        <Apple className="w-6 h-6 text-purple-600" />
+                      </div>
+                      <div>
+                        <p className="text-sm text-muted-foreground">Promedio Cal/Día</p>
+                        <p className="text-2xl font-bold">
+                          {dietas && dietas.length > 0 
+                            ? Math.round(dietas.reduce((total: number, dieta: any) => total + (dieta.objetivoCaloriasdiarias || 0), 0) / dietas.length)
+                            : 0
+                          }
+                        </p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+
               <Alert>
                 <AlertTriangle className="h-4 w-4" />
                 <AlertDescription>
-                  Funcionalidad en desarrollo. Aquí se mostrarán todas las asignaciones de dietas activas.
+                  Las estadísticas avanzadas y reportes detallados estarán disponibles próximamente.
                 </AlertDescription>
               </Alert>
             </TabsContent>
           </Tabs>
-        </div>
 
-        {/* Dialog para asignar dieta */}
-        <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Asignar Dieta</DialogTitle>
-              <DialogDescription>
-                Asigna la dieta "{selectedDiet?.nombre}" a un usuario
-              </DialogDescription>
-            </DialogHeader>
+          {/* Dialog para asignar dieta */}
+          <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Asignar Dieta</DialogTitle>
+                <DialogDescription>
+                  Asigna la dieta "{selectedDiet?.nombre}" a un usuario
+                </DialogDescription>
+              </DialogHeader>
 
-            <Form {...assignForm}>
-              <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-4">
-                <FormField
-                  control={assignForm.control}
-                  name="usuarioId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Usuario</FormLabel>
-                      <Select onValueChange={(value) => field.onChange(Number(value))}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecciona un usuario" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {usuarios?.filter((u: User) => u.rol === "usuario").map((usuario: User) => (
-                            <SelectItem key={usuario.id} value={usuario.id.toString()}>
-                              {usuario.nombre} ({usuario.email})
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={assignForm.control}
-                  name="fechaInicio"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Fecha de Inicio (Opcional)</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
+              <Form {...assignForm}>
+                <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-4">
+                  <FormField
+                    control={assignForm.control}
+                    name="usuarioId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Usuario</FormLabel>
+                        <Select onValueChange={(value) => field.onChange(Number(value))}>
                           <FormControl>
-                            <Button
-                              variant="outline"
-                              className={cn(
-                                "w-full pl-3 text-left font-normal",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              {field.value ? (
-                                format(field.value, "PPP", { locale: es })
-                              ) : (
-                                <span>Selecciona una fecha</span>
-                              )}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecciona un usuario" />
+                            </SelectTrigger>
                           </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date < new Date()}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                          <SelectContent>
+                            {usuarios?.filter((u: User) => u.rol === "usuario").map((usuario: User) => (
+                              <SelectItem key={usuario.id} value={usuario.id.toString()}>
+                                {usuario.nombre} ({usuario.email})
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={assignForm.control}
-                  name="fechaFin"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel>Fecha de Fin (Opcional)</FormLabel>
-                      <Popover>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button
-                              variant="outline"
-                              className={cn(
-                                "w-full pl-3 text-left font-normal",
-                                !field.value && "text-muted-foreground"
-                              )}
-                            >
-                              {field.value ? (
-                                format(field.value, "PPP", { locale: es })
-                              ) : (
-                                <span>Selecciona una fecha</span>
-                              )}
-                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
-                          </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            disabled={(date) => date < new Date()}
-                            initialFocus
-                          />
-                        </PopoverContent>
-                      </Popover>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={assignForm.control}
+                    name="fechaInicio"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Fecha de Inicio (Opcional)</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "w-full pl-3 text-left font-normal",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                {field.value ? (
+                                  format(field.value, "PPP", { locale: es })
+                                ) : (
+                                  <span>Selecciona una fecha</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) => date < new Date()}
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setShowAssignDialog(false)}>
-                    Cancelar
-                  </Button>
-                  <Button 
-                    type="submit" 
-                    disabled={assignDietMutation.isPending}
-                    onClick={() => assignForm.setValue("dietaId", selectedDiet?.id)}
-                  >
-                    {assignDietMutation.isPending ? "Asignando..." : "Asignar Dieta"}
-                  </Button>
+                  <FormField
+                    control={assignForm.control}
+                    name="fechaFin"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-col">
+                        <FormLabel>Fecha de Fin (Opcional)</FormLabel>
+                        <Popover>
+                          <PopoverTrigger asChild>
+                            <FormControl>
+                              <Button
+                                variant="outline"
+                                className={cn(
+                                  "w-full pl-3 text-left font-normal",
+                                  !field.value && "text-muted-foreground"
+                                )}
+                              >
+                                {field.value ? (
+                                  format(field.value, "PPP", { locale: es })
+                                ) : (
+                                  <span>Selecciona una fecha</span>
+                                )}
+                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                              </Button>
+                            </FormControl>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-auto p-0" align="start">
+                            <Calendar
+                              mode="single"
+                              selected={field.value}
+                              onSelect={field.onChange}
+                              disabled={(date) => date < new Date()}
+                              initialFocus
+                            />
+                          </PopoverContent>
+                        </Popover>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <div className="flex justify-end gap-2">
+                    <Button type="button" variant="outline" onClick={() => setShowAssignDialog(false)}>
+                      Cancelar
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      disabled={assignDietMutation.isPending}
+                      onClick={() => assignForm.setValue("dietaId", selectedDiet?.id)}
+                    >
+                      {assignDietMutation.isPending ? "Asignando..." : "Asignar Dieta"}
+                    </Button>
+                  </div>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+
+          {/* Dialog para ver detalles de dietas del usuario */}
+          <Dialog open={showUserDietDetails} onOpenChange={setShowUserDietDetails}>
+            <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Dietas de {selectedUser?.usuario?.nombre}</DialogTitle>
+                <DialogDescription>
+                  Detalles de las dietas asignadas a este usuario
+                </DialogDescription>
+              </DialogHeader>
+
+              {selectedUser && (
+                <div className="space-y-4">
+                  <div className="flex items-center space-x-4 p-4 bg-muted/30 rounded-lg">
+                    <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                      <UserIcon className="w-6 h-6 text-primary" />
+                    </div>
+                    <div>
+                      <h4 className="font-semibold">{selectedUser.usuario.nombre}</h4>
+                      <p className="text-sm text-muted-foreground">{selectedUser.usuario.email}</p>
+                      <div className="flex items-center gap-2 mt-1">
+                        <Badge variant="outline" className="text-xs">
+                          {selectedUser.dietas.length} dieta(s) asignada(s)
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3">
+                    {selectedUser.dietas.map((dietaAsig: any, index: number) => (
+                      <Card key={index} className="border border-border">
+                        <CardContent className="p-4">
+                          <div className="flex justify-between items-start mb-2">
+                            <div>
+                              <h5 className="font-semibold">{dietaAsig.dieta?.nombre}</h5>
+                              <p className="text-sm text-muted-foreground">{dietaAsig.dieta?.descripcion}</p>
+                            </div>
+                            <Badge variant={dietaAsig.activa ? "default" : "secondary"}>
+                              {dietaAsig.activa ? "Activa" : "Inactiva"}
+                            </Badge>
+                          </div>
+
+                          <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
+                            <div className="flex items-center gap-1">
+                              <Target className="h-4 w-4" />
+                              {dietaAsig.dieta?.objetivoCaloriasdiarias} cal/día
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <Utensils className="h-4 w-4" />
+                              {dietaAsig.dieta?.comidas?.length || 0} comidas
+                            </div>
+                          </div>
+
+                          {dietaAsig.fechaInicio && (
+                            <p className="text-xs text-muted-foreground">
+                              Asignada el: {format(new Date(dietaAsig.fechaAsignacion), "PPP", { locale: es })}
+                            </p>
+                          )}
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
                 </div>
-              </form>
-            </Form>
-          </DialogContent>
-        </Dialog>
-
-        {/* Dialog para ver detalles de dietas de usuario */}
-        <Dialog open={showUserDietDetails} onOpenChange={setShowUserDietDetails}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Dietas de {selectedUser?.nombre}</DialogTitle>
-              <DialogDescription>
-                Historial y dietas activas del usuario
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4">
-              <Alert>
-                <AlertTriangle className="h-4 w-4" />
-                <AlertDescription>
-                  Funcionalidad en desarrollo. Aquí se mostrarán las dietas asignadas al usuario.
-                </AlertDescription>
-              </Alert>
-            </div>
-          </DialogContent>
-        </Dialog>
+              )}
+            </DialogContent>
+          </Dialog>
+        </div>
       </main>
 
-      <TrainerBottomNavigation currentPath="/trainer/nutrition-plans" />
+      <TrainerBottomNavigation currentPath="/trainer/nutrition" />
     </div>
   );
 }

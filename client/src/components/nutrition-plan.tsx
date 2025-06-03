@@ -43,7 +43,7 @@ export default function NutritionPlan({ userId }: NutritionPlanProps) {
     );
   }
 
-  const dietaActiva = dietas && dietas.length > 0 ? dietas[0] : null;
+  const dietaActiva = dietas && Array.isArray(dietas) && dietas.length > 0 ? dietas[0] : null;
 
   // Datos simulados de progreso diario (en una implementación real vendría del backend)
   const nutritionStats = {
