@@ -590,7 +590,7 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent fullScreen={true} className="p-0 gap-0 overflow-hidden">
+          <DialogContent className="w-[95vw] h-[90vh] max-w-4xl max-h-[90vh] rounded-lg p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
             <div className="flex flex-col h-full max-h-full">
               {/* Header fijo con mejoras móviles */}
               <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-6 sm:pt-6 flex-shrink-0">
