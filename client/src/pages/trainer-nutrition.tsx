@@ -569,10 +569,10 @@ export default function TrainerNutrition() {
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
           
-          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
+          <DialogContent className="dialog-content-mobile w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
             <div className="flex flex-col h-full">
               {/* Header fijo con mejoras móviles */}
-              <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-12 sm:pt-6 flex-shrink-0">
+              <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-8 sm:pt-6 flex-shrink-0 safe-area-top">
                 <DialogHeader>
                   <div className="flex items-center justify-between">
                     <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
@@ -624,7 +624,7 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido scrolleable con scroll visible */}
-              <div className="flex-1 overflow-y-scroll min-h-0 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+              <div className="flex-1 overflow-y-auto min-h-0 px-1">
                 <div className="p-3 sm:p-6">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
@@ -1016,7 +1016,7 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Footer fijo optimizado para móviles */}
-              <div className="border-t p-3 sm:p-6 flex-shrink-0 bg-white">
+              <div className="border-t p-3 sm:p-6 flex-shrink-0 bg-white safe-area-bottom">
                 <div className="flex flex-col sm:flex-row justify-between gap-3">
                   <div className="flex gap-2 order-2 sm:order-1">
                     <Button 
