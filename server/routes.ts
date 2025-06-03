@@ -787,7 +787,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Notificar via WebSocket al destinatario
       if (clients.has(destinatarioId)) {
         const clientWs = clients.get(destinatarioId);
-        if (clientWs && clientWs.readyState === WebSocket.OPEN) {
+        if (destinatarioWs && destinatarioWs.readyState === WebSocket.OPEN) {
           console.log(`Enviando notificación WebSocket al destinatario ${destinatarioId}`);
           clientWs.send(JSON.stringify({
             type: "new_message",
@@ -1384,6 +1384,100 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       console.error("Error completing exercise:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Obtener dietas asignadas a un usuario específico
+  app.get("/api/dietas/usuario/:usuarioId", requireAuth, async (req, res) => {
+    try {
+      const { usuarioId } = req.params;
+
+      const dietasAsignadas = await storage.getDietasAsignadasUsuario(parseInt(usuarioId));
+
+      res.json(dietasAsignadas);
+    } catch (error) {
+      console.error("Error al obtener dietas del usuario:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Desactivar una dieta asignada
+  app.put("/api/dietas/desactivar/:asignacionId", requireAuth, async (req, res) => {
+    try {
+      const { asignacionId } = req.params;
+
+      await storage.desactivarDietaAsignada(parseInt(asignacionId));
+
+      res.json({ message: "Dieta desactivada exitosamente" });
+    } catch (error) {
+      console.error("Error al desactivar dieta:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Activar una dieta asignada
+  app.put("/api/dietas/activar/:asignacionId", requireAuth, async (req, res) => {
+    try {
+      const { asignacionId } = req.params;
+
+      await storage.activarDietaAsignada(parseInt(asignacionId));
+
+      res.json({ message: "Dieta activada exitosamente" });
+    } catch (error) {
+      console.error("Error al activar dieta:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Eliminar una dieta asignada
+  app.delete("/api/dietas/asignacion/:asignacionId", requireAuth, async (req, res) => {
+    try {
+      const { asignacionId } = req.params;
+
+      await storage.eliminarDietaAsignada(parseInt(asignacionId));
+
+      res.json({ message: "Asignación de dieta eliminada exitosamente" });
+    } catch (error) {
+      console.error("Error al eliminar asignación de dieta:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Eliminar una dieta
+  app.delete("/api/dietas/:dietaId", requireAuth, async (req, res) => {
+    try {
+      const { dietaId } = req.params;
+
+      // Primero eliminar las asignaciones
+      await storage.eliminarAsignacionesDieta(parseInt(dietaId));
+
+      // Luego eliminar la dieta
+      await storage.eliminarDieta(parseInt(dietaId));
+
+      res.json({ message: "Dieta eliminada exitosamente" });
+    } catch (error) {
+      console.error("Error al eliminar dieta:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Editar una dieta
+  app.put("/api/dietas/:dietaId", requireAuth, async (req, res) => {
+    try {
+      const { dietaId } = req.params;
+      const { nombre, descripcion, objetivoCaloriasdiarias, comidas } = req.body;
+
+      await storage.actualizarDieta(parseInt(dietaId), {
+        nombre,
+        descripcion,
+        objetivoCaloriasdiarias,
+        comidas
+      });
+
+      res.json({ message: "Dieta actualizada exitosamente" });
+    } catch (error) {
+      console.error("Error al actualizar dieta:", error);
       res.status(500).json({ message: "Error interno del servidor" });
     }
   });

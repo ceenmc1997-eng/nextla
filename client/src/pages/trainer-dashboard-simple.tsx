@@ -2,24 +2,29 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
-import { useWebSocket } from "@/hooks/use-websocket";
 import MobileHeader from "@/components/mobile-header";
-import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
 import { 
   Users, 
+  Apple, 
   MessageCircle, 
+  Calendar, 
+  BarChart3, 
   Plus, 
+  TrendingUp,
+  Clock,
   Target,
   Award,
   Activity,
-  TrendingUp,
+  CheckCircle,
+  AlertCircle,
   ChevronRight,
-  BarChart3,
+  Settings,
+  Bell,
   Dumbbell
 } from "lucide-react";
 

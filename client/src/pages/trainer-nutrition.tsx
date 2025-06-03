@@ -22,7 +22,7 @@ import { insertDietaSchema, type InsertDieta, type User } from "@shared/schema";
 import { z } from "zod";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Calendar as CalendarIcon, Users, Utensils, Target, Clock, ChefHat, Check, AlertTriangle, Eye, CheckCircle, User as UserIcon, Search, Filter, Dumbbell } from "lucide-react";
+import { Plus, Calendar as CalendarIcon, Users, Utensils, Target, Clock, ChefHat, Check, AlertTriangle, Eye, CheckCircle, User as UserIcon, Search, Filter, Dumbbell, Trash2, Edit, ToggleLeft, ToggleRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -188,6 +188,73 @@ export default function TrainerNutrition() {
     }
   });
 
+  const deleteDietMutation = useMutation({
+    mutationFn: async (dietaId: number) => {
+      return await apiRequest(`/api/dietas/${dietaId}`, {
+        method: "DELETE"
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Dieta eliminada",
+        description: "La dieta ha sido eliminada exitosamente"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar la dieta",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const toggleDietStatusMutation = useMutation({
+    mutationFn: async ({ asignacionId, activa }: { asignacionId: number, activa: boolean }) => {
+      const action = activa ? "activar" : "desactivar";
+      return await apiRequest(`/api/dietas/${action}/${asignacionId}`, {
+        method: "PUT"
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Estado actualizado",
+        description: "El estado de la dieta ha sido actualizado"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios-con-dietas"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo actualizar el estado de la dieta",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const removeAssignmentMutation = useMutation({
+    mutationFn: async (asignacionId: number) => {
+      return await apiRequest(`/api/dietas/asignacion/${asignacionId}`, {
+        method: "DELETE"
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Asignación eliminada",
+        description: "La asignación de dieta ha sido eliminada"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios-con-dietas"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar la asignación",
+        variant: "destructive"
+      });
+    }
+  });
+
   const agregarIngrediente = () => {
     if (ingredienteActual.trim()) {
       setCurrentComida(prev => ({
@@ -227,6 +294,10 @@ export default function TrainerNutrition() {
         instrucciones: ""
       });
     }
+  };
+
+  const eliminarComida = (index: number) => {
+    setComidas(prev => prev.filter((_, i) => i !== index));
   };
 
   const onSubmitDiet = (data: InsertDieta) => {
@@ -312,9 +383,14 @@ export default function TrainerNutrition() {
                   </DialogTrigger>
                   <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                     <DialogHeader>
-                      <DialogTitle>Crear Nueva Dieta</DialogTitle>
+                      <DialogTitle>
+                        {selectedDiet ? "Editar Dieta" : "Crear Nueva Dieta"}
+                      </DialogTitle>
                       <DialogDescription>
-                        Diseña un plan de nutrición completo con comidas detalladas
+                        {selectedDiet 
+                          ? "Modifica el plan de nutrición existente" 
+                          : "Diseña un plan de nutrición completo con comidas detalladas"
+                        }
                       </DialogDescription>
                     </DialogHeader>
 
@@ -492,19 +568,33 @@ export default function TrainerNutrition() {
                                   <Card key={index} className="border-l-4 border-l-primary">
                                     <CardContent className="p-4">
                                       <div className="flex justify-between items-start mb-2">
-                                        <div>
+                                        <div className="flex-1">
                                           <h5 className="font-semibold">{comida.nombre}</h5>
                                           <Badge variant="outline" className="text-xs">{comida.tipo}</Badge>
                                         </div>
-                                        <div className="text-right text-sm">
-                                          <div className="font-semibold">{comida.calorias} cal</div>
-                                          <div className="text-muted-foreground">
-                                            P: {comida.proteinas}g | C: {comida.carbohidratos}g | G: {comida.grasas}g
+                                        <div className="flex items-center gap-2">
+                                          <div className="text-right text-sm">
+                                            <div className="font-semibold">{comida.calorias} cal</div>
+                                            <div className="text-muted-foreground">
+                                              P: {comida.proteinas}g | C: {comida.carbohidratos}g | G: {comida.grasas}g
+                                            </div>
                                           </div>
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => eliminarComida(index)}
+                                            className="text-red-600 hover:text-red-700"
+                                          >
+                                            <Trash2 className="h-4 w-4" />
+                                          </Button>
                                         </div>
                                       </div>
-                                      <div className="text-sm text-muted-foreground">
+                                      <div className="text-sm text-muted-foreground mb-2">
                                         <strong>Ingredientes:</strong> {comida.ingredientes.join(", ")}
+                                      </div>
+                                      <div className="text-xs text-muted-foreground">
+                                        <strong>Instrucciones:</strong> {comida.instrucciones}
                                       </div>
                                     </CardContent>
                                   </Card>
@@ -515,11 +605,19 @@ export default function TrainerNutrition() {
                         </div>
 
                         <div className="flex justify-end gap-2">
-                          <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
+                          <Button type="button" variant="outline" onClick={() => {
+                            setShowCreateDialog(false);
+                            setSelectedDiet(null);
+                            setComidas([]);
+                            dietForm.reset();
+                          }}>
                             Cancelar
                           </Button>
                           <Button type="submit" disabled={createDietMutation.isPending}>
-                            {createDietMutation.isPending ? "Creando..." : "Crear Dieta"}
+                            {createDietMutation.isPending 
+                              ? (selectedDiet ? "Actualizando..." : "Creando...") 
+                              : (selectedDiet ? "Actualizar Dieta" : "Crear Dieta")
+                            }
                           </Button>
                         </div>
                       </form>
@@ -581,6 +679,38 @@ export default function TrainerNutrition() {
                                 >
                                   <Users className="h-4 w-4 mr-1" />
                                   Asignar
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedDiet(dieta);
+                                    // Llenar el formulario con los datos de la dieta
+                                    dietForm.reset({
+                                      nombre: dieta.nombre,
+                                      descripcion: dieta.descripcion,
+                                      objetivoCaloriasdiarias: dieta.objetivoCaloriasdiarias,
+                                      comidas: dieta.comidas || []
+                                    });
+                                    setComidas(dieta.comidas || []);
+                                    setShowCreateDialog(true);
+                                  }}
+                                >
+                                  <Eye className="h-4 w-4 mr-1" />
+                                  Ver/Editar
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  onClick={() => {
+                                    if (confirm("¿Estás seguro de que quieres eliminar esta dieta?")) {
+                                      deleteDietMutation.mutate(dieta.id);
+                                    }
+                                  }}
+                                  className="text-red-600 hover:text-red-700"
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Eliminar
                                 </Button>
                               </div>
                             </div>
@@ -848,13 +978,15 @@ export default function TrainerNutrition() {
                       <Card key={index} className="border border-border">
                         <CardContent className="p-4">
                           <div className="flex justify-between items-start mb-2">
-                            <div>
+                            <div className="flex-1">
                               <h5 className="font-semibold">{dietaAsig.dieta?.nombre}</h5>
                               <p className="text-sm text-muted-foreground">{dietaAsig.dieta?.descripcion}</p>
                             </div>
-                            <Badge variant={dietaAsig.activa ? "default" : "secondary"}>
-                              {dietaAsig.activa ? "Activa" : "Inactiva"}
-                            </Badge>
+                            <div className="flex items-center gap-2">
+                              <Badge variant={dietaAsig.activa ? "default" : "secondary"}>
+                                {dietaAsig.activa ? "Activa" : "Inactiva"}
+                              </Badge>
+                            </div>
                           </div>
 
                           <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
@@ -868,11 +1000,52 @@ export default function TrainerNutrition() {
                             </div>
                           </div>
 
-                          {dietaAsig.fechaInicio && (
-                            <p className="text-xs text-muted-foreground">
+                          {dietaAsig.fechaAsignacion && (
+                            <p className="text-xs text-muted-foreground mb-3">
                               Asignada el: {format(new Date(dietaAsig.fechaAsignacion), "PPP", { locale: es })}
                             </p>
                           )}
+
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                toggleDietStatusMutation.mutate({
+                                  asignacionId: dietaAsig.id,
+                                  activa: !dietaAsig.activa
+                                });
+                              }}
+                              disabled={toggleDietStatusMutation.isPending}
+                              className={dietaAsig.activa ? "text-orange-600 hover:text-orange-700" : "text-green-600 hover:text-green-700"}
+                            >
+                              {dietaAsig.activa ? (
+                                <>
+                                  <ToggleLeft className="h-4 w-4 mr-1" />
+                                  Desactivar
+                                </>
+                              ) : (
+                                <>
+                                  <ToggleRight className="h-4 w-4 mr-1" />
+                                  Activar
+                                </>
+                              )}
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                if (confirm("¿Estás seguro de que quieres eliminar esta asignación de dieta?")) {
+                                  removeAssignmentMutation.mutate(dietaAsig.id);
+                                }
+                              }}
+                              disabled={removeAssignmentMutation.isPending}
+                              className="text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="h-4 w-4 mr-1" />
+                              Eliminar
+                            </Button>
+                          </div>
                         </CardContent>
                       </Card>
                     ))}
