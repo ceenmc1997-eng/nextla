@@ -569,83 +569,91 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="w-full max-w-[95vw] sm:max-w-4xl max-h-[95vh] overflow-hidden p-0">
-            <div className="flex flex-col h-full max-h-[95vh]">
-              {/* Header fijo */}
-              <div className="p-4 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5">
+          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
+            <div className="flex flex-col h-full">
+              {/* Header fijo con mejoras móviles */}
+              <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-12 sm:pt-6">
                 <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
-                    <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
-                      <ChefHat className="h-4 w-4 text-white" />
-                    </div>
-                    Crear Nueva Dieta Semanal
-                  </DialogTitle>
-                  <DialogDescription className="text-sm">
+                  <div className="flex items-center justify-between">
+                    <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 bg-primary rounded-full flex items-center justify-center">
+                        <ChefHat className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
+                      </div>
+                      <span className="text-sm sm:text-base">Crear Nueva Dieta Semanal</span>
+                    </DialogTitle>
+                    <button
+                      onClick={resetForm}
+                      className="w-8 h-8 sm:w-10 sm:h-10 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center transition-all duration-200"
+                    >
+                      <X className="w-4 h-4 sm:w-5 sm:h-5 text-gray-600" />
+                    </button>
+                  </div>
+                  <DialogDescription className="text-xs sm:text-sm mt-2">
                     Paso {currentStep} de {totalSteps} - Diseña un plan nutricional completo para tus clientes
                   </DialogDescription>
                 </DialogHeader>
                 
-                {/* Indicador de progreso mejorado */}
-                <div className="flex mt-4 space-x-2">
+                {/* Indicador de progreso optimizado para móviles */}
+                <div className="flex mt-3 sm:mt-4 space-x-1 sm:space-x-2">
                   {Array.from({ length: totalSteps }, (_, i) => (
                     <div key={i + 1} className="flex-1 relative">
-                      <div className={`h-3 rounded-full transition-all duration-300 ${
+                      <div className={`h-2 sm:h-3 rounded-full transition-all duration-300 ${
                         i + 1 <= currentStep 
                           ? 'bg-gradient-to-r from-primary to-accent' 
                           : 'bg-gray-200'
                       }`} />
-                      <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full border-2 transition-all duration-300 ${
+                      <div className={`absolute -top-0.5 sm:-top-1 -right-0.5 sm:-right-1 w-3 h-3 sm:w-5 sm:h-5 rounded-full border-1 sm:border-2 transition-all duration-300 ${
                         i + 1 <= currentStep 
                           ? 'bg-primary border-white' 
                           : 'bg-gray-200 border-gray-300'
                       }`}>
                         {i + 1 < currentStep && (
-                          <Check className="w-3 h-3 text-white absolute top-0.5 left-0.5" />
+                          <Check className="w-2 h-2 sm:w-3 sm:h-3 text-white absolute top-0.5 left-0.5" />
                         )}
                       </div>
                     </div>
                   ))}
                 </div>
 
-                {/* Títulos de pasos */}
-                <div className="flex justify-between mt-2 text-xs text-muted-foreground">
+                {/* Títulos de pasos responsivos */}
+                <div className="flex justify-between mt-2 text-[10px] sm:text-xs text-muted-foreground">
                   <span className={currentStep >= 1 ? "text-primary font-medium" : ""}>Información</span>
                   <span className={currentStep >= 2 ? "text-primary font-medium" : ""}>Plan Semanal</span>
                   <span className={currentStep >= 3 ? "text-primary font-medium" : ""}>Resumen</span>
                 </div>
               </div>
 
-              {/* Contenido scrolleable */}
+              {/* Contenido scrolleable con mejor padding móvil */}
               <div className="flex-1 overflow-y-auto">
-                <div className="p-4 sm:p-6">
+                <div className="p-3 sm:p-6">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
-                      {/* Step 1: Información básica mejorada */}
+                      {/* Step 1: Información básica optimizada para móviles */}
                       {currentStep === 1 && (
-                        <div className="space-y-6">
+                        <div className="space-y-4 sm:space-y-6">
                           <div className="text-center">
-                            <div className="w-16 h-16 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4">
-                              <Target className="h-8 w-8 text-white" />
+                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                              <Target className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                             </div>
-                            <h3 className="text-xl font-bold mb-2">Información Básica de la Dieta</h3>
-                            <p className="text-muted-foreground">Define los parámetros principales de tu plan nutricional</p>
+                            <h3 className="text-lg sm:text-xl font-bold mb-2">Información Básica de la Dieta</h3>
+                            <p className="text-sm sm:text-base text-muted-foreground">Define los parámetros principales de tu plan nutricional</p>
                           </div>
                           
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div className="space-y-4">
+                          <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
+                            <div className="space-y-3 sm:space-y-4">
                               <FormField
                                 control={dietForm.control}
                                 name="nombre"
                                 render={({ field }) => (
                                   <FormItem>
-                                    <FormLabel className="flex items-center gap-2">
-                                      <Apple className="h-4 w-4" />
+                                    <FormLabel className="flex items-center gap-2 text-sm">
+                                      <Apple className="h-3 w-3 sm:h-4 sm:w-4" />
                                       Nombre de la Dieta
                                     </FormLabel>
                                     <FormControl>
                                       <Input 
                                         placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
-                                        className="h-12"
+                                        className="h-10 sm:h-12 text-sm"
                                         {...field} 
                                       />
                                     </FormControl>
@@ -659,8 +667,8 @@ export default function TrainerNutrition() {
                                 name="objetivoCaloriasdiarias"
                                 render={({ field }) => (
                                   <FormItem>
-                                    <FormLabel className="flex items-center gap-2">
-                                      <Target className="h-4 w-4" />
+                                    <FormLabel className="flex items-center gap-2 text-sm">
+                                      <Target className="h-3 w-3 sm:h-4 sm:w-4" />
                                       Objetivo Calórico Diario
                                     </FormLabel>
                                     <FormControl>
@@ -668,11 +676,11 @@ export default function TrainerNutrition() {
                                         <Input 
                                           type="number" 
                                           placeholder="2000" 
-                                          className="h-12 pr-16"
+                                          className="h-10 sm:h-12 pr-12 sm:pr-16 text-sm"
                                           {...field}
                                           onChange={(e) => field.onChange(Number(e.target.value))}
                                         />
-                                        <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground text-sm">
+                                        <span className="absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground text-xs sm:text-sm">
                                           cal/día
                                         </span>
                                       </div>
@@ -683,20 +691,20 @@ export default function TrainerNutrition() {
                               />
                             </div>
 
-                            <div className="space-y-4">
+                            <div className="space-y-3 sm:space-y-4">
                               <FormField
                                 control={dietForm.control}
                                 name="descripcion"
                                 render={({ field }) => (
                                   <FormItem>
-                                    <FormLabel className="flex items-center gap-2">
-                                      <Utensils className="h-4 w-4" />
+                                    <FormLabel className="flex items-center gap-2 text-sm">
+                                      <Utensils className="h-3 w-3 sm:h-4 sm:w-4" />
                                       Descripción del Plan
                                     </FormLabel>
                                     <FormControl>
                                       <Textarea 
                                         placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
-                                        className="min-h-[120px] resize-none"
+                                        className="min-h-[80px] sm:min-h-[120px] resize-none text-sm"
                                         {...field}
                                       />
                                     </FormControl>
@@ -707,13 +715,13 @@ export default function TrainerNutrition() {
                             </div>
                           </div>
 
-                          {/* Plantillas predefinidas */}
-                          <div className="p-4 bg-muted/30 rounded-lg">
-                            <h4 className="font-medium mb-3 flex items-center gap-2">
-                              <Clock className="h-4 w-4" />
+                          {/* Plantillas predefinidas optimizadas para móviles */}
+                          <div className="p-3 sm:p-4 bg-muted/30 rounded-lg">
+                            <h4 className="font-medium mb-2 sm:mb-3 flex items-center gap-2 text-sm">
+                              <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
                               Plantillas Rápidas
                             </h4>
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
                               {[
                                 { nombre: "Pérdida de Peso", calorias: 1800, desc: "Plan hipocalórico balanceado" },
                                 { nombre: "Mantenimiento", calorias: 2200, desc: "Plan equilibrado estándar" },
@@ -723,7 +731,7 @@ export default function TrainerNutrition() {
                                   key={plantilla.nombre}
                                   type="button"
                                   variant="outline"
-                                  className="h-auto p-3 text-left justify-start"
+                                  className="h-auto p-2 sm:p-3 text-left justify-start"
                                   onClick={() => {
                                     dietForm.setValue("nombre", `Plan ${plantilla.nombre}`);
                                     dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
@@ -731,7 +739,7 @@ export default function TrainerNutrition() {
                                   }}
                                 >
                                   <div>
-                                    <div className="font-medium text-sm">{plantilla.nombre}</div>
+                                    <div className="font-medium text-xs sm:text-sm">{plantilla.nombre}</div>
                                     <div className="text-xs text-muted-foreground">{plantilla.calorias} cal/día</div>
                                   </div>
                                 </Button>
@@ -1003,18 +1011,19 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Footer fijo */}
-              <div className="border-t p-4 sm:p-6">
-                <div className="flex justify-between gap-3">
-                  <div className="flex gap-2">
+              {/* Footer fijo optimizado para móviles */}
+              <div className="border-t p-3 sm:p-6">
+                <div className="flex flex-col sm:flex-row justify-between gap-3">
+                  <div className="flex gap-2 order-2 sm:order-1">
                     <Button 
                       type="button" 
                       variant="outline" 
                       onClick={resetForm}
                       size="sm"
+                      className="flex-1 sm:flex-none h-10 sm:h-auto"
                     >
-                      <X className="h-4 w-4 mr-2" />
-                      Cancelar
+                      <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                      <span className="text-xs sm:text-sm">Cancelar</span>
                     </Button>
                     
                     {currentStep > 1 && (
@@ -1023,22 +1032,24 @@ export default function TrainerNutrition() {
                         variant="outline"
                         onClick={() => setCurrentStep(prev => prev - 1)}
                         size="sm"
+                        className="flex-1 sm:flex-none h-10 sm:h-auto"
                       >
-                        <ArrowLeft className="h-4 w-4 mr-2" />
-                        Anterior
+                        <ArrowLeft className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                        <span className="text-xs sm:text-sm">Anterior</span>
                       </Button>
                     )}
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 order-1 sm:order-2">
                     {currentStep < totalSteps ? (
                       <Button 
                         type="button"
                         onClick={() => setCurrentStep(prev => prev + 1)}
                         size="sm"
+                        className="flex-1 sm:flex-none h-10 sm:h-auto"
                       >
-                        Siguiente
-                        <ArrowRight className="h-4 w-4 ml-2" />
+                        <span className="text-xs sm:text-sm">Siguiente</span>
+                        <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 ml-1 sm:ml-2" />
                       </Button>
                     ) : (
                       <Button 
@@ -1046,16 +1057,17 @@ export default function TrainerNutrition() {
                         onClick={() => dietForm.handleSubmit(onSubmit)()}
                         disabled={createDietMutation.isPending || planSemanal.size === 0}
                         size="sm"
+                        className="flex-1 sm:flex-none h-10 sm:h-auto"
                       >
                         {createDietMutation.isPending ? (
                           <>
-                            <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                            Creando...
+                            <div className="animate-spin w-3 h-3 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full mr-1 sm:mr-2"></div>
+                            <span className="text-xs sm:text-sm">Creando...</span>
                           </>
                         ) : (
                           <>
-                            <CheckCircle className="h-4 w-4 mr-2" />
-                            Crear Dieta
+                            <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+                            <span className="text-xs sm:text-sm">Crear Dieta</span>
                           </>
                         )}
                       </Button>
