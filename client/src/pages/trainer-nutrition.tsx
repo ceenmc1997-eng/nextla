@@ -604,7 +604,7 @@ export default function TrainerNutrition() {
                       <span className="text-purple-600 text-xs font-bold">{currentStep}</span>
                     </div>
                   </div>
-                  
+
                   {/* Títulos de pasos */}
                   <div className="flex justify-between text-white/80 text-xs">
                     <span className={currentStep >= 1 ? "text-white font-medium" : ""}>Información</span>
@@ -632,20 +632,20 @@ export default function TrainerNutrition() {
                           </div>
 
                           {/* Formulario con diseño moderno */}
-                          <div className="space-y-5">
+                          <div className="space-y-6">
                             <FormField
                               control={dietForm.control}
                               name="nombre"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-2">
+                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
                                     <Apple className="h-4 w-4 text-purple-500" />
                                     Nombre de la Dieta
                                   </FormLabel>
                                   <FormControl>
                                     <Input 
                                       placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
-                                      className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg"
+                                      className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base"
                                       {...field} 
                                     />
                                   </FormControl>
@@ -659,7 +659,7 @@ export default function TrainerNutrition() {
                               name="objetivoCaloriasdiarias"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-2">
+                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
                                     <Target className="h-4 w-4 text-purple-500" />
                                     Objetivo Calórico Diario
                                   </FormLabel>
@@ -668,13 +668,13 @@ export default function TrainerNutrition() {
                                       <Input 
                                         type="number" 
                                         placeholder="2000" 
-                                        className="h-12 pr-16 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg"
+                                        className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg pr-16 text-base"
                                         {...field}
                                         onChange={(e) => field.onChange(Number(e.target.value))}
                                       />
-                                      <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
+                                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
                                         cal/día
-                                      </div>
+                                      </span>
                                     </div>
                                   </FormControl>
                                   <FormMessage />
@@ -687,14 +687,14 @@ export default function TrainerNutrition() {
                               name="descripcion"
                               render={({ field }) => (
                                 <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-2">
+                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
                                     <Utensils className="h-4 w-4 text-purple-500" />
                                     Descripción del Plan
                                   </FormLabel>
                                   <FormControl>
                                     <Textarea 
                                       placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
-                                      className="min-h-[100px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none"
+                                      className="min-h-[120px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
                                       {...field}
                                     />
                                   </FormControl>
@@ -705,33 +705,34 @@ export default function TrainerNutrition() {
                           </div>
 
                           {/* Plantillas rápidas con diseño moderno */}
-                          <div className="bg-gray-50 rounded-xl p-4 mt-6">
-                            <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                              <Clock className="h-4 w-4 text-purple-500" />
+                          <div className="bg-gradient-to-br from-gray-50 to-purple-50 rounded-xl p-6 border border-gray-200">
+                            <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                              <Clock className="h-5 w-5 text-purple-500" />
                               Plantillas Rápidas
                             </h4>
-                            <div className="space-y-3">
+                            <div className="grid gap-3">
                               {[
-                                { nombre: "Pérdida de Peso", calorias: 1800, desc: "1800 cal/día" },
-                                { nombre: "Mantenimiento", calorias: 2200, desc: "2200 cal/día" },
-                                { nombre: "Ganancia Muscular", calorias: 2800, desc: "2800 cal/día" }
+                                { nombre: "Pérdida de Peso", calorias: 1800, desc: "Déficit calórico controlado", color: "from-red-100 to-red-50 border-red-200" },
+                                { nombre: "Mantenimiento", calorias: 2200, desc: "Balance energético equilibrado", color: "from-blue-100 to-blue-50 border-blue-200" },
+                                { nombre: "Ganancia Muscular", calorias: 2800, desc: "Superávit para desarrollo muscular", color: "from-green-100 to-green-50 border-green-200" }
                               ].map((plantilla) => (
                                 <button
                                   key={plantilla.nombre}
                                   type="button"
-                                  className="w-full p-3 bg-white border border-gray-200 rounded-lg text-left hover:border-purple-300 hover:bg-purple-50 transition-all"
+                                  className={`w-full p-4 bg-gradient-to-r ${plantilla.color} border rounded-lg text-left hover:scale-[1.02] transition-all duration-200 shadow-sm hover:shadow-md`}
                                   onClick={() => {
                                     dietForm.setValue("nombre", `Plan ${plantilla.nombre}`);
                                     dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
-                                    dietForm.setValue("descripcion", `Plan diseñado para ${plantilla.nombre.toLowerCase()}`);
+                                    dietForm.setValue("descripcion", `Plan diseñado para ${plantilla.nombre.toLowerCase()} con un objetivo de ${plantilla.calorias} calorías diarias.`);
                                   }}
                                 >
-                                  <div className="flex justify-between items-center">
+                                  <div className="flex items-center justify-between">
                                     <div>
-                                      <div className="font-medium text-gray-900">{plantilla.nombre}</div>
-                                      <div className="text-sm text-gray-500">{plantilla.desc}</div>
+                                      <p className="font-semibold text-gray-900 mb-1">{plantilla.nombre}</p>
+                                      <p className="text-sm text-gray-600 mb-1">{plantilla.desc}</p>
+                                      <p className="text-xs text-gray-500 font-medium">{plantilla.calorias} cal/día</p>
                                     </div>
-                                    <div className="w-6 h-6 border-2 border-gray-300 rounded-full"></div>
+                                    <ChevronRight className="h-5 w-5 text-gray-400" />
                                   </div>
                                 </button>
                               ))}
@@ -776,7 +777,7 @@ export default function TrainerNutrition() {
                             {selectedDays.length > 0 && (
                               <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
                                 <div className="text-sm mb-3">
-                                  <span className="font-medium text-purple-900">{selectedDays.length} días seleccionados:</span>
+                                  <span className="font-medium text-purple-900">{selectedays.length} días seleccionados:</span>
                                   <div className="text-purple-700">
                                     {selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}
                                   </div>
