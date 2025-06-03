@@ -14,7 +14,6 @@ export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNa
   const navItems = [
     { icon: Home, label: "Inicio", path: "/trainer" },
     { icon: Users, label: "Clientes", path: "/trainer/users" },
-    { icon: Target, label: "Rutinas", path: "/trainer/routines" },
     { icon: BarChart3, label: "Progreso", path: "/trainer/progress" }
   ];
 

@@ -1,4 +1,3 @@
-
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -13,7 +12,6 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { 
   Users, 
-  Apple, 
   MessageCircle, 
   Plus, 
   Target,
@@ -164,9 +162,9 @@ export default function TrainerDashboardSimple() {
           </div>
         </section>
 
-        
 
-        
+
+
       </main>
 
       <TrainerBottomNavigation currentPath="/trainer" />
