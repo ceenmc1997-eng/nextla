@@ -91,6 +91,7 @@ export default function TrainerNutrition() {
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
   const [selectedDiet, setSelectedDiet] = useState<any>(null);
+  const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   
   // Estados para la creación de dietas
   const [activeDay, setActiveDay] = useState(1);
@@ -190,17 +191,34 @@ export default function TrainerNutrition() {
 
   const assignDietMutation = useMutation({
     mutationFn: async (data: z.infer<typeof asignacionSchema>) => {
-      return await apiRequest("/api/dietas/asignar", {
-        method: "POST",
-        body: JSON.stringify(data)
-      });
+      // Si hay usuarios seleccionados múltiples, asignar a cada uno
+      if (selectedUsers.length > 0) {
+        const promises = selectedUsers.map(usuarioId =>
+          apiRequest("/api/dietas/asignar", {
+            method: "POST",
+            body: JSON.stringify({
+              ...data,
+              usuarioId
+            })
+          })
+        );
+        return Promise.all(promises);
+      } else {
+        // Asignación individual
+        return await apiRequest("/api/dietas/asignar", {
+          method: "POST",
+          body: JSON.stringify(data)
+        });
+      }
     },
     onSuccess: () => {
+      const count = selectedUsers.length > 0 ? selectedUsers.length : 1;
       toast({
         title: "✅ Dieta asignada",
-        description: "La dieta ha sido asignada exitosamente al usuario"
+        description: `La dieta ha sido asignada exitosamente a ${count} usuario(s)`
       });
       setShowAssignDialog(false);
+      setSelectedUsers([]);
       assignForm.reset();
     },
     onError: (error: any) => {
@@ -395,6 +413,14 @@ export default function TrainerNutrition() {
   };
 
   const onSubmitAssign = (data: z.infer<typeof asignacionSchema>) => {
+    if (selectedUsers.length === 0 && !data.usuarioId) {
+      toast({
+        title: "⚠️ Selección requerida",
+        description: "Por favor selecciona al menos un usuario",
+        variant: "destructive"
+      });
+      return;
+    }
     assignDietMutation.mutate(data);
   };
 
@@ -509,6 +535,8 @@ export default function TrainerNutrition() {
                                 size="sm"
                                 onClick={() => {
                                   setSelectedDiet(dieta);
+                                  setSelectedUsers([]);
+                                  assignForm.reset();
                                   setShowAssignDialog(true);
                                 }}
                               >
@@ -541,30 +569,49 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="w-full max-w-[95vw] sm:max-w-2xl max-h-[95vh] overflow-hidden p-0">
+          <DialogContent className="w-full max-w-[95vw] sm:max-w-4xl max-h-[95vh] overflow-hidden p-0">
             <div className="flex flex-col h-full max-h-[95vh]">
               {/* Header fijo */}
-              <div className="p-4 sm:p-6 border-b">
+              <div className="p-4 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5">
                 <DialogHeader>
                   <DialogTitle className="flex items-center gap-2 text-lg sm:text-xl">
-                    <ChefHat className="h-5 w-5" />
+                    <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center">
+                      <ChefHat className="h-4 w-4 text-white" />
+                    </div>
                     Crear Nueva Dieta Semanal
                   </DialogTitle>
                   <DialogDescription className="text-sm">
-                    Paso {currentStep} de {totalSteps} - Diseña un plan nutricional completo
+                    Paso {currentStep} de {totalSteps} - Diseña un plan nutricional completo para tus clientes
                   </DialogDescription>
                 </DialogHeader>
                 
-                {/* Indicador de progreso */}
+                {/* Indicador de progreso mejorado */}
                 <div className="flex mt-4 space-x-2">
                   {Array.from({ length: totalSteps }, (_, i) => (
-                    <div
-                      key={i + 1}
-                      className={`flex-1 h-2 rounded-full ${
-                        i + 1 <= currentStep ? 'bg-primary' : 'bg-gray-200'
-                      }`}
-                    />
+                    <div key={i + 1} className="flex-1 relative">
+                      <div className={`h-3 rounded-full transition-all duration-300 ${
+                        i + 1 <= currentStep 
+                          ? 'bg-gradient-to-r from-primary to-accent' 
+                          : 'bg-gray-200'
+                      }`} />
+                      <div className={`absolute -top-1 -right-1 w-5 h-5 rounded-full border-2 transition-all duration-300 ${
+                        i + 1 <= currentStep 
+                          ? 'bg-primary border-white' 
+                          : 'bg-gray-200 border-gray-300'
+                      }`}>
+                        {i + 1 < currentStep && (
+                          <Check className="w-3 h-3 text-white absolute top-0.5 left-0.5" />
+                        )}
+                      </div>
+                    </div>
                   ))}
+                </div>
+
+                {/* Títulos de pasos */}
+                <div className="flex justify-between mt-2 text-xs text-muted-foreground">
+                  <span className={currentStep >= 1 ? "text-primary font-medium" : ""}>Información</span>
+                  <span className={currentStep >= 2 ? "text-primary font-medium" : ""}>Plan Semanal</span>
+                  <span className={currentStep >= 3 ? "text-primary font-medium" : ""}>Resumen</span>
                 </div>
               </div>
 
@@ -573,61 +620,124 @@ export default function TrainerNutrition() {
                 <div className="p-4 sm:p-6">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
-                      {/* Step 1: Información básica */}
+                      {/* Step 1: Información básica mejorada */}
                       {currentStep === 1 && (
-                        <div className="space-y-4">
-                          <h3 className="text-lg font-semibold">Información Básica</h3>
+                        <div className="space-y-6">
+                          <div className="text-center">
+                            <div className="w-16 h-16 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                              <Target className="h-8 w-8 text-white" />
+                            </div>
+                            <h3 className="text-xl font-bold mb-2">Información Básica de la Dieta</h3>
+                            <p className="text-muted-foreground">Define los parámetros principales de tu plan nutricional</p>
+                          </div>
                           
-                          <FormField
-                            control={dietForm.control}
-                            name="nombre"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Nombre de la Dieta</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Ej: Plan de Pérdida de Peso - Semana 1" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div className="space-y-4">
+                              <FormField
+                                control={dietForm.control}
+                                name="nombre"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="flex items-center gap-2">
+                                      <Apple className="h-4 w-4" />
+                                      Nombre de la Dieta
+                                    </FormLabel>
+                                    <FormControl>
+                                      <Input 
+                                        placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
+                                        className="h-12"
+                                        {...field} 
+                                      />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
 
-                          <FormField
-                            control={dietForm.control}
-                            name="objetivoCaloriasdiarias"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Objetivo Calórico Diario</FormLabel>
-                                <FormControl>
-                                  <Input 
-                                    type="number" 
-                                    placeholder="2000" 
-                                    {...field}
-                                    onChange={(e) => field.onChange(Number(e.target.value))}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                              <FormField
+                                control={dietForm.control}
+                                name="objetivoCaloriasdiarias"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="flex items-center gap-2">
+                                      <Target className="h-4 w-4" />
+                                      Objetivo Calórico Diario
+                                    </FormLabel>
+                                    <FormControl>
+                                      <div className="relative">
+                                        <Input 
+                                          type="number" 
+                                          placeholder="2000" 
+                                          className="h-12 pr-16"
+                                          {...field}
+                                          onChange={(e) => field.onChange(Number(e.target.value))}
+                                        />
+                                        <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground text-sm">
+                                          cal/día
+                                        </span>
+                                      </div>
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
 
-                          <FormField
-                            control={dietForm.control}
-                            name="descripcion"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Descripción</FormLabel>
-                                <FormControl>
-                                  <Textarea 
-                                    placeholder="Describe los objetivos y características de esta dieta semanal..."
-                                    className="min-h-[100px]"
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
+                            <div className="space-y-4">
+                              <FormField
+                                control={dietForm.control}
+                                name="descripcion"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="flex items-center gap-2">
+                                      <Utensils className="h-4 w-4" />
+                                      Descripción del Plan
+                                    </FormLabel>
+                                    <FormControl>
+                                      <Textarea 
+                                        placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
+                                        className="min-h-[120px] resize-none"
+                                        {...field}
+                                      />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Plantillas predefinidas */}
+                          <div className="p-4 bg-muted/30 rounded-lg">
+                            <h4 className="font-medium mb-3 flex items-center gap-2">
+                              <Clock className="h-4 w-4" />
+                              Plantillas Rápidas
+                            </h4>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                              {[
+                                { nombre: "Pérdida de Peso", calorias: 1800, desc: "Plan hipocalórico balanceado" },
+                                { nombre: "Mantenimiento", calorias: 2200, desc: "Plan equilibrado estándar" },
+                                { nombre: "Ganancia Muscular", calorias: 2800, desc: "Plan hipercalórico proteico" }
+                              ].map((plantilla) => (
+                                <Button
+                                  key={plantilla.nombre}
+                                  type="button"
+                                  variant="outline"
+                                  className="h-auto p-3 text-left justify-start"
+                                  onClick={() => {
+                                    dietForm.setValue("nombre", `Plan ${plantilla.nombre}`);
+                                    dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
+                                    dietForm.setValue("descripcion", plantilla.desc);
+                                  }}
+                                >
+                                  <div>
+                                    <div className="font-medium text-sm">{plantilla.nombre}</div>
+                                    <div className="text-xs text-muted-foreground">{plantilla.calorias} cal/día</div>
+                                  </div>
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                       )}
 
@@ -957,56 +1067,186 @@ export default function TrainerNutrition() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog para asignar dieta */}
+        {/* Dialog para asignar dieta mejorado */}
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Asignar Dieta Semanal</DialogTitle>
-              <DialogDescription>
-                Asigna "{selectedDiet?.nombre}" a un usuario
-              </DialogDescription>
-            </DialogHeader>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden p-0">
+            <div className="flex flex-col h-full">
+              {/* Header */}
+              <div className="p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-primary rounded-full flex items-center justify-center">
+                      <Users className="h-5 w-5 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-lg">Asignar Dieta a Usuarios</div>
+                      <div className="text-sm text-muted-foreground font-normal">
+                        "{selectedDiet?.nombre}"
+                      </div>
+                    </div>
+                  </DialogTitle>
+                </DialogHeader>
 
-            <Form {...assignForm}>
-              <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-4">
-                <FormField
-                  control={assignForm.control}
-                  name="usuarioId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Seleccionar Usuario</FormLabel>
-                      <Select onValueChange={(value) => field.onChange(Number(value))}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecciona un usuario" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario').map((usuario: any) => (
-                            <SelectItem key={usuario.id} value={usuario.id.toString()}>
-                              <div className="flex items-center gap-2">
-                                <span>{usuario.nombre}</span>
-                                <span className="text-muted-foreground text-sm">({usuario.email})</span>
-                              </div>
-                            </SelectItem>
-                          )) : (
-                            <SelectItem value="" disabled>No hay usuarios disponibles</SelectItem>
+                {selectedDiet && (
+                  <div className="mt-4 p-3 bg-white rounded-lg border">
+                    <div className="flex items-center justify-between text-sm">
+                      <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-1">
+                          <Target className="h-4 w-4 text-primary" />
+                          <span className="font-medium">{selectedDiet.objetivoCaloriasdiarias} cal/día</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Calendar className="h-4 w-4 text-accent" />
+                          <span>Plan semanal</span>
+                        </div>
+                      </div>
+                      <Badge variant="secondary">
+                        {selectedDiet.comidas ? 
+                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length : 
+                           JSON.parse(selectedDiet.comidas || '[]').length) : 0} comidas
+                      </Badge>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Contenido */}
+              <div className="flex-1 overflow-y-auto p-6">
+                <Form {...assignForm}>
+                  <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-6">
+                    {/* Selección múltiple de usuarios */}
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <Label className="text-base font-medium">Seleccionar Usuarios</Label>
+                        <div className="text-sm text-muted-foreground">
+                          {Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario').length : 0} usuarios disponibles
+                        </div>
+                      </div>
+
+                      {/* Lista de usuarios con checkboxes */}
+                      <div className="space-y-2 max-h-[300px] overflow-y-auto border rounded-lg p-3">
+                        {Array.isArray(usuarios) && usuarios.filter((u: any) => u.rol === 'usuario').length > 0 ? (
+                          usuarios.filter((u: any) => u.rol === 'usuario').map((usuario: any) => (
+                            <div key={usuario.id} className="flex items-center space-x-3 p-3 hover:bg-muted/30 rounded-lg transition-colors">
+                              <input
+                                type="checkbox"
+                                id={`user-${usuario.id}`}
+                                className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
+                                onChange={(e) => {
+                                  if (e.target.checked) {
+                                    assignForm.setValue("usuarioId", usuario.id);
+                                  }
+                                }}
+                              />
+                              <label htmlFor={`user-${usuario.id}`} className="flex-1 cursor-pointer">
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <div className="font-medium">{usuario.nombre}</div>
+                                    <div className="text-sm text-muted-foreground">{usuario.email}</div>
+                                  </div>
+                                  <div className="text-right text-xs text-muted-foreground">
+                                    <div>Edad: {usuario.edad || 'N/A'}</div>
+                                    <div>Objetivo: {usuario.objetivo || 'N/A'}</div>
+                                  </div>
+                                </div>
+                              </label>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-center py-8">
+                            <Users className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                            <h4 className="font-semibold mb-2">No hay usuarios disponibles</h4>
+                            <p className="text-muted-foreground text-sm">
+                              No tienes usuarios registrados para asignar esta dieta
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Opciones adicionales */}
+                      <div className="space-y-3">
+                        <FormField
+                          control={assignForm.control}
+                          name="fechaInicio"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="flex items-center gap-2">
+                                <Calendar className="h-4 w-4" />
+                                Fecha de Inicio (Opcional)
+                              </FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="date" 
+                                  {...field}
+                                  value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
+                                  onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
                           )}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                        />
 
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setShowAssignDialog(false)}>
+                        <FormField
+                          control={assignForm.control}
+                          name="fechaFin"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="flex items-center gap-2">
+                                <Calendar className="h-4 w-4" />
+                                Fecha de Finalización (Opcional)
+                              </FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="date" 
+                                  {...field}
+                                  value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
+                                  onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Resumen de asignación */}
+                      <div className="p-4 bg-primary/5 rounded-lg">
+                        <h4 className="font-medium mb-2 flex items-center gap-2">
+                          <CheckCircle className="h-4 w-4 text-primary" />
+                          Resumen de Asignación
+                        </h4>
+                        <div className="text-sm text-muted-foreground space-y-1">
+                          <div>• Los usuarios recibirán notificación de la nueva dieta</div>
+                          <div>• El plan estará disponible inmediatamente en su sección de nutrición</div>
+                          <div>• Podrás hacer seguimiento del progreso desde el dashboard</div>
+                        </div>
+                      </div>
+                    </div>
+                  </form>
+                </Form>
+              </div>
+
+              {/* Footer */}
+              <div className="border-t p-6">
+                <div className="flex justify-between gap-3">
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setShowAssignDialog(false)}
+                    className="px-6"
+                  >
+                    <X className="h-4 w-4 mr-2" />
                     Cancelar
                   </Button>
                   <Button 
-                    type="submit" 
+                    type="button" 
+                    onClick={() => {
+                      assignForm.setValue("dietaId", selectedDiet?.id);
+                      assignForm.handleSubmit(onSubmitAssign)();
+                    }}
                     disabled={assignDietMutation.isPending}
-                    onClick={() => assignForm.setValue("dietaId", selectedDiet?.id)}
+                    className="px-6 bg-primary hover:bg-primary/90"
                   >
                     {assignDietMutation.isPending ? (
                       <>
@@ -1015,14 +1255,14 @@ export default function TrainerNutrition() {
                       </>
                     ) : (
                       <>
-                        <Users className="h-4 w-4 mr-2" />
+                        <CheckCircle className="h-4 w-4 mr-2" />
                         Asignar Dieta
                       </>
                     )}
                   </Button>
                 </div>
-              </form>
-            </Form>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
 
