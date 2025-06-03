@@ -591,10 +591,10 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
       <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-md sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
         <div className="flex flex-col h-full">
           {/* Header con gradiente optimizado para móviles */}
-          <div className="bg-gradient-to-r from-green-400 to-blue-500 p-4 sm:p-6 text-white relative pt-12 sm:pt-6 flex-shrink-0">
+          <div className="bg-gradient-to-r from-green-400 to-blue-500 p-4 sm:p-6 text-white relative flex-shrink-0">
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center hover:bg-opacity-30 transition-all"
+              className="absolute top-6 right-4 w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center hover:bg-opacity-30 transition-all z-10"
             >
               <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -615,7 +615,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           </div>
 
           {/* Contenido scrolleable */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 bg-gray-50 pb-0">
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 bg-gray-50">
             {/* Información del Usuario */}
             <Card className="bg-white shadow-sm">
               <CardContent className="p-3 sm:p-4">
@@ -700,8 +700,8 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
             </Card>
 
             {/* Información de Registro */}
-            <Card className="bg-white shadow-sm mb-0">
-              <CardContent className="p-3 sm:p-4 pb-3">
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-3 sm:p-4">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
                   <User className="w-4 h-4 mr-2 text-gray-500" />
                   Información de Registro
@@ -730,7 +730,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           </div>
 
           {/* Footer con botones fijos */}
-          <div className="border-t bg-white p-3 sm:p-4 flex-shrink-0">
+          <div className="border-t bg-white p-3 flex-shrink-0">
             <div className="flex justify-center">
               <Button
                 variant="outline"
