@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -85,16 +84,22 @@ export default function TrainerNutrition() {
     return null;
   }
 
-  const { data: dietas = [], isLoading: dietasLoading } = useQuery({
+  const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
     queryFn: () => apiRequest("/api/dietas"),
-    enabled: !!user
+    enabled: !!user,
+    onError: (error) => {
+      console.error("Error loading dietas:", error);
+    }
   });
 
-  const { data: usuarios = [] } = useQuery({
+  const { data: usuarios = [], isLoading: usuariosLoading, error: usuariosError } = useQuery({
     queryKey: ["/api/usuarios"],
     queryFn: () => apiRequest("/api/usuarios"),
-    enabled: !!user
+    enabled: !!user,
+    onError: (error) => {
+      console.error("Error loading usuarios:", error);
+    }
   });
 
   const dietForm = useForm<InsertDieta>({
@@ -563,11 +568,13 @@ export default function TrainerNutrition() {
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {usuarios.filter((u: any) => u.rol === 'usuario').map((usuario: any) => (
+                          {Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario').map((usuario: any) => (
                             <SelectItem key={usuario.id} value={usuario.id.toString()}>
                               {usuario.nombre} - {usuario.email}
                             </SelectItem>
-                          ))}
+                          )) : (
+                            <SelectItem value="">No hay usuarios disponibles</SelectItem>
+                          )}
                         </SelectContent>
                       </Select>
                       <FormMessage />

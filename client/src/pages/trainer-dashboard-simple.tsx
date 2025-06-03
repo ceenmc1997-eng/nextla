@@ -27,6 +27,8 @@ import {
   Bell,
   Dumbbell
 } from "lucide-react";
+import { useWebSocket } from "@/hooks/use-websocket";
+import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 
 export default function TrainerDashboardSimple() {
   const { user } = useAuth();
