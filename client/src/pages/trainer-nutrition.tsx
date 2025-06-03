@@ -978,10 +978,8 @@ export default function TrainerNutrition() {
                           )}
                         </div>
                       )}
-                    
-                
-              
-</Form>
+                    </form>
+                  </Form>
                 </div>
               </div>
 
@@ -1203,10 +1201,8 @@ export default function TrainerNutrition() {
                           <div>• Podrás hacer seguimiento del progreso desde el dashboard</div>
                         </div>
                       </div>
-                    
-                
-              
-</Form>
+                    </form>
+                  </Form>
                 </div>
               </div>
 
