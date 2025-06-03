@@ -123,7 +123,7 @@ export default function TrainerNutrition() {
   // Queries
   const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
-    queryFn: () => apiRequest("/api/dietas"),
+    queryFn: () => apiRequest("/api/dietas", "GET"),
     enabled: !!user,
     staleTime: 5 * 60 * 1000, // 5 minutos
     retry: 2
@@ -164,12 +164,9 @@ export default function TrainerNutrition() {
         ...data,
         comidas: comidasArray
       });
-      return await apiRequest("/api/dietas", {
-        method: "POST",
-        body: JSON.stringify({
-          ...data,
-          comidas: comidasArray
-        })
+      return await apiRequest("/api/dietas", "POST", {
+        ...data,
+        comidas: comidasArray
       });
     },
     onSuccess: () => {
@@ -194,21 +191,15 @@ export default function TrainerNutrition() {
       // Si hay usuarios seleccionados múltiples, asignar a cada uno
       if (selectedUsers.length > 0) {
         const promises = selectedUsers.map(usuarioId =>
-          apiRequest("/api/dietas/asignar", {
-            method: "POST",
-            body: JSON.stringify({
-              ...data,
-              usuarioId
-            })
+          apiRequest("/api/dietas/asignar", "POST", {
+            ...data,
+            usuarioId
           })
         );
         return Promise.all(promises);
       } else {
         // Asignación individual
-        return await apiRequest("/api/dietas/asignar", {
-          method: "POST",
-          body: JSON.stringify(data)
-        });
+        return await apiRequest("/api/dietas/asignar", "POST", data);
       }
     },
     onSuccess: () => {
@@ -673,6 +664,7 @@ export default function TrainerNutrition() {
                                         placeholder="2000" 
                                         className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg pr-16 text-base"
                                         {...field}
+                                        value={field.value || ""}
                                         onChange={(e) => field.onChange(Number(e.target.value))}
                                       />
                                       <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
@@ -699,6 +691,7 @@ export default function TrainerNutrition() {
                                       placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
                                       className="min-h-[120px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
                                       {...field}
+                                      value={field.value || ""}
                                     />
                                   </FormControl>
                                   <FormMessage />
