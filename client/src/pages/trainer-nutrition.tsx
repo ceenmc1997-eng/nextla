@@ -900,7 +900,7 @@ export default function TrainerNutrition() {
         </Dialog>
       </main>
 
-      <TrainerBottomNavigation currentPath="/trainer/nutrition" />
+      <TrainerBottomNavigation currentPath="/trainer/dietas" />
     </div>
   );
 }
