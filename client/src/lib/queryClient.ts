@@ -7,41 +7,21 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-export const apiRequest = async (method: string, path: string, body?: any) => {
-  const headers: HeadersInit = {
-    "Content-Type": "application/json",
-  };
-
-  const config: RequestInit = {
+export async function apiRequest(
+  method: string,
+  url: string,
+  data?: unknown | undefined,
+): Promise<Response> {
+  const res = await fetch(url, {
     method,
-    headers,
+    headers: data ? { "Content-Type": "application/json" } : {},
+    body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
-  };
+  });
 
-  if (body) {
-    config.body = JSON.stringify(body);
-  }
-
-  try {
-    const response = await fetch(path, config);
-
-    if (!response.ok) {
-      // Si es 401, no lanzar error para evitar promesas no manejadas
-      if (response.status === 401) {
-        console.warn(`Unauthorized request to ${path}`);
-        return response;
-      }
-
-      const errorData = await response.json().catch(() => ({ message: "Error de red" }));
-      throw new Error(errorData.message || `HTTP ${response.status}`);
-    }
-
-    return response;
-  } catch (error) {
-    console.error(`API request failed for ${path}:`, error);
-    throw error;
-  }
-};
+  await throwIfResNotOk(res);
+  return res;
+}
 
 type UnauthorizedBehavior = "returnNull" | "throw";
 export const getQueryFn: <T>(options: {
@@ -102,25 +82,30 @@ export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       queryFn: getQueryFn({ on401: "throw" }),
-      refetchInterval: false,
-      refetchOnWindowFocus: false,
-      staleTime: 5 * 60 * 1000, // 5 minutos
       retry: (failureCount, error) => {
-        // No reintentar en errores 401, 403, 404
+        // Reintentar solo para errores de red o 500
         if (error instanceof Error) {
-          const message = error.message.toLowerCase();
-          if (message.includes('401') || message.includes('403') || message.includes('404')) {
-            return false;
+          if (error.message === "Failed to fetch" || 
+              error.message.includes("NetworkError") ||
+              error.message.includes("500")) {
+            return failureCount < 2;
           }
         }
-        return failureCount < 3;
+        return false;
       },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      cacheTime: 10 * 60 * 1000, // 10 minutes
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: true,
+      onError: (error) => {
+        console.error("Query error:", error);
+      },
     },
     mutations: {
       retry: false,
       onError: (error) => {
-        console.error('Mutation error:', error);
+        console.error("Mutation error:", error);
       },
     },
   },

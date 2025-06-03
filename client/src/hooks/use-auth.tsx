@@ -24,51 +24,68 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { toast } = useToast();
   const {
     data: user,
-    error,
     isLoading,
-  } = useQuery<SelectUser | undefined, Error>({
+    error,
+  } = useQuery({
     queryKey: ["/api/user"],
-    queryFn: getQueryFn({ on401: "returnNull" }),
-    retry: (failureCount, error: any) => {
-      // Don't retry on 401 errors
-      if (error?.status === 401) {
-        return false;
+    queryFn: async () => {
+      try {
+        const res = await fetch("/api/user", {
+          credentials: "include",
+        });
+        if (!res.ok) {
+          if (res.status === 401) {
+            return null;
+          }
+          throw new Error(`Error fetching user: ${res.status}`);
+        }
+        return res.json();
+      } catch (error) {
+        if (error instanceof TypeError && error.message === "Failed to fetch") {
+          console.warn("Network error fetching user, returning null");
+          return null;
+        }
+        throw error;
       }
-      return failureCount < 3;
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    refetchOnWindowFocus: false,
-    refetchOnMount: true
+    retry: (failureCount, error) => {
+      // Solo reintentar para errores de red
+      if (error instanceof TypeError && error.message === "Failed to fetch") {
+        return failureCount < 2;
+      }
+      return false;
+    },
+    retryDelay: 1000,
+    staleTime: 5 * 60 * 1000,
+    onError: (error) => {
+      console.error("Auth error:", error);
+    },
   });
 
   const loginMutation = useMutation({
-    mutationFn: async (data: LoginData) => {
-      const response = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-        credentials: "include",
-      });
-
-      if (!response.ok) {
-        throw new Error("Error en el login");
+    mutationFn: async (credentials: LoginData) => {
+      try {
+        const res = await apiRequest("POST", "/api/login", credentials);
+        if (!res.ok) {
+          const errorText = await res.text();
+          throw new Error(errorText || "Error de autenticación");
+        }
+        return await res.json();
+      } catch (error) {
+        console.error("Login error:", error);
+        throw error;
       }
-
-      const user = await response.json();
-      return user;
     },
-    onSuccess: (user) => {
-      console.log("Login exitoso:", user);
-      console.log("Usuario rol:", user.rol);
-      console.log("Registro completo:", user.registroCompleto);
-      // Establecer datos del usuario directamente en el cache
+    onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
-      // También invalidar para asegurar que se actualice
-      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
-      // La redirección se maneja en AuthPage mediante el effect de user
     },
-    onError: (error) => {
-      console.error("Error en login:", error);
+    onError: (error: Error) => {
+      console.error("Login mutation error:", error);
+      toast({
+        title: "Error de inicio de sesión",
+        description: error.message || "No se pudo iniciar sesión",
+        variant: "destructive",
+      });
     },
   });
 
