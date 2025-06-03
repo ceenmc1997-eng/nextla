@@ -622,129 +622,99 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Contenido scrolleable con scroll visible */}
-              <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain" style={{ scrollbarWidth: 'thin', scrollbarColor: '#cbd5e1 #f1f5f9', scrollBehavior: 'smooth' }}>
-                <div className="p-3 sm:p-6 pb-4">
+              {/* Contenido scrolleable optimizado para móviles */}
+              <div className="flex-1 overflow-y-auto min-h-0 -webkit-overflow-scrolling-touch" style={{ 
+                scrollbarWidth: 'thin', 
+                scrollbarColor: '#cbd5e1 #f1f5f9',
+                WebkitOverflowScrolling: 'touch'
+              }}>
+                <div className="p-4 sm:p-6 space-y-4">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
                       {/* Step 1: Información básica optimizada para móviles */}
                       {currentStep === 1 && (
-                        <div className="space-y-3 sm:space-y-4 pb-4">
-                          <div className="text-center">
-                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
-                              <Target className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+                        <div className="space-y-4">
+                          <div className="text-center mb-6">
+                            <div className="w-12 h-12 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3">
+                              <Target className="h-6 w-6 text-white" />
                             </div>
-                            <h3 className="text-lg sm:text-xl font-bold mb-2">Información Básica de la Dieta</h3>
-                            <p className="text-sm sm:text-base text-muted-foreground">Define los parámetros principales de tu plan nutricional</p>
+                            <h3 className="text-lg font-bold mb-2">Información Básica</h3>
+                            <p className="text-sm text-muted-foreground">Define los parámetros principales</p>
                           </div>
 
-                          <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
-                            <div className="space-y-3 sm:space-y-4">
-                              <FormField
-                                control={dietForm.control}
-                                name="nombre"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="flex items-center gap-2 text-sm">
-                                      <Apple className="h-3 w-3 sm:h-4 sm:w-4" />
-                                      Nombre de la Dieta
-                                    </FormLabel>
-                                    <FormControl>
+                          <div className="space-y-4">
+                            <FormField
+                              control={dietForm.control}
+                              name="nombre"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="flex items-center gap-2 text-sm">
+                                    <Apple className="h-4 w-4" />
+                                    Nombre de la Dieta
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Input 
+                                      placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
+                                      className="h-12"
+                                      {...field} 
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={dietForm.control}
+                              name="objetivoCaloriasdiarias"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="flex items-center gap-2 text-sm">
+                                    <Target className="h-4 w-4" />
+                                    Objetivo Calórico Diario
+                                  </FormLabel>
+                                  <FormControl>
+                                    <div className="relative">
                                       <Input 
-                                        placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
-                                        className="h-10 sm:h-12 text-sm"
-                                        {...field} 
-                                      />
-                                    </FormControl>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-
-                              <FormField
-                                control={dietForm.control}
-                                name="objetivoCaloriasdiarias"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="flex items-center gap-2 text-sm">
-                                      <Target className="h-3 w-3 sm:h-4 sm:w-4" />
-                                      Objetivo Calórico Diario
-                                    </FormLabel>
-                                    <FormControl>
-                                      <div className="relative">
-                                        <Input 
-                                          type="number" 
-                                          placeholder="2000" 
-                                          className="h-10 sm:h-12 pr-12 sm:pr-16 text-sm"
-                                          {...field}
-                                          onChange={(e) => field.onChange(Number(e.target.value))}
-                                        />
-                                        <span className="absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground text-xs sm:text-sm">
-                                          cal/día
-                                        </span>
-                                      </div>
-                                    </FormControl>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-                            </div>
-
-                            <div className="space-y-3 sm:space-y-4">
-                              <FormField
-                                control={dietForm.control}
-                                name="descripcion"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="flex items-center gap-2 text-sm">
-                                      <Utensils className="h-3 w-3 sm:h-4 sm:w-4" />
-                                      Descripción del Plan
-                                    </FormLabel>
-                                    <FormControl>
-                                      <Textarea 
-                                        placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
-                                        className="min-h-[80px] sm:min-h-[120px] resize-none text-sm"
+                                        type="number" 
+                                        placeholder="2000" 
+                                        className="h-12 pr-16"
                                         {...field}
+                                        onChange={(e) => field.onChange(Number(e.target.value))}
                                       />
-                                    </FormControl>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-                            </div>
+                                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground text-sm">
+                                        cal/día
+                                      </span>
+                                    </div>
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={dietForm.control}
+                              name="descripcion"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="flex items-center gap-2 text-sm">
+                                    <Utensils className="h-4 w-4" />
+                                    Descripción del Plan
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Textarea 
+                                      placeholder="Describe los objetivos y beneficios de esta dieta..."
+                                      className="min-h-[100px] resize-none"
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
                           </div>
 
-                          {/* Plantillas predefinidas optimizadas para móviles */}
-                          <div className="p-3 sm:p-4 bg-muted/30 rounded-lg">
-                            <h4 className="font-medium mb-2 sm:mb-3 flex items-center gap-2 text-sm">
-                              <Clock className="h-3 w-3 sm:h-4 sm:w-4" />
-                              Plantillas Rápidas
-                            </h4>
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
-                              {[
-                                { nombre: "Pérdida de Peso", calorias: 1800, desc: "Plan hipocalórico balanceado" },
-                                { nombre: "Mantenimiento", calorias: 2200, desc: "Plan equilibrado estándar" },
-                                { nombre: "Ganancia Muscular", calorias: 2800, desc: "Plan hipercalórico proteico" }
-                              ].map((plantilla) => (
-                                <Button
-                                  key={plantilla.nombre}
-                                  type="button"
-                                  variant="outline"
-                                  className="h-auto p-2 sm:p-3 text-left justify-start"
-                                  onClick={() => {
-                                    dietForm.setValue("nombre", `Plan ${plantilla.nombre}`);
-                                    dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
-                                    dietForm.setValue("descripcion", plantilla.desc);
-                                  }}
-                                >
-                                  <div>
-                                    <div className="font-medium text-xs sm:text-sm">{plantilla.nombre}</div>
-                                    <div className="text-xs text-muted-foreground">{plantilla.calorias} cal/día</div>
-                                  </div>
-                                </Button>
-                              ))}
-                            </div>
-                          </div>
+                          
                         </div>
                       )}
 
