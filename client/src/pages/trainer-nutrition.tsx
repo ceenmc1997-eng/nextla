@@ -258,9 +258,20 @@ export default function TrainerNutrition() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-white border-b px-4 py-3">
-        <h1 className="text-xl font-bold text-gray-900">Gestión Nutricional</h1>
-        <p className="text-sm text-gray-600">Administra dietas y asignaciones</p>
+      {/* Header con estilo consistente */}
+      <div className="bg-gradient-to-br from-green-50 to-blue-50 border-b px-4 py-6 relative overflow-hidden border border-gray-200">
+        <div className="relative z-10">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold mb-2 text-gray-900">¡Hola Entrenador!</h1>
+              <h2 className="text-xl font-semibold text-gray-800">Gestión Nutricional</h2>
+              <p className="text-gray-600">Administra dietas y asignaciones nutricionales</p>
+            </div>
+            <div className="w-16 h-16 bg-green-500 rounded-2xl flex items-center justify-center">
+              <ChefHat className="w-8 h-8 text-white" />
+            </div>
+          </div>
+        </div>
       </div>
 
       <main className="pb-20">
@@ -533,7 +544,7 @@ export default function TrainerNutrition() {
                       </div>
                     ) : (
                       <div className="grid gap-4">
-                        {dietas.map((dieta: any) => (
+                        {(dietas || []).map((dieta: any) => (
                           <Card key={dieta.id} className="border border-border hover:shadow-md transition-shadow">
                             <CardContent className="p-4">
                               <div className="flex justify-between items-start">
@@ -715,7 +726,7 @@ export default function TrainerNutrition() {
                       <div>
                         <p className="text-sm text-muted-foreground">Comidas Totales</p>
                         <p className="text-2xl font-bold">
-                          {dietas?.reduce((total: number, dieta: any) => total + (dieta.comidas?.length || 0), 0) || 0}
+                          {(dietas || []).reduce((total: number, dieta: any) => total + (dieta.comidas?.length || 0), 0)}
                         </p>
                       </div>
                     </div>
@@ -731,8 +742,8 @@ export default function TrainerNutrition() {
                       <div>
                         <p className="text-sm text-muted-foreground">Promedio Cal/Día</p>
                         <p className="text-2xl font-bold">
-                          {dietas && dietas.length > 0 
-                            ? Math.round(dietas.reduce((total: number, dieta: any) => total + (dieta.objetivoCaloriasdiarias || 0), 0) / dietas.length)
+                          {(dietas || []).length > 0 
+                            ? Math.round((dietas || []).reduce((total: number, dieta: any) => total + (dieta.objetivoCaloriasdiarias || 0), 0) / (dietas || []).length)
                             : 0
                           }
                         </p>

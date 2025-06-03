@@ -784,7 +784,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Notificar via WebSocket al destinatario
       if (clients.has(destinatarioId)) {
-        const clientWs = clients.get(destinatarioId);
+        const clientWs = clients.get(destinatarioId);```tool_code
         if (clientWs && clientWs.readyState === WebSocket.OPEN) {
           console.log(`Enviando notificación WebSocket al destinatario ${destinatarioId}`);
           clientWs.send(JSON.stringify({
@@ -1383,6 +1383,111 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error completing exercise:", error);
       res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Obtener dietas de un usuario específico
+  app.get("/api/dietas/usuario/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (isNaN(userId)) {
+        return res.status(400).json({ error: "ID de usuario inválido" });
+      }
+
+      console.log(`Obteniendo dietas para usuario ${userId}`);
+
+      const asignaciones = storage.dietasAsignadas.filter(da => da.usuarioId === userId);
+      console.log(`Encontradas ${asignaciones.length} asignaciones para usuario ${userId}`);
+
+      const dietasConDetalles = asignaciones.map(asignacion => {
+        const dieta = storage.dietas.find(d => d.id === asignacion.dietaId);
+        return {
+          ...asignacion,
+          dieta
+        };
+      });
+
+      res.json(dietasConDetalles);
+    } catch (error) {
+      console.error("Error al obtener dietas del usuario:", error);
+      res.status(500).json({ error: "Error interno del servidor" });
+    }
+  });
+
+  // Asignar dieta a usuario
+  app.post("/api/dietas/asignar", async (req, res) => {
+    try {
+      const { usuarioId, dietaId, fechaInicio, fechaFin } = req.body;
+
+      if (!usuarioId || !dietaId) {
+        return res.status(400).json({ error: "usuarioId y dietaId son requeridos" });
+      }
+
+      // Verificar que el usuario existe
+      const usuario = storage.usuarios.find(u => u.id === usuarioId);
+      if (!usuario) {
+        return res.status(404).json({ error: "Usuario no encontrado" });
+      }
+
+      // Verificar que la dieta existe
+      const dieta = storage.dietas.find(d => d.id === dietaId);
+      if (!dieta) {
+        return res.status(404).json({ error: "Dieta no encontrada" });
+      }
+
+      // Crear nueva asignación
+      const nuevaAsignacion = {
+        id: storage.dietasAsignadas.length + 1,
+        usuarioId,
+        dietaId,
+        fechaAsignacion: new Date(),
+        fechaInicio: fechaInicio ? new Date(fechaInicio) : new Date(),
+        fechaFin: fechaFin ? new Date(fechaFin) : null,
+        activa: true
+      };
+
+      storage.dietasAsignadas.push(nuevaAsignacion);
+
+      console.log(`Dieta ${dietaId} asignada al usuario ${usuarioId}`);
+
+      res.status(201).json(nuevaAsignacion);
+    } catch (error) {
+      console.error("Error al asignar dieta:", error);
+      res.status(500).json({ error: "Error interno del servidor" });
+    }
+  });
+
+  // Obtener asignaciones de dietas para entrenador
+  app.get("/api/dietas/asignaciones", async (req, res) => {
+    try {
+      const asignacionesAgrupadas = [];
+
+      // Agrupar asignaciones por usuario
+      const usuariosConDietas = storage.usuarios.filter(u => u.rol === "usuario");
+
+      for (const usuario of usuariosConDietas) {
+        const asignaciones = storage.dietasAsignadas.filter(da => da.usuarioId === usuario.id);
+
+        if (asignaciones.length > 0) {
+          const dietasConDetalles = asignaciones.map(asignacion => {
+            const dieta = storage.dietas.find(d => d.id === asignacion.dietaId);
+            return {
+              ...asignacion,
+              dieta
+            };
+          });
+
+          asignacionesAgrupadas.push({
+            usuario,
+            dietas: dietasConDetalles
+          });
+        }
+      }
+
+      res.json(asignacionesAgrupadas);
+    } catch (error) {
+      console.error("Error al obtener asignaciones:", error);
+      res.status(500).json({ error: "Error interno del servidor" });
     }
   });
 
