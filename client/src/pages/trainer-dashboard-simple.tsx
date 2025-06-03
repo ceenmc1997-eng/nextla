@@ -21,8 +21,7 @@ import {
   Activity,
   TrendingUp,
   ChevronRight,
-  BarChart3,
-  Dumbbell
+  BarChart3
 } from "lucide-react";
 
 export default function TrainerDashboardSimple() {
@@ -52,47 +51,35 @@ export default function TrainerDashboardSimple() {
     return null;
   }
 
-  // Queries básicas para datos del dashboard
-  const { data: stats } = useQuery({
-    queryKey: ["/api/trainer/stats"],
-    queryFn: async () => {
-      try {
-        const response = await fetch("/api/trainer/stats", {
-          credentials: 'include'
-        });
-        if (!response.ok) throw new Error('Error fetching stats');
-        return response.json();
-      } catch {
-        // Datos mock con variación aleatoria para simular tiempo real
-        const baseStats = {
-          rutinasCreadas: 24,
-          dietasCreadas: 12,
-          mensajesHoy: 32,
-          clientesActivos: 2
-        };
-        return baseStats;
-      }
-    },
-    refetchInterval: 5000 // Actualizar cada 5 segundos
-  });
-
+  // Queries para datos en tiempo real del dashboard
   const { data: usuarios = [] } = useQuery({
     queryKey: ["/api/usuarios"],
-    refetchInterval: 10000 // Actualizar cada 10 segundos
+    refetchInterval: 5000, // Actualizar cada 5 segundos
+    enabled: !!user && user.rol === "entrenador"
   });
 
   const { data: conversaciones = [] } = useQuery({
     queryKey: ["/api/conversaciones"],
-    refetchInterval: 3000 // Actualizar cada 3 segundos para mensajes
+    refetchInterval: 3000, // Actualizar cada 3 segundos para mensajes
+    enabled: !!user && user.rol === "entrenador"
   });
 
-  const { data: rutinas = [] } = useQuery({
-    queryKey: ["/api/rutinas"],
-    refetchInterval: 15000 // Actualizar cada 15 segundos
+  const { data: unreadMessages } = useQuery({
+    queryKey: ["/api/mensajes/no-leidos-todos"],
+    refetchInterval: 2000, // Actualizar cada 2 segundos
+    enabled: !!user && user.rol === "entrenador",
+    queryFn: async () => {
+      const response = await fetch("/api/mensajes/no-leidos-todos", {
+        credentials: 'include'
+      });
+      if (!response.ok) return [];
+      return response.json();
+    }
   });
 
-  const clientesActivos = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.registroCompleto) : [];
-  const mensajesNoLeidos = Array.isArray(conversaciones) ? conversaciones.reduce((total: number, conv: any) => total + conv.mensajesNoLeidos, 0) : 0;
+  // Calcular datos reales
+  const clientesActivos = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario' && u.registroCompleto) : [];
+  const totalMensajesNoLeidos = Array.isArray(unreadMessages) ? unreadMessages.reduce((total: number, user: any) => total + user.unreadCount, 0) : 0;
 
   // Efecto para simular incrementos en tiempo real
   useEffect(() => {
@@ -164,7 +151,7 @@ export default function TrainerDashboardSimple() {
                     </div>
                     <div>
                       <p className="text-sm opacity-90">Mensajes</p>
-                      <p className="text-xl font-bold">{mensajesNoLeidos}</p>
+                      <p className="text-xl font-bold">{totalMensajesNoLeidos}</p>
                     </div>
                   </div>
                 </div>

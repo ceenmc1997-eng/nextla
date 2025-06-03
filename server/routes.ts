@@ -848,31 +848,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Acceso denegado" });
       }
 
-      const usuarios = await storage.getAllUsers();
+      // Usar funciones existentes en lugar de las que no existen
+      const usuarios = await storage.getUsuarios();
       const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
-      const rutinas = await storage.getAllRutinas();
-      const dietas = await storage.getAllDietas();
 
-      // Contar mensajes de hoy
-      const hoy = new Date();
-      hoy.setHours(0, 0, 0, 0);
-      const mañana = new Date(hoy);
-      mañana.setDate(mañana.getDate() + 1);
+      // Contar rutinas y dietas
+      let rutinasCount = 0;
+      let dietasCount = 0;
 
-      let mensajesHoy = 0;
       try {
-        // Intentar obtener mensajes de hoy
-        const mensajes = await storage.getMensajesRango(hoy, mañana);
-        mensajesHoy = mensajes.length;
+        const rutinas = await storage.getRutinas();
+        rutinasCount = rutinas.length;
       } catch (error) {
-        // Si falla, usar el conteo de conversaciones como aproximación
-        mensajesHoy = conversaciones.length;
+        console.log("No se pudieron obtener rutinas:", error);
+      }
+
+      // Contar mensajes no leídos totales
+      let mensajesNoLeidos = 0;
+      try {
+        const unreadCounts = await storage.getMensajesNoLeidosTodos(req.user.id);
+        mensajesNoLeidos = unreadCounts.reduce((total, user) => total + user.unreadCount, 0);
+      } catch (error) {
+        console.log("No se pudieron obtener mensajes no leídos:", error);
       }
 
       const stats = {
-        rutinasCreadas: rutinas.length,
-        dietasCreadas: dietas.length,
-        mensajesHoy: mensajesHoy,
+        rutinasCreadas: rutinasCount,
+        dietasCreadas: dietasCount,
+        mensajesHoy: mensajesNoLeidos,
         clientesActivos: usuarios.filter(u => u.registroCompleto && u.rol === 'usuario').length
       };
 
