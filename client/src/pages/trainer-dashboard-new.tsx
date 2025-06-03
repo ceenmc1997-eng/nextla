@@ -62,7 +62,7 @@ export default function TrainerDashboardNew() {
     staleTime: 30000
   });
 
-  const { data: conversaciones = [] } = useQuery({
+  const { data: conversaciones = [], error: conversacionesError } = useQuery({
     queryKey: ["/api/conversaciones"],
     enabled: !!user && user.rol === "entrenador" && user.registroCompleto,
     retry: 2,

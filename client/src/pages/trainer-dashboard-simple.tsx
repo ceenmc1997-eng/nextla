@@ -20,7 +20,8 @@ import {
   Activity,
   TrendingUp,
   ChevronRight,
-  BarChart3
+  BarChart3,
+  Dumbbell
 } from "lucide-react";
 
 export default function TrainerDashboardSimple() {
