@@ -43,7 +43,10 @@ import {
   Dumbbell,
   ArrowLeft,
   ArrowRight,
-  Check
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  FileText
 } from "lucide-react";
 
 // Schema para comidas individuales
@@ -91,6 +94,19 @@ export default function TrainerNutrition() {
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
   const [selectedDiet, setSelectedDiet] = useState<any>(null);
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
+  const [newDiet, setNewDiet] = useState({
+    nombre: "",
+    descripcion: "",
+    objetivoCalorico: 2000,
+    diasSemana: Array(7).fill(null).map((_, index) => ({
+      dia: diasSemana[index],
+      comidas: Array(5).fill(null).map((_, comidaIndex) => ({
+        tipo: tiposComida[comidaIndex],
+        alimentos: [],
+        calorias: 0
+      }))
+    }))
+  });
 
   // Estados para la creación de dietas
   const [activeDay, setActiveDay] = useState(1);
@@ -397,6 +413,12 @@ export default function TrainerNutrition() {
 
   const getTotalCaloriasSemana = () => {
     return Array.from(planSemanal.values()).reduce((total, comida) => total + comida.calorias, 0);
+  };
+
+  const handleCreateDiet = () => {
+    // Lógica para crear la dieta con los datos de `newDiet`
+    console.log("Creando dieta con:", newDiet);
+    // Aquí puedes llamar a tu mutation o servicio para guardar la dieta
   };
 
   const onSubmit = (data: InsertDieta) => {
