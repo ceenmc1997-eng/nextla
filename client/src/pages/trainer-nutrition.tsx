@@ -568,9 +568,8 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          
           <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
-            <div className="flex flex-col h-full">
+            <div className="flex flex-col h-full max-h-full">
               {/* Header fijo con mejoras móviles */}
               <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-12 sm:pt-6 flex-shrink-0">
                 <DialogHeader>
@@ -624,13 +623,13 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido scrolleable con scroll visible */}
-              <div className="flex-1 overflow-y-auto min-h-0" style={{ scrollbarWidth: 'thin', scrollbarColor: '#cbd5e1 #f1f5f9' }}>
-                <div className="p-3 sm:p-6">
+              <div className="flex-1 overflow-y-auto min-h-0 overscroll-contain" style={{ scrollbarWidth: 'thin', scrollbarColor: '#cbd5e1 #f1f5f9', scrollBehavior: 'smooth' }}>
+                <div className="p-3 sm:p-6 pb-4">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
                       {/* Step 1: Información básica optimizada para móviles */}
                       {currentStep === 1 && (
-                        <div className="space-y-4 sm:space-y-6">
+                        <div className="space-y-3 sm:space-y-4 pb-4">
                           <div className="text-center">
                             <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
                               <Target className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
@@ -751,7 +750,7 @@ export default function TrainerNutrition() {
 
                       {/* Step 2: Asignación rápida de días */}
                       {currentStep === 2 && (
-                        <div className="space-y-4 min-h-0 flex flex-col">
+                        <div className="space-y-3 min-h-0 flex flex-col pb-4">
                           <div className="flex-shrink-0">
                             <h3 className="text-lg font-semibold">Asignación Rápida</h3>
                             <p className="text-muted-foreground text-sm">
@@ -953,7 +952,7 @@ export default function TrainerNutrition() {
 
                       {/* Step 3: Resumen */}
                       {currentStep === 3 && (
-                        <div className="space-y-4 h-full flex flex-col min-h-0">
+                        <div className="space-y-3 h-full flex flex-col min-h-0 pb-4">
                           <div className="flex-shrink-0">
                             <h3 className="text-lg font-semibold">Resumen del Plan</h3>
                           </div>
@@ -1016,8 +1015,8 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Footer fijo optimizado para móviles */}
-              <div className="border-t p-3 sm:p-6 flex-shrink-0 bg-white">
-                <div className="flex flex-col sm:flex-row justify-between gap-3">
+              <div className="border-t p-2 sm:p-4 flex-shrink-0 bg-white">
+                <div className="flex flex-col sm:flex-row justify-between gap-2">
                   <div className="flex gap-2 order-2 sm:order-1">
                     <Button 
                       type="button" 
@@ -1086,7 +1085,7 @@ export default function TrainerNutrition() {
         {/* Dialog para asignar dieta mejorado */}
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden p-0">
-            <div className="flex flex-col h-full">
+            <div className="flex flex-col h-full max-h-full">
               {/* Header */}
               <div className="p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5">
                 <DialogHeader>
@@ -1244,8 +1243,8 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Footer */}
-              <div className="border-t p-6">
-                <div className="flex justify-between gap-3">
+              <div className="border-t p-2 sm:p-4">
+                <div className="flex justify-between gap-2">
                   <Button 
                     type="button" 
                     variant="outline" 
