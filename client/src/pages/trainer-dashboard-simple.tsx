@@ -1,25 +1,23 @@
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { useState, useEffect } from "react";
 import { useWebSocket } from "@/hooks/use-websocket";
+
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { 
   Users, 
+  Target, 
+  BarChart3, 
   MessageCircle, 
-  Plus, 
-  Target,
-  Award,
-  Activity,
   TrendingUp,
-  ChevronRight,
-  BarChart3,
+  Activity,
+  Calendar,
+  Bell,
   Dumbbell
 } from "lucide-react";
 
