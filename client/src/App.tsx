@@ -49,6 +49,7 @@ function Router() {
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/nutrition-plans" component={TrainerNutrition} />
       <ProtectedRoute path="/trainer/nutrition" component={TrainerNutrition} />
+      <ProtectedRoute path="/trainer/nutrition/create" component={TrainerCreateDiet} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutines} />
       <ProtectedRoute path="/trainer/exercises" component={TrainerExercises} />
       <ProtectedRoute path="/trainer/progress" component={TrainerProgress} />

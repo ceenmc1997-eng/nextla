@@ -270,7 +270,7 @@ export default function TrainerDashboardSimple() {
             <Button 
               variant="outline" 
               className="h-20 flex flex-col space-y-2"
-              onClick={() => setLocation("/trainer/dietas")}
+              onClick={() => setLocation("/trainer/nutrition")}
             >
               <Target className="h-6 w-6" />
               <span className="text-sm">Planes de Nutrición</span>
