@@ -960,6 +960,7 @@ export default function TrainerNutrition() {
                               </Button>
                             </div>
                           </div>
+                        </div>
                       )}
 
                       {/* Step 3: Resumen */}
