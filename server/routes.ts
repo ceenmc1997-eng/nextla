@@ -349,8 +349,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/dietas", requireTrainer, async (req, res) => {
     try {
       const dietas = await storage.getDietas();
-      res.json(dietas);
+      res.json(Array.isArray(dietas) ? dietas : []);
     } catch (error) {
+      console.error("Error al obtener dietas:", error);
       res.status(500).json({ message: "Error al obtener dietas" });
     }
   });
