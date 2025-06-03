@@ -59,16 +59,21 @@ function Router() {
 
 function ErrorBoundary({ children }: { children: React.ReactNode }) {
   const [hasError, setHasError] = React.useState(false);
+  const [errorInfo, setErrorInfo] = React.useState<string>('');
 
   React.useEffect(() => {
     const handleError = (error: ErrorEvent) => {
       console.error('Global error:', error);
-      setHasError(true);
+      setErrorInfo(`Error: ${error.message} at ${error.filename}:${error.lineno}`);
+      // No establecer hasError aquí para errores menores
     };
 
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
       console.error('Unhandled promise rejection:', event.reason);
-      event.preventDefault();
+      // Solo prevenir el error si no es crítico
+      if (event.reason && typeof event.reason === 'object' && event.reason.status !== 500) {
+        event.preventDefault();
+      }
     };
 
     window.addEventListener('error', handleError);
@@ -83,14 +88,25 @@ function ErrorBoundary({ children }: { children: React.ReactNode }) {
   if (hasError) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-center">
+        <div className="text-center max-w-md mx-auto p-6">
           <h2 className="text-xl font-semibold mb-2">Algo salió mal</h2>
           <p className="text-gray-600 mb-4">Ha ocurrido un error inesperado</p>
+          {errorInfo && (
+            <div className="bg-red-50 border border-red-200 rounded p-3 mb-4 text-sm text-red-700">
+              {errorInfo}
+            </div>
+          )}
           <button 
             onClick={() => window.location.reload()} 
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 mr-2"
           >
             Recargar página
+          </button>
+          <button 
+            onClick={() => setHasError(false)} 
+            className="px-4 py-2 bg-gray-600 text-white rounded hover:bg-gray-700"
+          >
+            Continuar
           </button>
         </div>
       </div>
