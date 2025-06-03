@@ -573,7 +573,7 @@ export default function TrainerNutrition() {
             <div className="flex flex-col h-full bg-gray-50">
               {/* Header móvil con diseño inspirado en la imagen */}
               <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-10 flex-shrink-0">
-                <div className="flex items-center justify-between mb-4"></div>
+                <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
                       <ChefHat className="h-5 w-5 text-white" />
