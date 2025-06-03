@@ -731,18 +731,11 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
           {/* Footer con botones fijos */}
           <div className="border-t bg-white p-3 sm:p-4 flex-shrink-0">
-            <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
-              <Button
-                onClick={onChat}
-                className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white h-10 sm:h-auto"
-              >
-                <MessageCircle className="w-4 h-4 mr-2" />
-                <span className="text-sm">Enviar Mensaje</span>
-              </Button>
+            <div className="flex justify-center">
               <Button
                 variant="outline"
                 onClick={onClose}
-                className="sm:px-6 h-10 sm:h-auto"
+                className="px-8 h-10 sm:h-auto"
               >
                 <span className="text-sm">Cerrar</span>
               </Button>
