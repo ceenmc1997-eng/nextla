@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -85,14 +84,14 @@ export default function TrainerNutrition() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  
+
   // Estados del diálogo
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
   const [selectedDiet, setSelectedDiet] = useState<any>(null);
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
-  
+
   // Estados para la creación de dietas
   const [activeDay, setActiveDay] = useState(1);
   const [selectedDays, setSelectedDays] = useState<number[]>([]);
@@ -100,7 +99,7 @@ export default function TrainerNutrition() {
   const [planSemanal, setPlanSemanal] = useState<Map<string, z.infer<typeof comidaSchema>>>(new Map());
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 3;
-  
+
   // Estados para comida actual
   const [currentComida, setCurrentComida] = useState<Partial<z.infer<typeof comidaSchema>>>({
     tipo: "desayuno",
@@ -491,7 +490,7 @@ export default function TrainerNutrition() {
                                    typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
                     const totalComidas = comidas.length;
                     const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
-                    
+
                     return (
                       <Card key={dieta.id} className="border border-border hover:shadow-md transition-shadow">
                         <CardContent className="p-4">
@@ -569,6 +568,7 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          
           <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
             <div className="flex flex-col h-full">
               {/* Header fijo con mejoras móviles */}
@@ -592,7 +592,7 @@ export default function TrainerNutrition() {
                     Paso {currentStep} de {totalSteps} - Diseña un plan nutricional completo para tus clientes
                   </DialogDescription>
                 </DialogHeader>
-                
+
                 {/* Indicador de progreso optimizado para móviles */}
                 <div className="flex mt-3 sm:mt-4 space-x-1 sm:space-x-2">
                   {Array.from({ length: totalSteps }, (_, i) => (
@@ -638,7 +638,7 @@ export default function TrainerNutrition() {
                             <h3 className="text-lg sm:text-xl font-bold mb-2">Información Básica de la Dieta</h3>
                             <p className="text-sm sm:text-base text-muted-foreground">Define los parámetros principales de tu plan nutricional</p>
                           </div>
-                          
+
                           <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
                             <div className="space-y-3 sm:space-y-4">
                               <FormField
@@ -758,7 +758,7 @@ export default function TrainerNutrition() {
                               Selecciona múltiples días para asignar automáticamente las 4 comidas
                             </p>
                           </div>
-                          
+
                           <div className="grid grid-cols-7 gap-2 flex-shrink-0">
                             {diasSemana.map((dia) => (
                               <Button
@@ -776,7 +776,7 @@ export default function TrainerNutrition() {
                               </Button>
                             ))}
                           </div>
-                          
+
                           {selectedDays.length > 0 && (
                             <Card className="p-4 bg-muted/30 flex-shrink-0">
                               <div className="text-sm mb-3">
@@ -797,12 +797,12 @@ export default function TrainerNutrition() {
                             </Card>
                           )}
 
-                          <Separator className="flex-shrink-0" />
+                            <Separator className="flex-shrink-0" />
 
                           {/* Formulario de comida individual */}
                           <div className="space-y-4 flex-1 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
                             <h4 className="font-medium">O crea comidas individuales</h4>
-                            
+
                             <div className="grid grid-cols-2 gap-3">
                               <div>
                                 <Label className="text-sm font-medium">Día</Label>
@@ -822,7 +822,7 @@ export default function TrainerNutrition() {
                                   </SelectContent>
                                 </Select>
                               </div>
-                              
+
                               <div>
                                 <Label className="text-sm font-medium">Tipo de Comida</Label>
                                 <Select
@@ -957,7 +957,7 @@ export default function TrainerNutrition() {
                           <div className="flex-shrink-0">
                             <h3 className="text-lg font-semibold">Resumen del Plan</h3>
                           </div>
-                          
+
                           <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg text-sm flex-shrink-0">
                             <div className="text-center">
                               <div className="font-semibold text-lg">{planSemanal.size}</div>
@@ -974,7 +974,7 @@ export default function TrainerNutrition() {
                               {diasSemana.map((dia) => {
                                 const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
                                 if (comidasDelDia.length === 0) return null;
-                                
+
                                 return (
                                   <Card key={dia.id} className="p-3">
                                     <div className="flex justify-between items-center mb-2">
@@ -1029,7 +1029,7 @@ export default function TrainerNutrition() {
                       <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                       <span className="text-xs sm:text-sm">Cancelar</span>
                     </Button>
-                    
+
                     {currentStep > 1 && (
                       <Button 
                         type="button" 
@@ -1323,7 +1323,7 @@ export default function TrainerNutrition() {
                       const comidasDelDia = selectedDiet.comidas ? 
                         (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas : 
                          JSON.parse(selectedDiet.comidas || '[]')).filter((c: any) => c.dia === dia.id) : [];
-                      
+
                       return (
                         <Card key={dia.id}>
                           <CardHeader className="pb-3">
