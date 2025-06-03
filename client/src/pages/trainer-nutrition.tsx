@@ -568,10 +568,10 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
-            <div className="flex flex-col h-full max-h-full">
-              {/* Header fijo con mejoras móviles */}
-              <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-12 sm:pt-6 flex-shrink-0">
+          <DialogContent className="w-[90vw] max-w-4xl h-[80vh] max-h-[600px] p-0 gap-0 overflow-hidden">
+            <div className="flex flex-col h-full"></div>
+              {/* Header fijo */}
+              <div className="p-4 border-b bg-gradient-to-r from-primary/5 to-accent/5 flex-shrink-0"></div>
                 <DialogHeader>
                   <div className="flex items-center justify-between">
                     <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
@@ -622,12 +622,11 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Contenido scrolleable optimizado para móviles */}
-              <div className="flex-1 overflow-y-auto min-h-0 -webkit-overflow-scrolling-touch" style={{ 
+              {/* Contenido scrolleable */}
+              <div className="flex-1 overflow-y-auto min-h-0" style={{ 
                 scrollbarWidth: 'thin', 
-                scrollbarColor: '#cbd5e1 #f1f5f9',
-                WebkitOverflowScrolling: 'touch'
-              }}>
+                scrollbarColor: '#cbd5e1 #f1f5f9'
+              }}></div>
                 <div className="p-4 sm:p-6 space-y-4">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
@@ -984,19 +983,17 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Footer fijo optimizado para móviles */}
-              <div className="border-t p-2 sm:p-4 flex-shrink-0 bg-white">
-                <div className="flex flex-col sm:flex-row justify-between gap-2">
-                  <div className="flex gap-2 order-2 sm:order-1">
+              {/* Footer fijo */}
+              <div className="border-t p-4 flex-shrink-0 bg-white">
+                <div className="flex justify-between gap-3">
+                  <div className="flex gap-2">
                     <Button 
                       type="button" 
                       variant="outline" 
                       onClick={resetForm}
-                      size="sm"
-                      className="flex-1 sm:flex-none h-10 sm:h-auto"
                     >
-                      <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                      <span className="text-xs sm:text-sm">Cancelar</span>
+                      <X className="h-4 w-4 mr-2" />
+                      Cancelar
                     </Button>
 
                     {currentStep > 1 && (
@@ -1004,50 +1001,44 @@ export default function TrainerNutrition() {
                         type="button" 
                         variant="outline"
                         onClick={() => setCurrentStep(prev => prev - 1)}
-                        size="sm"
-                        className="flex-1 sm:flex-none h-10 sm:h-auto"
                       >
-                        <ArrowLeft className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                        <span className="text-xs sm:text-sm">Anterior</span>
+                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        Anterior
                       </Button>
                     )}
                   </div>
 
-                  <div className="flex gap-2 order-1 sm:order-2">
+                  <div className="flex gap-2">
                     {currentStep < totalSteps ? (
                       <Button 
                         type="button"
                         onClick={() => setCurrentStep(prev => prev + 1)}
-                        size="sm"
-                        className="flex-1 sm:flex-none h-10 sm:h-auto"
                       >
-                        <span className="text-xs sm:text-sm">Siguiente</span>
-                        <ArrowRight className="h-3 w-3 sm:h-4 sm:w-4 ml-1 sm:ml-2" />
+                        Siguiente
+                        <ArrowRight className="h-4 w-4 ml-2" />
                       </Button>
                     ) : (
                       <Button 
                         type="button" 
                         onClick={() => dietForm.handleSubmit(onSubmit)()}
                         disabled={createDietMutation.isPending || planSemanal.size === 0}
-                        size="sm"
-                        className="flex-1 sm:flex-none h-10 sm:h-auto"
                       >
                         {createDietMutation.isPending ? (
                           <>
-                            <div className="animate-spin w-3 h-3 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full mr-1 sm:mr-2"></div>
-                            <span className="text-xs sm:text-sm">Creando...</span>
+                            <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                            Creando...
                           </>
                         ) : (
                           <>
-                            <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
-                            <span className="text-xs sm:text-sm">Crear Dieta</span>
+                            <CheckCircle className="h-4 w-4 mr-2" />
+                            Crear Dieta
                           </>
                         )}
                       </Button>
                     )}
                   </div>
                 </div>
-              </div>
+              </div></div>
             </div>
           </DialogContent>
         </Dialog>
