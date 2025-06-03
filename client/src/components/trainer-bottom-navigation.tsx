@@ -1,5 +1,4 @@
-
-import { Home, Users, Target, BarChart3, MessageCircle } from "lucide-react";
+import { Home, Users, Target, BarChart3, MessageCircle, Apple } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 

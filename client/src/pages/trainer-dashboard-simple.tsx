@@ -19,7 +19,8 @@ import {
   Activity,
   TrendingUp,
   ChevronRight,
-  BarChart3
+  BarChart3,
+  Apple
 } from "lucide-react";
 
 export default function TrainerDashboardSimple() {
@@ -162,7 +163,37 @@ export default function TrainerDashboardSimple() {
           </div>
         </section>
 
+        {/* Acciones Rápidas */}
+        <section className="px-4 py-4">
+          <h3 className="text-lg font-bold text-foreground mb-4">Acciones Rápidas</h3>
+          <div className="grid grid-cols-2 gap-4">
+            <Card 
+              className="cursor-pointer hover:shadow-md transition-shadow border-green-200 bg-green-50"
+              onClick={() => setLocation("/trainer/nutrition")}
+            >
+              <CardContent className="p-4 text-center">
+                <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <Apple className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-semibold text-green-900">Nutrición</h4>
+                <p className="text-xs text-green-700 mt-1">Gestionar dietas</p>
+              </CardContent>
+            </Card>
 
+            <Card 
+              className="cursor-pointer hover:shadow-md transition-shadow border-blue-200 bg-blue-50"
+              onClick={() => setLocation("/trainer/users")}
+            >
+              <CardContent className="p-4 text-center">
+                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <Users className="w-6 h-6 text-white" />
+                </div>
+                <h4 className="font-semibold text-blue-900">Clientes</h4>
+                <p className="text-xs text-blue-700 mt-1">Ver usuarios</p>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
 
 
       </main>

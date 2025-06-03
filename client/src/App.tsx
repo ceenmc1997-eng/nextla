@@ -12,7 +12,7 @@ import Dashboard from "@/pages/dashboard";
 import TrainerDashboard from "@/pages/trainer-dashboard";
 import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
 import TrainerUsersPage from "@/pages/trainer-users";
-import TrainerRoutinesPage from "@/pages/trainer-routines";
+import TrainerNutrition from "@/pages/trainer-nutrition";
 import TrainerExercises from "@/pages/trainer-exercises";
 import TrainerProgress from "@/pages/trainer-progress";
 import ExtendedRegistration from "@/pages/extended-registration";
