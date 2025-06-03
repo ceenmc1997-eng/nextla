@@ -163,8 +163,144 @@ export default function TrainerDashboardSimple() {
           </div>
         </section>
 
-        
+        {/* Estadísticas en tiempo real */}
+        <section className="px-4 py-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Rutinas</p>
+                    <p className="text-2xl font-bold">
+                      {realTimeStats.rutinasCreadas + realTimeStats.rutinasIncrement}
+                    </p>
+                    {realTimeStats.rutinasIncrement > 0 && (
+                      <p className="text-xs text-green-600 flex items-center">
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        +{getPercentageChange(realTimeStats.rutinasCreadas, realTimeStats.rutinasIncrement)}%
+                      </p>
+                    )}
+                  </div>
+                  <Dumbbell className="h-8 w-8 text-blue-500" />
+                </div>
+              </CardContent>
+            </Card>
 
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Dietas</p>
+                    <p className="text-2xl font-bold">
+                      {realTimeStats.dietasCreadas + realTimeStats.dietasIncrement}
+                    </p>
+                    {realTimeStats.dietasIncrement > 0 && (
+                      <p className="text-xs text-green-600 flex items-center">
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        +{getPercentageChange(realTimeStats.dietasCreadas, realTimeStats.dietasIncrement)}%
+                      </p>
+                    )}
+                  </div>
+                  <Target className="h-8 w-8 text-green-500" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Mensajes Hoy</p>
+                    <p className="text-2xl font-bold">
+                      {realTimeStats.mensajesHoy + realTimeStats.mensajesIncrement}
+                    </p>
+                    {realTimeStats.mensajesIncrement > 0 && (
+                      <p className="text-xs text-green-600 flex items-center">
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        +{getPercentageChange(realTimeStats.mensajesHoy, realTimeStats.mensajesIncrement)}%
+                      </p>
+                    )}
+                  </div>
+                  <MessageCircle className="h-8 w-8 text-orange-500" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Nuevos Clientes</p>
+                    <p className="text-2xl font-bold">
+                      {realTimeStats.clientesActivos + realTimeStats.clientesIncrement}
+                    </p>
+                    {realTimeStats.clientesIncrement > 0 && (
+                      <p className="text-xs text-green-600 flex items-center">
+                        <TrendingUp className="w-3 h-3 mr-1" />
+                        +{realTimeStats.clientesIncrement}
+                      </p>
+                    )}
+                  </div>
+                  <Users className="h-8 w-8 text-purple-500" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </section>
+
+        {/* Accesos rápidos */}
+        <section className="px-4 py-4">
+          <h3 className="text-lg font-semibold mb-4">Accesos Rápidos</h3>
+          <div className="grid grid-cols-2 gap-4">
+            <Button 
+              variant="outline" 
+              className="h-20 flex flex-col space-y-2"
+              onClick={() => setLocation("/trainer/users")}
+            >
+              <Users className="h-6 w-6" />
+              <span className="text-sm">Gestionar Usuarios</span>
+            </Button>
+
+            <Button 
+              variant="outline" 
+              className="h-20 flex flex-col space-y-2"
+              onClick={() => setLocation("/trainer/nutrition")}
+            >
+              <Target className="h-6 w-6" />
+              <span className="text-sm">Planes de Nutrición</span>
+            </Button>
+
+            <Button 
+              variant="outline" 
+              className="h-20 flex flex-col space-y-2"
+              onClick={() => setLocation("/trainer/routines")}
+            >
+              <Dumbbell className="h-6 w-6" />
+              <span className="text-sm">Rutinas</span>
+            </Button>
+
+            <Button 
+              variant="outline" 
+              className="h-20 flex flex-col space-y-2"
+              onClick={() => setLocation("/trainer/progress")}
+            >
+              <BarChart3 className="h-6 w-6" />
+              <span className="text-sm">Progreso</span>
+            </Button>
+          </div>
+        </section>
+
+        {/* Estado de conexión WebSocket */}
+        {isConnected && (
+          <section className="px-4 py-2">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span className="text-sm text-green-700">Conectado en tiempo real</span>
+              </div>
+            </div>
+          </section>
+        )}
 
       </main>
 
