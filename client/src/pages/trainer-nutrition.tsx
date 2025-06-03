@@ -569,9 +569,9 @@ export default function TrainerNutrition() {
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
           <DialogContent className="w-[90vw] max-w-4xl h-[80vh] max-h-[600px] p-0 gap-0 overflow-hidden">
-            <div className="flex flex-col h-full"></div>
+            <div className="flex flex-col h-full">
               {/* Header fijo */}
-              <div className="p-4 border-b bg-gradient-to-r from-primary/5 to-accent/5 flex-shrink-0"></div>
+              <div className="p-4 border-b bg-gradient-to-r from-primary/5 to-accent/5 flex-shrink-0">
                 <DialogHeader>
                   <div className="flex items-center justify-between">
                     <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
@@ -626,7 +626,7 @@ export default function TrainerNutrition() {
               <div className="flex-1 overflow-y-auto min-h-0" style={{ 
                 scrollbarWidth: 'thin', 
                 scrollbarColor: '#cbd5e1 #f1f5f9'
-              }}></div>
+              }}>
                 <div className="p-4 sm:p-6 space-y-4">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
@@ -713,7 +713,7 @@ export default function TrainerNutrition() {
                             />
                           </div>
 
-                          
+
                         </div>
                       )}
 
@@ -978,8 +978,10 @@ export default function TrainerNutrition() {
                           )}
                         </div>
                       )}
-                    </form>
-                  </Form>
+                    
+                
+              
+</Form>
                 </div>
               </div>
 
@@ -1038,9 +1040,12 @@ export default function TrainerNutrition() {
                     )}
                   </div>
                 </div>
-              </div></div>
-            </div>
-          </DialogContent>
+              </div>
+            
+          
+        
+      
+    </DialogContent>
         </Dialog>
 
         {/* Dialog para asignar dieta mejorado */}
@@ -1198,9 +1203,11 @@ export default function TrainerNutrition() {
                           <div>• Podrás hacer seguimiento del progreso desde el dashboard</div>
                         </div>
                       </div>
-                    </div>
-                  </form>
-                </Form>
+                    
+                
+              
+</Form>
+                </div>
               </div>
 
               {/* Footer */}
@@ -1238,8 +1245,11 @@ export default function TrainerNutrition() {
                   </Button>
                 </div>
               </div>
-            </div>
-          </DialogContent>
+            
+          
+        
+      
+    </DialogContent>
         </Dialog>
 
         {/* Dialog para ver detalles */}
