@@ -574,10 +574,9 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] h-[90vh] max-w-4xl max-h-[90vh] rounded-lg p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
-        <div className="flex flex-col h-full">
-          <DialogHeader className="flex-shrink-0 p-4 sm:p-6 border-b bg-gradient-to-r from-green-600 to-blue-600 text-white shadow-lg">
-            <div className="flex items-center justify-between">
+      <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
+        <DialogHeader className="pb-3 p-4 sm:p-6 border-b bg-gradient-to-r from-green-600 to-blue-600 text-white relative z-10 shadow-sm pt-12 sm:pt-6">
+          <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <Avatar className="w-12 h-12 ring-2 ring-white shadow-md">
                 <AvatarFallback className="bg-white/20 text-white font-semibold">
@@ -600,15 +599,15 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto bg-gray-50 relative">
-          <div className="space-y-4 p-4 sm:p-6 pb-24">
+        <div className="flex-1 overflow-y-auto">
+          <div className="space-y-5 p-6 pb-20">
             {/* Información Básica */}
             <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
               <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
                 <User className="w-5 h-5 mr-2 text-blue-600" />
                 Información del Usuario
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-2 gap-3 text-sm">
                 <div className="flex items-center space-x-2">
                   <Mail className="w-4 h-4 text-gray-500" />
                   <span className="text-gray-700 truncate">{user.email}</span>
@@ -656,17 +655,17 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                 <Activity className="w-4 h-4 mr-2" />
                 Medidas al Registrarse
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="text-center bg-gray-50 rounded-lg p-4">
-                  <Activity className="w-6 h-6 text-blue-600 mx-auto mb-2" />
+              <div className="grid grid-cols-2 gap-4">
+                <div className="text-center bg-gray-50 rounded-lg p-3">
+                  <Activity className="w-6 h-6 text-blue-600 mx-auto mb-1" />
                   <p className="text-2xl font-bold text-gray-900">{user.peso}</p>
-                  <p className="text-sm text-gray-600">Peso Inicial (kg)</p>
+                  <p className="text-xs text-gray-600">Peso Inicial (kg)</p>
                   <p className="text-xs text-gray-500 mt-1">Al momento del registro</p>
                 </div>
-                <div className="text-center bg-gray-50 rounded-lg p-4">
-                  <Activity className="w-6 h-6 text-green-600 mx-auto mb-2" />
+                <div className="text-center bg-gray-50 rounded-lg p-3">
+                  <Activity className="w-6 h-6 text-green-600 mx-auto mb-1" />
                   <p className="text-2xl font-bold text-gray-900">{user.altura}</p>
-                  <p className="text-sm text-gray-600">Altura (cm)</p>
+                  <p className="text-xs text-gray-600">Altura (cm)</p>
                   <p className="text-xs text-gray-500 mt-1">Al momento del registro</p>
                 </div>
               </div>
@@ -1000,25 +999,6 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               
             </div>
           </div>
-        </div>
-
-        {/* Fixed Footer with Action Buttons */}
-        <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-4 flex flex-col sm:flex-row gap-3 sm:gap-2">
-          <Button
-            onClick={onChat}
-            className="w-full sm:flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white"
-          >
-            <MessageCircle className="w-4 h-4 mr-2" />
-            Iniciar Chat
-          </Button>
-          <Button
-            variant="outline"
-            onClick={onClose}
-            className="w-full sm:w-auto px-6 border-gray-300 hover:bg-gray-50"
-          >
-            Cerrar
-          </Button>
-        </div>
         </div>
       </DialogContent>
     </Dialog>
