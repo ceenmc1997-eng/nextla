@@ -1039,11 +1039,7 @@ export default function TrainerNutrition() {
                   </div>
                 </div>
               </div>
-            
-          
-        
-      
-    </DialogContent>
+          </DialogContent>
         </Dialog>
 
         {/* Dialog para asignar dieta mejorado */}
@@ -1241,11 +1237,7 @@ export default function TrainerNutrition() {
                   </Button>
                 </div>
               </div>
-            
-          
-        
-      
-    </DialogContent>
+            </DialogContent>
         </Dialog>
 
         {/* Dialog para ver detalles */}
