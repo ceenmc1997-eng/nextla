@@ -569,7 +569,7 @@ export default function TrainerNutrition() {
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
           
-          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
+          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
             <div className="flex flex-col h-full">
               {/* Header fijo con mejoras móviles */}
               <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-12 sm:pt-6 flex-shrink-0">
@@ -623,8 +623,8 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Contenido scrolleable con mejor padding móvil */}
-              <div className="flex-1 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
+              {/* Contenido scrolleable con scroll visible */}
+              <div className="flex-1 overflow-y-scroll min-h-0 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                 <div className="p-3 sm:p-6">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
@@ -800,7 +800,7 @@ export default function TrainerNutrition() {
                             <Separator className="flex-shrink-0" />
 
                           {/* Formulario de comida individual */}
-                          <div className="space-y-4 flex-1 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
+                          <div className="space-y-4 flex-1 overflow-y-scroll min-h-0 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                             <h4 className="font-medium">O crea comidas individuales</h4>
 
                             <div className="grid grid-cols-2 gap-3">
@@ -970,7 +970,7 @@ export default function TrainerNutrition() {
                           </div>
 
                           {planSemanal.size > 0 ? (
-                            <div className="space-y-3 flex-1 overflow-y-auto min-h-0 pr-2" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
+                            <div className="space-y-3 flex-1 overflow-y-scroll min-h-0 pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
                               {diasSemana.map((dia) => {
                                 const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
                                 if (comidasDelDia.length === 0) return null;
