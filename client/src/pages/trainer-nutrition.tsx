@@ -131,7 +131,7 @@ export default function TrainerNutrition() {
 
   const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
     queryKey: ["/api/usuarios"],
-    queryFn: () => apiRequest("/api/usuarios"),
+    queryFn: () => apiRequest("/api/usuarios", "GET"),
     enabled: !!user,
     staleTime: 5 * 60 * 1000,
     retry: 2
