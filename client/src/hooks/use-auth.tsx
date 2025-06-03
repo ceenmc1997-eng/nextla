@@ -65,19 +65,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
       try {
-        const res = await apiRequest("POST", "/api/login", credentials);
+        console.log("Attempting login with credentials:", { email: credentials.email });
+        
+        const res = await fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(credentials),
+        });
+
+        console.log("Login response status:", res.status);
+        
         if (!res.ok) {
           const errorText = await res.text();
+          console.error("Login failed:", errorText);
           throw new Error(errorText || "Error de autenticación");
         }
-        return await res.json();
+        
+        const userData = await res.json();
+        console.log("Login successful:", userData);
+        return userData;
       } catch (error) {
         console.error("Login error:", error);
         throw error;
       }
     },
     onSuccess: (user: SelectUser) => {
+      console.log("Setting user data in query cache:", user);
       queryClient.setQueryData(["/api/user"], user);
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
     },
     onError: (error: Error) => {
       console.error("Login mutation error:", error);

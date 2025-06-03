@@ -109,14 +109,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Middleware para verificar autenticación
   const requireAuth = (req: any, res: any, next: any) => {
-    if (!req.isAuthenticated()) {
+    console.log('Auth check - isAuthenticated:', req.isAuthenticated());
+    console.log('Auth check - user:', req.user);
+    
+    if (!req.isAuthenticated() || !req.user) {
+      console.log('Authentication failed - redirecting to login');
       return res.status(401).json({ message: "No autorizado" });
     }
     next();
   };
 
   const requireTrainer = (req: any, res: any, next: any) => {
-    if (!req.isAuthenticated() || req.user.rol !== "entrenador") {
+    console.log('Trainer auth check - isAuthenticated:', req.isAuthenticated());
+    console.log('Trainer auth check - user role:', req.user?.rol);
+    
+    if (!req.isAuthenticated() || !req.user || req.user.rol !== "entrenador") {
+      console.log('Trainer authentication failed');
       return res.status(403).json({ message: "Acceso denegado. Se requiere rol de entrenador" });
     }
     next();
