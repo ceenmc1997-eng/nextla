@@ -370,7 +370,7 @@ export default function TrainerProgress() {
       {/* Modal de Progreso Detallado */}
       <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
         <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-gray-50 overflow-y-auto">
-          <DialogHeader className="pb-4 border-b border-gray-200 bg-gradient-to-r from-green-600 to-blue-600 text-white p-6 sticky top-0 z-10 shadow-lg">
+          <DialogHeader className="pb-4 border-b border-gray-200 bg-gradient-to-r from-green-600 to-blue-600 text-white pt-12 pb-4 px-6 sm:p-6 sticky top-0 z-10 shadow-lg">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 <Avatar className="w-12 h-12 ring-2 ring-white shadow-md">
@@ -387,7 +387,7 @@ export default function TrainerProgress() {
               </div>
               <button
                 onClick={() => setShowProgressDialog(false)}
-                className="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 border border-white/20"
+                className="absolute top-14 right-4 w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 border border-white/20 sm:relative sm:top-0"
               >
                 <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
