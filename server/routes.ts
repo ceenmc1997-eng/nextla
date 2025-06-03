@@ -382,13 +382,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/dietas", requireTrainer, async (req, res) => {
     try {
+      console.log("Datos recibidos para crear dieta:", req.body);
+      
+      // Procesar las comidas si vienen como string
+      let comidas = req.body.comidas;
+      if (typeof comidas === 'string') {
+        try {
+          comidas = JSON.parse(comidas);
+        } catch (parseError) {
+          console.error("Error parseando comidas:", parseError);
+          return res.status(400).json({ message: "Formato de comidas inválido" });
+        }
+      }
+
       const dietaData = insertDietaSchema.parse({
         ...req.body,
+        comidas: comidas,
         creadoPor: req.user.id
       });
+
+      console.log("Datos validados para dieta:", dietaData);
+      
       const dieta = await storage.createDieta(dietaData);
+      console.log("Dieta creada exitosamente:", dieta);
+      
       res.status(201).json(dieta);
     } catch (error) {
+      console.error("Error creando dieta:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Datos inválidos", errors: error.errors });
       } else {
