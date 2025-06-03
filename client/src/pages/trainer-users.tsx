@@ -574,7 +574,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="fixed inset-0 z-50 bg-background p-0 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:max-w-lg md:max-w-4xl sm:h-auto md:h-[95vh] sm:rounded-lg sm:inset-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] w-full h-full sm:w-[95vw]">
+      <DialogContent className="w-[95vw] h-[90vh] max-w-4xl max-h-[90vh] rounded-lg p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
         <div className="flex flex-col h-full">
           <DialogHeader className="flex-shrink-0 p-4 sm:p-6 border-b bg-gradient-to-r from-green-600 to-blue-600 text-white shadow-lg">
             <div className="flex items-center justify-between">
