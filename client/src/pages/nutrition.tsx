@@ -67,6 +67,8 @@ export default function Nutrition() {
     instrucciones: ""
   });
   const [ingredienteActual, setIngredienteActual] = useState("");
+  const [currentStep, setCurrentStep] = useState(1);
+  const totalSteps = 3;
 
   const { data: dietas, isLoading: dietasLoading } = useQuery({
     queryKey: ["/api/dietas"],
@@ -271,73 +273,303 @@ export default function Nutrition() {
                 Nueva Dieta
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>Crear Nueva Dieta</DialogTitle>
-                <DialogDescription>
-                  Diseña un plan de nutrición completo con comidas detalladas
-                </DialogDescription>
-              </DialogHeader>
-
-              <Form {...dietForm}>
-                <form onSubmit={dietForm.handleSubmit(onSubmitDiet)} className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                      control={dietForm.control}
-                      name="nombre"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nombre de la Dieta</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Ej: Plan de Pérdida de Peso" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={dietForm.control}
-                      name="objetivoCaloriasdiarias"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Objetivo Calórico Diario</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="number" 
-                              placeholder="2000" 
-                              {...field}
-                              onChange={(e) => field.onChange(Number(e.target.value))}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+            <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden p-0">
+              <div className="flex flex-col h-full">
+                {/* Header with steps */}
+                <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-6 flex-shrink-0">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
+                        <ChefHat className="h-5 w-5 text-white" />
+                      </div>
+                      <span className="text-white font-medium text-lg">Crear Nueva Dieta Semanal</span>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setShowCreateDialog(false);
+                        setCurrentStep(1);
+                        dietForm.reset();
+                        setComidas([]);
+                      }}
+                      className="w-10 h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200"
+                    >
+                      <X className="w-5 h-5 text-white" />
+                    </button>
                   </div>
 
-                  <FormField
-                    control={dietForm.control}
-                    name="descripcion"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Descripción</FormLabel>
-                        <FormControl>
-                          <Textarea 
-                            placeholder="Describe los objetivos y características de esta dieta..."
-                            className="min-h-[100px]"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <Separator />
-
                   <div>
-                    <h3 className="text-lg font-semibold mb-4">Agregar Comidas</h3>
+                    <p className="text-white/90 text-sm mb-4">
+                      Paso {currentStep} de {totalSteps} - {
+                        currentStep === 1 ? "Información básica de la dieta" :
+                        currentStep === 2 ? "Agregar comidas al plan" :
+                        "Revisar y confirmar"
+                      }
+                    </p>
+
+                    {/* Progress bar */}
+                    <div className="w-full bg-white/20 rounded-full h-2 mb-4">
+                      <div 
+                        className="bg-white rounded-full h-2 transition-all duration-300"
+                        style={{ width: `${(currentStep / totalSteps) * 100}%` }}
+                      ></div>
+                    </div>
+
+                    {/* Step indicators */}
+                    <div className="flex justify-between text-white/80 text-xs">
+                      <div className={`flex items-center gap-2 ${currentStep >= 1 ? 'text-white' : ''}`}>
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${currentStep >= 1 ? 'bg-white text-purple-600' : 'bg-white/20'}`}>
+                          1
+                        </div>
+                        <span className="hidden sm:inline">Información</span>
+                      </div>
+                      <div className={`flex items-center gap-2 ${currentStep >= 2 ? 'text-white' : ''}`}>
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${currentStep >= 2 ? 'bg-white text-purple-600' : 'bg-white/20'}`}>
+                          2
+                        </div>
+                        <span className="hidden sm:inline">Comidas</span>
+                      </div>
+                      <div className={`flex items-center gap-2 ${currentStep >= 3 ? 'text-white' : ''}`}>
+                        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium ${currentStep >= 3 ? 'bg-white text-purple-600' : 'bg-white/20'}`}>
+                          3
+                        </div>
+                        <span className="hidden sm:inline">Resumen</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Content area */}
+                <div className="flex-1 overflow-y-auto bg-white">
+                  <div className="p-6">
+                    <Form {...dietForm}>
+                      <form onSubmit={dietForm.handleSubmit(onSubmitDiet)} className="space-y-6">
+                  {/* Step 1: Basic Information */}
+                        {currentStep === 1 && (
+                          <div className="space-y-6">
+                            <div className="text-center mb-6">
+                              <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Target className="h-8 w-8 text-white" />
+                              </div>
+                              <h3 className="text-xl font-bold text-gray-900 mb-2">Información Básica de la Dieta</h3>
+                              <p className="text-gray-600 text-sm">Define los parámetros principales de tu plan nutricional</p>
+                            </div>
+
+                            <div className="space-y-6">
+                              <FormField
+                                control={dietForm.control}
+                                name="nombre"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                      <ChefHat className="h-4 w-4 text-purple-500" />
+                                      Nombre de la Dieta
+                                    </FormLabel>
+                                    <FormControl>
+                                      <Input 
+                                        placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
+                                        className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base"
+                                        {...field} 
+                                      />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={dietForm.control}
+                                name="objetivoCaloriasdiarias"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                      <Target className="h-4 w-4 text-teal-500" />
+                                      Objetivo Calórico Diario
+                                    </FormLabel>
+                                    <FormControl>
+                                      <Input 
+                                        type="number" 
+                                        placeholder="2000" 
+                                        className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base"
+                                        {...field}
+                                        onChange={(e) => field.onChange(Number(e.target.value))}
+                                      />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={dietForm.control}
+                                name="descripcion"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                      <Utensils className="h-4 w-4 text-green-500" />
+                                      Descripción del Plan
+                                    </FormLabel>
+                                    <FormControl>
+                                      <Textarea 
+                                        placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
+                                        className="min-h-[120px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base resize-none"
+                                        {...field}
+                                      />
+                                    </FormControl>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Step 2: Add Meals */}
+                        {currentStep === 2 && (
+                          <div className="space-y-6">
+                            <div className="text-center mb-6">
+                              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-blue-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Utensils className="h-8 w-8 text-white" />
+                              </div>
+                              <h3 className="text-xl font-bold text-gray-900 mb-2">Agregar Comidas</h3>
+                              <p className="text-gray-600 text-sm">Diseña las comidas que formarán parte de esta dieta</p>
+                            </div>
+
+                            <Card className="mb-4">
+                              <CardHeader>
+                                <CardTitle className="text-base">Nueva Comida</CardTitle>
+                              </CardHeader>
+                              <CardContent className="space-y-4">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                  <div>
+                                    <Label>Tipo de Comida</Label>
+                                    <Select 
+                                      value={currentComida.tipo} 
+                                      onValueChange={(value: any) => setCurrentComida(prev => ({ ...prev, tipo: value }))}
+                                    >
+                                      <SelectTrigger>
+                                        <SelectValue />
+                                      </SelectTrigger>
+                                      <SelectContent>
+                                        <SelectItem value="desayuno">Desayuno</SelectItem>
+                                        <SelectItem value="almuerzo">Almuerzo</SelectItem>
+                                        <SelectItem value="merienda">Merienda</SelectItem>
+                                        <SelectItem value="cena">Cena</SelectItem>
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+
+                                  <div>
+                                    <Label>Nombre del Platillo</Label>
+                                    <Input 
+                                      value={currentComida.nombre || ""} 
+                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, nombre: e.target.value }))}
+                                      placeholder="Ej: Ensalada de pollo a la parrilla"
+                                    />
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                  <div>
+                                    <Label>Calorías</Label>
+                                    <Input 
+                                      type="number"
+                                      value={currentComida.calorias || ""} 
+                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, calorias: Number(e.target.value) }))}
+                                    />
+                                  </div>
+                                  <div>
+                                    <Label>Proteínas (g)</Label>
+                                    <Input 
+                                      type="number"
+                                      value={currentComida.proteinas || ""} 
+                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, proteinas: Number(e.target.value) }))}
+                                    />
+                                  </div>
+                                  <div>
+                                    <Label>Carbohidratos (g)</Label>
+                                    <Input 
+                                      type="number"
+                                      value={currentComida.carbohidratos || ""} 
+                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, carbohidratos: Number(e.target.value) }))}
+                                    />
+                                  </div>
+                                  <div>
+                                    <Label>Grasas (g)</Label>
+                                    <Input 
+                                      type="number"
+                                      value={currentComida.grasas || ""} 
+                                      onChange={(e) => setCurrentComida(prev => ({ ...prev, grasas: Number(e.target.value) }))}
+                                    />
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <Label>Ingredientes</Label>
+                                  <div className="flex gap-2 mb-2">
+                                    <Input 
+                                      value={ingredienteActual} 
+                                      onChange={(e) => setIngredienteActual(e.target.value)}
+                                      placeholder="Agregar ingrediente..."
+                                      onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), agregarIngrediente())}
+                                    />
+                                    <Button type="button" onClick={agregarIngrediente}>Agregar</Button>
+                                  </div>
+                                  <div className="flex flex-wrap gap-2">
+                                    {currentComida.ingredientes?.map((ingrediente, index) => (
+                                      <Badge key={index} variant="secondary" className="cursor-pointer" onClick={() => eliminarIngrediente(index)}>
+                                        {ingrediente} ✕
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                </div>
+
+                                <div>
+                                  <Label>Instrucciones de Preparación</Label>
+                                  <Textarea 
+                                    value={currentComida.instrucciones || ""} 
+                                    onChange={(e) => setCurrentComida(prev => ({ ...prev, instrucciones: e.target.value }))}
+                                    placeholder="Describe cómo preparar este platillo..."
+                                    className="min-h-[80px]"
+                                  />
+                                </div>
+
+                                <Button type="button" onClick={agregarComida} className="w-full">
+                                  <Plus className="h-4 w-4 mr-2" />
+                                  Agregar Comida
+                                </Button>
+                              </CardContent>
+                            </Card>
+
+                            {comidas.length > 0 && (
+                              <div>
+                                <h4 className="text-md font-semibold mb-2">Comidas Agregadas ({comidas.length})</h4>
+                                <div className="grid gap-3">
+                                  {comidas.map((comida, index) => (
+                                    <Card key={index} className="border-l-4 border-l-primary">
+                                      <CardContent className="p-4">
+                                        <div className="flex justify-between items-start mb-2">
+                                          <div>
+                                            <h5 className="font-semibold">{comida.nombre}</h5>
+                                            <Badge variant="outline" className="text-xs">{comida.tipo}</Badge>
+                                          </div>
+                                          <div className="text-right text-sm">
+                                            <div className="font-semibold">{comida.calorias} cal</div>
+                                            <div className="text-muted-foreground">
+                                              P: {comida.proteinas}g | C: {comida.carbohidratos}g | G: {comida.grasas}g
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <div className="text-sm text-muted-foreground">
+                                          <strong>Ingredientes:</strong> {comida.ingredientes.join(", ")}
+                                        </div>
+                                      </CardContent>
+                                    </Card>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                     <Card className="mb-4">
                       <CardHeader>
@@ -475,16 +707,129 @@ export default function Nutrition() {
                     )}
                   </div>
 
-                  <div className="flex justify-end gap-2">
-                    <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
-                      Cancelar
-                    </Button>
-                    <Button type="submit" disabled={createDietMutation.isPending}>
-                      {createDietMutation.isPending ? "Creando..." : "Crear Dieta"}
-                    </Button>
+                  {/* Step 3: Review and Confirm */}
+                        {currentStep === 3 && (
+                          <div className="space-y-6">
+                            <div className="text-center mb-6">
+                              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <CheckCircle className="h-8 w-8 text-white" />
+                              </div>
+                              <h3 className="text-xl font-bold text-gray-900 mb-2">Resumen de la Dieta</h3>
+                              <p className="text-gray-600 text-sm">Revisa todos los detalles antes de crear la dieta</p>
+                            </div>
+
+                            <div className="bg-gray-50 rounded-lg p-6 space-y-4">
+                              <div>
+                                <h4 className="font-semibold text-gray-900 mb-2">Información General</h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                                  <div>
+                                    <span className="text-gray-600">Nombre:</span>
+                                    <p className="font-medium">{dietForm.watch("nombre") || "Sin nombre"}</p>
+                                  </div>
+                                  <div>
+                                    <span className="text-gray-600">Objetivo calórico:</span>
+                                    <p className="font-medium">{dietForm.watch("objetivoCaloriasdiarias") || 0} cal/día</p>
+                                  </div>
+                                </div>
+                                {dietForm.watch("descripcion") && (
+                                  <div className="mt-3">
+                                    <span className="text-gray-600">Descripción:</span>
+                                    <p className="text-sm mt-1">{dietForm.watch("descripcion")}</p>
+                                  </div>
+                                )}
+                              </div>
+
+                              <Separator />
+
+                              <div>
+                                <h4 className="font-semibold text-gray-900 mb-3">Comidas Incluidas ({comidas.length})</h4>
+                                {comidas.length > 0 ? (
+                                  <div className="grid gap-3">
+                                    {comidas.map((comida, index) => (
+                                      <div key={index} className="bg-white p-3 rounded border">
+                                        <div className="flex justify-between items-start">
+                                          <div>
+                                            <h5 className="font-medium">{comida.nombre}</h5>
+                                            <Badge variant="outline" className="text-xs mt-1">{comida.tipo}</Badge>
+                                          </div>
+                                          <div className="text-right text-xs">
+                                            <div className="font-medium">{comida.calorias} cal</div>
+                                            <div className="text-gray-500">P:{comida.proteinas}g C:{comida.carbohidratos}g G:{comida.grasas}g</div>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <p className="text-gray-500 text-sm">No se han agregado comidas aún</p>
+                                )}
+                              </div>
+                            </div>
+
+                            {comidas.length === 0 && (
+                              <Alert className="border-orange-200 bg-orange-50">
+                                <AlertTriangle className="h-4 w-4 text-orange-600" />
+                                <AlertDescription className="text-orange-800">
+                                  Debes agregar al menos una comida antes de crear la dieta. Regresa al paso anterior para agregar comidas.
+                                </AlertDescription>
+                              </Alert>
+                            )}
+                          </div>
+                        )}
+                      </form>
+                    </Form>
                   </div>
-                </form>
-              </Form>
+                </div>
+
+                {/* Navigation Footer */}
+                <div className="bg-gray-50 border-t px-6 py-4 flex-shrink-0">
+                  <div className="flex items-center justify-between gap-4">
+                    {currentStep > 1 && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setCurrentStep(prev => prev - 1)}
+                        className="flex items-center gap-2"
+                      >
+                        <div className="w-4 h-4 border-2 border-current border-r-transparent rounded-full rotate-180"></div>
+                        Anterior
+                      </Button>
+                    )}
+
+                    <div className="flex-1"></div>
+
+                    {currentStep < totalSteps ? (
+                      <Button
+                        type="button"
+                        onClick={() => setCurrentStep(prev => prev + 1)}
+                        className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500"
+                      >
+                        Siguiente
+                        <div className="w-4 h-4 border-2 border-current border-l-transparent rounded-full"></div>
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        onClick={() => dietForm.handleSubmit(onSubmitDiet)()}
+                        disabled={createDietMutation.isPending || comidas.length === 0}
+                        className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 disabled:opacity-50"
+                      >
+                        {createDietMutation.isPending ? (
+                          <>
+                            <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
+                            Creando...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle className="w-4 h-4" />
+                            Crear Dieta
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
             </DialogContent>
           </Dialog>
         </div>
