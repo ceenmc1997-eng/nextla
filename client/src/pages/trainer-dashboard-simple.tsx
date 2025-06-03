@@ -42,20 +42,11 @@ export default function TrainerDashboardSimple() {
   const { data: stats } = useQuery({
     queryKey: ["/api/trainer/stats"],
     queryFn: async () => {
-      try {
-        const response = await fetch("/api/trainer/stats", {
-          credentials: 'include'
-        });
-        if (!response.ok) throw new Error('No stats endpoint');
-        return response.json();
-      } catch {
-        return {
-          rutinasCreadas: 24,
-          dietasCreadas: 12,
-          mensajesHoy: 32,
-          clientesActivos: 0
-        };
-      }
+      const response = await fetch("/api/trainer/stats", {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Error fetching stats');
+      return response.json();
     }
   });
 

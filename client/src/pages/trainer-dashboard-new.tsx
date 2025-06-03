@@ -75,22 +75,11 @@ export default function TrainerDashboardNew() {
     retry: 2,
     staleTime: 30000,
     queryFn: async () => {
-      try {
-        const response = await fetch("/api/trainer/stats", {
-          credentials: 'include'
-        });
-        if (!response.ok) throw new Error('No stats endpoint');
-        return response.json();
-      } catch (error) {
-        console.error('Error fetching trainer stats:', error);
-        // Datos mock mientras se implementa el endpoint
-        return {
-          rutinasCreadas: 24,
-          dietasCreadas: 12,
-          mensajesHoy: 32,
-          clientesActivos: Array.isArray(usuarios) ? usuarios.filter((u: any) => u.registroCompleto)?.length || 0 : 0
-        };
-      }
+      const response = await fetch("/api/trainer/stats", {
+        credentials: 'include'
+      });
+      if (!response.ok) throw new Error('Error fetching trainer stats');
+      return response.json();
     }
   });
 

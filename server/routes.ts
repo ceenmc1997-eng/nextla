@@ -633,23 +633,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let finalFileName = req.file!.filename;
         let finalFilePath = `/uploads/chat/${req.file!.filename}`;
         let tipo = 'archivo';
-        
+
         if (req.file!.mimetype.startsWith('image/')) {
           tipo = 'imagen';
         } else if (req.file!.mimetype.startsWith('video/')) {
           tipo = 'video';
         } else if (req.file!.mimetype.startsWith('audio/') || req.file!.originalname.includes('grabacion-')) {
           tipo = 'audio';
-          
+
           // Convertir WebM a MP3 para mejor compatibilidad móvil
           if (req.file!.mimetype === 'audio/webm' || req.file!.originalname.includes('.webm')) {
             console.log("🔄 Convirtiendo archivo WebM a MP3 para compatibilidad móvil...");
-            
+
             try {
               const inputPath = path.join(chatDir, req.file!.filename);
               const mp3FileName = req.file!.filename.replace(/\.(webm|wav|ogg)$/i, '.mp3');
               const outputPath = path.join(chatDir, mp3FileName);
-              
+
               await new Promise<void>((resolve, reject) => {
                 ffmpeg(inputPath)
                   .toFormat('mp3')
@@ -671,10 +671,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   })
                   .save(outputPath);
               });
-              
+
               finalFileName = mp3FileName;
               finalFilePath = `/uploads/chat/${mp3FileName}`;
-              
+
             } catch (conversionError) {
               console.error("Error convirtiendo a MP3:", conversionError);
               // Si falla la conversión, mantener el archivo original
@@ -841,17 +841,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Ruta para obtener estadísticas del entrenador
-  app.get("/api/trainer/stats", requireTrainer, async (req, res) => {
+  // Endpoint para obtener estadísticas del entrenador
+  app.get("/api/trainer/stats", requireAuth, async (req, res) => {
     try {
-      const usuarios = await storage.getUsuarios();
+      if (req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
+
+      const usuarios = await storage.getAllUsers();
       const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
+      const rutinas = await storage.getAllRutinas();
+      const dietas = await storage.getAllDietas();
+
+      // Contar mensajes de hoy
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      const mañana = new Date(hoy);
+      mañana.setDate(mañana.getDate() + 1);
+
+      let mensajesHoy = 0;
+      try {
+        // Intentar obtener mensajes de hoy
+        const mensajes = await storage.getMensajesRango(hoy, mañana);
+        mensajesHoy = mensajes.length;
+      } catch (error) {
+        // Si falla, usar el conteo de conversaciones como aproximación
+        mensajesHoy = conversaciones.length;
+      }
 
       const stats = {
-        rutinasCreadas: 24, // TODO: Implementar conteo real
-        dietasCreadas: 12,  // TODO: Implementar conteo real
-        mensajesHoy: conversaciones.length,
-        clientesActivos: usuarios.filter(u => u.registroCompleto).length
+        rutinasCreadas: rutinas.length,
+        dietasCreadas: dietas.length,
+        mensajesHoy: mensajesHoy,
+        clientesActivos: usuarios.filter(u => u.registroCompleto && u.rol === 'usuario').length
       };
 
       res.json(stats);
