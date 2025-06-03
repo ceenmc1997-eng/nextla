@@ -769,7 +769,7 @@ export default function TrainerNutrition() {
                             <p className="text-xs sm:text-sm text-muted-foreground mb-3">
                               Selecciona múltiples días para asignar automáticamente las 4 comidas
                             </p>
-                            
+
                             <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-3">
                               {diasSemana.map((dia) => (
                                 <Button
