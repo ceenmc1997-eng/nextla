@@ -572,7 +572,7 @@ export default function TrainerNutrition() {
           <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
             <div className="flex flex-col h-full">
               {/* Header fijo con mejoras móviles */}
-              <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-12 sm:pt-6">
+              <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 pt-12 sm:pt-6 flex-shrink-0">
                 <DialogHeader>
                   <div className="flex items-center justify-between">
                     <DialogTitle className="flex items-center gap-2 text-base sm:text-xl">
@@ -624,8 +624,8 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido scrolleable con mejor padding móvil */}
-              <div className="flex-1 overflow-y-auto">
-                <div className="p-3 sm:p-6">
+              <div className="flex-1 overflow-y-auto min-h-0">
+                <div className="p-3 sm:p-6 h-full">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
                       {/* Step 1: Información básica optimizada para móviles */}
@@ -751,13 +751,15 @@ export default function TrainerNutrition() {
 
                       {/* Step 2: Asignación rápida de días */}
                       {currentStep === 2 && (
-                        <div className="space-y-4">
-                          <h3 className="text-lg font-semibold">Asignación Rápida</h3>
-                          <p className="text-muted-foreground text-sm">
-                            Selecciona múltiples días para asignar automáticamente las 4 comidas
-                          </p>
+                        <div className="space-y-4 min-h-0 flex flex-col">
+                          <div className="flex-shrink-0">
+                            <h3 className="text-lg font-semibold">Asignación Rápida</h3>
+                            <p className="text-muted-foreground text-sm">
+                              Selecciona múltiples días para asignar automáticamente las 4 comidas
+                            </p>
+                          </div>
                           
-                          <div className="grid grid-cols-7 gap-2">
+                          <div className="grid grid-cols-7 gap-2 flex-shrink-0">
                             {diasSemana.map((dia) => (
                               <Button
                                 key={dia.id}
@@ -776,7 +778,7 @@ export default function TrainerNutrition() {
                           </div>
                           
                           {selectedDays.length > 0 && (
-                            <Card className="p-4 bg-muted/30">
+                            <Card className="p-4 bg-muted/30 flex-shrink-0">
                               <div className="text-sm mb-3">
                                 <span className="font-medium">{selectedDays.length} días seleccionados:</span>
                                 <div className="text-muted-foreground">
@@ -795,10 +797,10 @@ export default function TrainerNutrition() {
                             </Card>
                           )}
 
-                          <Separator />
+                          <Separator className="flex-shrink-0" />
 
                           {/* Formulario de comida individual */}
-                          <div className="space-y-4">
+                          <div className="space-y-4 flex-1 overflow-y-auto min-h-0">
                             <h4 className="font-medium">O crea comidas individuales</h4>
                             
                             <div className="grid grid-cols-2 gap-3">
@@ -951,10 +953,12 @@ export default function TrainerNutrition() {
 
                       {/* Step 3: Resumen */}
                       {currentStep === 3 && (
-                        <div className="space-y-4">
-                          <h3 className="text-lg font-semibold">Resumen del Plan</h3>
+                        <div className="space-y-4 h-full flex flex-col min-h-0">
+                          <div className="flex-shrink-0">
+                            <h3 className="text-lg font-semibold">Resumen del Plan</h3>
+                          </div>
                           
-                          <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg text-sm">
+                          <div className="grid grid-cols-2 gap-4 p-4 bg-muted/30 rounded-lg text-sm flex-shrink-0">
                             <div className="text-center">
                               <div className="font-semibold text-lg">{planSemanal.size}</div>
                               <div className="text-muted-foreground">Comidas programadas</div>
@@ -966,7 +970,7 @@ export default function TrainerNutrition() {
                           </div>
 
                           {planSemanal.size > 0 ? (
-                            <div className="space-y-3 max-h-[300px] overflow-y-auto">
+                            <div className="space-y-3 flex-1 overflow-y-auto min-h-0 pr-2">
                               {diasSemana.map((dia) => {
                                 const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
                                 if (comidasDelDia.length === 0) return null;
@@ -1012,7 +1016,7 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Footer fijo optimizado para móviles */}
-              <div className="border-t p-3 sm:p-6">
+              <div className="border-t p-3 sm:p-6 flex-shrink-0 bg-white">
                 <div className="flex flex-col sm:flex-row justify-between gap-3">
                   <div className="flex gap-2 order-2 sm:order-1">
                     <Button 
