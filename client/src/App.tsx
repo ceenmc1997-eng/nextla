@@ -13,6 +13,8 @@ import TrainerDashboard from "@/pages/trainer-dashboard";
 import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
 import TrainerUsersPage from "@/pages/trainer-users";
 import TrainerNutrition from "@/pages/trainer-nutrition";
+import TrainerCreateDiet from "@/pages/trainer-create-diet";
+import TrainerRoutines from "@/pages/trainer-routines";
 import TrainerExercises from "@/pages/trainer-exercises";
 import TrainerProgress from "@/pages/trainer-progress";
 import ExtendedRegistration from "@/pages/extended-registration";
