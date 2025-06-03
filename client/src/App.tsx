@@ -21,6 +21,7 @@ import Nutrition from "@/pages/nutrition";
 import Routines from "@/pages/routines";
 import Exercises from "@/pages/exercises";
 import CoachPage from "@/pages/coach";
+import TrainerRoutines from "@/pages/trainer-routines";
 
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
@@ -45,6 +46,8 @@ function Router() {
 
       <ProtectedRoute path="/trainer" component={TrainerDashboardSimple} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
+      <ProtectedRoute path="/trainer/nutrition" component={TrainerNutrition} />
+      <ProtectedRoute path="/trainer/routines" component={TrainerRoutines} />
       <ProtectedRoute path="/trainer/exercises" component={TrainerExercises} />
       <ProtectedRoute path="/trainer/progress" component={TrainerProgress} />
 

@@ -44,7 +44,8 @@ import {
   Filter,
   TrendingUp,
   Activity,
-  Apple
+  Apple,
+  Dumbbell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { format, startOfWeek, endOfWeek, eachDayOfInterval, isSameDay, isToday, isBefore, startOfDay } from "date-fns";
