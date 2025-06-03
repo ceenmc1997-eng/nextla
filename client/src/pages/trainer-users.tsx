@@ -594,9 +594,9 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           <div className="bg-gradient-to-r from-green-400 to-blue-500 p-4 sm:p-6 text-white relative flex-shrink-0">
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center hover:bg-opacity-30 transition-all z-10"
+              className="absolute top-4 right-4 w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-30 rounded-full flex items-center justify-center hover:bg-opacity-40 transition-all z-20 backdrop-blur-sm"
             >
-              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </button>
 
             <div className="flex items-center space-x-3 sm:space-x-4">
@@ -728,8 +728,6 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               </CardContent>
             </Card>
           </div>
-
-          
         </div>
       </DialogContent>
     </Dialog>
