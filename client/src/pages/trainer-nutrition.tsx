@@ -43,7 +43,8 @@ import {
   Dumbbell,
   ArrowLeft,
   ArrowRight,
-  Check
+  Check,
+  ChevronRight
 } from "lucide-react";
 
 // Schema para comidas individuales
@@ -777,7 +778,7 @@ export default function TrainerNutrition() {
                             {selectedDays.length > 0 && (
                               <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
                                 <div className="text-sm mb-3">
-                                  <span className="font-medium text-purple-900">{selectedays.length} días seleccionados:</span>
+                                  <span className="font-medium text-purple-900">{selectedDays.length} días seleccionados:</span>
                                   <div className="text-purple-700">
                                     {selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}
                                   </div>
