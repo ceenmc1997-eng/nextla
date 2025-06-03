@@ -171,12 +171,21 @@ export default function TrainerNutrition() {
         comidas: comidasArray
       });
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "✅ Dieta creada",
         description: "La dieta semanal ha sido creada exitosamente"
       });
       queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+      
+      // Guardar la dieta creada y mostrar modal de asignación
+      setDietaCreada(data);
+      setSelectedDiet(data);
+      setShowCreateDialog(false);
+      setShowAssignAfterCreate(true);
+      setShowAssignDialog(true);
+      
+      // Reset solo el formulario, no cerrar completamente
       resetForm();
     },
     onError: (error: any) => {
@@ -397,12 +406,7 @@ export default function TrainerNutrition() {
       return;
     }
     
-    const dietaConComidas = {
-      ...data,
-      comidas: Array.from(planSemanal.values())
-    };
-    
-    createDietMutation.mutate(dietaConComidas);
+    createDietMutation.mutate(data);
   };
 
   const onSubmitAssign = (data: z.infer<typeof asignacionSchema>) => {
