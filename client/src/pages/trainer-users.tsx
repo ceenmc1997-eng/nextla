@@ -574,9 +574,10 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-full h-full max-w-none max-h-none rounded-none p-0 gap-0 md:w-[95vw] md:max-w-4xl md:h-[95vh] md:max-h-[95vh] md:rounded-lg overflow-hidden">
-        <DialogHeader className="pb-3 p-4 md:p-6 border-b bg-gradient-to-r from-green-600 to-blue-600 text-white relative z-10 shadow-sm pt-12 md:pt-6 flex-shrink-0">
-          <div className="flex items-center justify-between">
+      <DialogContent className="fixed inset-0 z-50 bg-background p-0 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:duration-300 data-[state=open]:duration-500 sm:max-w-lg md:max-w-4xl sm:h-auto md:h-[95vh] sm:rounded-lg sm:inset-auto sm:top-[50%] sm:left-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] w-full h-full sm:w-[95vw]">
+        <div className="flex flex-col h-full">
+          <DialogHeader className="flex-shrink-0 p-4 sm:p-6 border-b bg-gradient-to-r from-green-600 to-blue-600 text-white shadow-lg">
+            <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <Avatar className="w-12 h-12 ring-2 ring-white shadow-md">
                 <AvatarFallback className="bg-white/20 text-white font-semibold">
@@ -599,8 +600,8 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           </div>
         </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto min-h-0">
-          <div className="space-y-4 p-4 md:p-6 pb-20 md:space-y-5">
+        <div className="flex-1 overflow-y-auto bg-gray-50 relative">
+          <div className="space-y-4 p-4 sm:p-6 pb-24">
             {/* Información Básica */}
             <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
               <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
@@ -1017,6 +1018,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
           >
             Cerrar
           </Button>
+        </div>
         </div>
       </DialogContent>
     </Dialog>
