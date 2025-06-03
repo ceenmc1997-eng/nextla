@@ -569,10 +569,11 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta - Mobile Optimized */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="w-full h-full max-w-none max-h-none rounded-none p-0 gap-0 overflow-hidden sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
-            <div className="flex flex-col h-full bg-gray-50">
+          <DialogContent className="w-full h-[100dvh] max-w-none max-h-none rounded-none p-0 gap-0 overflow-hidden sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
+            <div className="flex flex-col h-full bg-gray-50"
+              style={{ height: '100dvh' }}>
               {/* Header móvil con diseño inspirado en la imagen */}
-              <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-10 flex-shrink-0">
+              <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-safe-top flex-shrink-0 relative">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
@@ -615,12 +616,13 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Contenido con diseño móvil moderno */}
-              <div className="flex-1 overflow-y-auto bg-white">
-                <div className="p-4">
-                  <Form {...dietForm}>
-                    <form onSubmit={dietForm.handleSubmit(onSubmit)}>
-                      {/* Step 1: Información básica con diseño móvil moderno */}
+              {/* Contenido con diseño móvil moderno - Área de scroll principal */}
+              <div className="flex-1 min-h-0 bg-white">
+                <div className="h-full overflow-y-auto overscroll-contain touch-pan-y">
+                    <div className="p-4 pb-6 min-h-full">
+                      <Form {...dietForm}>
+                        <form onSubmit={dietForm.handleSubmit(onSubmit)}>
+                          {/* Step 1: Información básica con diseño móvil moderno */}
                       {currentStep === 1 && (
                         <div className="space-y-6">
                           {/* Icono central y título */}
@@ -1031,10 +1033,11 @@ export default function TrainerNutrition() {
                           )}
                         </div>
                       )}
-                    </form>
-                  </Form>
+                        </form>
+                      </Form>
+                    </div>
+                  </div>
                 </div>
-              </div>
 
               {/* Footer móvil moderno */}
               <div className="border-t bg-white p-4 flex-shrink-0">
