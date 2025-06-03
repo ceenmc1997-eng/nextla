@@ -124,34 +124,17 @@ export default function TrainerNutrition() {
   const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
     queryFn: () => apiRequest("/api/dietas"),
-    enabled: !!user && user.rol === "entrenador",
+    enabled: !!user,
     staleTime: 5 * 60 * 1000, // 5 minutos
-    retry: (failureCount, error) => {
-      console.log(`Query failed ${failureCount} times:`, error);
-      return failureCount < 2;
-    },
-    onError: (error) => {
-      console.error("Error loading dietas:", error);
-      toast({
-        title: "Error al cargar dietas",
-        description: "No se pudieron cargar las dietas. Por favor recarga la página.",
-        variant: "destructive"
-      });
-    }
+    retry: 2
   });
 
   const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
     queryKey: ["/api/usuarios"],
     queryFn: () => apiRequest("/api/usuarios"),
-    enabled: !!user && user.rol === "entrenador",
+    enabled: !!user,
     staleTime: 5 * 60 * 1000,
-    retry: (failureCount, error) => {
-      console.log(`Query failed ${failureCount} times:`, error);
-      return failureCount < 2;
-    },
-    onError: (error) => {
-      console.error("Error loading usuarios:", error);
-    }
+    retry: 2
   });
 
   // Forms
@@ -641,16 +624,7 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido scrolleable con mejor padding móvil */}
-              <div 
-                className="flex-1 overflow-y-auto min-h-0 scrollbar-hide" 
-                style={{ 
-                  WebkitOverflowScrolling: 'touch', 
-                  overscrollBehavior: 'contain',
-                  touchAction: 'pan-y',
-                  transform: 'translateZ(0)',
-                  willChange: 'scroll-position'
-                }}
-              >
+              <div className="flex-1 overflow-y-auto min-h-0" style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}>
                 <div className="p-3 sm:p-6">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
