@@ -278,47 +278,7 @@ export default function TrainerDashboardNew() {
                 </Card>
               </div>
 
-              {/* Acciones Rápidas */}
-              <Card className="bg-white shadow-sm">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base">Acciones Rápidas</CardTitle>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button 
-                      className="h-14 flex flex-col items-center justify-center bg-blue-600 hover:bg-blue-700 text-white"
-                      onClick={() => setActiveTab("clients")}
-                    >
-                      <UserPlus className="w-4 h-4 mb-1" />
-                      <span className="text-xs leading-tight text-center">Gestionar Clientes</span>
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      className="h-14 flex flex-col items-center justify-center"
-                      onClick={() => setLocation("/trainer/routines")}
-                    >
-                      <Plus className="w-4 h-4 mb-1" />
-                      <span className="text-xs leading-tight text-center">Nueva Rutina</span>
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      className="h-14 flex flex-col items-center justify-center"
-                      onClick={() => setLocation("/trainer/routines")}
-                    >
-                      <Target className="w-4 h-4 mb-1" />
-                      <span className="text-xs leading-tight text-center">Rutinas</span>
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      className="h-14 flex flex-col items-center justify-center"
-                      onClick={() => setActiveTab("messages")}
-                    >
-                      <MessageCircle className="w-4 h-4 mb-1" />
-                      <span className="text-xs leading-tight text-center">Ver Mensajes</span>
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+              
 
               {/* Actividad Reciente */}
               <Card className="bg-white shadow-sm">
