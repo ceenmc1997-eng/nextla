@@ -35,16 +35,7 @@ export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNa
                   : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
               )}
             >
-              {false ? (
-                <div className="relative flex flex-col items-center space-y-1">
-                  <div className="relative">
-                    <MessageCircle className={cn("w-5 h-5", isActive && "stroke-2")} />
-                    <ChatNotificationBadge className="" />
-                  </div>
-                </div>
-              ) : (
-                <Icon className={cn("w-5 h-5", isActive && "stroke-2")} />
-              )}
+              <Icon className={cn("w-5 h-5", isActive && "stroke-2")} />
               <span className="text-xs font-medium">{label}</span>
             </button>
           );

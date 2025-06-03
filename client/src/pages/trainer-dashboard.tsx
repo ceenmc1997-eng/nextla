@@ -1,3 +1,4 @@
+import React from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -21,7 +22,8 @@ import {
   ChevronRight,
   Apple,
   Target,
-  Star
+  Star,
+  Activity
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -388,8 +390,8 @@ export default function TrainerDashboard() {
 
         {/* Routines Tab */}
         {activeTab === 'routines' && (
-          <div className="space-y-6">
-            <div className="flex justify-between items-center">
+          <section className="px-4 mb-6">
+            <div className="flex justify-between items-center mb-6">
               <h2 className="text-2xl font-bold text-gray-900">Gestión de Rutinas</h2>
               <Button onClick={() => setLocation("/trainer/routines")} className="bg-blue-600 hover:bg-blue-700">
                 <Plus className="w-4 h-4 mr-2" />
@@ -397,7 +399,7 @@ export default function TrainerDashboard() {
               </Button>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
               {/* Rutinas Activas */}
               <Card>
                 <CardHeader>
@@ -464,7 +466,7 @@ export default function TrainerDashboard() {
                 </div>
               </CardContent>
             </Card>
-          </div>
+          </section>
         )}
 
         
