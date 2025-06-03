@@ -384,7 +384,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Datos recibidos para crear dieta:", req.body);
       
-      // Procesar las comidas si vienen como string
+      // Procesar las comidas - pueden venir como array o string
       let comidas = req.body.comidas;
       if (typeof comidas === 'string') {
         try {
@@ -393,6 +393,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error("Error parseando comidas:", parseError);
           return res.status(400).json({ message: "Formato de comidas inválido" });
         }
+      }
+
+      // Validar que comidas sea un array
+      if (!Array.isArray(comidas)) {
+        return res.status(400).json({ message: "Las comidas deben ser un array" });
       }
 
       const dietaData = insertDietaSchema.parse({
@@ -410,9 +415,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error creando dieta:", error);
       if (error instanceof z.ZodError) {
+        console.log("Errores de validación:", error.errors);
         res.status(400).json({ message: "Datos inválidos", errors: error.errors });
       } else {
-        res.status(500).json({ message: "Error al crear dieta" });
+        res.status(500).json({ message: "Error al crear dieta", error: error.message });
       }
     }
   });

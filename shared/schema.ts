@@ -106,6 +106,7 @@ export const dietas = pgTable("dietas", {
     grasas: number;
     ingredientes: string[];
     instrucciones: string;
+    dia: number; // Día de la semana (1-7)
   }>>(),
   createdAt: timestamp("created_at").defaultNow()
 });
