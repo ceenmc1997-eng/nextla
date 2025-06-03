@@ -568,8 +568,8 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
-            <div className="flex flex-col h-full">
+          <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
+            <div className="flex flex-col h-full max-h-full">
               {/* Header fijo con mejoras móviles */}
               <div className="p-3 sm:p-6 border-b bg-gradient-to-r from-primary/5 to-accent/5 flex-shrink-0">
                 <DialogHeader>
@@ -623,8 +623,8 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido scrolleable mejorado para móviles */}
-              <div className="flex-1 overflow-y-auto overflow-x-hidden">
-                <div className="p-3 sm:p-6 pb-20 sm:pb-4">
+              <div className="flex-1 overflow-y-auto overflow-x-hidden" style={{ maxHeight: 'calc(100vh - 240px)' }}>
+                <div className="p-3 sm:p-6 pb-4">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
                       {/* Step 1: Información básica optimizada para móviles */}
@@ -750,31 +750,43 @@ export default function TrainerNutrition() {
 
                       {/* Step 2: Asignación rápida de días */}
                       {currentStep === 2 && (
-                        <div className="space-y-4">
-                          <div>
-                            <h3 className="text-lg font-semibold">Asignación Rápida</h3>
-                            <p className="text-muted-foreground text-sm">
-                              Selecciona múltiples días para asignar automáticamente las 4 comidas
+                        <div className="space-y-4 pb-4">
+                          <div className="text-center">
+                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-r from-primary to-accent rounded-full flex items-center justify-center mx-auto mb-3 sm:mb-4">
+                              <Calendar className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+                            </div>
+                            <h3 className="text-lg sm:text-xl font-bold mb-2">Plan Semanal</h3>
+                            <p className="text-sm sm:text-base text-muted-foreground">
+                              Diseña las comidas para cada día de la semana
                             </p>
                           </div>
 
-                          <div className="grid grid-cols-7 gap-2">
-                            {diasSemana.map((dia) => (
-                              <Button
-                                key={dia.id}
-                                type="button"
-                                variant={selectedDays.includes(dia.id) ? "default" : "outline"}
-                                size="sm"
-                                onClick={() => toggleDaySelection(dia.id)}
-                                className="text-xs h-auto py-3 px-1"
-                              >
-                                <div className="text-center">
-                                  <div className="font-medium">{dia.nombre.slice(0, 3)}</div>
-                                  <div className="text-[10px] opacity-75">{dia.id}</div>
-                                </div>
-                              </Button>
-                            ))}
-                          </div>
+                          <div className="p-3 sm:p-4 bg-muted/30 rounded-lg">
+                            <h4 className="font-medium mb-2 sm:mb-3 flex items-center gap-2 text-sm">
+                              <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+                              Asignación Rápida
+                            </h4>
+                            <p className="text-xs sm:text-sm text-muted-foreground mb-3">
+                              Selecciona múltiples días para asignar automáticamente las 4 comidas
+                            </p>
+                            
+                            <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-3">
+                              {diasSemana.map((dia) => (
+                                <Button
+                                  key={dia.id}
+                                  type="button"
+                                  variant={selectedDays.includes(dia.id) ? "default" : "outline"}
+                                  size="sm"
+                                  onClick={() => toggleDaySelection(dia.id)}
+                                  className="text-xs h-auto py-2 sm:py-3 px-1"
+                                >
+                                  <div className="text-center">
+                                    <div className="font-medium text-[10px] sm:text-xs">{dia.nombre.slice(0, 3)}</div>
+                                    <div className="text-[8px] sm:text-[10px] opacity-75">{dia.id}</div>
+                                  </div>
+                                </Button>
+                              ))}
+                            </div>
 
                           {selectedDays.length > 0 && (
                             <Card className="p-4 bg-muted/30">
@@ -1015,14 +1027,14 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Footer fijo optimizado para móviles */}
-              <div className="border-t p-4 bg-white sticky bottom-0 z-10">
-                <div className="flex flex-col gap-3">
+              <div className="border-t p-3 sm:p-4 bg-white flex-shrink-0">
+                <div className="flex flex-col gap-2 sm:gap-3">
                   <div className="flex gap-2">
                     {currentStep < totalSteps ? (
                       <Button 
                         type="button"
                         onClick={() => setCurrentStep(prev => prev + 1)}
-                        className="flex-1 h-12 text-base"
+                        className="flex-1 h-10 sm:h-12 text-sm sm:text-base"
                       >
                         <span>Siguiente</span>
                         <ArrowRight className="h-4 w-4 ml-2" />
@@ -1032,7 +1044,7 @@ export default function TrainerNutrition() {
                         type="button" 
                         onClick={() => dietForm.handleSubmit(onSubmit)()}
                         disabled={createDietMutation.isPending || planSemanal.size === 0}
-                        className="flex-1 h-12 text-base"
+                        className="flex-1 h-10 sm:h-12 text-sm sm:text-base"
                       >
                         {createDietMutation.isPending ? (
                           <>
@@ -1054,9 +1066,9 @@ export default function TrainerNutrition() {
                       type="button" 
                       variant="outline" 
                       onClick={resetForm}
-                      className="flex-1 h-10"
+                      className="flex-1 h-8 sm:h-10 text-xs sm:text-sm"
                     >
-                      <X className="h-4 w-4 mr-2" />
+                      <X className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                       <span>Cancelar</span>
                     </Button>
 
@@ -1065,9 +1077,9 @@ export default function TrainerNutrition() {
                         type="button" 
                         variant="outline"
                         onClick={() => setCurrentStep(prev => prev - 1)}
-                        className="flex-1 h-10"
+                        className="flex-1 h-8 sm:h-10 text-xs sm:text-sm"
                       >
-                        <ArrowLeft className="h-4 w-4 mr-2" />
+                        <ArrowLeft className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
                         <span>Anterior</span>
                       </Button>
                     )}
