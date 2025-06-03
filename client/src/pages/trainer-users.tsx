@@ -557,446 +557,195 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
   const getObjetivoColor = (objetivo: string) => {
     switch (objetivo) {
       case "perder_peso":
-        return "bg-red-100 text-red-700 border-red-200";
+        return "bg-red-100 text-red-600 border-red-200";
       case "ganar_musculo":
-        return "bg-green-100 text-green-700 border-green-200";
+        return "bg-green-100 text-green-600 border-green-200";
       case "mantenimiento":
-        return "bg-blue-100 text-blue-700 border-blue-200";
+        return "bg-blue-100 text-blue-600 border-blue-200";
       case "tonificar":
-        return "bg-purple-100 text-purple-700 border-purple-200";
+        return "bg-purple-100 text-purple-600 border-purple-200";
       default:
-        return "bg-gray-100 text-gray-700 border-gray-200";
+        return "bg-gray-100 text-gray-600 border-gray-200";
     }
   };
 
-  const statsProgreso = calcularEstadisticasProgreso(userProgress || []);
-  const latestProgress = userProgress?.[userProgress.length - 1];
+  const getObjetivoTexto = (objetivo: string) => {
+    switch (objetivo) {
+      case "perder_peso":
+        return "Perder Peso";
+      case "ganar_musculo":
+        return "Ganar Músculo";
+      case "mantenimiento":
+        return "Mantenimiento";
+      case "tonificar":
+        return "Tonificar";
+      default:
+        return objetivo || "No especificado";
+    }
+  };
+
+  const estadisticas = calcularEstadisticasProgreso(userProgress || []);
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
-        <DialogHeader className="pb-3 p-4 sm:p-6 border-b bg-gradient-to-r from-green-600 to-blue-600 text-white relative z-10 shadow-sm pt-12 sm:pt-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <Avatar className="w-12 h-12 ring-2 ring-white shadow-md">
-                <AvatarFallback className="bg-white/20 text-white font-semibold">
-                  {user.nombre?.charAt(0)?.toUpperCase() || '?'}
+      <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-md sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden">
+        <div className="flex flex-col h-full">
+          {/* Header con gradiente optimizado para móviles */}
+          <div className="bg-gradient-to-r from-green-400 to-blue-500 p-4 sm:p-6 text-white relative pt-12 sm:pt-6 flex-shrink-0">
+            <button
+              onClick={onClose}
+              className="absolute top-4 right-4 w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center hover:bg-opacity-30 transition-all"
+            >
+              <X className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+
+            <div className="flex items-center space-x-3 sm:space-x-4">
+              <Avatar className="w-12 h-12 sm:w-16 sm:h-16 border-3 sm:border-4 border-white border-opacity-30">
+                <AvatarFallback className="bg-white bg-opacity-20 text-white text-lg sm:text-xl font-bold">
+                  {user.nombre?.charAt(0)?.toUpperCase() || 'U'}
                 </AvatarFallback>
               </Avatar>
-              <div className="text-left">
-                <DialogTitle className="text-lg font-bold text-white text-left">{user.nombre}</DialogTitle>
-                <p className="text-sm text-green-100 text-left">
+              <div className="flex-1 min-w-0">
+                <h2 className="text-lg sm:text-xl font-bold truncate">{user.nombre || 'Usuario'}</h2>
+                <p className="text-white text-opacity-90 text-xs sm:text-sm">
                   Progreso y estadísticas en tiempo real
                 </p>
               </div>
             </div>
-            <button
-              onClick={onClose}
-              className="w-10 h-10 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm transition-all duration-200 border border-white/20"
-            >
-              <X className="w-5 h-5 text-white" />
-            </button>
           </div>
-        </DialogHeader>
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="space-y-5 p-6 pb-20">
-            {/* Información Básica */}
-            <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
-              <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
-                <User className="w-5 h-5 mr-2 text-blue-600" />
-                Información del Usuario
-              </h3>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="flex items-center space-x-2">
-                  <Mail className="w-4 h-4 text-gray-500" />
-                  <span className="text-gray-700 truncate">{user.email}</span>
-                </div>
-                {user.telefono && (
-                  <div className="flex items-center space-x-2">
-                    <Phone className="w-4 h-4 text-gray-500" />
-                    <span className="text-gray-700">{user.telefono}</span>
+          {/* Contenido scrolleable */}
+          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 bg-gray-50">
+            {/* Información del Usuario */}
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-3 sm:p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
+                  <User className="w-4 h-4 mr-2 text-blue-500" />
+                  Información del Usuario
+                </h3>
+                <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
+                  <div className="flex items-center space-x-2 min-w-0">
+                    <Mail className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                    <span className="text-gray-600 truncate">{user.email}</span>
                   </div>
-                )}
-                <div className="flex items-center space-x-2">
-                  <Calendar className="w-4 h-4 text-gray-500" />
-                  <span className="text-gray-700">{user.edad} años</span>
+                  <div className="flex items-center space-x-2">
+                    <Calendar className="w-3 h-3 text-gray-400" />
+                    <span className="text-gray-600">{user.edad || 'N/A'} años</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Activity className="w-3 h-3 text-gray-400" />
+                    <span className="text-gray-600 capitalize">{user.experiencia || 'Principiante'}</span>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Clock className="w-3 h-3 text-gray-400" />
+                    <span className="text-gray-600">{user.entrenamientosPorSemana || 3}/semana</span>
+                  </div>
+                  <div className="flex items-center space-x-2 col-span-2">
+                    <Zap className="w-3 h-3 text-gray-400" />
+                    <span className="text-gray-600 capitalize">{user.nivelActividad?.replace('_', ' ') || 'Medio'}</span>
+                  </div>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Award className="w-4 h-4 text-gray-500" />
-                  <span className="text-gray-700 capitalize">{user.experiencia}</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Clock className="w-4 h-4 text-gray-500" />
-                  <span className="text-gray-700">{user.entrenamientosPorSemana}/semana</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Zap className="w-4 h-4 text-gray-500" />
-                  <span className="text-gray-700 capitalize">{user.nivelActividad?.replace('_', ' ')}</span>
-                </div>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
 
             {/* Objetivo */}
-            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-              <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
-                <Target className="w-4 h-4 mr-2" />
-                Objetivo
-              </h3>
-              <Badge className={`${getObjetivoColor(user.objetivo || '')} text-sm px-3 py-1`}>
-                {getObjetivoIcon(user.objetivo || '')}
-                <span className="ml-2 capitalize">{user.objetivo?.replace('_', ' ')}</span>
-              </Badge>
-            </div>
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-3 sm:p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
+                  <Target className="w-4 h-4 mr-2 text-purple-500" />
+                  Objetivo
+                </h3>
+                <div className={`inline-flex items-center px-3 py-2 rounded-full text-xs sm:text-sm font-medium border ${getObjetivoColor(user.objetivo)}`}>
+                  {getObjetivoIcon(user.objetivo)}
+                  <span className="ml-2">{getObjetivoTexto(user.objetivo)}</span>
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Medidas al Registrarse */}
-            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-              <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
-                <Activity className="w-4 h-4 mr-2" />
-                Medidas al Registrarse
-              </h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="text-center bg-gray-50 rounded-lg p-3">
-                  <Activity className="w-6 h-6 text-blue-600 mx-auto mb-1" />
-                  <p className="text-2xl font-bold text-gray-900">{user.peso}</p>
-                  <p className="text-xs text-gray-600">Peso Inicial (kg)</p>
-                  <p className="text-xs text-gray-500 mt-1">Al momento del registro</p>
-                </div>
-                <div className="text-center bg-gray-50 rounded-lg p-3">
-                  <Activity className="w-6 h-6 text-green-600 mx-auto mb-1" />
-                  <p className="text-2xl font-bold text-gray-900">{user.altura}</p>
-                  <p className="text-xs text-gray-600">Altura (cm)</p>
-                  <p className="text-xs text-gray-500 mt-1">Al momento del registro</p>
-                </div>
-              </div>
-
-              {/* Mostrar fecha de registro */}
-              <div className="mt-3 text-center">
-                <div className="inline-flex items-center space-x-1 px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
-                  <Calendar className="w-3 h-3" />
-                  <span>
-                    Registrado {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Historial Completo de Progreso - Movido aquí después de medidas actuales */}
-            {userProgress && userProgress.length > 0 && (
-              <div className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
-                <h4 className="font-semibold text-gray-900 mb-3 text-base flex items-center justify-between">
-                  <div className="flex items-center">
-                    <Calendar className="w-5 h-5 mr-2 text-purple-600" />
-                    Historial Completo de Progreso
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-3 sm:p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
+                  <Activity className="w-4 h-4 mr-2 text-green-500" />
+                  Medidas al Registrarse
+                </h3>
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-2">
+                      <TrendingDown className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500" />
+                    </div>
+                    <div className="text-xl sm:text-2xl font-bold text-gray-900">{user.peso || '--'}</div>
+                    <div className="text-xs sm:text-sm text-gray-500">Peso Inicial (kg)</div>
+                    <div className="text-[10px] sm:text-xs text-gray-400 mt-1">Al momento del registro</div>
                   </div>
-                  <Badge className="bg-purple-100 text-purple-700 text-xs">
-                    {userProgress.length} registros
-                  </Badge>
-                </h4>
-
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {userProgress
-                    .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
-                    .map((registro, index) => {
-                      const fechaRegistro = new Date(registro.fecha);
-                      const fechaFormateada = fechaRegistro.toLocaleDateString('es-ES', {
-                        weekday: 'long',
-                        year: 'numeric',
-                        month: 'long',
-                        day: 'numeric'
-                      });
-
-                      return (
-                        <div key={index} className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg p-3 border border-purple-200 hover:shadow-md transition-shadow">
-                          {/* Fecha y peso principal */}
-                          <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center space-x-3">
-                              <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                                {index + 1}
-                              </div>
-                              <div>
-                                <span className="text-lg font-bold text-purple-800">
-                                  {registro.peso}kg
-                                </span>
-                                <p className="text-xs text-gray-600 capitalize">
-                                  {fechaFormateada}
-                                </p>
-                              </div>
-                            </div>
-                            <span className="text-xs text-purple-600 font-medium bg-white px-2 py-1 rounded-full">
-                              {formatDistanceToNow(new Date(registro.fecha), { addSuffix: true, locale: es })}
-                            </span>
-                          </div>
-
-                          {/* Métricas adicionales */}
-                          <div className="grid grid-cols-2 gap-2 mb-2">
-                            {registro.porcentajeGrasa && (
-                              <div className="bg-red-100 rounded-lg p-2 text-center border border-red-200">
-                                <p className="text-sm font-bold text-red-700">{registro.porcentajeGrasa}%</p>
-                                <p className="text-xs text-red-600">Grasa Corporal</p>
-                              </div>
-                            )}
-                            {registro.masa_muscular && (
-                              <div className="bg-green-100 rounded-lg p-2 text-center border border-green-200">
-                                <p className="text-sm font-bold text-green-700">{registro.masa_muscular}kg</p>
-                                <p className="text-xs text-green-600">Masa Muscular</p>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Medidas corporales */}
-                          {registro.medidas && Object.values(registro.medidas).some(medida => medida) && (
-                            <div className="bg-blue-50 rounded-lg p-2 border border-blue-200 mb-2">
-                              <h5 className="text-xs font-medium text-blue-700 mb-1 flex items-center">
-                                <Activity className="w-3 h-3 mr-1" />
-                                Medidas Corporales:
-                              </h5>
-                              <div className="grid grid-cols-3 gap-1 text-xs">
-                                {registro.medidas.pecho && (
-                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
-                                    <span className="text-blue-600">Pecho: </span>
-                                    <span className="font-medium text-blue-800">{registro.medidas.pecho}cm</span>
-                                  </div>
-                                )}
-                                {registro.medidas.cintura && (
-                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
-                                    <span className="text-blue-600">Cintura: </span>
-                                    <span className="font-medium text-blue-800">{registro.medidas.cintura}cm</span>
-                                  </div>
-                                )}
-                                {registro.medidas.cadera && (
-                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
-                                    <span className="text-blue-600">Cadera: </span>
-                                    <span className="font-medium text-blue-800">{registro.medidas.cadera}cm</span>
-                                  </div>
-                                )}
-                                {registro.medidas.brazo && (
-                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
-                                    <span className="text-blue-600">Brazo: </span>
-                                    <span className="font-medium text-blue-800">{registro.medidas.brazo}cm</span>
-                                  </div>
-                                )}
-                                {registro.medidas.muslo && (
-                                  <div className="bg-white rounded p-1 text-center border border-blue-300">
-                                    <span className="text-blue-600">Muslo: </span>
-                                    <span className="font-medium text-blue-800">{registro.medidas.muslo}cm</span>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Notas del usuario */}
-                          {registro.notas && (
-                            <div className="bg-white rounded-lg p-2 border border-gray-300">
-                              <h5 className="text-xs font-medium text-gray-700 mb-1 flex items-center">
-                                <MessageCircle className="w-3 h-3 mr-1" />
-                                Notas del usuario:
-                              </h5>
-                              <p className="text-xs text-gray-700 italic">"{registro.notas}"</p>
-                            </div>
-                          )}
-
-                          {/* Indicador si es el registro más reciente */}
-                          {index === 0 && (
-                            <div className="mt-2">
-                              <Badge className="bg-green-500 text-white text-xs">
-                                <Clock className="w-3 h-3 mr-1" />
-                                Registro más reciente
-                              </Badge>
-                            </div>
-                          )}
-                        </div>
-                      );
+                  <div className="text-center">
+                    <div className="flex items-center justify-center mb-2">
+                      <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
+                    </div>
+                    <div className="text-xl sm:text-2xl font-bold text-gray-900">{user.altura || '--'}</div>
+                    <div className="text-xs sm:text-sm text-gray-500">Altura (cm)</div>
+                    <div className="text-[10px] sm:text-xs text-gray-400 mt-1">Al momento del registro</div>
+                  </div>
+                </div>
+                <div className="mt-3 sm:mt-4 text-center">
+                  <Badge variant="outline" className="text-[10px] sm:text-xs">
+                    <Calendar className="w-3 h-3 mr-1" />
+                    Registrado {formatDistanceToNow(new Date(user.createdAt), { 
+                      addSuffix: true, 
+                      locale: es 
                     })}
+                  </Badge>
                 </div>
-
-                {/* Resumen del progreso */}
-                {statsProgreso && (
-                  <div className="mt-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200">
-                    <h5 className="font-semibold text-sm text-gray-900 mb-2 flex items-center">
-                      <TrendingUp className="w-4 h-4 mr-1 text-blue-600" />
-                      Resumen del Progreso Total
-                    </h5>
-                    <div className="grid grid-cols-3 gap-3 text-xs">
-                      <div className="text-center">
-                        <p className="font-bold text-blue-900">{statsProgreso.pesoInicial}kg → {statsProgreso.pesoActual}kg</p>
-                        <p className="text-blue-600">Evolución de Peso</p>
-                      </div>
-                      <div className="text-center">
-                        <p className={`font-bold ${statsProgreso.cambioTotal > 0 ? 'text-green-600' : statsProgreso.cambioTotal < 0 ? 'text-red-600' : 'text-blue-600'}`}>
-                          {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg
-                        </p>
-                        <p className="text-gray-600">Cambio Total</p>
-                      </div>
-                      <div className="text-center">
-                        <p className="font-bold text-purple-900">{statsProgreso.registros}</p>
-                        <p className="text-purple-600">Total Registros</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-
-
-            {/* Progreso Detallado en Tiempo Real */}
-            {statsProgreso && (
-              <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
-                <h4 className="font-semibold text-gray-900 mb-4 text-sm flex items-center">
-                  <TrendingUp className="w-5 h-5 mr-2 text-green-600" />
-                  Progreso en Tiempo Real
-                </h4>
-
-                {/* Métricas principales */}
-                <div className="grid grid-cols-3 gap-3 mb-4">
-                  <div className="text-center bg-blue-50 rounded-lg p-3">
-                    <p className="text-lg font-bold text-blue-900">{statsProgreso.pesoInicial}kg</p>
-                    <p className="text-xs text-blue-600">Peso Inicial</p>
-                  </div>
-                  <div className="text-center bg-green-50 rounded-lg p-3">
-                    <p className="text-lg font-bold text-green-900">{statsProgreso.pesoActual}kg</p>
-                    <p className="text-xs text-green-600">Peso Actual</p>
-                  </div>
-                  <div className="text-center bg-purple-50 rounded-lg p-3">
-                    <div className="flex items-center justify-center space-x-1">
-                      {statsProgreso.tendencia === 'aumento' && <TrendingUp className="w-4 h-4 text-green-600" />}
-                      {statsProgreso.tendencia === 'disminucion' && <TrendingDown className="w-4 h-4 text-red-600" />}
-                      {statsProgreso.tendencia === 'mantenimiento' && <Activity className="w-4 h-4 text-blue-600" />}
-                      <p className={`text-lg font-bold ${
-                        statsProgreso.cambioTotal > 0 ? 'text-green-600' : 
-                        statsProgreso.cambioTotal < 0 ? 'text-red-600' : 'text-blue-600'
-                      }`}>
-                        {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg
-                      </p>
-                    </div>
-                    <p className="text-xs text-purple-600">Cambio Total</p>
-                  </div>
-                </div>
-
-                {/* Datos de composición corporal del último registro */}
-                {(() => {
-                  const ultimoRegistro = userProgress
-                    ?.sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())[0];
-
-                  if (!ultimoRegistro) return null;
-
-                  const hasAdditionalData = ultimoRegistro.porcentajeGrasa || 
-                                          ultimoRegistro.masa_muscular || 
-                                          ultimoRegistro.medidas;
-
-                  if (!hasAdditionalData) return null;
-
-                  return (
-                    <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200">
-                      <h4 className="font-semibold text-gray-900 mb-2 text-sm flex items-center">
-                        <Activity className="w-4 h-4 mr-1 text-blue-600" />
-                        Composición Corporal Actual
-                        <span className="ml-2 text-xs text-gray-500">
-                          ({formatDistanceToNow(new Date(ultimoRegistro.fecha), { addSuffix: true, locale: es })})
-                        </span>
-                      </h4>
-
-                      <div className="grid grid-cols-2 gap-3 mb-3">
-                        {ultimoRegistro.porcentajeGrasa && (
-                          <div className="bg-red-50 rounded-lg p-2 text-center">
-                            <p className="text-sm font-bold text-red-700">{ultimoRegistro.porcentajeGrasa}%</p>
-                            <p className="text-xs text-red-600">Grasa Corporal</p>
-                          </div>
-                        )}
-                        {ultimoRegistro.masa_muscular && (
-                          <div className="bg-green-50 rounded-lg p-2 text-center">
-                            <p className="text-sm font-bold text-green-700">{ultimoRegistro.masa_muscular}kg</p>
-                            <p className="text-xs text-green-600">Masa Muscular</p>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Medidas corporales */}
-                      {ultimoRegistro.medidas && (
-                        <div className="pt-2 border-t border-blue-200">
-                          <h5 className="text-xs font-medium text-gray-700 mb-2">Medidas Corporales:</h5>
-                          <div className="grid grid-cols-3 gap-2 text-xs">
-                            {ultimoRegistro.medidas.pecho && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Pecho: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.pecho}cm</span>
-                              </div>
-                            )}
-                            {ultimoRegistro.medidas.cintura && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Cintura: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.cintura}cm</span>
-                              </div>
-                            )}
-                            {ultimoRegistro.medidas.cadera && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Cadera: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.cadera}cm</span>
-                              </div>
-                            )}
-                            {ultimoRegistro.medidas.brazo && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Brazo: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.brazo}cm</span>
-                              </div>
-                            )}
-                            {ultimoRegistro.medidas.muslo && (
-                              <div className="bg-white rounded p-1 text-center border">
-                                <span className="text-gray-600">Muslo: </span>
-                                <span className="font-medium">{ultimoRegistro.medidas.muslo}cm</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-
-                {/* Estadísticas del progreso */}
-                <div className="mt-4 bg-gray-50 rounded-lg p-3 border">
-                  <div className="grid grid-cols-2 gap-4 text-xs">
-                    <div className="text-center">
-                      <p className="text-gray-500 mb-1">Total de registros</p>
-                      <p className="text-lg font-bold text-gray-900">{statsProgreso.registros}</p>
-                    </div>
-                    <div className="text-center">
-                      <p className="text-gray-500 mb-1">Última actualización</p>
-                      <p className="text-sm font-bold text-gray-900">
-                        {formatDistanceToNow(new Date(statsProgreso.ultimaActualizacion), { addSuffix: true, locale: es })}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-
-
-            
+              </CardContent>
+            </Card>
 
             {/* Información de Registro */}
-            <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-              <h3 className="font-semibold text-gray-900 mb-2 flex items-center">
-                <User className="w-4 h-4 mr-2" />
-                Información de Registro
-              </h3>
-              <div className="grid grid-cols-2 gap-4 text-sm mb-4">
-                <div>
-                  <p className="text-gray-500">Miembro desde:</p>
-                  <p className="font-medium">{formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}</p>
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-3 sm:p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
+                  <User className="w-4 h-4 mr-2 text-gray-500" />
+                  Información de Registro
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
+                  <div>
+                    <span className="text-gray-500">Miembro desde:</span>
+                    <div className="font-medium text-gray-900">
+                      {formatDistanceToNow(new Date(user.createdAt), { 
+                        addSuffix: true, 
+                        locale: es 
+                      })}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-gray-500">Estado:</span>
+                    <div className="mt-1">
+                      <Badge className="bg-green-100 text-green-600 hover:bg-green-100 text-xs">
+                        Registro Completo
+                      </Badge>
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-gray-500">Estado:</p>
-                  <Badge className={`${user.registroCompleto ? 'bg-green-500' : 'bg-orange-500'} text-white text-xs`}>
-                    {user.registroCompleto ? 'Registro Completo' : 'Pendiente'}
-                  </Badge>
-                </div>
-              </div>
+              </CardContent>
+            </Card>
+          </div>
 
-              
+          {/* Footer con botones fijos */}
+          <div className="border-t bg-white p-3 sm:p-4 flex-shrink-0">
+            <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-3">
+              <Button
+                onClick={onChat}
+                className="flex-1 bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white h-10 sm:h-auto"
+              >
+                <MessageCircle className="w-4 h-4 mr-2" />
+                <span className="text-sm">Enviar Mensaje</span>
+              </Button>
+              <Button
+                variant="outline"
+                onClick={onClose}
+                className="sm:px-6 h-10 sm:h-auto"
+              >
+                <span className="text-sm">Cerrar</span>
+              </Button>
             </div>
           </div>
         </div>
