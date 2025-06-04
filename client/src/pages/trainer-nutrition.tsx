@@ -658,7 +658,7 @@ export default function TrainerNutrition() {
                 overscrollBehavior: 'contain',
                 touchAction: 'pan-y'
               }}>
-                <div className="p-4 pb-24 min-h-full">
+                <div className="p-4 pb-32 min-h-full"></div>
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)}>
                       {/* Step 1: Información básica con diseño móvil moderno */}
@@ -1201,17 +1201,17 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Footer móvil moderno con botones de navegación */}
-              <div className="border-t bg-white p-4 flex-shrink-0 safe-area-inset-bottom">
-                <div className="flex gap-3">
+              {/* Footer móvil moderno con botones de navegación - FIJO */}
+              <div className="border-t bg-white p-4 flex-shrink-0 safe-area-inset-bottom fixed bottom-0 left-0 right-0 z-50 shadow-lg">
+                <div className="flex gap-3 max-w-lg mx-auto">
                   {/* Botón Anterior - solo aparece después del step 1 */}
                   {currentStep > 1 && (
                     <button
                       type="button"
                       onClick={() => setCurrentStep(prev => prev - 1)}
-                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 min-h-[48px]"
+                      className="flex-1 py-4 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 min-h-[56px]"
                     >
-                      <ArrowLeft className="h-4 w-4" />
+                      <ArrowLeft className="h-5 w-5" />
                       Anterior
                     </button>
                   )}
@@ -1237,10 +1237,10 @@ export default function TrainerNutrition() {
                         }
                         setCurrentStep(prev => prev + 1);
                       }}
-                      className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2 min-h-[48px]"
+                      className="flex-1 py-4 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2 min-h-[56px] shadow-lg"
                     >
                       Siguiente
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight className="h-5 w-5" />
                     </button>
                   ) : (
                     <button
@@ -1258,7 +1258,7 @@ export default function TrainerNutrition() {
                         dietForm.handleSubmit(onSubmit)();
                       }}
                       disabled={createDietMutation.isPending}
-                      className="flex-1 py-3 px-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
+                      className="flex-1 py-4 px-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[56px] shadow-lg"
                     >
                       {createDietMutation.isPending ? (
                         <>
@@ -1267,7 +1267,7 @@ export default function TrainerNutrition() {
                         </>
                       ) : (
                         <>
-                          <CheckCircle className="h-4 w-4" />
+                          <CheckCircle className="h-5 w-5" />
                           Crear Dieta
                         </>
                       )}
@@ -1278,10 +1278,10 @@ export default function TrainerNutrition() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[48px] min-w-[48px] flex items-center justify-center"
+                    className="px-4 py-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[56px] min-w-[56px] flex items-center justify-center"
                     title="Cancelar"
                   >
-                    <X className="h-4 w-4" />
+                    <X className="h-5 w-5" />
                   </button>
                 </div>
 
@@ -1291,7 +1291,7 @@ export default function TrainerNutrition() {
                     {Array.from({ length: totalSteps }, (_, i) => (
                       <div
                         key={i + 1}
-                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        className={`w-3 h-3 rounded-full transition-all duration-300 ${
                           i + 1 <= currentStep
                             ? "bg-purple-500"
                             : "bg-gray-300"
