@@ -908,6 +908,27 @@ export default function TrainerNutrition() {
                                   Diseña las 4 comidas principales que se aplicarán a los días seleccionados: <span className="font-medium text-purple-700">{selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}</span>
                                 </p>
 
+                                {/* Alerta informativa sobre el scroll */}
+                                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-6">
+                                  <div className="flex items-start gap-3">
+                                    <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                      <span className="text-white text-xs font-bold">ℹ</span>
+                                    </div>
+                                    <div>
+                                      <h5 className="font-medium text-blue-900 mb-1">Información importante</h5>
+                                      <p className="text-blue-800 text-sm leading-relaxed">
+                                        A continuación verás el formulario para las 4 comidas del día. <span className="font-medium">Desplázate hacia abajo</span> para completar todos los campos: desayuno, almuerzo, merienda y cena.
+                                      </p>
+                                      <div className="mt-2 flex items-center gap-2 text-blue-700 text-xs">
+                                        <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                                        <span>Completa todos los campos necesarios</span>
+                                        <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                                        <span>Scroll para ver más comidas</span>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+
                                 {/* Formulario para plan completo con scroll mejorado */}
                                 <div className="space-y-5 max-h-[60vh] overflow-y-auto" style={{ 
                                   WebkitOverflowScrolling: 'touch',
