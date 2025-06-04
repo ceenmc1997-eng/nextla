@@ -218,6 +218,33 @@
     touch-action: pan-y !important;
   }
 
+  /* Optimizaciones específicas para diálogos móviles */
+  [data-radix-dialog-content] {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  [data-radix-dialog-content] .flex-1.overflow-y-auto {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    flex: 1 !important;
+    min-height: 0 !important;
+  }
+
+  /* Asegurar que el contenido se pueda desplazar completamente */
+  .dialog-content-mobile {
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+
+  /* Mejorar el scroll en contenedores específicos */
+  .space-y-6, .space-y-5, .space-y-4 {
+    padding-bottom: 1rem;
+  }
+
   /* Prevenir zoom en inputs en iOS */
   input[type="text"],
   input[type="number"],
@@ -229,6 +256,11 @@
   textarea,
   select {
     font-size: 16px !important;
+  }
+
+  /* Safe area para dispositivos con notch */
+  .safe-area-inset-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 1rem);
   }
 }
 

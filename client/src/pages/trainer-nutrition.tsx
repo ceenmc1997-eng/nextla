@@ -606,7 +606,7 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta - Mobile Optimized */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="w-full h-full max-w-none max-h-none rounded-none p-0 gap-0 overflow-hidden sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
+          <DialogContent className="w-full h-full max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
             <div className="flex flex-col h-full bg-gray-50">
               {/* Header móvil con diseño inspirado en la imagen */}
               <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-10 flex-shrink-0">
@@ -652,9 +652,12 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Contenido con diseño móvil moderno */}
-              <div className="flex-1 overflow-y-auto bg-white">
-                <div className="p-4">
+              {/* Contenido con diseño móvil moderno y scroll habilitado */}
+              <div className="flex-1 overflow-y-auto bg-white min-h-0" style={{ 
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain'
+              }}>
+                <div className="p-4 pb-20">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)}>
                       {/* Step 1: Información básica con diseño móvil moderno */}
@@ -845,8 +848,11 @@ export default function TrainerNutrition() {
                                   Crea un plan nutricional completo (4 comidas) que se aplicará a: {selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}
                                 </p>
 
-                                {/* Formulario para plan completo */}
-                                <div className="space-y-5">
+                                {/* Formulario para plan completo con scroll mejorado */}
+                                <div className="space-y-5 max-h-[60vh] overflow-y-auto" style={{ 
+                                  WebkitOverflowScrolling: 'touch',
+                                  overscrollBehavior: 'contain'
+                                }}>
                                   {tiposComida.map((tipoComida) => (
                                     <div key={tipoComida} className="bg-white rounded-lg p-4 border border-gray-200">
                                       <h5 className="font-medium text-gray-900 mb-3 capitalize flex items-center gap-2">
@@ -1143,7 +1149,10 @@ export default function TrainerNutrition() {
                           {planSemanal.size > 0 ? (
                             <div className="space-y-4">
                               <h4 className="font-semibold text-gray-900">Plan Detallado</h4>
-                              <div className="space-y-3 max-h-80 overflow-y-auto">
+                              <div className="space-y-3 max-h-[60vh] overflow-y-auto" style={{ 
+                                WebkitOverflowScrolling: 'touch',
+                                overscrollBehavior: 'contain'
+                              }}>
                                 {diasSemana.map((dia) => {
                                   const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
                                   if (comidasDelDia.length === 0) return null;
@@ -1191,14 +1200,14 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Footer móvil moderno */}
-              <div className="border-t bg-white p-4 flex-shrink-0">
+              {/* Footer móvil moderno con mejor separación */}
+              <div className="border-t bg-white p-4 flex-shrink-0 safe-area-inset-bottom">
                 <div className="flex gap-3">
                   {currentStep > 1 && (
                     <button
                       type="button"
                       onClick={() => setCurrentStep(prev => prev - 1)}
-                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2"
+                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 min-h-[48px]"
                     >
                       <ArrowLeft className="h-4 w-4" />
                       Anterior
@@ -1209,7 +1218,7 @@ export default function TrainerNutrition() {
                     <button
                       type="button"
                       onClick={() => setCurrentStep(prev => prev + 1)}
-                      className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2"
+                      className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2 min-h-[48px]"
                     >
                       Siguiente
                       <ArrowRight className="h-4 w-4" />
@@ -1219,7 +1228,7 @@ export default function TrainerNutrition() {
                       type="button"
                       onClick={() => dietForm.handleSubmit(onSubmit)()}
                       disabled={createDietMutation.isPending || planSemanal.size === 0}
-                      className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
                     >
                       {createDietMutation.isPending ? (
                         <>
@@ -1238,7 +1247,7 @@ export default function TrainerNutrition() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+                    className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[48px] min-w-[48px]"
                   >
                     <X className="h-4 w-4" />
                   </button>
