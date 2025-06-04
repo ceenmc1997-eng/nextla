@@ -688,7 +688,12 @@ export default function TrainerNutrition() {
                                     <Input 
                                       placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
                                       className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base"
-                                      {...field} 
+                                      {...field}
+                                      onChange={(e) => {
+                                        field.onChange(e.target.value);
+                                        // Trigger validation immediately
+                                        dietForm.trigger("nombre");
+                                      }}
                                     />
                                   </FormControl>
                                   <FormMessage />
@@ -712,7 +717,12 @@ export default function TrainerNutrition() {
                                         placeholder="2000" 
                                         className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg pr-16 text-base"
                                         {...field}
-                                        onChange={(e) => field.onChange(Number(e.target.value))}
+                                        onChange={(e) => {
+                                          const value = Number(e.target.value);
+                                          field.onChange(value);
+                                          // Trigger validation immediately
+                                          dietForm.trigger("objetivoCaloriasdiarias");
+                                        }}
                                       />
                                       <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
                                         cal/día
@@ -738,6 +748,11 @@ export default function TrainerNutrition() {
                                       placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
                                       className="min-h-[120px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
                                       {...field}
+                                      onChange={(e) => {
+                                        field.onChange(e.target.value);
+                                        // Trigger validation immediately
+                                        dietForm.trigger("descripcion");
+                                      }}
                                     />
                                   </FormControl>
                                   <FormMessage />
@@ -766,6 +781,8 @@ export default function TrainerNutrition() {
                                     dietForm.setValue("nombre", `Plan ${plantilla.nombre}`);
                                     dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
                                     dietForm.setValue("descripcion", `Plan diseñado para ${plantilla.nombre.toLowerCase()} con un objetivo de ${plantilla.calorias} calorías diarias.`);
+                                    // Trigger form validation
+                                    dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
                                   }}
                                 >
                                   <div className="flex items-center justify-between">
@@ -1220,20 +1237,50 @@ export default function TrainerNutrition() {
                   {currentStep < totalSteps ? (
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={async () => {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
-                          // Validar información básica
-                          const nombre = dietForm.getValues("nombre");
-                          const calorias = dietForm.getValues("objetivoCaloriasdiarias");
-                          if (!nombre || !calorias) {
+                          console.log("Validando step 1...");
+                          
+                          // Trigger form validation first
+                          const isValid = await dietForm.trigger(["nombre", "objetivoCaloriasdiarias"]);
+                          console.log("Form validation result:", isValid);
+                          
+                          if (!isValid) {
+                            const formErrors = dietForm.formState.errors;
+                            console.log("Form errors:", formErrors);
+                            
                             toast({
                               title: "⚠️ Campos requeridos",
-                              description: "Por favor completa el nombre y objetivo calórico",
+                              description: "Por favor completa todos los campos obligatorios correctamente",
                               variant: "destructive"
                             });
                             return;
                           }
+                          
+                          // Validar información básica
+                          const formValues = dietForm.getValues();
+                          console.log("Valores del formulario:", formValues);
+                          
+                          if (!formValues.nombre || formValues.nombre.trim() === "") {
+                            toast({
+                              title: "⚠️ Campo requerido",
+                              description: "Por favor ingresa el nombre de la dieta",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          
+                          if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
+                            toast({
+                              title: "⚠️ Campo requerido",
+                              description: "Por favor ingresa un objetivo calórico válido (mayor a 0)",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          
+                          console.log("Validación paso 1 exitosa, avanzando al step 2");
                         }
                         setCurrentStep(prev => prev + 1);
                       }}
