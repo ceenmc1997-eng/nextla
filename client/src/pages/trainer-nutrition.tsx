@@ -602,64 +602,201 @@ export default function TrainerNutrition() {
                   </Button>
                 </div>
               ) : dietas && Array.isArray(dietas) && dietas.length > 0 ? (
-                <div className="grid gap-4">
+                <div className="grid gap-6">
                   {dietas.map((dieta: any) => {
                     const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
                                    typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
                     const totalComidas = comidas.length;
                     const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
+                    const totalCalorias = comidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0);
+                    const promedioDiario = diasConComidas > 0 ? Math.round(totalCalorias / diasConComidas) : 0;
 
                     return (
-                      <Card key={dieta.id} className="border border-border hover:shadow-md transition-shadow">
-                        <CardContent className="p-4">
-                          <div className="flex justify-between items-start">
-                            <div className="flex-1">
-                              <h3 className="font-semibold text-lg mb-2">{dieta.nombre}</h3>
-                              <p className="text-muted-foreground text-sm mb-3">{dieta.descripcion}</p>
-                              <div className="flex gap-4 text-sm text-muted-foreground mb-3">
-                                <div className="flex items-center gap-1">
-                                  <Target className="h-4 w-4" />
-                                  {dieta.objetivoCaloriasdiarias} cal/día
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <Calendar className="h-4 w-4" />
-                                  {diasConComidas} días
-                                </div>
-                                <div className="flex items-center gap-1">
-                                  <Utensils className="h-4 w-4" />
-                                  {totalComidas} comidas
+                      <Card key={dieta.id} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-white via-white to-gray-50/30">
+                        {/* Header con gradiente y elementos clave */}
+                        <div className="bg-gradient-to-r from-purple-600 via-purple-500 to-teal-400 p-4 text-white relative overflow-hidden">
+                          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full transform translate-x-16 -translate-y-16"></div>
+                          <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full transform -translate-x-12 translate-y-12"></div>
+                          
+                          <div className="relative z-10">
+                            <div className="flex items-start justify-between mb-3">
+                              <div className="flex-1">
+                                <h3 className="font-bold text-lg leading-tight mb-1">{dieta.nombre}</h3>
+                                <div className="text-white/90 text-sm font-medium bg-white/20 backdrop-blur rounded-full px-3 py-1 inline-block">
+                                  Plan Nutricional Profesional
                                 </div>
                               </div>
-                              <div className="flex gap-2">
-                                <Badge variant="secondary">Plan Semanal</Badge>
-                                <Badge variant="outline">{totalComidas > 0 ? "Completa" : "En progreso"}</Badge>
+                              <div className="text-right">
+                                <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-full flex items-center justify-center mb-1">
+                                  <ChefHat className="h-6 w-6" />
+                                </div>
+                                <div className="text-xs text-white/80">ID: {dieta.id}</div>
                               </div>
                             </div>
-                            <div className="flex gap-2">
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedDiet(dieta);
-                                  setShowDetailsDialog(true);
-                                }}
+
+                            {/* Estadísticas principales en el header */}
+                            <div className="grid grid-cols-3 gap-4 mt-4">
+                              <div className="text-center">
+                                <div className="text-2xl font-bold">{dieta.objetivoCaloriasdiarias}</div>
+                                <div className="text-xs text-white/80 font-medium">Cal objetivo/día</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-2xl font-bold">{diasConComidas}</div>
+                                <div className="text-xs text-white/80 font-medium">Días planificados</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-2xl font-bold">{totalComidas}</div>
+                                <div className="text-xs text-white/80 font-medium">Total comidas</div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Contenido principal */}
+                        <CardContent className="p-6">
+                          {/* Descripción */}
+                          <div className="mb-6">
+                            <p className="text-gray-600 text-sm leading-relaxed line-clamp-3">
+                              {dieta.descripcion}
+                            </p>
+                          </div>
+
+                          {/* Métricas profesionales */}
+                          <div className="grid grid-cols-2 gap-4 mb-6">
+                            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border border-blue-100">
+                              <div className="flex items-center gap-3 mb-2">
+                                <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                  <Target className="h-4 w-4 text-white" />
+                                </div>
+                                <div>
+                                  <div className="text-xs text-blue-600 font-medium uppercase tracking-wide">Promedio Real</div>
+                                  <div className="text-lg font-bold text-blue-900">{promedioDiario} cal</div>
+                                </div>
+                              </div>
+                              <div className="text-xs text-blue-700">
+                                Basado en {totalComidas} comidas programadas
+                              </div>
+                            </div>
+
+                            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-100">
+                              <div className="flex items-center gap-3 mb-2">
+                                <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                  <Calendar className="h-4 w-4 text-white" />
+                                </div>
+                                <div>
+                                  <div className="text-xs text-green-600 font-medium uppercase tracking-wide">Completitud</div>
+                                  <div className="text-lg font-bold text-green-900">
+                                    {Math.round((diasConComidas / 7) * 100)}%
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="text-xs text-green-700">
+                                {diasConComidas} de 7 días planificados
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Distribución de comidas por día */}
+                          <div className="mb-6">
+                            <h4 className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                              <Utensils className="h-4 w-4 text-purple-500" />
+                              Distribución Semanal
+                            </h4>
+                            <div className="flex gap-1">
+                              {[1, 2, 3, 4, 5, 6, 7].map((dia) => {
+                                const comidasDelDia = comidas.filter((c: any) => c.dia === dia).length;
+                                const intensity = comidasDelDia > 0 ? Math.min(comidasDelDia / 4, 1) : 0;
+                                return (
+                                  <div key={dia} className="flex-1 text-center">
+                                    <div 
+                                      className="h-2 rounded-full mb-1 transition-all duration-300"
+                                      style={{
+                                        backgroundColor: intensity > 0 
+                                          ? `rgba(139, 92, 246, ${0.3 + intensity * 0.7})`
+                                          : '#e5e7eb'
+                                      }}
+                                    ></div>
+                                    <div className="text-xs text-gray-500 font-medium">
+                                      {['L', 'M', 'X', 'J', 'V', 'S', 'D'][dia - 1]}
+                                    </div>
+                                    <div className="text-xs text-gray-400">{comidasDelDia}</div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Estado y badges */}
+                          <div className="flex items-center justify-between mb-6">
+                            <div className="flex gap-2 flex-wrap">
+                              <Badge 
+                                variant="secondary" 
+                                className="bg-purple-100 text-purple-800 border-purple-200 font-medium"
                               >
-                                <Eye className="h-4 w-4 mr-1" />
-                                Ver
-                              </Button>
-                              <Button 
-                                variant="outline" 
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedDiet(dieta);
-                                  setSelectedUsers([]);
-                                  assignForm.reset();
-                                  setShowAssignDialog(true);
-                                }}
+                                <Calendar className="h-3 w-3 mr-1" />
+                                Plan Semanal
+                              </Badge>
+                              <Badge 
+                                variant={totalComidas > 0 ? "default" : "outline"}
+                                className={totalComidas > 0 
+                                  ? "bg-green-500 hover:bg-green-600 text-white" 
+                                  : "border-amber-300 text-amber-700 bg-amber-50"
+                                }
                               >
-                                <Users className="h-4 w-4 mr-1" />
-                                Asignar
-                              </Button>
+                                <CheckCircle className="h-3 w-3 mr-1" />
+                                {totalComidas > 0 ? "Lista para asignar" : "En desarrollo"}
+                              </Badge>
+                              {diasConComidas === 7 && (
+                                <Badge variant="outline" className="border-teal-300 text-teal-700 bg-teal-50">
+                                  <Target className="h-3 w-3 mr-1" />
+                                  Plan Completo
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Acciones */}
+                          <div className="flex gap-3">
+                            <Button 
+                              variant="outline" 
+                              className="flex-1 h-11 border-gray-200 hover:border-purple-300 hover:bg-purple-50 transition-all group"
+                              onClick={() => {
+                                setSelectedDiet(dieta);
+                                setShowDetailsDialog(true);
+                              }}
+                            >
+                              <Eye className="h-4 w-4 mr-2 group-hover:text-purple-600" />
+                              Ver Detalles
+                            </Button>
+                            <Button 
+                              className="flex-1 h-11 bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 text-white shadow-lg hover:shadow-xl transition-all"
+                              onClick={() => {
+                                setSelectedDiet(dieta);
+                                setSelectedUsers([]);
+                                assignForm.reset();
+                                setShowAssignDialog(true);
+                              }}
+                            >
+                              <Users className="h-4 w-4 mr-2" />
+                              Asignar a Cliente
+                            </Button>
+                          </div>
+
+                          {/* Footer con información adicional */}
+                          <div className="mt-4 pt-4 border-t border-gray-100">
+                            <div className="flex items-center justify-between text-xs text-gray-500">
+                              <div className="flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                Creado: {new Date(dieta.createdAt).toLocaleDateString('es-ES', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric'
+                                })}
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <Dumbbell className="h-3 w-3" />
+                                Entrenador ID: {dieta.creadoPor}
+                              </div>
                             </div>
                           </div>
                         </CardContent>
