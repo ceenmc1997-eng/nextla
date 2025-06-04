@@ -2152,6 +2152,7 @@ export default function TrainerNutrition() {
                       </>
                     )}
                   </Button>
+                  </div>
                 </div>
               </div>
             </div>
