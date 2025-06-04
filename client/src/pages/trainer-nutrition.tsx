@@ -1241,15 +1241,15 @@ export default function TrainerNutrition() {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
                           console.log("Validando step 1...");
-                          
+
                           // Trigger form validation first
                           const isValid = await dietForm.trigger(["nombre", "objetivoCaloriasdiarias"]);
                           console.log("Form validation result:", isValid);
-                          
+
                           if (!isValid) {
                             const formErrors = dietForm.formState.errors;
                             console.log("Form errors:", formErrors);
-                            
+
                             toast({
                               title: "⚠️ Campos requeridos",
                               description: "Por favor completa todos los campos obligatorios correctamente",
@@ -1257,30 +1257,19 @@ export default function TrainerNutrition() {
                             });
                             return;
                           }
-                          
-                          // Validar información básica
+
+                          // Validar que los campos requeridos tengan valores
                           const formValues = dietForm.getValues();
-                          console.log("Valores del formulario:", formValues);
-                          
-                          if (!formValues.nombre || formValues.nombre.trim() === "") {
+                          if (!formValues.nombre || !formValues.objetivoCaloriasdiarias) {
                             toast({
-                              title: "⚠️ Campo requerido",
-                              description: "Por favor ingresa el nombre de la dieta",
+                              title: "⚠️ Campos requeridos",
+                              description: "Por favor completa el nombre de la dieta y las calorías objetivo",
                               variant: "destructive"
                             });
                             return;
                           }
-                          
-                          if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
-                            toast({
-                              title: "⚠️ Campo requerido",
-                              description: "Por favor ingresa un objetivo calórico válido (mayor a 0)",
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-                          
-                          console.log("Validación paso 1 exitosa, avanzando al step 2");
+
+                          console.log("Step 1 validation passed, proceeding to step 2");
                         }
                         setCurrentStep(prev => prev + 1);
                       }}
@@ -1475,7 +1464,7 @@ export default function TrainerNutrition() {
                         <FormField
                           control={assignForm.control}
                           name="fechaFin"
-                          render={({ field }) => (
+render={({ field }) => (
                             <FormItem>
                               <FormLabel className="flex items-center gap-2">
                                 <Calendar className="h-4 w-4" />
