@@ -2592,228 +2592,260 @@ export default function TrainerNutrition() {
         </Dialog>
 
         {/* Dialog de confirmación profesional para edición de días - Diseño móvil optimizado */}
-        <Dialog open={showEditConfirmDialog} onOpenChange={setShowEditConfirmDialog}>
-          <DialogContent className="max-w-[95vw] max-h-[95vh] sm:max-w-2xl p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-2xl sm:rounded-3xl">
-            {/* Header con gradiente profesional optimizado para móviles */}
-            <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-4 sm:p-6 text-white relative overflow-hidden">
-              {/* Efectos decorativos de fondo */}
-              <div className="absolute inset-0 opacity-20">
-                <div className="absolute top-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-full blur-3xl"></div>
-                <div className="absolute bottom-2 left-2 w-12 h-12 sm:w-16 sm:h-16 bg-pink-200 rounded-full blur-2xl"></div>
-                <div className="absolute top-1/2 left-1/3 w-6 h-6 sm:w-8 sm:h-8 bg-indigo-200 rounded-full blur-xl"></div>
-              </div>
-
-              {/* Contenido del header */}
-              <div className="relative z-10">
-                <div className="flex items-start justify-between mb-3 sm:mb-4">
-                  <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-                    <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                      <AlertCircle className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🎯 Decisión Inteligente Requerida</h3>
-                      <p className="text-white/90 text-xs sm:text-sm">Sistema de edición avanzada detectado</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setShowEditConfirmDialog(false);
-                      setEditConfirmData(null);
-                    }}
-                    className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur transition-all duration-200 flex-shrink-0 ml-2"
-                  >
-                    <X className="w-4 h-4 text-white" />
-                  </button>
+        <Dialog open={showEditConfirmDialog} onOpenChange={(open) => {
+          if (!open) {
+            setShowEditConfirmDialog(false);
+            setEditConfirmData(null);
+          }
+        }}>
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-2xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
+            <div className="flex flex-col h-full w-full bg-white">
+              {/* Header con gradiente profesional optimizado para móviles */}
+              <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+                {/* Efectos decorativos de fondo */}
+                <div className="absolute inset-0 opacity-20">
+                  <div className="absolute top-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-full blur-3xl"></div>
+                  <div className="absolute bottom-2 left-2 w-12 h-12 sm:w-16 sm:h-16 bg-pink-200 rounded-full blur-2xl"></div>
+                  <div className="absolute top-1/2 left-1/3 w-6 h-6 sm:w-8 sm:h-8 bg-indigo-200 rounded-full blur-xl"></div>
                 </div>
 
-                <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
-                  <p className="text-white/95 text-xs sm:text-sm leading-relaxed">
-                    <span className="font-semibold">Situación detectada:</span> Estás editando un día que ya contiene comidas programadas y existen otros días con planes nutricionales activos en el sistema.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {editConfirmData && (
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50" style={{
-                WebkitOverflowScrolling: 'touch',
-                overscrollBehavior: 'contain',
-                maxHeight: 'calc(95vh - 180px)'
-              }}>
-                <div className="space-y-4 sm:space-y-6">
-                  {/* Análisis de la situación actual - Stack en móvil */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                    {/* Día en edición */}
-                    <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 border border-blue-200 shadow-lg">
-                      <div className="flex items-center gap-3 mb-3 sm:mb-4">
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
-                          <span className="text-white font-bold text-sm sm:text-lg">{editConfirmData.diaEditado}</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-gray-900 text-base sm:text-lg truncate">
-                            {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}
-                          </h4>
-                          <p className="text-blue-600 text-xs sm:text-sm font-medium">📝 Día en edición activa</p>
-                        </div>
-                      </div>
-                      <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
-                        <p className="text-blue-800 text-xs sm:text-sm font-medium mb-1">Estado actual:</p>
-                        <p className="text-blue-700 text-xs leading-relaxed">Este día contiene comidas que estás modificando ahora mismo</p>
-                      </div>
-                    </div>
-
-                    {/* Otros días afectados */}
-                    <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 border border-purple-200 shadow-lg">
-                      <div className="flex items-center gap-3 mb-3 sm:mb-4">
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
-                          <Calendar className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-gray-900 text-base sm:text-lg">Otros días activos</h4>
-                          <p className="text-purple-600 text-xs sm:text-sm font-medium">⚡ {editConfirmData.otrosDiasConComidas.length} días con comidas</p>
-                        </div>
-                      </div>
-                      <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
-                        <div className="flex flex-wrap gap-1.5 mb-2">
-                          {editConfirmData.otrosDiasConComidas.map(diaId => {
-                            const dia = diasSemana.find(d => d.id === diaId);
-                            return (
-                              <span key={diaId} className="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-semibold border border-purple-200">
-                                {dia?.nombre?.slice(0, 3)}
-                              </span>
-                            );
-                          })}
-                        </div>
-                        <p className="text-purple-700 text-xs leading-relaxed">Días que también tienen comidas programadas</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Opciones de acción con diseño premium móvil */}
-                  <div className="space-y-3 sm:space-y-4">
-                    <div className="text-center mb-4 sm:mb-6">
-                      <h4 className="font-bold text-gray-900 text-lg sm:text-xl mb-1 sm:mb-2">🎛️ Opciones de Aplicación Inteligente</h4>
-                      <p className="text-gray-600 text-xs sm:text-sm">Elige cómo quieres que el sistema aplique tus cambios nutricionales</p>
-                    </div>
-                    
-                    <div className="space-y-3 sm:space-y-4">
-                      {/* Opción 1: Aplicar solo al día específico */}
-                      <button
-                        onClick={() => {
-                          editConfirmData?.onConfirm(false);
-                          setShowEditConfirmDialog(false);
-                          setEditConfirmData(null);
-                        }}
-                        className="group relative w-full p-4 sm:p-6 bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border-2 border-emerald-200 hover:border-emerald-400 rounded-xl sm:rounded-2xl text-left transition-all duration-300 hover:shadow-xl overflow-hidden"
-                      >
-                        {/* Efecto de brillo al hover */}
-                        <div className="absolute inset-0 opacity-0 group-hover:opacity-10 bg-gradient-to-r from-emerald-400 to-teal-400 transition-opacity duration-300"></div>
-                        
-                        <div className="relative z-10 flex items-start gap-3 sm:gap-4">
-                          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                            <Check className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
-                              <h5 className="font-bold text-emerald-900 text-base sm:text-lg">
-                                Aplicación Específica
-                              </h5>
-                              <span className="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs font-bold border border-emerald-200 self-start">
-                                RECOMENDADO
-                              </span>
-                            </div>
-                            <p className="text-emerald-800 text-xs sm:text-sm mb-2 sm:mb-3 leading-relaxed">
-                              Solo aplicar cambios al <span className="font-semibold">{diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}</span>. Los otros días mantendrán sus comidas actuales intactas.
-                            </p>
-                            <div className="flex items-center gap-2 text-emerald-700">
-                              <div className="w-2 h-2 bg-emerald-500 rounded-full flex-shrink-0"></div>
-                              <span className="text-xs font-semibold">Edición precisa y controlada</span>
-                            </div>
-                          </div>
-                        </div>
-                      </button>
-
-                      {/* Opción 2: Aplicar a todos los días */}
-                      <button
-                        onClick={() => {
-                          editConfirmData?.onConfirm(true);
-                          setShowEditConfirmDialog(false);
-                          setEditConfirmData(null);
-                        }}
-                        className="group relative w-full p-4 sm:p-6 bg-gradient-to-r from-orange-50 via-red-50 to-pink-50 border-2 border-orange-200 hover:border-orange-400 rounded-xl sm:rounded-2xl text-left transition-all duration-300 hover:shadow-xl overflow-hidden"
-                      >
-                        {/* Efecto de brillo al hover */}
-                        <div className="absolute inset-0 opacity-0 group-hover:opacity-10 bg-gradient-to-r from-orange-400 to-red-400 transition-opacity duration-300"></div>
-                        
-                        <div className="relative z-10 flex items-start gap-3 sm:gap-4">
-                          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                            <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
-                              <h5 className="font-bold text-orange-900 text-base sm:text-lg">
-                                Aplicación Masiva
-                              </h5>
-                              <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded-full text-xs font-bold border border-orange-200 self-start">
-                                CUIDADO
-                              </span>
-                            </div>
-                            <p className="text-orange-800 text-xs sm:text-sm mb-2 sm:mb-3 leading-relaxed">
-                              Aplicar a <span className="font-semibold">TODOS los días con comidas</span>: {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre} + {editConfirmData.otrosDiasConComidas.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}
-                            </p>
-                            <div className="flex items-center gap-2 text-orange-700">
-                              <div className="w-2 h-2 bg-orange-500 rounded-full flex-shrink-0"></div>
-                              <span className="text-xs font-semibold">Sobrescribirá {editConfirmData.otrosDiasConComidas.length + 1} días completos</span>
-                            </div>
-                          </div>
-                        </div>
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Panel informativo mejorado */}
-                  <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-sm">
-                    <div className="flex items-start gap-3 sm:gap-4">
-                      <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
-                        <span className="text-white text-xs sm:text-sm font-bold">💡</span>
+                {/* Contenido del header */}
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between mb-3 sm:mb-4">
+                    <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
+                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <AlertCircle className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h6 className="font-bold text-gray-900 mb-2 text-sm sm:text-base">Información del Sistema Inteligente</h6>
-                        <div className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-gray-700">
-                          <div className="flex items-start gap-2">
-                            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                            <span className="leading-relaxed">Esta decisión <span className="font-medium">solo afecta la aplicación actual</span> de tus cambios</span>
-                          </div>
-                          <div className="flex items-start gap-2">
-                            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                            <span className="leading-relaxed">Puedes <span className="font-medium">seguir editando días individuales</span> en cualquier momento</span>
-                          </div>
-                          <div className="flex items-start gap-2">
-                            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                            <span className="leading-relaxed">Los cambios <span className="font-medium">se pueden revertir</span> editando cada día por separado</span>
-                          </div>
-                        </div>
+                        <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🎯 Decisión Inteligente Requerida</h3>
+                        <p className="text-white/90 text-xs sm:text-sm">Sistema de edición avanzada detectado</p>
                       </div>
                     </div>
-                  </div>
-
-                  {/* Botón de cancelar rediseñado - móvil optimizado */}
-                  <div className="flex justify-center pt-2 sm:pt-4 pb-2">
-                    <Button
-                      variant="outline"
-                      onClick={() => {
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
                         setShowEditConfirmDialog(false);
                         setEditConfirmData(null);
                       }}
-                      className="w-full sm:w-auto px-6 sm:px-8 py-3 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-medium rounded-lg sm:rounded-xl transition-all duration-200 hover:shadow-md"
+                      className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur transition-all duration-200 flex-shrink-0 ml-2 touch-manipulation"
                     >
-                      <X className="h-4 w-4 mr-2" />
-                      Cancelar y volver
-                    </Button>
+                      <X className="w-4 h-4 text-white" />
+                    </button>
+                  </div>
+
+                  <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
+                    <p className="text-white/95 text-xs sm:text-sm leading-relaxed">
+                      <span className="font-semibold">Situación detectada:</span> Estás editando un día que ya contiene comidas programadas y existen otros días con planes nutricionales activos en el sistema.
+                    </p>
                   </div>
                 </div>
               </div>
-            )}
+
+              {editConfirmData && (
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 min-h-0" style={{
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain'
+                }}>
+                  <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
+                    {/* Análisis de la situación actual - Stack en móvil */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                      {/* Día en edición */}
+                      <div className="bg-white rounded-xl p-4 border border-blue-200 shadow-sm">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
+                            <span className="text-white font-bold text-sm">{editConfirmData.diaEditado}</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-gray-900 text-base truncate">
+                              {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}
+                            </h4>
+                            <p className="text-blue-600 text-xs font-medium">📝 Día en edición activa</p>
+                          </div>
+                        </div>
+                        <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
+                          <p className="text-blue-800 text-xs font-medium mb-1">Estado actual:</p>
+                          <p className="text-blue-700 text-xs leading-relaxed">Este día contiene comidas que estás modificando ahora mismo</p>
+                        </div>
+                      </div>
+
+                      {/* Otros días afectados */}
+                      <div className="bg-white rounded-xl p-4 border border-purple-200 shadow-sm">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
+                            <Calendar className="h-5 w-5 text-white" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-gray-900 text-base">Otros días activos</h4>
+                            <p className="text-purple-600 text-xs font-medium">⚡ {editConfirmData.otrosDiasConComidas.length} días con comidas</p>
+                          </div>
+                        </div>
+                        <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
+                          <div className="flex flex-wrap gap-1.5 mb-2">
+                            {editConfirmData.otrosDiasConComidas.map(diaId => {
+                              const dia = diasSemana.find(d => d.id === diaId);
+                              return (
+                                <span key={diaId} className="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-semibold border border-purple-200">
+                                  {dia?.nombre?.slice(0, 3)}
+                                </span>
+                              );
+                            })}
+                          </div>
+                          <p className="text-purple-700 text-xs leading-relaxed">Días que también tienen comidas programadas</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Opciones de acción con diseño premium móvil */}
+                    <div className="space-y-4">
+                      <div className="text-center mb-4">
+                        <h4 className="font-bold text-gray-900 text-lg mb-1">🎛️ Opciones de Aplicación Inteligente</h4>
+                        <p className="text-gray-600 text-sm">Elige cómo quieres que el sistema aplique tus cambios nutricionales</p>
+                      </div>
+                      
+                      <div className="space-y-4">
+                        {/* Opción 1: Aplicar solo al día específico */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            try {
+                              console.log('Aplicando cambios solo al día específico...');
+                              if (editConfirmData && editConfirmData.onConfirm) {
+                                editConfirmData.onConfirm(false);
+                              }
+                              setShowEditConfirmDialog(false);
+                              setEditConfirmData(null);
+                            } catch (error) {
+                              console.error('Error al aplicar cambios específicos:', error);
+                              toast({
+                                title: "❌ Error",
+                                description: "Hubo un problema al aplicar los cambios",
+                                variant: "destructive"
+                              });
+                            }
+                          }}
+                          className="w-full p-4 bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border-2 border-emerald-200 hover:border-emerald-400 active:border-emerald-500 rounded-xl text-left transition-all duration-200 hover:shadow-md active:shadow-lg touch-manipulation"
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                              <Check className="h-5 w-5 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-col gap-1 mb-2">
+                                <h5 className="font-bold text-emerald-900 text-base">Aplicación Específica</h5>
+                                <span className="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs font-bold border border-emerald-200 self-start">
+                                  RECOMENDADO
+                                </span>
+                              </div>
+                              <p className="text-emerald-800 text-sm mb-2 leading-relaxed">
+                                Solo aplicar cambios al <span className="font-semibold">{diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}</span>. Los otros días mantendrán sus comidas actuales intactas.
+                              </p>
+                              <div className="flex items-center gap-2 text-emerald-700">
+                                <div className="w-2 h-2 bg-emerald-500 rounded-full flex-shrink-0"></div>
+                                <span className="text-xs font-semibold">Edición precisa y controlada</span>
+                              </div>
+                            </div>
+                          </div>
+                        </button>
+
+                        {/* Opción 2: Aplicar a todos los días */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            try {
+                              console.log('Aplicando cambios a todos los días...');
+                              if (editConfirmData && editConfirmData.onConfirm) {
+                                editConfirmData.onConfirm(true);
+                              }
+                              setShowEditConfirmDialog(false);
+                              setEditConfirmData(null);
+                            } catch (error) {
+                              console.error('Error al aplicar cambios masivos:', error);
+                              toast({
+                                title: "❌ Error",
+                                description: "Hubo un problema al aplicar los cambios",
+                                variant: "destructive"
+                              });
+                            }
+                          }}
+                          className="w-full p-4 bg-gradient-to-r from-orange-50 via-red-50 to-pink-50 border-2 border-orange-200 hover:border-orange-400 active:border-orange-500 rounded-xl text-left transition-all duration-200 hover:shadow-md active:shadow-lg touch-manipulation"
+                        >
+                          <div className="flex items-start gap-3">
+                            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                              <Users className="h-5 w-5 text-white" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-col gap-1 mb-2">
+                                <h5 className="font-bold text-orange-900 text-base">Aplicación Masiva</h5>
+                                <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded-full text-xs font-bold border border-orange-200 self-start">
+                                  CUIDADO
+                                </span>
+                              </div>
+                              <p className="text-orange-800 text-sm mb-2 leading-relaxed">
+                                Aplicar a <span className="font-semibold">TODOS los días con comidas</span>: {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre} + {editConfirmData.otrosDiasConComidas.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}
+                              </p>
+                              <div className="flex items-center gap-2 text-orange-700">
+                                <div className="w-2 h-2 bg-orange-500 rounded-full flex-shrink-0"></div>
+                                <span className="text-xs font-semibold">Sobrescribirá {editConfirmData.otrosDiasConComidas.length + 1} días completos</span>
+                              </div>
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Panel informativo mejorado */}
+                    <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <span className="text-white text-xs font-bold">💡</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h6 className="font-bold text-gray-900 mb-2 text-sm">Información del Sistema Inteligente</h6>
+                          <div className="space-y-1.5 text-xs text-gray-700">
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed">Esta decisión <span className="font-medium">solo afecta la aplicación actual</span> de tus cambios</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed">Puedes <span className="font-medium">seguir editando días individuales</span> en cualquier momento</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed">Los cambios <span className="font-medium">se pueden revertir</span> editando cada día por separado</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Footer con botón de cancelar - sticky en móvil */}
+              <div className="bg-white border-t border-gray-200 p-4 flex-shrink-0">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setShowEditConfirmDialog(false);
+                    setEditConfirmData(null);
+                  }}
+                  className="w-full px-6 py-3 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-medium rounded-lg transition-all duration-200 hover:shadow-md touch-manipulation"
+                >
+                  <X className="h-4 w-4 mr-2" />
+                  Cancelar y volver
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
 
