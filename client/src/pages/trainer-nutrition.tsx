@@ -1758,7 +1758,13 @@ render={({ field }) => (
                         <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
                           <Calendar className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                         </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">7</div>
+                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
+                          {new Set(
+                            selectedDiet.comidas ?
+                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                               JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
+                          ).size}/7
+                        </div>
                         <div className="text-white/80 text-xs sm:text-sm">Días completos</div>
                       </div>
                       
