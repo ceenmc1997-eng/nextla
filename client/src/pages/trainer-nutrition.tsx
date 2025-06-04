@@ -1207,8 +1207,7 @@ export default function TrainerNutrition() {
                   </Form>
                 </div>
               </div>
-
-              </div>
+            </div>
             
             {/* Footer fijo con botones de navegación */}
             <div className="border-t bg-white p-4 flex-shrink-0">
