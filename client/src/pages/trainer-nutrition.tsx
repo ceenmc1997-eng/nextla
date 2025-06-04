@@ -1714,78 +1714,78 @@ render={({ field }) => (
           <DialogContent className="max-w-6xl max-h-[95vh] p-0 gap-0 overflow-hidden" hideCloseButton={true}>
             {selectedDiet && (
               <div className="flex flex-col h-full bg-white">
-                {/* Header profesional con gradiente */}
-                <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-6 pt-8 text-white relative overflow-hidden">
+                {/* Header profesional con gradiente optimizado para móviles */}
+                <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-8 sm:p-6 sm:pt-8 text-white relative overflow-hidden">
                   {/* Patrón de fondo decorativo */}
                   <div className="absolute inset-0 opacity-10">
-                    <div className="absolute top-4 left-4 w-32 h-32 bg-white rounded-full blur-3xl"></div>
-                    <div className="absolute bottom-8 right-8 w-24 h-24 bg-teal-200 rounded-full blur-2xl"></div>
-                    <div className="absolute top-1/2 left-1/2 w-16 h-16 bg-purple-200 rounded-full blur-xl"></div>
+                    <div className="absolute top-2 left-2 w-20 h-20 sm:w-32 sm:h-32 bg-white rounded-full blur-3xl"></div>
+                    <div className="absolute bottom-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-teal-200 rounded-full blur-2xl"></div>
+                    <div className="absolute top-1/2 left-1/2 w-12 h-12 sm:w-16 sm:h-16 bg-purple-200 rounded-full blur-xl"></div>
                   </div>
                   
                   <div className="relative z-10">
-                    <div className="flex items-start justify-between mb-6">
-                      <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
-                          <ChefHat className="h-8 w-8 text-white" />
+                    <div className="flex items-start justify-between mb-4 sm:mb-6">
+                      <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                          <ChefHat className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                         </div>
-                        <div>
-                          <h2 className="text-2xl font-bold mb-2">{selectedDiet.nombre}</h2>
-                          <p className="text-white/90 text-sm leading-relaxed max-w-2xl">
+                        <div className="flex-1 min-w-0">
+                          <h2 className="text-lg sm:text-2xl font-bold mb-1 sm:mb-2 line-clamp-2">{selectedDiet.nombre}</h2>
+                          <p className="text-white/90 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
                             {selectedDiet.descripcion}
                           </p>
                         </div>
                       </div>
                       <button
                         onClick={() => setShowDetailsDialog(false)}
-                        className="w-10 h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200"
+                        className="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 ml-2"
                       >
-                        <X className="w-5 h-5 text-white" />
+                        <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                       </button>
                     </div>
 
-                    {/* Métricas principales con diseño profesional */}
-                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                      <div className="bg-white/15 backdrop-blur rounded-xl p-4 text-center">
-                        <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
-                          <Target className="h-6 w-6 text-white" />
+                    {/* Métricas principales con diseño profesional optimizado para móviles */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
+                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
+                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                          <Target className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                         </div>
-                        <div className="text-2xl font-bold text-white mb-1">{selectedDiet.objetivoCaloriasdiarias}</div>
-                        <div className="text-white/80 text-sm">Calorías/día</div>
+                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">{selectedDiet.objetivoCaloriasdiarias}</div>
+                        <div className="text-white/80 text-xs sm:text-sm">Calorías/día</div>
                       </div>
                       
-                      <div className="bg-white/15 backdrop-blur rounded-xl p-4 text-center">
-                        <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
-                          <Calendar className="h-6 w-6 text-white" />
+                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
+                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                          <Calendar className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                         </div>
-                        <div className="text-2xl font-bold text-white mb-1">7</div>
-                        <div className="text-white/80 text-sm">Días completos</div>
+                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">7</div>
+                        <div className="text-white/80 text-xs sm:text-sm">Días completos</div>
                       </div>
                       
-                      <div className="bg-white/15 backdrop-blur rounded-xl p-4 text-center">
-                        <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
-                          <Utensils className="h-6 w-6 text-white" />
+                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
+                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                          <Utensils className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                         </div>
-                        <div className="text-2xl font-bold text-white mb-1">
+                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
                           {selectedDiet.comidas ?
                             (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
                              JSON.parse(selectedDiet.comidas || '[]').length) : 0}
                         </div>
-                        <div className="text-white/80 text-sm">Comidas totales</div>
+                        <div className="text-white/80 text-xs sm:text-sm">Comidas totales</div>
                       </div>
                       
-                      <div className="bg-white/15 backdrop-blur rounded-xl p-4 text-center">
-                        <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3">
-                          <CheckCircle className="h-6 w-6 text-white" />
+                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
+                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                          <CheckCircle className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                         </div>
-                        <div className="text-2xl font-bold text-white mb-1">
+                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
                           {Math.round((new Set(
                             selectedDiet.comidas ?
                               (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
                                JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
                           ).size / 7) * 100)}%
                         </div>
-                        <div className="text-white/80 text-sm">Completitud</div>
+                        <div className="text-white/80 text-xs sm:text-sm">Completitud</div>
                       </div>
                     </div>
                   </div>
