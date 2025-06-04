@@ -873,16 +873,20 @@ export default function TrainerNutrition() {
       }
       setPlanSemanal(newPlan);
 
-      // Ir al paso 2 directamente si hay comidas, sino al paso 1
-      setCurrentStep(diet.comidas && diet.comidas.length > 0 ? 2 : 1);
+      // SIEMPRE comenzar en el step 1 para modo edición
+      // Esto permite al usuario revisar la información básica antes de ir al plan
+      setCurrentStep(1);
       
       // Abrir el modal
       setShowCreateDialog(true);
 
       toast({
-        title: "✏️ Modo edición",
-        description: `Editando la dieta: ${diet.nombre}`,
+        title: "✏️ Modo edición activado",
+        description: `Editando "${diet.nombre}". Puedes revisar la información básica y luego ir al plan semanal.`,
       });
+      
+      console.log("Modo edición configurado - Step inicial:", 1);
+      console.log("Plan semanal cargado con", newPlan.size, "comidas");
     }, 100);
   };
 
