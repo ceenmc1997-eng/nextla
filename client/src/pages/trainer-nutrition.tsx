@@ -162,18 +162,23 @@ export default function TrainerNutrition() {
   // Mutations
   const createDietMutation = useMutation({
     mutationFn: async (data: InsertDieta) => {
-      const comidasArray = Array.from(planSemanal.values());
-      console.log("Enviando datos de dieta:", {
-        ...data,
-        comidas: comidasArray
-      });
-      return await apiRequest("/api/dietas", {
+      console.log("Enviando datos de dieta:", data);
+      
+      const response = await fetch("/api/dietas", {
         method: "POST",
-        body: JSON.stringify({
-          ...data,
-          comidas: comidasArray
-        })
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(data)
       });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`);
+      }
+
+      return response.json();
     },
     onSuccess: (newDiet) => {
       toast({
@@ -484,7 +489,8 @@ export default function TrainerNutrition() {
 
     const finalData = {
       ...data,
-      comidas: comidasArray
+      comidas: comidasArray,
+      creadoPor: user?.id || 999 // Asegurar que tenemos el ID del usuario
     };
 
     console.log("Datos finales a enviar:", finalData);
@@ -1291,7 +1297,23 @@ export default function TrainerNutrition() {
                           });
                           return;
                         }
-                        dietForm.handleSubmit(onSubmit)();
+                        
+                        // Validar formulario antes del envío
+                        const isValid = await dietForm.trigger();
+                        if (!isValid) {
+                          toast({
+                            title: "⚠️ Formulario incompleto",
+                            description: "Por favor completa todos los campos requeridos en el paso 1",
+                            variant: "destructive"
+                          });
+                          setCurrentStep(1); // Regresar al paso 1 para corregir errores
+                          return;
+                        }
+                        
+                        // Obtener datos del formulario y crear la dieta
+                        const formData = dietForm.getValues();
+                        console.log("Enviando datos del formulario:", formData);
+                        onSubmit(formData);
                       }
                     }}
                     disabled={createDietMutation.isPending && currentStep === totalSteps}
