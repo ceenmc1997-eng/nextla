@@ -1201,9 +1201,10 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Footer móvil moderno con mejor separación */}
+              {/* Footer móvil moderno con botones de navegación */}
               <div className="border-t bg-white p-4 flex-shrink-0 safe-area-inset-bottom">
                 <div className="flex gap-3">
+                  {/* Botón Anterior - solo aparece después del step 1 */}
                   {currentStep > 1 && (
                     <button
                       type="button"
@@ -1215,10 +1216,27 @@ export default function TrainerNutrition() {
                     </button>
                   )}
 
+                  {/* Botón Siguiente o Crear según el step */}
                   {currentStep < totalSteps ? (
                     <button
                       type="button"
-                      onClick={() => setCurrentStep(prev => prev + 1)}
+                      onClick={() => {
+                        // Validaciones por step antes de avanzar
+                        if (currentStep === 1) {
+                          // Validar información básica
+                          const nombre = dietForm.getValues("nombre");
+                          const calorias = dietForm.getValues("objetivoCaloriasdiarias");
+                          if (!nombre || !calorias) {
+                            toast({
+                              title: "⚠️ Campos requeridos",
+                              description: "Por favor completa el nombre y objetivo calórico",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                        }
+                        setCurrentStep(prev => prev + 1);
+                      }}
                       className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2 min-h-[48px]"
                     >
                       Siguiente
@@ -1227,9 +1245,20 @@ export default function TrainerNutrition() {
                   ) : (
                     <button
                       type="button"
-                      onClick={() => dietForm.handleSubmit(onSubmit)()}
-                      disabled={createDietMutation.isPending || planSemanal.size === 0}
-                      className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
+                      onClick={() => {
+                        // Validar que hay al menos una comida en el plan
+                        if (planSemanal.size === 0) {
+                          toast({
+                            title: "⚠️ Plan incompleto",
+                            description: "Por favor agrega al menos una comida al plan semanal",
+                            variant: "destructive"
+                          });
+                          return;
+                        }
+                        dietForm.handleSubmit(onSubmit)();
+                      }}
+                      disabled={createDietMutation.isPending}
+                      className="flex-1 py-3 px-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
                     >
                       {createDietMutation.isPending ? (
                         <>
@@ -1245,13 +1274,31 @@ export default function TrainerNutrition() {
                     </button>
                   )}
 
+                  {/* Botón Cancelar */}
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[48px] min-w-[48px]"
+                    className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[48px] min-w-[48px] flex items-center justify-center"
+                    title="Cancelar"
                   >
                     <X className="h-4 w-4" />
                   </button>
+                </div>
+
+                {/* Indicador del step actual en el footer */}
+                <div className="flex justify-center mt-3">
+                  <div className="flex items-center gap-2">
+                    {Array.from({ length: totalSteps }, (_, i) => (
+                      <div
+                        key={i + 1}
+                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                          i + 1 <= currentStep
+                            ? "bg-purple-500"
+                            : "bg-gray-300"
+                        }`}
+                      />
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
