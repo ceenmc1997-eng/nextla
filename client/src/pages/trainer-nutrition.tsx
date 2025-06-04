@@ -311,7 +311,8 @@ export default function TrainerNutrition() {
       // Invalidar y refrescar la cache de dietas
       queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
       queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
-      resetForm();
+      // Resetear formulario completamente incluyendo el modo de edición
+      resetForm(true);
     },
     onError: (error: any) => {
       console.error("Error actualizando dieta en el cliente:", error);
@@ -361,16 +362,23 @@ export default function TrainerNutrition() {
   });
 
   // Funciones auxiliares
-  const resetForm = () => {
-    console.log("Reseteando formulario...");
+  const resetForm = (cancelarEdicion = true) => {
+    console.log("=== RESETEANDO FORMULARIO ===");
+    console.log("Cancelar edición:", cancelarEdicion);
     
     // Primero cerrar el modal
     setShowCreateDialog(false);
     
     // Luego resetear todos los estados en la próxima tick
     setTimeout(() => {
-      setIsEditMode(false);
-      setEditingDiet(null);
+      // Solo resetear modo de edición si se cancela explícitamente
+      if (cancelarEdicion) {
+        console.log("Cancelando modo de edición");
+        setIsEditMode(false);
+        setEditingDiet(null);
+      } else {
+        console.log("Manteniendo estado de edición");
+      }
       
       // Reset form con valores por defecto
       dietForm.reset({
@@ -819,8 +827,13 @@ export default function TrainerNutrition() {
     console.log("Datos finales a enviar:", finalData);
 
     // Verificar si estamos en modo edición
-    if (isEditMode && editingDiet && editingDiet.id) {
-      console.log("=== MODO EDICIÓN ===");
+    console.log("=== VERIFICANDO MODO ===");
+    console.log("isEditMode:", isEditMode);
+    console.log("editingDiet:", editingDiet);
+    console.log("editingDiet?.id:", editingDiet?.id);
+
+    if (isEditMode && editingDiet?.id) {
+      console.log("=== MODO EDICIÓN CONFIRMADO ===");
       console.log("Dieta a actualizar:", editingDiet);
       console.log("ID de la dieta:", editingDiet.id);
 
@@ -834,7 +847,8 @@ export default function TrainerNutrition() {
         id: editingDiet.id
       });
     } else {
-      console.log("=== MODO CREACIÓN ===");
+      console.log("=== MODO CREACIÓN CONFIRMADO ===");
+      console.log("Razón para creación:", !isEditMode ? "No está en modo edición" : "No hay ID de dieta");
 
       toast({
         title: "🔄 Procesando...",
@@ -848,17 +862,60 @@ export default function TrainerNutrition() {
   };
 
   const startEditDiet = (diet: any) => {
-    console.log("Iniciando edición de dieta:", diet);
+    console.log("=== INICIANDO EDICIÓN DE DIETA ===");
+    console.log("Dieta seleccionada para editar:", diet);
+    console.log("ID de la dieta:", diet.id);
     
-    // Primero resetear todo
-    resetForm();
-    
-    // Luego configurar el modo edición
+    // Configurar el modo edición ANTES de resetear
     setEditingDiet(diet);
     setIsEditMode(true);
-
-    // Cargar datos básicos en el formulario con un pequeño delay para asegurar el reset
+    
+    console.log("Estados de edición configurados:");
+    console.log("- setEditingDiet:", diet);
+    console.log("- setIsEditMode:", true);
+    
+    // Luego resetear solo los datos del formulario, no los estados de modo
     setTimeout(() => {
+      // Limpiar solo los campos del formulario
+      dietForm.reset({
+        nombre: "",
+        descripcion: "",
+        objetivoCaloriasdiarias: 2000
+      });
+      
+      setPlanSemanal(new Map());
+      setActiveDay(1);
+      setSelectedDays([]);
+      setActiveMealType("desayuno");
+      setCurrentStep(1);
+      
+      // Reset currentComida con todos los campos
+      const resetFields: any = {
+        tipo: "desayuno",
+        calorias: 0,
+        proteinas: 0,
+        carbohidratos: 0,
+        grasas: 0,
+        ingredientes: [],
+        nombre: "",
+        instrucciones: "",
+        dia: 1
+      };
+
+      // Limpiar campos específicos del plan completo
+      tiposComida.forEach(tipo => {
+        resetFields[`${tipo}_nombre`] = "";
+        resetFields[`${tipo}_calorias`] = 0;
+        resetFields[`${tipo}_proteinas`] = 0;
+        resetFields[`${tipo}_carbohidratos`] = 0;
+        resetFields[`${tipo}_grasas`] = 0;
+        resetFields[`${tipo}_ingredientes`] = "";
+        resetFields[`${tipo}_instrucciones`] = "";
+      });
+      
+      setCurrentComida(resetFields);
+
+      // Cargar datos de la dieta a editar
       dietForm.setValue("nombre", diet.nombre);
       dietForm.setValue("descripcion", diet.descripcion || "");
       dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
@@ -872,10 +929,6 @@ export default function TrainerNutrition() {
         });
       }
       setPlanSemanal(newPlan);
-
-      // SIEMPRE comenzar en el step 1 para modo edición
-      // Esto permite al usuario revisar la información básica antes de ir al plan
-      setCurrentStep(1);
       
       // Abrir el modal
       setShowCreateDialog(true);
@@ -885,8 +938,11 @@ export default function TrainerNutrition() {
         description: `Editando "${diet.nombre}". Puedes revisar la información básica y luego ir al plan semanal.`,
       });
       
-      console.log("Modo edición configurado - Step inicial:", 1);
-      console.log("Plan semanal cargado con", newPlan.size, "comidas");
+      console.log("=== CONFIGURACIÓN DE EDICIÓN COMPLETADA ===");
+      console.log("- Step inicial:", 1);
+      console.log("- Plan semanal cargado con", newPlan.size, "comidas");
+      console.log("- isEditMode debería ser:", true);
+      console.log("- editingDiet debería ser:", diet);
     }, 100);
   };
 
