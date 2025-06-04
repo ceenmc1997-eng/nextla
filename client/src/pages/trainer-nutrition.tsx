@@ -356,55 +356,52 @@ export default function TrainerNutrition() {
   const resetForm = () => {
     console.log("Reseteando formulario...");
     
-    // Primero cerrar el modal
+    // Cerrar el modal inmediatamente
     setShowCreateDialog(false);
     
-    // Luego resetear todos los estados en la próxima tick
-    setTimeout(() => {
-      setIsEditMode(false);
-      setEditingDiet(null);
-      
-      // Reset form con valores por defecto
-      dietForm.reset({
-        nombre: "",
-        descripcion: "",
-        objetivoCaloriasdiarias: 2000
-      });
-      
-      setPlanSemanal(new Map());
-      setActiveDay(1);
-      setSelectedDays([]);
-      setActiveMealType("desayuno");
-      setCurrentStep(1);
-      
-      // Reset currentComida con todos los campos
-      const resetFields: any = {
-        tipo: "desayuno",
-        calorias: 0,
-        proteinas: 0,
-        carbohidratos: 0,
-        grasas: 0,
-        ingredientes: [],
-        nombre: "",
-        instrucciones: "",
-        dia: 1
-      };
+    // Resetear todos los estados
+    setIsEditMode(false);
+    setEditingDiet(null);
+    setCurrentStep(1);
+    setActiveDay(1);
+    setSelectedDays([]);
+    setActiveMealType("desayuno");
+    setPlanSemanal(new Map());
+    
+    // Reset form con valores por defecto
+    dietForm.reset({
+      nombre: "",
+      descripcion: "",
+      objetivoCaloriasdiarias: 2000
+    });
+    
+    // Reset currentComida con todos los campos
+    const resetFields: any = {
+      tipo: "desayuno",
+      calorias: 0,
+      proteinas: 0,
+      carbohidratos: 0,
+      grasas: 0,
+      ingredientes: [],
+      nombre: "",
+      instrucciones: "",
+      dia: 1
+    };
 
-      // Limpiar campos específicos del plan completo
-      tiposComida.forEach(tipo => {
-        resetFields[`${tipo}_nombre`] = "";
-        resetFields[`${tipo}_calorias`] = 0;
-        resetFields[`${tipo}_proteinas`] = 0;
-        resetFields[`${tipo}_carbohidratos`] = 0;
-        resetFields[`${tipo}_grasas`] = 0;
-        resetFields[`${tipo}_ingredientes`] = "";
-        resetFields[`${tipo}_instrucciones`] = "";
-      });
-      
-      setCurrentComida(resetFields);
-      
-      console.log("Formulario reseteado completamente");
-    }, 100);
+    // Limpiar campos específicos del plan completo
+    tiposComida.forEach(tipo => {
+      resetFields[`${tipo}_nombre`] = "";
+      resetFields[`${tipo}_calorias`] = 0;
+      resetFields[`${tipo}_proteinas`] = 0;
+      resetFields[`${tipo}_carbohidratos`] = 0;
+      resetFields[`${tipo}_grasas`] = 0;
+      resetFields[`${tipo}_ingredientes`] = "";
+      resetFields[`${tipo}_instrucciones`] = "";
+    });
+    
+    setCurrentComida(resetFields);
+    
+    console.log("Formulario reseteado completamente");
   };
 
   const addIngrediente = () => {
@@ -676,40 +673,53 @@ export default function TrainerNutrition() {
   const startEditDiet = (diet: any) => {
     console.log("Iniciando edición de dieta:", diet);
     
-    // Primero resetear todo
-    resetForm();
-    
-    // Luego configurar el modo edición
-    setEditingDiet(diet);
+    // Configurar el modo edición primero
     setIsEditMode(true);
+    setEditingDiet(diet);
 
-    // Cargar datos básicos en el formulario con un pequeño delay para asegurar el reset
-    setTimeout(() => {
-      dietForm.setValue("nombre", diet.nombre);
-      dietForm.setValue("descripcion", diet.descripcion || "");
-      dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
+    // Resetear estados para una edición limpia
+    setCurrentStep(1);
+    setSelectedDays([]);
+    setActiveDay(1);
+    setActiveMealType("desayuno");
+    
+    // Resetear currentComida
+    setCurrentComida({
+      tipo: "desayuno",
+      calorias: 0,
+      proteinas: 0,
+      carbohidratos: 0,
+      grasas: 0,
+      ingredientes: [],
+      nombre: "",
+      instrucciones: "",
+      dia: 1
+    });
 
-      // Cargar plan semanal existente
-      const newPlan = new Map();
-      if (diet.comidas && Array.isArray(diet.comidas)) {
-        diet.comidas.forEach((comida: any) => {
-          const key = `${comida.dia}-${comida.tipo}`;
-          newPlan.set(key, comida);
-        });
-      }
-      setPlanSemanal(newPlan);
+    // Cargar datos básicos en el formulario
+    dietForm.reset({
+      nombre: diet.nombre,
+      descripcion: diet.descripcion || "",
+      objetivoCaloriasdiarias: diet.objetivoCaloriasdiarias
+    });
 
-      // Ir al paso 2 directamente si hay comidas, sino al paso 1
-      setCurrentStep(diet.comidas && diet.comidas.length > 0 ? 2 : 1);
-      
-      // Abrir el modal
-      setShowCreateDialog(true);
-
-      toast({
-        title: "✏️ Modo edición",
-        description: `Editando la dieta: ${diet.nombre}`,
+    // Cargar plan semanal existente
+    const newPlan = new Map();
+    if (diet.comidas && Array.isArray(diet.comidas)) {
+      diet.comidas.forEach((comida: any) => {
+        const key = `${comida.dia}-${comida.tipo}`;
+        newPlan.set(key, comida);
       });
-    }, 100);
+    }
+    setPlanSemanal(newPlan);
+
+    // Abrir el modal
+    setShowCreateDialog(true);
+
+    toast({
+      title: "✏️ Modo edición",
+      description: `Editando la dieta: ${diet.nombre}`,
+    });
   };
 
   const onSubmitAssign = (data: z.infer<typeof asignacionSchema>) => {
@@ -1785,7 +1795,7 @@ export default function TrainerNutrition() {
                   {/* Botón Siguiente - SIEMPRE VISIBLE */}
                   <button
                     type="button"
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       
@@ -1797,7 +1807,7 @@ export default function TrainerNutrition() {
                           console.log("Validando paso 1...");
                           
                           // Trigger form validation
-                          const isFormValid = dietForm.trigger();
+                          const isFormValid = await dietForm.trigger();
                           if (!isFormValid) {
                             console.log("Form validation failed");
                             return;
@@ -1859,7 +1869,7 @@ export default function TrainerNutrition() {
                         }
 
                         // Verificar que el formulario sea válido
-                        const isFormValid = dietForm.trigger();
+                        const isFormValid = await dietForm.trigger();
                         if (!isFormValid) {
                           console.log("Form validation failed on submit");
                           toast({
