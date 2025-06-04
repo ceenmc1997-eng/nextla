@@ -606,10 +606,10 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta - Mobile Optimized */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="p-0 gap-0" hideCloseButton={true}>
-            <div className="flex flex-col h-full bg-gray-50 w-full min-h-screen sm:min-h-[95vh]">
+          <DialogContent className="p-0 gap-0 max-w-full h-screen max-h-screen" hideCloseButton={true}>
+            <div className="flex flex-col h-full bg-gray-50 w-full">
               {/* Header móvil con diseño inspirado en la imagen */}
-              <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-10 flex-shrink-0">
+              <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-10 flex-shrink-0"></div>
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
@@ -1207,26 +1207,22 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Footer móvil moderno con botones de navegación */}
-              <div className="border-t bg-white p-4 flex-shrink-0 safe-area-inset-bottom">
+              {/* Footer móvil moderno con botones de navegación - SIEMPRE VISIBLE */}
+              <div className="border-t bg-white p-4 flex-shrink-0 sticky bottom-0 z-50 shadow-lg">
                 <div className="flex gap-3">
-                  {/* Botón Anterior - siempre visible cuando sea apropiado */}
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep(prev => prev - 1)}
-                    disabled={currentStep === 1}
-                    className={`py-3 px-4 border rounded-lg font-medium transition-colors flex items-center justify-center gap-2 min-h-[48px] ${
-                      currentStep > 1 
-                        ? "flex-1 border-gray-300 text-gray-700 hover:bg-gray-50" 
-                        : "px-4 border-gray-200 text-gray-400 cursor-not-allowed bg-gray-50"
-                    }`}
-                    style={{ opacity: currentStep === 1 ? 0.5 : 1 }}
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                    Anterior
-                  </button>
+                  {/* Botón Anterior */}
+                  {currentStep > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentStep(prev => prev - 1)}
+                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 min-h-[48px]"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Anterior
+                    </button>
+                  )}
 
-                  {/* Botón Siguiente - siempre visible */}
+                  {/* Botón Siguiente - SIEMPRE VISIBLE */}
                   <button
                     type="button"
                     onClick={async () => {
@@ -1283,7 +1279,7 @@ export default function TrainerNutrition() {
                       }
                     }}
                     disabled={createDietMutation.isPending && currentStep === totalSteps}
-                    className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[48px] ${
+                    className={`${currentStep > 1 ? 'flex-1' : 'flex-[2]'} py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[48px] ${
                       currentStep < totalSteps 
                         ? "bg-gradient-to-r from-purple-500 to-teal-400 text-white hover:from-purple-600 hover:to-teal-500"
                         : "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -1309,7 +1305,7 @@ export default function TrainerNutrition() {
                     )}
                   </button>
 
-                  {/* Botón Cancelar - siempre visible */}
+                  {/* Botón Cancelar */}
                   <button
                     type="button"
                     onClick={resetForm}
