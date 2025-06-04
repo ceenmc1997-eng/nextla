@@ -265,7 +265,8 @@ export default function TrainerNutrition() {
 
   const updateDietMutation = useMutation({
     mutationFn: async (data: InsertDieta & { id: number }) => {
-      console.log("Actualizando dieta:", data);
+      console.log("Actualizando dieta con ID:", data.id);
+      console.log("Datos a enviar:", data);
 
       const response = await fetch(`/api/dietas/${data.id}`, {
         method: "PUT",
@@ -273,28 +274,39 @@ export default function TrainerNutrition() {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify(data)
+        body: JSON.stringify({
+          nombre: data.nombre,
+          descripcion: data.descripcion,
+          objetivoCaloriasdiarias: data.objetivoCaloriasdiarias,
+          comidas: data.comidas
+        })
       });
+
+      console.log("Respuesta del servidor:", response.status);
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        console.error("Error del servidor:", errorData);
         throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`);
       }
 
-      return response.json();
+      const result = await response.json();
+      console.log("Respuesta exitosa:", result);
+      return result;
     },
-    onSuccess: (updatedDiet) => {
+    onSuccess: (result) => {
+      console.log("Dieta actualizada exitosamente en el cliente:", result);
       toast({
         title: "✅ Dieta actualizada",
         description: "La dieta ha sido actualizada exitosamente"
       });
+      // Invalidar y refrescar la cache de dietas
       queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
       queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
       resetForm();
-      console.log("Dieta actualizada exitosamente:", updatedDiet);
     },
     onError: (error: any) => {
-      console.error("Error updating diet:", error);
+      console.error("Error actualizando dieta en el cliente:", error);
       toast({
         title: "❌ Error",
         description: error.message || "No se pudo actualizar la dieta",
@@ -596,6 +608,10 @@ export default function TrainerNutrition() {
 
     // Mostrar mensaje de procesamiento
     if (isEditMode && editingDiet) {
+      console.log("Modo edición detectado - Dieta a actualizar:", editingDiet);
+      console.log("Datos finales para actualización:", finalData);
+      console.log("ID de la dieta a actualizar:", editingDiet.id);
+
       toast({
         title: "🔄 Procesando...",
         description: "Actualizando la dieta. Por favor espera.",
@@ -606,6 +622,8 @@ export default function TrainerNutrition() {
         id: editingDiet.id
       });
     } else {
+      console.log("Modo creación - Datos finales para nueva dieta:", finalData);
+
       toast({
         title: "🔄 Procesando...",
         description: "Creando la dieta semanal. Por favor espera.",
@@ -2090,8 +2108,7 @@ export default function TrainerNutrition() {
                             headers: {
                               "Content-Type": "application/json",
                             },
-```text
- credentials: "include",
+                            credentials: "include",
                             body: JSON.stringify({
                               usuarioId,
                               dietaId: selectedDiet?.id,
