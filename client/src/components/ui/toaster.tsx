@@ -26,10 +26,10 @@ export function Toaster() {
   }
 
   return (
-    <ToastProvider>
+    <ToastProvider duration={2000}>
       {toasts.map(function ({ id, title, description, action, variant, ...props }) {
         return (
-          <Toast key={id} variant={variant} {...props}>
+          <Toast key={id} variant={variant} duration={2000} {...props}>
             <div className="flex items-start space-x-3 flex-1">
               <div className="flex-shrink-0 mt-0.5">
                 {getIcon(variant as string)}

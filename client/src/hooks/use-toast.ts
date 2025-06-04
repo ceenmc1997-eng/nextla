@@ -161,6 +161,13 @@ function toast({ ...props }: Toast) {
     },
   })
 
+  // Auto-dismiss after 2 seconds if not specified otherwise
+  if (props.duration !== Infinity) {
+    setTimeout(() => {
+      dismiss()
+    }, props.duration || TOAST_REMOVE_DELAY)
+  }
+
   return {
     id: id,
     dismiss,
