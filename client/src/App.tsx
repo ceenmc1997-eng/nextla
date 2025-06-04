@@ -12,7 +12,7 @@ import Dashboard from "@/pages/dashboard";
 import TrainerDashboard from "@/pages/trainer-dashboard";
 import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
 import TrainerUsersPage from "@/pages/trainer-users";
-import TrainerNutrition from "@/pages/trainer-nutrition";
+import TrainerNutritionFixed from "@/pages/trainer-nutrition-fixed";
 import TrainerExercises from "@/pages/trainer-exercises";
 import TrainerProgress from "@/pages/trainer-progress";
 import ExtendedRegistration from "@/pages/extended-registration";
@@ -46,8 +46,8 @@ function Router() {
 
       <ProtectedRoute path="/trainer" component={TrainerDashboardSimple} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
-      <ProtectedRoute path="/trainer/nutrition-plans" component={TrainerNutrition} />
-      <ProtectedRoute path="/trainer/nutrition" component={TrainerNutrition} />
+      <ProtectedRoute path="/trainer/nutrition-plans" component={TrainerNutritionFixed} />
+      <ProtectedRoute path="/trainer/nutrition" component={TrainerNutritionFixed} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutines} />
       <ProtectedRoute path="/trainer/exercises" component={TrainerExercises} />
       <ProtectedRoute path="/trainer/progress" component={TrainerProgress} />
