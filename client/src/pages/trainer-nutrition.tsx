@@ -2591,28 +2591,28 @@ export default function TrainerNutrition() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog de confirmación profesional para edición de días - Diseño mejorado */}
+        {/* Dialog de confirmación profesional para edición de días - Diseño móvil optimizado */}
         <Dialog open={showEditConfirmDialog} onOpenChange={setShowEditConfirmDialog}>
-          <DialogContent className="max-w-md sm:max-w-2xl p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-3xl">
-            {/* Header con gradiente profesional */}
-            <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-6 text-white relative overflow-hidden">
+          <DialogContent className="max-w-[95vw] max-h-[95vh] sm:max-w-2xl p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-2xl sm:rounded-3xl">
+            {/* Header con gradiente profesional optimizado para móviles */}
+            <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-4 sm:p-6 text-white relative overflow-hidden">
               {/* Efectos decorativos de fondo */}
               <div className="absolute inset-0 opacity-20">
-                <div className="absolute top-4 right-4 w-24 h-24 bg-white rounded-full blur-3xl"></div>
-                <div className="absolute bottom-2 left-2 w-16 h-16 bg-pink-200 rounded-full blur-2xl"></div>
-                <div className="absolute top-1/2 left-1/3 w-8 h-8 bg-indigo-200 rounded-full blur-xl"></div>
+                <div className="absolute top-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-full blur-3xl"></div>
+                <div className="absolute bottom-2 left-2 w-12 h-12 sm:w-16 sm:h-16 bg-pink-200 rounded-full blur-2xl"></div>
+                <div className="absolute top-1/2 left-1/3 w-6 h-6 sm:w-8 sm:h-8 bg-indigo-200 rounded-full blur-xl"></div>
               </div>
 
               {/* Contenido del header */}
               <div className="relative z-10">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                      <AlertCircle className="h-7 w-7 text-white" />
+                <div className="flex items-start justify-between mb-3 sm:mb-4">
+                  <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
+                    <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                      <AlertCircle className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
                     </div>
-                    <div>
-                      <h3 className="text-xl font-bold mb-1">🎯 Decisión Inteligente Requerida</h3>
-                      <p className="text-white/90 text-sm">Sistema de edición avanzada detectado</p>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🎯 Decisión Inteligente Requerida</h3>
+                      <p className="text-white/90 text-xs sm:text-sm">Sistema de edición avanzada detectado</p>
                     </div>
                   </div>
                   <button
@@ -2620,14 +2620,14 @@ export default function TrainerNutrition() {
                       setShowEditConfirmDialog(false);
                       setEditConfirmData(null);
                     }}
-                    className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur transition-all duration-200"
+                    className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur transition-all duration-200 flex-shrink-0 ml-2"
                   >
                     <X className="w-4 h-4 text-white" />
                   </button>
                 </div>
 
-                <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 border border-white/20">
-                  <p className="text-white/95 text-sm leading-relaxed">
+                <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
+                  <p className="text-white/95 text-xs sm:text-sm leading-relaxed">
                     <span className="font-semibold">Situación detectada:</span> Estás editando un día que ya contiene comidas programadas y existen otros días con planes nutricionales activos en el sistema.
                   </p>
                 </div>
@@ -2635,38 +2635,42 @@ export default function TrainerNutrition() {
             </div>
 
             {editConfirmData && (
-              <div className="p-6 bg-gray-50">
-                <div className="space-y-6">
-                  {/* Análisis de la situación actual */}
-                  <div className="grid md:grid-cols-2 gap-4">
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50" style={{
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain',
+                maxHeight: 'calc(95vh - 180px)'
+              }}>
+                <div className="space-y-4 sm:space-y-6">
+                  {/* Análisis de la situación actual - Stack en móvil */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                     {/* Día en edición */}
-                    <div className="bg-white rounded-2xl p-5 border border-blue-200 shadow-lg hover:shadow-xl transition-all duration-300">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-                          <span className="text-white font-bold text-lg">{editConfirmData.diaEditado}</span>
+                    <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 border border-blue-200 shadow-lg">
+                      <div className="flex items-center gap-3 mb-3 sm:mb-4">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                          <span className="text-white font-bold text-sm sm:text-lg">{editConfirmData.diaEditado}</span>
                         </div>
-                        <div>
-                          <h4 className="font-bold text-gray-900 text-lg">
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-bold text-gray-900 text-base sm:text-lg truncate">
                             {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}
                           </h4>
-                          <p className="text-blue-600 text-sm font-medium">📝 Día en edición activa</p>
+                          <p className="text-blue-600 text-xs sm:text-sm font-medium">📝 Día en edición activa</p>
                         </div>
                       </div>
                       <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
-                        <p className="text-blue-800 text-sm font-medium mb-1">Estado actual:</p>
-                        <p className="text-blue-700 text-xs">Este día contiene comidas que estás modificando ahora mismo</p>
+                        <p className="text-blue-800 text-xs sm:text-sm font-medium mb-1">Estado actual:</p>
+                        <p className="text-blue-700 text-xs leading-relaxed">Este día contiene comidas que estás modificando ahora mismo</p>
                       </div>
                     </div>
 
                     {/* Otros días afectados */}
-                    <div className="bg-white rounded-2xl p-5 border border-purple-200 shadow-lg hover:shadow-xl transition-all duration-300">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-lg">
-                          <Calendar className="h-6 w-6 text-white" />
+                    <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 border border-purple-200 shadow-lg">
+                      <div className="flex items-center gap-3 mb-3 sm:mb-4">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg flex-shrink-0">
+                          <Calendar className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                         </div>
-                        <div>
-                          <h4 className="font-bold text-gray-900 text-lg">Otros días activos</h4>
-                          <p className="text-purple-600 text-sm font-medium">⚡ {editConfirmData.otrosDiasConComidas.length} días con comidas</p>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-bold text-gray-900 text-base sm:text-lg">Otros días activos</h4>
+                          <p className="text-purple-600 text-xs sm:text-sm font-medium">⚡ {editConfirmData.otrosDiasConComidas.length} días con comidas</p>
                         </div>
                       </div>
                       <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
@@ -2674,25 +2678,25 @@ export default function TrainerNutrition() {
                           {editConfirmData.otrosDiasConComidas.map(diaId => {
                             const dia = diasSemana.find(d => d.id === diaId);
                             return (
-                              <span key={diaId} className="bg-purple-100 text-purple-800 px-2.5 py-1 rounded-full text-xs font-semibold border border-purple-200">
-                                {dia?.nombre}
+                              <span key={diaId} className="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-semibold border border-purple-200">
+                                {dia?.nombre?.slice(0, 3)}
                               </span>
                             );
                           })}
                         </div>
-                        <p className="text-purple-700 text-xs">Días que también tienen comidas programadas</p>
+                        <p className="text-purple-700 text-xs leading-relaxed">Días que también tienen comidas programadas</p>
                       </div>
                     </div>
                   </div>
 
-                  {/* Opciones de acción con diseño premium */}
-                  <div className="space-y-4">
-                    <div className="text-center mb-6">
-                      <h4 className="font-bold text-gray-900 text-xl mb-2">🎛️ Opciones de Aplicación Inteligente</h4>
-                      <p className="text-gray-600 text-sm">Elige cómo quieres que el sistema aplique tus cambios nutricionales</p>
+                  {/* Opciones de acción con diseño premium móvil */}
+                  <div className="space-y-3 sm:space-y-4">
+                    <div className="text-center mb-4 sm:mb-6">
+                      <h4 className="font-bold text-gray-900 text-lg sm:text-xl mb-1 sm:mb-2">🎛️ Opciones de Aplicación Inteligente</h4>
+                      <p className="text-gray-600 text-xs sm:text-sm">Elige cómo quieres que el sistema aplique tus cambios nutricionales</p>
                     </div>
                     
-                    <div className="grid gap-4">
+                    <div className="space-y-3 sm:space-y-4">
                       {/* Opción 1: Aplicar solo al día específico */}
                       <button
                         onClick={() => {
@@ -2700,29 +2704,29 @@ export default function TrainerNutrition() {
                           setShowEditConfirmDialog(false);
                           setEditConfirmData(null);
                         }}
-                        className="group relative p-6 bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border-2 border-emerald-200 hover:border-emerald-400 rounded-2xl text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.02] overflow-hidden"
+                        className="group relative w-full p-4 sm:p-6 bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border-2 border-emerald-200 hover:border-emerald-400 rounded-xl sm:rounded-2xl text-left transition-all duration-300 hover:shadow-xl overflow-hidden"
                       >
                         {/* Efecto de brillo al hover */}
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-10 bg-gradient-to-r from-emerald-400 to-teal-400 transition-opacity duration-300"></div>
                         
-                        <div className="relative z-10 flex items-start gap-4">
-                          <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                            <Check className="h-6 w-6 text-white" />
+                        <div className="relative z-10 flex items-start gap-3 sm:gap-4">
+                          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <Check className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                           </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <h5 className="font-bold text-emerald-900 text-lg">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
+                              <h5 className="font-bold text-emerald-900 text-base sm:text-lg">
                                 Aplicación Específica
                               </h5>
-                              <span className="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-bold border border-emerald-200">
+                              <span className="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs font-bold border border-emerald-200 self-start">
                                 RECOMENDADO
                               </span>
                             </div>
-                            <p className="text-emerald-800 text-sm mb-3 leading-relaxed">
+                            <p className="text-emerald-800 text-xs sm:text-sm mb-2 sm:mb-3 leading-relaxed">
                               Solo aplicar cambios al <span className="font-semibold">{diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}</span>. Los otros días mantendrán sus comidas actuales intactas.
                             </p>
                             <div className="flex items-center gap-2 text-emerald-700">
-                              <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                              <div className="w-2 h-2 bg-emerald-500 rounded-full flex-shrink-0"></div>
                               <span className="text-xs font-semibold">Edición precisa y controlada</span>
                             </div>
                           </div>
@@ -2736,29 +2740,29 @@ export default function TrainerNutrition() {
                           setShowEditConfirmDialog(false);
                           setEditConfirmData(null);
                         }}
-                        className="group relative p-6 bg-gradient-to-r from-orange-50 via-red-50 to-pink-50 border-2 border-orange-200 hover:border-orange-400 rounded-2xl text-left transition-all duration-300 hover:shadow-xl hover:scale-[1.02] overflow-hidden"
+                        className="group relative w-full p-4 sm:p-6 bg-gradient-to-r from-orange-50 via-red-50 to-pink-50 border-2 border-orange-200 hover:border-orange-400 rounded-xl sm:rounded-2xl text-left transition-all duration-300 hover:shadow-xl overflow-hidden"
                       >
                         {/* Efecto de brillo al hover */}
                         <div className="absolute inset-0 opacity-0 group-hover:opacity-10 bg-gradient-to-r from-orange-400 to-red-400 transition-opacity duration-300"></div>
                         
-                        <div className="relative z-10 flex items-start gap-4">
-                          <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                            <Users className="h-6 w-6 text-white" />
+                        <div className="relative z-10 flex items-start gap-3 sm:gap-4">
+                          <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                            <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
                           </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-2 mb-2">
-                              <h5 className="font-bold text-orange-900 text-lg">
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 mb-2">
+                              <h5 className="font-bold text-orange-900 text-base sm:text-lg">
                                 Aplicación Masiva
                               </h5>
-                              <span className="bg-orange-100 text-orange-700 px-2.5 py-1 rounded-full text-xs font-bold border border-orange-200">
+                              <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded-full text-xs font-bold border border-orange-200 self-start">
                                 CUIDADO
                               </span>
                             </div>
-                            <p className="text-orange-800 text-sm mb-3 leading-relaxed">
+                            <p className="text-orange-800 text-xs sm:text-sm mb-2 sm:mb-3 leading-relaxed">
                               Aplicar a <span className="font-semibold">TODOS los días con comidas</span>: {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre} + {editConfirmData.otrosDiasConComidas.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}
                             </p>
                             <div className="flex items-center gap-2 text-orange-700">
-                              <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                              <div className="w-2 h-2 bg-orange-500 rounded-full flex-shrink-0"></div>
                               <span className="text-xs font-semibold">Sobrescribirá {editConfirmData.otrosDiasConComidas.length + 1} días completos</span>
                             </div>
                           </div>
@@ -2768,40 +2772,40 @@ export default function TrainerNutrition() {
                   </div>
 
                   {/* Panel informativo mejorado */}
-                  <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
-                    <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                        <span className="text-white text-sm font-bold">💡</span>
+                  <div className="bg-white rounded-xl sm:rounded-2xl p-4 sm:p-5 border border-gray-200 shadow-sm">
+                    <div className="flex items-start gap-3 sm:gap-4">
+                      <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0">
+                        <span className="text-white text-xs sm:text-sm font-bold">💡</span>
                       </div>
-                      <div>
-                        <h6 className="font-bold text-gray-900 mb-2">Información del Sistema Inteligente</h6>
-                        <div className="space-y-2 text-sm text-gray-700">
+                      <div className="flex-1 min-w-0">
+                        <h6 className="font-bold text-gray-900 mb-2 text-sm sm:text-base">Información del Sistema Inteligente</h6>
+                        <div className="space-y-1.5 sm:space-y-2 text-xs sm:text-sm text-gray-700">
                           <div className="flex items-start gap-2">
                             <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                            <span>Esta decisión <span className="font-medium">solo afecta la aplicación actual</span> de tus cambios</span>
+                            <span className="leading-relaxed">Esta decisión <span className="font-medium">solo afecta la aplicación actual</span> de tus cambios</span>
                           </div>
                           <div className="flex items-start gap-2">
                             <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                            <span>Puedes <span className="font-medium">seguir editando días individuales</span> en cualquier momento</span>
+                            <span className="leading-relaxed">Puedes <span className="font-medium">seguir editando días individuales</span> en cualquier momento</span>
                           </div>
                           <div className="flex items-start gap-2">
                             <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                            <span>Los cambios <span className="font-medium">se pueden revertir</span> editando cada día por separado</span>
+                            <span className="leading-relaxed">Los cambios <span className="font-medium">se pueden revertir</span> editando cada día por separado</span>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Botón de cancelar rediseñado */}
-                  <div className="flex justify-center pt-4">
+                  {/* Botón de cancelar rediseñado - móvil optimizado */}
+                  <div className="flex justify-center pt-2 sm:pt-4 pb-2">
                     <Button
                       variant="outline"
                       onClick={() => {
                         setShowEditConfirmDialog(false);
                         setEditConfirmData(null);
                       }}
-                      className="px-8 py-3 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-medium rounded-xl transition-all duration-200 hover:shadow-md"
+                      className="w-full sm:w-auto px-6 sm:px-8 py-3 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-medium rounded-lg sm:rounded-xl transition-all duration-200 hover:shadow-md"
                     >
                       <X className="h-4 w-4 mr-2" />
                       Cancelar y volver
