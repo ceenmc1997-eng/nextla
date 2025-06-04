@@ -1784,7 +1784,7 @@ export default function TrainerNutrition() {
                   {/* Botón Siguiente - SIEMPRE VISIBLE */}
                   <button
                     type="button"
-                    onClick={async (e) => {
+                    onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
 
@@ -1795,14 +1795,7 @@ export default function TrainerNutrition() {
                         if (currentStep === 1) {
                           console.log("Validando paso 1...");
 
-                          // Trigger form validation
-                          const isFormValid = await dietForm.trigger();
-                          if (!isFormValid) {
-                            console.log("Form validation failed");
-                            return;
-                          }
-
-                          // Validaciones adicionales específicas
+                          // Validaciones directas sin await
                           const formValues = dietForm.getValues();
                           console.log("Form values:", formValues);
 
@@ -1818,7 +1811,7 @@ export default function TrainerNutrition() {
                           if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
                             toast({
                               title: "⚠️ Campo requerido",
-                              description: "Por favor ingresa un objetivo calórico válido",
+                              description: "Por favor ingresa un objetivo calórico válido (mayor a 0)",
                               variant: "destructive"
                             });
                             return;
@@ -1857,10 +1850,9 @@ export default function TrainerNutrition() {
                           return;
                         }
 
-                        // Verificar que el formulario sea válido
-                        const isFormValid = await dietForm.trigger();
-                        if (!isFormValid) {
-                          console.log("Form validation failed on submit");
+                        // Validación final directa
+                        const formData = dietForm.getValues();
+                        if (!formData.nombre || formData.nombre.trim() === "" || !formData.objetivoCaloriasdiarias || formData.objetivoCaloriasdiarias <= 0) {
                           toast({
                             title: "⚠️ Formulario incompleto",
                             description: "Por favor completa todos los campos requeridos",
@@ -1869,8 +1861,6 @@ export default function TrainerNutrition() {
                           return;
                         }
 
-                        // Obtener datos del formulario y crear/actualizar la dieta
-                        const formData = dietForm.getValues();
                         console.log("Enviando datos del formulario:", formData);
                         console.log("Modo edición:", isEditMode);
 
