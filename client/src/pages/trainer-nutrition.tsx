@@ -520,7 +520,7 @@ export default function TrainerNutrition() {
 
     toast({
       title: "✅ Plan asignado",
-      description: `Se han creado ${comidasCreadas} comidas para: ${diasTexto}`
+      description: `Se han creado ${comidasCreadas} comidas para: ${diasTexto}. Ahora puedes ver los días marcados y continuar editando o crear nuevos días.`
     });
   };
 
@@ -1371,8 +1371,8 @@ export default function TrainerNutrition() {
                                     key={dia.id}
                                     type="button"
                                     onClick={() => {
-                                      // Si está en modo edición y el día tiene comidas, cargar para editar
-                                      if (isEditMode && tieneComidas) {
+                                      // Si el día tiene comidas (en cualquier modo), cargar para editar
+                                      if (tieneComidas) {
                                         setActiveDay(dia.id);
                                         setSelectedDays([dia.id]);
                                         // Cargar datos existentes para edición
@@ -1404,13 +1404,13 @@ export default function TrainerNutrition() {
                                     className={`relative p-3 rounded-lg text-center transition-all group ${
                                       selectedDays.includes(dia.id)
                                         ? "bg-purple-500 text-white shadow-lg transform scale-105"
-                                        : tieneComidas && isEditMode
+                                        : tieneComidas
                                         ? "bg-gradient-to-br from-blue-100 to-blue-200 border-2 border-blue-400 text-blue-800 hover:border-blue-500 hover:shadow-md cursor-pointer"
                                         : "bg-white border border-gray-200 text-gray-700 hover:border-purple-300 hover:bg-purple-50"
                                     }`}
                                   >
-                                    {/* Indicador de día con comidas - más prominente */}
-                                    {tieneComidas && isEditMode && (
+                                    {/* Indicador de día con comidas - visible siempre */}
+                                    {tieneComidas && (
                                       <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
                                         <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
                                       </div>
@@ -1426,8 +1426,8 @@ export default function TrainerNutrition() {
                                       </div>
                                     )}
 
-                                    {/* Info adicional para días con comidas en modo edición */}
-                                    {tieneComidas && isEditMode && !selectedDays.includes(dia.id) && (
+                                    {/* Info adicional para días con comidas */}
+                                    {tieneComidas && !selectedDays.includes(dia.id) && (
                                       <div className="mt-1 space-y-1">
                                         <div className="w-2 h-2 bg-blue-600 rounded-full mx-auto"></div>
                                         <div className="text-[8px] text-blue-700 font-medium">{comidasDelDia.length}</div>
@@ -1435,7 +1435,7 @@ export default function TrainerNutrition() {
                                     )}
 
                                     {/* Tooltip hover para días con comidas */}
-                                    {tieneComidas && isEditMode && (
+                                    {tieneComidas && (
                                       <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap z-10">
                                         {comidasDelDia.length} comidas • {totalCalorias} cal
                                         <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-2 border-transparent border-t-gray-900"></div>
@@ -1446,30 +1446,28 @@ export default function TrainerNutrition() {
                               })}
                             </div>
 
-                            {/* Leyenda mejorada para modo edición */}
-                            {isEditMode && (
-                              <div className="mt-4 p-3 bg-white rounded-lg border border-gray-200">
-                                <div className="flex items-center gap-6 text-xs text-gray-600 flex-wrap">
-                                  <div className="flex items-center gap-2">
-                                    <div className="relative">
-                                      <div className="w-4 h-4 bg-gradient-to-br from-blue-100 to-blue-200 border border-blue-400 rounded"></div>
-                                      <div className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></div>
-                                    </div>
-                                    <span>Día con comidas (clic para editar)</span>
+                            {/* Leyenda mejorada */}
+                            <div className="mt-4 p-3 bg-white rounded-lg border border-gray-200">
+                              <div className="flex items-center gap-6 text-xs text-gray-600 flex-wrap">
+                                <div className="flex items-center gap-2">
+                                  <div className="relative">
+                                    <div className="w-4 h-4 bg-gradient-to-br from-blue-100 to-blue-200 border border-blue-400 rounded"></div>
+                                    <div className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></div>
                                   </div>
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 bg-purple-500 rounded flex items-center justify-center">
-                                      <Check className="h-2 w-2 text-white" />
-                                    </div>
-                                    <span>Día seleccionado para edición</span>
+                                  <span>Día con comidas (clic para {isEditMode ? 'editar' : 'ver/editar'})</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-4 h-4 bg-purple-500 rounded flex items-center justify-center">
+                                    <Check className="h-2 w-2 text-white" />
                                   </div>
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 border border-gray-300 rounded bg-white"></div>
-                                    <span>Día vacío (clic para crear)</span>
-                                  </div>
+                                  <span>Día seleccionado</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-4 h-4 border border-gray-300 rounded bg-white"></div>
+                                  <span>Día vacío (clic para crear)</span>
                                 </div>
                               </div>
-                            )}
+                            </div>
 
                             {selectedDays.length > 0 && (
                               <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
@@ -1642,8 +1640,36 @@ export default function TrainerNutrition() {
                             </div>
                           )}
 
-                          {/* Mensaje cuando no hay días seleccionados */}
-                          {selectedDays.length === 0 && (
+                          {/* Plan summary cuando hay comidas creadas */}
+                          {selectedDays.length === 0 && planSemanal.size > 0 && (
+                            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
+                              <h4 className="font-semibold text-green-900 mb-4 flex items-center gap-2">
+                                <CheckCircle className="h-5 w-5" />
+                                Plan Nutricional Creado
+                              </h4>
+                              <div className="grid grid-cols-2 gap-4 mb-4">
+                                <div className="text-center p-3 bg-white rounded-lg">
+                                  <div className="text-2xl font-bold text-green-600">{planSemanal.size}</div>
+                                  <div className="text-sm text-green-700">Comidas programadas</div>
+                                </div>
+                                <div className="text-center p-3 bg-white rounded-lg">
+                                  <div className="text-2xl font-bold text-green-600">
+                                    {new Set(Array.from(planSemanal.values()).map(c => c.dia)).size}
+                                  </div>
+                                  <div className="text-sm text-green-700">Días con comidas</div>
+                                </div>
+                              </div>
+                              <div className="text-sm text-green-800 space-y-2">
+                                <p>• Los días con comidas aparecen marcados con un punto verde</p>
+                                <p>• Haz clic en cualquier día marcado para ver y editar sus comidas</p>
+                                <p>• Puedes continuar agregando comidas a días vacíos</p>
+                                <p>• Cuando termines, procede al siguiente paso para finalizar</p>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Mensaje cuando no hay días seleccionados ni comidas creadas */}
+                          {selectedDays.length === 0 && planSemanal.size === 0 && (
                             <div className="text-center py-12">
                               <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <Calendar className="h-8 w-8 text-gray-400" />
