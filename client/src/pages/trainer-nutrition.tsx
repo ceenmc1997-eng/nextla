@@ -355,10 +355,10 @@ export default function TrainerNutrition() {
   // Funciones auxiliares
   const resetForm = () => {
     console.log("Reseteando formulario...");
-    
+
     // Cerrar el modal inmediatamente
     setShowCreateDialog(false);
-    
+
     // Resetear todos los estados
     setIsEditMode(false);
     setEditingDiet(null);
@@ -367,14 +367,14 @@ export default function TrainerNutrition() {
     setSelectedDays([]);
     setActiveMealType("desayuno");
     setPlanSemanal(new Map());
-    
+
     // Reset form con valores por defecto
     dietForm.reset({
       nombre: "",
       descripcion: "",
       objetivoCaloriasdiarias: 2000
     });
-    
+
     // Reset currentComida con todos los campos
     const resetFields: any = {
       tipo: "desayuno",
@@ -398,9 +398,9 @@ export default function TrainerNutrition() {
       resetFields[`${tipo}_ingredientes`] = "";
       resetFields[`${tipo}_instrucciones`] = "";
     });
-    
+
     setCurrentComida(resetFields);
-    
+
     console.log("Formulario reseteado completamente");
   };
 
@@ -647,32 +647,21 @@ export default function TrainerNutrition() {
       console.log("Dieta a actualizar:", editingDiet);
       console.log("ID de la dieta:", editingDiet.id);
 
-      toast({
-        title: "🔄 Procesando...",
-        description: "Actualizando la dieta. Por favor espera.",
-      });
-
       updateDietMutation.mutate({
         ...finalData,
         id: editingDiet.id
       });
     } else {
       console.log("=== MODO CREACIÓN ===");
-
-      toast({
-        title: "🔄 Procesando...",
-        description: "Creando la dieta semanal. Por favor espera.",
-      });
-
       createDietMutation.mutate(finalData);
     }
-    
+
     console.log("=== FIN onSubmit ===");
   };
 
   const startEditDiet = (diet: any) => {
     console.log("Iniciando edición de dieta:", diet);
-    
+
     // Configurar el modo edición primero
     setIsEditMode(true);
     setEditingDiet(diet);
@@ -682,7 +671,7 @@ export default function TrainerNutrition() {
     setSelectedDays([]);
     setActiveDay(1);
     setActiveMealType("desayuno");
-    
+
     // Resetear currentComida
     setCurrentComida({
       tipo: "desayuno",
@@ -1798,21 +1787,21 @@ export default function TrainerNutrition() {
                     onClick={async (e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      
+
                       console.log("Botón siguiente presionado - currentStep:", currentStep, "isEditMode:", isEditMode);
-                      
+
                       if (currentStep < totalSteps) {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
                           console.log("Validando paso 1...");
-                          
+
                           // Trigger form validation
                           const isFormValid = await dietForm.trigger();
                           if (!isFormValid) {
                             console.log("Form validation failed");
                             return;
                           }
-                          
+
                           // Validaciones adicionales específicas
                           const formValues = dietForm.getValues();
                           console.log("Form values:", formValues);
@@ -1837,10 +1826,10 @@ export default function TrainerNutrition() {
 
                           console.log("Step 1 validation passed, proceeding to step 2");
                         }
-                        
+
                         if (currentStep === 2) {
                           console.log("Validando paso 2...");
-                          
+
                           if (planSemanal.size === 0) {
                             toast({
                               title: "⚠️ Plan incompleto",
@@ -1849,15 +1838,15 @@ export default function TrainerNutrition() {
                             });
                             return;
                           }
-                          
+
                           console.log("Step 2 validation passed, proceeding to step 3");
                         }
-                        
+
                         console.log("Avanzando al siguiente paso:", currentStep + 1);
                         setCurrentStep(prev => prev + 1);
                       } else {
                         console.log("Último paso - procesando dieta...");
-                        
+
                         // Último paso - crear/actualizar dieta
                         if (planSemanal.size === 0) {
                           toast({
@@ -1884,7 +1873,7 @@ export default function TrainerNutrition() {
                         const formData = dietForm.getValues();
                         console.log("Enviando datos del formulario:", formData);
                         console.log("Modo edición:", isEditMode);
-                        
+
                         try {
                           onSubmit(formData);
                         } catch (error) {
