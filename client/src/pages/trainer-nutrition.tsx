@@ -684,171 +684,105 @@ export default function TrainerNutrition() {
       <MobileHeader user={user} />
 
       <main className="pb-20">
-        <div className="p-4">
+        {/* Header mejorado con saludo personalizado */}
+        <div className="bg-gray-50 px-4 pt-6 pb-4">
+          {/* Saludo personalizado */}
           <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-foreground">Planes Nutricionales</h1>
-              <p className="text-muted-foreground">Crea y asigna dietas semanales personalizadas</p>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
+                <span className="text-white font-bold text-lg">
+                  {user?.nombre?.charAt(0) || 'E'}
+                </span>
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">
+                  ¡Hola, {user?.nombre?.split(' ')[0] || 'Entrenador'}!
+                </h1>
+                <p className="text-gray-600">Buenos días</p>
+              </div>
             </div>
-            <Button onClick={() => setShowCreateDialog(true)} className="bg-primary">
-              <Plus className="h-4 w-4 mr-2" />
-              Nueva Dieta
+            <Button 
+              onClick={() => setShowCreateDialog(true)} 
+              className="bg-red-500 hover:bg-red-600 text-white rounded-full w-10 h-10 p-0 flex items-center justify-center"
+            >
+              <Plus className="h-5 w-5" />
             </Button>
           </div>
 
-          {/* Header Estadístico en Tiempo Real */}
-          <div className="mb-8">
-            <Card className="bg-gradient-to-br from-purple-50 via-teal-50 to-blue-50 border-0 shadow-xl overflow-hidden">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-600 to-teal-400 rounded-2xl flex items-center justify-center">
-                    <ChefHat className="w-6 h-6 text-white" />
+          {/* Card principal con gradiente y estadísticas */}
+          <div className="bg-gradient-to-r from-green-500 via-blue-500 to-blue-600 rounded-3xl p-6 text-white shadow-lg">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-2xl font-bold mb-2">Gestión Nutricional</h2>
+                <p className="text-white/90 text-base">Monitorea el avance de tus planes nutricionales</p>
+              </div>
+              <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
+                <ChefHat className="w-8 h-8 text-white" />
+              </div>
+            </div>
+
+            {/* Grid de estadísticas */}
+            <div className="grid grid-cols-3 gap-4">
+              {/* Total Dietas */}
+              <div className="bg-white/15 backdrop-blur rounded-2xl p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <Apple className="w-5 h-5 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-slate-900">Panel de Nutrición</h3>
-                    <p className="text-slate-600 text-sm">Estadísticas en tiempo real de tus planes nutricionales</p>
+                    <div className="text-xs text-white/80 font-medium">Total</div>
+                    <div className="text-xs text-white/70">Dietas</div>
                   </div>
                 </div>
+                <div className="text-3xl font-bold text-white">
+                  {dietas?.length || 0}
+                </div>
+              </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {/* Total de Dietas Creadas */}
-                  <div className="bg-white/80 backdrop-blur rounded-2xl p-4 border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center">
-                        <ChefHat className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="text-green-600 text-xs font-bold bg-green-50 px-2 py-1 rounded-full">
-                        +2
-                      </div>
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900 mb-1">{dietas?.length || 0}</div>
-                    <div className="text-slate-600 text-sm font-medium">Dietas Creadas</div>
-                    <div className="text-xs text-slate-500 mt-1">Total disponibles</div>
+              {/* Dietas Activas */}
+              <div className="bg-white/15 backdrop-blur rounded-2xl p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <Activity className="w-5 h-5 text-white" />
                   </div>
-
-                  {/* Comidas Programadas */}
-                  <div className="bg-white/80 backdrop-blur rounded-2xl p-4 border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
-                        <Utensils className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="text-blue-600 text-xs font-bold bg-blue-50 px-2 py-1 rounded-full">
-                        Activo
-                      </div>
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900 mb-1">
-                      {dietas ? dietas.reduce((total, dieta) => {
-                        try {
-                          const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
-                                         typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
-                          return total + comidas.length;
-                        } catch {
-                          return total;
-                        }
-                      }, 0) : 0}
-                    </div>
-                    <div className="text-slate-600 text-sm font-medium">Comidas Totales</div>
-                    <div className="text-xs text-slate-500 mt-1">En todos los planes</div>
-                  </div>
-
-                  {/* Promedio Calórico */}
-                  <div className="bg-white/80 backdrop-blur rounded-2xl p-4 border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
-                        <Target className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="text-orange-600 text-xs font-bold bg-orange-50 px-2 py-1 rounded-full">
-                        Cal
-                      </div>
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900 mb-1">
-                      {dietas && dietas.length > 0 
-                        ? Math.round(dietas.reduce((sum, dieta) => sum + (dieta.objetivoCaloriasdiarias || 0), 0) / dietas.length)
-                        : 0
-                      }
-                    </div>
-                    <div className="text-slate-600 text-sm font-medium">Promedio Calórico</div>
-                    <div className="text-xs text-slate-500 mt-1">Calorías por día</div>
-                  </div>
-
-                  {/* Planes Activos */}
-                  <div className="bg-white/80 backdrop-blur rounded-2xl p-4 border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300">
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-                        <TrendingUp className="w-5 h-5 text-white" />
-                      </div>
-                      <div className="text-purple-600 text-xs font-bold bg-purple-50 px-2 py-1 rounded-full">
-                        ✨
-                      </div>
-                    </div>
-                    <div className="text-2xl font-bold text-slate-900 mb-1">
-                      {dietas ? dietas.filter(d => d.comidas && 
-                        (Array.isArray(d.comidas) ? d.comidas.length > 0 : 
-                         (typeof d.comidas === 'string' && d.comidas !== '[]'))
-                      ).length : 0}
-                    </div>
-                    <div className="text-slate-600 text-sm font-medium">Planes Completos</div>
-                    <div className="text-xs text-slate-500 mt-1">Con comidas asignadas</div>
+                  <div>
+                    <div className="text-xs text-white/80 font-medium">Activas</div>
+                    <div className="text-xs text-white/70">Planes</div>
                   </div>
                 </div>
+                <div className="text-3xl font-bold text-white">
+                  {dietas ? dietas.filter(d => d.comidas && 
+                    (Array.isArray(d.comidas) ? d.comidas.length > 0 : 
+                     (typeof d.comidas === 'string' && d.comidas !== '[]'))
+                  ).length : 0}
+                </div>
+              </div>
 
-                {/* Información adicional simplificada */}
-                <div className="mt-6 pt-6 border-t border-white/30">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {/* Actividad Reciente */}
-                    <div className="bg-white/60 backdrop-blur rounded-xl p-4">
-                      <h4 className="font-semibold text-slate-800 mb-3 flex items-center gap-2">
-                        <Activity className="w-4 h-4 text-slate-600" />
-                        Actividad Reciente
-                      </h4>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                          <span className="text-xs text-slate-700">Planes actualizados</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                          <span className="text-xs text-slate-700">Nuevas asignaciones</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                          <span className="text-xs text-slate-700">Seguimiento activo</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Estado del Sistema */}
-                    <div className="bg-white/60 backdrop-blur rounded-xl p-4">
-                      <h4 className="font-semibold text-slate-800 mb-3 flex items-center gap-2">
-                        <CheckCircle className="w-4 h-4 text-green-600" />
-                        Estado del Sistema
-                      </h4>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-slate-700">Base de Datos</span>
-                          <div className="flex items-center gap-1">
-                            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                            <span className="text-xs text-green-600 font-medium">Activa</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-slate-700">Sincronización</span>
-                          <div className="flex items-center gap-1">
-                            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                            <span className="text-xs text-green-600 font-medium">En línea</span>
-                          </div>
-                        </div>
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs text-slate-700">Última actualización</span>
-                          <span className="text-xs text-slate-600 font-medium">Ahora</span>
-                        </div>
-                      </div>
-                    </div>
+              {/* Promedio Calórico */}
+              <div className="bg-white/15 backdrop-blur rounded-2xl p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                    <Target className="w-5 h-5 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-white/80 font-medium">Promedio</div>
+                    <div className="text-xs text-white/70">Calorías</div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+                <div className="text-3xl font-bold text-white">
+                  {dietas && dietas.length > 0 
+                    ? Math.round(dietas.reduce((sum, dieta) => sum + (dieta.objetivoCaloriasdiarias || 0), 0) / dietas.length)
+                    : 0
+                  }
+                </div>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <div className="p-4">
+
+          
 
           {/* Lista de dietas con diseño compacto y paginación */}
           <Card>
