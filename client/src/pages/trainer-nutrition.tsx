@@ -1209,7 +1209,7 @@ export default function TrainerNutrition() {
             </div>
 
             {/* Footer fijo con botones de navegación */}
-            <DialogContent className="border-t bg-white p-4 flex-shrink-0">
+            <div className="border-t bg-white p-4 flex-shrink-0">
               <div className="flex gap-3">
                 {/* Botón Anterior - solo visible cuando no es el primer paso */}
                 {currentStep > 1 && (
@@ -1338,7 +1338,7 @@ export default function TrainerNutrition() {
                   ))}
                 </div>
               </div>
-            </DialogContent>
+            </div>
           </DialogContent>
         </Dialog>
 
