@@ -123,7 +123,6 @@ export default function TrainerNutrition() {
   // Queries
   const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
-    queryFn: () => apiRequest("/api/dietas"),
     enabled: !!user,
     staleTime: 5 * 60 * 1000, // 5 minutos
     retry: 2
@@ -131,7 +130,6 @@ export default function TrainerNutrition() {
 
   const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
     queryKey: ["/api/usuarios"],
-    queryFn: () => apiRequest("/api/usuarios"),
     enabled: !!user,
     staleTime: 5 * 60 * 1000,
     retry: 2
@@ -166,6 +164,9 @@ export default function TrainerNutrition() {
       });
       return await apiRequest("/api/dietas", {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           ...data,
           comidas: comidasArray
@@ -1215,33 +1216,39 @@ export default function TrainerNutrition() {
               {/* Footer móvil moderno con botones de navegación */}
               <div className="border-t bg-white p-4 flex-shrink-0 safe-area-inset-bottom">
                 <div className="flex gap-3">
-                  {/* Botón Anterior - siempre visible cuando sea apropiado */}
-                  <button
-                    type="button"
-                    onClick={() => setCurrentStep(prev => prev - 1)}
-                    disabled={currentStep === 1}
-                    className={`py-3 px-4 border rounded-lg font-medium transition-colors flex items-center justify-center gap-2 min-h-[48px] ${
-                      currentStep > 1 
-                        ? "flex-1 border-gray-300 text-gray-700 hover:bg-gray-50" 
-                        : "px-4 border-gray-200 text-gray-400 cursor-not-allowed bg-gray-50"
-                    }`}
-                    style={{ opacity: currentStep === 1 ? 0.5 : 1 }}
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                    Anterior
-                  </button>
+                  {/* Botón Anterior - solo visible cuando no es el primer paso */}
+                  {currentStep > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        console.log("Botón anterior clickeado - Paso actual:", currentStep);
+                        setCurrentStep(prev => {
+                          const newStep = prev - 1;
+                          console.log("Regresando al paso:", newStep);
+                          return newStep;
+                        });
+                      }}
+                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 min-h-[48px]"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Anterior
+                    </button>
+                  )}
 
                   {/* Botón Siguiente - siempre visible */}
                   <button
                     type="button"
                     onClick={async () => {
+                      console.log("Botón siguiente clickeado - Paso actual:", currentStep);
+                      
                       if (currentStep < totalSteps) {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
                           // Validar que los campos requeridos tengan valores
                           const formValues = dietForm.getValues();
-                          console.log("Form values:", formValues);
+                          console.log("Form values en paso 1:", formValues);
                           
+                          // Validación más flexible - solo verificar que al menos el nombre esté presente
                           if (!formValues.nombre || formValues.nombre.trim() === "") {
                             toast({
                               title: "⚠️ Campo requerido",
@@ -1251,20 +1258,27 @@ export default function TrainerNutrition() {
                             return;
                           }
 
+                          // Si no hay objetivo calórico, usar valor por defecto
                           if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
+                            dietForm.setValue("objetivoCaloriasdiarias", 2000);
                             toast({
-                              title: "⚠️ Campo requerido", 
-                              description: "Por favor ingresa un objetivo calórico válido",
-                              variant: "destructive"
+                              title: "ℹ️ Valor por defecto",
+                              description: "Se estableció 2000 cal/día como objetivo por defecto",
                             });
-                            return;
                           }
 
-                          console.log("Step 1 validation passed, proceeding to step 2");
+                          console.log("Paso 1 validación exitosa, avanzando al paso 2");
                         }
-                        setCurrentStep(prev => prev + 1);
+                        
+                        console.log("Cambiando de paso", currentStep, "a", currentStep + 1);
+                        setCurrentStep(prev => {
+                          const newStep = prev + 1;
+                          console.log("Nuevo paso establecido:", newStep);
+                          return newStep;
+                        });
                       } else {
                         // Último paso - crear dieta
+                        console.log("Último paso - creando dieta");
                         if (planSemanal.size === 0) {
                           toast({
                             title: "⚠️ Plan incompleto",
