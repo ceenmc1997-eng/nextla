@@ -1983,45 +1983,46 @@ render={({ field }) => (
                   </div>
                 </div>
 
-                {/* Footer del modal optimizado para móviles */}
-                <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-200 p-4 sm:p-6">
+                {/* Footer del modal con diseño profesional mejorado */}
+                <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-200 p-6">
                   <div className="max-w-5xl mx-auto">
-                    {/* Información principal centrada en móviles */}
-                    <div className="flex flex-col items-center text-center sm:flex-row sm:items-center sm:justify-between sm:text-left gap-4">
-                      {/* Información de creación más compacta */}
-                      <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center flex-shrink-0">
-                          <Calendar className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-                        </div>
-                        <div className="text-center sm:text-left">
-                          <div className="text-sm font-medium text-gray-900 mb-1">
-                            Creado: {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
-                              day: 'numeric',
-                              month: 'short',
-                              year: 'numeric'
-                            })}
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      {/* Información de creación con diseño elegante */}
+                      <div className="flex items-center gap-6">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
+                            <Calendar className="h-5 w-5 text-white" />
                           </div>
-                          <div className="text-xs text-gray-500">ID del plan: #{selectedDiet.id}</div>
+                          <div>
+                            <div className="text-sm font-medium text-gray-900">
+                              Creado: {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                              })}
+                            </div>
+                            <div className="text-xs text-gray-500">ID del plan: #{selectedDiet.id}</div>
+                          </div>
                         </div>
                       </div>
 
-                      {/* Estado y acción en una sola línea para móviles */}
-                      <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 w-full sm:w-auto">
-                        <div className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-gray-200 shadow-sm">
+                      {/* Estado del plan con diseño atractivo */}
+                      <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-3 bg-white rounded-lg px-4 py-2 border border-gray-200 shadow-sm">
                           <div className="relative">
-                            <div className="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse"></div>
-                            <div className="absolute inset-0 w-2.5 h-2.5 bg-green-500 rounded-full animate-ping opacity-20"></div>
+                            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                            <div className="absolute inset-0 w-3 h-3 bg-green-500 rounded-full animate-ping opacity-20"></div>
                           </div>
-                          <div className="text-xs">
-                            <span className="font-semibold text-green-700">Plan Activo</span>
-                            <span className="text-green-600 ml-1">• Listo para asignar</span>
+                          <div>
+                            <div className="text-sm font-semibold text-green-700">Plan Activo</div>
+                            <div className="text-xs text-green-600">Listo para asignar</div>
                           </div>
                         </div>
 
-                        {/* Botón de acción optimizado para móviles */}
+                        {/* Botón de acción rápida */}
                         <Button
                           size="sm"
-                          className="bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 text-white px-4 py-2 rounded-lg font-medium shadow-md hover:shadow-lg transition-all duration-200 text-sm w-full sm:w-auto"
+                          className="bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 text-white px-4 py-2 rounded-lg font-medium shadow-md hover:shadow-lg transition-all duration-200"
                           onClick={() => {
                             setShowDetailsDialog(false);
                             setSelectedUsers([]);
@@ -2035,21 +2036,21 @@ render={({ field }) => (
                       </div>
                     </div>
 
-                    {/* Información adicional más compacta para móviles */}
-                    <div className="mt-4 pt-3 border-t border-gray-200">
-                      <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-2 sm:gap-4">
-                        <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-gray-500">
+                    {/* Información adicional compacta */}
+                    <div className="mt-4 pt-4 border-t border-gray-200">
+                      <div className="flex flex-wrap items-center justify-between text-xs text-gray-500 gap-4">
+                        <div className="flex items-center gap-4">
                           <span className="flex items-center gap-1">
                             <div className="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
-                            Plan profesional
+                            Plan nutricional profesional
                           </span>
                           <span className="flex items-center gap-1">
                             <div className="w-1.5 h-1.5 bg-teal-400 rounded-full"></div>
-                            Basado en evidencia
+                            Basado en evidencia científica
                           </span>
                         </div>
                         
-                        <div className="flex items-center gap-2 text-xs text-gray-400">
+                        <div className="flex items-center gap-2 text-gray-400">
                           <span>NextLevel Fitness</span>
                           <span>•</span>
                           <span className="font-mono">v2.0</span>
