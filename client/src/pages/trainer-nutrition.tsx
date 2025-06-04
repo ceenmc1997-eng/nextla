@@ -2082,46 +2082,37 @@ export default function TrainerNutrition() {
                   </div>
                 </div>
 
-                {/* Footer del modal con diseño profesional mejorado */}
-                <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-200 p-6">
+                {/* Footer del modal simplificado para móviles */}
+                <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-200 p-4 sm:p-6">
                   <div className="max-w-5xl mx-auto">
                     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                      {/* Información de creación con diseño elegante */}
-                      <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
-                            <Calendar className="h-5 w-5 text-white" />
+                      {/* Información de creación */}
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
+                          <Calendar className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
+                        </div>
+                        <div>
+                          <div className="text-sm font-medium text-gray-900">
+                            Creado: {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
+                              day: 'numeric',
+                              month: 'short',
+                              year: 'numeric'
+                            })}
                           </div>
-                          <div>
-                            <div className="text-sm font-medium text-gray-900">
-                              Creado: {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric'
-                              })}
-                            </div>
-                            <div className="text-xs text-gray-500">ID del plan: #{selectedDiet.id}</div>
-                          </div>
+                          <div className="text-xs text-gray-500">ID: #{selectedDiet.id}</div>
                         </div>
                       </div>
 
-                      {/* Estado del plan con diseño atractivo */}
-                      <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-3 bg-white rounded-lg px-4 py-2 border border-gray-200 shadow-sm">
-                          <div className="relative">
-                            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                            <div className="absolute inset-0 w-3 h-3 bg-green-500 rounded-full animate-ping opacity-20"></div>
-                          </div>
-                          <div>
-                            <div className="text-sm font-semibold text-green-700">Plan Activo</div>
-                            <div className="text-xs text-green-600">Listo para asignar</div>
-                          </div>
+                      {/* Estado y botón de acción */}
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-gray-200 shadow-sm">
+                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                          <span className="text-xs font-medium text-green-700">Plan Activo</span>
                         </div>
 
-                        {/* Botón de acción rápida */}
                         <Button
                           size="sm"
-                          className="bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 text-white px-4 py-2 rounded-lg font-medium shadow-md hover:shadow-lg transition-all duration-200"
+                          className="bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 text-white px-3 py-2 rounded-lg text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200"
                           onClick={() => {
                             setShowDetailsDialog(false);
                             setSelectedUsers([]);
@@ -2129,31 +2120,9 @@ export default function TrainerNutrition() {
                             setShowAssignDialog(true);
                           }}
                         >
-                          <Users className="h-4 w-4 mr-2" />
-                          Asignar Ahora
+                          <Users className="h-4 w-4 mr-1" />
+                          Asignar
                         </Button>
-                      </div>
-                    </div>
-
-                    {/* Información adicional compacta */}
-                    <div className="mt-4 pt-4 border-t border-gray-200">
-                      <div className="flex flex-wrap items-center justify-between text-xs text-gray-500 gap-4">
-                        <div className="flex items-center gap-4">
-                          <span className="flex items-center gap-1">
-                            <div className="w-1.5 h-1.5 bg-purple-400 rounded-full"></div>
-                            Plan nutricional profesional
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <div className="w-1.5 h-1.5 bg-teal-400 rounded-full"></div>
-                            Basado en evidencia científica
-                          </span>
-                        </div>
-
-                        <div className="flex items-center gap-2 text-gray-400">
-                          <span>NextLevel Fitness</span>
-                          <span>•</span>
-                          <span className="font-mono">v2.0</span>
-                        </div>
                       </div>
                     </div>
                   </div>
