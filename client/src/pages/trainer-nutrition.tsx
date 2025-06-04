@@ -619,12 +619,12 @@ export default function TrainerNutrition() {
     console.log("Iniciando edición de dieta:", diet);
     setEditingDiet(diet);
     setIsEditMode(true);
-    
+
     // Cargar datos básicos en el formulario
     dietForm.setValue("nombre", diet.nombre);
     dietForm.setValue("descripcion", diet.descripcion || "");
     dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
-    
+
     // Cargar plan semanal existente
     const newPlan = new Map();
     if (diet.comidas && Array.isArray(diet.comidas)) {
@@ -634,10 +634,10 @@ export default function TrainerNutrition() {
       });
     }
     setPlanSemanal(newPlan);
-    
+
     // Abrir el modal
     setShowCreateDialog(true);
-    
+
     toast({
       title: "✏️ Modo edición",
       description: `Editando la dieta: ${diet.nombre}`,
@@ -767,7 +767,7 @@ export default function TrainerNutrition() {
 
         <div className="p-4">
 
-          
+
 
           {/* Lista de dietas con diseño compacto y paginación */}
           <Card>
@@ -820,7 +820,7 @@ export default function TrainerNutrition() {
                     overscrollBehavior: 'contain'
                   }}>
                     {dietas.map((dieta: any) => {
-                      const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
+                      const comidas = Array.isArray(dieta.comidas) ? dieta.comidas                      : 
                                      typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
                       const totalComidas = comidas.length;
                       const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
@@ -959,7 +959,7 @@ export default function TrainerNutrition() {
                                   Borrar
                                 </Button>
                               </div>
-                              
+
                               {/* Segunda fila: Asignar (botón completo) */}
                               <Button 
                                 size="sm"
@@ -1347,17 +1347,17 @@ export default function TrainerNutrition() {
                                         <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
                                       </div>
                                     )}
-                                    
+
                                     <div className="text-xs font-medium">{dia.nombre.slice(0, 3)}</div>
                                     <div className="text-[10px] opacity-75">{dia.id}</div>
-                                    
+
                                     {/* Estado visual según el contexto */}
                                     {selectedDays.includes(dia.id) && (
                                       <div className="mt-1">
                                         <Check className="h-3 w-3 mx-auto" />
                                       </div>
                                     )}
-                                    
+
                                     {/* Info adicional para días con comidas en modo edición */}
                                     {tieneComidas && isEditMode && !selectedDays.includes(dia.id) && (
                                       <div className="mt-1 space-y-1">
@@ -1862,244 +1862,244 @@ export default function TrainerNutrition() {
                       </div>
                     </div>
                   </DialogTitle>
+
+                  {selectedDiet && (
+                    <div className="mt-4 p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-6">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                              <Target className="h-4 w-4 text-purple-600" />
+                            </div>
+                            <div>
+                              <div className="text-sm font-medium text-gray-900">{selectedDiet.objetivoCaloriasdiarias} cal/día</div>
+                              <div className="text-xs text-gray-500">Objetivo diario</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center">
+                              <Calendar className="h-4 w-4 text-teal-600" />
+                            </div>
+                            <div>
+                              <div className="text-sm font-medium text-gray-900">Plan semanal</div>
+                              <div className="text-xs text-gray-500">7 días completos</div>
+                            </div>
+                          </div>
+                        </div>
+                        <Badge variant="secondary" className="bg-gray-100 text-gray-700">
+                          {selectedDiet.comidas ?
+                            (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
+                             JSON.parse(selectedDiet.comidas || '[]').length) : 0} comidas
+                        </Badge>
+                      </div>
+                    </div>
+                  )}
                 </DialogHeader>
 
-                {selectedDiet && (
-                  <div className="mt-4 p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-6">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                            <Target className="h-4 w-4 text-purple-600" />
-                          </div>
-                          <div>
-                            <div className="text-sm font-medium text-gray-900">{selectedDiet.objetivoCaloriasdiarias} cal/día</div>
-                            <div className="text-xs text-gray-500">Objetivo diario</div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center">
-                            <Calendar className="h-4 w-4 text-teal-600" />
-                          </div>
-                          <div>
-                            <div className="text-sm font-medium text-gray-900">Plan semanal</div>
-                            <div className="text-xs text-gray-500">7 días completos</div>
+                {/* Contenido mejorado */}
+                <div className="flex-1 overflow-y-auto p-6">
+                  <Form {...assignForm}>
+                    <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-6">
+                      {/* Selección de usuarios mejorada */}
+                      <div className="space-y-4">
+                        <div className="flex items-center justify-between">
+                          <Label className="text-lg font-semibold text-gray-900">Seleccionar Usuarios</Label>
+                          <div className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                            {Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario').length : 0} disponibles
                           </div>
                         </div>
-                      </div>
-                      <Badge variant="secondary" className="bg-gray-100 text-gray-700">
-                        {selectedDiet.comidas ?
-                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                           JSON.parse(selectedDiet.comidas || '[]').length) : 0} comidas
-                      </Badge>
-                    </div>
-                  </div>
-                )}
-              </div>
 
-              {/* Contenido mejorado */}
-              <div className="flex-1 overflow-y-auto p-6">
-                <Form {...assignForm}>
-                  <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-6">
-                    {/* Selección de usuarios mejorada */}
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <Label className="text-lg font-semibold text-gray-900">Seleccionar Usuarios</Label>
-                        <div className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-                          {Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario').length : 0} disponibles
-                        </div>
-                      </div>
-
-                      {/* Lista de usuarios rediseñada */}
-                      <div className="space-y-3 max-h-[280px] overflow-y-auto">
-                        {Array.isArray(usuarios) && usuarios.filter((u: any) => u.rol === 'usuario').length > 0 ? (
-                          usuarios.filter((u: any) => u.rol === 'usuario').map((usuario: any) => (
-                            <div key={usuario.id} className="group">
-                              <label 
-                                htmlFor={`user-${usuario.id}`} 
-                                className="flex items-center p-4 bg-gray-50 hover:bg-gradient-to-r hover:from-purple-50 hover:to-teal-50 rounded-xl border border-gray-200 hover:border-purple-200 transition-all duration-200 cursor-pointer group-hover:shadow-sm"
-                              >
-                                <input
-                                  type="checkbox"
-                                  id={`user-${usuario.id}`}
-                                  className="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500 focus:ring-2 mr-4"
-                                  checked={selectedUsers.includes(usuario.id)}
-                                  onChange={(e) => {
-                                    if (e.target.checked) {
-                                      setSelectedUsers([...selectedUsers, usuario.id]);
-                                    } else {
-                                      setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
-                                    }
-                                  }}
-                                />
-                                <div className="flex-1">
-                                  <div className="flex items-center justify-between">
-                                    <div>
-                                      <div className="font-semibold text-gray-900">{usuario.nombre}</div>
-                                      <div className="text-sm text-gray-600">{usuario.email}</div>
-                                    </div>
-                                    <div className="text-right">
-                                      <div className="text-xs text-gray-500">
-                                        <div className="mb-1">
-                                          <span className="inline-block w-12 text-gray-400">Edad:</span>
-                                          <span className="font-medium text-gray-700">{usuario.edad || 'N/A'}</span>
-                                        </div>
-                                        <div>
-                                          <span className="inline-block w-12 text-gray-400">Meta:</span>
-                                          <span className="font-medium text-gray-700 capitalize">{usuario.objetivo || 'N/A'}</span>
+                        {/* Lista de usuarios rediseñada */}
+                        <div className="space-y-3 max-h-[280px] overflow-y-auto">
+                          {Array.isArray(usuarios) && usuarios.filter((u: any) => u.rol === 'usuario').length > 0 ? (
+                            usuarios.filter((u: any) => u.rol === 'usuario').map((usuario: any) => (
+                              <div key={usuario.id} className="group">
+                                <label 
+                                  htmlFor={`user-${usuario.id}`} 
+                                  className="flex items-center p-4 bg-gray-50 hover:bg-gradient-to-r hover:from-purple-50 hover:to-teal-50 rounded-xl border border-gray-200 hover:border-purple-200 transition-all duration-200 cursor-pointer group-hover:shadow-sm"
+                                >
+                                  <input
+                                    type="checkbox"
+                                    id={`user-${usuario.id}`}
+                                    className="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500 focus:ring-2 mr-4"
+                                    checked={selectedUsers.includes(usuario.id)}
+                                    onChange={(e) => {
+                                      if (e.target.checked) {
+                                        setSelectedUsers([...selectedUsers, usuario.id]);
+                                      } else {
+                                        setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
+                                      }
+                                    }}
+                                  />
+                                  <div className="flex-1">
+                                    <div className="flex items-center justify-between">
+                                      <div>
+                                        <div className="font-semibold text-gray-900">{usuario.nombre}</div>
+                                        <div className="text-sm text-gray-600">{usuario.email}</div>
+                                      </div>
+                                      <div className="text-right">
+                                        <div className="text-xs text-gray-500">
+                                          <div className="mb-1">
+                                            <span className="inline-block w-12 text-gray-400">Edad:</span>
+                                            <span className="font-medium text-gray-700">{usuario.edad || 'N/A'}</span>
+                                          </div>
+                                          <div>
+                                            <span className="inline-block w-12 text-gray-400">Meta:</span>
+                                            <span className="font-medium text-gray-700 capitalize">{usuario.objetivo || 'N/A'}</span>
+                                          </div>
                                         </div>
                                       </div>
                                     </div>
                                   </div>
-                                </div>
-                              </label>
+                                </label>
+                              </div>
+                            ))
+                          ) : (
+                            <div className="text-center py-12">
+                              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Users className="w-8 h-8 text-gray-400" />
+                              </div>
+                              <h3 className="font-semibold text-gray-900 mb-2">No hay usuarios disponibles</h3>
+                              <p className="text-gray-500 text-sm">
+                                No tienes usuarios registrados para asignar esta dieta
+                              </p>
                             </div>
-                          ))
-                        ) : (
-                          <div className="text-center py-12">
-                            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                              <Users className="w-8 h-8 text-gray-400" />
+                          )}
+                        </div>
+
+                        {/* Contador de seleccionados */}
+                        {selectedUsers.length > 0 && (
+                          <div className="bg-gradient-to-r from-purple-50 to-teal-50 border border-purple-200 rounded-lg p-3">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <CheckCircle className="h-5 w-5 text-purple-600" />
+                                <span className="font-medium text-purple-900">
+                                  {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''} seleccionado{selectedUsers.length !== 1 ? 's' : ''}
+                                </span>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => setSelectedUsers([])}
+                                className="text-purple-600 hover:text-purple-700 hover:bg-purple-100"
+                              >
+                                Limpiar selección
+                              </Button>
                             </div>
-                            <h3 className="font-semibold text-gray-900 mb-2">No hay usuarios disponibles</h3>
-                            <p className="text-gray-500 text-sm">
-                              No tienes usuarios registrados para asignar esta dieta
-                            </p>
+                          </div>
+                        )}
+
+                        {/* Fechas opcionales */}
+                        <div className="grid grid-cols-2 gap-4">
+                          <FormField
+                            control={assignForm.control}
+                            name="fechaInicio"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                                  <Calendar className="h-4 w-4 text-gray-500" />
+                                  Fecha de Inicio (Opcional)
+                                </FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="date"
+                                    className="border-gray-200 focus:border-purple-500 focus:ring-purple-500"
+                                    {...field}
+                                    value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
+                                    onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={assignForm.control}
+                            name="fechaFin"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="flex items-center gap-2 text-sm font-medium text-gray-700">
+                                  <Calendar className="h-4 w-4 text-gray-500" />
+                                  Fecha de Finalización (Opcional)
+                                </FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="date"
+                                    className="border-gray-200 focus:border-purple-500 focus:ring-purple-500"
+                                    {...field}
+                                    value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
+                                    onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        {/* Resumen de asignación simplificado */}
+                        {selectedUsers.length > 0 && (
+                          <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
+                            <h4 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
+                              <CheckCircle className="h-5 w-5 text-green-600" />
+                              Resumen de Asignación
+                            </h4>
+                            <div className="text-sm text-green-800">
+                              <div>• El plan estará disponible inmediatamente en la sección de nutrición</div>
+                            </div>
                           </div>
                         )}
                       </div>
+                    </form>
+                  </Form>
+                </div>
 
-                      {/* Contador de seleccionados */}
-                      {selectedUsers.length > 0 && (
-                        <div className="bg-gradient-to-r from-purple-50 to-teal-50 border border-purple-200 rounded-lg p-3">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <CheckCircle className="h-5 w-5 text-purple-600" />
-                              <span className="font-medium text-purple-900">
-                                {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''} seleccionado{selectedUsers.length !== 1 ? 's' : ''}
-                              </span>
-                            </div>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setSelectedUsers([])}
-                              className="text-purple-600 hover:text-purple-700 hover:bg-purple-100"
-                            >
-                              Limpiar selección
-                            </Button>
-                          </div>
-                        </div>
-                      )}
+                {/* Footer mejorado */}
+                <div className="border-t bg-gray-50 p-6">
+                  <div className="flex justify-between gap-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setShowAssignDialog(false);
+                        setSelectedUsers([]);
+                      }}
+                      className="px-6 border-gray-300 text-gray-700 hover:bg-gray-100"
+                    >
+                      <X className="h-4 w-4 mr-2" />
+                      Cancelar
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => {
+                        if (selectedUsers.length === 0) {
+                          toast({
+                            title: "⚠️ Selección requerida",
+                            description: "Por favor selecciona al menos un usuario",
+                            variant: "destructive"
+                          });
+                          return;
+                        }
 
-                      {/* Fechas opcionales */}
-                      <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                          control={assignForm.control}
-                          name="fechaInicio"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                <Calendar className="h-4 w-4 text-gray-500" />
-                                Fecha de Inicio (Opcional)
-                              </FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="date"
-                                  className="border-gray-200 focus:border-purple-500 focus:ring-purple-500"
-                                  {...field}
-                                  value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
-                                  onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <FormField
-                          control={assignForm.control}
-                          name="fechaFin"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                <Calendar className="h-4 w-4 text-gray-500" />
-                                Fecha de Finalización (Opcional)
-                              </FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="date"
-                                  className="border-gray-200 focus:border-purple-500 focus:ring-purple-500"
-                                  {...field}
-                                  value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
-                                  onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-                      </div>
-
-                      {/* Resumen de asignación simplificado */}
-                      {selectedUsers.length > 0 && (
-                        <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
-                          <h4 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-                            <CheckCircle className="h-5 w-5 text-green-600" />
-                            Resumen de Asignación
-                          </h4>
-                          <div className="text-sm text-green-800">
-                            <div>• El plan estará disponible inmediatamente en la sección de nutrición</div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </form>
-                </Form>
-              </div>
-
-              {/* Footer mejorado */}
-              <div className="border-t bg-gray-50 p-6">
-                <div className="flex justify-between gap-3">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => {
-                      setShowAssignDialog(false);
-                      setSelectedUsers([]);
-                    }}
-                    className="px-6 border-gray-300 text-gray-700 hover:bg-gray-100"
-                  >
-                    <X className="h-4 w-4 mr-2" />
-                    Cancelar
-                  </Button>
-                  <Button
-                    type="button"
-                    onClick={() => {
-                      if (selectedUsers.length === 0) {
-                        toast({
-                          title: "⚠️ Selección requerida",
-                          description: "Por favor selecciona al menos un usuario",
-                          variant: "destructive"
-                        });
-                        return;
-                      }
-
-                      // Asignar a múltiples usuarios
-                      const promises = selectedUsers.map(usuarioId =>
-                        fetch("/api/dietas/asignar", {
-                          method: "POST",
-                          headers: {
-                            "Content-Type": "application/json",
-                          },
-                          credentials: "include",
-                          body: JSON.stringify({
-                            usuarioId,
-                            dietaId: selectedDiet?.id,
-                            fechaInicio: assignForm.getValues().fechaInicio,
-                            fechaFin: assignForm.getValues().fechaFin
+                        // Asignar a múltiples usuarios
+                        const promises = selectedUsers.map(usuarioId =>
+                          fetch("/api/dietas/asignar", {
+                            method: "POST",
+                            headers: {
+                              "Content-Type": "application/json",
+                            },
+```text
+ credentials: "include",
+                            body: JSON.stringify({
+                              usuarioId,
+                              dietaId: selectedDiet?.id,
+                              fechaInicio: assignForm.getValues().fechaInicio,
+                              fechaFin: assignForm.getValues().fechaFin
+                            })
                           })
-                        })
-                      );
+                        );
 
                       Promise.all(promises)
                         .then(() => {

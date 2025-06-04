@@ -1095,6 +1095,21 @@ export class MemStorage implements IStorage {
       .filter(n => n.usuarioId === usuarioId && !n.leida).length;
   }
 
+  async actualizarDieta(dietaId: number, data: Partial<Dieta>): Promise<Dieta> {
+    const dieta = this.dietas.get(dietaId);
+    if (!dieta) {
+      throw new Error("Dieta no encontrada");
+    }
+
+    const updatedDieta: Dieta = {
+      ...dieta,
+      ...data
+    };
+
+    this.dietas.set(dietaId, updatedDieta);
+    return updatedDieta;
+  }
+
   async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
     const notificacion: Notificacion = {
       id: this.currentNotificacionId++,
