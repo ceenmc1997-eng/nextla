@@ -106,6 +106,14 @@ export default function TrainerNutrition() {
   const [currentStep, setCurrentStep] = useState(1);
   const totalSteps = 3;
 
+  // Estados para modal de confirmación de edición
+  const [showEditConfirmDialog, setShowEditConfirmDialog] = useState(false);
+  const [editConfirmData, setEditConfirmData] = useState<{
+    diaEditado: number;
+    otrosDiasConComidas: number[];
+    onConfirm: (aplicarATodos: boolean) => void;
+  } | null>(null);
+
   // Estados para comida actual
   const [currentComida, setCurrentComida] = useState<Partial<z.infer<typeof comidaSchema>>>({
     tipo: "desayuno",
@@ -480,28 +488,31 @@ export default function TrainerNutrition() {
         .filter(dia => dia !== diaEditado);
       
       if (otrosDiasConComidas.length > 0) {
-        // Hay otros días con comidas, preguntar la intención
-        const respuesta = window.confirm(
-          `🤔 Detectamos que estás editando "${diaInfo?.nombre}" pero hay otros días con comidas programadas.\n\n` +
-          `¿Qué deseas hacer?\n\n` +
-          `• ACEPTAR: Aplicar estos cambios SOLO al ${diaInfo?.nombre}\n` +
-          `• CANCELAR: Aplicar estos cambios a TODOS los días con comidas (${otrosDiasConComidas.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")} + ${diaInfo?.nombre})\n\n` +
-          `💡 Recomendado: ACEPTAR para edición específica del día`
-        );
-        
-        if (respuesta) {
-          // Solo actualizar el día específico
-          modoActualizacion = "actualizar_uno";
-        } else {
-          // Actualizar todos los días con comidas
-          diasFinales = [diaEditado, ...otrosDiasConComidas];
-          modoActualizacion = "actualizar_todos";
-          
-          toast({
-            title: "📋 Aplicando a múltiples días",
-            description: `Los cambios se aplicarán a ${diasFinales.length} días: ${diasFinales.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}`,
-          });
-        }
+        // Hay otros días con comidas, mostrar modal de confirmación profesional
+        setEditConfirmData({
+          diaEditado,
+          otrosDiasConComidas,
+          onConfirm: (aplicarATodos: boolean) => {
+            if (aplicarATodos) {
+              // Actualizar todos los días con comidas
+              diasFinales = [diaEditado, ...otrosDiasConComidas];
+              modoActualizacion = "actualizar_todos";
+              
+              toast({
+                title: "📋 Aplicando a múltiples días",
+                description: `Los cambios se aplicarán a ${diasFinales.length} días: ${diasFinales.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}`,
+              });
+            } else {
+              // Solo actualizar el día específico
+              modoActualizacion = "actualizar_uno";
+            }
+            
+            // Continuar con el procesamiento
+            procesarDiasFinales();
+          }
+        });
+        setShowEditConfirmDialog(true);
+        return; // Salir aquí para esperar la confirmación del usuario
       } else {
         modoActualizacion = "actualizar_uno";
       }
@@ -541,94 +552,101 @@ export default function TrainerNutrition() {
       }
     }
 
-    // Procesar los días finales
-    const newPlan = new Map(planSemanal);
-    const diasTexto = diasFinales.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ");
-    let comidasCreadas = 0;
-    let comidasActualizadas = 0;
+    // Función para procesar los días finales
+    const procesarDiasFinales = () => {
+      const newPlan = new Map(planSemanal);
+      const diasTexto = diasFinales.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ");
+      let comidasCreadas = 0;
+      let comidasActualizadas = 0;
 
-    diasFinales.forEach(dia => {
-      tiposComida.forEach(tipoComida => {
-        // Solo crear la comida si tiene datos
-        if (currentComida[`${tipoComida}_nombre`]) {
-          const key = `${dia}-${tipoComida}`;
-          const ingredientesArray = currentComida[`${tipoComida}_ingredientes`] 
-            ? currentComida[`${tipoComida}_ingredientes`].split(',').map(i => i.trim()).filter(Boolean)
-            : [];
+      diasFinales.forEach(dia => {
+        tiposComida.forEach(tipoComida => {
+          // Solo crear la comida si tiene datos
+          if (currentComida[`${tipoComida}_nombre`]) {
+            const key = `${dia}-${tipoComida}`;
+            const ingredientesArray = currentComida[`${tipoComida}_ingredientes`] 
+              ? currentComida[`${tipoComida}_ingredientes`].split(',').map(i => i.trim()).filter(Boolean)
+              : [];
 
-          const comidaCompleta = {
-            nombre: currentComida[`${tipoComida}_nombre`] || "",
-            tipo: tipoComida,
-            calorias: currentComida[`${tipoComida}_calorias`] || 0,
-            proteinas: currentComida[`${tipoComida}_proteinas`] || 0,
-            carbohidratos: currentComida[`${tipoComida}_carbohidratos`] || 0,
-            grasas: currentComida[`${tipoComida}_grasas`] || 0,
-            ingredientes: ingredientesArray,
-            instrucciones: currentComida[`${tipoComida}_instrucciones`] || "",
-            dia: dia
-          } as z.infer<typeof comidaSchema>;
+            const comidaCompleta = {
+              nombre: currentComida[`${tipoComida}_nombre`] || "",
+              tipo: tipoComida,
+              calorias: currentComida[`${tipoComida}_calorias`] || 0,
+              proteinas: currentComida[`${tipoComida}_proteinas`] || 0,
+              carbohidratos: currentComida[`${tipoComida}_carbohidratos`] || 0,
+              grasas: currentComida[`${tipoComida}_grasas`] || 0,
+              ingredientes: ingredientesArray,
+              instrucciones: currentComida[`${tipoComida}_instrucciones`] || "",
+              dia: dia
+            } as z.infer<typeof comidaSchema>;
 
-          // Verificar si ya existía la comida
-          const existeComida = newPlan.has(key);
-          newPlan.set(key, comidaCompleta);
-          
-          if (existeComida) {
-            comidasActualizadas++;
-          } else {
-            comidasCreadas++;
+            // Verificar si ya existía la comida
+            const existeComida = newPlan.has(key);
+            newPlan.set(key, comidaCompleta);
+            
+            if (existeComida) {
+              comidasActualizadas++;
+            } else {
+              comidasCreadas++;
+            }
           }
-        }
+        });
       });
-    });
 
-    // Actualizar el estado del plan semanal
-    setPlanSemanal(newPlan);
+      // Actualizar el estado del plan semanal
+      setPlanSemanal(newPlan);
 
-    // Reset form - limpiar todos los campos del plan completo
-    const resetFields: any = {
-      tipo: activeMealType,
-      calorias: 0,
-      proteinas: 0,
-      carbohidratos: 0,
-      grasas: 0,
-      ingredientes: [],
-      nombre: "",
-      instrucciones: "",
-      dia: activeDay
+      // Reset form - limpiar todos los campos del plan completo
+      const resetFields: any = {
+        tipo: activeMealType,
+        calorias: 0,
+        proteinas: 0,
+        carbohidratos: 0,
+        grasas: 0,
+        ingredientes: [],
+        nombre: "",
+        instrucciones: "",
+        dia: activeDay
+      };
+
+      // Limpiar campos específicos del plan completo
+      tiposComida.forEach(tipo => {
+        resetFields[`${tipo}_nombre`] = "";
+        resetFields[`${tipo}_calorias`] = 0;
+        resetFields[`${tipo}_proteinas`] = 0;
+        resetFields[`${tipo}_carbohidratos`] = 0;
+        resetFields[`${tipo}_grasas`] = 0;
+        resetFields[`${tipo}_ingredientes`] = "";
+        resetFields[`${tipo}_instrucciones`] = "";
+      });
+
+      setCurrentComida(resetFields);
+      setSelectedDays([]);
+
+      // Mensaje diferenciado según el modo de actualización
+      let mensaje = "";
+      if (modoActualizacion === "actualizar_uno") {
+        mensaje = `Se ha actualizado específicamente "${diasTexto}" con ${comidasActualizadas + comidasCreadas} comidas`;
+      } else if (modoActualizacion === "actualizar_todos") {
+        mensaje = `Se han aplicado los cambios a ${diasFinales.length} días: ${diasTexto}`;
+      } else if (comidasCreadas > 0 && comidasActualizadas > 0) {
+        mensaje = `Se han creado ${comidasCreadas} comidas nuevas y actualizado ${comidasActualizadas} comidas existentes para: ${diasTexto}`;
+      } else if (comidasCreadas > 0) {
+        mensaje = `Se han creado ${comidasCreadas} comidas para: ${diasTexto}`;
+      } else if (comidasActualizadas > 0) {
+        mensaje = `Se han actualizado ${comidasActualizadas} comidas para: ${diasTexto}`;
+      }
+
+      toast({
+        title: "✅ Plan procesado",
+        description: `${mensaje}. Ahora puedes ver los días marcados y continuar editando o crear nuevos días.`
+      });
     };
 
-    // Limpiar campos específicos del plan completo
-    tiposComida.forEach(tipo => {
-      resetFields[`${tipo}_nombre`] = "";
-      resetFields[`${tipo}_calorias`] = 0;
-      resetFields[`${tipo}_proteinas`] = 0;
-      resetFields[`${tipo}_carbohidratos`] = 0;
-      resetFields[`${tipo}_grasas`] = 0;
-      resetFields[`${tipo}_ingredientes`] = "";
-      resetFields[`${tipo}_instrucciones`] = "";
-    });
-
-    setCurrentComida(resetFields);
-    setSelectedDays([]);
-
-    // Mensaje diferenciado según el modo de actualización
-    let mensaje = "";
-    if (modoActualizacion === "actualizar_uno") {
-      mensaje = `Se ha actualizado específicamente "${diasTexto}" con ${comidasActualizadas + comidasCreadas} comidas`;
-    } else if (modoActualizacion === "actualizar_todos") {
-      mensaje = `Se han aplicado los cambios a ${diasFinales.length} días: ${diasTexto}`;
-    } else if (comidasCreadas > 0 && comidasActualizadas > 0) {
-      mensaje = `Se han creado ${comidasCreadas} comidas nuevas y actualizado ${comidasActualizadas} comidas existentes para: ${diasTexto}`;
-    } else if (comidasCreadas > 0) {
-      mensaje = `Se han creado ${comidasCreadas} comidas para: ${diasTexto}`;
-    } else if (comidasActualizadas > 0) {
-      mensaje = `Se han actualizado ${comidasActualizadas} comidas para: ${diasTexto}`;
+    // Si no necesita confirmación, procesar directamente
+    if (!editConfirmData) {
+      procesarDiasFinales();
     }
-
-    toast({
-      title: "✅ Plan procesado",
-      description: `${mensaje}. Ahora puedes ver los días marcados y continuar editando o crear nuevos días.`
-    });
   };
 
   const saveComidaToPlan = () => {
@@ -2570,6 +2588,159 @@ export default function TrainerNutrition() {
                 </div>
               </div>
             </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog de confirmación profesional para edición de días */}
+        <Dialog open={showEditConfirmDialog} onOpenChange={setShowEditConfirmDialog}>
+          <DialogContent className="max-w-md sm:max-w-lg">
+            <DialogHeader className="text-center pb-4">
+              <div className="w-16 h-16 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <AlertCircle className="h-8 w-8 text-white" />
+              </div>
+              <DialogTitle className="text-xl font-bold text-gray-900">
+                🤔 Detectamos Edición de Día con Comidas
+              </DialogTitle>
+              <DialogDescription className="text-gray-600 leading-relaxed">
+                Estás editando un día que ya tiene comidas programadas y hay otros días con planes nutricionales activos.
+              </DialogDescription>
+            </DialogHeader>
+
+            {editConfirmData && (
+              <div className="space-y-6">
+                {/* Información del día editado */}
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                      <span className="text-white font-bold text-sm">{editConfirmData.diaEditado}</span>
+                    </div>
+                    <div>
+                      <h4 className="font-semibold text-blue-900">
+                        Día seleccionado: {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}
+                      </h4>
+                      <p className="text-blue-700 text-sm">Día que estás editando actualmente</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Información de otros días */}
+                <div className="bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4 border border-purple-200">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <Calendar className="h-4 w-4 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-purple-900 mb-2">
+                        Otros días con comidas programadas:
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {editConfirmData.otrosDiasConComidas.map(diaId => {
+                          const dia = diasSemana.find(d => d.id === diaId);
+                          return (
+                            <span key={diaId} className="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">
+                              {dia?.nombre}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Opciones de aplicación */}
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-gray-900 text-center">¿Cómo quieres aplicar los cambios?</h4>
+                  
+                  <div className="grid gap-3">
+                    {/* Opción 1: Solo al día específico */}
+                    <button
+                      onClick={() => {
+                        editConfirmData?.onConfirm(false);
+                        setShowEditConfirmDialog(false);
+                        setEditConfirmData(null);
+                      }}
+                      className="group p-4 bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-200 hover:border-green-400 rounded-xl text-left transition-all duration-200 hover:shadow-md"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                          <Check className="h-4 w-4 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h5 className="font-semibold text-green-900 mb-1">
+                            Aplicar SOLO al {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}
+                          </h5>
+                          <p className="text-green-700 text-sm leading-relaxed">
+                            Recomendado para ediciones específicas. Los otros días mantendrán sus comidas actuales sin cambios.
+                          </p>
+                          <div className="mt-2 text-xs text-green-600 font-medium">
+                            💡 Opción más segura y precisa
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+
+                    {/* Opción 2: A todos los días */}
+                    <button
+                      onClick={() => {
+                        editConfirmData?.onConfirm(true);
+                        setShowEditConfirmDialog(false);
+                        setEditConfirmData(null);
+                      }}
+                      className="group p-4 bg-gradient-to-r from-orange-50 to-red-50 border-2 border-orange-200 hover:border-orange-400 rounded-xl text-left transition-all duration-200 hover:shadow-md"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+                          <Users className="h-4 w-4 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h5 className="font-semibold text-orange-900 mb-1">
+                            Aplicar a TODOS los días con comidas
+                          </h5>
+                          <p className="text-orange-700 text-sm leading-relaxed">
+                            Sobrescribe las comidas en todos los días: {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre} + {editConfirmData.otrosDiasConComidas.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}
+                          </p>
+                          <div className="mt-2 text-xs text-orange-600 font-medium">
+                            ⚠️ Esta acción sobrescribirá {editConfirmData.otrosDiasConComidas.length + 1} días
+                          </div>
+                        </div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Información adicional */}
+                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                  <div className="flex items-start gap-3">
+                    <div className="w-5 h-5 bg-gray-400 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <span className="text-white text-xs font-bold">i</span>
+                    </div>
+                    <div className="text-sm text-gray-700 leading-relaxed">
+                      <p className="font-medium mb-1">Información importante:</p>
+                      <ul className="space-y-1 text-xs">
+                        <li>• Esta decisión solo afecta la aplicación de los cambios actuales</li>
+                        <li>• Puedes seguir editando días individuales en cualquier momento</li>
+                        <li>• Los cambios se pueden revertir editando cada día por separado</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Botón de cancelar */}
+                <div className="flex justify-center pt-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      setShowEditConfirmDialog(false);
+                      setEditConfirmData(null);
+                    }}
+                    className="px-6 text-gray-600 hover:text-gray-800"
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Cancelar edición
+                  </Button>
+                </div>
+              </div>
+            )}
           </DialogContent>
         </Dialog>
 
