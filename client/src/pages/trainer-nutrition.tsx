@@ -457,9 +457,52 @@ export default function TrainerNutrition() {
       return;
     }
 
+    // Detectar si hay días que ya tienen comidas programadas
+    const diasConComidasExistentes = selectedDays.filter(dia => 
+      tiposComida.some(tipo => getComidaFromPlan(dia, tipo))
+    );
+
+    // Si hay múltiples días y algunos ya tienen comidas, preguntar qué hacer
+    if (selectedDays.length > 1 && diasConComidasExistentes.length > 0) {
+      const diasNombres = diasConComidasExistentes.map(dia => 
+        diasSemana.find(d => d.id === dia)?.nombre
+      ).join(", ");
+
+      const confirmar = window.confirm(
+        `¡Atención! Los siguientes días ya tienen comidas programadas: ${diasNombres}\n\n` +
+        `¿Qué deseas hacer?\n\n` +
+        `• Presiona "Aceptar" para SOBRESCRIBIR las comidas existentes en TODOS los días seleccionados\n` +
+        `• Presiona "Cancelar" para mantener las comidas existentes y solo agregar a días vacíos\n\n` +
+        `Días seleccionados: ${selectedDays.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ")}`
+      );
+
+      if (!confirmar) {
+        // Solo procesar días que NO tienen comidas existentes
+        const diasVacios = selectedDays.filter(dia => 
+          !tiposComida.some(tipo => getComidaFromPlan(dia, tipo))
+        );
+        
+        if (diasVacios.length === 0) {
+          toast({
+            title: "ℹ️ Sin cambios",
+            description: "Todos los días seleccionados ya tienen comidas. No se realizaron cambios.",
+          });
+          return;
+        }
+
+        // Continuar solo con días vacíos
+        setSelectedDays(diasVacios);
+        toast({
+          title: "📝 Días filtrados",
+          description: `Se aplicarán las comidas solo a los días vacíos: ${diasVacios.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ")}`,
+        });
+      }
+    }
+
     const newPlan = new Map(planSemanal);
     const diasTexto = selectedDays.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ");
     let comidasCreadas = 0;
+    let comidasActualizadas = 0;
 
     selectedDays.forEach(dia => {
       tiposComida.forEach(tipoComida => {
@@ -482,8 +525,15 @@ export default function TrainerNutrition() {
             dia: dia
           } as z.infer<typeof comidaSchema>;
 
+          // Verificar si ya existía la comida
+          const existeComida = newPlan.has(key);
           newPlan.set(key, comidaCompleta);
-          comidasCreadas++;
+          
+          if (existeComida) {
+            comidasActualizadas++;
+          } else {
+            comidasCreadas++;
+          }
         }
       });
     });
@@ -518,9 +568,19 @@ export default function TrainerNutrition() {
     setCurrentComida(resetFields);
     setSelectedDays([]);
 
+    // Mensaje diferenciado según la acción realizada
+    let mensaje = "";
+    if (comidasCreadas > 0 && comidasActualizadas > 0) {
+      mensaje = `Se han creado ${comidasCreadas} comidas nuevas y actualizado ${comidasActualizadas} comidas existentes para: ${diasTexto}`;
+    } else if (comidasCreadas > 0) {
+      mensaje = `Se han creado ${comidasCreadas} comidas para: ${diasTexto}`;
+    } else if (comidasActualizadas > 0) {
+      mensaje = `Se han actualizado ${comidasActualizadas} comidas para: ${diasTexto}`;
+    }
+
     toast({
-      title: "✅ Plan asignado",
-      description: `Se han creado ${comidasCreadas} comidas para: ${diasTexto}. Ahora puedes ver los días marcados y continuar editando o crear nuevos días.`
+      title: "✅ Plan procesado",
+      description: `${mensaje}. Ahora puedes ver los días marcados y continuar editando o crear nuevos días.`
     });
   };
 
@@ -1475,14 +1535,34 @@ export default function TrainerNutrition() {
                                   <span className="font-medium text-purple-900">
                                     {selectedDays.length} día{selectedDays.length !== 1 ? 's' : ''} seleccionado{selectedDays.length !== 1 ? 's' : ''}:
                                   </span>
-                                  <div className="text-purple-700 font-medium">
+                                  <div className="text-purple-700 font-medium mt-2 space-y-1">
                                     {selectedDays.map(id => {
                                       const dia = diasSemana.find(d => d.id === id);
                                       const tieneComidas = tiposComida.some(tipo => getComidaFromPlan(id, tipo));
-                                      return `${dia?.nombre}${tieneComidas && isEditMode ? ' (editando)' : ''}`;
-                                    }).join(", ")}
+                                      const numComidas = tiposComida.filter(tipo => getComidaFromPlan(id, tipo)).length;
+                                      
+                                      return (
+                                        <div key={id} className="flex items-center justify-between">
+                                          <span>{dia?.nombre}</span>
+                                          {tieneComidas && (
+                                            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                                              {numComidas} comida{numComidas !== 1 ? 's' : ''} existente{numComidas !== 1 ? 's' : ''}
+                                            </span>
+                                          )}
+                                        </div>
+                                      );
+                                    })}
                                   </div>
                                 </div>
+
+                                {/* Advertencia si hay días con comidas existentes */}
+                                {selectedDays.some(id => tiposComida.some(tipo => getComidaFromPlan(id, tipo))) && (
+                                  <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded-lg">
+                                    <div className="text-xs text-amber-800">
+                                      <span className="font-medium">⚠️ Aviso:</span> Al crear el plan se te preguntará si quieres sobrescribir las comidas existentes o solo agregar a días vacíos.
+                                    </div>
+                                  </div>
+                                )}
                               </div>
                             )}
                           </div>
@@ -1634,7 +1714,20 @@ export default function TrainerNutrition() {
                                   className="w-full mt-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 px-6 rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
                                 >
                                   <CheckCircle className="h-5 w-5" />
-                                  Crear Plan para {selectedDays.length} Días ({selectedDays.length * 4} comidas)
+                                  {(() => {
+                                    const diasConComidas = selectedDays.filter(id => 
+                                      tiposComida.some(tipo => getComidaFromPlan(id, tipo))
+                                    );
+                                    const diasVacios = selectedDays.length - diasConComidas.length;
+                                    
+                                    if (diasConComidas.length > 0 && diasVacios > 0) {
+                                      return `Crear/Actualizar Plan para ${selectedDays.length} Días (${diasConComidas.length} con comidas existentes)`;
+                                    } else if (diasConComidas.length > 0) {
+                                      return `Actualizar Plan para ${selectedDays.length} Días (${selectedDays.length * 4} comidas)`;
+                                    } else {
+                                      return `Crear Plan para ${selectedDays.length} Días (${selectedDays.length * 4} comidas)`;
+                                    }
+                                  })()}
                                 </button>
                               </div>
                             </div>
