@@ -123,7 +123,6 @@ export default function TrainerNutrition() {
   // Queries
   const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
-    queryFn: () => apiRequest("/api/dietas"),
     enabled: !!user,
     staleTime: 5 * 60 * 1000, // 5 minutos
     retry: 2
@@ -131,7 +130,6 @@ export default function TrainerNutrition() {
 
   const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
     queryKey: ["/api/usuarios"],
-    queryFn: () => apiRequest("/api/usuarios"),
     enabled: !!user,
     staleTime: 5 * 60 * 1000,
     retry: 2
@@ -166,6 +164,9 @@ export default function TrainerNutrition() {
       });
       return await apiRequest("/api/dietas", {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify({
           ...data,
           comidas: comidasArray
@@ -606,193 +607,188 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta - Mobile Optimized */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="p-0 gap-0" hideCloseButton={true}>
-            <div className="flex flex-col h-full bg-gray-50 w-full min-h-screen sm:min-h-[95vh]">
-              {/* Header móvil con diseño inspirado en la imagen */}
-              <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-10 flex-shrink-0">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
-                      <ChefHat className="h-5 w-5 text-white" />
-                    </div>
-                    <span className="text-white font-medium text-lg">Crear Nueva Dieta Semanal</span>
+          <DialogContent className="max-w-lg mx-auto h-[95vh] max-h-[95vh] p-0 gap-0 flex flex-col" hideCloseButton={true}>
+            {/* Header móvil con diseño inspirado en la imagen */}
+            <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-6 flex-shrink-0">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
+                    <ChefHat className="h-5 w-5 text-white" />
                   </div>
-                  <button
-                    onClick={resetForm}
-                    className="w-10 h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200"
-                  >
-                    <X className="w-5 h-5 text-white" />
-                  </button>
+                  <span className="text-white font-medium text-lg">Crear Nueva Dieta Semanal</span>
                 </div>
-
-                <div className="text-white/90 text-sm mb-4">
-                  Paso {currentStep} de {totalSteps} - Diseña un plan nutricional completo para tus clientes
-                </div>
-
-                {/* Indicador de progreso con diseño moderno */}
-                <div className="relative">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="flex-1 bg-white/20 rounded-full h-1.5 overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-white to-teal-200 transition-all duration-500 ease-out"
-                        style={{ width: `${(currentStep / totalSteps) * 100}%` }}
-                      />
-                    </div>
-                    <div className="w-6 h-6 bg-gradient-to-br from-white to-teal-100 rounded-full flex items-center justify-center">
-                      <span className="text-purple-600 text-xs font-bold">{currentStep}</span>
-                    </div>
-                  </div>
-
-                  {/* Títulos de pasos */}
-                  <div className="flex justify-between text-white/80 text-xs">
-                    <span className={currentStep >= 1 ? "text-white font-medium" : ""}>Información</span>
-                    <span className={currentStep >= 2 ? "text-white font-medium" : ""}>Plan Semanal</span>
-                    <span className={currentStep >= 3 ? "text-white font-medium" : ""}>Resumen</span>
-                  </div>
-                </div>
+                <button
+                  onClick={resetForm}
+                  className="w-10 h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200"
+                >
+                  <X className="w-5 h-5 text-white" />
+                </button>
               </div>
 
-              {/* Contenido con diseño móvil moderno y scroll habilitado */}
-              <div className="flex-1 overflow-y-auto bg-white min-h-0 relative" style={{ 
-                WebkitOverflowScrolling: 'touch',
-                overscrollBehavior: 'contain',
-                touchAction: 'pan-y'
-              }}>
-                <div className="p-4 pb-24 min-h-full">
-                  <Form {...dietForm}>
-                    <form onSubmit={dietForm.handleSubmit(onSubmit)}>
-                      {/* Step 1: Información básica con diseño móvil moderno */}
-                      {currentStep === 1 && (
+              <div className="text-white/90 text-sm mb-4">
+                Paso {currentStep} de {totalSteps} - Diseña un plan nutricional completo para tus clientes
+              </div>
+
+              {/* Indicador de progreso con diseño moderno */}
+              <div className="relative">
+                <div className="flex items-center space-x-2 mb-2">
+                  <div className="flex-1 bg-white/20 rounded-full h-1.5 overflow-hidden">
+                    <div 
+                      className="h-full bg-gradient-to-r from-white to-teal-200 transition-all duration-500 ease-out"
+                      style={{ width: `${(currentStep / totalSteps) * 100}%` }}
+                    />
+                  </div>
+                  <div className="w-6 h-6 bg-gradient-to-br from-white to-teal-100 rounded-full flex items-center justify-center">
+                    <span className="text-purple-600 text-xs font-bold">{currentStep}</span>
+                  </div>
+                </div>
+
+                {/* Títulos de pasos */}
+                <div className="flex justify-between text-white/80 text-xs">
+                  <span className={currentStep >= 1 ? "text-white font-medium" : ""}>Información</span>
+                  <span className={currentStep >= 2 ? "text-white font-medium" : ""}>Plan Semanal</span>
+                  <span className={currentStep >= 3 ? "text-white font-medium" : ""}>Resumen</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Contenido scrolleable */}
+            <div className="flex-1 overflow-y-auto bg-white">
+              <div className="p-4">
+                <Form {...dietForm}>
+                  <form onSubmit={dietForm.handleSubmit(onSubmit)}>
+                    {/* Step 1: Información básica con diseño móvil moderno */}
+                    {currentStep === 1 && (
+                      <div className="space-y-6">
+                        {/* Icono central y título */}
+                        <div className="text-center mb-6">
+                          <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <Target className="h-8 w-8 text-white" />
+                          </div>
+                          <h3 className="text-xl font-bold text-gray-900 mb-2">Información Básica de la Dieta</h3>
+                          <p className="text-gray-600 text-sm">Define los parámetros principales de tu plan nutricional</p>
+                        </div>
+
+                        {/* Formulario con diseño moderno */}
                         <div className="space-y-6">
-                          {/* Icono central y título */}
-                          <div className="text-center mb-6">
-                            <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
-                              <Target className="h-8 w-8 text-white" />
-                            </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2">Información Básica de la Dieta</h3>
-                            <p className="text-gray-600 text-sm">Define los parámetros principales de tu plan nutricional</p>
-                          </div>
+                          <FormField
+                            control={dietForm.control}
+                            name="nombre"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                  <Apple className="h-4 w-4 text-purple-500" />
+                                  Nombre de la Dieta
+                                </FormLabel>
+                                <FormControl>
+                                  <Input 
+                                    placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
+                                    className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base"
+                                    {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e.target.value);
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
 
-                          {/* Formulario con diseño moderno */}
-                          <div className="space-y-6">
-                            <FormField
-                              control={dietForm.control}
-                              name="nombre"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                                    <Apple className="h-4 w-4 text-purple-500" />
-                                    Nombre de la Dieta
-                                  </FormLabel>
-                                  <FormControl>
+                          <FormField
+                            control={dietForm.control}
+                            name="objetivoCaloriasdiarias"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                  <Target className="h-4 w-4 text-purple-500" />
+                                  Objetivo Calórico Diario
+                                </FormLabel>
+                                <FormControl>
+                                  <div className="relative">
                                     <Input 
-                                      placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
-                                      className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base"
+                                      type="number" 
+                                      placeholder="2000" 
+                                      className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg pr-16 text-base"
                                       {...field}
                                       onChange={(e) => {
-                                        field.onChange(e.target.value);
+                                        const value = Number(e.target.value);
+                                        field.onChange(value);
                                       }}
                                     />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={dietForm.control}
-                              name="objetivoCaloriasdiarias"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                                    <Target className="h-4 w-4 text-purple-500" />
-                                    Objetivo Calórico Diario
-                                  </FormLabel>
-                                  <FormControl>
-                                    <div className="relative">
-                                      <Input 
-                                        type="number" 
-                                        placeholder="2000" 
-                                        className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg pr-16 text-base"
-                                        {...field}
-                                        onChange={(e) => {
-                                          const value = Number(e.target.value);
-                                          field.onChange(value);
-                                        }}
-                                      />
-                                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
-                                        cal/día
-                                      </span>
-                                    </div>
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={dietForm.control}
-                              name="descripcion"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                                    <Utensils className="h-4 w-4 text-purple-500" />
-                                    Descripción del Plan
-                                  </FormLabel>
-                                  <FormControl>
-                                    <Textarea 
-                                      placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
-                                      className="min-h-[120px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
-                                      {...field}
-                                      onChange={(e) => {
-                                        field.onChange(e.target.value);
-                                      }}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-
-                          {/* Plantillas rápidas con diseño moderno */}
-                          <div className="bg-gradient-to-br from-gray-50 to-purple-50 rounded-xl p-6 border border-gray-200">
-                            <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                              <Clock className="h-5 w-5 text-purple-500" />
-                              Plantillas Rápidas
-                            </h4>
-                            <div className="grid gap-3">
-                              {[
-                                { nombre: "Pérdida de Peso", calorias: 1800, desc: "Déficit calórico controlado", color: "from-red-100 to-red-50 border-red-200" },
-                                { nombre: "Mantenimiento", calorias: 2200, desc: "Balance energético equilibrado", color: "from-blue-100 to-blue-50 border-blue-200" },
-                                { nombre: "Ganancia Muscular", calorias: 2800, desc: "Superávit para desarrollo muscular", color: "from-green-100 to-green-50 border-green-200" }
-                              ].map((plantilla) => (
-                                <button
-                                  key={plantilla.nombre}
-                                  type="button"
-                                  className={`w-full p-4 bg-gradient-to-r ${plantilla.color} border rounded-lg text-left hover:scale-[1.02] transition-all duration-200 shadow-sm hover:shadow-md`}
-                                  onClick={() => {
-                                    dietForm.setValue("nombre", `Plan ${plantilla.nombre}`);
-                                    dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
-                                    dietForm.setValue("descripcion", `Plan diseñado para ${plantilla.nombre.toLowerCase()} con un objetivo de ${plantilla.calorias} calorías diarias.`);
-                                    // Trigger form validation
-                                    dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
-                                  }}
-                                >
-                                  <div className="flex items-center justify-between">
-                                    <div>
-                                      <p className="font-semibold text-gray-900 mb-1">{plantilla.nombre}</p>
-                                      <p className="text-sm text-gray-600 mb-1">{plantilla.desc}</p>
-                                      <p className="text-xs text-gray-500 font-medium">{plantilla.calorias} cal/día</p>
-                                    </div>
-                                    <ChevronRight className="h-5 w-5 text-gray-400" />
+                                    <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
+                                      cal/día
+                                    </span>
                                   </div>
-                                </button>
-                              ))}
-                            </div>
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={dietForm.control}
+                            name="descripcion"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                  <Utensils className="h-4 w-4 text-purple-500" />
+                                  Descripción del Plan
+                                </FormLabel>
+                                <FormControl>
+                                  <Textarea 
+                                    placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
+                                    className="min-h-[120px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
+                                    {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e.target.value);
+                                    }}
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        {/* Plantillas rápidas con diseño moderno */}
+                        <div className="bg-gradient-to-br from-gray-50 to-purple-50 rounded-xl p-6 border border-gray-200">
+                          <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <Clock className="h-5 w-5 text-purple-500" />
+                            Plantillas Rápidas
+                          </h4>
+                          <div className="grid gap-3">
+                            {[
+                              { nombre: "Pérdida de Peso", calorias: 1800, desc: "Déficit calórico controlado", color: "from-red-100 to-red-50 border-red-200" },
+                              { nombre: "Mantenimiento", calorias: 2200, desc: "Balance energético equilibrado", color: "from-blue-100 to-blue-50 border-blue-200" },
+                              { nombre: "Ganancia Muscular", calorias: 2800, desc: "Superávit para desarrollo muscular", color: "from-green-100 to-green-50 border-green-200" }
+                            ].map((plantilla) => (
+                              <button
+                                key={plantilla.nombre}
+                                type="button"
+                                className={`w-full p-4 bg-gradient-to-r ${plantilla.color} border rounded-lg text-left hover:scale-[1.02] transition-all duration-200 shadow-sm hover:shadow-md`}
+                                onClick={() => {
+                                  dietForm.setValue("nombre", `Plan ${plantilla.nombre}`);
+                                  dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
+                                  dietForm.setValue("descripcion", `Plan diseñado para ${plantilla.nombre.toLowerCase()} con un objetivo de ${plantilla.calorias} calorías diarias.`);
+                                  // Trigger form validation
+                                  dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
+                                }}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div>
+                                    <p className="font-semibold text-gray-900 mb-1">{plantilla.nombre}</p>
+                                    <p className="text-sm text-gray-600 mb-1">{plantilla.desc}</p>
+                                    <p className="text-xs text-gray-500 font-medium">{plantilla.calorias} cal/día</p>
+                                  </div>
+                                  <ChevronRight className="h-5 w-5 text-gray-400" />
+                                </div>
+                              </button>
+                            ))}
                           </div>
                         </div>
-                      )}
+                      </div>
+                    )}
 
                       {/* Step 2: Plan Semanal con diseño moderno */}
                       {currentStep === 2 && (
@@ -1211,123 +1207,136 @@ export default function TrainerNutrition() {
                   </Form>
                 </div>
               </div>
-
-              {/* Footer móvil moderno con botones de navegación */}
-              <div className="border-t bg-white p-4 flex-shrink-0 safe-area-inset-bottom">
-                <div className="flex gap-3">
-                  {/* Botón Anterior - siempre visible cuando sea apropiado */}
+            </div>
+            
+            {/* Footer fijo con botones de navegación */}
+            <div className="border-t bg-white p-4 flex-shrink-0">
+              <div className="flex gap-3">
+                {/* Botón Anterior - solo visible cuando no es el primer paso */}
+                {currentStep > 1 && (
                   <button
                     type="button"
-                    onClick={() => setCurrentStep(prev => prev - 1)}
-                    disabled={currentStep === 1}
-                    className={`py-3 px-4 border rounded-lg font-medium transition-colors flex items-center justify-center gap-2 min-h-[48px] ${
-                      currentStep > 1 
-                        ? "flex-1 border-gray-300 text-gray-700 hover:bg-gray-50" 
-                        : "px-4 border-gray-200 text-gray-400 cursor-not-allowed bg-gray-50"
-                    }`}
-                    style={{ opacity: currentStep === 1 ? 0.5 : 1 }}
+                    onClick={() => {
+                      console.log("Botón anterior clickeado - Paso actual:", currentStep);
+                      setCurrentStep(prev => {
+                        const newStep = prev - 1;
+                        console.log("Regresando al paso:", newStep);
+                        return newStep;
+                      });
+                    }}
+                    className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 hover:bg-gray-50 rounded-lg font-medium transition-colors flex items-center justify-center gap-2 min-h-[48px]"
                   >
                     <ArrowLeft className="h-4 w-4" />
                     Anterior
                   </button>
+                )}
 
-                  {/* Botón Siguiente - siempre visible */}
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      if (currentStep < totalSteps) {
-                        // Validaciones por step antes de avanzar
-                        if (currentStep === 1) {
-                          // Validar que los campos requeridos tengan valores
-                          const formValues = dietForm.getValues();
-                          console.log("Form values:", formValues);
-                          
-                          if (!formValues.nombre || formValues.nombre.trim() === "") {
-                            toast({
-                              title: "⚠️ Campo requerido",
-                              description: "Por favor ingresa el nombre de la dieta",
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-
-                          if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
-                            toast({
-                              title: "⚠️ Campo requerido", 
-                              description: "Por favor ingresa un objetivo calórico válido",
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-
-                          console.log("Step 1 validation passed, proceeding to step 2");
-                        }
-                        setCurrentStep(prev => prev + 1);
-                      } else {
-                        // Último paso - crear dieta
-                        if (planSemanal.size === 0) {
+                {/* Botón Siguiente - siempre visible */}
+                <button
+                  type="button"
+                  onClick={async () => {
+                    console.log("Botón siguiente clickeado - Paso actual:", currentStep);
+                    
+                    if (currentStep < totalSteps) {
+                      // Validaciones por step antes de avanzar
+                      if (currentStep === 1) {
+                        // Validar que los campos requeridos tengan valores
+                        const formValues = dietForm.getValues();
+                        console.log("Form values en paso 1:", formValues);
+                        
+                        // Validación más flexible - solo verificar que al menos el nombre esté presente
+                        if (!formValues.nombre || formValues.nombre.trim() === "") {
                           toast({
-                            title: "⚠️ Plan incompleto",
-                            description: "Por favor agrega al menos una comida al plan semanal",
+                            title: "⚠️ Campo requerido",
+                            description: "Por favor ingresa el nombre de la dieta",
                             variant: "destructive"
                           });
                           return;
                         }
-                        dietForm.handleSubmit(onSubmit)();
+
+                        // Si no hay objetivo calórico, usar valor por defecto
+                        if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
+                          dietForm.setValue("objetivoCaloriasdiarias", 2000);
+                          toast({
+                            title: "ℹ️ Valor por defecto",
+                            description: "Se estableció 2000 cal/día como objetivo por defecto",
+                          });
+                        }
+
+                        console.log("Paso 1 validación exitosa, avanzando al paso 2");
                       }
-                    }}
-                    disabled={createDietMutation.isPending && currentStep === totalSteps}
-                    className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[48px] ${
-                      currentStep < totalSteps 
-                        ? "bg-gradient-to-r from-purple-500 to-teal-400 text-white hover:from-purple-600 hover:to-teal-500"
-                        : "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                    }`}
-                  >
-                    {currentStep < totalSteps ? (
+                      
+                      console.log("Cambiando de paso", currentStep, "a", currentStep + 1);
+                      setCurrentStep(prev => {
+                        const newStep = prev + 1;
+                        console.log("Nuevo paso establecido:", newStep);
+                        return newStep;
+                      });
+                    } else {
+                      // Último paso - crear dieta
+                      console.log("Último paso - creando dieta");
+                      if (planSemanal.size === 0) {
+                        toast({
+                          title: "⚠️ Plan incompleto",
+                          description: "Por favor agrega al menos una comida al plan semanal",
+                          variant: "destructive"
+                        });
+                        return;
+                      }
+                      dietForm.handleSubmit(onSubmit)();
+                    }
+                  }}
+                  disabled={createDietMutation.isPending && currentStep === totalSteps}
+                  className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[48px] ${
+                    currentStep < totalSteps 
+                      ? "bg-gradient-to-r from-purple-500 to-teal-400 text-white hover:from-purple-600 hover:to-teal-500"
+                      : "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                  }`}
+                >
+                  {currentStep < totalSteps ? (
+                    <>
+                      Siguiente
+                      <ArrowRight className="h-4 w-4" />
+                    </>
+                  ) : (
+                    createDietMutation.isPending ? (
                       <>
-                        Siguiente
-                        <ArrowRight className="h-4 w-4" />
+                        <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
+                        Creando...
                       </>
                     ) : (
-                      createDietMutation.isPending ? (
-                        <>
-                          <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
-                          Creando...
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle className="h-4 w-4" />
-                          Crear Dieta
-                        </>
-                      )
-                    )}
-                  </button>
+                      <>
+                        <CheckCircle className="h-4 w-4" />
+                        Crear Dieta
+                      </>
+                    )
+                  )}
+                </button>
 
-                  {/* Botón Cancelar - siempre visible */}
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[48px] min-w-[48px] flex items-center justify-center"
-                    title="Cancelar"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
+                {/* Botón Cancelar - siempre visible */}
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[48px] min-w-[48px] flex items-center justify-center"
+                  title="Cancelar"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
 
-                {/* Indicador del step actual en el footer */}
-                <div className="flex justify-center mt-3">
-                  <div className="flex items-center gap-2">
-                    {Array.from({ length: totalSteps }, (_, i) => (
-                      <div
-                        key={i + 1}
-                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                          i + 1 <= currentStep
-                            ? "bg-purple-500"
-                            : "bg-gray-300"
-                        }`}
-                      />
-                    ))}
-                  </div>
+              {/* Indicador del step actual en el footer */}
+              <div className="flex justify-center mt-3">
+                <div className="flex items-center gap-2">
+                  {Array.from({ length: totalSteps }, (_, i) => (
+                    <div
+                      key={i + 1}
+                      className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                        i + 1 <= currentStep
+                          ? "bg-purple-500"
+                          : "bg-gray-300"
+                      }`}
+                    />
+                  ))}
                 </div>
               </div>
             </div>
