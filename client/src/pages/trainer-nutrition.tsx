@@ -788,8 +788,8 @@ export default function TrainerNutrition() {
                                 },
                                 { 
                                   nombre: "Protocolo Anti-Inflamatorio", 
-                                  calorias: 1800, ```text
-desc: "Modulación inmune - Alimentos funcionales",
+                                  calorias: 1800,
+                                  desc: "Modulación inmune - Alimentos funcionales",
                                   color: "from-orange-100 to-orange-50 border-orange-200",
                                   descripcion: "Régimen nutricional diseñado para reducir marcadores inflamatorios. Incluye alimentos ricos en omega-3, polifenoles, curcumina y otros compuestos bioactivos con propiedades antiinflamatorias demostradas científicamente."
                                 },
