@@ -123,7 +123,6 @@ export default function TrainerNutrition() {
   // Queries
   const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
-    queryFn: () => apiRequest("/api/dietas"),
     enabled: !!user,
     staleTime: 5 * 60 * 1000, // 5 minutos
     retry: 2
@@ -131,7 +130,6 @@ export default function TrainerNutrition() {
 
   const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
     queryKey: ["/api/usuarios"],
-    queryFn: () => apiRequest("/api/usuarios"),
     enabled: !!user,
     staleTime: 5 * 60 * 1000,
     retry: 2
