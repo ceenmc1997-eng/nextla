@@ -131,7 +131,7 @@ export default function TrainerNutrition() {
 
   // Mutations
   const createDietMutation = useMutation({
-    mutationFn: async (data: InsertDieta) => {
+    mutationFn: async (data: any) => {
       return await apiRequest("POST", "/api/dietas", data);
     },
     onSuccess: (result) => {
