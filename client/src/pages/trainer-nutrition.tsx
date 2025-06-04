@@ -437,78 +437,50 @@ export default function TrainerNutrition() {
     return Array.from(planSemanal.values()).reduce((total, comida) => total + comida.calorias, 0);
   };
 
-  const onSubmit = async (data: any) => {
-    try {
-      console.log("Creando dieta con datos:", data);
-
-      // Crear las comidas para toda la semana (día 1-7)
-      const comidas = [];
-
-      for (let diaId = 1; diaId <= 7; diaId++) {
-        for (const tipo of tiposComida) {
-          const nombre = data[`${tipo.id}_nombre`];
-          const calorias = data[`${tipo.id}_calorias`];
-          const proteinas = data[`${tipo.id}_proteinas`];
-          const carbohidratos = data[`${tipo.id}_carbohidratos`];
-          const grasas = data[`${tipo.id}_grasas`];
-          const ingredientes = data[`${tipo.id}_ingredientes`];
-          const instrucciones = data[`${tipo.id}_instrucciones`];
-
-          if (nombre && calorias) {
-            comidas.push({
-              tipo: tipo.id,
-              nombre,
-              calorias: parseInt(calorias) || 0,
-              proteinas: parseInt(proteinas) || 0,
-              carbohidratos: parseInt(carbohidratos) || 0,
-              grasas: parseInt(grasas) || 0,
-              ingredientes: ingredientes ? ingredientes.split(',').map((i: string) => i.trim()) : [],
-              instrucciones: instrucciones || "",
-              dia: diaId
-            });
-          }
-        }
-      }
-
-      console.log("Comidas generadas:", comidas);
-
-      if (comidas.length === 0) {
-        toast({
-          title: "Error",
-          description: "Debes completar al menos una comida",
-          variant: "destructive"
-        });
-        return;
-      }
-
-      const dietaData = {
-        nombre: data.nombre,
-        descripcion: data.descripcion,
-        objetivoCaloriasdiarias: parseInt(data.objetivoCaloriasdiarias),
-        comidas: comidas
-      };
-
-      console.log("Datos finales de la dieta:", dietaData);
-
-      await createDietMutation.mutateAsync(dietaData);
-
+  const onSubmit = (data: InsertDieta) => {
+    console.log("Enviando datos del formulario:", data);
+    console.log("Plan semanal actual:", planSemanal);
+    console.log("Tamaño del plan semanal:", planSemanal.size);
+    
+    if (planSemanal.size === 0) {
       toast({
-        title: "¡Éxito!",
-        description: "Plan nutricional creado correctamente"
-      });
-
-      // Resetear formulario
-      dietForm.reset();
-      setCurrentStep(1);
-
-    } catch (error) {
-      console.error("Error creando dieta:", error);
-      toast({
-        title: "Error",
-        description: "No se pudo crear el plan nutricional",
+        title: "⚠️ Plan incompleto",
+        description: "Por favor agrega al menos una comida al plan semanal",
         variant: "destructive"
       });
+      return;
     }
+
+    // Validar datos del formulario
+    if (!data.nombre || data.nombre.trim() === "") {
+      toast({
+        title: "⚠️ Campo requerido",
+        description: "El nombre de la dieta es requerido",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!data.objetivoCaloriasdiarias || data.objetivoCaloriasdiarias <= 0) {
+      toast({
+        title: "⚠️ Campo requerido",
+        description: "El objetivo calórico debe ser mayor a 0",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Convertir el Map a array para la creación
+    const comidasArray = Array.from(planSemanal.values());
+    console.log("Comidas a enviar:", comidasArray);
+
+    const finalData = {
+      ...data,
+      comidas: comidasArray
+    };
+
+    console.log("Datos finales a enviar:", finalData);
+    createDietMutation.mutate(finalData);
   };
 
   const onSubmitAssign = (data: z.infer<typeof asignacionSchema>) => {
@@ -902,7 +874,7 @@ export default function TrainerNutrition() {
                         </div>
                       )}
 
-                      {/* Paso 2: Crear plan nutricional */}
+                      {/* Step 2: Plan Semanal con diseño moderno */}
                       {currentStep === 2 && (
                         <div className="space-y-6">
                           {/* Icono central y título */}
@@ -911,159 +883,218 @@ export default function TrainerNutrition() {
                               <Calendar className="h-8 w-8 text-white" />
                             </div>
                             <h3 className="text-xl font-bold text-gray-900 mb-2">Plan Semanal</h3>
-                            <p className="text-gray-600 text-sm">Crea el plan nutricional completo</p>
+                            <p className="text-gray-600 text-sm">Selecciona los días y crea el plan nutricional completo</p>
+                          </div>
+
+                          {/* Selector de días de la semana mejorado */}
+                          <div className="bg-gray-50 rounded-xl p-4">
+                            <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                              <Calendar className="h-5 w-5 text-purple-500" />
+                              Seleccionar Días de la Semana
+                            </h4>
+                            <p className="text-gray-600 text-sm mb-4">
+                              Elige los días para los cuales quieres crear el plan nutricional
+                            </p>
+                            <div className="grid grid-cols-7 gap-2">
+                              {diasSemana.map((dia) => (
+                                <button
+                                  key={dia.id}
+                                  type="button"
+                                  onClick={() => toggleDaySelection(dia.id)}
+                                  className={`p-3 rounded-lg text-center transition-all ${
+                                    selectedDays.includes(dia.id)
+                                      ? "bg-purple-500 text-white shadow-lg transform scale-105"
+                                      : "bg-white border border-gray-200 text-gray-700 hover:border-purple-300 hover:bg-purple-50"
+                                  }`}
+                                >
+                                  <div className="text-xs font-medium">{dia.nombre.slice(0, 3)}</div>
+                                  <div className="text-[10px] opacity-75">{dia.id}</div>
+                                  {selectedDays.includes(dia.id) && (
+                                    <div className="mt-1">
+                                      <Check className="h-3 w-3 mx-auto" />
+                                    </div>
+                                  )}
+                                </button>
+                              ))}
+                            </div>
+
+                            {selectedDays.length > 0 && (
+                              <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
+                                <div className="text-sm mb-3">
+                                  <span className="font-medium text-purple-900">{selectedDays.length} días seleccionados:</span>
+                                  <div className="text-purple-700 font-medium">
+                                    {selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}
+                                  </div>
+                                </div>
+                              </div>
+                            )}
                           </div>
 
                           {/* Formulario para plan completo */}
-                          <div className="space-y-6">
-                            <div className="bg-gradient-to-br from-purple-50 to-teal-50 rounded-xl p-6 border border-purple-200">
-                              <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                                <Utensils className="h-5 w-5 text-purple-500" />
-                                Crear Plan Nutricional Completo
-                              </h4>
-                              <p className="text-gray-600 text-sm mb-6">
-                                Diseña las 4 comidas principales que se aplicarán a los días de la semana:
-                              </p>
+                          {selectedDays.length > 0 && (
+                            <div className="space-y-6">
+                              <div className="bg-gradient-to-br from-purple-50 to-teal-50 rounded-xl p-6 border border-purple-200">
+                                <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                                  <Utensils className="h-5 w-5 text-purple-500" />
+                                  Crear Plan Nutricional Completo
+                                </h4>
+                                <p className="text-gray-600 text-sm mb-6">
+                                  Diseña las 4 comidas principales que se aplicarán a los días seleccionados: <span className="font-medium text-purple-700">{selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}</span>
+                                </p>
 
-                              {/* Alerta informativa sobre el scroll */}
-                              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-6">
-                                <div className="flex items-start gap-3">
-                                  <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                                    <span className="text-white text-xs font-bold">ℹ</span>
-                                  </div>
-                                  <div>
-                                    <h5 className="font-medium text-blue-900 mb-1">Información importante</h5>
-                                    <p className="text-blue-800 text-sm leading-relaxed">
-                                      A continuación verás el formulario para las 4 comidas del día. <span className="font-medium">Desplázate hacia abajo</span> para completar todos los campos: desayuno, almuerzo, merienda y cena.
-                                    </p>
-                                    <div className="mt-2 flex items-center gap-2 text-blue-700 text-xs">
-                                      <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
-                                      <span>Completa todos los campos necesarios</span>
-                                      <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
-                                      <span>Scroll para ver más comidas</span>
+                                {/* Alerta informativa sobre el scroll */}
+                                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-6">
+                                  <div className="flex items-start gap-3">
+                                    <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                      <span className="text-white text-xs font-bold">ℹ</span>
+                                    </div>
+                                    <div>
+                                      <h5 className="font-medium text-blue-900 mb-1">Información importante</h5>
+                                      <p className="text-blue-800 text-sm leading-relaxed">
+                                        A continuación verás el formulario para las 4 comidas del día. <span className="font-medium">Desplázate hacia abajo</span> para completar todos los campos: desayuno, almuerzo, merienda y cena.
+                                      </p>
+                                      <div className="mt-2 flex items-center gap-2 text-blue-700 text-xs">
+                                        <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                                        <span>Completa todos los campos necesarios</span>
+                                        <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
+                                        <span>Scroll para ver más comidas</span>
+                                      </div>
                                     </div>
                                   </div>
                                 </div>
-                              </div>
 
-                              {/* Formulario para plan completo con scroll mejorado */}
-                              <div className="space-y-5 max-h-[60vh] overflow-y-auto" style={{
-                                WebkitOverflowScrolling: 'touch',
-                                overscrollBehavior: 'contain'
-                              }}>
-                                {tiposComida.map((tipoComida) => (
-                                  <div key={tipoComida} className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
-                                    <h5 className="font-medium text-gray-900 mb-4 capitalize flex items-center gap-2">
-                                      {tipoComida === "desayuno" && "🌅"}
-                                      {tipoComida === "almuerzo" && "🌞"}
-                                      {tipoComida === "merienda" && "🥨"}
-                                      {tipoComida === "cena" && "🌙"}
-                                      {tipoComida}
-                                    </h5>
+                                {/* Formulario para plan completo con scroll mejorado */}
+                                <div className="space-y-5 max-h-[60vh] overflow-y-auto" style={{
+                                  WebkitOverflowScrolling: 'touch',
+                                  overscrollBehavior: 'contain'
+                                }}>
+                                  {tiposComida.map((tipoComida) => (
+                                    <div key={tipoComida} className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
+                                      <h5 className="font-medium text-gray-900 mb-4 capitalize flex items-center gap-2">
+                                        {tipoComida === "desayuno" && "🌅"}
+                                        {tipoComida === "almuerzo" && "🌞"}
+                                        {tipoComida === "merienda" && "🥨"}
+                                        {tipoComida === "cena" && "🌙"}
+                                        {tipoComida}
+                                      </h5>
 
-                                    <div className="space-y-4">
-                                      <div>
-                                        <Label className="text-sm text-gray-700 mb-2 block font-medium">Nombre del platillo</Label>
-                                        <Input
-                                          placeholder={`Ej: ${tipoComida === "desayuno" ? "Avena con frutas y miel" : tipoComida === "almuerzo" ? "Pollo a la plancha con verduras" : tipoComida === "merienda" ? "Yogur griego con frutos secos" : "Salmón con quinoa y brócoli"}`}
-                                          className="h-11 border-gray-200 focus:border-purple-500 rounded-lg"
-                                          value={currentComida[`${tipoComida}_nombre`] || ""}
-                                          onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_nombre`]: e.target.value }))}
-                                        />
-                                      </div>
-
-                                      <div>
-                                        <Label className="text-sm text-gray-700 mb-2 block font-medium">Información Nutricional</Label>
-                                        <div className="grid grid-cols-4 gap-3">
+                                      <div className="space-y-4">
                                           <div>
-                                            <Label className="text-xs text-gray-600 mb-1 block">Calorías</Label>
+                                            <Label className="text-sm text-gray-700 mb-2 block font-medium">Nombre del platillo</Label>
                                             <Input
-                                              type="number"
-                                              placeholder="0"
-                                              className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                              value={currentComida[`${tipoComida}_calorias`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_calorias`]: Number(e.target.value) }))}
+                                              placeholder={`Ej: ${tipoComida === "desayuno" ? "Avena con frutas y miel" : tipoComida === "almuerzo" ? "Pollo a la plancha con verduras" : tipoComida === "merienda" ? "Yogur griego con frutos secos" : "Salmón con quinoa y brócoli"}`}
+                                              className="h-11 border-gray-200 focus:border-purple-500 rounded-lg"
+                                              value={currentComida[`${tipoComida}_nombre`] || ""}
+                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_nombre`]: e.target.value }))}
                                             />
                                           </div>
+
                                           <div>
-                                            <Label className="text-xs text-gray-600 mb-1 block">Proteínas (g)</Label>
+                                            <Label className="text-sm text-gray-700 mb-2 block font-medium">Información Nutricional</Label>
+                                            <div className="grid grid-cols-4 gap-3">
+                                              <div>
+                                                <Label className="text-xs text-gray-600 mb-1 block">Calorías</Label>
+                                                <Input
+                                                  type="number"
+                                                  placeholder="0"
+                                                  className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                                  value={currentComida[`${tipoComida}_calorias`] || ""}
+                                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_calorias`]: Number(e.target.value) }))}
+                                                />
+                                              </div>
+                                              <div>
+                                                <Label className="text-xs text-gray-600 mb-1 block">Proteínas (g)</Label>
+                                                <Input
+                                                  type="number"
+                                                  placeholder="0"
+                                                  className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                                  value={currentComida[`${tipoComida}_proteinas`] || ""}
+                                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_proteinas`]: Number(e.target.value) }))}
+                                                />
+                                              </div>
+                                              <div>
+                                                <Label className="text-xs text-gray-600 mb-1 block">Carbohidratos (g)</Label>
+                                                <Input
+                                                  type="number"
+                                                  placeholder="0"
+                                                  className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                                  value={currentComida[`${tipoComida}_carbohidratos`] || ""}
+                                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_carbohidratos`]: Number(e.target.value) }))}
+                                                />
+                                              </div>
+                                              <div>
+                                                <Label className="text-xs text-gray-600 mb-1 block">Grasas (g)</Label>
+                                                <Input
+                                                  type="number"
+                                                  placeholder="0"
+                                                  className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                                  value={currentComida[`${tipoComida}_grasas`] || ""}
+                                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_grasas`]: Number(e.target.value) }))}
+                                                />
+                                              </div>
+                                            </div>
+                                          </div>
+
+                                          <div>
+                                            <Label className="text-sm text-gray-700 mb-2 block font-medium">Ingredientes principales</Label>
                                             <Input
-                                              type="number"
-                                              placeholder="0"
-                                              className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                              value={currentComida[`${tipoComida}_proteinas`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_proteinas`]: Number(e.target.value) }))}
+                                              placeholder="Ej: Pollo, brócoli, arroz integral, aceite de oliva"
+                                              className="h-10 text-sm border-gray-200 focus:border-purple-500 rounded-lg"
+                                              value={currentComida[`${tipoComida}_ingredientes`] || ""}
+                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_ingredientes`]: e.target.value }))}
                                             />
                                           </div>
+
                                           <div>
-                                            <Label className="text-xs text-gray-600 mb-1 block">Carbohidratos (g)</Label>
-                                            <Input
-                                              type="number"
-                                              placeholder="0"
-                                              className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                              value={currentComida[`${tipoComida}_carbohidratos`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_carbohidratos`]: Number(e.target.value) }))}
-                                            />
-                                          </div>
-                                          <div>
-                                            <Label className="text-xs text-gray-600 mb-1 block">Grasas (g)</Label>
-                                            <Input
-                                              type="number"
-                                              placeholder="0"
-                                              className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                              value={currentComida[`${tipoComida}_grasas`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_grasas`]: Number(e.target.value) }))}
+                                            <Label className="text-sm text-gray-700 mb-2 block font-medium">Instrucciones de preparación (opcional)</Label>
+                                            <Textarea
+                                              placeholder="Instrucciones paso a paso para preparar esta comida..."
+                                              className="h-20 text-sm border-gray-200 focus:border-purple-500 rounded-lg resize-none"
+                                              value={currentComida[`${tipoComida}_instrucciones`] || ""}
+                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_instrucciones`]: e.target.value }))}
                                             />
                                           </div>
                                         </div>
-                                      </div>
-
-                                      <div>
-                                        <Label className="text-sm text-gray-700 mb-2 block font-medium">Ingredientes principales</Label>
-                                        <Input
-                                          placeholder="Ej: Pollo, brócoli, arroz integral, aceite de oliva"
-                                          className="h-10 text-sm border-gray-200 focus:border-purple-500 rounded-lg"
-                                          value={currentComida[`${tipoComida}_ingredientes`] || ""}
-                                          onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_ingredientes`]: e.target.value }))}
-                                        />
-                                      </div>
-
-                                      <div>
-                                        <Label className="text-sm text-gray-700 mb-2 block font-medium">Instrucciones de preparación (opcional)</Label>
-                                        <Textarea
-                                          placeholder="Instrucciones paso a paso para preparar esta comida..."
-                                          className="h-20 text-sm border-gray-200 focus:border-purple-500 rounded-lg resize-none"
-                                          value={currentComida[`${tipoComida}_instrucciones`] || ""}
-                                          onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_instrucciones`]: e.target.value }))}
-                                        />
-                                      </div>
                                     </div>
-                                  </div>
-                                ))}
-                              </div>
-
-                              <div className="mt-6 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
-                                <h5 className="font-medium text-green-900 mb-2 flex items-center gap-2">
-                                  <CheckCircle className="h-5 w-5" />
-                                  Resumen del Plan
-                                </h5>
-                                <div className="text-sm text-green-800 space-y-1">
-                                  <div>• Se crearán <span className="font-medium">4 comidas completas</span> (desayuno, almuerzo, merienda, cena)</div>
-                                  <div>• Se aplicarán a todos los días de la semana</div>
-                                  <div>• Total de comidas generadas: <span className="font-medium">28</span></div>
+                                  ))}
                                 </div>
-                              </div>
 
-                              <button
-                                type="button"
-                                onClick={assignToSelectedDays}
-                                className="w-full mt-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 px-6 rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
-                              >
-                                <CheckCircle className="h-5 w-5" />
-                                Crear Plan Semanal (28 comidas)
-                              </button>
+                                <div className="mt-6 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
+                                  <h5 className="font-medium text-green-900 mb-2 flex items-center gap-2">
+                                    <CheckCircle className="h-5 w-5" />
+                                    Resumen del Plan
+                                  </h5>
+                                  <div className="text-sm text-green-800 space-y-1">
+                                    <div>• Se crearán <span className="font-medium">4 comidas completas</span> (desayuno, almuerzo, merienda, cena)</div>
+                                    <div>• Se aplicarán a <span className="font-medium">{selectedDays.length} días</span> seleccionados</div>
+                                    <div>• Total de comidas generadas: <span className="font-medium">{selectedDays.length * 4}</span></div>
+                                  </div>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={assignToSelectedDays}
+                                  className="w-full mt-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 px-6 rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
+                                >
+                                  <CheckCircle className="h-5 w-5" />
+                                  Crear Plan para {selectedDays.length} Días ({selectedDays.length * 4} comidas)
+                                </button>
+                              </div>
                             </div>
-                          </div>
+                          )}
+
+                          {/* Mensaje cuando no hay días seleccionados */}
+                          {selectedDays.length === 0 && (
+                            <div className="text-center py-12">
+                              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Calendar className="h-8 w-8 text-gray-400" />
+                              </div>
+                              <h4 className="font-semibold text-gray-900 mb-2">Selecciona los días</h4>
+                              <p className="text-gray-600 text-sm">
+                                Elige uno o más días de la semana para crear el plan nutricional
+                              </p>
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -1114,7 +1145,7 @@ export default function TrainerNutrition() {
                           {/* Estadísticas del plan */}
                           <div className="grid grid-cols-2 gap-4">
                             <div className="bg-purple-50 rounded-xl p-4 text-center border border-purple-200">
-                              <div className="text-2xl font-bold text-purple-600">{28}</div>
+                              <div className="text-2xl font-bold text-purple-600">{planSemanal.size}</div>
                               <div className="text-purple-700 text-sm font-medium">Comidas programadas</div>
                             </div>
                             <div className="bg-teal-50 rounded-xl p-4 text-center border border-teal-200">
@@ -1123,44 +1154,53 @@ export default function TrainerNutrition() {
                             </div>
                           </div>
 
-                          <div className="space-y-4">
-                            <h4 className="font-semibold text-gray-900">Plan Detallado</h4>
-                            <div className="space-y-3 max-h-[60vh] overflow-y-auto" style={{
-                              WebkitOverflowScrolling: 'touch',
-                              overscrollBehavior: 'contain'
-                            }}>
-                              {diasSemana.map((dia) => {
-                                const comidasDelDia = tiposComida
-                                  .map(tipo => ({
-                                    tipo,
-                                    comida: getComidaFromPlan(dia.id, tipo)
-                                  }))
-                                  .filter(({ comida }) => comida);
+                          {planSemanal.size > 0 ? (
+                            <div className="space-y-4">
+                              <h4 className="font-semibold text-gray-900">Plan Detallado</h4>
+                              <div className="space-y-3 max-h-[60vh] overflow-y-auto" style={{
+                                WebkitOverflowScrolling: 'touch',
+                                overscrollBehavior: 'contain'
+                              }}>
+                                {diasSemana.map((dia) => {
+                                  const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
+                                  if (comidasDelDia.length === 0) return null;
 
-                                if (comidasDelDia.length === 0) return null;
-
-                                return (
-                                  <div key={dia.id} className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                                    <div className="flex justify-between items-center mb-3">
-                                      <h5 className="font-semibold text-gray-900">{dia.nombre}</h5>
-                                      <div className="bg-gray-200 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">
-                                        {getTotalCaloriasDia(dia.id)} cal
+                                  return (
+                                    <div key={dia.id} className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+                                      <div className="flex justify-between items-center mb-3">
+                                        <h5 className="font-semibold text-gray-900">{dia.nombre}</h5>
+                                        <div className="bg-gray-200 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">
+                                          {getTotalCaloriasDia(dia.id)} cal
+                                        </div>
+                                      </div>
+                                      <div className="grid grid-cols-2 gap-2">
+                                        {comidasDelDia.map((tipo) => {
+                                          const comida = getComidaFromPlan(dia.id, tipo);
+                                          return (
+                                            <div key={tipo} className="bg-white p-3 rounded-lg border border-gray-200">
+                                              <div className="font-medium text-gray-900 capitalize text-sm">{tipo}</div>
+                                              <div className="text-gray-600 text-xs truncate">{comida?.nombre}</div>
+                                              <div className="text-gray-500 text-xs">{comida?.calorias} cal</div>
+                                            </div>
+                                          );
+                                        })}
                                       </div>
                                     </div>
-                                    <div className="grid grid-cols-2 gap-2">
-                                      {comidasDelDia.map(({ tipo, comida }) => (
-                                        <div key={tipo} className="bg-white p-3 rounded-lg border border-gray-200">
-                                          <div className="font-medium text-gray-900 capitalize text-sm">{tipo}</div>
-                                          <div className="text-gray-600 text-xs truncate">{comida?.nombre}</div>
-                                          <div className="text-gray-500 text-xs">{comida?.calorias} cal</div>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                );
-                              })}
+                                  );
+                                })}
+                              </div>
                             </div>
-                          </div>
+                          ) : (
+                            <div className="text-center py-12">
+                              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <AlertCircle className="h-8 w-8 text-gray-400" />
+                              </div>
+                              <h4 className="font-semibold text-gray-900 mb-2">No hay comidas programadas</h4>
+                              <p className="text-gray-600 text-sm">
+                                Regresa al paso anterior para agregar comidas al plan
+                              </p>
+                            </div>
+                          )}
                         </div>
                       )}
                     </form>
@@ -1236,13 +1276,7 @@ export default function TrainerNutrition() {
                           });
                           return;
                         }
-
-                        // Validar datos del formulario antes de enviar
-                        const formData = dietForm.getValues();
-                        console.log("Datos del formulario:", formData);
-                        console.log("Plan semanal:", planSemanal);
-
-                        onSubmit(formData);
+                        dietForm.handleSubmit(onSubmit)();
                       }
                     }}
                     disabled={createDietMutation.isPending && currentStep === totalSteps}

@@ -1103,12 +1103,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/login", async (req: any, res) => {
     const { email, password } = req.body;
 
-    console.log(`🔐 Intento de login para: ${email}`);
-
     try {
       const user = await storage.authenticateUser(email, password);
       if (!user) {
-        console.log(`❌ Credenciales inválidas para: ${email}`);
         return res.status(401).json({ message: "Credenciales inválidas" });
       }
 
@@ -1119,24 +1116,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
 
         // Crear notificación de login
-        try {
-          await storage.createNotificacion({
-            usuarioId: user.id,
-            tipo: "login",
-            titulo: "¡Bienvenido de vuelta!",
-            mensaje: "Has iniciado sesión exitosamente en tu cuenta",
-            leida: false
-          });
-        } catch (notifError) {
-          console.error("Error creando notificación de login:", notifError);
-        }
+        await storage.createNotificacion({
+          usuarioId: user.id,
+          tipo: "login",
+          titulo: "¡Bienvenido de vuelta!",
+          mensaje: "Has iniciado sesión exitosamente en tu cuenta",
+          leida: false
+        });
 
         // Registrar sesión de usuario
-        try {
-          await storage.registrarSesionUsuario(user.id);
-        } catch (sessionError) {
-          console.error("Error registrando sesión:", sessionError);
-        }
+        await storage.registrarSesionUsuario(user.id);
 
         // Programar marcar día activo después de 1 minuto
         setTimeout(async () => {
@@ -1148,40 +1137,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           }
         }, 60000); // 60 segundos
 
-        console.log(`✅ Authentication successful for user: ${email}, rol: ${user.rol}`);
-        res.json({ 
-          id: user.id, 
-          email: user.email, 
-          nombre: user.nombre, 
-          rol: user.rol, 
-          planMembresia: user.planMembresia, 
-          registroCompleto: user.registroCompleto 
-        });
+        console.log(`Authentication successful for user: ${email}`);
+        res.json({ id: user.id, email: user.email, nombre: user.nombre, rol: user.rol, planMembresia: user.planMembresia, registroCompleto: user.registroCompleto });
       });
     } catch (error) {
       console.error("Authentication error:", error);
       res.status(500).json({ message: "Error al autenticar usuario" });
-    }
-  });
-
-  // Endpoint para verificar el estado de autenticación
-  app.get("/api/auth/status", (req: any, res) => {
-    if (req.isAuthenticated() && req.user) {
-      console.log(`📊 Usuario autenticado: ${req.user.email}, rol: ${req.user.rol}`);
-      res.json({
-        authenticated: true,
-        user: {
-          id: req.user.id,
-          email: req.user.email,
-          nombre: req.user.nombre,
-          rol: req.user.rol,
-          planMembresia: req.user.planMembresia,
-          registroCompleto: req.user.registroCompleto
-        }
-      });
-    } else {
-      console.log("❌ Usuario no autenticado");
-      res.json({ authenticated: false });
     }
   });
 

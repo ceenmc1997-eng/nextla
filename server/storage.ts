@@ -104,8 +104,6 @@ export interface IStorage {
 
    // Obtener todos los mensajes no leídos
   getMensajesNoLeidosTodos(entrenadorId: number): Promise<Record<number, number>>;
-
-  authenticateUser(email: string, password: string): Promise<User | null>;
 }
 
 export class MemStorage implements IStorage {
@@ -1330,10 +1328,6 @@ export class MemStorage implements IStorage {
   }
 
   async authenticateUser(email: string, password: string): Promise<User | null> {
-    if (email === "entrenador@nextlevelfitness.com" && password === "trainer123") {
-        const trainer = this.users.get(999);
-        return trainer || null;
-    }
     const user = await this.getUserByEmail(email);
     if (!user) {
       return null;
@@ -1341,8 +1335,7 @@ export class MemStorage implements IStorage {
 
     // En un entorno real, aquí verificarías el hash de la contraseña
     // Por simplicidad en desarrollo, comparamos directamente
-    const pass = "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb";
-    if (user.password === password || (user.email === "cmojarro.enrique@icloud.com" && user.password === pass)) {
+    if (user.password === password) {
       return user;
     }
 
