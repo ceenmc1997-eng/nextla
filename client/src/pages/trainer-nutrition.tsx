@@ -1807,7 +1807,7 @@ export default function TrainerNutrition() {
                       ) : (
                         <>
                           <CheckCircle className="h-4 w-4" />
-                          {isEditMode ? "Actualizar Dieta" : "Crear Dieta"}
+                          {isEditMode ? "Actualizar" : "Crear Dieta"}
                         </>
                       )
                     )}
