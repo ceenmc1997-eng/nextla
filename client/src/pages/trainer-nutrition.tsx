@@ -606,8 +606,8 @@ export default function TrainerNutrition() {
 
         {/* Dialog para crear dieta - Mobile Optimized */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="w-full h-full max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-4xl sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg">
-            <div className="flex flex-col h-full bg-gray-50">
+          <DialogContent className="p-0 gap-0" hideCloseButton={true}>
+            <div className="flex flex-col h-full bg-gray-50 w-full min-h-screen sm:min-h-[95vh]">
               {/* Header móvil con diseño inspirado en la imagen */}
               <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-10 flex-shrink-0">
                 <div className="flex items-center justify-between mb-4">
@@ -653,11 +653,12 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Contenido con diseño móvil moderno y scroll habilitado */}
-              <div className="flex-1 overflow-y-auto bg-white min-h-0" style={{ 
+              <div className="flex-1 overflow-y-auto bg-white min-h-0 relative" style={{ 
                 WebkitOverflowScrolling: 'touch',
-                overscrollBehavior: 'contain'
+                overscrollBehavior: 'contain',
+                touchAction: 'pan-y'
               }}>
-                <div className="p-4 pb-20">
+                <div className="p-4 pb-24 min-h-full">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)}>
                       {/* Step 1: Información básica con diseño móvil moderno */}
