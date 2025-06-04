@@ -2219,9 +2219,15 @@ export default function TrainerNutrition() {
                       <div className="flex-1 h-px bg-gradient-to-r from-gray-300 to-transparent"></div>
                     </div>
 
-                    {/* Grid de días de la semana con diseño moderno */}
+                    {/* Grid de días de la semana con diseño moderno - Solo días con comidas */}
                     <div className="space-y-6">
-                      {diasSemana.map((dia) => {
+                      {diasSemana.filter((dia) => {
+                        // Filtrar solo días que tienen comidas programadas
+                        const comidasDelDia = selectedDiet.comidas ?
+                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                           JSON.parse(selectedDiet.comidas || '[]')).filter((c: any) => c.dia === dia.id) : [];
+                        return comidasDelDia.length > 0;
+                      }).map((dia) => {
                         const comidasDelDia = selectedDiet.comidas ?
                           (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
                            JSON.parse(selectedDiet.comidas || '[]')).filter((c: any) => c.dia === dia.id) : [];
@@ -2386,6 +2392,24 @@ export default function TrainerNutrition() {
                           </Card>
                         );
                       })}
+
+                      {/* Mensaje cuando no hay días con comidas programadas */}
+                      {diasSemana.filter((dia) => {
+                        const comidasDelDia = selectedDiet.comidas ?
+                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                           JSON.parse(selectedDiet.comidas || '[]')).filter((c: any) => c.dia === dia.id) : [];
+                        return comidasDelDia.length > 0;
+                      }).length === 0 && (
+                        <div className="text-center py-12">
+                          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <Calendar className="h-8 w-8 text-gray-400" />
+                          </div>
+                          <h4 className="font-semibold text-gray-900 mb-2">No hay días programados</h4>
+                          <p className="text-gray-600 text-sm">
+                            Esta dieta no tiene comidas asignadas a ningún día de la semana
+                          </p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
