@@ -1536,70 +1536,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Editar una dieta
-  app.put("/api/dietas/:dietaId", requireTrainer, async (req, res) => {
+  app.put("/api/dietas/:dietaId", requireAuth, async (req, res) => {
     try {
-      console.log("Actualizando dieta con ID:", req.params.dietaId);
-      console.log("Datos recibidos:", req.body);
-      console.log("Usuario que actualiza:", req.user.id);
-
       const { dietaId } = req.params;
       const { nombre, descripcion, objetivoCaloriasdiarias, comidas } = req.body;
 
-      // Validar que el usuario esté autenticado
-      if (!req.user || !req.user.id) {
-        return res.status(401).json({ message: "Usuario no autenticado" });
-      }
-
-      // Validar datos básicos antes del procesamiento
-      if (!nombre || nombre.trim() === "") {
-        return res.status(400).json({ message: "El nombre de la dieta es requerido" });
-      }
-
-      if (!objetivoCaloriasdiarias || objetivoCaloriasdiarias <= 0) {
-        return res.status(400).json({ message: "El objetivo calórico debe ser mayor a 0" });
-      }
-
-      // Procesar las comidas - pueden venir como array o string
-      let comidasParsed = comidas;
-      if (typeof comidas === 'string') {
-        try {
-          comidasParsed = JSON.parse(comidas);
-        } catch (parseError) {
-          console.error("Error parseando comidas:", parseError);
-          return res.status(400).json({ message: "Formato de comidas inválido" });
-        }
-      }
-
-      // Validar que comidas sea un array
-      if (!Array.isArray(comidasParsed)) {
-        return res.status(400).json({ message: "Las comidas deben ser un array" });
-      }
-
-      // Validar que haya al menos una comida
-      if (comidasParsed.length === 0) {
-        return res.status(400).json({ message: "Debe incluir al menos una comida en el plan" });
-      }
-
-      const updatedDieta = await storage.actualizarDieta(parseInt(dietaId), {
-        nombre: nombre.trim(),
-        descripcion: descripcion?.trim() || "",
-        objetivoCaloriasdiarias: parseInt(objetivoCaloriasdiarias),
-        comidas: comidasParsed
+      await storage.actualizarDieta(parseInt(dietaId), {
+        nombre,
+        descripcion,
+        objetivoCaloriasdiarias,
+        comidas
       });
 
-      console.log("Dieta actualizada exitosamente:", updatedDieta);
-
-      res.json({ 
-        message: "Dieta actualizada exitosamente",
-        dieta: updatedDieta 
-      });
+      res.json({ message: "Dieta actualizada exitosamente" });
     } catch (error) {
       console.error("Error al actualizar dieta:", error);
-      if (error instanceof Error) {
-        res.status(500).json({ message: error.message });
-      } else {
-        res.status(500).json({ message: "Error interno del servidor" });
-      }
+      res.status(500).json({ message: "Error interno del servidor" });
     }
   });
 
