@@ -62,9 +62,8 @@ export function setupAuth(app: Express) {
     store: storage.sessionStore,
     cookie: {
       secure: false, // Solo true en HTTPS
-      httpOnly: false, // Cambiar a false para desarrollo
-      maxAge: 24 * 60 * 60 * 1000, // 24 horas
-      sameSite: 'lax' // Permitir cookies en solicitudes del mismo sitio
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000 // 24 horas
     }
   };
 
