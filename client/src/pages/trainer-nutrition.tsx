@@ -754,36 +754,87 @@ export default function TrainerNutrition() {
                           <div className="bg-gradient-to-br from-gray-50 to-purple-50 rounded-xl p-6 border border-gray-200">
                             <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
                               <Clock className="h-5 w-5 text-purple-500" />
-                              Plantillas Rápidas
+                              Plantillas Profesionales
                             </h4>
                             <div className="grid gap-3">
                               {[
-                                { nombre: "Pérdida de Peso", calorias: 1800, desc: "Déficit calórico controlado", color: "from-red-100 to-red-50 border-red-200" },
-                                { nombre: "Mantenimiento", calorias: 2200, desc: "Balance energético equilibrado", color: "from-blue-100 to-blue-50 border-blue-200" },
-                                { nombre: "Ganancia Muscular", calorias: 2800, desc: "Superávit para desarrollo muscular", color: "from-green-100 to-green-50 border-green-200" }
+                                { 
+                                  nombre: "Plan Hipocalórico Moderado", 
+                                  calorias: 1600, 
+                                  desc: "Reducción de peso controlada - Déficit 20-25%", 
+                                  color: "from-red-100 to-red-50 border-red-200",
+                                  descripcion: "Plan nutricional hipocalórico diseñado para la reducción gradual de peso corporal. Incluye distribución balanceada de macronutrientes con énfasis en proteínas de alto valor biológico y micronutrientes esenciales."
+                                },
+                                { 
+                                  nombre: "Dieta Normocalórica Equilibrada", 
+                                  calorias: 2000, 
+                                  desc: "Mantenimiento nutricional - Balance energético", 
+                                  color: "from-blue-100 to-blue-50 border-blue-200",
+                                  descripcion: "Régimen alimentario normocalórico para mantenimiento del peso corporal ideal. Distribución: 50-60% carbohidratos complejos, 15-20% proteínas, 25-30% lípidos. Incluye fibra dietética y antioxidantes naturales."
+                                },
+                                { 
+                                  nombre: "Plan Hipercalórico para Ganancia", 
+                                  calorias: 2600, 
+                                  desc: "Desarrollo muscular - Superávit nutricional", 
+                                  color: "from-green-100 to-green-50 border-green-200",
+                                  descripcion: "Protocolo nutricional hipercalórico para aumento de masa muscular magra. Alta densidad proteica (1.8-2.2g/kg), carbohidratos complejos periworkout y ácidos grasos esenciales para síntesis proteica óptima."
+                                },
+                                { 
+                                  nombre: "Dieta Mediterránea Adaptada", 
+                                  calorias: 1900, 
+                                  desc: "Cardioprotectora - Rico en Omega-3", 
+                                  color: "from-teal-100 to-teal-50 border-teal-200",
+                                  descripcion: "Plan basado en la dieta mediterránea con modificaciones clínicas. Rico en ácidos grasos monoinsaturados, antioxidantes naturales, fibra soluble e insoluble. Diseñado para salud cardiovascular y control glucémico."
+                                },
+                                { 
+                                  nombre: "Protocolo Anti-Inflamatorio", 
+                                  calorias: 1800, 
+                                  desc: "Modulación inmune - Alimentos funcionales", 
+                                  color: "from-orange-100 to-orange-50 border-orange-200",
+                                  descripcion: "Régimen nutricional diseñado para reducir marcadores inflamatorios. Incluye alimentos ricos en omega-3, polifenoles, curcumina y otros compuestos bioactivos con propiedades antiinflamatorias demostradas científicamente."
+                                },
+                                { 
+                                  nombre: "Plan Cetogénico Terapéutico", 
+                                  calorias: 1700, 
+                                  desc: "Alto en grasas - Cetosis controlada", 
+                                  color: "from-purple-100 to-purple-50 border-purple-200",
+                                  descripcion: "Dieta cetogénica muy baja en carbohidratos (<50g/día) para inducción de cetosis nutricional. Distribución: 70-75% grasas, 20-25% proteínas, 5-10% carbohidratos. Monitoreo de cetonas recomendado."
+                                }
                               ].map((plantilla) => (
                                 <button
                                   key={plantilla.nombre}
                                   type="button"
                                   className={`w-full p-4 bg-gradient-to-r ${plantilla.color} border rounded-lg text-left hover:scale-[1.02] transition-all duration-200 shadow-sm hover:shadow-md`}
                                   onClick={() => {
-                                    dietForm.setValue("nombre", `Plan ${plantilla.nombre}`);
+                                    dietForm.setValue("nombre", plantilla.nombre);
                                     dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
-                                    dietForm.setValue("descripcion", `Plan diseñado para ${plantilla.nombre.toLowerCase()} con un objetivo de ${plantilla.calorias} calorías diarias.`);
+                                    dietForm.setValue("descripcion", plantilla.descripcion);
                                     // Trigger form validation
                                     dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
                                   }}
                                 >
                                   <div className="flex items-center justify-between">
-                                    <div>
-                                      <p className="font-semibold text-gray-900 mb-1">{plantilla.nombre}</p>
-                                      <p className="text-sm text-gray-600 mb-1">{plantilla.desc}</p>
-                                      <p className="text-xs text-gray-500 font-medium">{plantilla.calorias} cal/día</p>
+                                    <div className="flex-1 mr-3">
+                                      <p className="font-semibold text-gray-900 mb-1 text-sm leading-tight">{plantilla.nombre}</p>
+                                      <p className="text-xs text-gray-600 mb-2 leading-snug">{plantilla.desc}</p>
+                                      <div className="flex items-center gap-3">
+                                        <span className="text-xs text-gray-500 font-medium bg-white/70 px-2 py-1 rounded-full">
+                                          {plantilla.calorias} kcal/día
+                                        </span>
+                                        <span className="text-xs text-gray-500">Plan profesional</span>
+                                      </div>
                                     </div>
-                                    <ChevronRight className="h-5 w-5 text-gray-400" />
+                                    <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
                                   </div>
                                 </button>
                               ))}
+                            </div>
+                            
+                            {/* Nota profesional */}
+                            <div className="mt-4 p-3 bg-white/70 rounded-lg border border-gray-300">
+                              <p className="text-xs text-gray-600 leading-relaxed">
+                                <span className="font-medium">💡 Nota clínica:</span> Estas plantillas están basadas en evidencia científica y deben adaptarse según evaluación nutricional individual, antropometría, bioquímica sanguínea y condiciones médicas específicas del paciente.
+                              </p>
                             </div>
                           </div>
                         </div>
