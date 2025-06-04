@@ -689,9 +689,6 @@ export default function TrainerNutrition() {
                                       placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
                                       className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base"
                                       {...field}
-                                      onChange={(e) => {
-                                        field.onChange(e.target.value);
-                                      }}
                                     />
                                   </FormControl>
                                   <FormMessage />
@@ -715,8 +712,9 @@ export default function TrainerNutrition() {
                                         placeholder="2000" 
                                         className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg pr-16 text-base"
                                         {...field}
+                                        value={field.value || ""}
                                         onChange={(e) => {
-                                          const value = Number(e.target.value);
+                                          const value = e.target.value === "" ? 0 : Number(e.target.value);
                                           field.onChange(value);
                                         }}
                                       />
@@ -744,9 +742,6 @@ export default function TrainerNutrition() {
                                       placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
                                       className="min-h-[120px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
                                       {...field}
-                                      onChange={(e) => {
-                                        field.onChange(e.target.value);
-                                      }}
                                     />
                                   </FormControl>
                                   <FormMessage />
@@ -1238,9 +1233,20 @@ export default function TrainerNutrition() {
                       if (currentStep < totalSteps) {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
-                          // Validar que los campos requeridos tengan valores
+                          // Trigger validación del formulario
+                          const isValid = await dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
+                          
+                          if (!isValid) {
+                            toast({
+                              title: "⚠️ Formulario incompleto",
+                              description: "Por favor completa todos los campos requeridos",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+
+                          // Validaciones adicionales específicas
                           const formValues = dietForm.getValues();
-                          console.log("Form values:", formValues);
                           
                           if (!formValues.nombre || formValues.nombre.trim() === "") {
                             toast({
