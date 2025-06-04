@@ -1276,13 +1276,7 @@ export default function TrainerNutrition() {
                           });
                           return;
                         }
-                        
-                        // Validar datos del formulario antes de enviar
-                        const formData = dietForm.getValues();
-                        console.log("Datos del formulario:", formData);
-                        console.log("Plan semanal:", planSemanal);
-                        
-                        onSubmit(formData);
+                        dietForm.handleSubmit(onSubmit)();
                       }
                     }}
                     disabled={createDietMutation.isPending && currentStep === totalSteps}
