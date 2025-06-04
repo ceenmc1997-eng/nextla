@@ -684,73 +684,58 @@ export default function TrainerNutrition() {
       <MobileHeader user={user} />
 
       <main className="pb-20">
-        {/* Header mejorado con saludo personalizado */}
-        <div className="bg-gray-50 px-4 pt-6 pb-4">
-          {/* Saludo personalizado */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
-                <span className="text-white font-bold text-lg">
-                  {user?.nombre?.charAt(0) || 'E'}
-                </span>
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">
-                  ¡Hola, {user?.nombre?.split(' ')[0] || 'Entrenador'}!
-                </h1>
-                <p className="text-gray-600">Buenos días</p>
-              </div>
-            </div>
-            <Button 
-              onClick={() => setShowCreateDialog(true)} 
-              className="bg-red-500 hover:bg-red-600 text-white rounded-full w-10 h-10 p-0 flex items-center justify-center"
-            >
-              <Plus className="h-5 w-5" />
-            </Button>
-          </div>
-
+        {/* Header optimizado para móviles */}
+        <div className="bg-gray-50 px-4 pt-4 pb-4">
           {/* Card principal con gradiente y estadísticas */}
-          <div className="bg-gradient-to-r from-green-500 via-blue-500 to-blue-600 rounded-3xl p-6 text-white shadow-lg">
-            <div className="flex items-center justify-between mb-6">
-              <div>
-                <h2 className="text-2xl font-bold mb-2">Gestión Nutricional</h2>
-                <p className="text-white/90 text-base">Monitorea el avance de tus planes nutricionales</p>
+          <div className="bg-gradient-to-r from-green-500 via-blue-500 to-blue-600 rounded-3xl p-4 sm:p-6 text-white shadow-lg">
+            <div className="flex items-center justify-between mb-4 sm:mb-6">
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
+                  <ChefHat className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <h1 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2">¡Hola, {user?.nombre?.split(' ')[0] || 'Entrenador'}!</h1>
+                  <p className="text-white/90 text-sm sm:text-base">Gestión Nutricional</p>
+                </div>
               </div>
-              <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center">
-                <ChefHat className="w-8 h-8 text-white" />
-              </div>
+              <Button 
+                onClick={() => setShowCreateDialog(true)} 
+                className="bg-white/20 hover:bg-white/30 text-white rounded-full w-10 h-10 sm:w-12 sm:h-12 p-0 flex items-center justify-center backdrop-blur flex-shrink-0"
+              >
+                <Plus className="h-5 w-5 sm:h-6 sm:w-6" />
+              </Button>
             </div>
 
-            {/* Grid de estadísticas */}
-            <div className="grid grid-cols-3 gap-4">
+            {/* Grid de estadísticas optimizado para móviles */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-4">
               {/* Total Dietas */}
-              <div className="bg-white/15 backdrop-blur rounded-2xl p-4">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                    <Apple className="w-5 h-5 text-white" />
+              <div className="bg-white/15 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-lg sm:rounded-xl flex items-center justify-center">
+                    <Apple className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-white/80 font-medium">Total</div>
-                    <div className="text-xs text-white/70">Dietas</div>
+                    <div className="text-xs text-white/70 hidden sm:block">Dietas</div>
                   </div>
                 </div>
-                <div className="text-3xl font-bold text-white">
+                <div className="text-2xl sm:text-3xl font-bold text-white">
                   {dietas?.length || 0}
                 </div>
               </div>
 
               {/* Dietas Activas */}
-              <div className="bg-white/15 backdrop-blur rounded-2xl p-4">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                    <Activity className="w-5 h-5 text-white" />
+              <div className="bg-white/15 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-lg sm:rounded-xl flex items-center justify-center">
+                    <Activity className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-white/80 font-medium">Activas</div>
-                    <div className="text-xs text-white/70">Planes</div>
+                    <div className="text-xs text-white/70 hidden sm:block">Planes</div>
                   </div>
                 </div>
-                <div className="text-3xl font-bold text-white">
+                <div className="text-2xl sm:text-3xl font-bold text-white">
                   {dietas ? dietas.filter(d => d.comidas && 
                     (Array.isArray(d.comidas) ? d.comidas.length > 0 : 
                      (typeof d.comidas === 'string' && d.comidas !== '[]'))
@@ -759,17 +744,17 @@ export default function TrainerNutrition() {
               </div>
 
               {/* Promedio Calórico */}
-              <div className="bg-white/15 backdrop-blur rounded-2xl p-4">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                    <Target className="w-5 h-5 text-white" />
+              <div className="bg-white/15 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-lg sm:rounded-xl flex items-center justify-center">
+                    <Target className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-white/80 font-medium">Promedio</div>
-                    <div className="text-xs text-white/70">Calorías</div>
+                    <div className="text-xs text-white/70 hidden sm:block">Calorías</div>
                   </div>
                 </div>
-                <div className="text-3xl font-bold text-white">
+                <div className="text-2xl sm:text-3xl font-bold text-white">
                   {dietas && dietas.length > 0 
                     ? Math.round(dietas.reduce((sum, dieta) => sum + (dieta.objetivoCaloriasdiarias || 0), 0) / dietas.length)
                     : 0
