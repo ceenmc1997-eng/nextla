@@ -640,37 +640,55 @@ export default function TrainerNutrition() {
     }
     // Caso 2: Múltiples días seleccionados con comidas existentes
     else if (selectedDays.length > 1 && diasConComidasExistentes.length > 0) {
-      const diasNombres = diasConComidasExistentes.map(dia => 
-        diasSemana.find(d => d.id === dia)?.nombre
-      ).join(", ");
-
-      const respuesta = window.confirm(
-        `⚠️ Algunos días ya tienen comidas programadas: ${diasNombres}\n\n` +
-        `¿Qué deseas hacer?\n\n` +
-        `• ACEPTAR: SOBRESCRIBIR las comidas existentes en TODOS los días seleccionados\n` +
-        `• CANCELAR: Mantener las comidas existentes y solo agregar a días vacíos\n\n` +
-        `Días seleccionados: ${selectedDays.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ")}`
-      );
-
-      if (!respuesta) {
-        // Solo procesar días vacíos
-        if (diasVacios.length === 0) {
-          toast({
-            title: "ℹ️ Sin cambios",
-            description: "Todos los días seleccionados ya tienen comidas. No se realizaron cambios.",
-          });
-          return;
+      // Usar el modal profesional también para múltiples días
+      const diaEjemplo = diasConComidasExistentes[0]; // Tomar el primer día como ejemplo
+      
+      setEditConfirmData({
+        diaEditado: diaEjemplo,
+        otrosDiasConComidas: diasConComidasExistentes.slice(1), // Los demás días
+        onConfirm: (aplicarATodos: boolean) => {
+          console.log("=== CONFIRMACIÓN MÚLTIPLES DÍAS ===");
+          console.log("Aplicar a todos:", aplicarATodos);
+          
+          let diasParaProcesar: number[];
+          let modo: string;
+          
+          if (aplicarATodos) {
+            // Sobrescribir todos los días seleccionados
+            diasParaProcesar = selectedDays;
+            modo = "actualizar_todos";
+            
+            toast({
+              title: "⚠️ Sobrescribiendo múltiples días",
+              description: `Los cambios se aplicarán a TODOS los ${selectedDays.length} días seleccionados`,
+            });
+          } else {
+            // Solo procesar días vacíos
+            if (diasVacios.length === 0) {
+              toast({
+                title: "ℹ️ Sin cambios",
+                description: "Todos los días seleccionados ya tienen comidas. No se realizaron cambios.",
+              });
+              return;
+            }
+            diasParaProcesar = diasVacios;
+            modo = "crear";
+            
+            toast({
+              title: "📝 Días filtrados",
+              description: `Se aplicarán las comidas solo a los ${diasVacios.length} días vacíos`,
+            });
+          }
+          
+          console.log("Procesando días múltiples:", diasParaProcesar);
+          console.log("Modo:", modo);
+          
+          // Ejecutar el procesamiento
+          procesarDiasFinales(diasParaProcesar, modo);
         }
-        diasFinales = diasVacios;
-        modoActualizacion = "crear";
-        
-        toast({
-          title: "📝 Días filtrados",
-          description: `Se aplicarán las comidas solo a los días vacíos: ${diasVacios.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ")}`,
-        });
-      } else {
-        modoActualizacion = "actualizar_todos";
-      }
+      });
+      setShowEditConfirmDialog(true);
+      return; // Salir aquí para esperar la confirmación del usuario
     }
 
     // Procesar directamente si no necesita confirmación especial
