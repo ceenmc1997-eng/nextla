@@ -245,6 +245,24 @@ export const insertRutinaSchema = createInsertSchema(rutinas).omit({
 export const insertDietaSchema = createInsertSchema(dietas).omit({
   id: true,
   createdAt: true
+}).extend({
+  nombre: z.string().min(1, "El nombre es requerido").max(100, "El nombre es muy largo"),
+  descripcion: z.string().optional(),
+  objetivoCaloriasdiarias: z.number().min(800, "Mínimo 800 calorías").max(5000, "Máximo 5000 calorías"),
+  creadoPor: z.number().min(1, "ID de creador inválido"),
+  comidas: z.array(z.object({
+    tipo: z.enum(["desayuno", "almuerzo", "merienda", "cena"], {
+      errorMap: () => ({ message: "Tipo de comida inválido" })
+    }),
+    nombre: z.string().min(1, "El nombre de la comida es requerido"),
+    calorias: z.number().min(0, "Las calorías no pueden ser negativas"),
+    proteinas: z.number().min(0, "Las proteínas no pueden ser negativas"),
+    carbohidratos: z.number().min(0, "Los carbohidratos no pueden ser negativos"),
+    grasas: z.number().min(0, "Las grasas no pueden ser negativas"),
+    ingredientes: z.array(z.string()).default([]),
+    instrucciones: z.string().optional().default(""),
+    dia: z.number().min(1, "Día inválido").max(7, "Día inválido")
+  })).min(1, "Debe incluir al menos una comida")
 });
 
 export const insertProgresoSchema = z.object({

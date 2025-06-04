@@ -438,6 +438,10 @@ export default function TrainerNutrition() {
   };
 
   const onSubmit = (data: InsertDieta) => {
+    console.log("Enviando datos del formulario:", data);
+    console.log("Plan semanal actual:", planSemanal);
+    console.log("Tamaño del plan semanal:", planSemanal.size);
+    
     if (planSemanal.size === 0) {
       toast({
         title: "⚠️ Plan incompleto",
@@ -446,7 +450,37 @@ export default function TrainerNutrition() {
       });
       return;
     }
-    createDietMutation.mutate(data);
+
+    // Validar datos del formulario
+    if (!data.nombre || data.nombre.trim() === "") {
+      toast({
+        title: "⚠️ Campo requerido",
+        description: "El nombre de la dieta es requerido",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!data.objetivoCaloriasdiarias || data.objetivoCaloriasdiarias <= 0) {
+      toast({
+        title: "⚠️ Campo requerido",
+        description: "El objetivo calórico debe ser mayor a 0",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Convertir el Map a array para la creación
+    const comidasArray = Array.from(planSemanal.values());
+    console.log("Comidas a enviar:", comidasArray);
+
+    const finalData = {
+      ...data,
+      comidas: comidasArray
+    };
+
+    console.log("Datos finales a enviar:", finalData);
+    createDietMutation.mutate(finalData);
   };
 
   const onSubmitAssign = (data: z.infer<typeof asignacionSchema>) => {

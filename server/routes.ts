@@ -391,6 +391,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dietas", requireTrainer, async (req, res) => {
     try {
       console.log("Datos recibidos para crear dieta:", req.body);
+      console.log("Usuario creador:", req.user.id);
+      
+      // Validar que el usuario esté autenticado
+      if (!req.user || !req.user.id) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      // Validar datos básicos antes del procesamiento
+      if (!req.body.nombre || req.body.nombre.trim() === "") {
+        return res.status(400).json({ message: "El nombre de la dieta es requerido" });
+      }
+
+      if (!req.body.objetivoCaloriasdiarias || req.body.objetivoCaloriasdiarias <= 0) {
+        return res.status(400).json({ message: "El objetivo calórico debe ser mayor a 0" });
+      }
       
       // Procesar las comidas - pueden venir como array o string
       let comidas = req.body.comidas;
@@ -408,25 +423,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Las comidas deben ser un array" });
       }
 
-      const dietaData = insertDietaSchema.parse({
-        ...req.body,
+      // Validar que haya al menos una comida
+      if (comidas.length === 0) {
+        return res.status(400).json({ message: "Debe incluir al menos una comida en el plan" });
+      }
+
+      // Preparar datos para validación con Zod
+      const dietaData = {
+        nombre: req.body.nombre.trim(),
+        descripcion: req.body.descripcion?.trim() || "",
+        objetivoCaloriasdiarias: parseInt(req.body.objetivoCaloriasdiarias),
         comidas: comidas,
         creadoPor: req.user.id
-      });
+      };
 
-      console.log("Datos validados para dieta:", dietaData);
+      console.log("Datos preparados para validación:", dietaData);
+
+      // Validar con schema de Zod
+      const validatedData = insertDietaSchema.parse(dietaData);
+
+      console.log("Datos validados con Zod:", validatedData);
       
-      const dieta = await storage.createDieta(dietaData);
+      const dieta = await storage.createDieta(validatedData);
       console.log("Dieta creada exitosamente:", dieta);
       
       res.status(201).json(dieta);
     } catch (error) {
       console.error("Error creando dieta:", error);
       if (error instanceof z.ZodError) {
-        console.log("Errores de validación:", error.errors);
-        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+        console.log("Errores de validación Zod:", error.errors);
+        res.status(400).json({ 
+          message: "Datos inválidos", 
+          errors: error.errors,
+          details: error.errors.map(e => `${e.path.join('.')}: ${e.message}`).join(', ')
+        });
+      } else if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
       } else {
-        res.status(500).json({ message: "Error al crear dieta", error: error.message });
+        res.status(500).json({ message: "Error desconocido al crear dieta" });
       }
     }
   });

@@ -728,12 +728,55 @@ export class MemStorage implements IStorage {
   }
 
   async createDieta(insertDieta: InsertDieta): Promise<Dieta> {
+    console.log("Intentando crear dieta:", insertDieta);
+
+    // Validar que las comidas sean un array válido
+    if (!Array.isArray(insertDieta.comidas)) {
+      console.error("Las comidas no son un array válido:", insertDieta.comidas);
+      throw new Error("Las comidas deben ser un array");
+    }
+
+    // Validar campos requeridos
+    if (!insertDieta.nombre || insertDieta.nombre.trim() === "") {
+      throw new Error("El nombre de la dieta es requerido");
+    }
+
+    if (!insertDieta.objetivoCaloriasdiarias || insertDieta.objetivoCaloriasdiarias <= 0) {
+      throw new Error("El objetivo calórico debe ser mayor a 0");
+    }
+
+    if (!insertDieta.creadoPor) {
+      throw new Error("El ID del creador es requerido");
+    }
+
+    // Validar estructura de cada comida
+    for (const comida of insertDieta.comidas) {
+      if (!comida.nombre || comida.nombre.trim() === "") {
+        throw new Error("Todas las comidas deben tener un nombre");
+      }
+      if (!comida.tipo || !["desayuno", "almuerzo", "merienda", "cena"].includes(comida.tipo)) {
+        throw new Error("Tipo de comida inválido");
+      }
+      if (!comida.dia || comida.dia < 1 || comida.dia > 7) {
+        throw new Error("El día debe estar entre 1 y 7");
+      }
+      if (typeof comida.calorias !== "number" || comida.calorias < 0) {
+        throw new Error("Las calorías deben ser un número válido");
+      }
+    }
+
     const id = this.currentDietaId++;
-    const dieta: Dieta = { 
-      ...insertDieta, 
+    const dieta: Dieta = {
       id,
+      ...insertDieta,
+      nombre: insertDieta.nombre.trim(),
+      descripcion: insertDieta.descripcion?.trim() || null,
+      objetivoCaloriasdiarias: insertDieta.objetivoCaloriasdiarias,
+      creadoPor: insertDieta.creadoPor,
+      comidas: insertDieta.comidas,
       createdAt: new Date()
     };
+
     this.dietas.set(id, dieta);
     return dieta;
   }
