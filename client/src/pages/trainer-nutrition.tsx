@@ -474,86 +474,13 @@ export default function TrainerNutrition() {
       !tiposComida.some(tipo => getComidaFromPlan(dia, tipo))
     );
 
-    // NUEVA LÓGICA: Validar intención de edición
-    let diasFinales = [...selectedDays];
-    let modoActualizacion = "crear"; // "crear", "actualizar_uno", "actualizar_todos"
+    // Función para procesar los días finales - declarada antes de ser usada
+    const procesarDiasFinales = (diasFinales: number[], modoActualizacion: string) => {
+      console.log("=== EJECUTANDO procesarDiasFinales ===");
+      console.log("Días finales:", diasFinales);
+      console.log("Modo actualización:", modoActualizacion);
+      console.log("Current comida data:", currentComida);
 
-    // Caso 1: Solo hay 1 día seleccionado y tiene comidas existentes (edición específica)
-    if (selectedDays.length === 1 && diasConComidasExistentes.length === 1) {
-      const diaEditado = selectedDays[0];
-      const diaInfo = diasSemana.find(d => d.id === diaEditado);
-      
-      // Verificar si hay otros días con comidas en el plan
-      const otrosDiasConComidas = Array.from(new Set(Array.from(planSemanal.values()).map(c => c.dia)))
-        .filter(dia => dia !== diaEditado);
-      
-      if (otrosDiasConComidas.length > 0) {
-        // Hay otros días con comidas, mostrar modal de confirmación profesional
-        setEditConfirmData({
-          diaEditado,
-          otrosDiasConComidas,
-          onConfirm: (aplicarATodos: boolean) => {
-            if (aplicarATodos) {
-              // Actualizar todos los días con comidas
-              diasFinales = [diaEditado, ...otrosDiasConComidas];
-              modoActualizacion = "actualizar_todos";
-              
-              toast({
-                title: "📋 Aplicando a múltiples días",
-                description: `Los cambios se aplicarán a ${diasFinales.length} días: ${diasFinales.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}`,
-              });
-            } else {
-              // Solo actualizar el día específico
-              modoActualizacion = "actualizar_uno";
-            }
-            
-            // Continuar con el procesamiento
-            procesarDiasFinales();
-          }
-        });
-        setShowEditConfirmDialog(true);
-        return; // Salir aquí para esperar la confirmación del usuario
-      } else {
-        modoActualizacion = "actualizar_uno";
-      }
-    }
-    // Caso 2: Múltiples días seleccionados con comidas existentes
-    else if (selectedDays.length > 1 && diasConComidasExistentes.length > 0) {
-      const diasNombres = diasConComidasExistentes.map(dia => 
-        diasSemana.find(d => d.id === dia)?.nombre
-      ).join(", ");
-
-      const respuesta = window.confirm(
-        `⚠️ Algunos días ya tienen comidas programadas: ${diasNombres}\n\n` +
-        `¿Qué deseas hacer?\n\n` +
-        `• ACEPTAR: SOBRESCRIBIR las comidas existentes en TODOS los días seleccionados\n` +
-        `• CANCELAR: Mantener las comidas existentes y solo agregar a días vacíos\n\n` +
-        `Días seleccionados: ${selectedDays.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ")}`
-      );
-
-      if (!respuesta) {
-        // Solo procesar días vacíos
-        if (diasVacios.length === 0) {
-          toast({
-            title: "ℹ️ Sin cambios",
-            description: "Todos los días seleccionados ya tienen comidas. No se realizaron cambios.",
-          });
-          return;
-        }
-        diasFinales = diasVacios;
-        modoActualizacion = "crear";
-        
-        toast({
-          title: "📝 Días filtrados",
-          description: `Se aplicarán las comidas solo a los días vacíos: ${diasVacios.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ")}`,
-        });
-      } else {
-        modoActualizacion = "actualizar_todos";
-      }
-    }
-
-    // Función para procesar los días finales
-    const procesarDiasFinales = () => {
       const newPlan = new Map(planSemanal);
       const diasTexto = diasFinales.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ");
       let comidasCreadas = 0;
@@ -580,6 +507,8 @@ export default function TrainerNutrition() {
               dia: dia
             } as z.infer<typeof comidaSchema>;
 
+            console.log(`Creando/actualizando comida para día ${dia}, tipo ${tipoComida}:`, comidaCompleta);
+
             // Verificar si ya existía la comida
             const existeComida = newPlan.has(key);
             newPlan.set(key, comidaCompleta);
@@ -592,6 +521,11 @@ export default function TrainerNutrition() {
           }
         });
       });
+
+      console.log("Plan anterior size:", planSemanal.size);
+      console.log("Plan nuevo size:", newPlan.size);
+      console.log("Comidas creadas:", comidasCreadas);
+      console.log("Comidas actualizadas:", comidasActualizadas);
 
       // Actualizar el estado del plan semanal
       setPlanSemanal(newPlan);
@@ -638,15 +572,112 @@ export default function TrainerNutrition() {
       }
 
       toast({
-        title: "✅ Plan procesado",
-        description: `${mensaje}. Ahora puedes ver los días marcados y continuar editando o crear nuevos días.`
+        title: "✅ Plan procesado exitosamente",
+        description: `${mensaje}. Los cambios han sido aplicados correctamente.`
       });
+
+      console.log("=== FIN procesarDiasFinales ===");
     };
 
-    // Si no necesita confirmación, procesar directamente
-    if (!editConfirmData) {
-      procesarDiasFinales();
+    // NUEVA LÓGICA: Validar intención de edición
+    let diasFinales = [...selectedDays];
+    let modoActualizacion = "crear"; // "crear", "actualizar_uno", "actualizar_todos"
+
+    // Caso 1: Solo hay 1 día seleccionado y tiene comidas existentes (edición específica)
+    if (selectedDays.length === 1 && diasConComidasExistentes.length === 1) {
+      const diaEditado = selectedDays[0];
+      const diaInfo = diasSemana.find(d => d.id === diaEditado);
+      
+      // Verificar si hay otros días con comidas en el plan
+      const otrosDiasConComidas = Array.from(new Set(Array.from(planSemanal.values()).map(c => c.dia)))
+        .filter(dia => dia !== diaEditado);
+      
+      if (otrosDiasConComidas.length > 0) {
+        // Hay otros días con comidas, mostrar modal de confirmación profesional
+        setEditConfirmData({
+          diaEditado,
+          otrosDiasConComidas,
+          onConfirm: (aplicarATodos: boolean) => {
+            console.log("=== CONFIRMACIÓN RECIBIDA ===");
+            console.log("Aplicar a todos:", aplicarATodos);
+            
+            let diasParaProcesar: number[];
+            let modo: string;
+            
+            if (aplicarATodos) {
+              // Actualizar todos los días con comidas
+              diasParaProcesar = [diaEditado, ...otrosDiasConComidas];
+              modo = "actualizar_todos";
+              
+              toast({
+                title: "📋 Aplicando a múltiples días",
+                description: `Los cambios se aplicarán a ${diasParaProcesar.length} días: ${diasParaProcesar.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}`,
+              });
+            } else {
+              // Solo actualizar el día específico
+              diasParaProcesar = [diaEditado];
+              modo = "actualizar_uno";
+              
+              toast({
+                title: "🎯 Edición específica",
+                description: `Los cambios se aplicarán solo a ${diaInfo?.nombre}`,
+              });
+            }
+            
+            console.log("Procesando días:", diasParaProcesar);
+            console.log("Modo:", modo);
+            
+            // Ejecutar el procesamiento inmediatamente
+            procesarDiasFinales(diasParaProcesar, modo);
+          }
+        });
+        setShowEditConfirmDialog(true);
+        return; // Salir aquí para esperar la confirmación del usuario
+      } else {
+        modoActualizacion = "actualizar_uno";
+        diasFinales = [selectedDays[0]];
+      }
     }
+    // Caso 2: Múltiples días seleccionados con comidas existentes
+    else if (selectedDays.length > 1 && diasConComidasExistentes.length > 0) {
+      const diasNombres = diasConComidasExistentes.map(dia => 
+        diasSemana.find(d => d.id === dia)?.nombre
+      ).join(", ");
+
+      const respuesta = window.confirm(
+        `⚠️ Algunos días ya tienen comidas programadas: ${diasNombres}\n\n` +
+        `¿Qué deseas hacer?\n\n` +
+        `• ACEPTAR: SOBRESCRIBIR las comidas existentes en TODOS los días seleccionados\n` +
+        `• CANCELAR: Mantener las comidas existentes y solo agregar a días vacíos\n\n` +
+        `Días seleccionados: ${selectedDays.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ")}`
+      );
+
+      if (!respuesta) {
+        // Solo procesar días vacíos
+        if (diasVacios.length === 0) {
+          toast({
+            title: "ℹ️ Sin cambios",
+            description: "Todos los días seleccionados ya tienen comidas. No se realizaron cambios.",
+          });
+          return;
+        }
+        diasFinales = diasVacios;
+        modoActualizacion = "crear";
+        
+        toast({
+          title: "📝 Días filtrados",
+          description: `Se aplicarán las comidas solo a los días vacíos: ${diasVacios.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ")}`,
+        });
+      } else {
+        modoActualizacion = "actualizar_todos";
+      }
+    }
+
+    // Procesar directamente si no necesita confirmación especial
+    console.log("=== PROCESAMIENTO DIRECTO ===");
+    console.log("Días finales:", diasFinales);
+    console.log("Modo:", modoActualizacion);
+    procesarDiasFinales(diasFinales, modoActualizacion);
   };
 
   const saveComidaToPlan = () => {
@@ -2710,12 +2741,18 @@ export default function TrainerNutrition() {
                             e.preventDefault();
                             e.stopPropagation();
                             try {
-                              console.log('Aplicando cambios solo al día específico...');
+                              console.log('=== BOTÓN EDICIÓN ESPECÍFICA PRESIONADO ===');
                               if (editConfirmData && editConfirmData.onConfirm) {
-                                editConfirmData.onConfirm(false);
+                                console.log('Ejecutando onConfirm con false (edición específica)');
+                                setShowEditConfirmDialog(false);
+                                setEditConfirmData(null);
+                                // Ejecutar después de cerrar el modal
+                                setTimeout(() => {
+                                  editConfirmData.onConfirm(false);
+                                }, 100);
+                              } else {
+                                console.error('editConfirmData o onConfirm no disponible');
                               }
-                              setShowEditConfirmDialog(false);
-                              setEditConfirmData(null);
                             } catch (error) {
                               console.error('Error al aplicar cambios específicos:', error);
                               toast({
@@ -2756,12 +2793,18 @@ export default function TrainerNutrition() {
                             e.preventDefault();
                             e.stopPropagation();
                             try {
-                              console.log('Aplicando cambios a todos los días...');
+                              console.log('=== BOTÓN APLICACIÓN MASIVA PRESIONADO ===');
                               if (editConfirmData && editConfirmData.onConfirm) {
-                                editConfirmData.onConfirm(true);
+                                console.log('Ejecutando onConfirm con true (aplicación masiva)');
+                                setShowEditConfirmDialog(false);
+                                setEditConfirmData(null);
+                                // Ejecutar después de cerrar el modal
+                                setTimeout(() => {
+                                  editConfirmData.onConfirm(true);
+                                }, 100);
+                              } else {
+                                console.error('editConfirmData o onConfirm no disponible');
                               }
-                              setShowEditConfirmDialog(false);
-                              setEditConfirmData(null);
                             } catch (error) {
                               console.error('Error al aplicar cambios masivos:', error);
                               toast({
