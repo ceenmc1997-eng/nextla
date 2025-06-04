@@ -140,14 +140,16 @@ export default function TrainerNutrition() {
     retry: 2
   });
 
+  // Schema específico para el formulario (sin el campo comidas requerido)
+  const dietFormSchema = insertDietaSchema.omit({ comidas: true });
+
   // Forms
-  const dietForm = useForm<InsertDieta>({
-    resolver: zodResolver(insertDietaSchema),
+  const dietForm = useForm<Omit<InsertDieta, 'comidas'>>({
+    resolver: zodResolver(dietFormSchema),
     defaultValues: {
       nombre: "",
       descripcion: "",
-      objetivoCaloriasdiarias: 2000,
-      comidas: []
+      objetivoCaloriasdiarias: 2000
     }
   });
 
@@ -450,7 +452,7 @@ export default function TrainerNutrition() {
     return Array.from(planSemanal.values()).reduce((total, comida) => total + comida.calorias, 0);
   };
 
-  const onSubmit = (data: InsertDieta) => {
+  const onSubmit = (data: Omit<InsertDieta, 'comidas'>) => {
     console.log("Enviando datos del formulario:", data);
     console.log("Plan semanal actual:", planSemanal);
     console.log("Tamaño del plan semanal:", planSemanal.size);
@@ -1298,8 +1300,8 @@ export default function TrainerNutrition() {
                           return;
                         }
                         
-                        // Validar formulario antes del envío
-                        const isValid = await dietForm.trigger();
+                        // Validar solo los campos del paso 1 antes del envío
+                        const isValid = await dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
                         if (!isValid) {
                           toast({
                             title: "⚠️ Formulario incompleto",
