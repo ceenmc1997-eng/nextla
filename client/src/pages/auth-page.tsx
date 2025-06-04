@@ -105,11 +105,11 @@ export default function AuthPage() {
             </div>
             <h1 className="text-3xl font-bold">NextLevel Fitness</h1>
           </div>
-          
+
           <h2 className="text-4xl lg:text-5xl font-bold mb-6 leading-tight">
             Tu entrenador personal en español
           </h2>
-          
+
           <p className="text-xl opacity-90 mb-8">
             Rutinas personalizadas, seguimiento de progreso y comunicación directa con entrenadores profesionales.
           </p>
