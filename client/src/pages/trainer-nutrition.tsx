@@ -691,8 +691,6 @@ export default function TrainerNutrition() {
                                       {...field}
                                       onChange={(e) => {
                                         field.onChange(e.target.value);
-                                        // Trigger validation immediately
-                                        dietForm.trigger("nombre");
                                       }}
                                     />
                                   </FormControl>
@@ -720,8 +718,6 @@ export default function TrainerNutrition() {
                                         onChange={(e) => {
                                           const value = Number(e.target.value);
                                           field.onChange(value);
-                                          // Trigger validation immediately
-                                          dietForm.trigger("objetivoCaloriasdiarias");
                                         }}
                                       />
                                       <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
@@ -750,8 +746,6 @@ export default function TrainerNutrition() {
                                       {...field}
                                       onChange={(e) => {
                                         field.onChange(e.target.value);
-                                        // Trigger validation immediately
-                                        dietForm.trigger("descripcion");
                                       }}
                                     />
                                   </FormControl>
@@ -1240,30 +1234,23 @@ export default function TrainerNutrition() {
                       onClick={async () => {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
-                          console.log("Validando step 1...");
-
-                          // Trigger form validation first
-                          const isValid = await dietForm.trigger(["nombre", "objetivoCaloriasdiarias"]);
-                          console.log("Form validation result:", isValid);
-
-                          if (!isValid) {
-                            const formErrors = dietForm.formState.errors;
-                            console.log("Form errors:", formErrors);
-
+                          // Validar que los campos requeridos tengan valores
+                          const formValues = dietForm.getValues();
+                          console.log("Form values:", formValues);
+                          
+                          if (!formValues.nombre || formValues.nombre.trim() === "") {
                             toast({
-                              title: "⚠️ Campos requeridos",
-                              description: "Por favor completa todos los campos obligatorios correctamente",
+                              title: "⚠️ Campo requerido",
+                              description: "Por favor ingresa el nombre de la dieta",
                               variant: "destructive"
                             });
                             return;
                           }
 
-                          // Validar que los campos requeridos tengan valores
-                          const formValues = dietForm.getValues();
-                          if (!formValues.nombre || !formValues.objetivoCaloriasdiarias) {
+                          if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
                             toast({
-                              title: "⚠️ Campos requeridos",
-                              description: "Por favor completa el nombre de la dieta y las calorías objetivo",
+                              title: "⚠️ Campo requerido", 
+                              description: "Por favor ingresa un objetivo calórico válido",
                               variant: "destructive"
                             });
                             return;
