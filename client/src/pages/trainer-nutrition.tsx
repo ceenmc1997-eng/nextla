@@ -123,7 +123,18 @@ export default function TrainerNutrition() {
   // Queries
   const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
-    queryFn: () => apiRequest("/api/dietas"),
+    queryFn: async () => {
+      console.log("Fetching dietas for trainer...");
+      const response = await fetch("/api/dietas", {
+        credentials: "include"
+      });
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+      const data = await response.json();
+      console.log("Dietas received:", data);
+      return Array.isArray(data) ? data : [];
+    },
     enabled: !!user && user.rol === "entrenador",
     staleTime: 30 * 1000, // 30 segundos - más frecuente para ver cambios
     cacheTime: 5 * 60 * 1000, // 5 minutos
@@ -191,6 +202,8 @@ export default function TrainerNutrition() {
       queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
       // También invalidar queries relacionadas si existen
       queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] });
+      // Refetch manual para asegurar que los datos se actualicen
+      queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
       resetForm();
       console.log("Dieta creada exitosamente:", newDiet);
     },
@@ -518,6 +531,12 @@ export default function TrainerNutrition() {
     assignDietMutation.mutate(data);
   };
 
+  // Debug logs
+  console.log("TrainerNutrition - dietasLoading:", dietasLoading);
+  console.log("TrainerNutrition - dietasError:", dietasError);
+  console.log("TrainerNutrition - dietas:", dietas);
+  console.log("TrainerNutrition - user:", user);
+
   if (dietasLoading || usuariosLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -569,11 +588,15 @@ export default function TrainerNutrition() {
                   <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
                   <h3 className="font-semibold mb-2">Error al cargar dietas</h3>
                   <p className="text-muted-foreground mb-4">
-                    No se pudieron cargar las dietas. Por favor intenta de nuevo.
+                    {dietasError instanceof Error ? dietasError.message : "No se pudieron cargar las dietas. Por favor intenta de nuevo."}
                   </p>
                   <Button 
                     variant="outline" 
-                    onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/dietas"] })}
+                    onClick={() => {
+                      console.log("Retrying dietas fetch...");
+                      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+                      queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
+                    }}
                   >
                     Reintentar
                   </Button>
