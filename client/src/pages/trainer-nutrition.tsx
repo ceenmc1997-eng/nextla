@@ -2591,14 +2591,11 @@ export default function TrainerNutrition() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog de confirmación profesional para edición de días - Diseño móvil optimizado */}
-        <Dialog open={showEditConfirmDialog} onOpenChange={(open) => {
-          if (!open) {
-            setShowEditConfirmDialog(false);
-            setEditConfirmData(null);
-          }
+        {/* Dialog de confirmación profesional para edición de días - Decisión obligatoria */}
+        <Dialog open={showEditConfirmDialog} onOpenChange={() => {
+          // Prevenir el cierre del modal - decisión obligatoria
         }}>
-          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-2xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-2xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0" hideCloseButton={true}>
             <div className="flex flex-col h-full w-full bg-white">
               {/* Header con gradiente profesional optimizado para móviles */}
               <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
@@ -2609,30 +2606,16 @@ export default function TrainerNutrition() {
                   <div className="absolute top-1/2 left-1/3 w-6 h-6 sm:w-8 sm:h-8 bg-indigo-200 rounded-full blur-xl"></div>
                 </div>
 
-                {/* Contenido del header */}
+                {/* Contenido del header - Sin botón de cerrar */}
                 <div className="relative z-10">
-                  <div className="flex items-start justify-between mb-3 sm:mb-4">
-                    <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                        <AlertCircle className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🎯 Decisión Inteligente Requerida</h3>
-                        <p className="text-white/90 text-xs sm:text-sm">Sistema de edición avanzada detectado</p>
-                      </div>
+                  <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
+                    <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                      <AlertCircle className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
                     </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setShowEditConfirmDialog(false);
-                        setEditConfirmData(null);
-                      }}
-                      className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center backdrop-blur transition-all duration-200 flex-shrink-0 ml-2 touch-manipulation"
-                    >
-                      <X className="w-4 h-4 text-white" />
-                    </button>
+                    <div className="flex-1 min-w-0">
+                      <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🎯 Decisión Inteligente Requerida</h3>
+                      <p className="text-white/90 text-xs sm:text-sm">Sistema de edición avanzada detectado</p>
+                    </div>
                   </div>
 
                   <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
@@ -2697,10 +2680,25 @@ export default function TrainerNutrition() {
                       </div>
                     </div>
 
-                    {/* Opciones de acción con diseño premium móvil */}
+                    {/* Mensaje de decisión obligatoria */}
+                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-4 mb-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-white text-xs font-bold">⚠</span>
+                        </div>
+                        <div>
+                          <h5 className="font-bold text-amber-900 mb-1">Decisión Obligatoria</h5>
+                          <p className="text-amber-800 text-sm leading-relaxed">
+                            Debes seleccionar una de las dos opciones para continuar. Esta decisión determinará cómo se aplicarán los cambios que has realizado.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Opciones de acción con diseño premium móvil - Selección única */}
                     <div className="space-y-4">
                       <div className="text-center mb-4">
-                        <h4 className="font-bold text-gray-900 text-lg mb-1">🎛️ Opciones de Aplicación Inteligente</h4>
+                        <h4 className="font-bold text-gray-900 text-lg mb-1">🎛️ Selecciona UNA opción</h4>
                         <p className="text-gray-600 text-sm">Elige cómo quieres que el sistema aplique tus cambios nutricionales</p>
                       </div>
                       
@@ -2727,7 +2725,7 @@ export default function TrainerNutrition() {
                               });
                             }
                           }}
-                          className="w-full p-4 bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border-2 border-emerald-200 hover:border-emerald-400 active:border-emerald-500 rounded-xl text-left transition-all duration-200 hover:shadow-md active:shadow-lg touch-manipulation"
+                          className="w-full p-4 bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border-2 border-emerald-200 hover:border-emerald-400 active:border-emerald-500 rounded-xl text-left transition-all duration-200 hover:shadow-md active:shadow-lg touch-manipulation hover:scale-[1.02]"
                         >
                           <div className="flex items-start gap-3">
                             <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
@@ -2735,8 +2733,8 @@ export default function TrainerNutrition() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex flex-col gap-1 mb-2">
-                                <h5 className="font-bold text-emerald-900 text-base">Aplicación Específica</h5>
-                                <span className="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-full text-xs font-bold border border-emerald-200 self-start">
+                                <h5 className="font-bold text-emerald-900 text-base">✅ Edición precisa y controlada</h5>
+                                <span className="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold border border-emerald-200 self-start">
                                   RECOMENDADO
                                 </span>
                               </div>
@@ -2745,7 +2743,7 @@ export default function TrainerNutrition() {
                               </p>
                               <div className="flex items-center gap-2 text-emerald-700">
                                 <div className="w-2 h-2 bg-emerald-500 rounded-full flex-shrink-0"></div>
-                                <span className="text-xs font-semibold">Edición precisa y controlada</span>
+                                <span className="text-xs font-semibold">Edición específica del día seleccionado</span>
                               </div>
                             </div>
                           </div>
@@ -2773,7 +2771,7 @@ export default function TrainerNutrition() {
                               });
                             }
                           }}
-                          className="w-full p-4 bg-gradient-to-r from-orange-50 via-red-50 to-pink-50 border-2 border-orange-200 hover:border-orange-400 active:border-orange-500 rounded-xl text-left transition-all duration-200 hover:shadow-md active:shadow-lg touch-manipulation"
+                          className="w-full p-4 bg-gradient-to-r from-orange-50 via-red-50 to-pink-50 border-2 border-orange-200 hover:border-orange-400 active:border-orange-500 rounded-xl text-left transition-all duration-200 hover:shadow-md active:shadow-lg touch-manipulation hover:scale-[1.02]"
                         >
                           <div className="flex items-start gap-3">
                             <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
@@ -2781,8 +2779,8 @@ export default function TrainerNutrition() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex flex-col gap-1 mb-2">
-                                <h5 className="font-bold text-orange-900 text-base">Aplicación Masiva</h5>
-                                <span className="bg-orange-100 text-orange-700 px-2 py-1 rounded-full text-xs font-bold border border-orange-200 self-start">
+                                <h5 className="font-bold text-orange-900 text-base">⚠️ Aplicación Masiva</h5>
+                                <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold border border-orange-200 self-start">
                                   CUIDADO
                                 </span>
                               </div>
@@ -2820,6 +2818,10 @@ export default function TrainerNutrition() {
                               <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
                               <span className="leading-relaxed">Los cambios <span className="font-medium">se pueden revertir</span> editando cada día por separado</span>
                             </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-red-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed font-medium text-red-700">Debes seleccionar una opción para continuar</span>
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -2827,24 +2829,6 @@ export default function TrainerNutrition() {
                   </div>
                 </div>
               )}
-
-              {/* Footer con botón de cancelar - sticky en móvil */}
-              <div className="bg-white border-t border-gray-200 p-4 flex-shrink-0">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setShowEditConfirmDialog(false);
-                    setEditConfirmData(null);
-                  }}
-                  className="w-full px-6 py-3 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900 font-medium rounded-lg transition-all duration-200 hover:shadow-md touch-manipulation"
-                >
-                  <X className="h-4 w-4 mr-2" />
-                  Cancelar y volver
-                </Button>
-              </div>
             </div>
           </DialogContent>
         </Dialog>
