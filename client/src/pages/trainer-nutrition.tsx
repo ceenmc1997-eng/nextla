@@ -2411,26 +2411,12 @@ export default function TrainerNutrition() {
                         </div>
                       </div>
 
-                      {/* Estado y botón de acción */}
+                      {/* Estado */}
                       <div className="flex items-center gap-3">
                         <div className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-gray-200 shadow-sm">
                           <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
                           <span className="text-xs font-medium text-green-700">Plan Activo</span>
                         </div>
-
-                        <Button
-                          size="sm"
-                          className="bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 text-white px-3 py-2 rounded-lg text-sm font-medium shadow-md hover:shadow-lg transition-all duration-200"
-                          onClick={() => {
-                            setShowDetailsDialog(false);
-                            setSelectedUsers([]);
-                            assignForm.reset();
-                            setShowAssignDialog(true);
-                          }}
-                        >
-                          <Users className="h-4 w-4 mr-1" />
-                          Asignar
-                        </Button>
                       </div>
                     </div>
                   </div>
