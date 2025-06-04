@@ -1215,23 +1215,27 @@ export default function TrainerNutrition() {
               {/* Footer móvil moderno con botones de navegación */}
               <div className="border-t bg-white p-4 flex-shrink-0 safe-area-inset-bottom">
                 <div className="flex gap-3">
-                  {/* Botón Anterior - solo aparece después del step 1 */}
-                  {currentStep > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setCurrentStep(prev => prev - 1)}
-                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 min-h-[48px]"
-                    >
-                      <ArrowLeft className="h-4 w-4" />
-                      Anterior
-                    </button>
-                  )}
+                  {/* Botón Anterior - siempre visible cuando sea apropiado */}
+                  <button
+                    type="button"
+                    onClick={() => setCurrentStep(prev => prev - 1)}
+                    disabled={currentStep === 1}
+                    className={`py-3 px-4 border rounded-lg font-medium transition-colors flex items-center justify-center gap-2 min-h-[48px] ${
+                      currentStep > 1 
+                        ? "flex-1 border-gray-300 text-gray-700 hover:bg-gray-50" 
+                        : "px-4 border-gray-200 text-gray-400 cursor-not-allowed bg-gray-50"
+                    }`}
+                    style={{ opacity: currentStep === 1 ? 0.5 : 1 }}
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    Anterior
+                  </button>
 
-                  {/* Botón Siguiente o Crear según el step */}
-                  {currentStep < totalSteps ? (
-                    <button
-                      type="button"
-                      onClick={async () => {
+                  {/* Botón Siguiente - siempre visible */}
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (currentStep < totalSteps) {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
                           // Validar que los campos requeridos tengan valores
@@ -1259,17 +1263,8 @@ export default function TrainerNutrition() {
                           console.log("Step 1 validation passed, proceeding to step 2");
                         }
                         setCurrentStep(prev => prev + 1);
-                      }}
-                      className="flex-1 py-3 px-4 bg-gradient-to-r from-purple-500 to-teal-400 text-white rounded-lg font-medium hover:from-purple-600 hover:to-teal-500 transition-all flex items-center justify-center gap-2 min-h-[48px]"
-                    >
-                      Siguiente
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        // Validar que hay al menos una comida en el plan
+                      } else {
+                        // Último paso - crear dieta
                         if (planSemanal.size === 0) {
                           toast({
                             title: "⚠️ Plan incompleto",
@@ -1279,11 +1274,22 @@ export default function TrainerNutrition() {
                           return;
                         }
                         dietForm.handleSubmit(onSubmit)();
-                      }}
-                      disabled={createDietMutation.isPending}
-                      className="flex-1 py-3 px-4 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed min-h-[48px]"
-                    >
-                      {createDietMutation.isPending ? (
+                      }
+                    }}
+                    disabled={createDietMutation.isPending && currentStep === totalSteps}
+                    className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[48px] ${
+                      currentStep < totalSteps 
+                        ? "bg-gradient-to-r from-purple-500 to-teal-400 text-white hover:from-purple-600 hover:to-teal-500"
+                        : "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                    }`}
+                  >
+                    {currentStep < totalSteps ? (
+                      <>
+                        Siguiente
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    ) : (
+                      createDietMutation.isPending ? (
                         <>
                           <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
                           Creando...
@@ -1293,11 +1299,11 @@ export default function TrainerNutrition() {
                           <CheckCircle className="h-4 w-4" />
                           Crear Dieta
                         </>
-                      )}
-                    </button>
-                  )}
+                      )
+                    )}
+                  </button>
 
-                  {/* Botón Cancelar */}
+                  {/* Botón Cancelar - siempre visible */}
                   <button
                     type="button"
                     onClick={resetForm}
