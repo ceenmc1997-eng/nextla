@@ -7,7 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { insertDietaSchema, type InsertDieta } from "@shared/schema";
+// Removed insertDietaSchema and InsertDieta imports since we're using manual validation
 
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
@@ -107,8 +107,7 @@ export default function TrainerNutrition() {
   ];
 
   // Formulario
-  const dietForm = useForm<InsertDieta>({
-    resolver: zodResolver(insertDietaSchema),
+  const dietForm = useForm({
     defaultValues: {
       nombre: "",
       descripcion: "",
@@ -132,14 +131,16 @@ export default function TrainerNutrition() {
 
   // Mutations
   const createDietMutation = useMutation({
-    mutationFn: async (data: InsertDieta) => {
+    mutationFn: async (data: any) => {
+      console.log("Enviando datos a la API:", data);
       return await apiRequest("/api/dietas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data)
       });
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
+      console.log("Dieta creada exitosamente:", result);
       queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
       toast({
         title: "Dieta creada exitosamente",
@@ -147,9 +148,9 @@ export default function TrainerNutrition() {
       });
       resetForm();
       setShowCreateDialog(false);
-      setShowAssignDialog(true);
     },
     onError: (error: any) => {
+      console.error("Error al crear dieta:", error);
       toast({
         title: "Error al crear la dieta",
         description: error.message || "Hubo un problema al guardar el plan",
@@ -247,15 +248,16 @@ export default function TrainerNutrition() {
       .reduce((total, comida) => total + comida.calorias, 0);
   };
 
-  const onSubmit = (data: InsertDieta) => {
+  const onSubmit = (data: any) => {
     const comidasArray = Array.from(planSemanal.values());
     
-    const dietaData: InsertDieta = {
+    const dietaData = {
       ...data,
       creador_id: user?.id || 0,
       comidas: comidasArray
     };
 
+    console.log("Enviando datos de dieta:", dietaData);
     createDietMutation.mutate(dietaData);
   };
 

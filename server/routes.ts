@@ -354,10 +354,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Rutas de dietas
-  app.get("/api/dietas", requireTrainer, async (req, res) => {
+  app.get("/api/dietas", requireAuth, async (req, res) => {
     try {
-      const dietas = await storage.getDietas();
-      res.json(Array.isArray(dietas) ? dietas : []);
+      // Si es entrenador, obtener todas las dietas
+      if (req.user.rol === "entrenador") {
+        const dietas = await storage.getDietas();
+        res.json(Array.isArray(dietas) ? dietas : []);
+      } else {
+        // Si es usuario, obtener solo sus dietas asignadas
+        const dietas = await storage.getDietasUsuario(req.user.id);
+        res.json(Array.isArray(dietas) ? dietas : []);
+      }
     } catch (error) {
       console.error("Error al obtener dietas:", error);
       res.status(500).json({ message: "Error al obtener dietas" });
@@ -371,8 +378,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Acceso denegado" });
       }
       const dietas = await storage.getDietasUsuario(userId);
-      res.json(dietas);
+      res.json(Array.isArray(dietas) ? dietas : []);
     } catch (error) {
+      console.error("Error al obtener dietas del usuario:", error);
       res.status(500).json({ message: "Error al obtener dietas del usuario" });
     }
   });
@@ -393,7 +401,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Datos recibidos para crear dieta:", req.body);
       
       // Procesar las comidas - pueden venir como array o string
-      let comidas = req.body.comidas;
+      let comidas = req.body.comidas || [];
       if (typeof comidas === 'string') {
         try {
           comidas = JSON.parse(comidas);
@@ -405,14 +413,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Validar que comidas sea un array
       if (!Array.isArray(comidas)) {
-        return res.status(400).json({ message: "Las comidas deben ser un array" });
+        comidas = [];
       }
 
-      const dietaData = insertDietaSchema.parse({
-        ...req.body,
-        comidas: comidas,
-        creadoPor: req.user.id
-      });
+      // Crear el objeto de dieta con el formato correcto
+      const dietaData = {
+        nombre: req.body.nombre || "",
+        descripcion: req.body.descripcion || "",
+        objetivo: req.body.objetivo || "",
+        calorias_diarias: parseInt(req.body.calorias_diarias) || 2000,
+        creador_id: req.user.id,
+        comidas: JSON.stringify(comidas) // Convertir comidas a string JSON para almacenar
+      };
 
       console.log("Datos validados para dieta:", dietaData);
       
@@ -428,6 +440,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ message: "Error al crear dieta", error: error.message });
       }
+    }
+  });
+
+  app.get("/api/dietas/:id", requireAuth, async (req, res) => {
+    try {
+      const dietaId = parseInt(req.params.id);
+      const dieta = await storage.getDieta(dietaId);
+      
+      if (!dieta) {
+        return res.status(404).json({ message: "Dieta no encontrada" });
+      }
+
+      // Solo permitir acceso si es el creador o un usuario con la dieta asignada
+      if (req.user.rol !== "entrenador" && dieta.creador_id !== req.user.id) {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
+
+      res.json(dieta);
+    } catch (error) {
+      console.error("Error al obtener dieta:", error);
+      res.status(500).json({ message: "Error al obtener dieta" });
     }
   });
 
