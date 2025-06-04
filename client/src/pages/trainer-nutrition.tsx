@@ -44,7 +44,9 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  ChevronRight
+  ChevronRight,
+  Activity,
+  TrendingUp
 } from "lucide-react";
 
 // Schema para comidas individuales
@@ -716,10 +718,10 @@ export default function TrainerNutrition() {
                         <ChefHat className="w-5 h-5 text-white" />
                       </div>
                       <div className="text-green-600 text-xs font-bold bg-green-50 px-2 py-1 rounded-full">
-                        +{Math.floor(Math.random() * 5) + 1}
+                        +2
                       </div>
                     </div>
-                    <div className="text-2xl font-bold text-slate-900 mb-1">{dietas.length}</div>
+                    <div className="text-2xl font-bold text-slate-900 mb-1">{dietas?.length || 0}</div>
                     <div className="text-slate-600 text-sm font-medium">Dietas Creadas</div>
                     <div className="text-xs text-slate-500 mt-1">Total disponibles</div>
                   </div>
@@ -735,11 +737,15 @@ export default function TrainerNutrition() {
                       </div>
                     </div>
                     <div className="text-2xl font-bold text-slate-900 mb-1">
-                      {dietas.reduce((total, dieta) => {
-                        const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
-                                       typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
-                        return total + comidas.length;
-                      }, 0)}
+                      {dietas ? dietas.reduce((total, dieta) => {
+                        try {
+                          const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
+                                         typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
+                          return total + comidas.length;
+                        } catch {
+                          return total;
+                        }
+                      }, 0) : 0}
                     </div>
                     <div className="text-slate-600 text-sm font-medium">Comidas Totales</div>
                     <div className="text-xs text-slate-500 mt-1">En todos los planes</div>
@@ -756,7 +762,7 @@ export default function TrainerNutrition() {
                       </div>
                     </div>
                     <div className="text-2xl font-bold text-slate-900 mb-1">
-                      {dietas.length > 0 
+                      {dietas && dietas.length > 0 
                         ? Math.round(dietas.reduce((sum, dieta) => sum + (dieta.objetivoCaloriasdiarias || 0), 0) / dietas.length)
                         : 0
                       }
@@ -765,77 +771,30 @@ export default function TrainerNutrition() {
                     <div className="text-xs text-slate-500 mt-1">Calorías por día</div>
                   </div>
 
-                  {/* Completitud Promedio */}
+                  {/* Planes Activos */}
                   <div className="bg-white/80 backdrop-blur rounded-2xl p-4 border border-white/50 shadow-lg hover:shadow-xl transition-all duration-300">
                     <div className="flex items-center justify-between mb-3">
                       <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
-                        <CheckCircle className="w-5 h-5 text-white" />
+                        <TrendingUp className="w-5 h-5 text-white" />
                       </div>
                       <div className="text-purple-600 text-xs font-bold bg-purple-50 px-2 py-1 rounded-full">
-                        %
+                        ✨
                       </div>
                     </div>
                     <div className="text-2xl font-bold text-slate-900 mb-1">
-                      {dietas.length > 0 
-                        ? Math.round(dietas.reduce((sum, dieta) => {
-                            const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
-                                           typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
-                            const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
-                            return sum + ((diasConComidas / 7) * 100);
-                          }, 0) / dietas.length)
-                        : 0
-                      }%
+                      {dietas ? dietas.filter(d => d.comidas && 
+                        (Array.isArray(d.comidas) ? d.comidas.length > 0 : 
+                         (typeof d.comidas === 'string' && d.comidas !== '[]'))
+                      ).length : 0}
                     </div>
-                    <div className="text-slate-600 text-sm font-medium">Completitud</div>
-                    <div className="text-xs text-slate-500 mt-1">Promedio semanal</div>
+                    <div className="text-slate-600 text-sm font-medium">Planes Completos</div>
+                    <div className="text-xs text-slate-500 mt-1">Con comidas asignadas</div>
                   </div>
                 </div>
 
-                {/* Barra de progreso y estadísticas adicionales */}
+                {/* Información adicional simplificada */}
                 <div className="mt-6 pt-6 border-t border-white/30">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    {/* Distribución de Tipos de Dieta */}
-                    <div className="bg-white/60 backdrop-blur rounded-xl p-4">
-                      <h4 className="font-semibold text-slate-800 mb-3 flex items-center gap-2">
-                        <Calendar className="w-4 h-4 text-slate-600" />
-                        Distribución de Planes
-                      </h4>
-                      <div className="space-y-2">
-                        {(() => {
-                          const ranges = [
-                            { label: "Hipocalórico", min: 1000, max: 1800, color: "bg-red-400" },
-                            { label: "Normocalórico", min: 1801, max: 2400, color: "bg-blue-400" },
-                            { label: "Hipercalórico", min: 2401, max: 3500, color: "bg-green-400" }
-                          ];
-                          
-                          return ranges.map(range => {
-                            const count = dietas.filter(d => 
-                              d.objetivoCaloriasdiarias >= range.min && d.objetivoCaloriasdiarias <= range.max
-                            ).length;
-                            const percentage = dietas.length > 0 ? (count / dietas.length) * 100 : 0;
-                            
-                            return (
-                              <div key={range.label} className="flex items-center justify-between">
-                                <div className="flex items-center gap-2">
-                                  <div className={`w-3 h-3 rounded-full ${range.color}`}></div>
-                                  <span className="text-xs text-slate-700">{range.label}</span>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                  <div className="w-12 bg-slate-200 rounded-full h-1.5">
-                                    <div 
-                                      className={`h-full rounded-full ${range.color}`}
-                                      style={{ width: `${percentage}%` }}
-                                    ></div>
-                                  </div>
-                                  <span className="text-xs font-medium text-slate-800 w-6">{count}</span>
-                                </div>
-                              </div>
-                            );
-                          });
-                        })()}
-                      </div>
-                    </div>
-
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Actividad Reciente */}
                     <div className="bg-white/60 backdrop-blur rounded-xl p-4">
                       <h4 className="font-semibold text-slate-800 mb-3 flex items-center gap-2">
