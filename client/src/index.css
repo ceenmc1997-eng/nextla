@@ -578,4 +578,33 @@
       min-height: 48px;
       font-weight: 500;
     }
+
+    /* Progress modal specific fixes */
+    [data-radix-dialog-content][class*="bg-gray-50"] {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      border-radius: 0 !important;
+      overflow-y: auto !important;
+    }
+
+    /* Ensure progress modal content is scrollable */
+    [data-radix-dialog-content][class*="bg-gray-50"] > div {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+  }
+
+  /* Desktop progress modal improvements */
+  @media (min-width: 641px) {
+    [data-radix-dialog-content][class*="bg-gray-50"] {
+      overflow-y: auto !important;
+      max-height: 90vh !important;
+      width: auto !important;
+      max-width: 56rem !important;
+    }
   }

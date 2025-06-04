@@ -777,87 +777,103 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
         if (!open) resetForm();
       }}>
 
-          <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-0 shadow-2xl bg-white text-gray-900">
+          <DialogContent className="w-[95vw] max-w-lg max-h-[90vh] overflow-hidden rounded-3xl border-0 shadow-2xl bg-white text-gray-900">
             <div className="max-h-[90vh] overflow-y-auto">
-              <DialogHeader className="space-y-3 p-4 pb-2">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-500 rounded-2xl flex items-center justify-center">
-                    <Scale className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <DialogTitle className="text-lg font-bold text-gray-900">
-                      {isEditMode ? "Editar Progreso" : "Nuevo Registro"}
-                    </DialogTitle>
-                    <p className="text-gray-500 text-xs">
-                      {isEditMode ? "Actualiza tu información" : "Registra tu progreso actual"}
-                    </p>
+              <DialogHeader className="sticky top-0 bg-white z-10 border-b border-gray-100 pb-4">
+                <div className="flex items-center justify-between p-6 pb-0">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg">
+                      <Scale className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <DialogTitle className="text-xl font-bold text-gray-900 mb-1">
+                        {isEditMode ? "Editar Progreso" : "Nuevo Registro"}
+                      </DialogTitle>
+                      <p className="text-gray-500 text-sm">
+                        {isEditMode ? "Actualiza tu información" : "Registra tu progreso actual"}
+                      </p>
+                    </div>
                   </div>
                 </div>
 
                 {/* Progress Steps */}
-                <div className="flex items-center justify-center space-x-1 pt-2">
-                  {[1, 2, 3, 4].map((step) => (
-                    <div key={step} className="flex items-center">
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center font-semibold text-xs transition-all ${
-                          currentStep >= step
-                            ? 'bg-blue-500 text-white'
-                            : 'bg-gray-200 text-gray-600'
-                        }`}
-                      >
-                        {step}
-                      </div>
-                      {step < 4 && (
+                <div className="px-6 pt-4">
+                  <div className="flex items-center justify-center space-x-2">
+                    {[1, 2, 3, 4].map((step) => (
+                      <div key={step} className="flex items-center">
                         <div
-                          className={`w-6 h-0.5 mx-1 rounded-full transition-all ${
-                            currentStep > step ? 'bg-blue-500' : 'bg-gray-300'
+                          className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 shadow-sm ${
+                            currentStep >= step
+                              ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-blue-200'
+                              : 'bg-gray-100 text-gray-500 border-2 border-gray-200'
                           }`}
-                        />
-                      )}
-                    </div>
-                  ))}
-                </div>
+                        >
+                          {step}
+                        </div>
+                        {step < 4 && (
+                          <div
+                            className={`w-8 h-1 mx-2 rounded-full transition-all duration-300 ${
+                              currentStep > step ? 'bg-gradient-to-r from-blue-500 to-indigo-600' : 'bg-gray-200'
+                            }`}
+                          />
+                        )}
+                      </div>
+                    ))}
+                  </div>
 
-                <div className="text-center">
-                  <p className="text-xs font-medium text-gray-600">
-                    {currentStep === 1 && "Información básica"}
-                    {currentStep === 2 && "Composición corporal"}
-                    {currentStep === 3 && "Medidas corporales"}
-                    {currentStep === 4 && "Notas y finalización"}
-                  </p>
+                  <div className="text-center mt-3">
+                    <p className="text-sm font-semibold text-gray-700">
+                      {currentStep === 1 && "Información básica"}
+                      {currentStep === 2 && "Composición corporal"}
+                      {currentStep === 3 && "Medidas corporales"}
+                      {currentStep === 4 && "Notas y finalización"}
+                    </p>
+                  </div>
                 </div>
               </DialogHeader>
 
-              <form onSubmit={handleSubmit} className="space-y-4 mt-4 px-4 pb-4">
+              <form onSubmit={handleSubmit} className="space-y-6 p-6">
                 {/* Step 1: Fecha y Peso */}
                 {currentStep === 1 && (
                   <div className="space-y-4">
                     {/* Selector de fecha */}
-                    <div className="space-y-3">
-                      <Label className="text-sm font-bold text-gray-900">Fecha del registro</Label>
-                      <div className="grid grid-cols-3 gap-2">
+                    <div className="space-y-4">
+                      <Label className="text-base font-bold text-gray-900 flex items-center gap-2">
+                        <Calendar className="w-4 h-4 text-blue-500" />
+                        Fecha del registro
+                      </Label>
+                      <div className="grid grid-cols-3 gap-3">
                         {availableDates.map((dateObj) => (
                           <button
                             key={dateObj.date}
                             type="button"
                             onClick={() => setSelectedDate(dateObj.date)}
-                            className={`p-3 rounded-xl border-2 text-center transition-all duration-200 ${
+                            className={`p-4 rounded-2xl border-2 text-center transition-all duration-300 transform hover:scale-105 ${
                               selectedDate === dateObj.date
-                                ? 'border-blue-500 bg-blue-500 text-white shadow-lg scale-105'
-                                : 'border-gray-300 bg-gray-50 text-gray-700 hover:border-gray-400 hover:shadow-md'
+                                ? 'border-blue-500 bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-xl shadow-blue-200'
+                                : 'border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-lg hover:bg-blue-50'
                             }`}
                           >
-                            <div className="text-xs font-semibold uppercase tracking-wide">{dateObj.dayName}</div>
-                            <div className="text-lg font-bold my-1">{dateObj.dayNumber}</div>
-                            <div className="text-xs opacity-75">{dateObj.label}</div>
+                            <div className={`text-xs font-bold uppercase tracking-wider mb-1 ${
+                              selectedDate === dateObj.date ? 'text-blue-100' : 'text-gray-500'
+                            }`}>
+                              {dateObj.dayName}
+                            </div>
+                            <div className="text-2xl font-bold mb-1">{dateObj.dayNumber}</div>
+                            <div className={`text-xs font-medium ${
+                              selectedDate === dateObj.date ? 'text-blue-100' : 'text-gray-500'
+                            }`}>
+                              {dateObj.label}
+                            </div>
                           </button>
                         ))}
                       </div>
                     </div>
 
                     {/* Peso */}
-                    <div className="space-y-2">
-                      <Label htmlFor="peso" className="text-sm font-bold text-gray-900">
+                    <div className="space-y-3">
+                      <Label htmlFor="peso" className="text-base font-bold text-gray-900 flex items-center gap-2">
+                        <Scale className="w-4 h-4 text-blue-500" />
                         Peso corporal *
                       </Label>
                       <div className="relative">
@@ -868,10 +884,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           placeholder="75.5"
                           value={formData.peso}
                           onChange={(e) => setFormData({ ...formData, peso: e.target.value })}
-                          className="h-12 text-lg font-bold border-2 border-gray-300 rounded-xl focus:border-blue-500 focus:ring-blue-500 focus:ring-2 focus:ring-blue-100 transition-all bg-white text-center shadow-inner text-gray-900"
+                          className="h-16 text-2xl font-bold border-2 border-gray-200 rounded-2xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all bg-white text-center shadow-sm text-gray-900 hover:border-gray-300"
                           required
                         />
-                        <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm font-semibold text-gray-400">kg</span>
+                        <span className="absolute right-4 top-1/2 transform -translate-y-1/2 text-lg font-bold text-gray-400 bg-gray-100 px-2 py-1 rounded-lg">kg</span>
                       </div>
                     </div>
                   </div>
@@ -1011,14 +1027,15 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 )}
 
                 {/* Navigation Buttons */}
-                <div className="flex gap-3 mt-6">
+                <div className="flex gap-4 mt-8 pt-4 border-t border-gray-100">
                   {currentStep > 1 && (
                     <Button 
                       type="button"
                       variant="outline"
                       onClick={() => setCurrentStep(currentStep - 1)}
-                      className="flex-1 h-10 border-2 border-gray-300 text-gray-600 hover:bg-gray-100 rounded-xl font-semibold bg-white text-sm"
+                      className="flex-1 h-12 border-2 border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 rounded-2xl font-semibold bg-white text-sm transition-all duration-200 flex items-center justify-center gap-2"
                     >
+                      <ArrowLeft className="w-4 h-4" />
                       Anterior
                     </Button>
                   )}
@@ -1028,9 +1045,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       type="button"
                       onClick={() => setCurrentStep(currentStep + 1)}
                       disabled={currentStep === 1 && !formData.peso}
-                      className="flex-1 h-10 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-semibold shadow-lg disabled:opacity-50 text-sm"
+                      className="flex-1 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-2xl font-semibold shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed text-sm transition-all duration-200 flex items-center justify-center gap-2 transform hover:scale-105"
                     >
                       Siguiente
+                      <ArrowRight className="w-4 h-4" />
                     </Button>
                   ) : (
                     <>
@@ -1038,13 +1056,13 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         type="button"
                         variant="outline"
                         onClick={() => setIsDialogOpen(false)}
-                        className="flex-1 h-10 border-2 border-gray-300 text-gray-600 hover:bg-gray-100 rounded-xl font-semibold bg-white text-sm"
+                        className="flex-1 h-12 border-2 border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 rounded-2xl font-semibold bg-white text-sm transition-all duration-200"
                       >
                         Cancelar
                       </Button>
                       <Button 
                         type="submit" 
-                        className="flex-1 h-10 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-semibold shadow-lg text-sm"
+                        className="flex-1 h-12 bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white rounded-2xl font-semibold shadow-lg hover:shadow-xl text-sm transition-all duration-200 transform hover:scale-105"
                         disabled={addProgressMutation.isPending}
                       >
                         {addProgressMutation.isPending ? "Guardando..." : (isEditMode ? "Actualizar" : "Guardar")}

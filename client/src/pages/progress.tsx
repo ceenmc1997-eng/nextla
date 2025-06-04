@@ -86,7 +86,7 @@ export default function Progress() {
                   Evolución detallada de todas tus métricas corporales
                 </p>
               </CardHeader>
-              
+
               <CardContent className="space-y-6">
                 {/* Gráfica de evolución completa del progreso */}
                 <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
@@ -94,11 +94,11 @@ export default function Progress() {
                     <BarChart3 className="w-4 h-4 mr-2 text-blue-600" />
                     Evolución Completa de tu Progreso
                   </h4>
-                  
+
                   <div className="h-64 bg-white rounded-lg p-3 border border-slate-200 shadow-sm">
                     {(() => {
                       const sortedData = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
-                      
+
                       // Verificar qué tipos de datos están disponibles
                       const hasPeso = sortedData.some(p => p.peso);
                       const hasGrasa = sortedData.some(p => p.porcentajeGrasa);
@@ -314,14 +314,14 @@ export default function Progress() {
                       return <Line data={chartData} options={chartOptions} />;
                     })()}
                   </div>
-                  
+
                   {/* Leyenda personalizada y estadísticas */}
                   <div className="mt-4 space-y-3">
                     <div className="flex flex-wrap gap-3 justify-center text-xs">
                       {(() => {
                         const sortedData = [...progreso];
                         const indicators = [];
-                        
+
                         if (sortedData.some(p => p.peso)) {
                           indicators.push(
                             <div key="peso" className="flex items-center space-x-2 bg-blue-50 px-3 py-1 rounded-full border border-blue-200">
@@ -330,7 +330,7 @@ export default function Progress() {
                             </div>
                           );
                         }
-                        
+
                         if (sortedData.some(p => p.masa_muscular)) {
                           indicators.push(
                             <div key="musculo" className="flex items-center space-x-2 bg-green-50 px-3 py-1 rounded-full border border-green-200">
@@ -339,7 +339,7 @@ export default function Progress() {
                             </div>
                           );
                         }
-                        
+
                         if (sortedData.some(p => p.porcentajeGrasa)) {
                           indicators.push(
                             <div key="grasa" className="flex items-center space-x-2 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
@@ -348,7 +348,7 @@ export default function Progress() {
                             </div>
                           );
                         }
-                        
+
                         if (sortedData.some(p => p.medidas && Object.values(p.medidas).some(v => v !== null))) {
                           const medidaColors = {
                             brazo: { bg: 'bg-purple-50', border: 'border-purple-200', text: 'text-purple-700', dot: 'bg-purple-500' },
@@ -357,7 +357,7 @@ export default function Progress() {
                             cadera: { bg: 'bg-pink-50', border: 'border-pink-200', text: 'text-pink-700', dot: 'bg-pink-500' },
                             muslo: { bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-700', dot: 'bg-cyan-500' }
                           };
-                          
+
                           Object.entries(medidaColors).forEach(([medida, colors]) => {
                             const hasMedida = sortedData.some(p => p.medidas && p.medidas[medida as keyof typeof p.medidas]);
                             if (hasMedida) {
@@ -370,11 +370,11 @@ export default function Progress() {
                             }
                           });
                         }
-                        
+
                         return indicators;
                       })()}
                     </div>
-                    
+
                     <div className="bg-gradient-to-r from-slate-50 to-blue-50 rounded-lg p-4 border border-slate-200">
                       <div className="grid grid-cols-2 gap-4 text-sm">
                         <div className="text-center">
@@ -413,7 +413,7 @@ export default function Progress() {
                     </svg>
                     Historial Detallado de Registros
                   </h4>
-                  
+
                   <div className="space-y-3 max-h-80 overflow-y-auto">
                     {progreso
                       .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
@@ -437,7 +437,7 @@ export default function Progress() {
                               </div>
                             </div>
                           </div>
-                          
+
                           {(registro.porcentajeGrasa || registro.masa_muscular || registro.medidas) && (
                             <div className="grid grid-cols-2 gap-3 mb-3">
                               {registro.porcentajeGrasa && (
