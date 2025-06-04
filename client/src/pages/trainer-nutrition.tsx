@@ -313,7 +313,7 @@ export default function TrainerNutrition() {
           const ingredientesArray = currentComida[`${tipoComida}_ingredientes`] 
             ? currentComida[`${tipoComida}_ingredientes`].split(',').map(i => i.trim()).filter(Boolean)
             : [];
-          
+
           const comidaCompleta = {
             nombre: currentComida[`${tipoComida}_nombre`] || "",
             tipo: tipoComida,
@@ -844,7 +844,7 @@ export default function TrainerNutrition() {
                                 <p className="text-gray-600 text-sm mb-4">
                                   Crea un plan nutricional completo (4 comidas) que se aplicará a: {selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}
                                 </p>
-                                
+
                                 {/* Formulario para plan completo */}
                                 <div className="space-y-5">
                                   {tiposComida.map((tipoComida) => (
@@ -856,75 +856,85 @@ export default function TrainerNutrition() {
                                         {tipoComida === "cena" && "🌙"}
                                         {tipoComida}
                                       </h5>
-                                      
+
                                       <div className="space-y-3">
-                                        <div>
-                                          <Label className="text-sm text-gray-600 mb-1 block">Nombre del platillo</Label>
-                                          <Input
-                                            placeholder={`Ej: ${tipoComida === "desayuno" ? "Avena con frutas" : tipoComida === "almuerzo" ? "Pollo a la plancha con verduras" : tipoComida === "merienda" ? "Yogur con frutos secos" : "Salmón con quinoa"}`}
-                                            className="h-10 border-gray-200 focus:border-purple-500 rounded-lg"
-                                            value={currentComida[`${tipoComida}_nombre`] || ""}
-                                            onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_nombre`]: e.target.value }))}
-                                          />
+                                          <div>
+                                            <Label className="text-sm text-gray-600 mb-1 block">Nombre del platillo</Label>
+                                            <Input
+                                              placeholder={`Ej: ${tipoComida === "desayuno" ? "Avena con frutas" : tipoComida === "almuerzo" ? "Pollo a la plancha con verduras" : tipoComida === "merienda" ? "Yogur con frutos secos" : "Salmón con quinoa"}`}
+                                              className="h-10 border-gray-200 focus:border-purple-500 rounded-lg"
+                                              value={currentComida[`${tipoComida}_nombre`] || ""}
+                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_nombre`]: e.target.value }))}
+                                            />
+                                          </div>
+
+                                          <div className="grid grid-cols-4 gap-2">
+                                            <div>
+                                              <Label className="text-xs text-gray-600 mb-1 block">Calorías</Label>
+                                              <Input
+                                                type="number"
+                                                placeholder="0"
+                                                className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                                value={currentComida[`${tipoComida}_calorias`] || ""}
+                                                onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_calorias`]: Number(e.target.value) }))}
+                                              />
+                                            </div>
+                                            <div>
+                                              <Label className="text-xs text-gray-600 mb-1 block">Proteínas (g)</Label>
+                                              <Input
+                                                type="number"
+                                                placeholder="0"
+                                                className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                                value={currentComida[`${tipoComida}_proteinas`] || ""}
+                                                onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_proteinas`]: Number(e.target.value) }))}
+                                              />
+                                            </div>
+                                            <div>
+                                              <Label className="text-xs text-gray-600 mb-1 block">Carbohidratos (g)</Label>
+                                              <Input
+                                                type="number"
+                                                placeholder="0"
+                                                className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                                value={currentComida[`${tipoComida}_carbohidratos`] || ""}
+                                                onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_carbohidratos`]: Number(e.target.value) }))}
+                                              />
+                                            </div>
+                                            <div>
+                                              <Label className="text-xs text-gray-600 mb-1 block">Grasas (g)</Label>
+                                              <Input
+                                                type="number"
+                                                placeholder="0"
+                                                className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                                value={currentComida[`${tipoComida}_grasas`] || ""}
+                                                onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_grasas`]: Number(e.target.value) }))}
+                                              />
+                                            </div>
+                                          </div>
+
+                                          <div>
+                                            <Label className="text-xs text-gray-600 mb-1 block">Ingredientes principales</Label>
+                                            <Input
+                                              placeholder="Ej: Pollo, brócoli, arroz integral"
+                                              className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
+                                              value={currentComida[`${tipoComida}_ingredientes`] || ""}
+                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_ingredientes`]: e.target.value }))}
+                                            />
+                                          </div>
+
+                                          <div>
+                                            <Label className="text-xs text-gray-600 mb-1 block">Instrucciones (opcional)</Label>
+                                            <Textarea
+                                              placeholder="Instrucciones de preparación..."
+                                              className="h-16 text-sm border-gray-200 focus:border-purple-500 rounded resize-none"
+                                              value={currentComida[`${tipoComida}_instrucciones`] || ""}
+                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_instrucciones`]: e.target.value }))}
+                                            />
+                                          </div>
                                         </div>
-                                        
-                                        <div className="grid grid-cols-4 gap-2">
-                                          <div>
-                                            <Label className="text-xs text-gray-600 mb-1 block">Calorías</Label>
-                                            <Input
-                                              type="number"
-                                              placeholder="0"
-                                              className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                              value={currentComida[`${tipoComida}_calorias`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_calorias`]: Number(e.target.value) }))}
-                                            />
-                                          </div>
-                                          <div>
-                                            <Label className="text-xs text-gray-600 mb-1 block">Proteínas (g)</Label>
-                                            <Input
-                                              type="number"
-                                              placeholder="0"
-                                              className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                              value={currentComida[`${tipoComida}_proteinas`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_proteinas`]: Number(e.target.value) }))}
-                                            />
-                                          </div>
-                                          <div>
-                                            <Label className="text-xs text-gray-600 mb-1 block">Carbohidratos (g)</Label>
-                                            <Input
-                                              type="number"
-                                              placeholder="0"
-                                              className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                              value={currentComida[`${tipoComida}_carbohidratos`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_carbohidratos`]: Number(e.target.value) }))}
-                                            />
-                                          </div>
-                                          <div>
-                                            <Label className="text-xs text-gray-600 mb-1 block">Grasas (g)</Label>
-                                            <Input
-                                              type="number"
-                                              placeholder="0"
-                                              className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                              value={currentComida[`${tipoComida}_grasas`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_grasas`]: Number(e.target.value) }))}
-                                            />
-                                          </div>
-                                        </div>
-                                        
-                                        <div>
-                                          <Label className="text-xs text-gray-600 mb-1 block">Ingredientes principales</Label>
-                                          <Input
-                                            placeholder="Ej: Pollo, brócoli, arroz integral"
-                                            className="h-8 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                            value={currentComida[`${tipoComida}_ingredientes`] || ""}
-                                            onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_ingredientes`]: e.target.value }))}
-                                          />
-                                        </div>
-                                      </div>
                                     </div>
                                   ))}
                                 </div>
-                                
+
                                 <button 
                                   type="button" 
                                   onClick={assignToSelectedDays}
