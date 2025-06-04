@@ -354,10 +354,18 @@ export default function TrainerNutrition() {
 
   // Funciones auxiliares
   const resetForm = () => {
+    console.log("Reseteando formulario...");
     setShowCreateDialog(false);
     setIsEditMode(false);
     setEditingDiet(null);
-    dietForm.reset();
+    
+    // Reset form con valores por defecto
+    dietForm.reset({
+      nombre: "",
+      descripcion: "",
+      objetivoCaloriasdiarias: 2000
+    });
+    
     setPlanSemanal(new Map());
     setActiveDay(1);
     setSelectedDays([]);
@@ -374,6 +382,8 @@ export default function TrainerNutrition() {
       instrucciones: "",
       dia: 1
     });
+    
+    console.log("Formulario reseteado completamente");
   };
 
   const addIngrediente = () => {
@@ -562,11 +572,15 @@ export default function TrainerNutrition() {
   };
 
   const onSubmit = (data: Omit<InsertDieta, 'comidas'>) => {
+    console.log("=== INICIO onSubmit ===");
     console.log("Enviando datos del formulario:", data);
     console.log("Plan semanal actual:", planSemanal);
     console.log("Tamaño del plan semanal:", planSemanal.size);
+    console.log("isEditMode:", isEditMode);
+    console.log("editingDiet:", editingDiet);
 
     if (planSemanal.size === 0) {
+      console.warn("Plan semanal vacío");
       toast({
         title: "⚠️ Plan incompleto",
         description: "Por favor agrega al menos una comida al plan semanal",
@@ -577,6 +591,7 @@ export default function TrainerNutrition() {
 
     // Validar datos del formulario
     if (!data.nombre || data.nombre.trim() === "") {
+      console.warn("Nombre de dieta faltante");
       toast({
         title: "⚠️ Campo requerido",
         description: "El nombre de la dieta es requerido",
@@ -586,6 +601,7 @@ export default function TrainerNutrition() {
     }
 
     if (!data.objetivoCaloriasdiarias || data.objetivoCaloriasdiarias <= 0) {
+      console.warn("Objetivo calórico inválido");
       toast({
         title: "⚠️ Campo requerido",
         description: "El objetivo calórico debe ser mayor a 0",
@@ -606,11 +622,11 @@ export default function TrainerNutrition() {
 
     console.log("Datos finales a enviar:", finalData);
 
-    // Mostrar mensaje de procesamiento
-    if (isEditMode && editingDiet) {
-      console.log("Modo edición detectado - Dieta a actualizar:", editingDiet);
-      console.log("Datos finales para actualización:", finalData);
-      console.log("ID de la dieta a actualizar:", editingDiet.id);
+    // Verificar si estamos en modo edición
+    if (isEditMode && editingDiet && editingDiet.id) {
+      console.log("=== MODO EDICIÓN ===");
+      console.log("Dieta a actualizar:", editingDiet);
+      console.log("ID de la dieta:", editingDiet.id);
 
       toast({
         title: "🔄 Procesando...",
@@ -622,7 +638,7 @@ export default function TrainerNutrition() {
         id: editingDiet.id
       });
     } else {
-      console.log("Modo creación - Datos finales para nueva dieta:", finalData);
+      console.log("=== MODO CREACIÓN ===");
 
       toast({
         title: "🔄 Procesando...",
@@ -631,35 +647,47 @@ export default function TrainerNutrition() {
 
       createDietMutation.mutate(finalData);
     }
+    
+    console.log("=== FIN onSubmit ===");
   };
 
   const startEditDiet = (diet: any) => {
     console.log("Iniciando edición de dieta:", diet);
+    
+    // Primero resetear todo
+    resetForm();
+    
+    // Luego configurar el modo edición
     setEditingDiet(diet);
     setIsEditMode(true);
 
-    // Cargar datos básicos en el formulario
-    dietForm.setValue("nombre", diet.nombre);
-    dietForm.setValue("descripcion", diet.descripcion || "");
-    dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
+    // Cargar datos básicos en el formulario con un pequeño delay para asegurar el reset
+    setTimeout(() => {
+      dietForm.setValue("nombre", diet.nombre);
+      dietForm.setValue("descripcion", diet.descripcion || "");
+      dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
 
-    // Cargar plan semanal existente
-    const newPlan = new Map();
-    if (diet.comidas && Array.isArray(diet.comidas)) {
-      diet.comidas.forEach((comida: any) => {
-        const key = `${comida.dia}-${comida.tipo}`;
-        newPlan.set(key, comida);
+      // Cargar plan semanal existente
+      const newPlan = new Map();
+      if (diet.comidas && Array.isArray(diet.comidas)) {
+        diet.comidas.forEach((comida: any) => {
+          const key = `${comida.dia}-${comida.tipo}`;
+          newPlan.set(key, comida);
+        });
+      }
+      setPlanSemanal(newPlan);
+
+      // Ir al paso 2 directamente si hay comidas, sino al paso 1
+      setCurrentStep(diet.comidas && diet.comidas.length > 0 ? 2 : 1);
+      
+      // Abrir el modal
+      setShowCreateDialog(true);
+
+      toast({
+        title: "✏️ Modo edición",
+        description: `Editando la dieta: ${diet.nombre}`,
       });
-    }
-    setPlanSemanal(newPlan);
-
-    // Abrir el modal
-    setShowCreateDialog(true);
-
-    toast({
-      title: "✏️ Modo edición",
-      description: `Editando la dieta: ${diet.nombre}`,
-    });
+    }, 100);
   };
 
   const onSubmitAssign = (data: z.infer<typeof asignacionSchema>) => {
@@ -1736,23 +1764,16 @@ export default function TrainerNutrition() {
                   <button
                     type="button"
                     onClick={async () => {
+                      console.log("Botón siguiente presionado - currentStep:", currentStep, "isEditMode:", isEditMode);
+                      
                       if (currentStep < totalSteps) {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
-                          // Trigger validación del formulario
-                          const isValid = await dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
-
-                          if (!isValid) {
-                            toast({
-                              title: "⚠️ Formulario incompleto",
-                              description: "Por favor completa todos los campos requeridos",
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-
+                          console.log("Validando paso 1...");
+                          
                           // Validaciones adicionales específicas
                           const formValues = dietForm.getValues();
+                          console.log("Form values:", formValues);
 
                           if (!formValues.nombre || formValues.nombre.trim() === "") {
                             toast({
@@ -1774,9 +1795,13 @@ export default function TrainerNutrition() {
 
                           console.log("Step 1 validation passed, proceeding to step 2");
                         }
+                        
+                        console.log("Avanzando al siguiente paso:", currentStep + 1);
                         setCurrentStep(prev => prev + 1);
                       } else {
-                        // Último paso - crear dieta
+                        console.log("Último paso - procesando dieta...");
+                        
+                        // Último paso - crear/actualizar dieta
                         if (planSemanal.size === 0) {
                           toast({
                             title: "⚠️ Plan incompleto",
@@ -1786,22 +1811,21 @@ export default function TrainerNutrition() {
                           return;
                         }
 
-                        // Validar solo los campos del paso 1 antes del envío
-                        const isValid = await dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
-                        if (!isValid) {
-                          toast({
-                            title: "⚠️ Formulario incompleto",
-                            description: "Por favor completa todos los campos requeridos en el paso 1",
-                            variant: "destructive"
-                          });
-                          setCurrentStep(1); // Regresar al paso 1 para corregir errores
-                          return;
-                        }
-
-                        // Obtener datos del formulario y crear la dieta
+                        // Obtener datos del formulario y crear/actualizar la dieta
                         const formData = dietForm.getValues();
                         console.log("Enviando datos del formulario:", formData);
-                        onSubmit(formData);
+                        console.log("Modo edición:", isEditMode);
+                        
+                        try {
+                          onSubmit(formData);
+                        } catch (error) {
+                          console.error("Error al procesar dieta:", error);
+                          toast({
+                            title: "❌ Error",
+                            description: "Hubo un problema al procesar la dieta",
+                            variant: "destructive"
+                          });
+                        }
                       }
                     }}
                     disabled={(createDietMutation.isPending || updateDietMutation.isPending) && currentStep === totalSteps}
