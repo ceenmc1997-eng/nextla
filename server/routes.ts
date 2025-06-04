@@ -356,7 +356,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Rutas de dietas
   app.get("/api/dietas", requireTrainer, async (req, res) => {
     try {
+      console.log(`Trainer ${req.user.id} requesting dietas list`);
       const dietas = await storage.getDietas();
+      console.log(`Found ${Array.isArray(dietas) ? dietas.length : 0} dietas for trainer`);
       res.json(Array.isArray(dietas) ? dietas : []);
     } catch (error) {
       console.error("Error al obtener dietas:", error);

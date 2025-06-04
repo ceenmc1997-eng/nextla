@@ -124,9 +124,12 @@ export default function TrainerNutrition() {
   const { data: dietas = [], isLoading: dietasLoading, error: dietasError } = useQuery({
     queryKey: ["/api/dietas"],
     queryFn: () => apiRequest("/api/dietas"),
-    enabled: !!user,
-    staleTime: 5 * 60 * 1000, // 5 minutos
-    retry: 2
+    enabled: !!user && user.rol === "entrenador",
+    staleTime: 30 * 1000, // 30 segundos - más frecuente para ver cambios
+    cacheTime: 5 * 60 * 1000, // 5 minutos
+    retry: 2,
+    refetchOnWindowFocus: true, // Refrescar cuando se enfoca la ventana
+    refetchOnMount: true // Siempre refrescar al montar
   });
 
   const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
@@ -172,15 +175,20 @@ export default function TrainerNutrition() {
         })
       });
     },
-    onSuccess: () => {
+    onSuccess: (newDiet) => {
       toast({
         title: "✅ Dieta creada",
-        description: "La dieta semanal ha sido creada exitosamente"
+        description: "La dieta semanal ha sido creada exitosamente y está disponible para asignar"
       });
+      // Invalidar las queries para refrescar la lista de dietas
       queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+      // También invalidar queries relacionadas si existen
+      queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] });
       resetForm();
+      console.log("Dieta creada exitosamente:", newDiet);
     },
     onError: (error: any) => {
+      console.error("Error creating diet:", error);
       toast({
         title: "❌ Error",
         description: error.message || "No se pudo crear la dieta",
@@ -480,6 +488,13 @@ export default function TrainerNutrition() {
     };
 
     console.log("Datos finales a enviar:", finalData);
+    
+    // Mostrar mensaje de procesamiento
+    toast({
+      title: "🔄 Procesando...",
+      description: "Creando la dieta semanal. Por favor espera.",
+    });
+    
     createDietMutation.mutate(finalData);
   };
 
