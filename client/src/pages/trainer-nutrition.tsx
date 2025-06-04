@@ -90,8 +90,11 @@ export default function TrainerNutrition() {
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [showDetailsDialog, setShowDetailsDialog] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [selectedDiet, setSelectedDiet] = useState<any>(null);
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
+  const [editingDiet, setEditingDiet] = useState<any>(null);
+  const [isEditMode, setIsEditMode] = useState(false);
 
   // Estados para la creación de dietas
   const [activeDay, setActiveDay] = useState(1);
@@ -258,9 +261,88 @@ export default function TrainerNutrition() {
     }
   });
 
+  const updateDietMutation = useMutation({
+    mutationFn: async (data: InsertDieta & { id: number }) => {
+      console.log("Actualizando dieta:", data);
+
+      const response = await fetch(`/api/dietas/${data.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(data)
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`);
+      }
+
+      return response.json();
+    },
+    onSuccess: (updatedDiet) => {
+      toast({
+        title: "✅ Dieta actualizada",
+        description: "La dieta ha sido actualizada exitosamente"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+      queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
+      resetForm();
+      console.log("Dieta actualizada exitosamente:", updatedDiet);
+    },
+    onError: (error: any) => {
+      console.error("Error updating diet:", error);
+      toast({
+        title: "❌ Error",
+        description: error.message || "No se pudo actualizar la dieta",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const deleteDietMutation = useMutation({
+    mutationFn: async (dietId: number) => {
+      console.log("Eliminando dieta:", dietId);
+
+      const response = await fetch(`/api/dietas/${dietId}`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`);
+      }
+
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "✅ Dieta eliminada",
+        description: "La dieta ha sido eliminada exitosamente"
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+      queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
+      setShowDeleteDialog(false);
+      setSelectedDiet(null);
+      console.log("Dieta eliminada exitosamente");
+    },
+    onError: (error: any) => {
+      console.error("Error deleting diet:", error);
+      toast({
+        title: "❌ Error",
+        description: error.message || "No se pudo eliminar la dieta",
+        variant: "destructive"
+      });
+    }
+  });
+
   // Funciones auxiliares
   const resetForm = () => {
     setShowCreateDialog(false);
+    setIsEditMode(false);
+    setEditingDiet(null);
     dietForm.reset();
     setPlanSemanal(new Map());
     setActiveDay(1);
@@ -498,7 +580,7 @@ export default function TrainerNutrition() {
       return;
     }
 
-    // Convertir el Map a array para la creación
+    // Convertir el Map a array para la creación/actualización
     const comidasArray = Array.from(planSemanal.values());
     console.log("Comidas a enviar:", comidasArray);
 
@@ -511,12 +593,53 @@ export default function TrainerNutrition() {
     console.log("Datos finales a enviar:", finalData);
 
     // Mostrar mensaje de procesamiento
-    toast({
-      title: "🔄 Procesando...",
-      description: "Creando la dieta semanal. Por favor espera.",
-    });
+    if (isEditMode && editingDiet) {
+      toast({
+        title: "🔄 Procesando...",
+        description: "Actualizando la dieta. Por favor espera.",
+      });
 
-    createDietMutation.mutate(finalData);
+      updateDietMutation.mutate({
+        ...finalData,
+        id: editingDiet.id
+      });
+    } else {
+      toast({
+        title: "🔄 Procesando...",
+        description: "Creando la dieta semanal. Por favor espera.",
+      });
+
+      createDietMutation.mutate(finalData);
+    }
+  };
+
+  const startEditDiet = (diet: any) => {
+    console.log("Iniciando edición de dieta:", diet);
+    setEditingDiet(diet);
+    setIsEditMode(true);
+    
+    // Cargar datos básicos en el formulario
+    dietForm.setValue("nombre", diet.nombre);
+    dietForm.setValue("descripcion", diet.descripcion || "");
+    dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
+    
+    // Cargar plan semanal existente
+    const newPlan = new Map();
+    if (diet.comidas && Array.isArray(diet.comidas)) {
+      diet.comidas.forEach((comida: any) => {
+        const key = `${comida.dia}-${comida.tipo}`;
+        newPlan.set(key, comida);
+      });
+    }
+    setPlanSemanal(newPlan);
+    
+    // Abrir el modal
+    setShowCreateDialog(true);
+    
+    toast({
+      title: "✏️ Modo edición",
+      description: `Editando la dieta: ${diet.nombre}`,
+    });
   };
 
   const onSubmitAssign = (data: z.infer<typeof asignacionSchema>) => {
@@ -723,23 +846,49 @@ export default function TrainerNutrition() {
                               )}
                             </div>
 
-                            {/* Acciones compactas */}
-                            <div className="flex gap-2">
+                            {/* Acciones reorganizadas en dos filas */}
+                            <div className="space-y-2">
+                              {/* Primera fila: Ver, Editar, Borrar */}
+                              <div className="flex gap-2">
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="flex-1 h-8 text-xs"
+                                  onClick={() => {
+                                    setSelectedDiet(dieta);
+                                    setShowDetailsDialog(true);
+                                  }}
+                                >
+                                  <Eye className="h-3 w-3 mr-1" />
+                                  Ver
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="flex-1 h-8 text-xs text-blue-600 border-blue-200 hover:bg-blue-50"
+                                  onClick={() => startEditDiet(dieta)}
+                                >
+                                  <Edit className="h-3 w-3 mr-1" />
+                                  Editar
+                                </Button>
+                                <Button 
+                                  variant="outline" 
+                                  size="sm"
+                                  className="flex-1 h-8 text-xs text-red-600 border-red-200 hover:bg-red-50"
+                                  onClick={() => {
+                                    setSelectedDiet(dieta);
+                                    setShowDeleteDialog(true);
+                                  }}
+                                >
+                                  <Trash2 className="h-3 w-3 mr-1" />
+                                  Borrar
+                                </Button>
+                              </div>
+                              
+                              {/* Segunda fila: Asignar (botón completo) */}
                               <Button 
-                                variant="outline" 
                                 size="sm"
-                                className="flex-1 h-8 text-xs"
-                                onClick={() => {
-                                  setSelectedDiet(dieta);
-                                  setShowDetailsDialog(true);
-                                }}
-                              >
-                                <Eye className="h-3 w-3 mr-1" />
-                                Ver
-                              </Button>
-                              <Button 
-                                size="sm"
-                                className="flex-1 h-8 text-xs bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500"
+                                className="w-full h-8 text-xs bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500"
                                 onClick={() => {
                                   setSelectedDiet(dieta);
                                   setSelectedUsers([]);
@@ -748,7 +897,7 @@ export default function TrainerNutrition() {
                                 }}
                               >
                                 <Users className="h-3 w-3 mr-1" />
-                                Asignar
+                                Asignar a Usuarios
                               </Button>
                             </div>
 
@@ -807,7 +956,9 @@ export default function TrainerNutrition() {
                     <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
                       <ChefHat className="h-5 w-5 text-white" />
                     </div>
-                    <span className="text-white font-medium text-lg">Crear Nueva Dieta Semanal</span>
+                    <span className="text-white font-medium text-lg">
+                      {isEditMode ? "Editar Dieta Semanal" : "Crear Nueva Dieta Semanal"}
+                    </span>
                   </div>
                   <button
                     onClick={resetForm}
@@ -818,7 +969,7 @@ export default function TrainerNutrition() {
                 </div>
 
                 <div className="text-white/90 text-sm mb-4">
-                  Paso {currentStep} de {totalSteps} - Diseña un plan nutricional completo para tus clientes
+                  Paso {currentStep} de {totalSteps} - {isEditMode ? "Modifica el plan nutricional" : "Diseña un plan nutricional completo para tus clientes"}
                 </div>
 
                 {/* Indicador de progreso con diseño moderno */}
@@ -1453,7 +1604,7 @@ export default function TrainerNutrition() {
                         onSubmit(formData);
                       }
                     }}
-                    disabled={createDietMutation.isPending && currentStep === totalSteps}
+                    disabled={(createDietMutation.isPending || updateDietMutation.isPending) && currentStep === totalSteps}
                     className={`${currentStep > 1 ? 'flex-1' : 'flex-[2]'} py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[48px] ${
                       currentStep < totalSteps
                         ? "bg-gradient-to-r from-purple-500 to-teal-400 text-white hover:from-purple-600 hover:to-teal-500"
@@ -1466,15 +1617,15 @@ export default function TrainerNutrition() {
                         <ArrowRight className="h-4 w-4" />
                       </>
                     ) : (
-                      createDietMutation.isPending ? (
+                      (createDietMutation.isPending || updateDietMutation.isPending) ? (
                         <>
                           <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
-                          Creando...
+                          {isEditMode ? "Actualizando..." : "Creando..."}
                         </>
                       ) : (
                         <>
                           <CheckCircle className="h-4 w-4" />
-                          Crear Dieta
+                          {isEditMode ? "Actualizar Dieta" : "Crear Dieta"}
                         </>
                       )
                     )}
@@ -1804,6 +1955,88 @@ export default function TrainerNutrition() {
                   </Button>
                 </div>
               </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog de confirmación para eliminar dieta */}
+        <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-red-600">
+                <Trash2 className="h-5 w-5" />
+                Confirmar Eliminación
+              </DialogTitle>
+              <DialogDescription className="text-gray-600">
+                Esta acción no se puede deshacer. Se eliminará permanentemente la dieta seleccionada.
+              </DialogDescription>
+            </DialogHeader>
+
+            {selectedDiet && (
+              <div className="my-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <h4 className="font-semibold text-red-900 mb-2">Dieta a eliminar:</h4>
+                <p className="text-red-800 font-medium">{selectedDiet.nombre}</p>
+                <p className="text-red-600 text-sm mt-1">{selectedDiet.descripcion}</p>
+                <div className="mt-3 text-sm text-red-700">
+                  <div>• Objetivo: {selectedDiet.objetivoCaloriasdiarias} cal/día</div>
+                  <div>• Comidas: {selectedDiet.comidas ? 
+                    (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
+                     JSON.parse(selectedDiet.comidas || '[]').length) : 0} programadas</div>
+                </div>
+              </div>
+            )}
+
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
+              <div className="flex items-start gap-2">
+                <div className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-white text-xs font-bold">⚠</span>
+                </div>
+                <div className="text-amber-800 text-sm">
+                  <p className="font-medium mb-1">Advertencias importantes:</p>
+                  <ul className="space-y-1 text-xs">
+                    <li>• Se eliminarán todas las comidas asociadas</li>
+                    <li>• Los usuarios asignados perderán acceso a esta dieta</li>
+                    <li>• Esta acción es permanente e irreversible</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setShowDeleteDialog(false);
+                  setSelectedDiet(null);
+                }}
+                className="flex-1"
+              >
+                Cancelar
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                onClick={() => {
+                  if (selectedDiet) {
+                    deleteDietMutation.mutate(selectedDiet.id);
+                  }
+                }}
+                disabled={deleteDietMutation.isPending}
+                className="flex-1"
+              >
+                {deleteDietMutation.isPending ? (
+                  <>
+                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
+                    Eliminando...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Eliminar Dieta
+                  </>
+                )}
+              </Button>
             </div>
           </DialogContent>
         </Dialog>
