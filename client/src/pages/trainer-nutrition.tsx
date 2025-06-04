@@ -355,35 +355,56 @@ export default function TrainerNutrition() {
   // Funciones auxiliares
   const resetForm = () => {
     console.log("Reseteando formulario...");
+    
+    // Primero cerrar el modal
     setShowCreateDialog(false);
-    setIsEditMode(false);
-    setEditingDiet(null);
     
-    // Reset form con valores por defecto
-    dietForm.reset({
-      nombre: "",
-      descripcion: "",
-      objetivoCaloriasdiarias: 2000
-    });
-    
-    setPlanSemanal(new Map());
-    setActiveDay(1);
-    setSelectedDays([]);
-    setActiveMealType("desayuno");
-    setCurrentStep(1);
-    setCurrentComida({
-      tipo: "desayuno",
-      calorias: 0,
-      proteinas: 0,
-      carbohidratos: 0,
-      grasas: 0,
-      ingredientes: [],
-      nombre: "",
-      instrucciones: "",
-      dia: 1
-    });
-    
-    console.log("Formulario reseteado completamente");
+    // Luego resetear todos los estados en la próxima tick
+    setTimeout(() => {
+      setIsEditMode(false);
+      setEditingDiet(null);
+      
+      // Reset form con valores por defecto
+      dietForm.reset({
+        nombre: "",
+        descripcion: "",
+        objetivoCaloriasdiarias: 2000
+      });
+      
+      setPlanSemanal(new Map());
+      setActiveDay(1);
+      setSelectedDays([]);
+      setActiveMealType("desayuno");
+      setCurrentStep(1);
+      
+      // Reset currentComida con todos los campos
+      const resetFields: any = {
+        tipo: "desayuno",
+        calorias: 0,
+        proteinas: 0,
+        carbohidratos: 0,
+        grasas: 0,
+        ingredientes: [],
+        nombre: "",
+        instrucciones: "",
+        dia: 1
+      };
+
+      // Limpiar campos específicos del plan completo
+      tiposComida.forEach(tipo => {
+        resetFields[`${tipo}_nombre`] = "";
+        resetFields[`${tipo}_calorias`] = 0;
+        resetFields[`${tipo}_proteinas`] = 0;
+        resetFields[`${tipo}_carbohidratos`] = 0;
+        resetFields[`${tipo}_grasas`] = 0;
+        resetFields[`${tipo}_ingredientes`] = "";
+        resetFields[`${tipo}_instrucciones`] = "";
+      });
+      
+      setCurrentComida(resetFields);
+      
+      console.log("Formulario reseteado completamente");
+    }, 100);
   };
 
   const addIngrediente = () => {
@@ -438,6 +459,7 @@ export default function TrainerNutrition() {
 
     const newPlan = new Map(planSemanal);
     const diasTexto = selectedDays.map(dia => diasSemana.find(d => d.id === dia)?.nombre).join(", ");
+    let comidasCreadas = 0;
 
     selectedDays.forEach(dia => {
       tiposComida.forEach(tipoComida => {
@@ -461,10 +483,12 @@ export default function TrainerNutrition() {
           } as z.infer<typeof comidaSchema>;
 
           newPlan.set(key, comidaCompleta);
+          comidasCreadas++;
         }
       });
     });
 
+    // Actualizar el estado del plan semanal
     setPlanSemanal(newPlan);
 
     // Reset form - limpiar todos los campos del plan completo
@@ -494,11 +518,9 @@ export default function TrainerNutrition() {
     setCurrentComida(resetFields);
     setSelectedDays([]);
 
-    const comidasCreadas = tiposComida.filter(tipo => currentComida[`${tipo}_nombre`]).length;
-
     toast({
       title: "✅ Plan asignado",
-      description: `Se ha asignado el plan completo (${comidasCreadas} comidas) para: ${diasTexto}`
+      description: `Se han creado ${comidasCreadas} comidas para: ${diasTexto}`
     });
   };
 
@@ -1763,13 +1785,23 @@ export default function TrainerNutrition() {
                   {/* Botón Siguiente - SIEMPRE VISIBLE */}
                   <button
                     type="button"
-                    onClick={async () => {
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      
                       console.log("Botón siguiente presionado - currentStep:", currentStep, "isEditMode:", isEditMode);
                       
                       if (currentStep < totalSteps) {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
                           console.log("Validando paso 1...");
+                          
+                          // Trigger form validation
+                          const isFormValid = dietForm.trigger();
+                          if (!isFormValid) {
+                            console.log("Form validation failed");
+                            return;
+                          }
                           
                           // Validaciones adicionales específicas
                           const formValues = dietForm.getValues();
@@ -1796,6 +1828,21 @@ export default function TrainerNutrition() {
                           console.log("Step 1 validation passed, proceeding to step 2");
                         }
                         
+                        if (currentStep === 2) {
+                          console.log("Validando paso 2...");
+                          
+                          if (planSemanal.size === 0) {
+                            toast({
+                              title: "⚠️ Plan incompleto",
+                              description: "Por favor agrega al menos una comida al plan semanal",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          
+                          console.log("Step 2 validation passed, proceeding to step 3");
+                        }
+                        
                         console.log("Avanzando al siguiente paso:", currentStep + 1);
                         setCurrentStep(prev => prev + 1);
                       } else {
@@ -1806,6 +1853,18 @@ export default function TrainerNutrition() {
                           toast({
                             title: "⚠️ Plan incompleto",
                             description: "Por favor agrega al menos una comida al plan semanal",
+                            variant: "destructive"
+                          });
+                          return;
+                        }
+
+                        // Verificar que el formulario sea válido
+                        const isFormValid = dietForm.trigger();
+                        if (!isFormValid) {
+                          console.log("Form validation failed on submit");
+                          toast({
+                            title: "⚠️ Formulario incompleto",
+                            description: "Por favor completa todos los campos requeridos",
                             variant: "destructive"
                           });
                           return;
