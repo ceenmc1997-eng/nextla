@@ -788,15 +788,15 @@ export default function TrainerNutrition() {
                                 },
                                 { 
                                   nombre: "Protocolo Anti-Inflamatorio", 
-                                  calorias: 1800, 
-                                  desc: "Modulación inmune - Alimentos funcionales", 
+                                  calorias: 1800, ```text
+desc: "Modulación inmune - Alimentos funcionales",
                                   color: "from-orange-100 to-orange-50 border-orange-200",
                                   descripcion: "Régimen nutricional diseñado para reducir marcadores inflamatorios. Incluye alimentos ricos en omega-3, polifenoles, curcumina y otros compuestos bioactivos con propiedades antiinflamatorias demostradas científicamente."
                                 },
-                                { 
-                                  nombre: "Plan Cetogénico Terapéutico", 
-                                  calorias: 1700, 
-                                  desc: "Alto en grasas - Cetosis controlada", 
+                                {
+                                  nombre: "Plan Cetogénico Terapéutico",
+                                  calorias: 1700,
+                                  desc: "Alto en grasas - Cetosis controlada",
                                   color: "from-purple-100 to-purple-50 border-purple-200",
                                   descripcion: "Dieta cetogénica muy baja en carbohidratos (<50g/día) para inducción de cetosis nutricional. Distribución: 70-75% grasas, 20-25% proteínas, 5-10% carbohidratos. Monitoreo de cetonas recomendado."
                                 }
@@ -829,7 +829,7 @@ export default function TrainerNutrition() {
                                 </button>
                               ))}
                             </div>
-                            
+
                             {/* Nota profesional */}
                             <div className="mt-4 p-3 bg-white/70 rounded-lg border border-gray-300">
                               <p className="text-xs text-gray-600 leading-relaxed">
@@ -930,7 +930,7 @@ export default function TrainerNutrition() {
                                 </div>
 
                                 {/* Formulario para plan completo con scroll mejorado */}
-                                <div className="space-y-5 max-h-[60vh] overflow-y-auto" style={{ 
+                                <div className="space-y-5 max-h-[60vh] overflow-y-auto" style={{
                                   WebkitOverflowScrolling: 'touch',
                                   overscrollBehavior: 'contain'
                                 }}>
@@ -1037,8 +1037,8 @@ export default function TrainerNutrition() {
                                   </div>
                                 </div>
 
-                                <button 
-                                  type="button" 
+                                <button
+                                  type="button"
                                   onClick={assignToSelectedDays}
                                   className="w-full mt-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 px-6 rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
                                 >
@@ -1076,6 +1076,38 @@ export default function TrainerNutrition() {
                             <p className="text-gray-600 text-sm">Revisa tu plan nutricional antes de crearlo</p>
                           </div>
 
+                          {/* Alerta informativa sobre la funcionalidad del resumen */}
+                          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4 mb-6">
+                            <div className="flex items-start gap-3">
+                              <div className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <span className="text-white text-xs font-bold">💡</span>
+                              </div>
+                              <div>
+                                <h5 className="font-medium text-amber-900 mb-1">¿Para qué sirve esta sección?</h5>
+                                <p className="text-amber-800 text-sm leading-relaxed mb-2">
+                                  Esta es tu <span className="font-medium">última oportunidad para revisar</span> toda la información antes de crear la dieta. Aquí puedes:
+                                </p>
+                                <ul className="text-amber-800 text-sm space-y-1 ml-4">
+                                  <li className="flex items-start gap-2">
+                                    <span className="w-1 h-1 bg-amber-600 rounded-full mt-2 flex-shrink-0"></span>
+                                    <span>Verificar que todas las comidas estén completas</span>
+                                  </li>
+                                  <li className="flex items-start gap-2">
+                                    <span className="w-1 h-1 bg-amber-600 rounded-full mt-2 flex-shrink-0"></span>
+                                    <span>Confirmar las calorías totales del plan semanal</span>
+                                  </li>
+                                  <li className="flex items-start gap-2">
+                                    <span className="w-1 h-1 bg-amber-600 rounded-full mt-2 flex-shrink-0"></span>
+                                    <span>Asegurar que cada día tenga las comidas necesarias</span>
+                                  </li>
+                                </ul>
+                                <div className="mt-3 p-2 bg-amber-100 rounded text-xs text-amber-700">
+                                  <span className="font-medium">💼 Tip profesional:</span> Una vez creada, la dieta estará lista para asignar a tus clientes inmediatamente.
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
                           {/* Estadísticas del plan */}
                           <div className="grid grid-cols-2 gap-4">
                             <div className="bg-purple-50 rounded-xl p-4 text-center border border-purple-200">
@@ -1091,7 +1123,7 @@ export default function TrainerNutrition() {
                           {planSemanal.size > 0 ? (
                             <div className="space-y-4">
                               <h4 className="font-semibold text-gray-900">Plan Detallado</h4>
-                              <div className="space-y-3 max-h-[60vh] overflow-y-auto" style={{ 
+                              <div className="space-y-3 max-h-[60vh] overflow-y-auto" style={{
                                 WebkitOverflowScrolling: 'touch',
                                 overscrollBehavior: 'contain'
                               }}>
@@ -1166,7 +1198,7 @@ export default function TrainerNutrition() {
                         if (currentStep === 1) {
                           // Trigger validación del formulario
                           const isValid = await dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
-                          
+
                           if (!isValid) {
                             toast({
                               title: "⚠️ Formulario incompleto",
@@ -1178,7 +1210,7 @@ export default function TrainerNutrition() {
 
                           // Validaciones adicionales específicas
                           const formValues = dietForm.getValues();
-                          
+
                           if (!formValues.nombre || formValues.nombre.trim() === "") {
                             toast({
                               title: "⚠️ Campo requerido",
@@ -1190,7 +1222,7 @@ export default function TrainerNutrition() {
 
                           if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
                             toast({
-                              title: "⚠️ Campo requerido", 
+                              title: "⚠️ Campo requerido",
                               description: "Por favor ingresa un objetivo calórico válido",
                               variant: "destructive"
                             });
@@ -1215,7 +1247,7 @@ export default function TrainerNutrition() {
                     }}
                     disabled={createDietMutation.isPending && currentStep === totalSteps}
                     className={`${currentStep > 1 ? 'flex-1' : 'flex-[2]'} py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[48px] ${
-                      currentStep < totalSteps 
+                      currentStep < totalSteps
                         ? "bg-gradient-to-r from-purple-500 to-teal-400 text-white hover:from-purple-600 hover:to-teal-500"
                         : "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
                     }`}
@@ -1305,8 +1337,8 @@ export default function TrainerNutrition() {
                         </div>
                       </div>
                       <Badge variant="secondary">
-                        {selectedDiet.comidas ? 
-                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length : 
+                        {selectedDiet.comidas ?
+                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
                            JSON.parse(selectedDiet.comidas || '[]').length) : 0} comidas
                       </Badge>
                     </div>
@@ -1379,8 +1411,7 @@ export default function TrainerNutrition() {
                                 Fecha de Inicio (Opcional)
                               </FormLabel>
                               <FormControl>
-                                <Input 
-                                  type="date" 
+                                <Input                                  type="date"
                                   {...field}
                                   value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
                                   onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
@@ -1401,8 +1432,8 @@ render={({ field }) => (
                                 Fecha de Finalización (Opcional)
                               </FormLabel>
                               <FormControl>
-                                <Input 
-                                  type="date" 
+                                <Input
+                                  type="date"
                                   {...field}
                                   value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
                                   onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
@@ -1434,17 +1465,17 @@ render={({ field }) => (
               {/* Footer */}
               <div className="border-t p-6">
                 <div className="flex justify-between gap-3">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
+                  <Button
+                    type="button"
+                    variant="outline"
                     onClick={() => setShowAssignDialog(false)}
                     className="px-6"
                   >
                     <X className="h-4 w-4 mr-2" />
                     Cancelar
                   </Button>
-                  <Button 
-                    type="button" 
+                  <Button
+                    type="button"
                     onClick={() => {
                       assignForm.setValue("dietaId", selectedDiet?.id);
                       assignForm.handleSubmit(onSubmitAssign)();
@@ -1497,8 +1528,8 @@ render={({ field }) => (
                     <Utensils className="h-8 w-8 mx-auto mb-2 text-primary" />
                     <p className="text-sm text-muted-foreground">Total Comidas</p>
                     <p className="text-lg font-bold">
-                      {selectedDiet.comidas ? 
-                        (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length : 
+                      {selectedDiet.comidas ?
+                        (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
                          JSON.parse(selectedDiet.comidas || '[]').length) : 0}
                     </p>
                   </div>
@@ -1508,8 +1539,8 @@ render={({ field }) => (
                   <h4 className="font-semibold mb-4">Plan Semanal Detallado</h4>
                   <div className="space-y-4">
                     {diasSemana.map((dia) => {
-                      const comidasDelDia = selectedDiet.comidas ? 
-                        (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas : 
+                      const comidasDelDia = selectedDiet.comidas ?
+                        (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
                          JSON.parse(selectedDiet.comidas || '[]')).filter((c: any) => c.dia === dia.id) : [];
 
                       return (
