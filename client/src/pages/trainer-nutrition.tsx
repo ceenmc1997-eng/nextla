@@ -1172,7 +1172,7 @@ export default function TrainerNutrition() {
                     }
                     
                     const totalDuracion = dietas.reduce((sum, dieta) => {
-                      return sum + (dieta.duracionDias || 0);
+                      return sum + (Number(dieta.duracionDias) || 15);
                     }, 0);
                     
                     return Math.round(totalDuracion / dietas.length);
@@ -1201,8 +1201,19 @@ export default function TrainerNutrition() {
                     const promedioCobertura = dietas.reduce((sum, dieta) => {
                       if (!dieta.comidas) return sum;
                       
-                      const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
-                                     typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
+                      let comidas = [];
+                      try {
+                        if (Array.isArray(dieta.comidas)) {
+                          comidas = dieta.comidas;
+                        } else if (typeof dieta.comidas === 'string') {
+                          comidas = JSON.parse(dieta.comidas || '[]');
+                        } else if (dieta.comidas && typeof dieta.comidas === 'object') {
+                          comidas = Object.values(dieta.comidas);
+                        }
+                      } catch (error) {
+                        console.error("Error parsing comidas in stats:", error);
+                        comidas = [];
+                      }
                       
                       const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
                       const cobertura = (diasConComidas / 7) * 100;
@@ -1274,12 +1285,26 @@ export default function TrainerNutrition() {
                     overscrollBehavior: 'contain'
                   }}>
                     {dietas.map((dieta: any) => {
-                      const comidas = Array.isArray(dieta.comidas) ? dieta.comidas                      : 
-                                     typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
+                      // Parsear comidas de forma más robusta
+                      let comidas = [];
+                      try {
+                        if (Array.isArray(dieta.comidas)) {
+                          comidas = dieta.comidas;
+                        } else if (typeof dieta.comidas === 'string') {
+                          comidas = JSON.parse(dieta.comidas || '[]');
+                        } else if (dieta.comidas && typeof dieta.comidas === 'object') {
+                          comidas = Object.values(dieta.comidas);
+                        }
+                      } catch (error) {
+                        console.error("Error parsing comidas:", error);
+                        comidas = [];
+                      }
+                      
                       const totalComidas = comidas.length;
                       const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
-                      const totalCalorias = comidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0);
+                      const totalCalorias = comidas.reduce((sum: number, c: any) => sum + (Number(c.calorias) || 0), 0);
                       const promedioDiario = diasConComidas > 0 ? Math.round(totalCalorias / diasConComidas) : 0;
+                      const duracionDias = Number(dieta.duracionDias) || 15;
 
                       return (
                         <Card key={dieta.id} className="overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200 bg-white">
@@ -1294,10 +1319,10 @@ export default function TrainerNutrition() {
                                     <div className="bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full border border-white/30">
                                       <div className="text-center">
                                         <div className="text-sm font-bold text-white">
-                                          {dieta.duracionDias || 7}
+                                          {duracionDias}
                                         </div>
                                         <div className="text-xs text-white/90 leading-none">
-                                          {dieta.duracionDias === 30 ? "días" : dieta.duracionDias === 15 ? "días" : "días"}
+                                          días
                                         </div>
                                       </div>
                                     </div>
@@ -1305,14 +1330,14 @@ export default function TrainerNutrition() {
                                 </div>
                                 <div className="flex items-center gap-3 text-xs text-white/90">
                                   <span className="bg-white/20 px-2 py-0.5 rounded-full">
-                                    {dieta.objetivoCaloriasdiarias} cal/día
+                                    {Number(dieta.objetivoCaloriasdiarias) || 0} cal/día
                                   </span>
                                   <span>{totalComidas} comidas</span>
                                   <span>{diasConComidas}/7 días base</span>
                                   {/* Indicador del tipo de plan */}
                                   <span className="bg-white/15 px-2 py-0.5 rounded-full text-white/80">
-                                    {dieta.duracionDias === 30 ? "Plan mensual" : 
-                                     dieta.duracionDias === 15 ? "Plan quincenal" : 
+                                    {duracionDias === 30 ? "Plan mensual" : 
+                                     duracionDias === 15 ? "Plan quincenal" : 
                                      "Plan semanal"}
                                   </span>
                                 </div>
@@ -1349,7 +1374,7 @@ export default function TrainerNutrition() {
                                 <div className="text-xs text-purple-500">comidas</div>
                               </div>
                               <div className="text-center p-2 bg-orange-50 rounded-lg">
-                                <div className="text-lg font-bold text-orange-600">{dieta.duracionDias || 7}</div>
+                                <div className="text-lg font-bold text-orange-600">{duracionDias}</div>
                                 <div className="text-xs text-orange-500">días plan</div>
                               </div>
                             </div>
@@ -1382,8 +1407,8 @@ export default function TrainerNutrition() {
                             {/* Badges compactos con información detallada de duración */}
                             <div className="flex gap-1 mb-4 flex-wrap">
                               <Badge variant="secondary" className="text-xs py-0.5 px-2 bg-purple-100 text-purple-700 border-purple-200">
-                                {dieta.duracionDias === 30 ? "📅 30 días (Plan Mensual)" : 
-                                 dieta.duracionDias === 15 ? "📅 15 días (Plan Quincenal)" : 
+                                {duracionDias === 30 ? "📅 30 días (Plan Mensual)" : 
+                                 duracionDias === 15 ? "📅 15 días (Plan Quincenal)" : 
                                  "📅 7 días (Plan Semanal)"}
                               </Badge>
                               <Badge 
@@ -1396,9 +1421,9 @@ export default function TrainerNutrition() {
                                 {totalComidas > 0 ? "Lista" : "En desarrollo"}
                               </Badge>
                               {/* Badge adicional para mostrar cobertura total */}
-                              {dieta.duracionDias && dieta.duracionDias > 7 && (
+                              {duracionDias > 7 && (
                                 <Badge variant="outline" className="text-xs py-0.5 px-2 border-indigo-300 text-indigo-700 bg-indigo-50">
-                                  {dieta.duracionDias === 30 ? "4 semanas completas" : "3 semanas laborales"}
+                                  {duracionDias === 30 ? "4 semanas completas" : "3 semanas laborales"}
                                 </Badge>
                               )}
                               {diasConComidas === 7 && (
