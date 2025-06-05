@@ -165,7 +165,12 @@ export default function TrainerNutrition() {
   });
 
   // Schema específico para el formulario (sin el campo comidas requerido)
-  const dietFormSchema = insertDietaSchema.omit({ comidas: true });
+  const dietFormSchema = insertDietaSchema.omit({ comidas: true }).extend({
+    duracionDias: z.number().min(1, "La duración debe ser mayor a 0").refine(
+      (val) => val === 15 || val === 30,
+      "La duración debe ser 15 o 30 días"
+    )
+  });
 
   // Forms
   const dietForm = useForm<Omit<InsertDieta, 'comidas'>>({
@@ -1627,6 +1632,7 @@ export default function TrainerNutrition() {
                                         onClick={() => {
                                           field.onChange(15);
                                           dietForm.setValue("duracionDias", 15);
+                                          dietForm.clearErrors("duracionDias");
                                           console.log("Duración cambiada a 15 días, valor actual:", dietForm.getValues().duracionDias);
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
@@ -1646,6 +1652,7 @@ export default function TrainerNutrition() {
                                         onClick={() => {
                                           field.onChange(30);
                                           dietForm.setValue("duracionDias", 30);
+                                          dietForm.clearErrors("duracionDias");
                                           console.log("Duración cambiada a 30 días, valor actual:", dietForm.getValues().duracionDias);
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
@@ -2649,13 +2656,6 @@ export default function TrainerNutrition() {
                         if (currentStep === 1) {
                           console.log("Validando paso 1...");
                           
-                          // Trigger form validation
-                          const isFormValid = await dietForm.trigger();
-                          if (!isFormValid) {
-                            console.log("Form validation failed");
-                            return;
-                          }
-                          
                           // Validaciones adicionales específicas
                           const formValues = dietForm.getValues();
                           console.log("Form values:", formValues);
@@ -2685,6 +2685,42 @@ export default function TrainerNutrition() {
                               description: "Por favor selecciona una duración válida (15 o 30 días)",
                               variant: "destructive"
                             });
+                            return;
+                          }
+
+                          // Trigger form validation después de las validaciones manuales
+                          const isFormValid = await dietForm.trigger();
+                          if (!isFormValid) {
+                            console.log("Form validation failed after manual checks");
+                            const errors = dietForm.formState.errors;
+                            console.log("Form errors:", errors);
+                            
+                            // Mostrar el primer error encontrado
+                            if (errors.nombre) {
+                              toast({
+                                title: "⚠️ Error en nombre",
+                                description: errors.nombre.message,
+                                variant: "destructive"
+                              });
+                            } else if (errors.objetivoCaloriasdiarias) {
+                              toast({
+                                title: "⚠️ Error en objetivo calórico",
+                                description: errors.objetivoCaloriasdiarias.message,
+                                variant: "destructive"
+                              });
+                            } else if (errors.duracionDias) {
+                              toast({
+                                title: "⚠️ Error en duración",
+                                description: errors.duracionDias.message,
+                                variant: "destructive"
+                              });
+                            } else if (errors.descripcion) {
+                              toast({
+                                title: "⚠️ Error en descripción",
+                                description: errors.descripcion.message,
+                                variant: "destructive"
+                              });
+                            }
                             return;
                           }
 
