@@ -873,7 +873,7 @@ export default function TrainerNutrition() {
     return comidasCompletas;
   };
 
-  const onSubmit = (data: Omit<InsertDieta, 'comidas'>) => {
+  const onSubmit = async (data: Omit<InsertDieta, 'comidas'>) => {
     console.log("=== INICIO onSubmit ===");
     console.log("Enviando datos del formulario:", data);
     console.log("Duración seleccionada en formulario:", data.duracionDias);
@@ -913,8 +913,19 @@ export default function TrainerNutrition() {
       return;
     }
 
+    // Validar duración específicamente
+    if (!data.duracionDias || (data.duracionDias !== 15 && data.duracionDias !== 30)) {
+      console.warn("Duración inválida");
+      toast({
+        title: "⚠️ Duración requerida",
+        description: "Por favor selecciona una duración válida (15 o 30 días)",
+        variant: "destructive"
+      });
+      return;
+    }
+
     // Generar plan completo según duración - asegurar que se usa el valor correcto
-    const duracion = data.duracionDias !== undefined ? data.duracionDias : 15;
+    const duracion = data.duracionDias;
     console.log("Duración final a usar:", duracion);
     console.log("Datos completos del formulario:", data);
     console.log("Valor duracionDias del formulario:", data.duracionDias);
@@ -1819,12 +1830,12 @@ export default function TrainerNutrition() {
                               <Calendar className="h-8 w-8 text-white" />
                             </div>
                             <h3 className="text-xl font-bold text-gray-900 mb-2">
-                              {isEditMode ? "Editar Plan Nutricional" : `Plan Nutricional de ${dietForm.getValues().duracionDias || 15} Días`}
+                              {isEditMode ? "Editar Plan Nutricional" : `Plan Nutricional de ${dietForm.watch("duracionDias") || 15} Días`}
                             </h3>
                             <p className="text-gray-600 text-sm">
                               {isEditMode 
                                 ? "Modifica el plan existente o agrega nuevos días" 
-                                : dietForm.getValues().duracionDias === 30 
+                                : dietForm.watch("duracionDias") === 30 
                                   ? "Crea un plan completo para 4 semanas (30 días). Tu plan semanal se repetirá automáticamente."
                                   : "Crea un plan semanal que se aplicará por 3 semanas (15 días hábiles, L-V)."
                               }
@@ -1838,9 +1849,9 @@ export default function TrainerNutrition() {
                                 <span className="text-white text-xs font-bold">📅</span>
                               </div>
                               <div className="flex-1">
-                                <h5 className="font-bold text-blue-900 mb-2">Plan de {dietForm.getValues().duracionDias || 15} días seleccionado</h5>
+                                <h5 className="font-bold text-blue-900 mb-2">Plan de {dietForm.watch("duracionDias") || 15} días seleccionado</h5>
                                 <div className="text-blue-800 text-sm space-y-1">
-                                  {dietForm.getValues().duracionDias === 30 ? (
+                                  {dietForm.watch("duracionDias") === 30 ? (
                                     <>
                                       <div>• <span className="font-medium">4 semanas completas:</span> Tu plan semanal se repetirá 4 veces</div>
                                       <div>• <span className="font-medium">30 días total:</span> Incluye fines de semana</div>
@@ -1862,10 +1873,10 @@ export default function TrainerNutrition() {
                           <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm mb-6">
                             <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                               <Target className="h-5 w-5 text-green-500" />
-                              Distribución del Plan de {dietForm.getValues().duracionDias || 15} Días
+                              Distribución del Plan de {dietForm.watch("duracionDias") || 15} Días
                             </h4>
                             
-                            {dietForm.getValues().duracionDias === 30 ? (
+                            {dietForm.watch("duracionDias") === 30 ? (
                               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                                 {[1, 2, 3, 4].map((semana) => (
                                   <div key={semana} className="bg-gradient-to-br from-purple-50 to-teal-50 rounded-lg p-3 border border-purple-200">
@@ -1912,7 +1923,7 @@ export default function TrainerNutrition() {
                             
                             <div className="mt-4 p-3 bg-gray-50 rounded-lg">
                               <p className="text-sm text-gray-700">
-                                <span className="font-medium">📋 Resumen:</span> Tu plan semanal base se aplicará automáticamente a {dietForm.getValues().duracionDias === 30 ? "las 4 semanas completas" : "los 15 días laborales"}. 
+                                <span className="font-medium">📋 Resumen:</span> Tu plan semanal base se aplicará automáticamente a {dietForm.watch("duracionDias") === 30 ? "las 4 semanas completas" : "los 15 días laborales"}. 
                                 Solo necesitas crear el plan de una semana y el sistema lo extenderá según la duración seleccionada.
                               </p>
                             </div>
@@ -2462,10 +2473,10 @@ export default function TrainerNutrition() {
                             <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
                               <Eye className="h-8 w-8 text-white" />
                             </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2">Resumen del Plan de {dietForm.getValues().duracionDias || 15} Días</h3>
+                            <h3 className="text-xl font-bold text-gray-900 mb-2">Resumen del Plan de {dietForm.watch("duracionDias") || 15} Días</h3>
                             <p className="text-gray-600 text-sm">
                               Revisa tu plan nutricional antes de crearlo. 
-                              {dietForm.getValues().duracionDias === 30 ? 
+                              {dietForm.watch("duracionDias") === 30 ? 
                                 " Este plan se aplicará durante 4 semanas completas (30 días)." : 
                                 " Este plan se aplicará durante 3 semanas laborales (15 días hábiles)."
                               }
@@ -2517,13 +2528,13 @@ export default function TrainerNutrition() {
                               <div className="text-2xl font-bold text-teal-600">{getTotalCaloriasSemana()}</div>
                               <div className="text-teal-700 text-sm font-medium">Cal/semana base</div>
                               <div className="text-xs text-teal-600 mt-1">
-                                ≈ {Math.round(getTotalCaloriasSemana() * (dietForm.getValues().duracionDias === 30 ? 4 : 3))} cal totales
+                                ≈ {Math.round(getTotalCaloriasSemana() * (dietForm.watch("duracionDias") === 30 ? 4 : 3))} cal totales
                               </div>
                             </div>
                           </div>
 
                           {/* Validación específica del plan de 15 días */}
-                          {planSemanal.size > 0 && dietForm.getValues().duracionDias === 15 && (
+                          {planSemanal.size > 0 && dietForm.watch("duracionDias") === 15 && (
                             <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4">
                               <div className="flex items-start gap-3">
                                 <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
@@ -2542,7 +2553,7 @@ export default function TrainerNutrition() {
                                     </div>
                                     <div className="flex items-center justify-between">
                                       <span>Comidas totales generadas:</span>
-                                      <span className="font-bold text-green-700">{planSemanal.size * 3}</span>
+                                      <span className="font-bold text-green-700">{planSemanal.size * (dietForm.watch("duracionDias") === 30 ? 4 : 3)}</span>
                                     </div>
                                     <div className="mt-3 p-2 bg-blue-100 rounded-lg">
                                       <div className="text-xs text-blue-700">
@@ -2627,7 +2638,7 @@ export default function TrainerNutrition() {
                   {/* Botón Siguiente - SIEMPRE VISIBLE */}
                   <button
                     type="button"
-                    onClick={(e) => {
+                    onClick={async (e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       
@@ -2639,7 +2650,7 @@ export default function TrainerNutrition() {
                           console.log("Validando paso 1...");
                           
                           // Trigger form validation
-                          const isFormValid = dietForm.trigger();
+                          const isFormValid = await dietForm.trigger();
                           if (!isFormValid) {
                             console.log("Form validation failed");
                             return;
@@ -2662,6 +2673,16 @@ export default function TrainerNutrition() {
                             toast({
                               title: "⚠️ Campo requerido",
                               description: "Por favor ingresa un objetivo calórico válido",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+
+                          // Validar duración específicamente
+                          if (!formValues.duracionDias || (formValues.duracionDias !== 15 && formValues.duracionDias !== 30)) {
+                            toast({
+                              title: "⚠️ Duración requerida",
+                              description: "Por favor selecciona una duración válida (15 o 30 días)",
                               variant: "destructive"
                             });
                             return;
