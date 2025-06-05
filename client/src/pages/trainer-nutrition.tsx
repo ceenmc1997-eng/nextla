@@ -875,6 +875,7 @@ export default function TrainerNutrition() {
   const onSubmit = (data: Omit<InsertDieta, 'comidas'>) => {
     console.log("=== INICIO onSubmit ===");
     console.log("Enviando datos del formulario:", data);
+    console.log("Duración seleccionada en formulario:", data.duracionDias);
     console.log("Plan semanal actual:", planSemanal);
     console.log("Tamaño del plan semanal:", planSemanal.size);
     console.log("isEditMode:", isEditMode);
@@ -911,8 +912,9 @@ export default function TrainerNutrition() {
       return;
     }
 
-    // Generar plan completo según duración
-    const duracion = data.duracionDias || 15;
+    // Generar plan completo según duración - asegurar que se usa el valor correcto
+    const duracion = data.duracionDias !== undefined ? data.duracionDias : 15;
+    console.log("Duración final a usar:", duracion);
     const comidasCompletas = generarPlanCompleto(planSemanal, duracion);
     console.log("Comidas generadas para", duracion, "días:", comidasCompletas);
 
@@ -1535,7 +1537,7 @@ export default function TrainerNutrition() {
                                         type="button"
                                         onClick={() => {
                                           field.onChange(15);
-                                          dietForm.trigger("duracionDias");
+                                          console.log("Duración cambiada a 15 días");
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 15
@@ -1553,7 +1555,7 @@ export default function TrainerNutrition() {
                                         type="button"
                                         onClick={() => {
                                           field.onChange(30);
-                                          dietForm.trigger("duracionDias");
+                                          console.log("Duración cambiada a 30 días");
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 30
