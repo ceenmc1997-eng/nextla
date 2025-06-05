@@ -181,7 +181,7 @@ export default function TrainerNutrition() {
       objetivoCaloriasdiarias: 2000,
       duracionDias: 15
     },
-    mode: "onChange" // Validar en tiempo real
+    mode: "onBlur" // Cambiar a onBlur para evitar validaciones prematuras
   });
 
   const assignForm = useForm<z.infer<typeof asignacionSchema>>({
@@ -1630,12 +1630,13 @@ export default function TrainerNutrition() {
                                     <div className="grid grid-cols-2 gap-3">
                                       <button
                                         type="button"
-                                        onClick={() => {
+                                        onClick={async () => {
+                                          console.log("Seleccionando 15 días...");
                                           field.onChange(15);
+                                          dietForm.setValue("duracionDias", 15, { shouldValidate: true, shouldDirty: true });
                                           dietForm.clearErrors("duracionDias");
-                                          // Trigger validation to ensure the form recognizes the change
-                                          dietForm.trigger("duracionDias");
-                                          console.log("Duración cambiada a 15 días, valor actual:", dietForm.getValues().duracionDias);
+                                          await dietForm.trigger("duracionDias");
+                                          console.log("Duración establecida a 15 días. Valor actual:", dietForm.getValues().duracionDias);
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 15
@@ -1651,12 +1652,13 @@ export default function TrainerNutrition() {
                                       </button>
                                       <button
                                         type="button"
-                                        onClick={() => {
+                                        onClick={async () => {
+                                          console.log("Seleccionando 30 días...");
                                           field.onChange(30);
+                                          dietForm.setValue("duracionDias", 30, { shouldValidate: true, shouldDirty: true });
                                           dietForm.clearErrors("duracionDias");
-                                          // Trigger validation to ensure the form recognizes the change
-                                          dietForm.trigger("duracionDias");
-                                          console.log("Duración cambiada a 30 días, valor actual:", dietForm.getValues().duracionDias);
+                                          await dietForm.trigger("duracionDias");
+                                          console.log("Duración establecida a 30 días. Valor actual:", dietForm.getValues().duracionDias);
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 30
@@ -1796,12 +1798,18 @@ export default function TrainerNutrition() {
                                   key={plantilla.nombre}
                                   type="button"
                                   className={`w-full p-4 bg-gradient-to-r ${plantilla.color} border rounded-lg text-left hover:scale-[1.02] transition-all duration-200 shadow-sm hover:shadow-md`}
-                                  onClick={() => {
-                                    dietForm.setValue("nombre", plantilla.nombre);
-                                    dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias);
-                                    dietForm.setValue("descripcion", plantilla.descripcion);
+                                  onClick={async () => {
+                                    console.log("Aplicando plantilla:", plantilla.nombre);
+                                    dietForm.setValue("nombre", plantilla.nombre, { shouldValidate: true });
+                                    dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias, { shouldValidate: true });
+                                    dietForm.setValue("descripcion", plantilla.descripcion, { shouldValidate: true });
+                                    // Asegurar que la duración esté establecida
+                                    if (!dietForm.getValues().duracionDias) {
+                                      dietForm.setValue("duracionDias", 15, { shouldValidate: true });
+                                    }
                                     // Trigger form validation
-                                    dietForm.trigger(["nombre", "objetivoCaloriasdiarias", "descripcion"]);
+                                    await dietForm.trigger();
+                                    console.log("Plantilla aplicada. Valores actuales:", dietForm.getValues());
                                   }}
                                 >
                                   <div className="flex items-center justify-between">
@@ -2659,85 +2667,65 @@ export default function TrainerNutrition() {
                         if (currentStep === 1) {
                           console.log("Validando paso 1...");
                           
-                          // Validaciones adicionales específicas
+                          // Obtener valores actuales del formulario
                           const formValues = dietForm.getValues();
                           console.log("Form values:", formValues);
 
+                          // Validaciones manuales mejoradas
+                          const errores = [];
+
                           if (!formValues.nombre || formValues.nombre.trim() === "") {
-                            toast({
-                              title: "⚠️ Campo requerido",
-                              description: "Por favor ingresa el nombre de la dieta",
-                              variant: "destructive"
-                            });
-                            return;
+                            errores.push("El nombre de la dieta es requerido");
                           }
 
                           if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
-                            toast({
-                              title: "⚠️ Campo requerido",
-                              description: "Por favor ingresa un objetivo calórico válido",
-                              variant: "destructive"
-                            });
-                            return;
+                            errores.push("El objetivo calórico debe ser mayor a 0");
                           }
 
-                          // Validar duración específicamente - CORREGIR AQUÍ
                           if (!formValues.duracionDias || (formValues.duracionDias !== 15 && formValues.duracionDias !== 30)) {
-                            console.log("Duración actual:", formValues.duracionDias);
+                            errores.push("Debes seleccionar una duración válida (15 o 30 días)");
+                          }
+
+                          // Si hay errores manuales, mostrarlos
+                          if (errores.length > 0) {
                             toast({
-                              title: "⚠️ Duración requerida",
-                              description: "Por favor selecciona una duración válida (15 o 30 días)",
+                              title: "⚠️ Campos requeridos",
+                              description: errores[0],
                               variant: "destructive"
                             });
                             return;
                           }
 
-                          // Forzar actualización del estado del formulario
-                          dietForm.setValue("duracionDias", formValues.duracionDias);
-                          
-                          // Trigger form validation después de las validaciones manuales
-                          const isFormValid = await dietForm.trigger();
-                          console.log("Form validation result:", isFormValid);
-                          console.log("Form errors:", dietForm.formState.errors);
-                          
-                          if (!isFormValid) {
-                            console.log("Form validation failed after manual checks");
-                            const errors = dietForm.formState.errors;
-                            console.log("Detailed form errors:", errors);
+                          // Forzar validación del formulario
+                          try {
+                            const isFormValid = await dietForm.trigger();
+                            console.log("Form validation result:", isFormValid);
                             
-                            // Mostrar el primer error encontrado
-                            if (errors.nombre) {
+                            if (!isFormValid) {
+                              const errors = dietForm.formState.errors;
+                              console.log("Form errors:", errors);
+                              
+                              // Encontrar el primer error y mostrarlo
+                              let errorMessage = "Hay errores en el formulario";
+                              if (errors.nombre) errorMessage = errors.nombre.message || "Error en el nombre";
+                              else if (errors.descripcion) errorMessage = errors.descripcion.message || "Error en la descripción";
+                              else if (errors.objetivoCaloriasdiarias) errorMessage = errors.objetivoCaloriasdiarias.message || "Error en el objetivo calórico";
+                              else if (errors.duracionDias) errorMessage = errors.duracionDias.message || "Error en la duración";
+                              
                               toast({
-                                title: "⚠️ Error en nombre",
-                                description: errors.nombre.message || "Error en el nombre de la dieta",
+                                title: "⚠️ Error de validación",
+                                description: errorMessage,
                                 variant: "destructive"
                               });
-                            } else if (errors.objetivoCaloriasdiarias) {
-                              toast({
-                                title: "⚠️ Error en objetivo calórico",
-                                description: errors.objetivoCaloriasdiarias.message || "Error en el objetivo calórico",
-                                variant: "destructive"
-                              });
-                            } else if (errors.duracionDias) {
-                              toast({
-                                title: "⚠️ Error en duración",
-                                description: errors.duracionDias.message || "Error en la duración del plan",
-                                variant: "destructive"
-                              });
-                            } else if (errors.descripcion) {
-                              toast({
-                                title: "⚠️ Error en descripción",
-                                description: errors.descripcion.message || "Error en la descripción",
-                                variant: "destructive"
-                              });
-                            } else {
-                              // Error genérico si no podemos identificar el campo específico
-                              toast({
-                                title: "⚠️ Formulario incompleto",
-                                description: "Por favor revisa todos los campos y completa la información requerida",
-                                variant: "destructive"
-                              });
+                              return;
                             }
+                          } catch (error) {
+                            console.error("Error en validación:", error);
+                            toast({
+                              title: "⚠️ Error",
+                              description: "Hubo un problema validando el formulario",
+                              variant: "destructive"
+                            });
                             return;
                           }
 
