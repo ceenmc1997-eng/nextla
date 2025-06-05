@@ -1500,8 +1500,7 @@ export default function TrainerNutrition() {
                               <div className="grid grid-cols-3 gap-2 mt-4">
                                 <Button
                                   variant="outline"
-                                  ```text
-size="sm"
+                                  size="sm"
                                   onClick={() => {
                                     setSelectedDiet(dieta);
                                     setShowDetailsDialog(true);
