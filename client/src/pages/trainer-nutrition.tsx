@@ -1612,6 +1612,7 @@ export default function TrainerNutrition() {
                                         type="button"
                                         onClick={() => {
                                           field.onChange(15);
+                                          dietForm.setValue("duracionDias", 15);
                                           console.log("Duración cambiada a 15 días");
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
@@ -1630,6 +1631,7 @@ export default function TrainerNutrition() {
                                         type="button"
                                         onClick={() => {
                                           field.onChange(30);
+                                          dietForm.setValue("duracionDias", 30);
                                           console.log("Duración cambiada a 30 días");
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
