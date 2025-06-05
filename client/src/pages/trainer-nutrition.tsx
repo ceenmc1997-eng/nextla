@@ -1240,7 +1240,12 @@ export default function TrainerNutrition() {
                                     {dieta.objetivoCaloriasdiarias} cal/día
                                   </span>
                                   <span>{totalComidas} comidas</span>
-                                  <span>{diasConComidas}/7 días</span>
+                                  <span>{diasConComidas}/7 días base</span>
+                                  {dieta.duracionDias && (
+                                    <span className="bg-white/30 px-2 py-0.5 rounded-full font-medium">
+                                      {dieta.duracionDias}d total
+                                    </span>
+                                  )}
                                 </div>
                               </div>
                               <div className="flex-shrink-0 ml-3">
@@ -1303,8 +1308,8 @@ export default function TrainerNutrition() {
 
                             {/* Badges compactos */}
                             <div className="flex gap-1 mb-4 flex-wrap">
-                              <Badge variant="secondary" className="text-xs py-0.5 px-2">
-                                Plan Semanal
+                              <Badge variant="secondary" className="text-xs py-0.5 px-2 bg-purple-100 text-purple-700 border-purple-200">
+                                {dieta.duracionDias ? `${dieta.duracionDias} días` : "Plan Semanal"}
                               </Badge>
                               <Badge 
                                 variant={totalComidas > 0 ? "default" : "outline"}
