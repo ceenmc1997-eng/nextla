@@ -437,7 +437,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nombre: req.body.nombre.trim(),
         descripcion: req.body.descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(req.body.objetivoCaloriasdiarias),
-        duracionDias: req.body.duracionDias ? parseInt(req.body.duracionDias) : 15,
         comidas: comidas,
         creadoPor: req.user.id
       };
@@ -1595,7 +1594,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nombre: nombre.trim(),
         descripcion: descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(objetivoCaloriasdiarias),
-        duracionDias: req.body.duracionDias ? parseInt(req.body.duracionDias) : 15,
         comidas: comidasParsed
       });
 

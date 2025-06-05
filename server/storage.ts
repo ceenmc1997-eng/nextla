@@ -1143,7 +1143,34 @@ export class MemStorage implements IStorage {
     return updatedDieta;
   }
 
-  
+  async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
+    const notificacion: Notificacion = {
+      id: this.currentNotificacionId++,
+      ...insertNotificacion,
+      leida: insertNotificacion.leida ?? false,
+      accionUrl: insertNotificacion.accionUrl ?? null,
+      metadata: insertNotificacion.metadata ?? null,
+      createdAt: new Date()
+    };
+
+    this.notificaciones.set(notificacion.id, notificacion);
+    return notificacion;
+  }
+
+  async marcarNotificacionLeida(id: number, usuarioId: number): Promise<void> {
+    const notificacion = this.notificaciones.get(id);
+    if (notificacion && notificacion.usuarioId === usuarioId) {
+      notificacion.leida = true;
+      this.notificaciones.set(id, notificacion);
+    }
+  }
+
+  async eliminarNotificacion(id: number, usuarioId: number): Promise<void> {
+    const notificacion = this.notificaciones.get(id);
+    if (notificacion && notificacion.usuarioId === usuarioId) {
+      this.notificaciones.delete(id);
+    }
+  }
 
     // Crear o actualizar sesión de usuario
   async registrarSesionUsuario(usuarioId: number) {
@@ -1420,52 +1447,7 @@ export class MemStorage implements IStorage {
       throw error;
     }
   }
-
-  async actualizarDieta(dietaId: number, data: Partial<Dieta>): Promise<Dieta> {
-    const dieta = this.dietas.get(dietaId);
-    if (!dieta) {
-      throw new Error("Dieta no encontrada");
-    }
-
-    // Validar datos si se están actualizando
-    if (data.nombre && data.nombre.trim() === "") {
-      throw new Error("El nombre de la dieta no puede estar vacío");
-    }
-
-    if (data.objetivoCaloriasdiarias && data.objetivoCaloriasdiarias <= 0) {
-      throw new Error("El objetivo calórico debe ser mayor a 0");
-    }
-
-    if (data.comidas && Array.isArray(data.comidas)) {
-      // Validar estructura de cada comida
-      for (const comida of data.comidas) {
-        if (!comida.nombre || comida.nombre.trim() === "") {
-          throw new Error("Todas las comidas deben tener un nombre");
-        }
-        if (!comida.tipo || !["desayuno", "almuerzo", "merienda", "cena"].includes(comida.tipo)) {
-          throw new Error("Tipo de comida inválido");
-        }
-        if (!comida.dia || comida.dia < 1 || comida.dia > 30) {
-          throw new Error("El día debe estar entre 1 y 30");
-        }
-        if (typeof comida.calorias !== "number" || comida.calorias < 0) {
-          throw new Error("Las calorías deben ser un número válido");
-        }
-      }
-    }
-
-    const updatedDieta: Dieta = {
-      ...dieta,
-      ...data,
-      nombre: data.nombre ? data.nombre.trim() : dieta.nombre,
-      descripcion: data.descripcion !== undefined ? (data.descripcion?.trim() || null) : dieta.descripcion,
-      duracionDias: data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias
-    };
-
-    this.dietas.set(dietaId, updatedDieta);
-    console.log("Dieta actualizada en storage:", updatedDieta);
-    return updatedDieta;
-  }
+}
 
 // This line creates a new instance of the MemStorage class and assigns it to the storage constant.
 export const storage = new MemStorage();
