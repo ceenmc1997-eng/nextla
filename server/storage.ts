@@ -1098,19 +1098,26 @@ export class MemStorage implements IStorage {
       .filter(n => n.usuarioId === usuarioId && !n.leida).length;
   }
 
-  async actualizarDieta(dietaId: number, data: Partial<Dieta>): Promise<Dieta> {
+  async actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'>>): Promise<Dieta> {
     const dieta = this.dietas.get(dietaId);
     if (!dieta) {
       throw new Error("Dieta no encontrada");
     }
 
-    // Validar datos si se están actualizando
+    console.log("Actualizando dieta en storage:", dietaId);
+    console.log("Datos recibidos:", data);
+
+    // Validaciones básicas
     if (data.nombre && data.nombre.trim() === "") {
       throw new Error("El nombre de la dieta no puede estar vacío");
     }
 
     if (data.objetivoCaloriasdiarias && data.objetivoCaloriasdiarias <= 0) {
       throw new Error("El objetivo calórico debe ser mayor a 0");
+    }
+
+    if (data.duracionDias && (data.duracionDias < 7 || data.duracionDias > 30)) {
+      throw new Error("La duración debe estar entre 7 y 30 días");
     }
 
     if (data.comidas && Array.isArray(data.comidas)) {
@@ -1135,7 +1142,10 @@ export class MemStorage implements IStorage {
       ...dieta,
       ...data,
       nombre: data.nombre ? data.nombre.trim() : dieta.nombre,
-      descripcion: data.descripcion !== undefined ? (data.descripcion?.trim() || null) : dieta.descripcion
+      descripcion: data.descripcion !== undefined ? (data.descripcion?.trim() || null) : dieta.descripcion,
+      objetivoCaloriasdiarias: data.objetivoCaloriasdiarias !== undefined ? data.objetivoCaloriasdiarias : dieta.objetivoCaloriasdiarias,
+      duracionDias: data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias,
+      comidas: data.comidas !== undefined ? data.comidas : dieta.comidas
     };
 
     this.dietas.set(dietaId, updatedDieta);

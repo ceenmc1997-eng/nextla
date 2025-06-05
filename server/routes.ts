@@ -1558,7 +1558,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Usuario que actualiza:", req.user.id);
 
       const { dietaId } = req.params;
-      const { nombre, descripcion, objetivoCaloriasdiarias, comidas } = req.body;
+      const { nombre, descripcion, objetivoCaloriasdiarias, duracionDias, comidas } = req.body;
 
       // Validar que el usuario esté autenticado
       if (!req.user || !req.user.id) {
@@ -1599,6 +1599,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nombre: nombre.trim(),
         descripcion: descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(objetivoCaloriasdiarias),
+        duracionDias: duracionDias ? parseInt(duracionDias) : undefined,
         comidas: comidasParsed
       });
 
