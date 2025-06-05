@@ -804,7 +804,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.progresos.values()).filter(p => p.usuarioId === usuarioId);
   }
 
-  asyncProgreso(insertProgreso: InsertProgreso): Promise<Progreso> {
+  async createProgreso(insertProgreso: InsertProgreso): Promise<Progreso> {
     const id = this.currentProgresoId++;
     const progreso: Progreso = { 
       ...insertProgreso, 
@@ -1143,34 +1143,7 @@ export class MemStorage implements IStorage {
     return updatedDieta;
   }
 
-  async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
-    const notificacion: Notificacion = {
-      id: this.currentNotificacionId++,
-      ...insertNotificacion,
-      leida: insertNotificacion.leida ?? false,
-      accionUrl: insertNotificacion.accionUrl ?? null,
-      metadata: insertNotificacion.metadata ?? null,
-      createdAt: new Date()
-    };
-
-    this.notificaciones.set(notificacion.id, notificacion);
-    return notificacion;
-  }
-
-  async marcarNotificacionLeida(id: number, usuarioId: number): Promise<void> {
-    const notificacion = this.notificaciones.get(id);
-    if (notificacion && notificacion.usuarioId === usuarioId) {
-      notificacion.leida = true;
-      this.notificaciones.set(id, notificacion);
-    }
-  }
-
-  async eliminarNotificacion(id: number, usuarioId: number): Promise<void> {
-    const notificacion = this.notificaciones.get(id);
-    if (notificacion && notificacion.usuarioId === usuarioId) {
-      this.notificaciones.delete(id);
-    }
-  }
+  
 
     // Crear o actualizar sesión de usuario
   async registrarSesionUsuario(usuarioId: number) {
