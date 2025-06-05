@@ -181,7 +181,7 @@ export default function TrainerNutrition() {
       objetivoCaloriasdiarias: 2000,
       duracionDias: 15
     },
-    mode: "onBlur" // Cambiar a onBlur para evitar validaciones prematuras
+    mode: "onChange" // Cambiar a onChange para validación en tiempo real
   });
 
   const assignForm = useForm<z.infer<typeof asignacionSchema>>({
@@ -1632,11 +1632,20 @@ export default function TrainerNutrition() {
                                         type="button"
                                         onClick={async () => {
                                           console.log("Seleccionando 15 días...");
+                                          // Cambiar el valor en el field y en el form
                                           field.onChange(15);
-                                          dietForm.setValue("duracionDias", 15, { shouldValidate: true, shouldDirty: true });
+                                          dietForm.setValue("duracionDias", 15, { 
+                                            shouldValidate: true, 
+                                            shouldDirty: true,
+                                            shouldTouch: true 
+                                          });
+                                          // Limpiar errores y validar
                                           dietForm.clearErrors("duracionDias");
-                                          await dietForm.trigger("duracionDias");
-                                          console.log("Duración establecida a 15 días. Valor actual:", dietForm.getValues().duracionDias);
+                                          setTimeout(async () => {
+                                            await dietForm.trigger("duracionDias");
+                                            console.log("Duración establecida a 15 días. Valor actual:", dietForm.getValues().duracionDias);
+                                            console.log("Field state:", dietForm.getFieldState("duracionDias"));
+                                          }, 100);
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 15
@@ -1654,11 +1663,20 @@ export default function TrainerNutrition() {
                                         type="button"
                                         onClick={async () => {
                                           console.log("Seleccionando 30 días...");
+                                          // Cambiar el valor en el field y en el form
                                           field.onChange(30);
-                                          dietForm.setValue("duracionDias", 30, { shouldValidate: true, shouldDirty: true });
+                                          dietForm.setValue("duracionDias", 30, { 
+                                            shouldValidate: true, 
+                                            shouldDirty: true,
+                                            shouldTouch: true 
+                                          });
+                                          // Limpiar errores y validar
                                           dietForm.clearErrors("duracionDias");
-                                          await dietForm.trigger("duracionDias");
-                                          console.log("Duración establecida a 30 días. Valor actual:", dietForm.getValues().duracionDias);
+                                          setTimeout(async () => {
+                                            await dietForm.trigger("duracionDias");
+                                            console.log("Duración establecida a 30 días. Valor actual:", dietForm.getValues().duracionDias);
+                                            console.log("Field state:", dietForm.getFieldState("duracionDias"));
+                                          }, 100);
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 30
@@ -2670,8 +2688,9 @@ export default function TrainerNutrition() {
                           // Obtener valores actuales del formulario
                           const formValues = dietForm.getValues();
                           console.log("Form values:", formValues);
+                          console.log("Form state:", dietForm.formState);
 
-                          // Validaciones manuales mejoradas
+                          // Validaciones manuales específicas
                           const errores = [];
 
                           if (!formValues.nombre || formValues.nombre.trim() === "") {
@@ -2682,12 +2701,16 @@ export default function TrainerNutrition() {
                             errores.push("El objetivo calórico debe ser mayor a 0");
                           }
 
-                          if (!formValues.duracionDias || (formValues.duracionDias !== 15 && formValues.duracionDias !== 30)) {
-                            errores.push("Debes seleccionar una duración válida (15 o 30 días)");
+                          // Validación específica para duracionDias
+                          if (!formValues.duracionDias) {
+                            errores.push("Debes seleccionar la duración del plan (15 o 30 días)");
+                          } else if (formValues.duracionDias !== 15 && formValues.duracionDias !== 30) {
+                            errores.push("La duración debe ser exactamente 15 o 30 días");
                           }
 
                           // Si hay errores manuales, mostrarlos
                           if (errores.length > 0) {
+                            console.log("Errores de validación manual:", errores);
                             toast({
                               title: "⚠️ Campos requeridos",
                               description: errores[0],
@@ -2696,21 +2719,33 @@ export default function TrainerNutrition() {
                             return;
                           }
 
-                          // Forzar validación del formulario
+                          // Forzar validación completa del formulario
                           try {
+                            // Asegurar que todos los campos estén marcados como tocados
+                            dietForm.trigger();
+                            
+                            // Esperar un poco para asegurar que la validación se complete
+                            await new Promise(resolve => setTimeout(resolve, 100));
+                            
                             const isFormValid = await dietForm.trigger();
                             console.log("Form validation result:", isFormValid);
+                            console.log("Form errors after trigger:", dietForm.formState.errors);
                             
                             if (!isFormValid) {
                               const errors = dietForm.formState.errors;
                               console.log("Form errors:", errors);
                               
                               // Encontrar el primer error y mostrarlo
-                              let errorMessage = "Hay errores en el formulario";
-                              if (errors.nombre) errorMessage = errors.nombre.message || "Error en el nombre";
-                              else if (errors.descripcion) errorMessage = errors.descripcion.message || "Error en la descripción";
-                              else if (errors.objetivoCaloriasdiarias) errorMessage = errors.objetivoCaloriasdiarias.message || "Error en el objetivo calórico";
-                              else if (errors.duracionDias) errorMessage = errors.duracionDias.message || "Error en la duración";
+                              let errorMessage = "Por favor completa todos los campos correctamente";
+                              if (errors.nombre) {
+                                errorMessage = errors.nombre.message || "El nombre de la dieta es requerido";
+                              } else if (errors.objetivoCaloriasdiarias) {
+                                errorMessage = errors.objetivoCaloriasdiarias.message || "El objetivo calórico es requerido";
+                              } else if (errors.duracionDias) {
+                                errorMessage = errors.duracionDias.message || "Debes seleccionar la duración del plan";
+                              } else if (errors.descripcion) {
+                                errorMessage = errors.descripcion.message || "La descripción es requerida";
+                              }
                               
                               toast({
                                 title: "⚠️ Error de validación",
