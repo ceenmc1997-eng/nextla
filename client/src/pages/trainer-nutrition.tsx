@@ -264,22 +264,42 @@ export default function TrainerNutrition() {
     mutationFn: async (data: z.infer<typeof asignacionSchema>) => {
       // Si hay usuarios seleccionados múltiples, asignar a cada uno
       if (selectedUsers.length > 0) {
-        const promises = selectedUsers.map(usuarioId =>
-          apiRequest("/api/dietas/asignar", {
+        const promises = selectedUsers.map(async usuarioId => {
+          const response = await fetch("/api/dietas/asignar", {
             method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
             body: JSON.stringify({
               ...data,
               usuarioId
             })
-          })
-        );
+          });
+          
+          if (!response.ok) {
+            throw new Error(`Error ${response.status}: ${response.statusText}`);
+          }
+          
+          return response.json();
+        });
         return Promise.all(promises);
       } else {
         // Asignación individual
-        return await apiRequest("/api/dietas/asignar", {
+        const response = await fetch("/api/dietas/asignar", {
           method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
           body: JSON.stringify(data)
         });
+        
+        if (!response.ok) {
+          throw new Error(`Error ${response.status}: ${response.statusText}`);
+        }
+        
+        return response.json();
       }
     },
     onSuccess: () => {
@@ -492,8 +512,8 @@ export default function TrainerNutrition() {
 
     // Verificar que al menos una comida tenga datos
     const hasAnyMealData = tiposComida.some(tipo => 
-      currentComida[`${tipo}_nombre`] && 
-      currentComida[`${tipo}_calorias`]
+      (currentComida as any)[`${tipo}_nombre`] && 
+      (currentComida as any)[`${tipo}_calorias`]
     );
 
     if (!hasAnyMealData) {
@@ -1547,7 +1567,8 @@ export default function TrainerNutrition() {
                     </span>
                   </div>
                   <button
-                    onClick={resetForm}
+                    type="button"
+                    onClick={() => resetForm()}
                     className="w-10 h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200"
                   >
                     <X className="w-5 h-5 text-white" />
@@ -2781,7 +2802,24 @@ export default function TrainerNutrition() {
                         console.log("Modo edición:", isEditMode);
                         
                         try {
-                          onSubmit(formData);
+                          // Crear el objeto con todos los datos necesarios
+                          const dietaCompleta = {
+                            ...formData,
+                            creadoPor: user.id,
+                            comidas: Array.from(planSemanal.values()).map(comida => ({
+                              ...comida,
+                              instrucciones: comida.instrucciones || ""
+                            }))
+                          };
+                          
+                          if (isEditMode && editingDiet) {
+                            updateDietMutation.mutate({
+                              ...dietaCompleta,
+                              id: editingDiet.id
+                            });
+                          } else {
+                            createDietMutation.mutate(dietaCompleta);
+                          }
                         } catch (error) {
                           console.error("Error al procesar dieta:", error);
                           toast({
@@ -2822,7 +2860,7 @@ export default function TrainerNutrition() {
                   {/* Botón Cancelar */}
                   <button
                     type="button"
-                    onClick={resetForm}
+                    onClick={() => resetForm()}
                     className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[48px] min-w-[48px] flex items-center justify-center"
                     title="Cancelar"
                   >
