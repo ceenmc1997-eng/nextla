@@ -3830,7 +3830,7 @@ export default function TrainerNutrition() {
                       })()}
 
                       {(() => {
-                        {/* Mensaje cuando no hay días con comidas programadas */}
+                        // Mensaje cuando no hay días con comidas programadas
                         const comidas = selectedDiet.comidas ?
                           (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
                            JSON.parse(selectedDiet.comidas || '[]')) : [];
