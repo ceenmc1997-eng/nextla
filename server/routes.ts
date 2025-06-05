@@ -11,7 +11,7 @@ import { insertCategoriaSchema, insertEjercicioSchema, insertRutinaSchema, inser
 import { z } from "zod";
 import { eq, sql } from "drizzle-orm";
 import { db } from "./db";
-import { categorias, dietas } from "./db/schema";
+import { categorias, dietas } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar autenticación
