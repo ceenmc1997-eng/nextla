@@ -1518,30 +1518,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Eliminar una dieta
-  app.delete("/api/dietas/:dietaId", requireTrainer, async (req, res) => {
+  app.delete("/api/dietas/:dietaId", requireAuth, async (req, res) => {
     try {
       const { dietaId } = req.params;
-      const dietaIdNumber = parseInt(dietaId);
 
-      console.log(`Entrenador ${req.user.id} solicitando eliminación de dieta ${dietaIdNumber}`);
+      // Primero eliminar las asignaciones
+      await storage.eliminarAsignacionesDieta(parseInt(dietaId));
 
-      // Verificar que la dieta existe
-      const dietaExistente = await storage.getDieta(dietaIdNumber);
-      if (!dietaExistente) {
-        return res.status(404).json({ message: "Dieta no encontrada" });
-      }
+      // Luego eliminar la dieta
+      await storage.eliminarDieta(parseInt(dietaId));
 
-      // Eliminar la dieta (esto automáticamente eliminará las asignaciones)
-      await storage.eliminarDieta(dietaIdNumber);
-
-      console.log(`Dieta ${dietaIdNumber} eliminada exitosamente por entrenador ${req.user.id}`);
       res.json({ message: "Dieta eliminada exitosamente" });
     } catch (error) {
       console.error("Error al eliminar dieta:", error);
-      res.status(500).json({ 
-        message: "Error interno del servidor",
-        error: error instanceof Error ? error.message : String(error)
-      });
+      res.status(500).json({ message: "Error interno del servidor" });
     }
   });
 
