@@ -150,7 +150,7 @@ export default function TrainerNutrition() {
     },
     enabled: !!user && user.rol === "entrenador",
     staleTime: 30 * 1000, // 30 segundos - más frecuente para ver cambios
-    cacheTime: 5 * 60 * 1000, // 5 minutos
+    gcTime: 5 * 60 * 1000, // 5 minutos
     retry: 2,
     refetchOnWindowFocus: true, // Refrescar cuando se enfoca la ventana
     refetchOnMount: true // Siempre refrescar al montar
@@ -158,14 +158,22 @@ export default function TrainerNutrition() {
 
   const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
     queryKey: ["/api/usuarios"],
-    queryFn: () => apiRequest("/api/usuarios"),
+    queryFn: async () => {
+      const response = await fetch("/api/usuarios", {
+        credentials: "include"
+      });
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+      return response.json();
+    },
     enabled: !!user,
     staleTime: 5 * 60 * 1000,
     retry: 2
   });
 
   // Schema específico para el formulario (sin el campo comidas requerido)
-  const dietFormSchema = insertDietaSchema.omit({ comidas: true }).extend({
+  const dietFormSchema = insertDietaSchema.omit({ comidas: true, creadoPor: true }).extend({
     duracionDias: z.number().min(1, "La duración debe ser mayor a 0").refine(
       (val) => val === 15 || val === 30,
       "La duración debe ser 15 o 30 días"
@@ -173,7 +181,7 @@ export default function TrainerNutrition() {
   });
 
   // Forms
-  const dietForm = useForm<Omit<InsertDieta, 'comidas'>>({
+  const dietForm = useForm<Omit<InsertDieta, 'comidas' | 'creadoPor'>>({
     resolver: zodResolver(dietFormSchema),
     defaultValues: {
       nombre: "",
@@ -2798,7 +2806,7 @@ export default function TrainerNutrition() {
                         }
 
                         // Verificar que el formulario sea válido
-                        const isFormValid = dietForm.trigger();
+                        const isFormValid = await dietForm.trigger();
                         if (!isFormValid) {
                           console.log("Form validation failed on submit");
                           toast({
