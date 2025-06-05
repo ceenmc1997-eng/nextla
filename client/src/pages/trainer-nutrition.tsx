@@ -1146,22 +1146,23 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Promedio Calórico */}
+              {/* Duración Promedio */}
               <div className="bg-white/15 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-4">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-lg sm:rounded-xl flex items-center justify-center">
-                    <Target className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs text-white/80 font-medium">Promedio</div>
-                    <div className="text-xs text-white/70 hidden sm:block">Calorías</div>
+                    <div className="text-xs text-white/80 font-medium">Duración</div>
+                    <div className="text-xs text-white/70 hidden sm:block">Promedio</div>
                   </div>
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white">
                   {dietas && dietas.length > 0 
-                    ? Math.round(dietas.reduce((sum, dieta) => sum + (dieta.objetivoCaloriasdiarias || 0), 0) / dietas.length)
-                    : 0
+                    ? Math.round(dietas.reduce((sum, dieta) => sum + (dieta.duracionDias || 7), 0) / dietas.length)
+                    : 7
                   }
+                  <span className="text-sm font-normal text-white/80 ml-1">días</span>
                 </div>
               </div>
             </div>
@@ -1232,22 +1233,38 @@ export default function TrainerNutrition() {
 
                       return (
                         <Card key={dieta.id} className="overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200 bg-white">
-                          {/* Header compacto con gradiente */}
+                          {/* Header compacto con gradiente y duración destacada */}
                           <div className="bg-gradient-to-r from-purple-500 to-teal-400 p-3 text-white">
                             <div className="flex items-center justify-between">
                               <div className="flex-1 min-w-0">
-                                <h3 className="font-semibold text-base leading-tight truncate mb-1">{dieta.nombre}</h3>
+                                <div className="flex items-start justify-between mb-1">
+                                  <h3 className="font-semibold text-base leading-tight truncate flex-1">{dieta.nombre}</h3>
+                                  {/* Duración destacada en la esquina superior derecha */}
+                                  <div className="ml-2 flex-shrink-0">
+                                    <div className="bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full border border-white/30">
+                                      <div className="text-center">
+                                        <div className="text-sm font-bold text-white">
+                                          {dieta.duracionDias || 7}
+                                        </div>
+                                        <div className="text-xs text-white/90 leading-none">
+                                          {dieta.duracionDias === 30 ? "días" : dieta.duracionDias === 15 ? "días" : "días"}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
                                 <div className="flex items-center gap-3 text-xs text-white/90">
                                   <span className="bg-white/20 px-2 py-0.5 rounded-full">
                                     {dieta.objetivoCaloriasdiarias} cal/día
                                   </span>
                                   <span>{totalComidas} comidas</span>
                                   <span>{diasConComidas}/7 días base</span>
-                                  {dieta.duracionDias && (
-                                    <span className="bg-white/30 px-2 py-0.5 rounded-full font-medium">
-                                      {dieta.duracionDias}d total
-                                    </span>
-                                  )}
+                                  {/* Indicador del tipo de plan */}
+                                  <span className="bg-white/15 px-2 py-0.5 rounded-full text-white/80">
+                                    {dieta.duracionDias === 30 ? "Plan mensual" : 
+                                     dieta.duracionDias === 15 ? "Plan quincenal" : 
+                                     "Plan semanal"}
+                                  </span>
                                 </div>
                               </div>
                               <div className="flex-shrink-0 ml-3">
@@ -1265,8 +1282,8 @@ export default function TrainerNutrition() {
                               {dieta.descripcion}
                             </p>
 
-                            {/* Métricas compactas */}
-                            <div className="grid grid-cols-3 gap-3 mb-4">
+                            {/* Métricas compactas con duración */}
+                            <div className="grid grid-cols-4 gap-2 mb-4">
                               <div className="text-center p-2 bg-blue-50 rounded-lg">
                                 <div className="text-lg font-bold text-blue-600">{promedioDiario}</div>
                                 <div className="text-xs text-blue-500">cal promedio</div>
@@ -1280,6 +1297,10 @@ export default function TrainerNutrition() {
                               <div className="text-center p-2 bg-purple-50 rounded-lg">
                                 <div className="text-lg font-bold text-purple-600">{totalComidas}</div>
                                 <div className="text-xs text-purple-500">comidas</div>
+                              </div>
+                              <div className="text-center p-2 bg-orange-50 rounded-lg">
+                                <div className="text-lg font-bold text-orange-600">{dieta.duracionDias || 7}</div>
+                                <div className="text-xs text-orange-500">días plan</div>
                               </div>
                             </div>
 
@@ -1308,10 +1329,12 @@ export default function TrainerNutrition() {
                               </div>
                             </div>
 
-                            {/* Badges compactos */}
+                            {/* Badges compactos con información detallada de duración */}
                             <div className="flex gap-1 mb-4 flex-wrap">
                               <Badge variant="secondary" className="text-xs py-0.5 px-2 bg-purple-100 text-purple-700 border-purple-200">
-                                {dieta.duracionDias ? `${dieta.duracionDias} días` : "Plan Semanal"}
+                                {dieta.duracionDias === 30 ? "📅 30 días (Plan Mensual)" : 
+                                 dieta.duracionDias === 15 ? "📅 15 días (Plan Quincenal)" : 
+                                 "📅 7 días (Plan Semanal)"}
                               </Badge>
                               <Badge 
                                 variant={totalComidas > 0 ? "default" : "outline"}
@@ -1322,9 +1345,15 @@ export default function TrainerNutrition() {
                               >
                                 {totalComidas > 0 ? "Lista" : "En desarrollo"}
                               </Badge>
+                              {/* Badge adicional para mostrar cobertura total */}
+                              {dieta.duracionDias && dieta.duracionDias > 7 && (
+                                <Badge variant="outline" className="text-xs py-0.5 px-2 border-indigo-300 text-indigo-700 bg-indigo-50">
+                                  {dieta.duracionDias === 30 ? "4 semanas completas" : "3 semanas laborales"}
+                                </Badge>
+                              )}
                               {diasConComidas === 7 && (
                                 <Badge variant="outline" className="text-xs py-0.5 px-2 border-teal-300 text-teal-700 bg-teal-50">
-                                  Completo
+                                  Base completa
                                 </Badge>
                               )}
                             </div>
