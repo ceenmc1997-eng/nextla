@@ -104,6 +104,9 @@ export interface IStorage {
 
    // Obtener todos los mensajes no leídos
   getMensajesNoLeidosTodos(entrenadorId: number): Promise<Record<number, number>>;
+
+  eliminarAsignacionesDieta(dietaId: number): Promise<any>;
+  eliminarDieta(dietaId: number): Promise<Dieta | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -1396,6 +1399,53 @@ export class MemStorage implements IStorage {
       }
     });
     return result;
+  }
+
+  async eliminarAsignacionesDieta(dietaId: number) {
+    try {
+      console.log(`Eliminando asignaciones para dieta ${dietaId}`);
+
+      const asignaciones = Array.from(this.dietasAsignadas.values()).filter(da => da.dietaId === dietaId);
+
+      for (const asignacion of asignaciones) {
+        this.dietasAsignadas.delete(asignacion.id);
+        const dietaCompletadaToDelete = Array.from(this.dietasCompletadas.values()).filter(dc => dc.dietaAsignadaId === asignacion.id);
+        for (const dietaCompletadaItem of dietaCompletadaToDelete) {
+          this.dietasCompletadas.delete(dietaCompletadaItem.id);
+        }
+      }
+      console.log(`Eliminadas ${asignaciones.length} asignaciones de dieta`);
+
+      return asignaciones;
+    } catch (error) {
+      console.error("Error eliminando asignaciones de dieta:", error);
+      throw error;
+    }
+  }
+
+  async eliminarDieta(dietaId: number): Promise<Dieta | undefined> {
+    try {
+      console.log(`Iniciando eliminación de dieta ${dietaId}`);
+
+      const dietaToDelete = this.dietas.get(dietaId);
+
+      if (!dietaToDelete) {
+        console.warn(`No se encontró la dieta con ID ${dietaId}`);
+        return undefined;
+      }
+
+      // Primero eliminar todas las asignaciones y registros relacionados
+      await this.eliminarAsignacionesDieta(dietaId);
+
+      // Luego eliminar la dieta
+      this.dietas.delete(dietaId);
+
+      console.log(`Dieta ${dietaId} eliminada exitosamente`);
+      return dietaToDelete;
+    } catch (error) {
+      console.error("Error eliminando dieta:", error);
+      throw error;
+    }
   }
 }
 
