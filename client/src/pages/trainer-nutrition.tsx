@@ -2954,84 +2954,266 @@ export default function TrainerNutrition() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog de confirmación para eliminar dieta */}
+        {/* Dialog de confirmación para eliminar dieta - Diseño profesional */}
         <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <DialogContent className="max-w-md">
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-red-600">
-                <Trash2 className="h-5 w-5" />
-                Confirmar Eliminación
-              </DialogTitle>
-              <DialogDescription className="text-gray-600">
-                Esta acción no se puede deshacer. Se eliminará permanentemente la dieta seleccionada.
-              </DialogDescription>
-            </DialogHeader>
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-2xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0" hideCloseButton={true}>
+            <div className="flex flex-col h-full w-full bg-white">
+              {/* Header con gradiente profesional optimizado para móviles */}
+              <div className="bg-gradient-to-br from-red-600 via-red-500 to-pink-500 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+                {/* Efectos decorativos de fondo */}
+                <div className="absolute inset-0 opacity-20">
+                  <div className="absolute top-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-full blur-3xl"></div>
+                  <div className="absolute bottom-2 left-2 w-12 h-12 sm:w-16 sm:h-16 bg-pink-200 rounded-full blur-2xl"></div>
+                  <div className="absolute top-1/2 left-1/3 w-6 h-6 sm:w-8 sm:h-8 bg-red-200 rounded-full blur-xl"></div>
+                </div>
 
-            {selectedDiet && (
-              <div className="my-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-                <h4 className="font-semibold text-red-900 mb-2">Dieta a eliminar:</h4>
-                <p className="text-red-800 font-medium">{selectedDiet.nombre}</p>
-                <p className="text-red-600 text-sm mt-1">{selectedDiet.descripcion}</p>
-                <div className="mt-3 text-sm text-red-700">
-                  <div>• Objetivo: {selectedDiet.objetivoCaloriasdiarias} cal/día</div>
-                  <div>• Comidas: {selectedDiet.comidas ? 
-                    (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                     JSON.parse(selectedDiet.comidas || '[]').length) : 0} programadas</div>
+                {/* Contenido del header con botón de cerrar */}
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
+                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <Trash2 className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🗑️ Eliminación Permanente</h3>
+                        <p className="text-white/90 text-xs sm:text-sm">Confirmar acción irreversible del sistema</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setShowDeleteDialog(false);
+                        setSelectedDiet(null);
+                      }}
+                      className="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 ml-2"
+                    >
+                      <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    </button>
+                  </div>
+
+                  <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
+                    <p className="text-white/95 text-xs sm:text-sm leading-relaxed">
+                      <span className="font-semibold">Acción crítica:</span> Estás a punto de eliminar permanentemente una dieta del sistema. Esta operación no se puede deshacer y afectará a todos los usuarios asignados.
+                    </p>
+                  </div>
                 </div>
               </div>
-            )}
 
-            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4">
-              <div className="flex items-start gap-2">
-                <div className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="text-white text-xs font-bold">⚠</span>
+              {selectedDiet && (
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 min-h-0" style={{
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain'
+                }}>
+                  <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
+                    {/* Información de la dieta a eliminar con diseño atractivo */}
+                    <div className="bg-white rounded-xl p-4 sm:p-6 border border-red-200 shadow-sm">
+                      <div className="flex items-start gap-3 sm:gap-4 mb-4">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-red-500 to-pink-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                          <ChefHat className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-bold text-gray-900 text-lg sm:text-xl mb-1 leading-tight">{selectedDiet.nombre}</h4>
+                          <p className="text-red-600 text-sm font-medium mb-2">📋 Dieta seleccionada para eliminación</p>
+                          <p className="text-gray-600 text-sm leading-relaxed line-clamp-3">{selectedDiet.descripcion}</p>
+                        </div>
+                      </div>
+
+                      {/* Métricas de la dieta */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
+                        <div className="bg-red-50 rounded-lg p-3 text-center border border-red-100">
+                          <div className="text-lg sm:text-xl font-bold text-red-600">{selectedDiet.objetivoCaloriasdiarias}</div>
+                          <div className="text-red-500 text-xs font-medium">cal/día objetivo</div>
+                        </div>
+                        <div className="bg-orange-50 rounded-lg p-3 text-center border border-orange-100">
+                          <div className="text-lg sm:text-xl font-bold text-orange-600">
+                            {selectedDiet.comidas ? 
+                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
+                               JSON.parse(selectedDiet.comidas || '[]').length) : 0}
+                          </div>
+                          <div className="text-orange-500 text-xs font-medium">comidas programadas</div>
+                        </div>
+                        <div className="bg-purple-50 rounded-lg p-3 text-center border border-purple-100 col-span-2 sm:col-span-1">
+                          <div className="text-lg sm:text-xl font-bold text-purple-600">
+                            {new Set(
+                              selectedDiet.comidas ?
+                                (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                                 JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
+                            ).size}
+                          </div>
+                          <div className="text-purple-500 text-xs font-medium">días programados</div>
+                        </div>
+                      </div>
+
+                      {/* Información adicional */}
+                      <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+                        <div className="text-sm text-gray-700 space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">ID de la dieta:</span>
+                            <span className="text-gray-600">#{selectedDiet.id}</span>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <span className="font-medium">Fecha de creación:</span>
+                            <span className="text-gray-600">
+                              {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric'
+                              })}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Advertencias críticas con diseño profesional */}
+                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-4 sm:p-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <span className="text-white text-xs font-bold">⚠</span>
+                        </div>
+                        <div className="flex-1">
+                          <h5 className="font-bold text-amber-900 mb-2 text-sm sm:text-base">Advertencias Críticas del Sistema</h5>
+                          <div className="space-y-2 text-amber-800 text-sm">
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-amber-600 rounded-full mt-2 flex-shrink-0"></div>
+                              <span className="leading-relaxed"><span className="font-medium">Eliminación total:</span> Se eliminarán todas las comidas, macronutrientes e instrucciones asociadas</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-amber-600 rounded-full mt-2 flex-shrink-0"></div>
+                              <span className="leading-relaxed"><span className="font-medium">Usuarios afectados:</span> Todos los usuarios asignados perderán acceso inmediato a esta dieta</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-red-600 rounded-full mt-2 flex-shrink-0"></div>
+                              <span className="leading-relaxed font-medium text-red-700">Acción irreversible: Esta operación no se puede deshacer bajo ninguna circunstancia</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Consecuencias técnicas */}
+                    <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <span className="text-white text-xs font-bold">🔧</span>
+                        </div>
+                        <div className="flex-1">
+                          <h6 className="font-bold text-gray-900 mb-2 text-sm sm:text-base">Impacto Técnico de la Eliminación</h6>
+                          <div className="space-y-2 text-xs sm:text-sm text-gray-700">
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed">Se eliminarán <span className="font-medium">todos los registros</span> de la base de datos relacionados con esta dieta</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed">Las <span className="font-medium">asignaciones de usuarios</span> se desactivarán automáticamente</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed">Los <span className="font-medium">historiales nutricionales</span> asociados pueden verse afectados</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-red-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed font-medium text-red-700">No existe función de papelera o recuperación</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Alternativas sugeridas */}
+                    <div className="bg-gradient-to-r from-green-50 to-teal-50 border border-green-200 rounded-xl p-4 sm:p-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <span className="text-white text-xs font-bold">💡</span>
+                        </div>
+                        <div className="flex-1">
+                          <h5 className="font-bold text-green-900 mb-2 text-sm sm:text-base">Alternativas Profesionales</h5>
+                          <div className="space-y-1.5 text-green-800 text-xs sm:text-sm">
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed"><span className="font-medium">Editar:</span> Modifica la dieta existente en lugar de eliminarla</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed"><span className="font-medium">Desasignar:</span> Retira la dieta de usuarios específicos sin eliminarla</span>
+                            </div>
+                            <div className="flex items-start gap-2">
+                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
+                              <span className="leading-relaxed"><span className="font-medium">Duplicar:</span> Crea una versión modificada manteniendo la original</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Mensaje de decisión obligatoria */}
+                    <div className="bg-gradient-to-r from-red-50 to-pink-50 border-2 border-red-300 rounded-xl p-4 mb-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
+                          <span className="text-white text-xs font-bold">🚨</span>
+                        </div>
+                        <div>
+                          <h5 className="font-bold text-red-900 mb-1">Confirmación Requerida</h5>
+                          <p className="text-red-800 text-sm leading-relaxed">
+                            Esta es tu última oportunidad para reconsiderar. Una vez confirmada, la eliminación será inmediata e irreversible.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div className="text-amber-800 text-sm">
-                  <p className="font-medium mb-1">Advertencias importantes:</p>
-                  <ul className="space-y-1 text-xs">
-                    <li>• Se eliminarán todas las comidas asociadas</li>
-                    <li>• Los usuarios asignados perderán acceso a esta dieta</li>
-                    <li>• Esta acción es permanente e irreversible</li>
-                  </ul>
+              )}
+
+              {/* Footer con botones de acción profesionales */}
+              <div className="bg-white border-t border-gray-200 p-4 sm:p-6 flex-shrink-0 shadow-lg">
+                <div className="max-w-4xl mx-auto">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    {/* Botón Cancelar */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDeleteDialog(false);
+                        setSelectedDiet(null);
+                      }}
+                      className="flex-1 py-3 sm:py-4 px-4 sm:px-6 border-2 border-gray-300 text-gray-700 rounded-lg sm:rounded-xl font-medium hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 flex items-center justify-center gap-2 min-h-[48px] touch-manipulation"
+                    >
+                      <X className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <span className="text-sm sm:text-base">Cancelar Operación</span>
+                    </button>
+
+                    {/* Botón Eliminar */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (selectedDiet) {
+                          deleteDietMutation.mutate(selectedDiet.id);
+                        }
+                      }}
+                      disabled={deleteDietMutation.isPending}
+                      className="flex-1 py-3 sm:py-4 px-4 sm:px-6 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg sm:rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2 min-h-[48px] shadow-lg hover:shadow-xl touch-manipulation"
+                    >
+                      {deleteDietMutation.isPending ? (
+                        <>
+                          <div className="animate-spin w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full"></div>
+                          <span className="text-sm sm:text-base">Eliminando...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
+                          <span className="text-sm sm:text-base">Eliminar Definitivamente</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Nota final de seguridad */}
+                  <div className="mt-3 text-center">
+                    <p className="text-xs text-gray-500">
+                      🔐 Esta acción requiere confirmación doble por seguridad del sistema
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <div className="flex gap-3 pt-4">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setShowDeleteDialog(false);
-                  setSelectedDiet(null);
-                }}
-                className="flex-1"
-              >
-                Cancelar
-              </Button>
-              <Button
-                type="button"
-                variant="destructive"
-                onClick={() => {
-                  if (selectedDiet) {
-                    deleteDietMutation.mutate(selectedDiet.id);
-                  }
-                }}
-                disabled={deleteDietMutation.isPending}
-                className="flex-1"
-              >
-                {deleteDietMutation.isPending ? (
-                  <>
-                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                    Eliminando...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="h-4 w-4 mr-2" />
-                    Eliminar Dieta
-                  </>
-                )}
-              </Button>
             </div>
           </DialogContent>
         </Dialog>
