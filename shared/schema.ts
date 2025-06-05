@@ -96,6 +96,7 @@ export const dietas = pgTable("dietas", {
   nombre: text("nombre").notNull(),
   descripcion: text("descripcion"),
   objetivoCaloriasdiarias: integer("objetivo_calorias_diarias"),
+  duracionDias: integer("duracion_dias").default(15),
   creadoPor: integer("creado_por").references(() => users.id),
   comidas: json("comidas").$type<Array<{
     tipo: "desayuno" | "almuerzo" | "merienda" | "cena";
@@ -249,6 +250,7 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
   nombre: z.string().min(1, "El nombre es requerido").max(100, "El nombre es muy largo"),
   descripcion: z.string().optional(),
   objetivoCaloriasdiarias: z.number().min(800, "Mínimo 800 calorías").max(5000, "Máximo 5000 calorías"),
+  duracionDias: z.number().min(15).max(30).optional().default(15),
   creadoPor: z.number().min(1, "ID de creador inválido"),
   comidas: z.array(z.object({
     tipo: z.enum(["desayuno", "almuerzo", "merienda", "cena"], {
@@ -257,11 +259,11 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
     nombre: z.string().min(1, "El nombre de la comida es requerido"),
     calorias: z.number().min(0, "Las calorías no pueden ser negativas"),
     proteinas: z.number().min(0, "Las proteínas no pueden ser negativas"),
-    carbohidratos: z.number().min(0, "Los carbohidratos no pueden ser negativos"),
+    carbohidratos: z.number().min(0, "Los carbohidratos no pueden ser negativas"),
     grasas: z.number().min(0, "Las grasas no pueden ser negativas"),
     ingredientes: z.array(z.string()).default([]),
     instrucciones: z.string().optional().default(""),
-    dia: z.number().min(1, "Día inválido").max(7, "Día inválido")
+    dia: z.number().min(1, "Día inválido").max(30, "Día inválido")
   })).min(1, "Debe incluir al menos una comida")
 });
 

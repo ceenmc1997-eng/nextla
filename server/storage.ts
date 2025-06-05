@@ -760,8 +760,8 @@ export class MemStorage implements IStorage {
       if (!comida.tipo || !["desayuno", "almuerzo", "merienda", "cena"].includes(comida.tipo)) {
         throw new Error("Tipo de comida inválido");
       }
-      if (!comida.dia || comida.dia < 1 || comida.dia > 7) {
-        throw new Error("El día debe estar entre 1 y 7");
+      if (!comida.dia || comida.dia < 1 || comida.dia > 30) {
+        throw new Error("El día debe estar entre 1 y 30");
       }
       if (typeof comida.calorias !== "number" || comida.calorias < 0) {
         throw new Error("Las calorías deben ser un número válido");
@@ -1122,8 +1122,8 @@ export class MemStorage implements IStorage {
         if (!comida.tipo || !["desayuno", "almuerzo", "merienda", "cena"].includes(comida.tipo)) {
           throw new Error("Tipo de comida inválido");
         }
-        if (!comida.dia || comida.dia < 1 || comida.dia > 7) {
-          throw new Error("El día debe estar entre 1 y 7");
+        if (!comida.dia || comida.dia < 1 || comida.dia > 30) {
+          throw new Error("El día debe estar entre 1 y 30");
         }
         if (typeof comida.calorias !== "number" || comida.calorias < 0) {
           throw new Error("Las calorías deben ser un número válido");
