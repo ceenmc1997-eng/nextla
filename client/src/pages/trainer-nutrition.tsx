@@ -549,21 +549,21 @@ export default function TrainerNutrition() {
       diasFinales.forEach(dia => {
         tiposComida.forEach(tipoComida => {
           // Solo crear la comida si tiene datos
-          if (currentComida[`${tipoComida}_nombre`]) {
+          if ((currentComida as any)[`${tipoComida}_nombre`]) {
             const key = `${dia}-${tipoComida}`;
-            const ingredientesArray = currentComida[`${tipoComida}_ingredientes`] 
-              ? currentComida[`${tipoComida}_ingredientes`].split(',').map(i => i.trim()).filter(Boolean)
+            const ingredientesArray = (currentComida as any)[`${tipoComida}_ingredientes`] 
+              ? (currentComida as any)[`${tipoComida}_ingredientes`].split(',').map((i: string) => i.trim()).filter(Boolean)
               : [];
 
             const comidaCompleta = {
-              nombre: currentComida[`${tipoComida}_nombre`] || "",
+              nombre: (currentComida as any)[`${tipoComida}_nombre`] || "",
               tipo: tipoComida,
-              calorias: currentComida[`${tipoComida}_calorias`] || 0,
-              proteinas: currentComida[`${tipoComida}_proteinas`] || 0,
-              carbohidratos: currentComida[`${tipoComida}_carbohidratos`] || 0,
-              grasas: currentComida[`${tipoComida}_grasas`] || 0,
+              calorias: (currentComida as any)[`${tipoComida}_calorias`] || 0,
+              proteinas: (currentComida as any)[`${tipoComida}_proteinas`] || 0,
+              carbohidratos: (currentComida as any)[`${tipoComida}_carbohidratos`] || 0,
+              grasas: (currentComida as any)[`${tipoComida}_grasas`] || 0,
               ingredientes: ingredientesArray,
-              instrucciones: currentComida[`${tipoComida}_instrucciones`] || "",
+              instrucciones: (currentComida as any)[`${tipoComida}_instrucciones`] || "",
               dia: dia
             } as z.infer<typeof comidaSchema>;
 
