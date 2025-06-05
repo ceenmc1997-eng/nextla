@@ -2798,7 +2798,12 @@ export default function TrainerNutrition() {
 
                         // Obtener datos del formulario y crear/actualizar la dieta
                         const formData = dietForm.getValues();
-                        console.log("Enviando datos del formulario:", formData);
+                        console.log("=== DATOS DEL FORMULARIO ANTES DE ENVIAR ===");
+                        console.log("Datos completos:", formData);
+                        console.log("Duración específica:", formData.duracionDias);
+                        console.log("Nombre:", formData.nombre);
+                        console.log("Objetivo calorías:", formData.objetivoCaloriasdiarias);
+                        console.log("Descripción:", formData.descripcion);
                         console.log("Modo edición:", isEditMode);
                         
                         try {
@@ -2806,11 +2811,16 @@ export default function TrainerNutrition() {
                           const dietaCompleta = {
                             ...formData,
                             creadoPor: user.id,
+                            duracionDias: formData.duracionDias || 15, // Asegurar que siempre tenga un valor
                             comidas: Array.from(planSemanal.values()).map(comida => ({
                               ...comida,
                               instrucciones: comida.instrucciones || ""
                             }))
                           };
+                          
+                          console.log("=== DIETA COMPLETA ANTES DE ENVIAR ===");
+                          console.log("Duración final:", dietaCompleta.duracionDias);
+                          console.log("Objeto completo:", dietaCompleta);
                           
                           if (isEditMode && editingDiet) {
                             updateDietMutation.mutate({

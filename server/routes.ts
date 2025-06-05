@@ -437,10 +437,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         nombre: req.body.nombre.trim(),
         descripcion: req.body.descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(req.body.objetivoCaloriasdiarias),
+        duracionDias: parseInt(req.body.duracionDias) || 15, // Default a 15 si no viene
         comidas: comidas,
         creadoPor: req.user.id
       };
 
+      console.log("=== DATOS RECIBIDOS EN SERVIDOR ===");
+      console.log("Body completo:", req.body);
+      console.log("Duración recibida:", req.body.duracionDias);
+      console.log("Duración parseada:", parseInt(req.body.duracionDias));
       console.log("Datos preparados para validación:", dietaData);
 
       // Validar con schema de Zod
