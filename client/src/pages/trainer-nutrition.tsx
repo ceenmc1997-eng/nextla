@@ -175,8 +175,7 @@ export default function TrainerNutrition() {
       descripcion: "",
       objetivoCaloriasdiarias: 2000,
       duracionDias: 15
-    },
-    mode: "onChange"
+    }
   });
 
   const assignForm = useForm<z.infer<typeof asignacionSchema>>({
@@ -397,13 +396,12 @@ export default function TrainerNutrition() {
         console.log("Manteniendo estado de edición");
       }
       
-      // Reset form con valores por defecto - preservar duración si está en modo edición
-      const currentDuracion = isEditMode && editingDiet ? editingDiet.duracionDias : dietForm.getValues().duracionDias || 15;
+      // Reset form con valores por defecto
       dietForm.reset({
         nombre: "",
         descripcion: "",
         objetivoCaloriasdiarias: 2000,
-        duracionDias: currentDuracion
+        duracionDias: 15
       });
       
       setPlanSemanal(new Map());
@@ -917,8 +915,6 @@ export default function TrainerNutrition() {
     // Generar plan completo según duración - asegurar que se usa el valor correcto
     const duracion = data.duracionDias !== undefined ? data.duracionDias : 15;
     console.log("Duración final a usar:", duracion);
-    console.log("Datos completos del formulario:", data);
-    console.log("Valor duracionDias del formulario:", data.duracionDias);
     const comidasCompletas = generarPlanCompleto(planSemanal, duracion);
     console.log("Comidas generadas para", duracion, "días:", comidasCompletas);
 
@@ -1172,7 +1168,7 @@ export default function TrainerNutrition() {
                     }
                     
                     const totalDuracion = dietas.reduce((sum, dieta) => {
-                      return sum + (Number(dieta.duracionDias) || 15);
+                      return sum + (dieta.duracionDias || 0);
                     }, 0);
                     
                     return Math.round(totalDuracion / dietas.length);
@@ -1201,19 +1197,8 @@ export default function TrainerNutrition() {
                     const promedioCobertura = dietas.reduce((sum, dieta) => {
                       if (!dieta.comidas) return sum;
                       
-                      let comidas = [];
-                      try {
-                        if (Array.isArray(dieta.comidas)) {
-                          comidas = dieta.comidas;
-                        } else if (typeof dieta.comidas === 'string') {
-                          comidas = JSON.parse(dieta.comidas || '[]');
-                        } else if (dieta.comidas && typeof dieta.comidas === 'object') {
-                          comidas = Object.values(dieta.comidas);
-                        }
-                      } catch (error) {
-                        console.error("Error parsing comidas in stats:", error);
-                        comidas = [];
-                      }
+                      const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
+                                     typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
                       
                       const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
                       const cobertura = (diasConComidas / 7) * 100;
@@ -1285,26 +1270,12 @@ export default function TrainerNutrition() {
                     overscrollBehavior: 'contain'
                   }}>
                     {dietas.map((dieta: any) => {
-                      // Parsear comidas de forma más robusta
-                      let comidas = [];
-                      try {
-                        if (Array.isArray(dieta.comidas)) {
-                          comidas = dieta.comidas;
-                        } else if (typeof dieta.comidas === 'string') {
-                          comidas = JSON.parse(dieta.comidas || '[]');
-                        } else if (dieta.comidas && typeof dieta.comidas === 'object') {
-                          comidas = Object.values(dieta.comidas);
-                        }
-                      } catch (error) {
-                        console.error("Error parsing comidas:", error);
-                        comidas = [];
-                      }
-                      
+                      const comidas = Array.isArray(dieta.comidas) ? dieta.comidas                      : 
+                                     typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
                       const totalComidas = comidas.length;
                       const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
-                      const totalCalorias = comidas.reduce((sum: number, c: any) => sum + (Number(c.calorias) || 0), 0);
+                      const totalCalorias = comidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0);
                       const promedioDiario = diasConComidas > 0 ? Math.round(totalCalorias / diasConComidas) : 0;
-                      const duracionDias = Number(dieta.duracionDias) || 15;
 
                       return (
                         <Card key={dieta.id} className="overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200 bg-white">
@@ -1319,10 +1290,10 @@ export default function TrainerNutrition() {
                                     <div className="bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full border border-white/30">
                                       <div className="text-center">
                                         <div className="text-sm font-bold text-white">
-                                          {duracionDias}
+                                          {dieta.duracionDias || 7}
                                         </div>
                                         <div className="text-xs text-white/90 leading-none">
-                                          días
+                                          {dieta.duracionDias === 30 ? "días" : dieta.duracionDias === 15 ? "días" : "días"}
                                         </div>
                                       </div>
                                     </div>
@@ -1330,14 +1301,14 @@ export default function TrainerNutrition() {
                                 </div>
                                 <div className="flex items-center gap-3 text-xs text-white/90">
                                   <span className="bg-white/20 px-2 py-0.5 rounded-full">
-                                    {Number(dieta.objetivoCaloriasdiarias) || 0} cal/día
+                                    {dieta.objetivoCaloriasdiarias} cal/día
                                   </span>
                                   <span>{totalComidas} comidas</span>
                                   <span>{diasConComidas}/7 días base</span>
                                   {/* Indicador del tipo de plan */}
                                   <span className="bg-white/15 px-2 py-0.5 rounded-full text-white/80">
-                                    {duracionDias === 30 ? "Plan mensual" : 
-                                     duracionDias === 15 ? "Plan quincenal" : 
+                                    {dieta.duracionDias === 30 ? "Plan mensual" : 
+                                     dieta.duracionDias === 15 ? "Plan quincenal" : 
                                      "Plan semanal"}
                                   </span>
                                 </div>
@@ -1374,7 +1345,7 @@ export default function TrainerNutrition() {
                                 <div className="text-xs text-purple-500">comidas</div>
                               </div>
                               <div className="text-center p-2 bg-orange-50 rounded-lg">
-                                <div className="text-lg font-bold text-orange-600">{duracionDias}</div>
+                                <div className="text-lg font-bold text-orange-600">{dieta.duracionDias || 7}</div>
                                 <div className="text-xs text-orange-500">días plan</div>
                               </div>
                             </div>
@@ -1407,8 +1378,8 @@ export default function TrainerNutrition() {
                             {/* Badges compactos con información detallada de duración */}
                             <div className="flex gap-1 mb-4 flex-wrap">
                               <Badge variant="secondary" className="text-xs py-0.5 px-2 bg-purple-100 text-purple-700 border-purple-200">
-                                {duracionDias === 30 ? "📅 30 días (Plan Mensual)" : 
-                                 duracionDias === 15 ? "📅 15 días (Plan Quincenal)" : 
+                                {dieta.duracionDias === 30 ? "📅 30 días (Plan Mensual)" : 
+                                 dieta.duracionDias === 15 ? "📅 15 días (Plan Quincenal)" : 
                                  "📅 7 días (Plan Semanal)"}
                               </Badge>
                               <Badge 
@@ -1421,9 +1392,9 @@ export default function TrainerNutrition() {
                                 {totalComidas > 0 ? "Lista" : "En desarrollo"}
                               </Badge>
                               {/* Badge adicional para mostrar cobertura total */}
-                              {duracionDias > 7 && (
+                              {dieta.duracionDias && dieta.duracionDias > 7 && (
                                 <Badge variant="outline" className="text-xs py-0.5 px-2 border-indigo-300 text-indigo-700 bg-indigo-50">
-                                  {duracionDias === 30 ? "4 semanas completas" : "3 semanas laborales"}
+                                  {dieta.duracionDias === 30 ? "4 semanas completas" : "3 semanas laborales"}
                                 </Badge>
                               )}
                               {diasConComidas === 7 && (
@@ -1642,7 +1613,7 @@ export default function TrainerNutrition() {
                                         onClick={() => {
                                           field.onChange(15);
                                           dietForm.setValue("duracionDias", 15);
-                                          console.log("Duración cambiada a 15 días, valor actual:", dietForm.getValues().duracionDias);
+                                          console.log("Duración cambiada a 15 días");
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 15
@@ -1661,7 +1632,7 @@ export default function TrainerNutrition() {
                                         onClick={() => {
                                           field.onChange(30);
                                           dietForm.setValue("duracionDias", 30);
-                                          console.log("Duración cambiada a 30 días, valor actual:", dietForm.getValues().duracionDias);
+                                          console.log("Duración cambiada a 30 días");
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 30
