@@ -1109,8 +1109,8 @@ export default function TrainerNutrition() {
               </Button>
             </div>
 
-            {/* Grid de estadísticas optimizado para móviles */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-4">
+            {/* Grid de estadísticas optimizado para móviles con datos reales */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
               {/* Total Dietas */}
               <div className="bg-white/15 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-4">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
@@ -1123,11 +1123,11 @@ export default function TrainerNutrition() {
                   </div>
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white">
-                  {dietas?.length || 0}
+                  {Array.isArray(dietas) ? dietas.length : 0}
                 </div>
               </div>
 
-              {/* Dietas Activas */}
+              {/* Dietas Activas - Solo las que tienen comidas reales */}
               <div className="bg-white/15 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-4">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-lg sm:rounded-xl flex items-center justify-center">
@@ -1139,14 +1139,18 @@ export default function TrainerNutrition() {
                   </div>
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white">
-                  {dietas ? dietas.filter(d => d.comidas && 
-                    (Array.isArray(d.comidas) ? d.comidas.length > 0 : 
-                     (typeof d.comidas === 'string' && d.comidas !== '[]'))
-                  ).length : 0}
+                  {Array.isArray(dietas) ? dietas.filter(d => {
+                    if (!d.comidas) return false;
+                    
+                    const comidas = Array.isArray(d.comidas) ? d.comidas : 
+                                   typeof d.comidas === 'string' ? JSON.parse(d.comidas || '[]') : [];
+                    
+                    return comidas.length > 0;
+                  }).length : 0}
                 </div>
               </div>
 
-              {/* Duración Promedio */}
+              {/* Duración Promedio Real */}
               <div className="bg-white/15 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-4">
                 <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
                   <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-lg sm:rounded-xl flex items-center justify-center">
@@ -1158,11 +1162,53 @@ export default function TrainerNutrition() {
                   </div>
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white">
-                  {dietas && dietas.length > 0 
-                    ? Math.round(dietas.reduce((sum, dieta) => sum + (dieta.duracionDias || 7), 0) / dietas.length)
-                    : 7
-                  }
+                  {(() => {
+                    if (!Array.isArray(dietas) || dietas.length === 0) {
+                      return 0;
+                    }
+                    
+                    const totalDuracion = dietas.reduce((sum, dieta) => {
+                      return sum + (dieta.duracionDias || 0);
+                    }, 0);
+                    
+                    return Math.round(totalDuracion / dietas.length);
+                  })()}
                   <span className="text-sm font-normal text-white/80 ml-1">días</span>
+                </div>
+              </div>
+
+              {/* Cobertura Semanal Promedio - Porcentaje de días asignados */}
+              <div className="bg-white/15 backdrop-blur rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                <div className="flex items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-lg sm:rounded-xl flex items-center justify-center">
+                    <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs text-white/80 font-medium">Cobertura</div>
+                    <div className="text-xs text-white/70 hidden sm:block">Semanal</div>
+                  </div>
+                </div>
+                <div className="text-2xl sm:text-3xl font-bold text-white">
+                  {(() => {
+                    if (!Array.isArray(dietas) || dietas.length === 0) {
+                      return 0;
+                    }
+                    
+                    const promedioCobertura = dietas.reduce((sum, dieta) => {
+                      if (!dieta.comidas) return sum;
+                      
+                      const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
+                                     typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
+                      
+                      const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
+                      const cobertura = (diasConComidas / 7) * 100;
+                      
+                      return sum + cobertura;
+                    }, 0);
+                    
+                    return Math.round(promedioCobertura / dietas.length);
+                  })()}
+                  <span className="text-sm font-normal text-white/80 ml-1">%</span>
                 </div>
               </div>
             </div>
