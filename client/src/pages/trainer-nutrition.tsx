@@ -790,21 +790,23 @@ export default function TrainerNutrition() {
       // 15 días: 3 semanas de días hábiles (lunes a viernes)
       console.log("Generando plan de 15 días (3 semanas, L-V)");
       
-      for (let diaActual = 1; diaActual <= 15; diaActual++) {
-        // Calcular el día de la semana (1-7) basado en el día actual
-        const diaSemana = ((diaActual - 1) % 7) + 1;
-        
-        // Solo incluir días hábiles (1-5 = lunes a viernes)
-        if (diaSemana >= 1 && diaSemana <= 5) {
+      let diaContador = 1;
+      for (let semana = 1; semana <= 3; semana++) {
+        // Para cada semana, solo procesar días hábiles (1-5 = lunes a viernes)
+        for (let diaSemana = 1; diaSemana <= 5; diaSemana++) {
           const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
           
           comidasDelDia.forEach(comida => {
             comidasCompletas.push({
               ...comida,
-              dia: diaActual
+              dia: diaContador
             });
           });
+          
+          diaContador++;
+          if (diaContador > 15) break;
         }
+        if (diaContador > 15) break;
       }
     } else if (duracion === 30) {
       // 30 días: 4 semanas completas (lunes a domingo)
@@ -1695,26 +1697,115 @@ export default function TrainerNutrition() {
                               <Calendar className="h-8 w-8 text-white" />
                             </div>
                             <h3 className="text-xl font-bold text-gray-900 mb-2">
-                              {isEditMode ? "Editar Plan Semanal" : "Plan Semanal"}
+                              {isEditMode ? "Editar Plan Nutricional" : `Plan Nutricional de ${dietForm.getValues().duracionDias || 15} Días`}
                             </h3>
                             <p className="text-gray-600 text-sm">
                               {isEditMode 
                                 ? "Modifica el plan existente o agrega nuevos días" 
-                                : "Selecciona los días y crea el plan nutricional completo"
+                                : dietForm.getValues().duracionDias === 30 
+                                  ? "Crea un plan completo para 4 semanas (30 días). Tu plan semanal se repetirá automáticamente."
+                                  : "Crea un plan semanal que se aplicará por 3 semanas (15 días hábiles, L-V)."
                               }
                             </p>
+                          </div>
+
+                          {/* Información sobre la duración seleccionada */}
+                          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mb-6">
+                            <div className="flex items-start gap-3">
+                              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <span className="text-white text-xs font-bold">📅</span>
+                              </div>
+                              <div className="flex-1">
+                                <h5 className="font-bold text-blue-900 mb-2">Plan de {dietForm.getValues().duracionDias || 15} días seleccionado</h5>
+                                <div className="text-blue-800 text-sm space-y-1">
+                                  {dietForm.getValues().duracionDias === 30 ? (
+                                    <>
+                                      <div>• <span className="font-medium">4 semanas completas:</span> Tu plan semanal se repetirá 4 veces</div>
+                                      <div>• <span className="font-medium">30 días total:</span> Incluye fines de semana</div>
+                                      <div>• <span className="font-medium">Cobertura completa:</span> Lunes a Domingo durante todo el mes</div>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <div>• <span className="font-medium">3 semanas laborales:</span> Solo días hábiles (Lunes a Viernes)</div>
+                                      <div>• <span className="font-medium">15 días total:</span> Excluyendo fines de semana</div>
+                                      <div>• <span className="font-medium">Ideal para rutinas de trabajo:</span> Enfoque en días laborales</div>
+                                    </>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Distribución de días según duración */}
+                          <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm mb-6">
+                            <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                              <Target className="h-5 w-5 text-green-500" />
+                              Distribución del Plan de {dietForm.getValues().duracionDias || 15} Días
+                            </h4>
+                            
+                            {dietForm.getValues().duracionDias === 30 ? (
+                              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                {[1, 2, 3, 4].map((semana) => (
+                                  <div key={semana} className="bg-gradient-to-br from-purple-50 to-teal-50 rounded-lg p-3 border border-purple-200">
+                                    <div className="text-center">
+                                      <div className="text-lg font-bold text-purple-700 mb-1">Semana {semana}</div>
+                                      <div className="text-sm text-purple-600 mb-2">Días {(semana-1)*7 + 1}-{semana*7}</div>
+                                      <div className="flex justify-center gap-1">
+                                        {["L", "M", "X", "J", "V", "S", "D"].map((dia, index) => (
+                                          <div key={index} className="w-6 h-6 bg-purple-100 rounded text-xs flex items-center justify-center text-purple-700 font-medium">
+                                            {dia}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                {[1, 2, 3].map((semana) => (
+                                  <div key={semana} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
+                                    <div className="text-center">
+                                      <div className="text-lg font-bold text-blue-700 mb-1">Semana {semana}</div>
+                                      <div className="text-sm text-blue-600 mb-2">Días {(semana-1)*5 + 1}-{semana*5}</div>
+                                      <div className="flex justify-center gap-1">
+                                        {["L", "M", "X", "J", "V"].map((dia, index) => (
+                                          <div key={index} className="w-6 h-6 bg-blue-100 rounded text-xs flex items-center justify-center text-blue-700 font-medium">
+                                            {dia}
+                                          </div>
+                                        ))}
+                                      </div>
+                                      <div className="flex justify-center gap-1 mt-1">
+                                        {["S", "D"].map((dia, index) => (
+                                          <div key={index} className="w-6 h-6 bg-gray-100 rounded text-xs flex items-center justify-center text-gray-400 font-medium opacity-50">
+                                            {dia}
+                                          </div>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                            
+                            <div className="mt-4 p-3 bg-gray-50 rounded-lg">
+                              <p className="text-sm text-gray-700">
+                                <span className="font-medium">📋 Resumen:</span> Tu plan semanal base se aplicará automáticamente a {dietForm.getValues().duracionDias === 30 ? "las 4 semanas completas" : "los 15 días laborales"}. 
+                                Solo necesitas crear el plan de una semana y el sistema lo extenderá según la duración seleccionada.
+                              </p>
+                            </div>
                           </div>
 
                           {/* Selector de días mejorado para modo edición */}
                           <div className="bg-gray-50 rounded-xl p-4">
                             <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                               <Calendar className="h-5 w-5 text-purple-500" />
-                              {isEditMode ? "Calendario de Edición" : "Seleccionar Días de la Semana"}
+                              {isEditMode ? "Calendario de Edición" : "Crear Plan Semanal Base"}
                             </h4>
                             <p className="text-gray-600 text-sm mb-4">
                               {isEditMode 
                                 ? "Los días marcados en azul ya tienen comidas programadas. Haz clic en ellos para editar o selecciona días vacíos para crear nuevas comidas."
-                                : "Elige los días para los cuales quieres crear el plan nutricional"
+                                : `Diseña tu plan semanal base. Este patrón se repetirá automáticamente durante los ${dietForm.getValues().duracionDias || 15} días del plan.`
                               }
                             </p>
                             <div className="grid grid-cols-7 gap-2">
@@ -2249,8 +2340,14 @@ export default function TrainerNutrition() {
                             <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
                               <Eye className="h-8 w-8 text-white" />
                             </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2">Resumen</h3>
-                            <p className="text-gray-600 text-sm">Revisa tu plan nutricional antes de crearlo</p>
+                            <h3 className="text-xl font-bold text-gray-900 mb-2">Resumen del Plan de {dietForm.getValues().duracionDias || 15} Días</h3>
+                            <p className="text-gray-600 text-sm">
+                              Revisa tu plan nutricional antes de crearlo. 
+                              {dietForm.getValues().duracionDias === 30 ? 
+                                " Este plan se aplicará durante 4 semanas completas (30 días)." : 
+                                " Este plan se aplicará durante 3 semanas laborales (15 días hábiles)."
+                              }
+                            </p>
                           </div>
 
                           {/* Alerta informativa sobre la funcionalidad del resumen */}
@@ -2289,11 +2386,17 @@ export default function TrainerNutrition() {
                           <div className="grid grid-cols-2 gap-4">
                             <div className="bg-purple-50 rounded-xl p-4 text-center border border-purple-200">
                               <div className="text-2xl font-bold text-purple-600">{planSemanal.size}</div>
-                              <div className="text-purple-700 text-sm font-medium">Comidas programadas</div>
+                              <div className="text-purple-700 text-sm font-medium">Comidas base/semana</div>
+                              <div className="text-xs text-purple-600 mt-1">
+                                = {planSemanal.size * (dietForm.getValues().duracionDias === 30 ? 4 : 3)} comidas totales
+                              </div>
                             </div>
                             <div className="bg-teal-50 rounded-xl p-4 text-center border border-teal-200">
                               <div className="text-2xl font-bold text-teal-600">{getTotalCaloriasSemana()}</div>
-                              <div className="text-teal-700 text-sm font-medium">Cal total/semana</div>
+                              <div className="text-teal-700 text-sm font-medium">Cal/semana base</div>
+                              <div className="text-xs text-teal-600 mt-1">
+                                ≈ {Math.round(getTotalCaloriasSemana() * (dietForm.getValues().duracionDias === 30 ? 4 : 3))} cal totales
+                              </div>
                             </div>
                           </div>
 
