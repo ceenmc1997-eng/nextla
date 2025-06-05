@@ -175,7 +175,8 @@ export default function TrainerNutrition() {
       descripcion: "",
       objetivoCaloriasdiarias: 2000,
       duracionDias: 15
-    }
+    },
+    mode: "onChange"
   });
 
   const assignForm = useForm<z.infer<typeof asignacionSchema>>({
@@ -397,12 +398,12 @@ export default function TrainerNutrition() {
       }
       
       // Reset form con valores por defecto - preservar duración si está en modo edición
-      const currentDuracion = isEditMode && editingDiet ? editingDiet.duracionDias : 15;
+      const currentDuracion = isEditMode && editingDiet ? editingDiet.duracionDias : dietForm.getValues().duracionDias || 15;
       dietForm.reset({
         nombre: "",
         descripcion: "",
         objetivoCaloriasdiarias: 2000,
-        duracionDias: currentDuracion || 15
+        duracionDias: currentDuracion
       });
       
       setPlanSemanal(new Map());
