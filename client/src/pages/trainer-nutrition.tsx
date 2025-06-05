@@ -191,41 +191,56 @@ export default function TrainerNutrition() {
     mutationFn: async (data: InsertDieta) => {
       console.log("Enviando datos de dieta:", data);
 
-      const response = await fetch("/api/dietas", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify(data)
-      });
+      try {
+        const response = await fetch("/api/dietas", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(data)
+        });
 
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`);
+        if (!response.ok) {
+          const errorData = await response.json().catch(() => ({}));
+          throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`);
+        }
+
+        const result = await response.json();
+        console.log("Respuesta del servidor:", result);
+        return result;
+      } catch (error) {
+        console.error("Error en la petición:", error);
+        throw error;
       }
-
-      return response.json();
     },
     onSuccess: (newDiet) => {
-      toast({
-        title: "✅ Dieta creada",
-        description: "La dieta semanal ha sido creada exitosamente y está disponible para asignar"
-      });
-      // Invalidar las queries para refrescar la lista de dietas
-      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
-      // También invalidar queries relacionadas si existen
-      queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] });
-      // Refetch manual para asegurar que los datos se actualicen
-      queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
-      resetForm();
       console.log("Dieta creada exitosamente:", newDiet);
+      
+      // Análisis del plan creado
+      const comidas = newDiet.comidas || [];
+      const diasUnicos = new Set(comidas.map((c: any) => c.dia)).size;
+      const duracion = newDiet.duracionDias || 15;
+      
+      toast({
+        title: "✅ Dieta creada exitosamente",
+        description: `Plan de ${duracion} días con ${comidas.length} comidas distribuidas en ${diasUnicos} días únicos. ¡Lista para asignar!`
+      });
+      
+      // Invalidar las queries para refrescar la lista de dietas
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] }).catch(console.error);
+      queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] }).catch(console.error);
+      
+      // Refetch manual para asegurar que los datos se actualicen
+      queryClient.refetchQueries({ queryKey: ["/api/dietas"] }).catch(console.error);
+      
+      resetForm();
     },
     onError: (error: any) => {
       console.error("Error creating diet:", error);
       toast({
-        title: "❌ Error",
-        description: error.message || "No se pudo crear la dieta",
+        title: "❌ Error al crear dieta",
+        description: error.message || "No se pudo crear la dieta. Por favor intenta de nuevo.",
         variant: "destructive"
       });
     }
@@ -833,6 +848,26 @@ export default function TrainerNutrition() {
 
     console.log("Plan completo generado:", comidasCompletas.length, "comidas");
     console.log("Días únicos en el plan:", new Set(comidasCompletas.map(c => c.dia)).size);
+    console.log("Distribución de días:", comidasCompletas.map(c => c.dia).sort((a, b) => a - b));
+    
+    // Validación adicional para plan de 15 días
+    if (duracion === 15) {
+      const diasUnicos = new Set(comidasCompletas.map(c => c.dia));
+      const diasEsperados = Array.from({length: 15}, (_, i) => i + 1);
+      const diasConComidas = diasEsperados.filter(dia => diasUnicos.has(dia));
+      
+      console.log("Validación plan 15 días:");
+      console.log("- Días esperados:", diasEsperados);
+      console.log("- Días con comidas:", Array.from(diasUnicos).sort((a, b) => a - b));
+      console.log("- Cobertura:", Math.round((diasUnicos.size / 15) * 100) + "%");
+      
+      if (diasUnicos.size > 0) {
+        toast({
+          title: "✅ Plan de 15 días generado",
+          description: `Se crearon ${comidasCompletas.length} comidas distribuidas en ${diasUnicos.size} días únicos del plan de 15 días.`
+        });
+      }
+    }
     
     return comidasCompletas;
   };
@@ -2399,6 +2434,39 @@ export default function TrainerNutrition() {
                               </div>
                             </div>
                           </div>
+
+                          {/* Validación específica del plan de 15 días */}
+                          {planSemanal.size > 0 && dietForm.getValues().duracionDias === 15 && (
+                            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4">
+                              <div className="flex items-start gap-3">
+                                <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                  <span className="text-white text-xs font-bold">📋</span>
+                                </div>
+                                <div className="flex-1">
+                                  <h5 className="font-bold text-blue-900 mb-2">Validación Plan de 15 Días</h5>
+                                  <div className="space-y-2 text-blue-800 text-sm">
+                                    <div className="flex items-center justify-between">
+                                      <span>Comidas en plan base:</span>
+                                      <span className="font-bold">{planSemanal.size}</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                      <span>Días laborales (L-V):</span>
+                                      <span className="font-bold">15 días</span>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                      <span>Comidas totales generadas:</span>
+                                      <span className="font-bold text-green-700">{planSemanal.size * 3}</span>
+                                    </div>
+                                    <div className="mt-3 p-2 bg-blue-100 rounded-lg">
+                                      <div className="text-xs text-blue-700">
+                                        <span className="font-medium">✓ Patrón semanal:</span> Se repetirá 3 veces (semanas 1, 2 y 3) solo en días laborales
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
 
                           {planSemanal.size > 0 ? (
                             <div className="space-y-4">
