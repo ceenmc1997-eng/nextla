@@ -1324,93 +1324,102 @@ export default function TrainerNutrition() {
                       const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
                       const totalCalorias = comidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0);
                       const promedioDiario = diasConComidas > 0 ? Math.round(totalCalorias / diasConComidas) : 0;
+                      const is15Days = dieta.duracionDias === 15;
+                      const is30Days = dieta.duracionDias === 30;
 
                       return (
-                        <Card key={dieta.id} className="overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200 bg-white">
-                          {/* Header compacto con gradiente y duración destacada */}
-                          <div className="bg-gradient-to-r from-purple-500 to-teal-400 p-3 text-white">
-                            <div className="flex items-center justify-between">
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-start justify-between mb-1">
-                                  <h3 className="font-semibold text-base leading-tight truncate flex-1">{dieta.nombre}</h3>
-                                  {/* Duración destacada en la esquina superior derecha */}
-                                  <div className="ml-2 flex-shrink-0">
-                                    <div className="bg-white/25 backdrop-blur-sm px-3 py-1 rounded-full border border-white/30">
-                                      <div className="text-center">
-                                        <div className="text-sm font-bold text-white">
-                                          {dieta.duracionDias || 7}
-                                        </div>
-                                        <div className="text-xs text-white/90 leading-none">
-                                          {dieta.duracionDias === 30 ? "días" : dieta.duracionDias === 15 ? "días" : "días"}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                                <div className="flex items-center gap-3 text-xs text-white/90">
-                                  <span className="bg-white/20 px-2 py-0.5 rounded-full">
-                                    {dieta.objetivoCaloriasdiarias} cal/día
-                                  </span>
-                                  <span>{totalComidas} comidas</span>
-                                  <span>{diasConComidas}/7 días base</span>
-                                  {/* Indicador del tipo de plan */}
-                                  <span className="bg-white/15 px-2 py-0.5 rounded-full text-white/80">
-                                    {dieta.duracionDias === 30 ? "Plan mensual" : 
-                                     dieta.duracionDias === 15 ? "Plan quincenal" : 
-                                     "Plan semanal"}
-                                  </span>
+                        <Card key={dieta.id} className="nutrition-card-mobile overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200 bg-white">
+                          {/* Header con gradiente diferenciado según duración */}
+                          <div className={`${is15Days ? 'nutrition-card-header-15' : is30Days ? 'nutrition-card-header-30' : 'bg-gradient-to-r from-purple-500 to-teal-400'} p-3 text-white`}>
+                            <div className="nutrition-header-content">
+                              <div className="nutrition-title-section">
+                                <h3 className="nutrition-card-title-mobile">{dieta.nombre}</h3>
+                                <div className="nutrition-card-subtitle">
+                                  {is30Days ? "📅 Plan Mensual Completo" : 
+                                   is15Days ? "📋 Plan Quincenal Intensivo" : 
+                                   "⚡ Plan Semanal Base"}
                                 </div>
                               </div>
-                              <div className="flex-shrink-0 ml-3">
-                                <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-                                  <ChefHat className="h-4 w-4" />
+                              
+                              {/* Badge de duración optimizado para móvil */}
+                              <div className="nutrition-duration-badge-mobile">
+                                <div className="nutrition-duration-number">
+                                  {dieta.duracionDias || 7}
                                 </div>
+                                <div className="nutrition-duration-label">
+                                  días
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Estadísticas principales en el header */}
+                            <div className="nutrition-stats-mobile">
+                              <div className="nutrition-stat-mobile">
+                                <div className="nutrition-stat-value">{dieta.objetivoCaloriasdiarias}</div>
+                                <div className="nutrition-stat-label">cal/día</div>
+                              </div>
+                              <div className="nutrition-stat-mobile">
+                                <div className="nutrition-stat-value">{totalComidas}</div>
+                                <div className="nutrition-stat-label">comidas</div>
+                              </div>
+                              <div className="nutrition-stat-mobile">
+                                <div className="nutrition-stat-value">{diasConComidas}/7</div>
+                                <div className="nutrition-stat-label">días base</div>
+                              </div>
+                              <div className="nutrition-stat-mobile">
+                                <div className="nutrition-stat-value">
+                                  {Math.round((diasConComidas / 7) * 100)}%
+                                </div>
+                                <div className="nutrition-stat-label">completo</div>
                               </div>
                             </div>
                           </div>
 
-                          {/* Contenido compacto */}
-                          <CardContent className="p-4">
+                          {/* Contenido del cuerpo optimizado para móvil */}
+                          <div className="nutrition-card-body-mobile">
                             {/* Descripción truncada */}
-                            <p className="text-sm text-gray-600 line-clamp-2 mb-3">
+                            <div className="nutrition-description-mobile">
                               {dieta.descripcion}
-                            </p>
+                            </div>
 
-                            {/* Métricas compactas con duración */}
-                            <div className="grid grid-cols-4 gap-2 mb-4">
-                              <div className="text-center p-2 bg-blue-50 rounded-lg">
-                                <div className="text-lg font-bold text-blue-600">{promedioDiario}</div>
-                                <div className="text-xs text-blue-500">cal promedio</div>
+                            {/* Métricas compactas */}
+                            <div className="nutrition-metrics-mobile">
+                              <div className="nutrition-metric-mobile">
+                                <div className="nutrition-metric-value">{promedioDiario}</div>
+                                <div className="nutrition-metric-label">cal promedio</div>
                               </div>
-                              <div className="text-center p-2 bg-green-50 rounded-lg">
-                                <div className="text-lg font-bold text-green-600">
+                              <div className="nutrition-metric-mobile">
+                                <div className="nutrition-metric-value">
                                   {Math.round((diasConComidas / 7) * 100)}%
                                 </div>
-                                <div className="text-xs text-green-500">completitud</div>
+                                <div className="nutrition-metric-label">completitud</div>
                               </div>
-                              <div className="text-center p-2 bg-purple-50 rounded-lg">
-                                <div className="text-lg font-bold text-purple-600">{totalComidas}</div>
-                                <div className="text-xs text-purple-500">comidas</div>
+                              <div className="nutrition-metric-mobile">
+                                <div className="nutrition-metric-value">{totalComidas}</div>
+                                <div className="nutrition-metric-label">comidas</div>
                               </div>
-                              <div className="text-center p-2 bg-orange-50 rounded-lg">
-                                <div className="text-lg font-bold text-orange-600">{dieta.duracionDias || 7}</div>
-                                <div className="text-xs text-orange-500">días plan</div>
+                              <div className="nutrition-metric-mobile">
+                                <div className="nutrition-metric-value">
+                                  {is30Days ? "4 sem" : is15Days ? "3 sem" : "1 sem"}
+                                </div>
+                                <div className="nutrition-metric-label">duración</div>
                               </div>
                             </div>
 
                             {/* Distribución semanal compacta */}
-                            <div className="mb-4">
+                            <div className="mb-3">
                               <div className="flex gap-1 mb-2">
                                 {[1, 2, 3, 4, 5, 6, 7].map((dia) => {
                                   const comidasDelDia = comidas.filter((c: any) => c.dia === dia).length;
                                   const intensity = comidasDelDia > 0 ? Math.min(comidasDelDia / 4, 1) : 0;
+                                  const colorClass = is15Days ? '#8B5CF6' : is30Days ? '#10B981' : '#6366F1';
                                   return (
                                     <div key={dia} className="flex-1">
                                       <div 
                                         className="h-1.5 rounded-full transition-all duration-300"
                                         style={{
                                           backgroundColor: intensity > 0 
-                                            ? `rgba(139, 92, 246, ${0.3 + intensity * 0.7})`
+                                            ? `${colorClass}${Math.round((0.3 + intensity * 0.7) * 255).toString(16).padStart(2, '0')}`
                                             : '#e5e7eb'
                                         }}
                                       ></div>
@@ -1423,104 +1432,81 @@ export default function TrainerNutrition() {
                               </div>
                             </div>
 
-                            {/* Badges compactos con información detallada de duración */}
-                            <div className="flex gap-1 mb-4 flex-wrap">
-                              <Badge variant="secondary" className="text-xs py-0.5 px-2 bg-purple-100 text-purple-700 border-purple-200">
-                                {dieta.duracionDias === 30 ? "📅 30 días (Plan Mensual)" : 
-                                 dieta.duracionDias === 15 ? "📅 15 días (Plan Quincenal)" : 
-                                 "📅 7 días (Plan Semanal)"}
-                              </Badge>
-                              <Badge 
-                                variant={totalComidas > 0 ? "default" : "outline"}
-                                className={`text-xs py-0.5 px-2 ${totalComidas > 0 
-                                  ? "bg-green-500 hover:bg-green-600 text-white" 
-                                  : "border-amber-300 text-amber-700 bg-amber-50"
-                                }`}
-                              >
-                                {totalComidas > 0 ? "Lista" : "En desarrollo"}
-                              </Badge>
-                              {/* Badge adicional para mostrar cobertura total */}
+                            {/* Badges diferenciados por duración */}
+                            <div className="nutrition-badges-mobile">
+                              <div className={`nutrition-badge-mobile ${is15Days ? 'nutrition-badge-15' : is30Days ? 'nutrition-badge-30' : 'nutrition-badge-15'}`}>
+                                {is30Days ? "📅 Plan Mensual (30d)" : 
+                                 is15Days ? "📋 Plan Quincenal (15d)" : 
+                                 "⚡ Plan Semanal (7d)"}
+                              </div>
+                              <div className="nutrition-badge-status">
+                                {totalComidas > 0 ? "✅ Lista" : "🔄 En desarrollo"}
+                              </div>
                               {dieta.duracionDias && dieta.duracionDias > 7 && (
-                                <Badge variant="outline" className="text-xs py-0.5 px-2 border-indigo-300 text-indigo-700 bg-indigo-50">
-                                  {dieta.duracionDias === 30 ? "4 semanas completas" : "3 semanas laborales"}
-                                </Badge>
-                              )}
-                              {diasConComidas === 7 && (
-                                <Badge variant="outline" className="text-xs py-0.5 px-2 border-teal-300 text-teal-700 bg-teal-50">
-                                  Base completa
-                                </Badge>
+                                <div className={`nutrition-badge-mobile ${is15Days ? 'nutrition-badge-15' : 'nutrition-badge-30'}`}>
+                                  {is30Days ? "4 semanas completas" : "3 semanas laborales"}
+                                </div>
                               )}
                             </div>
 
-                            {/* Acciones reorganizadas en dos filas */}
-                            <div className="space-y-2">
-                              {/* Primera fila: Ver, Editar, Borrar */}
-                              <div className="flex gap-2">
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  className="flex-1 h-8 text-xs"
-                                  onClick={() => {
-                                    setSelectedDiet(dieta);
-                                    setShowDetailsDialog(true);
-                                  }}
-                                >
-                                  <Eye className="h-3 w-3 mr-1" />
-                                  Ver
-                                </Button>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  className="flex-1 h-8 text-xs text-blue-600 border-blue-200 hover:bg-blue-50"
-                                  onClick={() => startEditDiet(dieta)}
-                                >
-                                  <Edit className="h-3 w-3 mr-1" />
-                                  Editar
-                                </Button>
-                                <Button 
-                                  variant="outline" 
-                                  size="sm"
-                                  className="flex-1 h-8 text-xs text-red-600 border-red-200 hover:bg-red-50"
-                                  onClick={() => {
-                                    setSelectedDiet(dieta);
-                                    setShowDeleteDialog(true);
-                                  }}
-                                >
-                                  <Trash2 className="h-3 w-3 mr-1" />
-                                  Borrar
-                                </Button>
-                              </div>
-
-                              {/* Segunda fila: Asignar (botón completo) */}
-                              <Button 
-                                size="sm"
-                                className="w-full h-8 text-xs bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500"
+                            {/* Acciones optimizadas para móvil */}
+                            <div className="nutrition-actions-mobile">
+                              <button
+                                className="nutrition-action-btn-mobile"
                                 onClick={() => {
                                   setSelectedDiet(dieta);
-                                  setSelectedUsers([]);
-                                  assignForm.reset();
-                                  setShowAssignDialog(true);
+                                  setShowDetailsDialog(true);
                                 }}
                               >
-                                <Users className="h-3 w-3 mr-1" />
-                                Asignar a Usuarios
-                              </Button>
+                                <Eye className="h-3 w-3 mr-1 inline" />
+                                Ver
+                              </button>
+                              <button
+                                className="nutrition-action-btn-mobile"
+                                onClick={() => startEditDiet(dieta)}
+                              >
+                                <Edit className="h-3 w-3 mr-1 inline" />
+                                Editar
+                              </button>
+                              <button
+                                className="nutrition-action-btn-mobile"
+                                onClick={() => {
+                                  setSelectedDiet(dieta);
+                                  setShowDeleteDialog(true);
+                                }}
+                              >
+                                <Trash2 className="h-3 w-3 mr-1 inline" />
+                                Borrar
+                              </button>
                             </div>
 
-                            {/* Footer con información mínima */}
-                            <div className="mt-3 pt-3 border-t border-gray-100">
-                              <div className="flex items-center justify-between text-xs text-gray-500">
-                                <span>
-                                  {new Date(dieta.createdAt).toLocaleDateString('es-ES', {
-                                    day: 'numeric',
-                                    month: 'short'
-                                  })}
-                                </span>
-                                <span>ID: {dieta.id}</span>
-                              </div>
+                            {/* Botón de asignar con color diferenciado */}
+                            <button
+                              className={`nutrition-assign-btn-mobile ${is15Days ? 'nutrition-assign-btn-15' : is30Days ? 'nutrition-assign-btn-30' : 'nutrition-assign-btn-15'}`}
+                              onClick={() => {
+                                setSelectedDiet(dieta);
+                                setSelectedUsers([]);
+                                assignForm.reset();
+                                setShowAssignDialog(true);
+                              }}
+                            >
+                              <Users className="h-3 w-3 mr-2 inline" />
+                              Asignar a Usuarios
+                            </button>
+                          </div>
+
+                          {/* Footer con información mínima */}
+                          <div className="nutrition-footer-mobile">
+                            <div className="nutrition-footer-date">
+                              {new Date(dieta.createdAt).toLocaleDateString('es-ES', {
+                                day: 'numeric',
+                                month: 'short'
+                              })}
                             </div>
-                          </CardContent>
-                        </Card>
+                            <div className="nutrition-footer-id">ID: {dieta.id}</div>
+                          </div>
+
+                            </Card>
                       );
                     })}
                   </div>
