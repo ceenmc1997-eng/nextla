@@ -396,12 +396,13 @@ export default function TrainerNutrition() {
         console.log("Manteniendo estado de edición");
       }
       
-      // Reset form con valores por defecto
+      // Reset form con valores por defecto - preservar duración si está en modo edición
+      const currentDuracion = isEditMode && editingDiet ? editingDiet.duracionDias : 15;
       dietForm.reset({
         nombre: "",
         descripcion: "",
         objetivoCaloriasdiarias: 2000,
-        duracionDias: 15
+        duracionDias: currentDuracion || 15
       });
       
       setPlanSemanal(new Map());
@@ -915,6 +916,8 @@ export default function TrainerNutrition() {
     // Generar plan completo según duración - asegurar que se usa el valor correcto
     const duracion = data.duracionDias !== undefined ? data.duracionDias : 15;
     console.log("Duración final a usar:", duracion);
+    console.log("Datos completos del formulario:", data);
+    console.log("Valor duracionDias del formulario:", data.duracionDias);
     const comidasCompletas = generarPlanCompleto(planSemanal, duracion);
     console.log("Comidas generadas para", duracion, "días:", comidasCompletas);
 
@@ -1613,7 +1616,7 @@ export default function TrainerNutrition() {
                                         onClick={() => {
                                           field.onChange(15);
                                           dietForm.setValue("duracionDias", 15);
-                                          console.log("Duración cambiada a 15 días");
+                                          console.log("Duración cambiada a 15 días, valor actual:", dietForm.getValues().duracionDias);
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 15
@@ -1632,7 +1635,7 @@ export default function TrainerNutrition() {
                                         onClick={() => {
                                           field.onChange(30);
                                           dietForm.setValue("duracionDias", 30);
-                                          console.log("Duración cambiada a 30 días");
+                                          console.log("Duración cambiada a 30 días, valor actual:", dietForm.getValues().duracionDias);
                                         }}
                                         className={`p-4 rounded-lg border-2 transition-all duration-200 ${
                                           field.value === 30
