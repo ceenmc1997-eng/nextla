@@ -173,7 +173,8 @@ export default function TrainerNutrition() {
     defaultValues: {
       nombre: "",
       descripcion: "",
-      objetivoCaloriasdiarias: 2000
+      objetivoCaloriasdiarias: 2000,
+      duracionDias: 15
     }
   });
 
@@ -384,7 +385,8 @@ export default function TrainerNutrition() {
       dietForm.reset({
         nombre: "",
         descripcion: "",
-        objetivoCaloriasdiarias: 2000
+        objetivoCaloriasdiarias: 2000,
+        duracionDias: 15
       });
       
       setPlanSemanal(new Map());
@@ -775,6 +777,61 @@ export default function TrainerNutrition() {
     return Array.from(planSemanal.values()).reduce((total, comida) => total + comida.calorias, 0);
   };
 
+  // Función para generar plan completo según duración
+  const generarPlanCompleto = (planSemanalBase: Map<string, z.infer<typeof comidaSchema>>, duracion: number) => {
+    console.log("=== GENERANDO PLAN COMPLETO ===");
+    console.log("Duración seleccionada:", duracion, "días");
+    console.log("Plan semanal base:", planSemanalBase);
+
+    const comidasCompletas: z.infer<typeof comidaSchema>[] = [];
+    const comidasBase = Array.from(planSemanalBase.values());
+
+    if (duracion === 15) {
+      // 15 días: 3 semanas de días hábiles (lunes a viernes)
+      console.log("Generando plan de 15 días (3 semanas, L-V)");
+      
+      for (let semana = 0; semana < 3; semana++) {
+        for (let dia = 1; dia <= 5; dia++) { // Solo lunes a viernes
+          const comidasDelDia = comidasBase.filter(c => c.dia === dia);
+          
+          comidasDelDia.forEach(comida => {
+            const diaAbsoluto = (semana * 7) + dia; // Día absoluto en el plan de 15 días
+            comidasCompletas.push({
+              ...comida,
+              dia: diaAbsoluto
+            });
+          });
+        }
+      }
+    } else if (duracion === 30) {
+      // 30 días: 4 semanas completas (lunes a domingo)
+      console.log("Generando plan de 30 días (4 semanas completas)");
+      
+      for (let semana = 0; semana < 4; semana++) {
+        for (let dia = 1; dia <= 7; dia++) { // Toda la semana
+          const comidasDelDia = comidasBase.filter(c => c.dia === dia);
+          
+          comidasDelDia.forEach(comida => {
+            const diaAbsoluto = (semana * 7) + dia; // Día absoluto en el plan de 30 días
+            comidasCompletas.push({
+              ...comida,
+              dia: diaAbsoluto
+            });
+          });
+        }
+      }
+    } else {
+      // Plan semanal normal (7 días)
+      console.log("Manteniendo plan semanal base");
+      comidasCompletas.push(...comidasBase);
+    }
+
+    console.log("Plan completo generado:", comidasCompletas.length, "comidas");
+    console.log("Días únicos en el plan:", new Set(comidasCompletas.map(c => c.dia)).size);
+    
+    return comidasCompletas;
+  };
+
   const onSubmit = (data: Omit<InsertDieta, 'comidas'>) => {
     console.log("=== INICIO onSubmit ===");
     console.log("Enviando datos del formulario:", data);
@@ -814,13 +871,14 @@ export default function TrainerNutrition() {
       return;
     }
 
-    // Convertir el Map a array para la creación/actualización
-    const comidasArray = Array.from(planSemanal.values());
-    console.log("Comidas a enviar:", comidasArray);
+    // Generar plan completo según duración
+    const duracion = data.duracionDias || 15;
+    const comidasCompletas = generarPlanCompleto(planSemanal, duracion);
+    console.log("Comidas generadas para", duracion, "días:", comidasCompletas);
 
     const finalData = {
       ...data,
-      comidas: comidasArray,
+      comidas: comidasCompletas,
       creadoPor: user?.id || 999 // Asegurar que tenemos el ID del usuario
     };
 
@@ -919,6 +977,7 @@ export default function TrainerNutrition() {
       dietForm.setValue("nombre", diet.nombre);
       dietForm.setValue("descripcion", diet.descripcion || "");
       dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
+      dietForm.setValue("duracionDias", diet.duracionDias || 15);
 
       // Cargar plan semanal existente
       const newPlan = new Map();
@@ -1411,6 +1470,70 @@ export default function TrainerNutrition() {
                                       {...field}
                                     />
                                   </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={dietForm.control}
+                              name="duracionDias"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                    <Calendar className="h-4 w-4 text-purple-500" />
+                                    Duración del Plan
+                                  </FormLabel>
+                                  <FormControl>
+                                    <div className="grid grid-cols-2 gap-3">
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          field.onChange(15);
+                                          dietForm.trigger("duracionDias");
+                                        }}
+                                        className={`p-4 rounded-lg border-2 transition-all duration-200 ${
+                                          field.value === 15
+                                            ? "border-purple-500 bg-purple-50 text-purple-700"
+                                            : "border-gray-200 bg-white text-gray-700 hover:border-purple-300"
+                                        }`}
+                                      >
+                                        <div className="text-center">
+                                          <div className="text-2xl font-bold mb-1">15</div>
+                                          <div className="text-sm font-medium">días</div>
+                                          <div className="text-xs mt-1 opacity-75">3 semanas (L-V)</div>
+                                        </div>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          field.onChange(30);
+                                          dietForm.trigger("duracionDias");
+                                        }}
+                                        className={`p-4 rounded-lg border-2 transition-all duration-200 ${
+                                          field.value === 30
+                                            ? "border-purple-500 bg-purple-50 text-purple-700"
+                                            : "border-gray-200 bg-white text-gray-700 hover:border-purple-300"
+                                        }`}
+                                      >
+                                        <div className="text-center">
+                                          <div className="text-2xl font-bold mb-1">30</div>
+                                          <div className="text-sm font-medium">días</div>
+                                          <div className="text-xs mt-1 opacity-75">4 semanas completas</div>
+                                        </div>
+                                      </button>
+                                    </div>
+                                  </FormControl>
+                                  <div className="text-sm text-gray-600 mt-2">
+                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                                      <div className="font-medium text-blue-900 mb-1">¿Cómo funciona?</div>
+                                      <ul className="text-xs text-blue-800 space-y-1">
+                                        <li>• <span className="font-medium">15 días:</span> Tu plan semanal se duplica automáticamente por 3 semanas (solo días hábiles)</li>
+                                        <li>• <span className="font-medium">30 días:</span> Tu plan semanal se repite 4 semanas completas (todos los días)</li>
+                                        <li>• <span className="font-medium">Sin fechas específicas:</span> El plan se puede reutilizar en cualquier mes</li>
+                                      </ul>
+                                    </div>
+                                  </div>
                                   <FormMessage />
                                 </FormItem>
                               )}

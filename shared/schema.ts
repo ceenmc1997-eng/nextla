@@ -96,6 +96,7 @@ export const dietas = pgTable("dietas", {
   nombre: text("nombre").notNull(),
   descripcion: text("descripcion"),
   objetivoCaloriasdiarias: integer("objetivo_calorias_diarias"),
+  duracionDias: integer("duracion_dias").default(15),
   creadoPor: integer("creado_por").references(() => users.id),
   comidas: json("comidas").$type<Array<{
     tipo: "desayuno" | "almuerzo" | "merienda" | "cena";
