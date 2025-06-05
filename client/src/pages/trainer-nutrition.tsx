@@ -915,6 +915,8 @@ export default function TrainerNutrition() {
     // Generar plan completo según duración - asegurar que se usa el valor correcto
     const duracion = data.duracionDias !== undefined ? data.duracionDias : 15;
     console.log("Duración final a usar:", duracion);
+    console.log("Valor desde formulario:", data.duracionDias);
+    console.log("Datos completos del formulario:", data);
     const comidasCompletas = generarPlanCompleto(planSemanal, duracion);
     console.log("Comidas generadas para", duracion, "días:", comidasCompletas);
 
@@ -980,7 +982,8 @@ export default function TrainerNutrition() {
       dietForm.reset({
         nombre: "",
         descripcion: "",
-        objetivoCaloriasdiarias: 2000
+        objetivoCaloriasdiarias: 2000,
+        duracionDias: 15
       });
 
       setPlanSemanal(new Map());
@@ -1020,6 +1023,12 @@ export default function TrainerNutrition() {
       dietForm.setValue("descripcion", diet.descripcion || "");
       dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
       dietForm.setValue("duracionDias", diet.duracionDias || 15);
+      
+      console.log("Datos cargados para edición:", {
+        nombre: diet.nombre,
+        duracionDias: diet.duracionDias || 15,
+        objetivoCaloriasdiarias: diet.objetivoCaloriasdiarias
+      });
 
       // Cargar plan semanal existente
       const newPlan = new Map();
@@ -1486,3 +1495,228 @@ export default function TrainerNutrition() {
                               )}
                             </div>
                           </div>
+
+                              {/* Botones de acción */}
+                              <div className="grid grid-cols-3 gap-2 mt-4">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedDiet(dieta);
+                                    setShowDetailsDialog(true);
+                                  }}
+                                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                                >
+                                  <Eye className="h-4 w-4 mr-1" />
+                                  Ver
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => startEditDiet(dieta)}
+                                  className="text-green-600 border-green-200 hover:bg-green-50"
+                                >
+                                  <Edit className="h-4 w-4 mr-1" />
+                                  Editar
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedDiet(dieta);
+                                    setShowDeleteDialog(true);
+                                  }}
+                                  className="text-red-600 border-red-200 hover:bg-red-50"
+                                >
+                                  <Trash2 className="h-4 w-4 mr-1" />
+                                  Borrar
+                                </Button>
+                              </div>
+
+                              {/* Botón de asignar */}
+                              <Button
+                                onClick={() => {
+                                  setSelectedDiet(dieta);
+                                  setShowAssignDialog(true);
+                                }}
+                                className="w-full mt-3 bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white"
+                                size="sm"
+                              >
+                                <Users className="h-4 w-4 mr-2" />
+                                Asignar a Usuarios
+                              </Button>
+                            </div>
+                          </Card>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-12">
+                    <ChefHat className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-600 mb-2">No hay dietas creadas</h3>
+                    <p className="text-gray-500 mb-6">Crea tu primera dieta nutricional para comenzar</p>
+                    <Button 
+                      onClick={() => setShowCreateDialog(true)}
+                      className="bg-gradient-to-r from-green-500 to-blue-600 hover:from-green-600 hover:to-blue-700 text-white"
+                    >
+                      <Plus className="h-4 w-4 mr-2" />
+                      Crear Primera Dieta
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+
+        {/* Diálogo para crear/editar dieta */}
+        <Dialog open={showCreateDialog} onOpenChange={(open) => {
+          if (!open) {
+            resetForm();
+          }
+          setShowCreateDialog(open);
+        }}>
+          <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <ChefHat className="h-5 w-5" />
+                {isEditMode ? `Editar Dieta: ${editingDiet?.nombre}` : "Crear Nueva Dieta"}
+              </DialogTitle>
+              <DialogDescription>
+                {isEditMode 
+                  ? "Modifica la información de la dieta existente y su plan semanal"
+                  : "Crea una nueva dieta semanal con información nutricional detallada"
+                }
+              </DialogDescription>
+            </DialogHeader>
+
+            <Form {...dietForm}>
+              <form onSubmit={dietForm.handleSubmit(onSubmit)} className="space-y-6">
+                <Tabs value={currentStep.toString()} onValueChange={(value) => setCurrentStep(parseInt(value))}>
+                  <TabsList className="grid w-full grid-cols-3">
+                    <TabsTrigger value="1">Información Básica</TabsTrigger>
+                    <TabsTrigger value="2">Plan Semanal</TabsTrigger>
+                    <TabsTrigger value="3">Revisión</TabsTrigger>
+                  </TabsList>
+
+                  {/* Paso 1: Información básica */}
+                  <TabsContent value="1" className="space-y-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={dietForm.control}
+                        name="nombre"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Nombre de la Dieta</FormLabel>
+                            <FormControl>
+                              <Input placeholder="Ej: Plan Hipocalórico Moderado" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={dietForm.control}
+                        name="objetivoCaloriasdiarias"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Objetivo Calórico Diario</FormLabel>
+                            <FormControl>
+                              <Input 
+                                type="number" 
+                                placeholder="2000" 
+                                {...field}
+                                onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <FormField
+                      control={dietForm.control}
+                      name="descripcion"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Descripción</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Describe los objetivos y características de esta dieta..."
+                              className="min-h-[100px]"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {/* Campo de duración con mejor manejo */}
+                    <FormField
+                      control={dietForm.control}
+                      name="duracionDias"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Duración del Plan</FormLabel>
+                          <FormControl>
+                            <Select 
+                              value={field.value?.toString() || "15"} 
+                              onValueChange={(value) => {
+                                const numValue = parseInt(value);
+                                field.onChange(numValue);
+                                console.log("Duración seleccionada:", numValue);
+                              }}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona la duración" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="15">
+                                  <div className="flex flex-col items-start">
+                                    <span className="font-medium">15 días</span>
+                                    <span className="text-xs text-muted-foreground">Plan quincenal - Solo días laborales</span>
+                                  </div>
+                                </SelectItem>
+                                <SelectItem value="30">
+                                  <div className="flex flex-col items-start">
+                                    <span className="font-medium">30 días</span>
+                                    <span className="text-xs text-muted-foreground">Plan mensual - Incluye fines de semana</span>
+                                  </div>
+                                </SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FormControl>
+                          <FormMessage />
+                          <div className="text-sm text-muted-foreground mt-2">
+                            {field.value === 15 && (
+                              <div className="p-2 bg-blue-50 border border-blue-200 rounded">
+                                <p className="font-medium text-blue-800">Plan Quincenal (15 días)</p>
+                                <p className="text-blue-700">Ideal para rutinas de trabajo. Solo incluye días laborales (Lunes a Viernes).</p>
+                              </div>
+                            )}
+                            {field.value === 30 && (
+                              <div className="p-2 bg-purple-50 border border-purple-200 rounded">
+                                <p className="font-medium text-purple-800">Plan Mensual (30 días)</p>
+                                <p className="text-purple-700">Plan completo que incluye fines de semana y días festivos.</p>
+                              </div>
+                            )}
+                          </div>
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="flex justify-end">
+                      <Button 
+                        type="button" 
+                        onClick={() => setCurrentStep(2)}
+                        disabled={!dietForm.watch("nombre") || !dietForm.watch("objetivoCaloriasdiarias")}
+                      >
+                        Siguiente: Plan Semanal
+                        <ArrowRight className="h-4 w-4 ml-2" />
+                      </Button>
+                    </div>
+                  </TabsContent>
