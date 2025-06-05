@@ -790,15 +790,18 @@ export default function TrainerNutrition() {
       // 15 días: 3 semanas de días hábiles (lunes a viernes)
       console.log("Generando plan de 15 días (3 semanas, L-V)");
       
-      for (let semana = 0; semana < 3; semana++) {
-        for (let dia = 1; dia <= 5; dia++) { // Solo lunes a viernes
-          const comidasDelDia = comidasBase.filter(c => c.dia === dia);
+      for (let diaActual = 1; diaActual <= 15; diaActual++) {
+        // Calcular el día de la semana (1-7) basado en el día actual
+        const diaSemana = ((diaActual - 1) % 7) + 1;
+        
+        // Solo incluir días hábiles (1-5 = lunes a viernes)
+        if (diaSemana >= 1 && diaSemana <= 5) {
+          const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
           
           comidasDelDia.forEach(comida => {
-            const diaAbsoluto = (semana * 7) + dia; // Día absoluto en el plan de 15 días
             comidasCompletas.push({
               ...comida,
-              dia: diaAbsoluto
+              dia: diaActual
             });
           });
         }
@@ -807,18 +810,18 @@ export default function TrainerNutrition() {
       // 30 días: 4 semanas completas (lunes a domingo)
       console.log("Generando plan de 30 días (4 semanas completas)");
       
-      for (let semana = 0; semana < 4; semana++) {
-        for (let dia = 1; dia <= 7; dia++) { // Toda la semana
-          const comidasDelDia = comidasBase.filter(c => c.dia === dia);
-          
-          comidasDelDia.forEach(comida => {
-            const diaAbsoluto = (semana * 7) + dia; // Día absoluto en el plan de 30 días
-            comidasCompletas.push({
-              ...comida,
-              dia: diaAbsoluto
-            });
+      for (let diaActual = 1; diaActual <= 30; diaActual++) {
+        // Calcular el día de la semana (1-7) basado en el día actual
+        const diaSemana = ((diaActual - 1) % 7) + 1;
+        
+        const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
+        
+        comidasDelDia.forEach(comida => {
+          comidasCompletas.push({
+            ...comida,
+            dia: diaActual
           });
-        }
+        });
       }
     } else {
       // Plan semanal normal (7 días)

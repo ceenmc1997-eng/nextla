@@ -263,7 +263,7 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
     grasas: z.number().min(0, "Las grasas no pueden ser negativas"),
     ingredientes: z.array(z.string()).default([]),
     instrucciones: z.string().optional().default(""),
-    dia: z.number().min(1, "Día inválido").max(7, "Día inválido")
+    dia: z.number().min(1, "Día inválido").max(30, "Día inválido")
   })).min(1, "Debe incluir al menos una comida")
 });
 
