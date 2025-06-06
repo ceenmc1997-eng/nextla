@@ -396,6 +396,234 @@
   }
 
   .nutrition-card-header-30 {
+    background: linear-gradient(135deg, #10B981 0%, #059669 50%, #047857 100%) !important;
+    padding: 16px !important;
+    color: white !important;
+  }
+
+  .nutrition-header-content {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    margin-bottom: 12px !important;
+  }
+
+  .nutrition-title-section {
+    flex: 1 !important;
+    min-width: 0 !important;
+  }
+
+  .nutrition-card-title-mobile {
+    font-size: 18px !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    margin-bottom: 4px !important;
+    color: white !important;
+  }
+
+  .nutrition-card-subtitle {
+    font-size: 12px !important;
+    opacity: 0.9 !important;
+    color: white !important;
+  }
+
+  .nutrition-duration-badge-mobile {
+    background: rgba(255, 255, 255, 0.15) !important;
+    backdrop-filter: blur(10px) !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    text-align: center !important;
+    min-width: 50px !important;
+    flex-shrink: 0 !important;
+  }
+
+  .nutrition-duration-number {
+    font-size: 20px !important;
+    font-weight: 800 !important;
+    color: white !important;
+    line-height: 1 !important;
+  }
+
+  .nutrition-duration-label {
+    font-size: 10px !important;
+    color: white !important;
+    opacity: 0.9 !important;
+    margin-top: 2px !important;
+  }
+
+  .nutrition-stats-mobile {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 8px !important;
+    margin-top: 12px !important;
+  }
+
+  .nutrition-stat-mobile {
+    background: rgba(255, 255, 255, 0.1) !important;
+    backdrop-filter: blur(5px) !important;
+    border-radius: 8px !important;
+    padding: 8px 4px !important;
+    text-align: center !important;
+  }
+
+  .nutrition-stat-value {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: white !important;
+    line-height: 1 !important;
+  }
+
+  .nutrition-stat-label {
+    font-size: 9px !important;
+    color: white !important;
+    opacity: 0.8 !important;
+    margin-top: 2px !important;
+  }
+
+  .nutrition-card-body-mobile {
+    padding: 16px !important;
+    background: white !important;
+  }
+
+  .nutrition-description-mobile {
+    font-size: 13px !important;
+    color: #6B7280 !important;
+    line-height: 1.4 !important;
+    margin-bottom: 12px !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  .nutrition-metrics-mobile {
+    display: grid !important;
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 8px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .nutrition-metric-mobile {
+    background: #F9FAFB !important;
+    border-radius: 8px !important;
+    padding: 8px 4px !important;
+    text-align: center !important;
+  }
+
+  .nutrition-metric-value {
+    font-size: 14px !important;
+    font-weight: 700 !important;
+    color: #374151 !important;
+    line-height: 1 !important;
+  }
+
+  .nutrition-metric-label {
+    font-size: 9px !important;
+    color: #6B7280 !important;
+    margin-top: 2px !important;
+  }
+
+  .nutrition-badges-mobile {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .nutrition-badge-mobile {
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    padding: 4px 8px !important;
+    border-radius: 8px !important;
+    border: 1px solid !important;
+  }
+
+  .nutrition-badge-15 {
+    background: #EEF2FF !important;
+    color: #6366F1 !important;
+    border-color: #C7D2FE !important;
+  }
+
+  .nutrition-badge-30 {
+    background: #ECFDF5 !important;
+    color: #059669 !important;
+    border-color: #A7F3D0 !important;
+  }
+
+  .nutrition-actions-mobile {
+    display: flex !important;
+    gap: 6px !important;
+    margin-bottom: 12px !important;
+  }
+
+  .nutrition-action-btn-mobile {
+    flex: 1 !important;
+    padding: 6px 8px !important;
+    background: #F3F4F6 !important;
+    color: #374151 !important;
+    border: 1px solid #D1D5DB !important;
+    border-radius: 6px !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s !important;
+    cursor: pointer !important;
+  }
+
+  .nutrition-action-btn-mobile:hover {
+    background: #E5E7EB !important;
+    border-color: #9CA3AF !important;
+  }
+
+  .nutrition-assign-btn-mobile {
+    width: 100% !important;
+    padding: 10px 16px !important;
+    border: none !important;
+    border-radius: 8px !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    color: white !important;
+    cursor: pointer !important;
+    transition: all 0.2s !important;
+  }
+
+  .nutrition-assign-btn-15 {
+    background: linear-gradient(135deg, #8B5CF6 0%, #6366F1 100%) !important;
+  }
+
+  .nutrition-assign-btn-15:hover {
+    background: linear-gradient(135deg, #7C3AED 0%, #4F46E5 100%) !important;
+  }
+
+  .nutrition-assign-btn-30 {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+  }
+
+  .nutrition-assign-btn-30:hover {
+    background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+  }
+
+  .nutrition-footer-mobile {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 8px 16px !important;
+    background: #F9FAFB !important;
+    border-top: 1px solid #E5E7EB !important;
+  }
+
+  .nutrition-footer-date {
+    font-size: 10px !important;
+    color: #6B7280 !important;
+    font-weight: 500 !important;
+  }
+
+  .nutrition-footer-id {
+    font-size: 10px !important;
+    color: #9CA3AF !important;
+  }ant;
+  }
+
+  .nutrition-card-header-30 {
     background: linear-gradient(135deg, #10B981 0%, #059669 50%, #0891B2 100%) !important;
     padding: 16px !important;
     color: white !important;
