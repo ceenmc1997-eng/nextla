@@ -1441,7 +1441,7 @@ export default function TrainerNutrition() {
                                  "⚡ Plan Semanal (7d)"}
                               </div>
                               <div className="nutrition-badge-status">
-                                {totalComidas > 0 ? "✅ Lista" : "🔄 En desarrollo"}
+                                {totalComidas > 0 ? "Lista" : "🔄 En desarrollo"}
                               </div>
                               {dieta.duracionDias && dieta.duracionDias > 7 && (
                                 <div className={`nutrition-badge-mobile ${is15Days ? 'nutrition-badge-15' : 'nutrition-badge-30'}`}>
