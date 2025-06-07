@@ -223,20 +223,20 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
               </div>
             </div>
 
-            <div className="p-3 sm:p-6">
+            <div className="p-2 sm:p-6">
               {/* Días de la semana - Optimizado para móvil */}
-              <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-3 sm:mb-4">
+              <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-4">
                 {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day, index) => (
-                  <div key={day} className="text-center py-2 sm:py-3">
-                    <div className={`text-xs font-bold ${index === 0 || index === 6 ? 'text-orange-600' : 'text-gray-700'}`}>
+                  <div key={day} className="text-center py-1 sm:py-3">
+                    <div className={`text-xs sm:text-sm font-bold ${index === 0 || index === 6 ? 'text-orange-600' : 'text-gray-700'}`}>
                       {day}
                     </div>
                   </div>
                 ))}
               </div>
               
-              {/* Grid del calendario - Optimizado para móvil */}
-              <div className="grid grid-cols-7 gap-1 sm:gap-2">
+              {/* Grid del calendario - Mejorado para móvil con altura mínima */}
+              <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
                 {calendarDays.map((day) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasComidas = day.comidas.length > 0;
@@ -249,7 +249,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                     <button
                       key={day.dayNumber}
                       onClick={() => setSelectedDay(isSelected ? null : day.dayNumber)}
-                      className={`relative p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all duration-300 text-left hover:scale-105 transform ${
+                      className={`relative min-h-[110px] sm:min-h-[140px] p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all duration-300 text-left hover:scale-[1.02] transform flex flex-col ${
                         isSelected 
                           ? 'border-purple-400 bg-gradient-to-br from-purple-50 to-purple-100 shadow-lg ring-2 ring-purple-200' 
                           : hasComidas 
@@ -257,8 +257,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                             : 'border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100 hover:border-gray-300 hover:shadow-sm'
                       }`}
                     >
-                      {/* Badge del número de día - Optimizado para móvil */}
-                      <div className={`inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs font-bold mb-1 sm:mb-2 ${
+                      {/* Badge del número de día - Más grande en móvil */}
+                      <div className={`inline-flex items-center justify-center w-6 h-6 sm:w-7 sm:h-7 rounded-full text-xs sm:text-sm font-bold mb-1 sm:mb-2 flex-shrink-0 ${
                         isSelected 
                           ? 'bg-purple-500 text-white shadow-md' 
                           : hasComidas 
@@ -268,25 +268,25 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                         {day.dayNumber}
                       </div>
                       
-                      {/* Fecha - Texto más pequeño en móvil */}
-                      <div className="text-[10px] sm:text-xs text-gray-600 mb-1 font-medium leading-tight">
+                      {/* Fecha - Mejorada para móvil */}
+                      <div className="text-xs sm:text-sm text-gray-600 mb-1 font-medium leading-tight">
                         {day.date.toLocaleDateString('es-ES', { 
                           day: 'numeric', 
                           month: 'short' 
                         })}
                       </div>
                       
-                      {/* Día de la semana - Texto más pequeño en móvil */}
-                      <div className={`text-[10px] sm:text-xs font-bold mb-1 sm:mb-2 leading-tight ${
+                      {/* Día de la semana - Más legible */}
+                      <div className={`text-xs sm:text-sm font-bold mb-2 leading-tight ${
                         isWeekend ? 'text-orange-600' : 'text-gray-700'
                       }`}>
                         {day.date.toLocaleDateString('es-ES', { weekday: 'short' })}
                       </div>
                       
-                      {/* Barra de progreso de calorías - Más delgada en móvil */}
+                      {/* Barra de progreso de calorías - Más visible en móvil */}
                       {hasComidas && (
-                        <div className="mb-1 sm:mb-2">
-                          <div className="w-full bg-gray-200 rounded-full h-1 sm:h-1.5 overflow-hidden">
+                        <div className="mb-2 flex-shrink-0">
+                          <div className="w-full bg-gray-200 rounded-full h-1.5 sm:h-2 overflow-hidden">
                             <div 
                               className={`h-full rounded-full transition-all duration-300 ${
                                 completionPercentage >= 90 && completionPercentage <= 110 
@@ -301,13 +301,13 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                         </div>
                       )}
                       
-                      {/* Indicadores de comidas con iconos - Más pequeños en móvil */}
-                      <div className="flex flex-wrap gap-0.5 sm:gap-1 mb-1 sm:mb-2">
+                      {/* Indicadores de comidas - Grid mejorado para móvil */}
+                      <div className="grid grid-cols-2 gap-1 mb-2 flex-shrink-0">
                         {hasComidas ? (
-                          day.comidas.map((comida: any, index: number) => (
+                          day.comidas.slice(0, 4).map((comida: any, index: number) => (
                             <div
                               key={index}
-                              className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full flex items-center justify-center shadow-sm ${
+                              className={`w-full h-4 sm:h-5 rounded-md flex items-center justify-center shadow-sm text-white text-[9px] sm:text-xs font-bold ${
                                 comida.tipo === 'desayuno' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' :
                                 comida.tipo === 'almuerzo' ? 'bg-gradient-to-r from-orange-400 to-orange-500' :
                                 comida.tipo === 'merienda' ? 'bg-gradient-to-r from-pink-400 to-pink-500' :
@@ -315,41 +315,41 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                               }`}
                               title={`${comida.tipo}: ${comida.nombre}`}
                             >
-                              <span className="text-white text-[8px] sm:text-xs font-bold">
-                                {comida.tipo === 'desayuno' ? '🌅' :
-                                 comida.tipo === 'almuerzo' ? '☀️' :
-                                 comida.tipo === 'merienda' ? '🥨' : '🌙'}
-                              </span>
+                              {comida.tipo === 'desayuno' ? '🌅' :
+                               comida.tipo === 'almuerzo' ? '☀️' :
+                               comida.tipo === 'merienda' ? '🥨' : '🌙'}
                             </div>
                           ))
                         ) : (
-                          <div className="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-gray-300 flex items-center justify-center">
-                            <span className="text-gray-500 text-[8px] sm:text-xs">-</span>
+                          <div className="col-span-2 w-full h-4 sm:h-5 rounded-md bg-gray-300 flex items-center justify-center">
+                            <span className="text-gray-500 text-xs">Sin comidas</span>
                           </div>
                         )}
                       </div>
                       
-                      {/* Información de calorías - Texto más pequeño en móvil */}
-                      {hasComidas ? (
-                        <div className="space-y-0.5 sm:space-y-1">
-                          <div className={`text-[10px] sm:text-xs font-bold ${
-                            completionPercentage >= 90 && completionPercentage <= 110 
-                              ? 'text-green-700' 
-                              : completionPercentage < 90 
-                                ? 'text-amber-700' 
-                                : 'text-red-700'
-                          }`}>
-                            {day.totalCalorias} cal
+                      {/* Información de calorías - Más visible en móvil */}
+                      <div className="mt-auto">
+                        {hasComidas ? (
+                          <div className="space-y-1">
+                            <div className={`text-xs sm:text-sm font-bold leading-none ${
+                              completionPercentage >= 90 && completionPercentage <= 110 
+                                ? 'text-green-700' 
+                                : completionPercentage < 90 
+                                  ? 'text-amber-700' 
+                                  : 'text-red-700'
+                            }`}>
+                              {day.totalCalorias} cal
+                            </div>
+                            <div className="text-[10px] sm:text-xs text-gray-500 font-medium leading-none">
+                              {completionPercentage}% objetivo
+                            </div>
                           </div>
-                          <div className="text-[9px] sm:text-xs text-gray-500 font-medium">
-                            {completionPercentage}% objetivo
+                        ) : (
+                          <div className="text-[10px] sm:text-xs text-gray-400 font-medium">
+                            Sin planificar
                           </div>
-                        </div>
-                      ) : (
-                        <div className="text-[9px] sm:text-xs text-gray-400 font-medium">
-                          Sin planificar
-                        </div>
-                      )}
+                        )}
+                      </div>
 
                       {/* Efecto de selección */}
                       {isSelected && (
