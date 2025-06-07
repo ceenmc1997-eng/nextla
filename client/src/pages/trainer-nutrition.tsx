@@ -4227,7 +4227,7 @@ export default function TrainerNutrition() {
                           <ChefHat className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h2 className="text-lg sm:text-2xl font-bold mb-1 leading-tight break-words">
+                          <h2 className="text-base sm:text-xl font-bold mb-1 leading-tight truncate">
                             {selectedDiet.nombre}
                           </h2>
                           <p className="text-white/90 text-sm sm:text-base leading-relaxed break-words pr-2">
