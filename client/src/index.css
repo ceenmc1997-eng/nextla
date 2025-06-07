@@ -197,6 +197,71 @@
 
 .animate-slide-up {
   animation: slide-up 0.3s ease-out;
+
+  /* Estilos para modal de detalles optimizado para móvil */
+  @media (max-width: 640px) {
+    .modal-details-mobile {
+      height: 100vh !important;
+      max-height: 100vh !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border: none !important;
+    }
+
+    .modal-header-mobile {
+      padding-top: env(safe-area-inset-top, 48px) !important;
+      padding-bottom: 16px !important;
+    }
+
+    .modal-content-mobile {
+      padding-bottom: env(safe-area-inset-bottom, 20px) !important;
+    }
+
+    .tabs-mobile {
+      height: 48px !important;
+    }
+
+    .tabs-mobile .tab-trigger {
+      min-height: 44px !important;
+      padding: 8px !important;
+    }
+
+    .safe-area-bottom {
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    }
+
+    /* Optimización de scroll en móvil */
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior: contain !important;
+      scroll-behavior: smooth !important;
+    }
+
+    /* Mejoras de contraste para lectura en móvil */
+    .mobile-text-contrast {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+    }
+
+    /* Espaciado optimizado para touch */
+    .touch-friendly {
+      min-height: 44px !important;
+      min-width: 44px !important;
+    }
+  }
+
+  /* Soporte para notch y safe areas */
+  @supports (padding: max(0px)) {
+    .safe-area-top {
+      padding-top: max(env(safe-area-inset-top), 16px) !important;
+    }
+    
+    .safe-area-bottom {
+      padding-bottom: max(env(safe-area-inset-bottom), 16px) !important;
+    }
+  }
+
 }
 
 /* Scrollbar personalizado */

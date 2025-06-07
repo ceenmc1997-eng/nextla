@@ -4205,102 +4205,93 @@ export default function TrainerNutrition() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog para ver detalles - Diseño profesional y atractivo */}
+        {/* Dialog para ver detalles - Completamente optimizado para móviles */}
         <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-          <DialogContent className="max-w-7xl max-h-[95vh] p-0 gap-0 overflow-hidden" hideCloseButton={true}>
+          <DialogContent className="w-full h-full max-w-none max-h-none p-0 gap-0 overflow-hidden border-0 rounded-none sm:max-w-7xl sm:max-h-[95vh] sm:border sm:rounded-lg" hideCloseButton={true}>
             {selectedDiet && (
               <div className="flex flex-col h-full bg-white">
-                {/* Header profesional con gradiente optimizado para móviles */}
-                <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-8 sm:p-6 sm:pt-8 text-white relative overflow-hidden">
+                {/* Header móvil optimizado */}
+                <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 text-white relative overflow-hidden flex-shrink-0">
                   {/* Patrón de fondo decorativo */}
                   <div className="absolute inset-0 opacity-10">
                     <div className="absolute top-2 left-2 w-20 h-20 sm:w-32 sm:h-32 bg-white rounded-full blur-3xl"></div>
                     <div className="absolute bottom-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-teal-200 rounded-full blur-2xl"></div>
-                    <div className="absolute top-1/2 left-1/2 w-12 h-12 sm:w-16 sm:h-16 bg-purple-200 rounded-full blur-xl"></div>
+                    <div className="absolute top-1/2 left-1/3 w-12 h-12 sm:w-16 sm:h-16 bg-purple-200 rounded-full blur-xl"></div>
                   </div>
 
-                  <div className="relative z-10">
-                    <div className="flex items-start justify-between mb-4 sm:mb-6">
-                      <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                  <div className="relative z-10 p-4 pt-12 sm:p-6 sm:pt-8">
+                    {/* Header con botón de cerrar prominente en móvil */}
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex items-start gap-3 flex-1 min-w-0 pr-4">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center flex-shrink-0">
                           <ChefHat className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h2 className="text-lg sm:text-2xl font-bold mb-1 sm:mb-2 line-clamp-2">{selectedDiet.nombre}</h2>
-                          <p className="text-white/90 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
+                          <h2 className="text-lg sm:text-2xl font-bold mb-1 leading-tight break-words">
+                            {selectedDiet.nombre}
+                          </h2>
+                          <p className="text-white/90 text-sm sm:text-base leading-relaxed break-words pr-2">
                             {selectedDiet.descripcion}
                           </p>
-                          <div className="mt-2 flex items-center gap-2">
-                            <div className="bg-white/20 px-2 py-1 rounded-full text-xs font-medium">
-                              📅 Plan de {selectedDiet.duracionDias || 7} días
-                            </div>
-                            <div className="bg-white/20 px-2 py-1 rounded-full text-xs font-medium">
-                              {selectedDiet.duracionDias === 30 ? "4 semanas completas" : 
-                               selectedDiet.duracionDias === 15 ? "3 semanas laborales" : 
-                               "Plan semanal"}
-                            </div>
-                          </div>
                         </div>
                       </div>
+                      {/* Botón de cerrar más grande y visible en móvil */}
                       <button
                         onClick={() => setShowDetailsDialog(false)}
-                        className="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 ml-2"
+                        className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur hover:bg-white/30 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 shadow-lg"
                       >
-                        <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                        <X className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
                       </button>
                     </div>
 
-                    {/* Métricas principales con diseño profesional optimizado para móviles */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4">
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <Target className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
+                    {/* Badges informativos móvil */}
+                    <div className="flex flex-wrap gap-2 mb-4">
+                      <div className="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-medium border border-white/20">
+                        📅 {selectedDiet.duracionDias || 7} días
+                      </div>
+                      <div className="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-medium border border-white/20">
+                        {selectedDiet.duracionDias === 30 ? "Plan Mensual" : 
+                         selectedDiet.duracionDias === 15 ? "Plan Quincenal" : 
+                         "Plan Semanal"}
+                      </div>
+                      <div className="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-medium border border-white/20">
+                        🍽️ {selectedDiet.comidas ?
+                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
+                           JSON.parse(selectedDiet.comidas || '[]').length) : 0} comidas
+                      </div>
+                    </div>
+
+                    {/* Métricas principales adaptadas para móvil */}
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                      <div className="bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
+                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                          <Target className="h-4 w-4 text-white" />
                         </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">{selectedDiet.objetivoCaloriasdiarias}</div>
-                        <div className="text-white/80 text-xs sm:text-sm">Calorías/día</div>
+                        <div className="text-base sm:text-lg font-bold text-white mb-1">
+                          {selectedDiet.objetivoCaloriasdiarias}
+                        </div>
+                        <div className="text-white/80 text-xs">Cal/día</div>
                       </div>
 
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <Calendar className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
+                      <div className="bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
+                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                          <Activity className="h-4 w-4 text-white" />
                         </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
-                          {selectedDiet.duracionDias || 7}
-                        </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Días totales</div>
-                      </div>
-
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <Activity className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
-                        </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
+                        <div className="text-base sm:text-lg font-bold text-white mb-1">
                           {new Set(
                             selectedDiet.comidas ?
                               (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
                                JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
                           ).size}
                         </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Días únicos</div>
+                        <div className="text-white/80 text-xs">Días únicos</div>
                       </div>
 
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <Utensils className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
+                      <div className="bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
+                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                          <TrendingUp className="h-4 w-4 text-white" />
                         </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
-                          {selectedDiet.comidas ?
-                            (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                             JSON.parse(selectedDiet.comidas || '[]').length) : 0}
-                        </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Comidas base</div>
-                      </div>
-
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <TrendingUp className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
-                        </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
+                        <div className="text-base sm:text-lg font-bold text-white mb-1">
                           {(() => {
                             const comidas = selectedDiet.comidas ?
                               (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
@@ -4309,80 +4300,103 @@ export default function TrainerNutrition() {
                             return comidas.length * (duracion === 30 ? 4 : duracion === 15 ? 3 : 1);
                           })()}
                         </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Comidas totales</div>
+                        <div className="text-white/80 text-xs">Total</div>
+                      </div>
+
+                      {/* Métricas adicionales solo en desktop */}
+                      <div className="hidden sm:block bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
+                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                          <Calendar className="h-4 w-4 text-white" />
+                        </div>
+                        <div className="text-base sm:text-lg font-bold text-white mb-1">
+                          {selectedDiet.duracionDias || 7}
+                        </div>
+                        <div className="text-white/80 text-xs">Días totales</div>
+                      </div>
+
+                      <div className="hidden sm:block bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
+                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                          <Utensils className="h-4 w-4 text-white" />
+                        </div>
+                        <div className="text-base sm:text-lg font-bold text-white mb-1">
+                          {selectedDiet.comidas ?
+                            (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
+                             JSON.parse(selectedDiet.comidas || '[]').length) : 0}
+                        </div>
+                        <div className="text-white/80 text-xs">Comidas base</div>
                       </div>
                     </div>
                   </div>
                 </div>
 
-                {/* Contenido principal con scroll mejorado */}
-                <div className="flex-1 overflow-y-auto bg-gray-50" style={{
-                  WebkitOverflowScrolling: 'touch',
-                  overscrollBehavior: 'contain'
-                }}>
-                  <Tabs defaultValue="calendar" className="h-full flex flex-col">
-                    <div className="border-b bg-white px-6 pt-4">
-                      <TabsList className="grid w-full grid-cols-3 max-w-md">
-                        <TabsTrigger value="calendar" className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4" />
-                          <span className="hidden sm:inline">Calendario</span>
-                        </TabsTrigger>
-                        <TabsTrigger value="weekly" className="flex items-center gap-2">
+                {/* Contenido principal adaptado para móvil */}
+                <div className="flex-1 overflow-hidden bg-gray-50">
+                  <Tabs defaultValue="weekly" className="h-full flex flex-col">
+                    {/* Navegación de pestañas optimizada para móvil */}
+                    <div className="border-b bg-white px-4 py-3 flex-shrink-0">
+                      <TabsList className="grid w-full grid-cols-3 h-12">
+                        <TabsTrigger value="weekly" className="flex flex-col items-center gap-1 text-xs font-medium px-2">
                           <Activity className="h-4 w-4" />
-                          <span className="hidden sm:inline">Semanal</span>
+                          <span>Semanal</span>
                         </TabsTrigger>
-                        <TabsTrigger value="detailed" className="flex items-center gap-2">
+                        <TabsTrigger value="calendar" className="flex flex-col items-center gap-1 text-xs font-medium px-2">
+                          <Calendar className="h-4 w-4" />
+                          <span>Calendario</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="detailed" className="flex flex-col items-center gap-1 text-xs font-medium px-2">
                           <Eye className="h-4 w-4" />
-                          <span className="hidden sm:inline">Detallado</span>
+                          <span>Detallado</span>
                         </TabsTrigger>
                       </TabsList>
                     </div>
 
-                    {/* Vista Calendario - Nueva funcionalidad principal */}
-                    <TabsContent value="calendar" className="flex-1 p-6 mt-0">
-                      <CalendarView selectedDiet={selectedDiet} />
-                    </TabsContent>
+                    {/* Contenido de pestañas con scroll optimizado para móvil */}
+                    <div className="flex-1 overflow-y-auto" style={{
+                      WebkitOverflowScrolling: 'touch',
+                      overscrollBehavior: 'contain'
+                    }}>
+                      {/* Vista Semanal - Vista principal para móvil */}
+                      <TabsContent value="weekly" className="p-4 pb-6 mt-0 h-full">
+                        <WeeklyView selectedDiet={selectedDiet} />
+                      </TabsContent>
 
-                    {/* Vista Semanal - Vista original mejorada */}
-                    <TabsContent value="weekly" className="flex-1 p-6 mt-0">
-                      <WeeklyView selectedDiet={selectedDiet} />
-                    </TabsContent>
+                      {/* Vista Calendario */}
+                      <TabsContent value="calendar" className="p-4 pb-6 mt-0 h-full">
+                        <CalendarView selectedDiet={selectedDiet} />
+                      </TabsContent>
 
-                    {/* Vista Detallada - Lista expandida */}
-                    <TabsContent value="detailed" className="flex-1 p-6 mt-0">
-                      <DetailedView selectedDiet={selectedDiet} />
-                    </TabsContent>
+                      {/* Vista Detallada */}
+                      <TabsContent value="detailed" className="p-4 pb-6 mt-0 h-full">
+                        <DetailedView selectedDiet={selectedDiet} />
+                      </TabsContent>
+                    </div>
                   </Tabs>
                 </div>
 
-                {/* Footer del modal simplificado para móviles */}
-                <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-t border-gray-200 p-4 sm:p-6">
-                  <div className="max-w-5xl mx-auto">
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                      {/* Información de creación */}
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
-                          <Calendar className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-900">
-                            Creado: {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
-                              day: 'numeric',
-                              month: 'short',
-                              year: 'numeric'
-                            })}
-                          </div>
-                          <div className="text-xs text-gray-500">ID: #{selectedDiet.id}</div>
-                        </div>
+                {/* Footer móvil simplificado */}
+                <div className="bg-white border-t border-gray-200 p-4 flex-shrink-0 safe-area-bottom">
+                  <div className="flex items-center justify-between">
+                    {/* Información compacta */}
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
+                        <Calendar className="h-4 w-4 text-white" />
                       </div>
+                      <div>
+                        <div className="text-sm font-medium text-gray-900">
+                          {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
+                        </div>
+                        <div className="text-xs text-gray-500">ID: #{selectedDiet.id}</div>
+                      </div>
+                    </div>
 
-                      {/* Estado */}
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2 bg-white rounded-lg px-3 py-2 border border-gray-200 shadow-sm">
-                          <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                          <span className="text-xs font-medium text-green-700">Plan Activo</span>
-                        </div>
-                      </div>
+                    {/* Estado activo */}
+                    <div className="flex items-center gap-2 bg-green-50 rounded-lg px-3 py-2 border border-green-200">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-xs font-medium text-green-700">Activo</span>
                     </div>
                   </div>
                 </div>
