@@ -4229,9 +4229,9 @@ export default function TrainerNutrition() {
                     <div className="absolute top-1/2 left-1/3 w-12 h-12 sm:w-16 sm:h-16 bg-purple-200 rounded-full blur-xl"></div>
                   </div>
 
-                  <div className="relative z-10 p-4 pt-12 sm:p-6 sm:pt-8">
+                  <div className="relative z-10 p-3 pt-10 sm:p-4 sm:pt-6">
                     {/* Header con botón de cerrar prominente en móvil */}
-                    <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start justify-between mb-3">
                       <div className="flex items-start gap-3 flex-1 min-w-0 pr-4">
                         <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center flex-shrink-0">
                           <ChefHat className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
@@ -4240,8 +4240,11 @@ export default function TrainerNutrition() {
                           <h2 className="text-base sm:text-xl font-bold mb-1 leading-tight truncate">
                             {selectedDiet.nombre}
                           </h2>
-                          <p className="text-white/90 text-sm sm:text-base leading-relaxed break-words pr-2">
-                            {selectedDiet.descripcion}
+                          <p className="text-white/90 text-xs sm:text-sm leading-tight break-words pr-2 line-clamp-2">
+                            {selectedDiet.descripcion && selectedDiet.descripcion.length > 80 
+                              ? selectedDiet.descripcion.substring(0, 80) + "..." 
+                              : selectedDiet.descripcion
+                            }
                           </p>
                         </div>
                       </div>
@@ -4255,39 +4258,39 @@ export default function TrainerNutrition() {
                     </div>
 
                     {/* Badges informativos móvil */}
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      <div className="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-medium border border-white/20">
-                        📅 {selectedDiet.duracionDias || 7} días
+                    <div className="flex flex-wrap gap-1.5 mb-3">
+                      <div className="bg-white/20 backdrop-blur px-2 py-1 rounded-full text-xs font-medium border border-white/20">
+                        📅 {selectedDiet.duracionDias || 7}d
                       </div>
-                      <div className="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-medium border border-white/20">
-                        {selectedDiet.duracionDias === 30 ? "Plan Mensual" : 
-                         selectedDiet.duracionDias === 15 ? "Plan Quincenal" : 
-                         "Plan Semanal"}
+                      <div className="bg-white/20 backdrop-blur px-2 py-1 rounded-full text-xs font-medium border border-white/20">
+                        {selectedDiet.duracionDias === 30 ? "Mensual" : 
+                         selectedDiet.duracionDias === 15 ? "Quincenal" : 
+                         "Semanal"}
                       </div>
-                      <div className="bg-white/20 backdrop-blur px-3 py-1.5 rounded-full text-xs font-medium border border-white/20">
+                      <div className="bg-white/20 backdrop-blur px-2 py-1 rounded-full text-xs font-medium border border-white/20">
                         🍽️ {selectedDiet.comidas ?
                           (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                           JSON.parse(selectedDiet.comidas || '[]').length) : 0} comidas
+                           JSON.parse(selectedDiet.comidas || '[]').length) : 0}
                       </div>
                     </div>
 
-                    {/* Métricas principales adaptadas para móvil */}
-                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                      <div className="bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
-                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                          <Target className="h-4 w-4 text-white" />
+                    {/* Métricas principales compactas */}
+                    <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                      <div className="bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                        <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                          <Target className="h-3 w-3 text-white" />
                         </div>
-                        <div className="text-base sm:text-lg font-bold text-white mb-1">
+                        <div className="text-sm font-bold text-white">
                           {selectedDiet.objetivoCaloriasdiarias}
                         </div>
                         <div className="text-white/80 text-xs">Cal/día</div>
                       </div>
 
-                      <div className="bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
-                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                          <Activity className="h-4 w-4 text-white" />
+                      <div className="bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                        <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                          <Activity className="h-3 w-3 text-white" />
                         </div>
-                        <div className="text-base sm:text-lg font-bold text-white mb-1">
+                        <div className="text-sm font-bold text-white">
                           {new Set(
                             selectedDiet.comidas ?
                               (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
@@ -4297,11 +4300,11 @@ export default function TrainerNutrition() {
                         <div className="text-white/80 text-xs">Días únicos</div>
                       </div>
 
-                      <div className="bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
-                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                          <TrendingUp className="h-4 w-4 text-white" />
+                      <div className="bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                        <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                          <TrendingUp className="h-3 w-3 text-white" />
                         </div>
-                        <div className="text-base sm:text-lg font-bold text-white mb-1">
+                        <div className="text-sm font-bold text-white">
                           {(() => {
                             const comidas = selectedDiet.comidas ?
                               (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
@@ -4314,21 +4317,21 @@ export default function TrainerNutrition() {
                       </div>
 
                       {/* Métricas adicionales solo en desktop */}
-                      <div className="hidden sm:block bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
-                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                          <Calendar className="h-4 w-4 text-white" />
+                      <div className="hidden sm:block bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                        <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                          <Calendar className="h-3 w-3 text-white" />
                         </div>
-                        <div className="text-base sm:text-lg font-bold text-white mb-1">
+                        <div className="text-sm font-bold text-white">
                           {selectedDiet.duracionDias || 7}
                         </div>
                         <div className="text-white/80 text-xs">Días totales</div>
                       </div>
 
-                      <div className="hidden sm:block bg-white/15 backdrop-blur rounded-lg p-3 text-center border border-white/20">
-                        <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
-                          <Utensils className="h-4 w-4 text-white" />
+                      <div className="hidden sm:block bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                        <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                          <Utensils className="h-3 w-3 text-white" />
                         </div>
-                        <div className="text-base sm:text-lg font-bold text-white mb-1">
+                        <div className="text-sm font-bold text-white">
                           {selectedDiet.comidas ?
                             (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
                              JSON.parse(selectedDiet.comidas || '[]').length) : 0}
