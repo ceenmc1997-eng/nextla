@@ -102,22 +102,39 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
   const selectedDayData = selectedDay ? calendarDays.find(d => d.dayNumber === selectedDay) : null;
 
   return (
-    <div className="space-y-6">
-      {/* Header del calendario con diseño mejorado */}
-      <div className="bg-gradient-to-r from-purple-50 to-teal-50 rounded-xl p-6 border border-purple-200">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
-                <Calendar className="h-5 w-5 text-white" />
+    <div className="space-y-4 sm:space-y-6">
+      {/* Alerta informativa sobre el plan actual - Móvil optimizado */}
+      <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-500 rounded-lg sm:rounded-xl p-3 sm:p-4 text-white shadow-lg">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/20 backdrop-blur rounded-full flex items-center justify-center flex-shrink-0">
+            <Calendar className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <h4 className="font-bold text-sm sm:text-base mb-1">
+              {duracion === 30 ? "Plan Mensual Activo" : "Plan Quincenal Activo"}
+            </h4>
+            <p className="text-white/90 text-xs sm:text-sm">
+              Mostrando dieta planificada para <span className="font-semibold">{duracion} días</span> basada en el mes actual de {new Date().toLocaleDateString('es-ES', { month: 'long', year: 'numeric' })}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Header del calendario con diseño mejorado para móvil */}
+      <div className="bg-gradient-to-r from-purple-50 to-teal-50 rounded-lg sm:rounded-xl p-3 sm:p-6 border border-purple-200">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 sm:gap-0 sm:justify-between">
+          <div className="flex-1 min-w-0">
+            <h3 className="text-lg sm:text-xl font-bold text-gray-900 flex items-center gap-2 sm:gap-3 mb-2">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
+                <Calendar className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
               </div>
               Calendario Nutricional
             </h3>
-            <div className="flex items-center gap-2 text-sm text-gray-600">
-              <span className="bg-white px-3 py-1 rounded-full border border-gray-200 font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-gray-600">
+              <span className="bg-white px-2 py-1 sm:px-3 rounded-full border border-gray-200 font-medium">
                 {duracion} días totales
               </span>
-              <span className="text-gray-400">•</span>
+              <span className="text-gray-400 hidden sm:inline">•</span>
               <span className="text-purple-700 font-medium">
                 {duracion === 30 ? "Plan mensual completo" :
                  duracion === 15 ? "Plan quincenal laborales" :
@@ -125,7 +142,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
               </span>
             </div>
           </div>
-          <div className="text-right bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+          <div className="w-full sm:w-auto text-left sm:text-right bg-white rounded-lg p-2 sm:p-3 border border-gray-200 shadow-sm">
             <div className="text-xs text-gray-500 font-medium">Fecha de inicio</div>
             <div className="text-sm font-bold text-gray-900">
               {new Date().toLocaleDateString('es-ES', { 
@@ -176,41 +193,41 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
         </div>
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Calendario principal mejorado */}
+      <div className="grid lg:grid-cols-3 gap-3 sm:gap-6">
+        {/* Calendario principal optimizado para móvil */}
         <div className="lg:col-span-2">
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
-            {/* Header del calendario */}
-            <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
-              <div className="flex items-center justify-between">
-                <h4 className="font-bold text-gray-900 flex items-center gap-2">
-                  <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-teal-400 rounded flex items-center justify-center">
+          <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            {/* Header del calendario optimizado para móvil */}
+            <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-3 py-3 sm:px-6 sm:py-4 border-b border-gray-200">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-0 sm:justify-between">
+                <h4 className="font-bold text-gray-900 flex items-center gap-2 text-sm sm:text-base">
+                  <div className="w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-r from-purple-500 to-teal-400 rounded flex items-center justify-center">
                     <span className="text-white text-xs font-bold">📅</span>
                   </div>
                   Cronograma del Plan
                 </h4>
-                <div className="flex items-center gap-3 text-xs">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
                   <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 bg-gradient-to-r from-green-400 to-green-500 rounded-full shadow-sm"></div>
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-gradient-to-r from-green-400 to-green-500 rounded-full shadow-sm"></div>
                     <span className="text-gray-600 font-medium">Con comidas</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-gray-300 rounded-full"></div>
                     <span className="text-gray-600 font-medium">Sin programar</span>
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 bg-gradient-to-r from-purple-400 to-purple-500 rounded-full shadow-sm"></div>
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 bg-gradient-to-r from-purple-400 to-purple-500 rounded-full shadow-sm"></div>
                     <span className="text-gray-600 font-medium">Seleccionado</span>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="p-6">
-              {/* Días de la semana */}
-              <div className="grid grid-cols-7 gap-2 mb-4">
+            <div className="p-3 sm:p-6">
+              {/* Días de la semana - Optimizado para móvil */}
+              <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-3 sm:mb-4">
                 {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day, index) => (
-                  <div key={day} className="text-center py-3">
+                  <div key={day} className="text-center py-2 sm:py-3">
                     <div className={`text-xs font-bold ${index === 0 || index === 6 ? 'text-orange-600' : 'text-gray-700'}`}>
                       {day}
                     </div>
@@ -218,8 +235,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                 ))}
               </div>
               
-              {/* Grid del calendario */}
-              <div className="grid grid-cols-7 gap-2">
+              {/* Grid del calendario - Optimizado para móvil */}
+              <div className="grid grid-cols-7 gap-1 sm:gap-2">
                 {calendarDays.map((day) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasComidas = day.comidas.length > 0;
@@ -232,7 +249,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                     <button
                       key={day.dayNumber}
                       onClick={() => setSelectedDay(isSelected ? null : day.dayNumber)}
-                      className={`relative p-3 rounded-xl border-2 transition-all duration-300 text-left hover:scale-105 transform ${
+                      className={`relative p-2 sm:p-3 rounded-lg sm:rounded-xl border-2 transition-all duration-300 text-left hover:scale-105 transform ${
                         isSelected 
                           ? 'border-purple-400 bg-gradient-to-br from-purple-50 to-purple-100 shadow-lg ring-2 ring-purple-200' 
                           : hasComidas 
@@ -240,8 +257,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                             : 'border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100 hover:border-gray-300 hover:shadow-sm'
                       }`}
                     >
-                      {/* Badge del número de día */}
-                      <div className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold mb-2 ${
+                      {/* Badge del número de día - Optimizado para móvil */}
+                      <div className={`inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full text-xs font-bold mb-1 sm:mb-2 ${
                         isSelected 
                           ? 'bg-purple-500 text-white shadow-md' 
                           : hasComidas 
@@ -251,25 +268,25 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                         {day.dayNumber}
                       </div>
                       
-                      {/* Fecha */}
-                      <div className="text-xs text-gray-600 mb-1 font-medium">
+                      {/* Fecha - Texto más pequeño en móvil */}
+                      <div className="text-[10px] sm:text-xs text-gray-600 mb-1 font-medium leading-tight">
                         {day.date.toLocaleDateString('es-ES', { 
                           day: 'numeric', 
                           month: 'short' 
                         })}
                       </div>
                       
-                      {/* Día de la semana */}
-                      <div className={`text-xs font-bold mb-2 ${
+                      {/* Día de la semana - Texto más pequeño en móvil */}
+                      <div className={`text-[10px] sm:text-xs font-bold mb-1 sm:mb-2 leading-tight ${
                         isWeekend ? 'text-orange-600' : 'text-gray-700'
                       }`}>
                         {day.date.toLocaleDateString('es-ES', { weekday: 'short' })}
                       </div>
                       
-                      {/* Barra de progreso de calorías */}
+                      {/* Barra de progreso de calorías - Más delgada en móvil */}
                       {hasComidas && (
-                        <div className="mb-2">
-                          <div className="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                        <div className="mb-1 sm:mb-2">
+                          <div className="w-full bg-gray-200 rounded-full h-1 sm:h-1.5 overflow-hidden">
                             <div 
                               className={`h-full rounded-full transition-all duration-300 ${
                                 completionPercentage >= 90 && completionPercentage <= 110 
@@ -284,13 +301,13 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                         </div>
                       )}
                       
-                      {/* Indicadores de comidas con iconos */}
-                      <div className="flex flex-wrap gap-1 mb-2">
+                      {/* Indicadores de comidas con iconos - Más pequeños en móvil */}
+                      <div className="flex flex-wrap gap-0.5 sm:gap-1 mb-1 sm:mb-2">
                         {hasComidas ? (
                           day.comidas.map((comida: any, index: number) => (
                             <div
                               key={index}
-                              className={`w-4 h-4 rounded-full flex items-center justify-center shadow-sm ${
+                              className={`w-3 h-3 sm:w-4 sm:h-4 rounded-full flex items-center justify-center shadow-sm ${
                                 comida.tipo === 'desayuno' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' :
                                 comida.tipo === 'almuerzo' ? 'bg-gradient-to-r from-orange-400 to-orange-500' :
                                 comida.tipo === 'merienda' ? 'bg-gradient-to-r from-pink-400 to-pink-500' :
@@ -298,7 +315,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                               }`}
                               title={`${comida.tipo}: ${comida.nombre}`}
                             >
-                              <span className="text-white text-xs font-bold">
+                              <span className="text-white text-[8px] sm:text-xs font-bold">
                                 {comida.tipo === 'desayuno' ? '🌅' :
                                  comida.tipo === 'almuerzo' ? '☀️' :
                                  comida.tipo === 'merienda' ? '🥨' : '🌙'}
@@ -306,16 +323,16 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                             </div>
                           ))
                         ) : (
-                          <div className="w-4 h-4 rounded-full bg-gray-300 flex items-center justify-center">
-                            <span className="text-gray-500 text-xs">-</span>
+                          <div className="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-gray-300 flex items-center justify-center">
+                            <span className="text-gray-500 text-[8px] sm:text-xs">-</span>
                           </div>
                         )}
                       </div>
                       
-                      {/* Información de calorías */}
+                      {/* Información de calorías - Texto más pequeño en móvil */}
                       {hasComidas ? (
-                        <div className="space-y-1">
-                          <div className={`text-xs font-bold ${
+                        <div className="space-y-0.5 sm:space-y-1">
+                          <div className={`text-[10px] sm:text-xs font-bold ${
                             completionPercentage >= 90 && completionPercentage <= 110 
                               ? 'text-green-700' 
                               : completionPercentage < 90 
@@ -324,19 +341,19 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                           }`}>
                             {day.totalCalorias} cal
                           </div>
-                          <div className="text-xs text-gray-500 font-medium">
+                          <div className="text-[9px] sm:text-xs text-gray-500 font-medium">
                             {completionPercentage}% objetivo
                           </div>
                         </div>
                       ) : (
-                        <div className="text-xs text-gray-400 font-medium">
+                        <div className="text-[9px] sm:text-xs text-gray-400 font-medium">
                           Sin planificar
                         </div>
                       )}
 
                       {/* Efecto de selección */}
                       {isSelected && (
-                        <div className="absolute inset-0 rounded-xl bg-purple-400 opacity-10 pointer-events-none"></div>
+                        <div className="absolute inset-0 rounded-lg sm:rounded-xl bg-purple-400 opacity-10 pointer-events-none"></div>
                       )}
                     </button>
                   );
@@ -346,27 +363,27 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
           </div>
         </div>
 
-        {/* Panel de detalles del día seleccionado mejorado */}
+        {/* Panel de detalles del día seleccionado - Optimizado para móvil */}
         <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden sticky top-6">
+          <div className="bg-white rounded-lg sm:rounded-xl border border-gray-200 shadow-sm overflow-hidden sticky top-6">
             {selectedDayData ? (
               <div className="h-full">
-                {/* Header del panel */}
-                <div className="bg-gradient-to-r from-purple-500 to-teal-400 p-4 text-white">
-                  <div className="flex items-center justify-between mb-3">
+                {/* Header del panel - Optimizado para móvil */}
+                <div className="bg-gradient-to-r from-purple-500 to-teal-400 p-3 sm:p-4 text-white">
+                  <div className="flex items-center justify-between mb-2 sm:mb-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-                        <span className="font-bold text-sm">{selectedDayData.dayNumber}</span>
+                      <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                        <span className="font-bold text-xs sm:text-sm">{selectedDayData.dayNumber}</span>
                       </div>
-                      <h4 className="font-bold text-lg">
+                      <h4 className="font-bold text-base sm:text-lg">
                         Día {selectedDayData.dayNumber}
                       </h4>
                     </div>
                     <button
                       onClick={() => setSelectedDay(null)}
-                      className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center hover:bg-white/30 transition-colors"
+                      className="w-6 h-6 sm:w-8 sm:h-8 bg-white/20 rounded-lg flex items-center justify-center hover:bg-white/30 transition-colors"
                     >
-                      <X className="h-4 w-4" />
+                      <X className="h-3 w-3 sm:h-4 sm:w-4" />
                     </button>
                   </div>
                   
