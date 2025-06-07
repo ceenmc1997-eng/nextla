@@ -1067,78 +1067,136 @@
   opacity: 0.8;
 }
 
-/* Menu tabs styling fixes */
-.tabs-list-fixed {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+/* Menu tabs styling fixes para modal de dieta */
+.diet-modal-tabs {
   width: 100%;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  border-radius: 12px;
-  padding: 4px;
-  gap: 2px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  padding: 6px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
-.tabs-trigger-fixed {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 8px;
-  border-radius: 8px;
-  transition: all 0.2s ease;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  min-height: 64px;
-  gap: 4px;
+.diet-modal-tabs-list {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: 4px !important;
+  background: transparent !important;
+  border-radius: 12px !important;
+  padding: 0 !important;
+  height: auto !important;
+  width: 100% !important;
 }
 
-.tabs-trigger-fixed[data-state="active"] {
-  background: rgba(99, 102, 241, 0.1);
-  color: rgb(99, 102, 241);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+.diet-modal-tab-trigger {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 16px 12px !important;
+  border-radius: 12px !important;
+  transition: all 0.3s ease !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  min-height: 72px !important;
+  gap: 6px !important;
+  position: relative !important;
+  overflow: hidden !important;
+  font-family: inherit !important;
 }
 
-.tabs-trigger-fixed:not([data-state="active"]) {
-  color: rgb(107, 114, 128);
+.diet-modal-tab-trigger[data-state="active"] {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.15) 0%, rgba(99, 102, 241, 0.15) 100%) !important;
+  color: rgb(99, 102, 241) !important;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2) !important;
+  border: 2px solid rgba(99, 102, 241, 0.3) !important;
 }
 
-.tabs-trigger-fixed:hover:not([data-state="active"]) {
-  background: rgba(0, 0, 0, 0.05);
-  color: rgb(75, 85, 99);
+.diet-modal-tab-trigger[data-state="active"]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.1) 0%, rgba(99, 102, 241, 0.1) 100%);
+  border-radius: 10px;
+  z-index: -1;
 }
 
-.tabs-trigger-icon {
-  width: 20px;
-  height: 20px;
-  margin-bottom: 2px;
+.diet-modal-tab-trigger:not([data-state="active"]) {
+  color: rgb(107, 114, 128) !important;
+  border: 2px solid transparent !important;
 }
 
-.tabs-trigger-text {
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-  text-align: center;
+.diet-modal-tab-trigger:hover:not([data-state="active"]) {
+  background: rgba(107, 114, 128, 0.05) !important;
+  color: rgb(75, 85, 99) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08) !important;
 }
 
+.diet-modal-tab-icon {
+  width: 24px !important;
+  height: 24px !important;
+  margin-bottom: 4px !important;
+  transition: transform 0.2s ease !important;
+}
+
+.diet-modal-tab-trigger[data-state="active"] .diet-modal-tab-icon {
+  transform: scale(1.1) !important;
+}
+
+.diet-modal-tab-text {
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  text-align: center !important;
+  letter-spacing: 0.025em !important;
+}
+
+.diet-modal-tab-trigger[data-state="active"] .diet-modal-tab-text {
+  font-weight: 700 !important;
+}
+
+/* Responsive adjustments */
 @media (max-width: 768px) {
-  .diet-description-compact {
-    font-size: 0.7rem;
+  .diet-modal-tabs {
+    border-radius: 12px;
+    padding: 4px;
+  }
+  
+  .diet-modal-tab-trigger {
+    padding: 12px 8px !important;
+    min-height: 64px !important;
+    gap: 4px !important;
   }
 
-  .tabs-trigger-fixed {
-    padding: 10px 6px;
-    min-height: 56px;
+  .diet-modal-tab-icon {
+    width: 20px !important;
+    height: 20px !important;
   }
 
-  .tabs-trigger-icon {
-    width: 18px;
-    height: 18px;
+  .diet-modal-tab-text {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .diet-modal-tab-trigger {
+    padding: 10px 6px !important;
+    min-height: 56px !important;
   }
 
-  .tabs-trigger-text {
-    font-size: 11px;
+  .diet-modal-tab-icon {
+    width: 18px !important;
+    height: 18px !important;
+  }
+
+  .diet-modal-tab-text {
+    font-size: 10px !important;
   }
 }
