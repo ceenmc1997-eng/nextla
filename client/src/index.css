@@ -836,7 +836,7 @@
 
     /* Ensure scrollable content works properly */
     [data-radix-dialog-content] .space-y-6,
-    [data-radix-dialog-content] .space-y-5,
+    [data_radix-dialog-content] .space-y-5,
     [data-radix-dialog-content] .space-y-4 {
       padding-bottom: 2rem !important;
     }
@@ -1000,4 +1000,145 @@
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+/* Mobile modal adjustments */
+.mobile-modal-content {
+  max-height: 85vh;
+  overflow-y: auto;
+  margin: 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.mobile-modal-content .space-y-4 > * + * {
+  margin-top: 0.75rem;
+}
+
+.mobile-modal-content .space-y-6 > * + * {
+  margin-top: 1rem;
+}
+
+/* Compact nutrition info cards */
+.nutrition-info-card {
+  padding: 0.75rem;
+  min-height: auto;
+}
+
+.nutrition-info-card .text-lg {
+  font-size: 1rem;
+  line-height: 1.25rem;
+}
+
+.nutrition-info-card .text-sm {
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* Compact diet stats */
+.diet-stats-grid {
+  gap: 0.5rem;
+}
+
+.diet-stat-item {
+  padding: 0.5rem;
+  text-align: center;
+}
+
+.diet-stat-item .text-xl {
+  font-size: 1.125rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+
+.diet-stat-item .text-xs {
+  font-size: 0.625rem;
+  line-height: 0.75rem;
+  opacity: 0.8;
+}
+
+/* Compact description */
+.diet-description-compact {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  opacity: 0.8;
+}
+
+/* Menu tabs styling fixes */
+.tabs-list-fixed {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 2px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tabs-trigger-fixed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 8px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  min-height: 64px;
+  gap: 4px;
+}
+
+.tabs-trigger-fixed[data-state="active"] {
+  background: rgba(99, 102, 241, 0.1);
+  color: rgb(99, 102, 241);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.tabs-trigger-fixed:not([data-state="active"]) {
+  color: rgb(107, 114, 128);
+}
+
+.tabs-trigger-fixed:hover:not([data-state="active"]) {
+  background: rgba(0, 0, 0, 0.05);
+  color: rgb(75, 85, 99);
+}
+
+.tabs-trigger-icon {
+  width: 20px;
+  height: 20px;
+  margin-bottom: 2px;
+}
+
+.tabs-trigger-text {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .diet-description-compact {
+    font-size: 0.7rem;
+  }
+
+  .tabs-trigger-fixed {
+    padding: 10px 6px;
+    min-height: 56px;
+  }
+
+  .tabs-trigger-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tabs-trigger-text {
+    font-size: 11px;
+  }
 }
