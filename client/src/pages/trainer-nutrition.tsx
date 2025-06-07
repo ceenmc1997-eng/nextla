@@ -103,241 +103,425 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
 
   return (
     <div className="space-y-6">
-      {/* Header del calendario */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-            <Calendar className="h-5 w-5 text-purple-500" />
-            Calendario Nutricional - {duracion} Días
-          </h3>
-          <p className="text-sm text-gray-600 mt-1">
-            {duracion === 30 ? "Plan mensual completo con 4 semanas" :
-             duracion === 15 ? "Plan quincenal con 3 semanas laborales" :
-             "Plan semanal básico"}
-          </p>
-        </div>
-        <div className="text-right">
-          <div className="text-sm text-gray-500">Inicio simulado</div>
-          <div className="text-lg font-semibold text-gray-900">
-            {new Date().toLocaleDateString('es-ES', { 
-              day: 'numeric', 
-              month: 'short', 
-              year: 'numeric' 
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* Estadísticas del plan */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="bg-white rounded-xl p-4 border border-gray-200 text-center">
-          <div className="text-2xl font-bold text-purple-600">{duracion}</div>
-          <div className="text-sm text-gray-600">Días totales</div>
-        </div>
-        <div className="bg-white rounded-xl p-4 border border-gray-200 text-center">
-          <div className="text-2xl font-bold text-green-600">
-            {calendarDays.filter(d => d.comidas.length > 0).length}
-          </div>
-          <div className="text-sm text-gray-600">Días programados</div>
-        </div>
-        <div className="bg-white rounded-xl p-4 border border-gray-200 text-center">
-          <div className="text-2xl font-bold text-blue-600">
-            {calendarDays.reduce((sum, d) => sum + d.comidas.length, 0)}
-          </div>
-          <div className="text-sm text-gray-600">Comidas totales</div>
-        </div>
-        <div className="bg-white rounded-xl p-4 border border-gray-200 text-center">
-          <div className="text-2xl font-bold text-orange-600">
-            {Math.round(calendarDays.reduce((sum, d) => sum + d.totalCalorias, 0) / duracion) || 0}
-          </div>
-          <div className="text-sm text-gray-600">Cal promedio/día</div>
-        </div>
-      </div>
-
-      <div className="grid lg:grid-cols-3 gap-6">
-        {/* Calendario principal */}
-        <div className="lg:col-span-2">
-          <div className="bg-white rounded-xl border border-gray-200 p-6">
-            <div className="mb-4">
-              <h4 className="font-semibold text-gray-900 mb-2">Cronograma del Plan</h4>
-              <div className="flex items-center gap-4 text-sm text-gray-600">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                  <span>Día con comidas</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
-                  <span>Día sin programar</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                  <span>Día seleccionado</span>
-                </div>
+      {/* Header del calendario con diseño mejorado */}
+      <div className="bg-gradient-to-r from-purple-50 to-teal-50 rounded-xl p-6 border border-purple-200">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-3 mb-2">
+              <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
+                <Calendar className="h-5 w-5 text-white" />
               </div>
+              Calendario Nutricional
+            </h3>
+            <div className="flex items-center gap-2 text-sm text-gray-600">
+              <span className="bg-white px-3 py-1 rounded-full border border-gray-200 font-medium">
+                {duracion} días totales
+              </span>
+              <span className="text-gray-400">•</span>
+              <span className="text-purple-700 font-medium">
+                {duracion === 30 ? "Plan mensual completo" :
+                 duracion === 15 ? "Plan quincenal laborales" :
+                 "Plan semanal básico"}
+              </span>
             </div>
-            
-            {/* Grid del calendario */}
-            <div className="grid grid-cols-7 gap-2 mb-4">
-              {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day) => (
-                <div key={day} className="text-center text-xs font-medium text-gray-500 py-2">
-                  {day}
-                </div>
-              ))}
-            </div>
-            
-            <div className="grid grid-cols-7 gap-2">
-              {calendarDays.map((day) => {
-                const isSelected = selectedDay === day.dayNumber;
-                const hasComidas = day.comidas.length > 0;
-                const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
-                
-                return (
-                  <button
-                    key={day.dayNumber}
-                    onClick={() => setSelectedDay(isSelected ? null : day.dayNumber)}
-                    className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left ${
-                      isSelected 
-                        ? 'border-purple-500 bg-purple-50' 
-                        : hasComidas 
-                          ? 'border-green-200 bg-green-50 hover:border-green-300' 
-                          : 'border-gray-200 bg-gray-50 hover:border-gray-300'
-                    }`}
-                  >
-                    {/* Indicador de día */}
-                    <div className={`text-xs font-medium mb-1 ${
-                      isSelected ? 'text-purple-700' : 
-                      hasComidas ? 'text-green-700' : 
-                      'text-gray-600'
-                    }`}>
-                      Día {day.dayNumber}
-                    </div>
-                    
-                    {/* Fecha */}
-                    <div className="text-xs text-gray-500 mb-2">
-                      {day.date.toLocaleDateString('es-ES', { 
-                        day: 'numeric', 
-                        month: 'short' 
-                      })}
-                    </div>
-                    
-                    {/* Día de la semana */}
-                    <div className={`text-xs font-medium mb-1 ${
-                      isWeekend ? 'text-orange-600' : 'text-gray-700'
-                    }`}>
-                      {day.date.toLocaleDateString('es-ES', { weekday: 'short' })}
-                    </div>
-                    
-                    {/* Indicadores de comidas */}
-                    <div className="flex flex-wrap gap-1">
-                      {hasComidas ? (
-                        day.comidas.map((comida: any, index: number) => (
-                          <div
-                            key={index}
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              comida.tipo === 'desayuno' ? 'bg-yellow-400' :
-                              comida.tipo === 'almuerzo' ? 'bg-orange-400' :
-                              comida.tipo === 'merienda' ? 'bg-pink-400' :
-                              'bg-blue-400'
-                            }`}
-                            title={`${comida.tipo}: ${comida.nombre}`}
-                          />
-                        ))
-                      ) : (
-                        <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
-                      )}
-                    </div>
-                    
-                    {/* Calorías */}
-                    {hasComidas && (
-                      <div className="text-xs font-medium text-gray-600 mt-1">
-                        {day.totalCalorias} cal
-                      </div>
-                    )}
-                  </button>
-                );
+          </div>
+          <div className="text-right bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+            <div className="text-xs text-gray-500 font-medium">Fecha de inicio</div>
+            <div className="text-sm font-bold text-gray-900">
+              {new Date().toLocaleDateString('es-ES', { 
+                day: 'numeric', 
+                month: 'short', 
+                year: 'numeric' 
               })}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Panel de detalles del día seleccionado */}
-        <div className="lg:col-span-1">
-          <div className="bg-white rounded-xl border border-gray-200 p-6 sticky top-6">
-            {selectedDayData ? (
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <h4 className="font-semibold text-gray-900">
-                    Día {selectedDayData.dayNumber}
-                  </h4>
-                  <button
-                    onClick={() => setSelectedDay(null)}
-                    className="text-gray-400 hover:text-gray-600"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
+      {/* Estadísticas del plan mejoradas */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl p-4 border border-purple-200 text-center hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Calendar className="h-6 w-6 text-white" />
+          </div>
+          <div className="text-2xl font-bold text-purple-700">{duracion}</div>
+          <div className="text-sm text-purple-600 font-medium">Días totales</div>
+        </div>
+        <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 border border-green-200 text-center hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
+            <CheckCircle className="h-6 w-6 text-white" />
+          </div>
+          <div className="text-2xl font-bold text-green-700">
+            {calendarDays.filter(d => d.comidas.length > 0).length}
+          </div>
+          <div className="text-sm text-green-600 font-medium">Días programados</div>
+        </div>
+        <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200 text-center hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Utensils className="h-6 w-6 text-white" />
+          </div>
+          <div className="text-2xl font-bold text-blue-700">
+            {calendarDays.reduce((sum, d) => sum + d.comidas.length, 0)}
+          </div>
+          <div className="text-sm text-blue-600 font-medium">Comidas totales</div>
+        </div>
+        <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-xl p-4 border border-orange-200 text-center hover:shadow-md transition-shadow">
+          <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Target className="h-6 w-6 text-white" />
+          </div>
+          <div className="text-2xl font-bold text-orange-700">
+            {Math.round(calendarDays.reduce((sum, d) => sum + d.totalCalorias, 0) / duracion) || 0}
+          </div>
+          <div className="text-sm text-orange-600 font-medium">Cal promedio/día</div>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Calendario principal mejorado */}
+        <div className="lg:col-span-2">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+            {/* Header del calendario */}
+            <div className="bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4 border-b border-gray-200">
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-gray-900 flex items-center gap-2">
+                  <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-teal-400 rounded flex items-center justify-center">
+                    <span className="text-white text-xs font-bold">📅</span>
+                  </div>
+                  Cronograma del Plan
+                </h4>
+                <div className="flex items-center gap-3 text-xs">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 bg-gradient-to-r from-green-400 to-green-500 rounded-full shadow-sm"></div>
+                    <span className="text-gray-600 font-medium">Con comidas</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
+                    <span className="text-gray-600 font-medium">Sin programar</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-3 h-3 bg-gradient-to-r from-purple-400 to-purple-500 rounded-full shadow-sm"></div>
+                    <span className="text-gray-600 font-medium">Seleccionado</span>
+                  </div>
                 </div>
-                
-                <div className="mb-4">
-                  <div className="text-sm text-gray-600">
+              </div>
+            </div>
+
+            <div className="p-6">
+              {/* Días de la semana */}
+              <div className="grid grid-cols-7 gap-2 mb-4">
+                {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day, index) => (
+                  <div key={day} className="text-center py-3">
+                    <div className={`text-xs font-bold ${index === 0 || index === 6 ? 'text-orange-600' : 'text-gray-700'}`}>
+                      {day}
+                    </div>
+                  </div>
+                ))}
+              </div>
+              
+              {/* Grid del calendario */}
+              <div className="grid grid-cols-7 gap-2">
+                {calendarDays.map((day) => {
+                  const isSelected = selectedDay === day.dayNumber;
+                  const hasComidas = day.comidas.length > 0;
+                  const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
+                  const completionPercentage = selectedDiet.objetivoCaloriasdiarias > 0 
+                    ? Math.round((day.totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100) 
+                    : 0;
+                  
+                  return (
+                    <button
+                      key={day.dayNumber}
+                      onClick={() => setSelectedDay(isSelected ? null : day.dayNumber)}
+                      className={`relative p-3 rounded-xl border-2 transition-all duration-300 text-left hover:scale-105 transform ${
+                        isSelected 
+                          ? 'border-purple-400 bg-gradient-to-br from-purple-50 to-purple-100 shadow-lg ring-2 ring-purple-200' 
+                          : hasComidas 
+                            ? 'border-green-300 bg-gradient-to-br from-green-50 to-green-100 hover:border-green-400 hover:shadow-md' 
+                            : 'border-gray-200 bg-gradient-to-br from-gray-50 to-gray-100 hover:border-gray-300 hover:shadow-sm'
+                      }`}
+                    >
+                      {/* Badge del número de día */}
+                      <div className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold mb-2 ${
+                        isSelected 
+                          ? 'bg-purple-500 text-white shadow-md' 
+                          : hasComidas 
+                            ? 'bg-green-500 text-white shadow-sm' 
+                            : 'bg-gray-400 text-white'
+                      }`}>
+                        {day.dayNumber}
+                      </div>
+                      
+                      {/* Fecha */}
+                      <div className="text-xs text-gray-600 mb-1 font-medium">
+                        {day.date.toLocaleDateString('es-ES', { 
+                          day: 'numeric', 
+                          month: 'short' 
+                        })}
+                      </div>
+                      
+                      {/* Día de la semana */}
+                      <div className={`text-xs font-bold mb-2 ${
+                        isWeekend ? 'text-orange-600' : 'text-gray-700'
+                      }`}>
+                        {day.date.toLocaleDateString('es-ES', { weekday: 'short' })}
+                      </div>
+                      
+                      {/* Barra de progreso de calorías */}
+                      {hasComidas && (
+                        <div className="mb-2">
+                          <div className="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                            <div 
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                completionPercentage >= 90 && completionPercentage <= 110 
+                                  ? 'bg-gradient-to-r from-green-400 to-green-500' 
+                                  : completionPercentage < 90 
+                                    ? 'bg-gradient-to-r from-amber-400 to-orange-400' 
+                                    : 'bg-gradient-to-r from-red-400 to-red-500'
+                              }`}
+                              style={{ width: `${Math.min(completionPercentage, 100)}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+                      
+                      {/* Indicadores de comidas con iconos */}
+                      <div className="flex flex-wrap gap-1 mb-2">
+                        {hasComidas ? (
+                          day.comidas.map((comida: any, index: number) => (
+                            <div
+                              key={index}
+                              className={`w-4 h-4 rounded-full flex items-center justify-center shadow-sm ${
+                                comida.tipo === 'desayuno' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' :
+                                comida.tipo === 'almuerzo' ? 'bg-gradient-to-r from-orange-400 to-orange-500' :
+                                comida.tipo === 'merienda' ? 'bg-gradient-to-r from-pink-400 to-pink-500' :
+                                'bg-gradient-to-r from-blue-400 to-blue-500'
+                              }`}
+                              title={`${comida.tipo}: ${comida.nombre}`}
+                            >
+                              <span className="text-white text-xs font-bold">
+                                {comida.tipo === 'desayuno' ? '🌅' :
+                                 comida.tipo === 'almuerzo' ? '☀️' :
+                                 comida.tipo === 'merienda' ? '🥨' : '🌙'}
+                              </span>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="w-4 h-4 rounded-full bg-gray-300 flex items-center justify-center">
+                            <span className="text-gray-500 text-xs">-</span>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {/* Información de calorías */}
+                      {hasComidas ? (
+                        <div className="space-y-1">
+                          <div className={`text-xs font-bold ${
+                            completionPercentage >= 90 && completionPercentage <= 110 
+                              ? 'text-green-700' 
+                              : completionPercentage < 90 
+                                ? 'text-amber-700' 
+                                : 'text-red-700'
+                          }`}>
+                            {day.totalCalorias} cal
+                          </div>
+                          <div className="text-xs text-gray-500 font-medium">
+                            {completionPercentage}% objetivo
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-xs text-gray-400 font-medium">
+                          Sin planificar
+                        </div>
+                      )}
+
+                      {/* Efecto de selección */}
+                      {isSelected && (
+                        <div className="absolute inset-0 rounded-xl bg-purple-400 opacity-10 pointer-events-none"></div>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Panel de detalles del día seleccionado mejorado */}
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden sticky top-6">
+            {selectedDayData ? (
+              <div className="h-full">
+                {/* Header del panel */}
+                <div className="bg-gradient-to-r from-purple-500 to-teal-400 p-4 text-white">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                        <span className="font-bold text-sm">{selectedDayData.dayNumber}</span>
+                      </div>
+                      <h4 className="font-bold text-lg">
+                        Día {selectedDayData.dayNumber}
+                      </h4>
+                    </div>
+                    <button
+                      onClick={() => setSelectedDay(null)}
+                      className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center hover:bg-white/30 transition-colors"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  
+                  <div className="text-white/90 text-sm mb-2">
                     {selectedDayData.date.toLocaleDateString('es-ES', { 
                       weekday: 'long',
                       day: 'numeric', 
-                      month: 'long',
-                      year: 'numeric'
+                      month: 'long'
                     })}
                   </div>
-                  <div className="text-lg font-semibold text-gray-900">
-                    {selectedDayData.totalCalorias} calorías
-                  </div>
-                  <div className="text-sm text-gray-500">
-                    {Math.round((selectedDayData.totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100)}% del objetivo
+                  
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-2xl font-bold">{selectedDayData.totalCalorias}</div>
+                      <div className="text-white/80 text-sm">calorías totales</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-lg font-bold">
+                        {Math.round((selectedDayData.totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100)}%
+                      </div>
+                      <div className="text-white/80 text-sm">del objetivo</div>
+                    </div>
                   </div>
                 </div>
 
-                {selectedDayData.comidas.length > 0 ? (
-                  <div className="space-y-3">
-                    <h5 className="font-medium text-gray-900">Comidas programadas</h5>
-                    {selectedDayData.comidas.map((comida: any, index: number) => (
-                      <div key={index} className="p-3 bg-gray-50 rounded-lg">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="font-medium text-gray-900 capitalize">
-                            {comida.tipo}
-                          </span>
-                          <span className="text-sm text-gray-600">
-                            {comida.calorias} cal
-                          </span>
+                {/* Contenido del panel */}
+                <div className="p-4">
+                  {selectedDayData.comidas.length > 0 ? (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h5 className="font-bold text-gray-900">Comidas Programadas</h5>
+                        <span className="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs font-bold">
+                          {selectedDayData.comidas.length} comidas
+                        </span>
+                      </div>
+                      
+                      {selectedDayData.comidas.map((comida: any, index: number) => (
+                        <div key={index} className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4 border border-gray-200 hover:shadow-md transition-shadow">
+                          {/* Header de la comida */}
+                          <div className="flex items-center justify-between mb-3">
+                            <div className="flex items-center gap-2">
+                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white font-bold text-sm ${
+                                comida.tipo === 'desayuno' ? 'bg-gradient-to-r from-yellow-400 to-yellow-500' :
+                                comida.tipo === 'almuerzo' ? 'bg-gradient-to-r from-orange-400 to-orange-500' :
+                                comida.tipo === 'merienda' ? 'bg-gradient-to-r from-pink-400 to-pink-500' :
+                                'bg-gradient-to-r from-blue-400 to-blue-500'
+                              }`}>
+                                {comida.tipo === 'desayuno' ? '🌅' :
+                                 comida.tipo === 'almuerzo' ? '☀️' :
+                                 comida.tipo === 'merienda' ? '🥨' : '🌙'}
+                              </div>
+                              <div>
+                                <span className="font-bold text-gray-900 capitalize text-sm">
+                                  {comida.tipo}
+                                </span>
+                                <div className="text-xs text-gray-500">
+                                  {comida.calorias} calorías
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="bg-white rounded-full px-2 py-1 border border-gray-200">
+                                <span className="text-xs font-bold text-gray-700">{comida.calorias} cal</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          {/* Nombre del platillo */}
+                          <div className="mb-3">
+                            <h6 className="font-bold text-gray-900 text-sm leading-tight">
+                              {comida.nombre}
+                            </h6>
+                          </div>
+                          
+                          {/* Macronutrientes */}
+                          <div className="grid grid-cols-3 gap-2">
+                            <div className="bg-white rounded-lg p-2 border border-gray-200 text-center">
+                              <div className="text-sm font-bold text-blue-600">{comida.proteinas}g</div>
+                              <div className="text-xs text-blue-500">Proteínas</div>
+                            </div>
+                            <div className="bg-white rounded-lg p-2 border border-gray-200 text-center">
+                              <div className="text-sm font-bold text-green-600">{comida.carbohidratos}g</div>
+                              <div className="text-xs text-green-500">Carbohidratos</div>
+                            </div>
+                            <div className="bg-white rounded-lg p-2 border border-gray-200 text-center">
+                              <div className="text-sm font-bold text-orange-600">{comida.grasas}g</div>
+                              <div className="text-xs text-orange-500">Grasas</div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="text-sm text-gray-700 font-medium">
-                          {comida.nombre}
-                        </div>
-                        <div className="text-xs text-gray-600 mt-1">
-                          P: {comida.proteinas}g | C: {comida.carbohidratos}g | G: {comida.grasas}g
+                      ))}
+                      
+                      {/* Resumen nutricional del día */}
+                      <div className="bg-gradient-to-r from-purple-50 to-teal-50 rounded-lg p-4 border border-purple-200">
+                        <h6 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
+                          <Target className="h-4 w-4 text-purple-500" />
+                          Resumen Nutricional
+                        </h6>
+                        <div className="grid grid-cols-2 gap-3">
+                          <div className="text-center">
+                            <div className="text-lg font-bold text-purple-600">
+                              {selectedDayData.comidas.reduce((sum: number, c: any) => sum + (c.proteinas || 0), 0)}g
+                            </div>
+                            <div className="text-xs text-purple-500 font-medium">Proteínas totales</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-lg font-bold text-teal-600">
+                              {selectedDayData.comidas.reduce((sum: number, c: any) => sum + (c.carbohidratos || 0), 0)}g
+                            </div>
+                            <div className="text-xs text-teal-500 font-medium">Carbohidratos totales</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-lg font-bold text-orange-600">
+                              {selectedDayData.comidas.reduce((sum: number, c: any) => sum + (c.grasas || 0), 0)}g
+                            </div>
+                            <div className="text-xs text-orange-500 font-medium">Grasas totales</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-lg font-bold text-green-600">
+                              {Math.round((selectedDayData.totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100)}%
+                            </div>
+                            <div className="text-xs text-green-500 font-medium">Objetivo alcanzado</div>
+                          </div>
                         </div>
                       </div>
-                    ))}
-                  </div>
-                ) : (
-                  <div className="text-center py-8">
-                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                      <Utensils className="h-6 w-6 text-gray-400" />
                     </div>
-                    <p className="text-sm text-gray-600">
-                      Sin comidas programadas
-                    </p>
-                  </div>
-                )}
+                  ) : (
+                    <div className="text-center py-8">
+                      <div className="w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <Utensils className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <h5 className="font-bold text-gray-900 mb-2">Sin comidas programadas</h5>
+                      <p className="text-sm text-gray-600 leading-relaxed">
+                        Este día no tiene comidas asignadas en el plan nutricional base.
+                      </p>
+                    </div>
+                  )}
+                </div>
               </div>
             ) : (
-              <div className="text-center py-8">
-                <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <Calendar className="h-6 w-6 text-gray-400" />
+              <div className="text-center py-12">
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-100 to-teal-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Calendar className="h-8 w-8 text-purple-500" />
                 </div>
-                <h4 className="font-medium text-gray-900 mb-2">
+                <h4 className="font-bold text-gray-900 mb-2">
                   Selecciona un día
                 </h4>
-                <p className="text-sm text-gray-600">
-                  Haz clic en cualquier día del calendario para ver sus comidas programadas
+                <p className="text-sm text-gray-600 leading-relaxed px-4">
+                  Haz clic en cualquier día del calendario para ver el plan nutricional detallado y los macronutrientes.
                 </p>
+                <div className="mt-4 p-3 bg-gradient-to-r from-purple-50 to-teal-50 rounded-lg border border-purple-200 mx-4">
+                  <p className="text-xs text-purple-700 font-medium">
+                    💡 Los días con fondo verde tienen comidas programadas
+                  </p>
+                </div>
               </div>
             )}
           </div>
