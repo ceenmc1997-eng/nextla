@@ -3702,7 +3702,7 @@ export default function TrainerNutrition() {
 
         {/* Dialog para ver detalles - Diseño profesional y atractivo */}
         <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-          <DialogContent className="max-w-7xl max-h-[95vh] p-0 gap-0 overflow-hidden" hideCloseButton={true}>
+          <DialogContent className="max-w-6xl max-h-[95vh] p-0 gap-0 overflow-hidden" hideCloseButton={true}>
             {selectedDiet && (
               <div className="flex flex-col h-full bg-white">
                 {/* Header profesional con gradiente optimizado para móviles */}
@@ -3725,24 +3725,6 @@ export default function TrainerNutrition() {
                           <p className="text-white/90 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
                             {selectedDiet.descripcion}
                           </p>
-                          
-                          {/* Información de duración profesional */}
-                          <div className="mt-3 flex items-center gap-4 text-white/90">
-                            <div className="flex items-center gap-2">
-                              <Calendar className="h-4 w-4" />
-                              <span className="text-sm font-medium">
-                                Duración: {selectedDiet.duracionDias || 15} días
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4" />
-                              <span className="text-sm font-medium">
-                                {selectedDiet.duracionDias === 30 ? "Plan Mensual" : 
-                                 selectedDiet.duracionDias === 15 ? "Plan Quincenal" : 
-                                 "Plan Semanal"}
-                              </span>
-                            </div>
-                          </div>
                         </div>
                       </div>
                       <button
@@ -3754,7 +3736,7 @@ export default function TrainerNutrition() {
                     </div>
 
                     {/* Métricas principales con diseño profesional optimizado para móviles */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                       <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
                         <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
                           <Target className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
@@ -3768,9 +3750,13 @@ export default function TrainerNutrition() {
                           <Calendar className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                         </div>
                         <div className="text-lg sm:text-2xl font-bold text-white mb-1">
-                          {selectedDiet.duracionDias || 15}
+                          {new Set(
+                            selectedDiet.comidas ?
+                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                               JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
+                          ).size}/7
                         </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Días duración</div>
+                        <div className="text-white/80 text-xs sm:text-sm">Días completos</div>
                       </div>
 
                       <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
@@ -3781,23 +3767,6 @@ export default function TrainerNutrition() {
                           {selectedDiet.comidas ?
                             (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
                              JSON.parse(selectedDiet.comidas || '[]').length) : 0}
-                        </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Comidas base</div>
-                      </div>
-
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <TrendingUp className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
-                        </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
-                          {(() => {
-                            const duracion = selectedDiet.duracionDias || 15;
-                            const comidasBase = selectedDiet.comidas ?
-                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                               JSON.parse(selectedDiet.comidas || '[]').length) : 0;
-                            const multiplier = duracion === 30 ? 4 : duracion === 15 ? 3 : 1;
-                            return comidasBase * multiplier;
-                          })()}
                         </div>
                         <div className="text-white/80 text-xs sm:text-sm">Comidas totales</div>
                       </div>
@@ -3820,238 +3789,22 @@ export default function TrainerNutrition() {
                 </div>
 
                 {/* Contenido principal con scroll mejorado */}
-                <div className="flex-1 overflow-y-auto bg-gray-50" style={{
+                <div className="flex-1 overflow-y-auto p-6 bg-gray-50" style={{
                   WebkitOverflowScrolling: 'touch',
                   overscrollBehavior: 'contain'
                 }}>
-                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-6 max-w-7xl mx-auto">
-                    {/* Columna izquierda: Calendario en tiempo real */}
-                    <div className="lg:col-span-1 space-y-6">
-                      {/* Calendario del mes actual */}
-                      <Card className="shadow-xl border-0 overflow-hidden">
-                        <div className="bg-gradient-to-r from-purple-500 to-teal-400 p-4 text-white">
-                          <h3 className="text-lg font-bold flex items-center gap-2">
-                            <Calendar className="h-5 w-5" />
-                            Calendario del Plan
-                          </h3>
-                          <p className="text-white/90 text-sm">
-                            {(() => {
-                              const now = new Date();
-                              return now.toLocaleDateString('es-ES', { 
-                                month: 'long', 
-                                year: 'numeric' 
-                              });
-                            })()}
-                          </p>
-                        </div>
-                        <CardContent className="p-0">
-                          <div className="p-4">
-                            {(() => {
-                              const now = new Date();
-                              const year = now.getFullYear();
-                              const month = now.getMonth();
-                              const firstDay = new Date(year, month, 1);
-                              const lastDay = new Date(year, month + 1, 0);
-                              const startDate = new Date(firstDay);
-                              startDate.setDate(startDate.getDate() - firstDay.getDay());
-                              
-                              const days = [];
-                              const currentDate = new Date(startDate);
-                              
-                              // Generar todas las fechas del calendario
-                              for (let i = 0; i < 42; i++) {
-                                days.push(new Date(currentDate));
-                                currentDate.setDate(currentDate.getDate() + 1);
-                              }
-                              
-                              const duracion = selectedDiet.duracionDias || 15;
-                              const planStartDate = new Date(); // Fecha de inicio del plan (hoy por ejemplo)
-                              
-                              return (
-                                <div>
-                                  {/* Encabezados de días */}
-                                  <div className="grid grid-cols-7 gap-1 mb-2">
-                                    {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day) => (
-                                      <div key={day} className="text-center text-xs font-medium text-gray-500 py-2">
-                                        {day}
-                                      </div>
-                                    ))}
-                                  </div>
-                                  
-                                  {/* Grid de días */}
-                                  <div className="grid grid-cols-7 gap-1">
-                                    {days.map((day, index) => {
-                                      const isCurrentMonth = day.getMonth() === month;
-                                      const isToday = day.toDateString() === now.toDateString();
-                                      const dayOfMonth = day.getDate();
-                                      
-                                      // Determinar si este día tiene plan nutricional
-                                      const daysSinceStart = Math.floor((day - planStartDate) / (1000 * 60 * 60 * 24));
-                                      const hasPlan = daysSinceStart >= 0 && daysSinceStart < duracion;
-                                      
-                                      // Para planes de 15 días, solo días laborales
-                                      const isWeekday = day.getDay() >= 1 && day.getDay() <= 5;
-                                      const showPlan = hasPlan && (duracion === 30 || isWeekday);
-                                      
-                                      return (
-                                        <div
-                                          key={index}
-                                          className={`relative h-8 w-8 flex items-center justify-center text-xs rounded transition-all ${
-                                            !isCurrentMonth 
-                                              ? 'text-gray-300'
-                                              : isToday
-                                                ? 'bg-purple-500 text-white font-bold shadow-lg'
-                                                : showPlan
-                                                  ? 'bg-gradient-to-br from-green-100 to-green-200 text-green-800 font-medium border border-green-300'
-                                                  : 'text-gray-700 hover:bg-gray-100'
-                                          }`}
-                                        >
-                                          {dayOfMonth}
-                                          {showPlan && (
-                                            <div className="absolute -top-1 -right-1 w-2 h-2 bg-green-500 rounded-full border border-white"></div>
-                                          )}
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                  
-                                  {/* Leyenda */}
-                                  <div className="mt-4 space-y-2 text-xs">
-                                    <div className="flex items-center gap-2">
-                                      <div className="w-3 h-3 bg-purple-500 rounded"></div>
-                                      <span className="text-gray-600">Hoy</span>
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                      <div className="w-3 h-3 bg-gradient-to-br from-green-100 to-green-200 border border-green-300 rounded"></div>
-                                      <span className="text-gray-600">Días con plan nutricional</span>
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })()}
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      {/* Preview rápido de estadísticas */}
-                      <Card className="shadow-lg border-0">
-                        <CardContent className="p-4">
-                          <h4 className="font-bold text-gray-900 mb-3 flex items-center gap-2">
-                            <TrendingUp className="h-4 w-4 text-purple-500" />
-                            Resumen del Plan
-                          </h4>
-                          <div className="space-y-3">
-                            <div className="flex justify-between">
-                              <span className="text-sm text-gray-600">Duración total:</span>
-                              <span className="font-medium">{selectedDiet.duracionDias || 15} días</span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-sm text-gray-600">Tipo de plan:</span>
-                              <span className="font-medium">
-                                {selectedDiet.duracionDias === 30 ? "Mensual" : 
-                                 selectedDiet.duracionDias === 15 ? "Quincenal" : "Semanal"}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-sm text-gray-600">Patrón semanal:</span>
-                              <span className="font-medium">
-                                {selectedDiet.duracionDias === 30 ? "7 días (L-D)" : "5 días (L-V)"}
-                              </span>
-                            </div>
-                            <div className="flex justify-between">
-                              <span className="text-sm text-gray-600">Repeticiones:</span>
-                              <span className="font-medium">
-                                {selectedDiet.duracionDias === 30 ? "4 semanas" : "3 semanas"}
-                              </span>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
+                  <div className="max-w-5xl mx-auto">
+                    {/* Título de sección con diseño elegante */}
+                    <div className="flex items-center gap-3 mb-6">
+                      <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
+                        <Calendar className="h-4 w-4 text-white" />
+                      </div>
+                      <h3 className="text-xl font-bold text-gray-900">Plan Semanal Detallado</h3>
+                      <div className="flex-1 h-px bg-gradient-to-r from-gray-300 to-transparent"></div>
                     </div>
 
-                    {/* Columna derecha: Plan detallado */}
-                    <div className="lg:col-span-2 space-y-6">
-                      {/* Título de sección con diseño elegante */}
-                      <div className="flex items-center gap-3 mb-6">
-                        <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
-                          <Utensils className="h-4 w-4 text-white" />
-                        </div>
-                        <h3 className="text-xl font-bold text-gray-900">Plan Nutricional Detallado</h3>
-                        <div className="flex-1 h-px bg-gradient-to-r from-gray-300 to-transparent"></div>
-                      </div>
-
-                      {/* Preview de aplicación del plan según duración */}
-                      <Card className="shadow-lg border-0 bg-gradient-to-br from-blue-50 to-indigo-50 border-blue-200">
-                        <CardContent className="p-6">
-                          <h4 className="font-bold text-blue-900 mb-4 flex items-center gap-2">
-                            <Calendar className="h-5 w-5" />
-                            Proyección del Plan de {selectedDiet.duracionDias || 15} Días
-                          </h4>
-                          <div className="space-y-4">
-                            {selectedDiet.duracionDias === 30 ? (
-                              <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                                {[1, 2, 3, 4].map((semana) => (
-                                  <div key={semana} className="bg-white rounded-lg p-3 border border-blue-200">
-                                    <div className="text-center">
-                                      <div className="text-lg font-bold text-blue-700 mb-1">Semana {semana}</div>
-                                      <div className="text-sm text-blue-600 mb-2">Días {(semana-1)*7 + 1}-{semana*7}</div>
-                                      <div className="flex justify-center gap-1">
-                                        {["L", "M", "X", "J", "V", "S", "D"].map((dia, index) => (
-                                          <div key={index} className="w-5 h-5 bg-blue-100 rounded text-xs flex items-center justify-center text-blue-700 font-medium">
-                                            {dia}
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                {[1, 2, 3].map((semana) => (
-                                  <div key={semana} className="bg-white rounded-lg p-3 border border-blue-200">
-                                    <div className="text-center">
-                                      <div className="text-lg font-bold text-blue-700 mb-1">Semana {semana}</div>
-                                      <div className="text-sm text-blue-600 mb-2">Días {(semana-1)*5 + 1}-{semana*5}</div>
-                                      <div className="flex justify-center gap-1 mb-1">
-                                        {["L", "M", "X", "J", "V"].map((dia, index) => (
-                                          <div key={index} className="w-5 h-5 bg-blue-100 rounded text-xs flex items-center justify-center text-blue-700 font-medium">
-                                            {dia}
-                                          </div>
-                                        ))}
-                                      </div>
-                                      <div className="flex justify-center gap-1">
-                                        {["S", "D"].map((dia, index) => (
-                                          <div key={index} className="w-5 h-5 bg-gray-100 rounded text-xs flex items-center justify-center text-gray-400 font-medium opacity-50">
-                                            {dia}
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                            
-                            <div className="bg-white rounded-lg p-4 border border-blue-200">
-                              <p className="text-sm text-blue-800">
-                                <span className="font-medium">📋 Aplicación automática:</span> El plan semanal base se repetirá automáticamente durante {selectedDiet.duracionDias === 30 ? "las 4 semanas completas (30 días)" : "los 15 días laborales (3 semanas, L-V)"}. 
-                                Cada usuario recibirá exactamente {(() => {
-                                  const duracion = selectedDiet.duracionDias || 15;
-                                  const comidasBase = selectedDiet.comidas ?
-                                    (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                                     JSON.parse(selectedDiet.comidas || '[]').length) : 0;
-                                  const multiplier = duracion === 30 ? 4 : 3;
-                                  return comidasBase * multiplier;
-                                })()} comidas programadas.
-                              </p>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
-
-                      {/* Grid de días de la semana con diseño moderno - Solo días con comidas */}
-                      <div className="space-y-6">
+                    {/* Grid de días de la semana con diseño moderno - Solo días con comidas */}
+                    <div className="space-y-6">
                       {diasSemana.filter((dia) => {
                         // Filtrar solo días que tienen comidas programadas
                         const comidasDelDia = selectedDiet.comidas ?
