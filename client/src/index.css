@@ -16,7 +16,7 @@
   [data-radix-popper-content-wrapper] {
     z-index: 60 !important;
   }
-  
+
   .dialog-content-mobile {
     position: fixed !important;
     top: 0 !important;
@@ -256,7 +256,7 @@
     .safe-area-top {
       padding-top: max(env(safe-area-inset-top), 16px) !important;
     }
-    
+
     .safe-area-bottom {
       padding-bottom: max(env(safe-area-inset-bottom), 16px) !important;
     }
@@ -401,46 +401,46 @@
   .diet-card-header {
     padding: 16px !important;
   }
-  
+
   .diet-stats-grid {
     grid-template-columns: repeat(2, 1fr) !important;
     gap: 8px !important;
   }
-  
+
   .diet-stat-item {
     padding: 8px !important;
     text-align: center;
   }
-  
+
   .diet-stat-value {
     font-size: 14px !important;
     font-weight: 700;
   }
-  
+
   .diet-stat-label {
     font-size: 10px !important;
     opacity: 0.8;
   }
-  
+
   .diet-card-content {
     padding: 12px !important;
   }
-  
+
   .diet-card-title {
     font-size: 16px !important;
     line-height: 1.3 !important;
   }
-  
+
   .diet-card-description {
     font-size: 12px !important;
     line-height: 1.4 !important;
   }
-  
+
   .diet-duration-badge {
     min-width: 50px !important;
     padding: 8px 12px !important;
   }
-  
+
   .diet-progress-bar {
     height: 6px !important;
     border-radius: 3px !important;
@@ -801,7 +801,7 @@
       margin: 0 !important;
       border-radius: 0 !important;
     }
-    
+
     /* Better scroll behavior for mobile dialogs */
     [data-radix-dialog-content] .flex-1.overflow-y-auto {
       overflow-y: auto !important;
@@ -973,3 +973,31 @@
       max-width: 56rem !important;
     }
   }
+
+/* Estilos para el modal de detalles de dieta */
+.modal-details-container {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+/* Clases para truncado de texto */
+.line-clamp-1 {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

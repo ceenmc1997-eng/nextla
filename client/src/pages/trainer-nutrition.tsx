@@ -1883,9 +1883,19 @@ export default function TrainerNutrition() {
 
                           {/* Contenido del cuerpo optimizado para móvil */}
                           <div className="nutrition-card-body-mobile">
-                            {/* Descripción truncada */}
-                            <div className="nutrition-description-mobile">
-                              {dieta.descripcion}
+                            {/* Descripción truncada con tooltip */}
+                            <div className="nutrition-description-mobile group relative">
+                              <div className="line-clamp-2 text-sm text-gray-600 leading-relaxed">
+                                {dieta.descripcion}
+                              </div>
+                              {dieta.descripcion && dieta.descripcion.length > 80 && (
+                                <div className="absolute bottom-full left-0 right-0 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs rounded-lg px-3 py-2 whitespace-normal z-10 shadow-lg pointer-events-none">
+                                  <div className="max-h-32 overflow-y-auto">
+                                    {dieta.descripcion}
+                                  </div>
+                                  <div className="absolute top-full left-4 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+                                </div>
+                              )}
                             </div>
 
                             {/* Métricas compactas */}
