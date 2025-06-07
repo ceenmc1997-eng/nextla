@@ -3747,54 +3747,7 @@ export default function TrainerNutrition() {
                           </div>
                         )}
 
-                        {/* Fechas opcionales */}
-                        <div className="grid grid-cols-2 gap-4">
-                          <FormField
-                            control={assignForm.control}
-                            name="fechaInicio"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                  <Calendar className="h-4 w-4 text-gray-500" />
-                                  Fecha de Inicio (Opcional)
-                                </FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="date"
-                                    className="border-gray-200 focus:border-purple-500 focus:ring-purple-500"
-                                    {...field}
-                                    value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
-                                    onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={assignForm.control}
-                            name="fechaFin"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                  <Calendar className="h-4 w-4 text-gray-500" />
-                                  Fecha de Finalización (Opcional)
-                                </FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="date"
-                                    className="border-gray-200 focus:border-purple-500 focus:ring-purple-500"
-                                    {...field}
-                                    value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
-                                    onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
+                        
 
                         {/* Resumen de asignación simplificado */}
                         {selectedUsers.length > 0 && (
@@ -3850,9 +3803,7 @@ export default function TrainerNutrition() {
                             credentials: "include",
                             body: JSON.stringify({
                               usuarioId,
-                              dietaId: selectedDiet?.id,
-                              fechaInicio: assignForm.getValues().fechaInicio,
-                              fechaFin: assignForm.getValues().fechaFin
+                              dietaId: selectedDiet?.id
                             })
                           })
                         );
