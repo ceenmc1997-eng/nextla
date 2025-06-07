@@ -3435,6 +3435,7 @@ export default function TrainerNutrition() {
             </div>
           </DialogContent>
         </Dialog>
+      </div>
 
         {/* Dialog de confirmación para eliminar dieta - Diseño profesional */}
         <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
