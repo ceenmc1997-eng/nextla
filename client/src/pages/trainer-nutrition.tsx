@@ -62,6 +62,511 @@ const comidaSchema = z.object({
   dia: z.number().min(1).max(7) // Día de la semana (1-7)
 });
 
+// Componente para vista de calendario en tiempo real
+function CalendarView({ selectedDiet }: { selectedDiet: any }) {
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const [currentMonth, setCurrentMonth] = useState(new Date());
+  
+  const duracion = selectedDiet.duracionDias || 7;
+  const comidas = selectedDiet.comidas ?
+    (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+     JSON.parse(selectedDiet.comidas || '[]')) : [];
+
+  // Generar calendario completo según duración
+  const generateCalendarDays = () => {
+    const today = new Date();
+    const startDate = new Date(today);
+    const days = [];
+    
+    for (let i = 0; i < duracion; i++) {
+      const currentDate = new Date(startDate);
+      currentDate.setDate(startDate.getDate() + i);
+      
+      // Calcular día de la semana para el plan base (1-7)
+      const dayOfWeek = ((i % 7) + 1);
+      const dayComidas = comidas.filter((c: any) => c.dia === dayOfWeek);
+      
+      days.push({
+        date: currentDate,
+        dayNumber: i + 1,
+        dayOfWeek,
+        comidas: dayComidas,
+        totalCalorias: dayComidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0)
+      });
+    }
+    
+    return days;
+  };
+
+  const calendarDays = generateCalendarDays();
+  const selectedDayData = selectedDay ? calendarDays.find(d => d.dayNumber === selectedDay) : null;
+
+  return (
+    <div className="space-y-6">
+      {/* Header del calendario */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
+            <Calendar className="h-5 w-5 text-purple-500" />
+            Calendario Nutricional - {duracion} Días
+          </h3>
+          <p className="text-sm text-gray-600 mt-1">
+            {duracion === 30 ? "Plan mensual completo con 4 semanas" :
+             duracion === 15 ? "Plan quincenal con 3 semanas laborales" :
+             "Plan semanal básico"}
+          </p>
+        </div>
+        <div className="text-right">
+          <div className="text-sm text-gray-500">Inicio simulado</div>
+          <div className="text-lg font-semibold text-gray-900">
+            {new Date().toLocaleDateString('es-ES', { 
+              day: 'numeric', 
+              month: 'short', 
+              year: 'numeric' 
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* Estadísticas del plan */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        <div className="bg-white rounded-xl p-4 border border-gray-200 text-center">
+          <div className="text-2xl font-bold text-purple-600">{duracion}</div>
+          <div className="text-sm text-gray-600">Días totales</div>
+        </div>
+        <div className="bg-white rounded-xl p-4 border border-gray-200 text-center">
+          <div className="text-2xl font-bold text-green-600">
+            {calendarDays.filter(d => d.comidas.length > 0).length}
+          </div>
+          <div className="text-sm text-gray-600">Días programados</div>
+        </div>
+        <div className="bg-white rounded-xl p-4 border border-gray-200 text-center">
+          <div className="text-2xl font-bold text-blue-600">
+            {calendarDays.reduce((sum, d) => sum + d.comidas.length, 0)}
+          </div>
+          <div className="text-sm text-gray-600">Comidas totales</div>
+        </div>
+        <div className="bg-white rounded-xl p-4 border border-gray-200 text-center">
+          <div className="text-2xl font-bold text-orange-600">
+            {Math.round(calendarDays.reduce((sum, d) => sum + d.totalCalorias, 0) / duracion) || 0}
+          </div>
+          <div className="text-sm text-gray-600">Cal promedio/día</div>
+        </div>
+      </div>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Calendario principal */}
+        <div className="lg:col-span-2">
+          <div className="bg-white rounded-xl border border-gray-200 p-6">
+            <div className="mb-4">
+              <h4 className="font-semibold text-gray-900 mb-2">Cronograma del Plan</h4>
+              <div className="flex items-center gap-4 text-sm text-gray-600">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  <span>Día con comidas</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
+                  <span>Día sin programar</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+                  <span>Día seleccionado</span>
+                </div>
+              </div>
+            </div>
+            
+            {/* Grid del calendario */}
+            <div className="grid grid-cols-7 gap-2 mb-4">
+              {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day) => (
+                <div key={day} className="text-center text-xs font-medium text-gray-500 py-2">
+                  {day}
+                </div>
+              ))}
+            </div>
+            
+            <div className="grid grid-cols-7 gap-2">
+              {calendarDays.map((day) => {
+                const isSelected = selectedDay === day.dayNumber;
+                const hasComidas = day.comidas.length > 0;
+                const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
+                
+                return (
+                  <button
+                    key={day.dayNumber}
+                    onClick={() => setSelectedDay(isSelected ? null : day.dayNumber)}
+                    className={`relative p-3 rounded-lg border-2 transition-all duration-200 text-left ${
+                      isSelected 
+                        ? 'border-purple-500 bg-purple-50' 
+                        : hasComidas 
+                          ? 'border-green-200 bg-green-50 hover:border-green-300' 
+                          : 'border-gray-200 bg-gray-50 hover:border-gray-300'
+                    }`}
+                  >
+                    {/* Indicador de día */}
+                    <div className={`text-xs font-medium mb-1 ${
+                      isSelected ? 'text-purple-700' : 
+                      hasComidas ? 'text-green-700' : 
+                      'text-gray-600'
+                    }`}>
+                      Día {day.dayNumber}
+                    </div>
+                    
+                    {/* Fecha */}
+                    <div className="text-xs text-gray-500 mb-2">
+                      {day.date.toLocaleDateString('es-ES', { 
+                        day: 'numeric', 
+                        month: 'short' 
+                      })}
+                    </div>
+                    
+                    {/* Día de la semana */}
+                    <div className={`text-xs font-medium mb-1 ${
+                      isWeekend ? 'text-orange-600' : 'text-gray-700'
+                    }`}>
+                      {day.date.toLocaleDateString('es-ES', { weekday: 'short' })}
+                    </div>
+                    
+                    {/* Indicadores de comidas */}
+                    <div className="flex flex-wrap gap-1">
+                      {hasComidas ? (
+                        day.comidas.map((comida: any, index: number) => (
+                          <div
+                            key={index}
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              comida.tipo === 'desayuno' ? 'bg-yellow-400' :
+                              comida.tipo === 'almuerzo' ? 'bg-orange-400' :
+                              comida.tipo === 'merienda' ? 'bg-pink-400' :
+                              'bg-blue-400'
+                            }`}
+                            title={`${comida.tipo}: ${comida.nombre}`}
+                          />
+                        ))
+                      ) : (
+                        <div className="w-1.5 h-1.5 rounded-full bg-gray-300" />
+                      )}
+                    </div>
+                    
+                    {/* Calorías */}
+                    {hasComidas && (
+                      <div className="text-xs font-medium text-gray-600 mt-1">
+                        {day.totalCalorias} cal
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Panel de detalles del día seleccionado */}
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-xl border border-gray-200 p-6 sticky top-6">
+            {selectedDayData ? (
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="font-semibold text-gray-900">
+                    Día {selectedDayData.dayNumber}
+                  </h4>
+                  <button
+                    onClick={() => setSelectedDay(null)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+                
+                <div className="mb-4">
+                  <div className="text-sm text-gray-600">
+                    {selectedDayData.date.toLocaleDateString('es-ES', { 
+                      weekday: 'long',
+                      day: 'numeric', 
+                      month: 'long',
+                      year: 'numeric'
+                    })}
+                  </div>
+                  <div className="text-lg font-semibold text-gray-900">
+                    {selectedDayData.totalCalorias} calorías
+                  </div>
+                  <div className="text-sm text-gray-500">
+                    {Math.round((selectedDayData.totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100)}% del objetivo
+                  </div>
+                </div>
+
+                {selectedDayData.comidas.length > 0 ? (
+                  <div className="space-y-3">
+                    <h5 className="font-medium text-gray-900">Comidas programadas</h5>
+                    {selectedDayData.comidas.map((comida: any, index: number) => (
+                      <div key={index} className="p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center justify-between mb-2">
+                          <span className="font-medium text-gray-900 capitalize">
+                            {comida.tipo}
+                          </span>
+                          <span className="text-sm text-gray-600">
+                            {comida.calorias} cal
+                          </span>
+                        </div>
+                        <div className="text-sm text-gray-700 font-medium">
+                          {comida.nombre}
+                        </div>
+                        <div className="text-xs text-gray-600 mt-1">
+                          P: {comida.proteinas}g | C: {comida.carbohidratos}g | G: {comida.grasas}g
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Utensils className="h-6 w-6 text-gray-400" />
+                    </div>
+                    <p className="text-sm text-gray-600">
+                      Sin comidas programadas
+                    </p>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="text-center py-8">
+                <div className="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <Calendar className="h-6 w-6 text-gray-400" />
+                </div>
+                <h4 className="font-medium text-gray-900 mb-2">
+                  Selecciona un día
+                </h4>
+                <p className="text-sm text-gray-600">
+                  Haz clic en cualquier día del calendario para ver sus comidas programadas
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Componente para vista semanal
+function WeeklyView({ selectedDiet }: { selectedDiet: any }) {
+  const comidas = selectedDiet.comidas ?
+    (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+     JSON.parse(selectedDiet.comidas || '[]')) : [];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
+          <Activity className="h-4 w-4 text-white" />
+        </div>
+        <h3 className="text-xl font-bold text-gray-900">Vista Semanal Base</h3>
+        <div className="flex-1 h-px bg-gradient-to-r from-gray-300 to-transparent"></div>
+      </div>
+
+      <div className="space-y-6">
+        {diasSemana.filter((dia) => {
+          const comidasDelDia = comidas.filter((c: any) => c.dia === dia.id);
+          return comidasDelDia.length > 0;
+        }).map((dia) => {
+          const comidasDelDia = comidas.filter((c: any) => c.dia === dia.id);
+          const totalCalorias = comidasDelDia.reduce((total: number, c: any) => total + (c.calorias || 0), 0);
+          const porcentajeObjetivo = Math.round((totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100);
+
+          return (
+            <Card key={dia.id} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
+                      <span className="text-white font-bold text-sm">{dia.id}</span>
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-gray-900 text-lg">{dia.nombre}</h4>
+                      <div className="flex items-center gap-2 text-sm text-gray-600">
+                        <span>{comidasDelDia.length} comidas programadas</span>
+                        <span>•</span>
+                        <span className={`font-medium ${
+                          porcentajeObjetivo >= 90 && porcentajeObjetivo <= 110 ? 'text-green-600' : 
+                          porcentajeObjetivo < 90 ? 'text-amber-600' : 'text-red-600'
+                        }`}>
+                          {porcentajeObjetivo}% del objetivo
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-2xl font-bold text-gray-900">{totalCalorias}</div>
+                    <div className="text-sm text-gray-600">calorías</div>
+                  </div>
+                </div>
+              </div>
+              <CardContent className="p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  {tiposComida.map((tipo) => {
+                    const comida = comidasDelDia.find((c: any) => c.tipo === tipo);
+                    const iconoComida = {
+                      desayuno: "🌅",
+                      almuerzo: "🌞", 
+                      merienda: "🥨",
+                      cena: "🌙"
+                    }[tipo];
+
+                    return (
+                      <div 
+                        key={tipo} 
+                        className={`relative p-4 rounded-xl border-2 transition-all duration-200 ${
+                          comida 
+                            ? "bg-white border-purple-200 hover:border-purple-300 hover:shadow-md" 
+                            : "bg-gray-50 border-gray-200 border-dashed"
+                        }`}
+                      >
+                        <div className="absolute top-2 right-2 text-lg opacity-60">
+                          {iconoComida}
+                        </div>
+                        <div className="mb-3">
+                          <h6 className="font-semibold text-gray-900 capitalize mb-1 flex items-center gap-2">
+                            <div className={`w-2 h-2 rounded-full ${
+                              comida ? 'bg-green-500' : 'bg-gray-300'
+                            }`}></div>
+                            {tipo}
+                          </h6>
+                        </div>
+                        {comida ? (
+                          <div className="space-y-3">
+                            <div>
+                              <p className="font-medium text-gray-900 line-clamp-2">{comida.nombre}</p>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 text-xs">
+                              <div className="bg-purple-50 rounded-lg p-2 text-center">
+                                <div className="font-bold text-purple-700">{comida.calorias}</div>
+                                <div className="text-purple-600">cal</div>
+                              </div>
+                              <div className="bg-blue-50 rounded-lg p-2 text-center">
+                                <div className="font-bold text-blue-700">{comida.proteinas}g</div>
+                                <div className="text-blue-600">prot</div>
+                              </div>
+                              <div className="bg-green-50 rounded-lg p-2 text-center">
+                                <div className="font-bold text-green-700">{comida.carbohidratos}g</div>
+                                <div className="text-green-600">carb</div>
+                              </div>
+                              <div className="bg-orange-50 rounded-lg p-2 text-center">
+                                <div className="font-bold text-orange-700">{comida.grasas}g</div>
+                                <div className="text-orange-600">gras</div>
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-center py-6">
+                            <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-2">
+                              <Utensils className="h-4 w-4 text-gray-400" />
+                            </div>
+                            <p className="text-xs text-gray-500">Sin programar</p>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// Componente para vista detallada
+function DetailedView({ selectedDiet }: { selectedDiet: any }) {
+  const comidas = selectedDiet.comidas ?
+    (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+     JSON.parse(selectedDiet.comidas || '[]')) : [];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
+          <Eye className="h-4 w-4 text-white" />
+        </div>
+        <h3 className="text-xl font-bold text-gray-900">Vista Detallada Completa</h3>
+        <div className="flex-1 h-px bg-gradient-to-r from-gray-300 to-transparent"></div>
+      </div>
+
+      <div className="space-y-4">
+        {comidas.map((comida: any, index: number) => {
+          const diaInfo = diasSemana.find(d => d.id === comida.dia);
+          const iconoComida = {
+            desayuno: "🌅",
+            almuerzo: "🌞", 
+            merienda: "🥨",
+            cena: "🌙"
+          }[comida.tipo];
+
+          return (
+            <Card key={index} className="overflow-hidden">
+              <CardContent className="p-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-teal-400 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <span className="text-white text-lg">{iconoComida}</span>
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-3 mb-2">
+                      <h4 className="font-bold text-gray-900">{comida.nombre}</h4>
+                      <Badge variant="outline" className="capitalize">
+                        {diaInfo?.nombre} - {comida.tipo}
+                      </Badge>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-purple-600">{comida.calorias}</div>
+                        <div className="text-xs text-gray-600">Calorías</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-blue-600">{comida.proteinas}g</div>
+                        <div className="text-xs text-gray-600">Proteínas</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-green-600">{comida.carbohidratos}g</div>
+                        <div className="text-xs text-gray-600">Carbohidratos</div>
+                      </div>
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-orange-600">{comida.grasas}g</div>
+                        <div className="text-xs text-gray-600">Grasas</div>
+                      </div>
+                    </div>
+
+                    {comida.ingredientes && comida.ingredientes.length > 0 && (
+                      <div className="mb-3">
+                        <h5 className="font-medium text-gray-900 mb-2">Ingredientes:</h5>
+                        <p className="text-sm text-gray-700">
+                          {Array.isArray(comida.ingredientes) 
+                            ? comida.ingredientes.join(", ")
+                            : comida.ingredientes
+                          }
+                        </p>
+                      </div>
+                    )}
+
+                    {comida.instrucciones && (
+                      <div>
+                        <h5 className="font-medium text-gray-900 mb-2">Preparación:</h5>
+                        <p className="text-sm text-gray-700 leading-relaxed">
+                          {comida.instrucciones}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // Schema para asignación de dieta
 const asignacionSchema = z.object({
   usuarioId: z.number(),
@@ -3702,7 +4207,7 @@ export default function TrainerNutrition() {
 
         {/* Dialog para ver detalles - Diseño profesional y atractivo */}
         <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-          <DialogContent className="max-w-6xl max-h-[95vh] p-0 gap-0 overflow-hidden" hideCloseButton={true}>
+          <DialogContent className="max-w-7xl max-h-[95vh] p-0 gap-0 overflow-hidden" hideCloseButton={true}>
             {selectedDiet && (
               <div className="flex flex-col h-full bg-white">
                 {/* Header profesional con gradiente optimizado para móviles */}
@@ -3725,6 +4230,16 @@ export default function TrainerNutrition() {
                           <p className="text-white/90 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
                             {selectedDiet.descripcion}
                           </p>
+                          <div className="mt-2 flex items-center gap-2">
+                            <div className="bg-white/20 px-2 py-1 rounded-full text-xs font-medium">
+                              📅 Plan de {selectedDiet.duracionDias || 7} días
+                            </div>
+                            <div className="bg-white/20 px-2 py-1 rounded-full text-xs font-medium">
+                              {selectedDiet.duracionDias === 30 ? "4 semanas completas" : 
+                               selectedDiet.duracionDias === 15 ? "3 semanas laborales" : 
+                               "Plan semanal"}
+                            </div>
+                          </div>
                         </div>
                       </div>
                       <button
@@ -3736,7 +4251,7 @@ export default function TrainerNutrition() {
                     </div>
 
                     {/* Métricas principales con diseño profesional optimizado para móviles */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-4">
                       <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
                         <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
                           <Target className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
@@ -3750,13 +4265,23 @@ export default function TrainerNutrition() {
                           <Calendar className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                         </div>
                         <div className="text-lg sm:text-2xl font-bold text-white mb-1">
+                          {selectedDiet.duracionDias || 7}
+                        </div>
+                        <div className="text-white/80 text-xs sm:text-sm">Días totales</div>
+                      </div>
+
+                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
+                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
+                          <Activity className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
+                        </div>
+                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
                           {new Set(
                             selectedDiet.comidas ?
                               (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
                                JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
-                          ).size}/7
+                          ).size}
                         </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Días completos</div>
+                        <div className="text-white/80 text-xs sm:text-sm">Días únicos</div>
                       </div>
 
                       <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
@@ -3768,234 +4293,66 @@ export default function TrainerNutrition() {
                             (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
                              JSON.parse(selectedDiet.comidas || '[]').length) : 0}
                         </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Comidas totales</div>
+                        <div className="text-white/80 text-xs sm:text-sm">Comidas base</div>
                       </div>
 
                       <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
                         <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <CheckCircle className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
+                          <TrendingUp className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
                         </div>
                         <div className="text-lg sm:text-2xl font-bold text-white mb-1">
-                          {Math.round((new Set(
-                            selectedDiet.comidas ?
+                          {(() => {
+                            const comidas = selectedDiet.comidas ?
                               (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
-                               JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
-                          ).size / 7) * 100)}%
+                               JSON.parse(selectedDiet.comidas || '[]')) : [];
+                            const duracion = selectedDiet.duracionDias || 7;
+                            return comidas.length * (duracion === 30 ? 4 : duracion === 15 ? 3 : 1);
+                          })()}
                         </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Completitud</div>
+                        <div className="text-white/80 text-xs sm:text-sm">Comidas totales</div>
                       </div>
                     </div>
                   </div>
                 </div>
 
                 {/* Contenido principal con scroll mejorado */}
-                <div className="flex-1 overflow-y-auto p-6 bg-gray-50" style={{
+                <div className="flex-1 overflow-y-auto bg-gray-50" style={{
                   WebkitOverflowScrolling: 'touch',
                   overscrollBehavior: 'contain'
                 }}>
-                  <div className="max-w-5xl mx-auto">
-                    {/* Título de sección con diseño elegante */}
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
-                        <Calendar className="h-4 w-4 text-white" />
-                      </div>
-                      <h3 className="text-xl font-bold text-gray-900">Plan Semanal Detallado</h3>
-                      <div className="flex-1 h-px bg-gradient-to-r from-gray-300 to-transparent"></div>
+                  <Tabs defaultValue="calendar" className="h-full flex flex-col">
+                    <div className="border-b bg-white px-6 pt-4">
+                      <TabsList className="grid w-full grid-cols-3 max-w-md">
+                        <TabsTrigger value="calendar" className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4" />
+                          <span className="hidden sm:inline">Calendario</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="weekly" className="flex items-center gap-2">
+                          <Activity className="h-4 w-4" />
+                          <span className="hidden sm:inline">Semanal</span>
+                        </TabsTrigger>
+                        <TabsTrigger value="detailed" className="flex items-center gap-2">
+                          <Eye className="h-4 w-4" />
+                          <span className="hidden sm:inline">Detallado</span>
+                        </TabsTrigger>
+                      </TabsList>
                     </div>
 
-                    {/* Grid de días de la semana con diseño moderno - Solo días con comidas */}
-                    <div className="space-y-6">
-                      {diasSemana.filter((dia) => {
-                        // Filtrar solo días que tienen comidas programadas
-                        const comidasDelDia = selectedDiet.comidas ?
-                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
-                           JSON.parse(selectedDiet.comidas || '[]')).filter((c: any) => c.dia === dia.id) : [];
-                        return comidasDelDia.length > 0;
-                      }).map((dia) => {
-                        const comidasDelDia = selectedDiet.comidas ?
-                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
-                           JSON.parse(selectedDiet.comidas || '[]')).filter((c: any) => c.dia === dia.id) : [];
+                    {/* Vista Calendario - Nueva funcionalidad principal */}
+                    <TabsContent value="calendar" className="flex-1 p-6 mt-0">
+                      <CalendarView selectedDiet={selectedDiet} />
+                    </TabsContent>
 
-                        const totalCalorias = comidasDelDia.reduce((total: number, c: any) => total + (c.calorias || 0), 0);
-                        const porcentajeObjetivo = Math.round((totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100);
+                    {/* Vista Semanal - Vista original mejorada */}
+                    <TabsContent value="weekly" className="flex-1 p-6 mt-0">
+                      <WeeklyView selectedDiet={selectedDiet} />
+                    </TabsContent>
 
-                        return (
-                          <Card key={dia.id} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300">
-                            {/* Header del día con gradiente sutil */}
-                            <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 p-4">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-3">
-                                  <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
-                                    <span className="text-white font-bold text-sm">{dia.id}</span>
-                                  </div>
-                                  <div>
-                                    <h4 className="font-bold text-gray-900 text-lg">{dia.nombre}</h4>
-                                    <div className="flex items-center gap-2 text-sm text-gray-600">
-                                      <span>{comidasDelDia.length} comidas programadas</span>
-                                      {totalCalorias > 0 && (
-                                        <>
-                                          <span>•</span>
-                                          <span className={`font-medium ${
-                                            porcentajeObjetivo >= 90 && porcentajeObjetivo <= 110 ? 'text-green-600' : 
-                                            porcentajeObjetivo < 90 ? 'text-amber-600' : 'text-red-600'
-                                          }`}>
-                                            {porcentajeObjetivo}% del objetivo
-                                          </span>
-                                        </>
-                                      )}
-                                    </div>
-                                  </div>
-                                </div>
-
-                                <div className="text-right">
-                                  <div className="text-2xl font-bold text-gray-900">{totalCalorias}</div>
-                                  <div className="text-sm text-gray-600">calorías</div>
-                                  {totalCalorias > 0 && (
-                                    <div className="w-16 h-1 bg-gray-200 rounded-full mt-2 overflow-hidden">
-                                      <div 
-                                        className={`h-full transition-all duration-500 ${
-                                          porcentajeObjetivo >= 90 && porcentajeObjetivo <= 110 ? 'bg-green-500' : 
-                                          porcentajeObjetivo < 90 ? 'bg-amber-500' : 'bg-red-500'
-                                        }`}
-                                        style={{ width: `${Math.min(porcentajeObjetivo, 100)}%` }}
-                                      ></div>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-
-                            <CardContent className="p-6">
-                              {comidasDelDia.length > 0 ? (
-                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                                  {tiposComida.map((tipo) => {
-                                    const comida = comidasDelDia.find((c: any) => c.tipo === tipo);
-                                    const iconoComida = {
-                                      desayuno: "🌅",
-                                      almuerzo: "🌞", 
-                                      merienda: "🥨",
-                                      cena: "🌙"
-                                    }[tipo];
-
-                                    return (
-                                      <div 
-                                        key={tipo} 
-                                        className={`relative p-4 rounded-xl border-2 transition-all duration-200 ${
-                                          comida 
-                                            ? "bg-white border-purple-200 hover:border-purple-300 hover:shadow-md" 
-                                            : "bg-gray-50 border-gray-200 border-dashed"
-                                        }`}
-                                      >
-                                        {/* Icono decorativo en la esquina */}
-                                        <div className="absolute top-2 right-2 text-lg opacity-60">
-                                          {iconoComida}
-                                        </div>
-
-                                        <div className="mb-3">
-                                          <h6 className="font-semibold text-gray-900 capitalize mb-1 flex items-center gap-2">
-                                            <div className={`w-2 h-2 rounded-full ${
-                                              comida ? 'bg-green-500' : 'bg-gray-300'
-                                            }`}></div>
-                                            {tipo}
-                                          </h6>
-                                        </div>
-
-                                        {comida ? (
-                                          <div className="space-y-3">
-                                            <div>
-                                              <p className="font-medium text-gray-900 line-clamp-2">{comida.nombre}</p>
-                                            </div>
-
-                                            {/* Información nutricional compacta */}
-                                            <div className="grid grid-cols-2 gap-2 text-xs">
-                                              <div className="bg-purple-50 rounded-lg p-2 text-center">
-                                                <div className="font-bold text-purple-700">{comida.calorias}</div>
-                                                <div className="text-purple-600">cal</div>
-                                              </div>
-                                              <div className="bg-blue-50 rounded-lg p-2 text-center">
-                                                <div className="font-bold text-blue-700">{comida.proteinas}g</div>
-                                                <div className="text-blue-600">prot</div>
-                                              </div>
-                                              <div className="bg-green-50 rounded-lg p-2 text-center">
-                                                <div className="font-bold text-green-700">{comida.carbohidratos}g</div>
-                                                <div className="text-green-600">carb</div>
-                                              </div>
-                                              <div className="bg-orange-50 rounded-lg p-2 text-center">
-                                                <div className="font-bold text-orange-700">{comida.grasas}g</div>
-                                                <div className="text-orange-600">gras</div>
-                                              </div>
-                                            </div>
-
-                                            {/* Ingredientes */}
-                                            {comida.ingredientes && comida.ingredientes.length > 0 && (
-                                              <div className="text-xs text-gray-600">
-                                                <div className="font-medium mb-1">Ingredientes:</div>
-                                                <div className="line-clamp-2">
-                                                  {Array.isArray(comida.ingredientes) 
-                                                    ? comida.ingredientes.join(", ")
-                                                    : comida.ingredientes
-                                                  }
-                                                </div>
-                                              </div>
-                                            )}
-
-                                            {/* Instrucciones si existen */}
-                                            {comida.instrucciones && (
-                                              <div className="text-xs text-gray-600">
-                                                <div className="font-medium mb-1">Preparación:</div>
-                                                <div className="line-clamp-3 leading-relaxed">
-                                                  {comida.instrucciones}
-                                                </div>
-                                              </div>
-                                            )}
-                                          </div>
-                                        ) : (
-                                          <div className="text-center py-6">
-                                            <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-2">
-                                              <Utensils className="h-4 w-4 text-gray-400" />
-                                            </div>
-                                            <p className="text-xs text-gray-500">Sin programar</p>
-                                          </div>
-                                        )}
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              ) : (
-                                <div className="text-center py-12">
-                                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <AlertCircle className="h-8 w-8 text-gray-400" />
-                                  </div>
-                                  <h4 className="font-semibold text-gray-900 mb-2">No hay comidas programadas</h4>
-                                  <p className="text-gray-600 text-sm">
-                                    Este día no tiene comidas asignadas en el plan nutricional
-                                  </p>
-                                </div>
-                              )}
-                            </CardContent>
-                          </Card>
-                        );
-                      })}
-
-                      {/* Mensaje cuando no hay días con comidas programadas */}
-                      {diasSemana.filter((dia) => {
-                        const comidasDelDia = selectedDiet.comidas ?
-                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
-                           JSON.parse(selectedDiet.comidas || '[]')).filter((c: any) => c.dia === dia.id) : [];
-                        return comidasDelDia.length > 0;
-                      }).length === 0 && (
-                        <div className="text-center py-12">
-                          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <Calendar className="h-8 w-8 text-gray-400" />
-                          </div>
-                          <h4 className="font-semibold text-gray-900 mb-2">No hay días programados</h4>
-                          <p className="text-gray-600 text-sm">
-                            Esta dieta no tiene comidas asignadas a ningún día de la semana
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
+                    {/* Vista Detallada - Lista expandida */}
+                    <TabsContent value="detailed" className="flex-1 p-6 mt-0">
+                      <DetailedView selectedDiet={selectedDiet} />
+                    </TabsContent>
+                  </Tabs>
                 </div>
 
                 {/* Footer del modal simplificado para móviles */}
