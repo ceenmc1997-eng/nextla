@@ -213,20 +213,20 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
               </div>
             </div>
 
-            <div className="p-3 sm:p-6">
-              {/* Días de la semana - Optimizado para móvil */}
-              <div className="grid grid-cols-7 gap-1 mb-3">
+            <div className="p-2 sm:p-4">
+              {/* Días de la semana - Más compacto */}
+              <div className="grid grid-cols-7 gap-0.5 mb-2">
                 {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day, index) => (
-                  <div key={day} className="text-center py-2">
-                    <div className={`text-xs font-bold ${index === 0 || index === 6 ? 'text-orange-600' : 'text-gray-700'}`}>
+                  <div key={day} className="text-center py-1">
+                    <div className={`text-[10px] font-bold ${index === 0 || index === 6 ? 'text-orange-600' : 'text-gray-700'}`}>
                       {day}
                     </div>
                   </div>
                 ))}
               </div>
               
-              {/* Grid del calendario - Cuadros más pequeños y compactos */}
-              <div className="grid grid-cols-7 gap-1">
+              {/* Grid del calendario - Cuadros pequeños optimizados */}
+              <div className="grid grid-cols-7 gap-0.5">
                 {calendarDays.map((day) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasComidas = day.comidas.length > 0;
@@ -239,45 +239,43 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                     <button
                       key={day.dayNumber}
                       onClick={() => setSelectedDay(isSelected ? null : day.dayNumber)}
-                      className={`relative aspect-square p-1.5 rounded-lg border-2 transition-all duration-300 text-left hover:scale-105 transform flex flex-col ${
+                      className={`relative w-full h-16 sm:h-20 p-1 rounded border transition-all duration-200 text-left hover:shadow-sm flex flex-col ${
                         isSelected 
-                          ? 'border-purple-500 bg-gradient-to-br from-purple-100 to-purple-200 shadow-lg' 
+                          ? 'border-purple-500 bg-gradient-to-b from-purple-100 to-purple-200 shadow-md scale-105' 
                           : hasComidas 
-                            ? 'border-green-400 bg-gradient-to-br from-green-50 to-green-100 hover:border-green-500 hover:shadow-md' 
-                            : 'border-gray-300 bg-gradient-to-br from-gray-50 to-gray-100 hover:border-gray-400 hover:shadow-sm'
+                            ? 'border-green-400 bg-gradient-to-b from-green-50 to-green-100 hover:border-green-500' 
+                            : 'border-gray-200 bg-white hover:border-gray-300'
                       }`}
                     >
-                      {/* Badge del número de día - Compacto */}
-                      <div className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold mb-1 flex-shrink-0 ${
+                      {/* Número del día - Más pequeño */}
+                      <div className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold mb-1 flex-shrink-0 ${
                         isSelected 
-                          ? 'bg-purple-600 text-white shadow-sm' 
+                          ? 'bg-purple-600 text-white' 
                           : hasComidas 
-                            ? 'bg-green-500 text-white shadow-sm' 
-                            : 'bg-gray-500 text-white'
+                            ? 'bg-green-500 text-white' 
+                            : 'bg-gray-400 text-white'
                       }`}>
                         {day.dayNumber}
                       </div>
                       
-                      {/* Fecha - Compacta */}
-                      <div className="text-[10px] text-gray-600 mb-1 font-medium leading-tight">
-                        {day.date.toLocaleDateString('es-ES', { 
-                          day: 'numeric', 
-                          month: 'short' 
-                        })}
+                      {/* Fecha más compacta */}
+                      <div className="text-[8px] text-gray-600 font-medium leading-none truncate">
+                        {day.date.getDate()} {day.date.toLocaleDateString('es-ES', { month: 'short' }).slice(0, 3)}
                       </div>
                       
-                      {/* Día de la semana - Compacto */}
-                      <div className={`text-[10px] font-bold mb-1 leading-tight ${
+                      {/* Día de la semana */}
+                      <div className={`text-[8px] font-bold leading-none truncate ${
                         isWeekend ? 'text-orange-600' : 'text-gray-700'
                       }`}>
-                        {day.date.toLocaleDateString('es-ES', { weekday: 'short' })}
+                        {day.date.toLocaleDateString('es-ES', { weekday: 'short' }).slice(0, 3)}
                       </div>
                       
-                      {/* Indicador de comidas - Simplificado */}
-                      <div className="flex-1 flex items-center justify-center">
+                      {/* Indicador visual simplificado */}
+                      <div className="flex-1 flex flex-col items-center justify-center mt-1">
                         {hasComidas ? (
-                          <div className="w-full space-y-0.5">
-                            <div className="w-full bg-gray-200 rounded-full h-1 overflow-hidden">
+                          <div className="w-full space-y-1">
+                            {/* Barra de progreso mini */}
+                            <div className="w-full bg-gray-200 rounded-full h-0.5 overflow-hidden">
                               <div 
                                 className={`h-full rounded-full transition-all duration-300 ${
                                   completionPercentage >= 90 && completionPercentage <= 110 
@@ -289,47 +287,45 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                                 style={{ width: `${Math.min(completionPercentage, 100)}%` }}
                               />
                             </div>
+                            
+                            {/* Indicadores de comidas mini */}
                             <div className="flex justify-center space-x-0.5">
                               {day.comidas.slice(0, 4).map((comida: any, index: number) => (
                                 <div
                                   key={index}
-                                  className={`w-2 h-2 rounded-full ${
+                                  className={`w-1 h-1 rounded-full ${
                                     comida.tipo === 'desayuno' ? 'bg-yellow-500' :
                                     comida.tipo === 'almuerzo' ? 'bg-orange-500' :
                                     comida.tipo === 'merienda' ? 'bg-pink-500' :
                                     'bg-blue-500'
                                   }`}
-                                  title={`${comida.tipo}: ${comida.nombre}`}
                                 />
                               ))}
                             </div>
+                            
+                            {/* Calorías compactas */}
+                            <div className="text-center">
+                              <div className="text-[8px] font-bold text-gray-700 leading-none">
+                                {day.totalCalorias}
+                              </div>
+                              <div className="text-[7px] text-gray-500 leading-none">
+                                cal
+                              </div>
+                            </div>
                           </div>
                         ) : (
-                          <div className="w-3 h-3 rounded-full bg-gray-300"></div>
-                        )}
-                      </div>
-                      
-                      {/* Información de calorías - Compacta */}
-                      <div className="mt-1">
-                        {hasComidas ? (
                           <div className="text-center">
-                            <div className="text-[9px] font-bold text-gray-700 leading-none">
-                              {day.totalCalorias}
+                            <div className="w-2 h-2 rounded-full bg-gray-300 mx-auto mb-1"></div>
+                            <div className="text-[7px] text-gray-400 leading-none">
+                              Sin plan
                             </div>
-                            <div className="text-[8px] text-gray-500 leading-none">
-                              cal
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="text-[8px] text-gray-400 text-center">
-                            Sin plan
                           </div>
                         )}
                       </div>
 
                       {/* Efecto de selección */}
                       {isSelected && (
-                        <div className="absolute inset-0 rounded-lg bg-purple-500 opacity-20 pointer-events-none"></div>
+                        <div className="absolute inset-0 rounded bg-purple-500 opacity-10 pointer-events-none"></div>
                       )}
                     </button>
                   );
