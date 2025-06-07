@@ -926,7 +926,7 @@ export default function TrainerNutrition() {
       if (diasUnicos.size > 0) {
         toast({
           title: "✅ Plan de 15 días generado",
-          description: `Se crearon ${comidasCompletas.length} comidas distribuidas en ${diasUnicos.size} días únicos del plan de 15 días.`
+          description: `Se crearon ${comidasCompletas.length} comidas distribuidas en ${diasUnicos.size} dias unicos del plan de 15 dias.`
         });
       }
     }
