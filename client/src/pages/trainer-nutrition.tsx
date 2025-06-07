@@ -4383,33 +4383,7 @@ export default function TrainerNutrition() {
                   </Tabs>
                 </div>
 
-                {/* Footer móvil simplificado */}
-                <div className="bg-white border-t border-gray-200 p-4 flex-shrink-0 safe-area-bottom">
-                  <div className="flex items-center justify-between">
-                    {/* Información compacta */}
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
-                        <Calendar className="h-4 w-4 text-white" />
-                      </div>
-                      <div>
-                        <div className="text-sm font-medium text-gray-900">
-                          {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric'
-                          })}
-                        </div>
-                        <div className="text-xs text-gray-500">ID: #{selectedDiet.id}</div>
-                      </div>
-                    </div>
-
-                    {/* Estado activo */}
-                    <div className="flex items-center gap-2 bg-green-50 rounded-lg px-3 py-2 border border-green-200">
-                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                      <span className="text-xs font-medium text-green-700">Activo</span>
-                    </div>
-                  </div>
-                </div>
+                
               </div>
             )}
           </DialogContent>
