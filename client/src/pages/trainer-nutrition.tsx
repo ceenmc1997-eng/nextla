@@ -1565,7 +1565,96 @@ export default function TrainerNutrition() {
                 </div>
               )}
             </CardContent>
-          </                    {/* Grid de días de la semana con diseño moderno - Solo días con comidas */}
+        </Card>
+
+        {/* Modal de detalles de dieta */}
+        <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
+          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto p-0">
+            {selectedDiet && (
+              <div className="flex flex-col h-full">
+                {/* Header del modal con información general */}
+                <div className="bg-gradient-to-r from-purple-600 via-blue-500 to-teal-400 text-white p-4 sm:p-6">
+                  <div className="max-w-5xl mx-auto">
+                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                      {/* Información principal */}
+                      <div className="flex-1">
+                        <div className="flex items-start gap-4">
+                          <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur rounded-2xl flex items-center justify-center flex-shrink-0">
+                            <Apple className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h2 className="text-xl sm:text-3xl font-bold mb-2">{selectedDiet.nombre}</h2>
+                            <p className="text-white/90 text-sm sm:text-base mb-3 leading-relaxed">
+                              {selectedDiet.descripcion || "Plan nutricional personalizado para alcanzar tus objetivos fitness"}
+                            </p>
+                            
+                            {/* Badges informativos */}
+                            <div className="flex flex-wrap gap-2">
+                              <div className="bg-white/20 backdrop-blur rounded-full px-3 py-1 text-xs font-medium">
+                                📅 {selectedDiet.duracionDias || 7} días
+                              </div>
+                              <div className="bg-white/20 backdrop-blur rounded-full px-3 py-1 text-xs font-medium">
+                                🎯 {selectedDiet.objetivoCaloriasdiarias} cal/día
+                              </div>
+                              <div className="bg-white/20 backdrop-blur rounded-full px-3 py-1 text-xs font-medium">
+                                {(() => {
+                                  const comidas = selectedDiet.comidas ?
+                                    (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                                     JSON.parse(selectedDiet.comidas || '[]')) : [];
+                                  return `📋 ${comidas.length} comidas`;
+                                })()}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Estadísticas principales */}
+                      <div className="grid grid-cols-2 sm:grid-cols-1 gap-4 sm:min-w-[200px]">
+                        <div className="bg-white/15 backdrop-blur rounded-xl p-3 text-center">
+                          <div className="text-2xl font-bold text-white">
+                            {(() => {
+                              const comidas = selectedDiet.comidas ?
+                                (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                                 JSON.parse(selectedDiet.comidas || '[]')) : [];
+                              const totalCalorias = comidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0);
+                              const diasUnicos = new Set(comidas.map((c: any) => c.dia)).size;
+                              return diasUnicos > 0 ? Math.round(totalCalorias / diasUnicos) : 0;
+                            })()}
+                          </div>
+                          <div className="text-xs text-white/80">Cal promedio/día</div>
+                        </div>
+                        <div className="bg-white/15 backdrop-blur rounded-xl p-3 text-center">
+                          <div className="text-2xl font-bold text-white">
+                            {(() => {
+                              const comidas = selectedDiet.comidas ?
+                                (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                                 JSON.parse(selectedDiet.comidas || '[]')) : [];
+                              const diasUnicos = new Set(comidas.map((c: any) => c.dia)).size;
+                              return Math.round((diasUnicos / 7) * 100);
+                            })()}%
+                          </div>
+                          <div className="text-xs text-white/80">Completitud</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Contenido principal del modal */}
+                <div className="flex-1 overflow-y-auto">
+                  <div className="max-w-5xl mx-auto p-4 sm:p-6">
+                    {/* Integración del componente CalendarPreview */}
+                    <div className="mb-8">
+                      <CalendarPreview 
+                        duracionDias={selectedDiet.duracionDias || 15}
+                        comidas={selectedDiet.comidas ?
+                          (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
+                           JSON.parse(selectedDiet.comidas || '[]')) : []}
+                      />
+                    </div>
+
+                    {/* Grid de días de la semana con diseño moderno - Solo días con comidas */}
                     <div className="space-y-6">
                       {diasSemana.filter((dia) => {
                         // Filtrar solo días que tienen comidas programadas
