@@ -4,11 +4,11 @@ import { useLocation } from "wouter";
 import { useEffect } from "react";
 
 export default function RoleRedirect() {
-  const { user, isLoading } = useAuth();
+  const { user, loading } = useAuth();
   const [, setLocation] = useLocation();
 
   useEffect(() => {
-    if (isLoading) return;
+    if (loading) return;
 
     if (!user) {
       setLocation("/auth");
@@ -28,9 +28,9 @@ export default function RoleRedirect() {
     } else {
       setLocation("/auth");
     }
-  }, [user, isLoading, setLocation]);
+  }, [user, loading, setLocation]);
 
-  if (isLoading) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
