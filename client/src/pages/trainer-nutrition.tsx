@@ -82,6 +82,32 @@ const diasSemana = [
   { id: 7, nombre: "Domingo" }
 ];
 
+// Componente para previsualizar el calendario
+function CalendarPreview({ duracionDias, comidas }: { duracionDias: number, comidas: any[] }) {
+  const dias = Array.from({ length: duracionDias }, (_, i) => i + 1);
+
+  return (
+    <div className="grid grid-cols-7 gap-1">
+      {dias.map((dia) => {
+        const comidasDelDia = comidas.filter((c: any) => c.dia === dia);
+        const hasComidas = comidasDelDia.length > 0;
+        return (
+          <div
+            key={dia}
+            className={`relative p-2 rounded-lg text-center transition-all ${
+              hasComidas
+                ? "bg-green-100 text-green-800"
+                : "bg-gray-50 text-gray-500"
+            }`}
+          >
+            <div className="text-xs font-medium">{dia}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function TrainerNutrition() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
@@ -230,24 +256,24 @@ export default function TrainerNutrition() {
     },
     onSuccess: (newDiet) => {
       console.log("Dieta creada exitosamente:", newDiet);
-      
+
       // Análisis del plan creado
       const comidas = newDiet.comidas || [];
       const diasUnicos = new Set(comidas.map((c: any) => c.dia)).size;
       const duracion = newDiet.duracionDias || 15;
-      
+
       toast({
         title: "✅ Dieta creada exitosamente",
         description: `Plan de ${duracion} días con ${comidas.length} comidas distribuidas en ${diasUnicos} días únicos. ¡Lista para asignar!`
       });
-      
+
       // Invalidar las queries para refrescar la lista de dietas
       queryClient.invalidateQueries({ queryKey: ["/api/dietas"] }).catch(console.error);
       queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] }).catch(console.error);
-      
+
       // Refetch manual para asegurar que los datos se actualicen
       queryClient.refetchQueries({ queryKey: ["/api/dietas"] }).catch(console.error);
-      
+
       resetForm();
     },
     onError: (error: any) => {
@@ -276,11 +302,11 @@ export default function TrainerNutrition() {
               usuarioId
             })
           });
-          
+
           if (!response.ok) {
             throw new Error(`Error ${response.status}: ${response.statusText}`);
           }
-          
+
           return response.json();
         });
         return Promise.all(promises);
@@ -294,11 +320,11 @@ export default function TrainerNutrition() {
           credentials: "include",
           body: JSON.stringify(data)
         });
-        
+
         if (!response.ok) {
           throw new Error(`Error ${response.status}: ${response.statusText}`);
         }
-        
+
         return response.json();
       }
     },
@@ -416,10 +442,10 @@ export default function TrainerNutrition() {
   const resetForm = (cancelarEdicion = true) => {
     console.log("=== RESETEANDO FORMULARIO ===");
     console.log("Cancelar edición:", cancelarEdicion);
-    
+
     // Primero cerrar el modal
     setShowCreateDialog(false);
-    
+
     // Luego resetear todos los estados en la próxima tick
     setTimeout(() => {
       // Solo resetear modo de edición si se cancela explícitamente
@@ -430,7 +456,7 @@ export default function TrainerNutrition() {
       } else {
         console.log("Manteniendo estado de edición");
       }
-      
+
       // Reset form con valores por defecto - preservar duración si está en modo edición
       const currentDuracion = isEditMode && editingDiet ? editingDiet.duracionDias : 15;
       dietForm.reset({
@@ -439,13 +465,13 @@ export default function TrainerNutrition() {
         objetivoCaloriasdiarias: 2000,
         duracionDias: currentDuracion || 15
       });
-      
+
       setPlanSemanal(new Map());
       setActiveDay(1);
       setSelectedDays([]);
       setActiveMealType("desayuno");
       setCurrentStep(1);
-      
+
       // Reset currentComida con todos los campos
       const resetFields: any = {
         tipo: "desayuno",
@@ -469,9 +495,9 @@ export default function TrainerNutrition() {
         resetFields[`${tipo}_ingredientes`] = "";
         resetFields[`${tipo}_instrucciones`] = "";
       });
-      
+
       setCurrentComida(resetFields);
-      
+
       console.log("Formulario reseteado completamente");
     }, 100);
   };
@@ -530,7 +556,7 @@ export default function TrainerNutrition() {
     const diasConComidasExistentes = selectedDays.filter(dia => 
       tiposComida.some(tipo => getComidaFromPlan(dia, tipo))
     );
-    
+
     const diasVacios = selectedDays.filter(dia => 
       !tiposComida.some(tipo => getComidaFromPlan(dia, tipo))
     );
@@ -573,7 +599,7 @@ export default function TrainerNutrition() {
             // Verificar si ya existía la comida
             const existeComida = newPlan.has(key);
             newPlan.set(key, comidaCompleta);
-            
+
             if (existeComida) {
               comidasActualizadas++;
             } else {
@@ -623,7 +649,7 @@ export default function TrainerNutrition() {
       if (modoActualizacion === "actualizar_uno") {
         mensaje = `Se ha actualizado específicamente "${diasTexto}" con ${comidasActualizadas + comidasCreadas} comidas`;
       } else if (modoActualizacion === "actualizar_todos") {
-        mensaje = `Se han aplicado los cambios a ${diasFinales.length} días: ${diasTexto}`;
+        mensaje = `Se han aplicado los cambios a ${diasFinales.length} días: ${diasFinales.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}`;
       } else if (comidasCreadas > 0 && comidasActualizadas > 0) {
         mensaje = `Se han creado ${comidasCreadas} comidas nuevas y actualizado ${comidasActualizadas} comidas existentes para: ${diasTexto}`;
       } else if (comidasCreadas > 0) {
@@ -648,11 +674,11 @@ export default function TrainerNutrition() {
     if (selectedDays.length === 1 && diasConComidasExistentes.length === 1) {
       const diaEditado = selectedDays[0];
       const diaInfo = diasSemana.find(d => d.id === diaEditado);
-      
+
       // Verificar si hay otros días con comidas en el plan
       const otrosDiasConComidas = Array.from(new Set(Array.from(planSemanal.values()).map(c => c.dia)))
         .filter(dia => dia !== diaEditado);
-      
+
       if (otrosDiasConComidas.length > 0) {
         // Hay otros días con comidas, mostrar modal de confirmación profesional
         setEditConfirmData({
@@ -661,15 +687,15 @@ export default function TrainerNutrition() {
           onConfirm: (aplicarATodos: boolean) => {
             console.log("=== CONFIRMACIÓN RECIBIDA ===");
             console.log("Aplicar a todos:", aplicarATodos);
-            
+
             let diasParaProcesar: number[];
             let modo: string;
-            
+
             if (aplicarATodos) {
               // Actualizar todos los días con comidas
               diasParaProcesar = [diaEditado, ...otrosDiasConComidas];
               modo = "actualizar_todos";
-              
+
               toast({
                 title: "📋 Aplicando a múltiples días",
                 description: `Los cambios se aplicarán a ${diasParaProcesar.length} días: ${diasParaProcesar.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}`,
@@ -678,16 +704,16 @@ export default function TrainerNutrition() {
               // Solo actualizar el día específico
               diasParaProcesar = [diaEditado];
               modo = "actualizar_uno";
-              
+
               toast({
                 title: "🎯 Edición específica",
                 description: `Los cambios se aplicarán solo a ${diaInfo?.nombre}`,
               });
             }
-            
+
             console.log("Procesando días:", diasParaProcesar);
             console.log("Modo:", modo);
-            
+
             // Ejecutar el procesamiento inmediatamente
             procesarDiasFinales(diasParaProcesar, modo);
           }
@@ -703,22 +729,22 @@ export default function TrainerNutrition() {
     else if (selectedDays.length > 1 && diasConComidasExistentes.length > 0) {
       // Usar el modal profesional también para múltiples días
       const diaEjemplo = diasConComidasExistentes[0]; // Tomar el primer día como ejemplo
-      
+
       setEditConfirmData({
         diaEditado: diaEjemplo,
         otrosDiasConComidas: diasConComidasExistentes.slice(1), // Los demás días
         onConfirm: (aplicarATodos: boolean) => {
           console.log("=== CONFIRMACIÓN MÚLTIPLES DÍAS ===");
           console.log("Aplicar a todos:", aplicarATodos);
-          
+
           let diasParaProcesar: number[];
           let modo: string;
-          
+
           if (aplicarATodos) {
             // Sobrescribir todos los días seleccionados
             diasParaProcesar = selectedDays;
             modo = "actualizar_todos";
-            
+
             toast({
               title: "⚠️ Sobrescribiendo múltiples días",
               description: `Los cambios se aplicarán a TODOS los ${selectedDays.length} días seleccionados`,
@@ -734,16 +760,16 @@ export default function TrainerNutrition() {
             }
             diasParaProcesar = diasVacios;
             modo = "crear";
-            
+
             toast({
               title: "📝 Días filtrados",
               description: `Se aplicarán las comidas solo a los ${diasVacios.length} días vacíos`,
             });
           }
-          
+
           console.log("Procesando días múltiples:", diasParaProcesar);
           console.log("Modo:", modo);
-          
+
           // Ejecutar el procesamiento
           procesarDiasFinales(diasParaProcesar, modo);
         }
@@ -840,20 +866,20 @@ export default function TrainerNutrition() {
     if (duracion === 15) {
       // 15 días: 3 semanas de días hábiles (lunes a viernes)
       console.log("Generando plan de 15 días (3 semanas, L-V)");
-      
+
       let diaContador = 1;
       for (let semana = 1; semana <= 3; semana++) {
         // Para cada semana, solo procesar días hábiles (1-5 = lunes a viernes)
         for (let diaSemana = 1; diaSemana <= 5; diaSemana++) {
           const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
-          
+
           comidasDelDia.forEach(comida => {
             comidasCompletas.push({
               ...comida,
               dia: diaContador
             });
           });
-          
+
           diaContador++;
           if (diaContador > 15) break;
         }
@@ -862,13 +888,13 @@ export default function TrainerNutrition() {
     } else if (duracion === 30) {
       // 30 días: 4 semanas completas (lunes a domingo)
       console.log("Generando plan de 30 días (4 semanas completas)");
-      
+
       for (let diaActual = 1; diaActual <= 30; diaActual++) {
         // Calcular el día de la semana (1-7) basado en el día actual
         const diaSemana = ((diaActual - 1) % 7) + 1;
-        
+
         const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
-        
+
         comidasDelDia.forEach(comida => {
           comidasCompletas.push({
             ...comida,
@@ -885,18 +911,18 @@ export default function TrainerNutrition() {
     console.log("Plan completo generado:", comidasCompletas.length, "comidas");
     console.log("Días únicos en el plan:", new Set(comidasCompletas.map(c => c.dia)).size);
     console.log("Distribución de días:", comidasCompletas.map(c => c.dia).sort((a, b) => a - b));
-    
+
     // Validación adicional para plan de 15 días
     if (duracion === 15) {
       const diasUnicos = new Set(comidasCompletas.map(c => c.dia));
       const diasEsperados = Array.from({length: 15}, (_, i) => i + 1);
       const diasConComidas = diasEsperados.filter(dia => diasUnicos.has(dia));
-      
+
       console.log("Validación plan 15 días:");
       console.log("- Días esperados:", diasEsperados);
       console.log("- Días con comidas:", Array.from(diasUnicos).sort((a, b) => a - b));
       console.log("- Cobertura:", Math.round((diasUnicos.size / 15) * 100) + "%");
-      
+
       if (diasUnicos.size > 0) {
         toast({
           title: "✅ Plan de 15 días generado",
@@ -904,7 +930,7 @@ export default function TrainerNutrition() {
         });
       }
     }
-    
+
     return comidasCompletas;
   };
 
@@ -1006,7 +1032,7 @@ export default function TrainerNutrition() {
 
       createDietMutation.mutate(finalData);
     }
-    
+
     console.log("=== FIN onSubmit ===");
   };
 
@@ -1014,15 +1040,15 @@ export default function TrainerNutrition() {
     console.log("=== INICIANDO EDICIÓN DE DIETA ===");
     console.log("Dieta seleccionada para editar:", diet);
     console.log("ID de la dieta:", diet.id);
-    
+
     // Configurar el modo edición ANTES de resetear
     setEditingDiet(diet);
     setIsEditMode(true);
-    
+
     console.log("Estados de edición configurados:");
     console.log("- setEditingDiet:", diet);
     console.log("- setIsEditMode:", true);
-    
+
     // Luego resetear solo los datos del formulario, no los estados de modo
     setTimeout(() => {
       // Limpiar solo los campos del formulario
@@ -1031,13 +1057,13 @@ export default function TrainerNutrition() {
         descripcion: "",
         objetivoCaloriasdiarias: 2000
       });
-      
+
       setPlanSemanal(new Map());
       setActiveDay(1);
       setSelectedDays([]);
       setActiveMealType("desayuno");
       setCurrentStep(1);
-      
+
       // Reset currentComida con todos los campos
       const resetFields: any = {
         tipo: "desayuno",
@@ -1061,7 +1087,7 @@ export default function TrainerNutrition() {
         resetFields[`${tipo}_ingredientes`] = "";
         resetFields[`${tipo}_instrucciones`] = "";
       });
-      
+
       setCurrentComida(resetFields);
 
       // Cargar datos de la dieta a editar
@@ -1079,7 +1105,7 @@ export default function TrainerNutrition() {
         });
       }
       setPlanSemanal(newPlan);
-      
+
       // Abrir el modal
       setShowCreateDialog(true);
 
@@ -1087,7 +1113,7 @@ export default function TrainerNutrition() {
         title: "✏️ Modo edición activado",
         description: `Editando "${diet.nombre}". Puedes revisar la información básica y luego ir al plan semanal.`,
       });
-      
+
       console.log("=== CONFIGURACIÓN DE EDICIÓN COMPLETADA ===");
       console.log("- Step inicial:", 1);
       console.log("- Plan semanal cargado con", newPlan.size, "comidas");
@@ -1190,10 +1216,10 @@ export default function TrainerNutrition() {
                 <div className="text-2xl sm:text-3xl font-bold text-white">
                   {Array.isArray(dietas) ? dietas.filter(d => {
                     if (!d.comidas) return false;
-                    
+
                     const comidas = Array.isArray(d.comidas) ? d.comidas : 
                                    typeof d.comidas === 'string' ? JSON.parse(d.comidas || '[]') : [];
-                    
+
                     return comidas.length > 0;
                   }).length : 0}
                 </div>
@@ -1215,11 +1241,11 @@ export default function TrainerNutrition() {
                     if (!Array.isArray(dietas) || dietas.length === 0) {
                       return 0;
                     }
-                    
+
                     const totalDuracion = dietas.reduce((sum, dieta) => {
                       return sum + (dieta.duracionDias || 0);
                     }, 0);
-                    
+
                     return Math.round(totalDuracion / dietas.length);
                   })()}
                   <span className="text-sm font-normal text-white/80 ml-1">días</span>
@@ -1242,19 +1268,19 @@ export default function TrainerNutrition() {
                     if (!Array.isArray(dietas) || dietas.length === 0) {
                       return 0;
                     }
-                    
+
                     const promedioCobertura = dietas.reduce((sum, dieta) => {
                       if (!dieta.comidas) return sum;
-                      
+
                       const comidas = Array.isArray(dieta.comidas) ? dieta.comidas : 
                                      typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
-                      
+
                       const diasConComidas = new Set(comidas.map((c: any) => c.dia)).size;
                       const cobertura = (diasConComidas / 7) * 100;
-                      
+
                       return sum + cobertura;
                     }, 0);
-                    
+
                     return Math.round(promedioCobertura / dietas.length);
                   })()}
                   <span className="text-sm font-normal text-white/80 ml-1">%</span>
@@ -1265,8 +1291,6 @@ export default function TrainerNutrition() {
         </div>
 
         <div className="p-4">
-
-
 
           {/* Lista de dietas con diseño compacto y paginación */}
           <Card>
@@ -1341,7 +1365,7 @@ export default function TrainerNutrition() {
                                    "⚡ Plan Semanal Base"}
                                 </div>
                               </div>
-                              
+
                               {/* Badge de duración optimizado para móvil */}
                               <div className="nutrition-duration-badge-mobile">
                                 <div className="nutrition-duration-number">
@@ -1541,2275 +1565,7 @@ export default function TrainerNutrition() {
                 </div>
               )}
             </CardContent>
-          </Card>
-        </div>
-
-        {/* Dialog para crear dieta - Mobile Optimized */}
-        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogContent className="p-0 gap-0 max-w-full h-screen max-h-screen" hideCloseButton={true}>
-            <div className="flex flex-col h-full bg-gray-50 w-full">
-              {/* Header móvil con diseño inspirado en la imagen */}
-              <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-10 flex-shrink-0">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
-                      <ChefHat className="h-5 w-5 text-white" />
-                    </div>
-                    <span className="text-white font-medium text-lg">
-                      {isEditMode ? "Editar Dieta Semanal" : "Crear Nueva Dieta Semanal"}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => resetForm()}
-                    className="w-10 h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200"
-                  >
-                    <X className="w-5 h-5 text-white" />
-                  </button>
-                </div>
-
-                <div className="text-white/90 text-sm mb-4">
-                  Paso {currentStep} de {totalSteps} - {isEditMode ? "Modifica el plan nutricional" : "Diseña un plan nutricional completo para tus clientes"}
-                </div>
-
-                {/* Indicador de progreso con diseño moderno */}
-                <div className="relative">
-                  <div className="flex items-center space-x-2 mb-2">
-                    <div className="flex-1 bg-white/20 rounded-full h-1.5 overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-white to-teal-200 transition-all duration-500 ease-out"
-                        style={{ width: `${(currentStep / totalSteps) * 100}%` }}
-                      />
-                    </div>
-                    <div className="w-6 h-6 bg-gradient-to-br from-white to-teal-100 rounded-full flex items-center justify-center">
-                      <span className="text-purple-600 text-xs font-bold">{currentStep}</span>
-                    </div>
-                  </div>
-
-                  {/* Títulos de pasos */}
-                  <div className="flex justify-between text-white/80 text-xs">
-                    <span className={currentStep >= 1 ? "text-white font-medium" : ""}>Información</span>
-                    <span className={currentStep >= 2 ? "text-white font-medium" : ""}>Plan Semanal</span>
-                    <span className={currentStep >= 3 ? "text-white font-medium" : ""}>Resumen</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Contenido con diseño móvil moderno y scroll habilitado */}
-              <div className="flex-1 overflow-y-auto bg-white min-h-0 relative" style={{ 
-                WebkitOverflowScrolling: 'touch',
-                overscrollBehavior: 'contain',
-                touchAction: 'pan-y'
-              }}>
-                <div className="p-4 pb-24 min-h-full">
-                  <Form {...dietForm}>
-                    <form onSubmit={dietForm.handleSubmit(onSubmit)}>
-                      {/* Step 1: Información básica con diseño móvil moderno */}
-                      {currentStep === 1 && (
-                        <div className="space-y-6">
-                          {/* Icono central y título */}
-                          <div className="text-center mb-6">
-                            <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
-                              <Target className="h-8 w-8 text-white" />
-                            </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2">Información Básica de la Dieta</h3>
-                            <p className="text-gray-600 text-sm">Define los parámetros principales de tu plan nutricional</p>
-                          </div>
-
-                          {/* Formulario con diseño moderno */}
-                          <div className="space-y-6">
-                            <FormField
-                              control={dietForm.control}
-                              name="nombre"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                                    <Apple className="h-4 w-4 text-purple-500" />
-                                    Nombre de la Dieta
-                                  </FormLabel>
-                                  <FormControl>
-                                    <Input 
-                                      placeholder="Ej: Plan de Pérdida de Peso - Semana 1" 
-                                      className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg text-base"
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={dietForm.control}
-                              name="duracionDias"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                                    <Calendar className="h-4 w-4 text-purple-500" />
-                                    Duración del Plan
-                                  </FormLabel>
-                                  <FormControl>
-                                    <div className="grid grid-cols-2 gap-3">
-                                      <button
-                                        type="button"
-                                        onClick={async () => {
-                                          console.log("Seleccionando 15 días...");
-                                          // Cambiar el valor en el field y en el form
-                                          field.onChange(15);
-                                          dietForm.setValue("duracionDias", 15, { 
-                                            shouldValidate: true, 
-                                            shouldDirty: true,
-                                            shouldTouch: true 
-                                          });
-                                          // Limpiar errores y validar
-                                          dietForm.clearErrors("duracionDias");
-                                          setTimeout(async () => {
-                                            await dietForm.trigger("duracionDias");
-                                            console.log("Duración establecida a 15 días. Valor actual:", dietForm.getValues().duracionDias);
-                                            console.log("Field state:", dietForm.getFieldState("duracionDias"));
-                                          }, 100);
-                                        }}
-                                        className={`p-4 rounded-lg border-2 transition-all duration-200 ${
-                                          field.value === 15
-                                            ? "border-purple-500 bg-purple-50 text-purple-700"
-                                            : "border-gray-200 bg-white text-gray-700 hover:border-purple-300"
-                                        }`}
-                                      >
-                                        <div className="text-center">
-                                          <div className="text-2xl font-bold mb-1">15</div>
-                                          <div className="text-sm font-medium">días</div>
-                                          <div className="text-xs mt-1 opacity-75">3 semanas (L-V)</div>
-                                        </div>
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={async () => {
-                                          console.log("Seleccionando 30 días...");
-                                          // Cambiar el valor en el field y en el form
-                                          field.onChange(30);
-                                          dietForm.setValue("duracionDias", 30, { 
-                                            shouldValidate: true, 
-                                            shouldDirty: true,
-                                            shouldTouch: true 
-                                          });
-                                          // Limpiar errores y validar
-                                          dietForm.clearErrors("duracionDias");
-                                          setTimeout(async () => {
-                                            await dietForm.trigger("duracionDias");
-                                            console.log("Duración establecida a 30 días. Valor actual:", dietForm.getValues().duracionDias);
-                                            console.log("Field state:", dietForm.getFieldState("duracionDias"));
-                                          }, 100);
-                                        }}
-                                        className={`p-4 rounded-lg border-2 transition-all duration-200 ${
-                                          field.value === 30
-                                            ? "border-purple-500 bg-purple-50 text-purple-700"
-                                            : "border-gray-200 bg-white text-gray-700 hover:border-purple-300"
-                                        }`}
-                                      >
-                                        <div className="text-center">
-                                          <div className="text-2xl font-bold mb-1">30</div>
-                                          <div className="text-sm font-medium">días</div>
-                                          <div className="text-xs mt-1 opacity-75">4 semanas completas</div>
-                                        </div>
-                                      </button>
-                                    </div>
-                                  </FormControl>
-                                  <div className="text-sm text-gray-600 mt-2">
-                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                                      <div className="font-medium text-blue-900 mb-1">¿Cómo funciona?</div>
-                                      <ul className="text-xs text-blue-800 space-y-1">
-                                        <li>• <span className="font-medium">15 días:</span> Tu plan semanal se duplica automáticamente por 3 semanas (solo días hábiles)</li>
-                                        <li>• <span className="font-medium">30 días:</span> Tu plan semanal se repite 4 semanas completas (todos los días)</li>
-                                        <li>• <span className="font-medium">Sin fechas específicas:</span> El plan se puede reutilizar en cualquier mes</li>
-                                      </ul>
-                                    </div>
-                                  </div>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={dietForm.control}
-                              name="objetivoCaloriasdiarias"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                                    <Target className="h-4 w-4 text-purple-500" />
-                                    Objetivo Calórico Diario
-                                  </FormLabel>
-                                  <FormControl>
-                                    <div className="relative">
-                                      <Input 
-                                        type="number" 
-                                        placeholder="2000" 
-                                        className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg pr-16 text-base"
-                                        {...field}
-                                        value={field.value || ""}
-                                        onChange={(e) => {
-                                          const value = e.target.value === "" ? 0 : Number(e.target.value);
-                                          field.onChange(value);
-                                        }}
-                                      />
-                                      <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-medium">
-                                        cal/día
-                                      </span>
-                                    </div>
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={dietForm.control}
-                              name="descripcion"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                                    <Utensils className="h-4 w-4 text-purple-500" />
-                                    Descripción del Plan
-                                  </FormLabel>
-                                  <FormControl>
-                                    <Textarea 
-                                      placeholder="Describe los objetivos, características especiales y beneficios de esta dieta semanal..."
-                                      className="min-h-[120px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-
-                          {/* Plantillas rápidas con diseño moderno */}
-                          <div className="bg-gradient-to-br from-gray-50 to-purple-50 rounded-xl p-6 border border-gray-200">
-                            <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                              <Clock className="h-5 w-5 text-purple-500" />
-                              Plantillas Profesionales
-                            </h4>
-                            <div className="grid gap-3">
-                              {[
-                                { 
-                                  nombre: "Plan Hipocalórico Moderado", 
-                                  calorias: 1600, 
-                                  desc: "Reducción de peso controlada - Déficit 20-25%", 
-                                  color: "from-red-100 to-red-50 border-red-200",
-                                  descripcion: "Plan nutricional hipocalórico diseñado para la reducción gradual de peso corporal. Incluye distribución balanceada de macronutrientes con énfasis en proteínas de alto valor biológico y micronutrientes esenciales."
-                                },
-                                { 
-                                  nombre: "Dieta Normocalórica Equilibrada", 
-                                  calorias: 2000, 
-                                  desc: "Mantenimiento nutricional - Balance energético", 
-                                  color: "from-blue-100 to-blue-50 border-blue-200",
-                                  descripcion: "Régimen alimentario normocalórico para mantenimiento del peso corporal ideal. Distribución: 50-60% carbohidratos complejos, 15-20% proteínas, 25-30% lípidos. Incluye fibra dietética y antioxidantes naturales."
-                                },
-                                { 
-                                  nombre: "Plan Hipercalórico para Ganancia", 
-                                  calorias: 2600, 
-                                  desc: "Desarrollo muscular - Superávit nutricional", 
-                                  color: "from-green-100 to-green-50 border-green-200",
-                                  descripcion: "Protocolo nutricional hipercalórico para aumento de masa muscular magra. Alta densidad proteica (1.8-2.2g/kg), carbohidratos complejos periworkout y ácidos grasos esenciales para síntesis proteica óptima."
-                                },
-                                { 
-                                  nombre: "Dieta Mediterránea Adaptada", 
-                                  calorias: 1900, 
-                                  desc: "Cardioprotectora - Rico en Omega-3", 
-                                  color: "from-teal-100 to-teal-50 border-teal-200",
-                                  descripcion: "Plan basado en la dieta mediterránea con modificaciones clínicas. Rico en ácidos grasos monoinsaturados, antioxidantes naturales, fibra soluble e insoluble. Diseñado para salud cardiovascular y control glucémico."
-                                },
-                                { 
-                                  nombre: "Protocolo Anti-Inflamatorio", 
-                                  calorias: 1800,
-                                  desc: "Modulación inmune - Alimentos funcionales",
-                                  color: "from-orange-100 to-orange-50 border-orange-200",
-                                  descripcion: "Régimen nutricional diseñado para reducir marcadores inflamatorios. Incluye alimentos ricos en omega-3, polifenoles, curcumina y otros compuestos bioactivos con propiedades antiinflamatorias demostradas científicamente."
-                                },
-                                {
-                                  nombre: "Plan Cetogénico Terapéutico",
-                                  calorias: 1700,
-                                  desc: "Alto en grasas - Cetosis controlada",
-                                  color: "from-purple-100 to-purple-50 border-purple-200",
-                                  descripcion: "Dieta cetogénica muy baja en carbohidratos (<50g/día) para inducción de cetosis nutricional. Distribución: 70-75% grasas, 20-25% proteínas, 5-10% carbohidratos. Monitoreo de cetonas recomendado."
-                                }
-                              ].map((plantilla) => (
-                                <button
-                                  key={plantilla.nombre}
-                                  type="button"
-                                  className={`w-full p-4 bg-gradient-to-r ${plantilla.color} border rounded-lg text-left hover:scale-[1.02] transition-all duration-200 shadow-sm hover:shadow-md`}
-                                  onClick={async () => {
-                                    console.log("Aplicando plantilla:", plantilla.nombre);
-                                    dietForm.setValue("nombre", plantilla.nombre, { shouldValidate: true });
-                                    dietForm.setValue("objetivoCaloriasdiarias", plantilla.calorias, { shouldValidate: true });
-                                    dietForm.setValue("descripcion", plantilla.descripcion, { shouldValidate: true });
-                                    // Asegurar que la duración esté establecida
-                                    if (!dietForm.getValues().duracionDias) {
-                                      dietForm.setValue("duracionDias", 15, { shouldValidate: true });
-                                    }
-                                    // Trigger form validation
-                                    await dietForm.trigger();
-                                    console.log("Plantilla aplicada. Valores actuales:", dietForm.getValues());
-                                  }}
-                                >
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex-1 mr-3">
-                                      <p className="font-semibold text-gray-900 mb-1 text-sm leading-tight">{plantilla.nombre}</p>
-                                      <p className="text-xs text-gray-600 mb-2 leading-snug">{plantilla.desc}</p>
-                                      <div className="flex items-center gap-3">
-                                        <span className="text-xs text-gray-500 font-medium bg-white/70 px-2 py-1 rounded-full">
-                                          {plantilla.calorias} kcal/día
-                                        </span>
-                                        <span className="text-xs text-gray-500">Plan profesional</span>
-                                      </div>
-                                    </div>
-                                    <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
-                                  </div>
-                                </button>
-                              ))}
-                            </div>
-
-                            {/* Nota profesional */}
-                            <div className="mt-4 p-3 bg-white/70 rounded-lg border border-gray-300">
-                              <p className="text-xs text-gray-600 leading-relaxed">
-                                <span className="font-medium">💡 Nota clínica:</span> Estas plantillas están basadas en evidencia científica y deben adaptarse según evaluación nutricional individual, antropometría, bioquímica sanguínea y condiciones médicas específicas del paciente.
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Step 2: Plan Semanal con diseño moderno */}
-                      {currentStep === 2 && (
-                        <div className="space-y-6">
-                          {/* Icono central y título */}
-                          <div className="text-center mb-6">
-                            <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
-                              <Calendar className="h-8 w-8 text-white" />
-                            </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2">
-                              {isEditMode ? "Editar Plan Nutricional" : `Plan Nutricional de ${dietForm.watch("duracionDias") || 15} Días`}
-                            </h3>
-                            <p className="text-gray-600 text-sm">
-                              {isEditMode 
-                                ? "Modifica el plan existente o agrega nuevos días" 
-                                : dietForm.watch("duracionDias") === 30 
-                                  ? "Crea un plan completo para 4 semanas (30 días). Tu plan semanal se repetirá automáticamente."
-                                  : "Crea un plan semanal que se aplicará por 3 semanas (15 días hábiles, L-V)."
-                              }
-                            </p>
-                          </div>
-
-                          {/* Información sobre la duración seleccionada */}
-                          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mb-6">
-                            <div className="flex items-start gap-3">
-                              <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                                <span className="text-white text-xs font-bold">📅</span>
-                              </div>
-                              <div className="flex-1">
-                                <h5 className="font-bold text-blue-900 mb-2">Plan de {dietForm.watch("duracionDias") || 15} días seleccionado</h5>
-                                <div className="text-blue-800 text-sm space-y-1">
-                                  {dietForm.watch("duracionDias") === 30 ? (
-                                    <>
-                                      <div>• <span className="font-medium">4 semanas completas:</span> Tu plan semanal se repetirá 4 veces</div>
-                                      <div>• <span className="font-medium">30 días total:</span> Incluye fines de semana</div>
-                                      <div>• <span className="font-medium">Cobertura completa:</span> Lunes a Domingo durante todo el mes</div>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <div>• <span className="font-medium">3 semanas laborales:</span> Solo días hábiles (Lunes a Viernes)</div>
-                                      <div>• <span className="font-medium">15 días total:</span> Excluyendo fines de semana</div>
-                                      <div>• <span className="font-medium">Ideal para rutinas de trabajo:</span> Enfoque en días laborales</div>
-                                    </>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Distribución de días según duración */}
-                          <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm mb-6">
-                            <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                              <Target className="h-5 w-5 text-green-500" />
-                              Distribución del Plan de {dietForm.watch("duracionDias") || 15} Días
-                            </h4>
-                            
-                            {dietForm.watch("duracionDias") === 30 ? (
-                              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                {[1, 2, 3, 4].map((semana) => (
-                                  <div key={semana} className="bg-gradient-to-br from-purple-50 to-teal-50 rounded-lg p-3 border border-purple-200">
-                                    <div className="text-center">
-                                      <div className="text-lg font-bold text-purple-700 mb-1">Semana {semana}</div>
-                                      <div className="text-sm text-purple-600 mb-2">Días {(semana-1)*7 + 1}-{semana*7}</div>
-                                      <div className="flex justify-center gap-1">
-                                        {["L", "M", "X", "J", "V", "S", "D"].map((dia, index) => (
-                                          <div key={index} className="w-6 h-6 bg-purple-100 rounded text-xs flex items-center justify-center text-purple-700 font-medium">
-                                            {dia}
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            ) : (
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                {[1, 2, 3].map((semana) => (
-                                  <div key={semana} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
-                                    <div className="text-center">
-                                      <div className="text-lg font-bold text-blue-700 mb-1">Semana {semana}</div>
-                                      <div className="text-sm text-blue-600 mb-2">Días {(semana-1)*5 + 1}-{semana*5}</div>
-                                      <div className="flex justify-center gap-1">
-                                        {["L", "M", "X", "J", "V"].map((dia, index) => (
-                                          <div key={index} className="w-6 h-6 bg-blue-100 rounded text-xs flex items-center justify-center text-blue-700 font-medium">
-                                            {dia}
-                                          </div>
-                                        ))}
-                                      </div>
-                                      <div className="flex justify-center gap-1 mt-1">
-                                        {["S", "D"].map((dia, index) => (
-                                          <div key={index} className="w-6 h-6 bg-gray-100 rounded text-xs flex items-center justify-center text-gray-400 font-medium opacity-50">
-                                            {dia}
-                                          </div>
-                                        ))}
-                                      </div>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                            
-                            <div className="mt-4 p-3 bg-gray-50 rounded-lg">
-                              <p className="text-sm text-gray-700">
-                                <span className="font-medium">📋 Resumen:</span> Tu plan semanal base se aplicará automáticamente a {dietForm.watch("duracionDias") === 30 ? "las 4 semanas completas" : "los 15 días laborales"}. 
-                                Solo necesitas crear el plan de una semana y el sistema lo extenderá según la duración seleccionada.
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Selector de días mejorado para modo edición */}
-                          <div className="bg-gray-50 rounded-xl p-4">
-                            <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                              <Calendar className="h-5 w-5 text-purple-500" />
-                              {isEditMode ? "Calendario de Edición" : "Crear Plan Semanal Base"}
-                            </h4>
-                            <p className="text-gray-600 text-sm mb-4">
-                              {isEditMode 
-                                ? "Los días marcados en azul ya tienen comidas programadas. Haz clic en ellos para editar o selecciona días vacíos para crear nuevas comidas."
-                                : `Diseña tu plan semanal base. Este patrón se repetirá automáticamente durante los ${dietForm.getValues().duracionDias || 15} días del plan.`
-                              }
-                            </p>
-                            <div className="grid grid-cols-7 gap-2">
-                              {diasSemana.map((dia) => {
-                                const tieneComidas = tiposComida.some(tipo => getComidaFromPlan(dia.id, tipo));
-                                const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
-                                const totalCalorias = comidasDelDia.reduce((total, tipo) => {
-                                  const comida = getComidaFromPlan(dia.id, tipo);
-                                  return total + (comida?.calorias || 0);
-                                }, 0);
-
-                                return (
-                                  <button
-                                    key={dia.id}
-                                    type="button"
-                                    onClick={() => {
-                                      // Nuevo comportamiento: siempre permitir toggle, pero con lógica diferente
-                                      
-                                      // Si el día ya está seleccionado, deseleccionarlo
-                                      if (selectedDays.includes(dia.id)) {
-                                        setSelectedDays(prev => prev.filter(d => d !== dia.id));
-                                        
-                                        // Limpiar formulario si era el único día seleccionado
-                                        if (selectedDays.length === 1) {
-                                          const resetFields: any = {
-                                            tipo: activeMealType,
-                                            calorias: 0,
-                                            proteinas: 0,
-                                            carbohidratos: 0,
-                                            grasas: 0,
-                                            ingredientes: [],
-                                            nombre: "",
-                                            instrucciones: "",
-                                            dia: activeDay
-                                          };
-
-                                          tiposComida.forEach(tipo => {
-                                            resetFields[`${tipo}_nombre`] = "";
-                                            resetFields[`${tipo}_calorias`] = 0;
-                                            resetFields[`${tipo}_proteinas`] = 0;
-                                            resetFields[`${tipo}_carbohidratos`] = 0;
-                                            resetFields[`${tipo}_grasas`] = 0;
-                                            resetFields[`${tipo}_ingredientes`] = "";
-                                            resetFields[`${tipo}_instrucciones`] = "";
-                                          });
-                                          
-                                          setCurrentComida(resetFields);
-                                        }
-                                        
-                                        toast({
-                                          title: "❌ Día deseleccionado",
-                                          description: `${dia.nombre} ha sido removido de la selección`,
-                                        });
-                                        return;
-                                      }
-                                      
-                                      // Si el día tiene comidas, cargar para editar Y seleccionar
-                                      if (tieneComidas) {
-                                        setActiveDay(dia.id);
-                                        toggleDaySelection(dia.id); // Agregarlo a la selección
-                                        
-                                        // Cargar datos existentes para edición
-                                        const resetFields: any = {};
-                                        tiposComida.forEach(tipo => {
-                                          const comida = getComidaFromPlan(dia.id, tipo);
-                                          if (comida) {
-                                            resetFields[`${tipo}_nombre`] = comida.nombre;
-                                            resetFields[`${tipo}_calorias`] = comida.calorias;
-                                            resetFields[`${tipo}_proteinas`] = comida.proteinas;
-                                            resetFields[`${tipo}_carbohidratos`] = comida.carbohidratos;
-                                            resetFields[`${tipo}_grasas`] = comida.grasas;
-                                            resetFields[`${tipo}_ingredientes`] = Array.isArray(comida.ingredientes) 
-                                              ? comida.ingredientes.join(", ") 
-                                              : comida.ingredientes || "";
-                                            resetFields[`${tipo}_instrucciones`] = comida.instrucciones || "";
-                                          }
-                                        });
-                                        setCurrentComida({ ...currentComida, ...resetFields });
-                                        toast({
-                                          title: "📝 Día seleccionado para edición",
-                                          description: `${dia.nombre} seleccionado. Comidas cargadas para editar. Puedes seleccionar más días o aplicar cambios.`,
-                                        });
-                                      } else {
-                                        // Comportamiento normal de selección para días vacíos
-                                        toggleDaySelection(dia.id);
-                                        toast({
-                                          title: "✅ Día seleccionado",
-                                          description: `${dia.nombre} agregado para crear nuevas comidas`,
-                                        });
-                                      }
-                                    }}
-                                    className={`relative p-3 rounded-lg text-center transition-all group ${
-                                      selectedDays.includes(dia.id)
-                                        ? "bg-purple-500 text-white shadow-lg transform scale-105"
-                                        : tieneComidas
-                                        ? "bg-gradient-to-br from-blue-100 to-blue-200 border-2 border-blue-400 text-blue-800 hover:border-blue-500 hover:shadow-md cursor-pointer"
-                                        : "bg-white border border-gray-200 text-gray-700 hover:border-purple-300 hover:bg-purple-50"
-                                    }`}
-                                  >
-                                    {/* Indicador de día con comidas - visible siempre */}
-                                    {tieneComidas && (
-                                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
-                                        <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
-                                      </div>
-                                    )}
-
-                                    <div className="text-xs font-medium">{dia.nombre.slice(0, 3)}</div>
-                                    <div className="text-[10px] opacity-75">{dia.id}</div>
-
-                                    {/* Estado visual según el contexto */}
-                                    {selectedDays.includes(dia.id) && (
-                                      <div className="mt-1">
-                                        <Check className="h-3 w-3 mx-auto" />
-                                      </div>
-                                    )}
-
-                                    {/* Info adicional para días con comidas */}
-                                    {tieneComidas && !selectedDays.includes(dia.id) && (
-                                      <div className="mt-1 space-y-1">
-                                        <div className="w-2 h-2 bg-blue-600 rounded-full mx-auto"></div>
-                                        <div className="text-[8px] text-blue-700 font-medium">{comidasDelDia.length}</div>
-                                      </div>
-                                    )}
-
-                                    {/* Tooltip hover para días con comidas */}
-                                    {tieneComidas && (
-                                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs rounded px-2 py-1 whitespace-nowrap z-10">
-                                        {comidasDelDia.length} comidas • {totalCalorias} cal
-                                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-2 border-transparent border-t-gray-900"></div>
-                                      </div>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-
-                            {/* Leyenda mejorada con nueva funcionalidad */}
-                            <div className="mt-4 p-3 bg-white rounded-lg border border-gray-200">
-                              <div className="space-y-3">
-                                <h6 className="font-medium text-gray-800 text-sm">Cómo usar el calendario:</h6>
-                                <div className="flex items-center gap-6 text-xs text-gray-600 flex-wrap">
-                                  <div className="flex items-center gap-2">
-                                    <div className="relative">
-                                      <div className="w-4 h-4 bg-gradient-to-br from-blue-100 to-blue-200 border border-blue-400 rounded"></div>
-                                      <div className="absolute -top-0.5 -right-0.5 w-2 h-2 bg-green-500 rounded-full border border-white"></div>
-                                    </div>
-                                    <span>Día con comidas (clic para seleccionar/editar)</span>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 bg-purple-500 rounded flex items-center justify-center">
-                                      <Check className="h-2 w-2 text-white" />
-                                    </div>
-                                    <span>Día seleccionado (clic para deseleccionar)</span>
-                                  </div>
-                                  <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 border border-gray-300 rounded bg-white"></div>
-                                    <span>Día vacío (clic para crear)</span>
-                                  </div>
-                                </div>
-                                
-                                <div className="bg-blue-50 border border-blue-200 rounded p-2 text-xs text-blue-800">
-                                  <div className="font-medium mb-1">💡 Funcionalidades:</div>
-                                  <ul className="space-y-1">
-                                    <li>• <span className="font-medium">Seleccionar:</span> Haz clic en cualquier día para agregarlo a tu selección</li>
-                                    <li>• <span className="font-medium">Deseleccionar:</span> Haz clic nuevamente en un día seleccionado para quitarlo</li>
-                                    <li>• <span className="font-medium">Editar existente:</span> Selecciona días con comidas para cargar y modificar</li>
-                                    <li>• <span className="font-medium">Aplicar cambios:</span> Decide si aplicar solo al día editado o a todos los seleccionados</li>
-                                  </ul>
-                                </div>
-                              </div>
-                            </div>
-
-                            {selectedDays.length > 0 && (
-                              <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
-                                <div className="text-sm mb-3">
-                                  <span className="font-medium text-purple-900">
-                                    {selectedDays.length} día{selectedDays.length !== 1 ? 's' : ''} seleccionado{selectedDays.length !== 1 ? 's' : ''}:
-                                  </span>
-                                  <div className="text-purple-700 font-medium mt-2 space-y-1">
-                                    {selectedDays.map(id => {
-                                      const dia = diasSemana.find(d => d.id === id);
-                                      const tieneComidas = tiposComida.some(tipo => getComidaFromPlan(id, tipo));
-                                      const numComidas = tiposComida.filter(tipo => getComidaFromPlan(id, tipo)).length;
-                                      
-                                      return (
-                                        <div key={id} className="flex items-center justify-between">
-                                          <span>{dia?.nombre}</span>
-                                          {tieneComidas && (
-                                            <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                                              {numComidas} comida{numComidas !== 1 ? 's' : ''} existente{numComidas !== 1 ? 's' : ''}
-                                            </span>
-                                          )}
-                                        </div>
-                                      );
-                                    })}
-                                  </div>
-                                </div>
-
-                                {/* Advertencia si hay días con comidas existentes */}
-                                {selectedDays.some(id => tiposComida.some(tipo => getComidaFromPlan(id, tipo))) && (
-                                  <div className="mt-3 p-2 bg-amber-50 border border-amber-200 rounded-lg">
-                                    <div className="text-xs text-amber-800">
-                                      <span className="font-medium">⚠️ Aviso:</span> Al crear el plan se te preguntará si quieres sobrescribir las comidas existentes o solo agregar a días vacíos.
-                                    </div>
-                                  </div>
-                                )}
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Formulario para plan completo */}
-                          {selectedDays.length > 0 && (
-                            <div className="space-y-6">
-                              <div className="bg-gradient-to-br from-purple-50 to-teal-50 rounded-xl p-6 border border-purple-200">
-                                <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                                  <Utensils className="h-5 w-5 text-purple-500" />
-                                  Crear Plan Nutricional Completo
-                                </h4>
-                                <p className="text-gray-600 text-sm mb-6">
-                                  Diseña las 4 comidas principales que se aplicarán a los días seleccionados: <span className="font-medium text-purple-700">{selectedDays.map(id => diasSemana.find(d => d.id === id)?.nombre).join(", ")}</span>
-                                </p>
-
-                                {/* Alerta informativa sobre el scroll */}
-                                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4 mb-6">
-                                  <div className="flex items-start gap-3">
-                                    <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                                      <span className="text-white text-xs font-bold">ℹ</span>
-                                    </div>
-                                    <div>
-                                      <h5 className="font-medium text-blue-900 mb-1">Información importante</h5>
-                                      <p className="text-blue-800 text-sm leading-relaxed">
-                                        A continuación verás el formulario para las 4 comidas del día. <span className="font-medium">Desplázate hacia abajo</span> para completar todos los campos: desayuno, almuerzo, merienda y cena.
-                                      </p>
-                                      <div className="mt-2 flex items-center gap-2 text-blue-700 text-xs">
-                                        <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
-                                        <span>Completa todos los campos necesarios</span>
-                                        <span className="w-1.5 h-1.5 bg-blue-500 rounded-full"></span>
-                                        <span>Scroll para ver más comidas</span>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-
-                                {/* Formulario para plan completo con scroll mejorado */}
-                                <div className="space-y-5 max-h-[60vh] overflow-y-auto" style={{
-                                  WebkitOverflowScrolling: 'touch',
-                                  overscrollBehavior: 'contain'
-                                }}>
-                                  {tiposComida.map((tipoComida) => (
-                                    <div key={tipoComida} className="bg-white rounded-lg p-4 border border-gray-200 shadow-sm">
-                                      <h5 className="font-medium text-gray-900 mb-4 capitalize flex items-center gap-2">
-                                        {tipoComida === "desayuno" && "🌅"}
-                                        {tipoComida === "almuerzo" && "🌞"}
-                                        {tipoComida === "merienda" && "🥨"}
-                                        {tipoComida === "cena" && "🌙"}
-                                        {tipoComida}
-                                      </h5>
-
-                                      <div className="space-y-4">
-                                          <div>
-                                            <Label className="text-sm text-gray-700 mb-2 block font-medium">Nombre del platillo</Label>
-                                            <Input
-                                              placeholder={`Ej: ${tipoComida === "desayuno" ? "Avena con frutas y miel" : tipoComida === "almuerzo" ? "Pollo a la plancha con verduras" : tipoComida === "merienda" ? "Yogur griego con frutos secos" : "Salmón con quinoa y brócoli"}`}
-                                              className="h-11 border-gray-200 focus:border-purple-500 rounded-lg"
-                                              value={currentComida[`${tipoComida}_nombre`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_nombre`]: e.target.value }))}
-                                            />
-                                          </div>
-
-                                          <div>
-                                            <Label className="text-sm text-gray-700 mb-2 block font-medium">Información Nutricional</Label>
-                                            <div className="grid grid-cols-4 gap-3">
-                                              <div>
-                                                <Label className="text-xs text-gray-600 mb-1 block">Calorías</Label>
-                                                <Input
-                                                  type="number"
-                                                  placeholder="0"
-                                                  className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                                  value={currentComida[`${tipoComida}_calorias`] || ""}
-                                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_calorias`]: Number(e.target.value) }))}
-                                                />
-                                              </div>
-                                              <div>
-                                                <Label className="text-xs text-gray-600 mb-1 block">Proteínas (g)</Label>
-                                                <Input
-                                                  type="number"
-                                                  placeholder="0"
-                                                  className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                                  value={currentComida[`${tipoComida}_proteinas`] || ""}
-                                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_proteinas`]: Number(e.target.value) }))}
-                                                />
-                                              </div>
-                                              <div>
-                                                <Label className="text-xs text-gray-600 mb-1 block">Carbohidratos (g)</Label>
-                                                <Input
-                                                  type="number"
-                                                  placeholder="0"
-                                                  className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                                  value={currentComida[`${tipoComida}_carbohidratos`] || ""}
-                                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_carbohidratos`]: Number(e.target.value) }))}
-                                                />
-                                              </div>
-                                              <div>
-                                                <Label className="text-xs text-gray-600 mb-1 block">Grasas (g)</Label>
-                                                <Input
-                                                  type="number"
-                                                  placeholder="0"
-                                                  className="h-9 text-sm border-gray-200 focus:border-purple-500 rounded"
-                                                  value={currentComida[`${tipoComida}_grasas`] || ""}
-                                                  onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_grasas`]: Number(e.target.value) }))}
-                                                />
-                                              </div>
-                                            </div>
-                                          </div>
-
-                                          <div>
-                                            <Label className="text-sm text-gray-700 mb-2 block font-medium">Ingredientes principales</Label>
-                                            <Input
-                                              placeholder="Ej: Pollo, brócoli, arroz integral, aceite de oliva"
-                                              className="h-10 text-sm border-gray-200 focus:border-purple-500 rounded-lg"
-                                              value={currentComida[`${tipoComida}_ingredientes`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_ingredientes`]: e.target.value }))}
-                                            />
-                                          </div>
-
-                                          <div>
-                                            <Label className="text-sm text-gray-700 mb-2 block font-medium">Instrucciones de preparación (opcional)</Label>
-                                            <Textarea
-                                              placeholder="Instrucciones paso a paso para preparar esta comida..."
-                                              className="h-20 text-sm border-gray-200 focus:border-purple-500 rounded-lg resize-none"
-                                              value={currentComida[`${tipoComida}_instrucciones`] || ""}
-                                              onChange={(e) => setCurrentComida(prev => ({ ...prev, [`${tipoComida}_instrucciones`]: e.target.value }))}
-                                            />
-                                          </div>
-                                        </div>
-                                    </div>
-                                  ))}
-                                </div>
-
-                                <div className="mt-6 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
-                                  <h5 className="font-medium text-green-900 mb-2 flex items-center gap-2">
-                                    <CheckCircle className="h-5 w-5" />
-                                    Resumen del Plan
-                                  </h5>
-                                  <div className="text-sm text-green-800 space-y-1">
-                                    <div>• Se crearán <span className="font-medium">4 comidas completas</span> (desayuno, almuerzo, merienda, cena)</div>
-                                    <div>• Se aplicarán a <span className="font-medium">{selectedDays.length} días</span> seleccionados</div>
-                                    <div>• Total de comidas generadas: <span className="font-medium">{selectedDays.length * 4}</span></div>
-                                  </div>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={assignToSelectedDays}
-                                  className="w-full mt-6 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 px-6 rounded-lg font-medium hover:from-green-600 hover:to-emerald-600 transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl"
-                                >
-                                  <CheckCircle className="h-5 w-5" />
-                                  {(() => {
-                                    const diasConComidas = selectedDays.filter(id => 
-                                      tiposComida.some(tipo => getComidaFromPlan(id, tipo))
-                                    );
-                                    const diasVacios = selectedDays.length - diasConComidas.length;
-                                    
-                                    if (diasConComidas.length > 0 && diasVacios > 0) {
-                                      return `Crear/Actualizar Plan para ${selectedDays.length} Días (${diasConComidas.length} con comidas existentes)`;
-                                    } else if (diasConComidas.length > 0) {
-                                      return `Actualizar Plan para ${selectedDays.length} Días (${selectedDays.length * 4} comidas)`;
-                                    } else {
-                                      return `Crear Plan para ${selectedDays.length} Días (${selectedDays.length * 4} comidas)`;
-                                    }
-                                  })()}
-                                </button>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Plan summary cuando hay comidas creadas - Mejorado con gestión de días */}
-                          {selectedDays.length === 0 && planSemanal.size > 0 && (
-                            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
-                              <h4 className="font-semibold text-green-900 mb-4 flex items-center gap-2">
-                                <CheckCircle className="h-5 w-5" />
-                                Plan Nutricional Creado - Previsualización
-                              </h4>
-                              
-                              <div className="grid grid-cols-2 gap-4 mb-4">
-                                <div className="text-center p-3 bg-white rounded-lg">
-                                  <div className="text-2xl font-bold text-green-600">{planSemanal.size}</div>
-                                  <div className="text-sm text-green-700">Comidas programadas</div>
-                                </div>
-                                <div className="text-center p-3 bg-white rounded-lg">
-                                  <div className="text-2xl font-bold text-green-600">
-                                    {new Set(Array.from(planSemanal.values()).map(c => c.dia)).size}
-                                  </div>
-                                  <div className="text-sm text-green-700">Días con comidas</div>
-                                </div>
-                              </div>
-
-                              {/* Vista detallada de días con comidas y controles */}
-                              <div className="space-y-4">
-                                <div className="bg-white rounded-lg p-4 border border-green-200">
-                                  <h5 className="font-medium text-green-900 mb-3 flex items-center gap-2">
-                                    <Calendar className="h-4 w-4" />
-                                    Días con Comidas Programadas
-                                  </h5>
-                                  
-                                  <div className="space-y-3">
-                                    {Array.from(new Set(Array.from(planSemanal.values()).map(c => c.dia)))
-                                      .sort((a, b) => a - b)
-                                      .map(dia => {
-                                        const diaInfo = diasSemana.find(d => d.id === dia);
-                                        const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia, tipo));
-                                        const totalCalorias = comidasDelDia.reduce((total, tipo) => {
-                                          const comida = getComidaFromPlan(dia, tipo);
-                                          return total + (comida?.calorias || 0);
-                                        }, 0);
-
-                                        return (
-                                          <div key={dia} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200">
-                                            <div className="flex items-center gap-3">
-                                              <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white text-sm font-bold">
-                                                {dia}
-                                              </div>
-                                              <div>
-                                                <div className="font-medium text-gray-900">{diaInfo?.nombre}</div>
-                                                <div className="text-sm text-gray-600">
-                                                  {comidasDelDia.length} comidas • {totalCalorias} cal
-                                                </div>
-                                              </div>
-                                            </div>
-                                            
-                                            <div className="flex items-center gap-2">
-                                              {/* Botón para editar día específico */}
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  setActiveDay(dia);
-                                                  setSelectedDays([dia]);
-                                                  // Cargar datos existentes para edición
-                                                  const resetFields: any = {};
-                                                  tiposComida.forEach(tipo => {
-                                                    const comida = getComidaFromPlan(dia, tipo);
-                                                    if (comida) {
-                                                      resetFields[`${tipo}_nombre`] = comida.nombre;
-                                                      resetFields[`${tipo}_calorias`] = comida.calorias;
-                                                      resetFields[`${tipo}_proteinas`] = comida.proteinas;
-                                                      resetFields[`${tipo}_carbohidratos`] = comida.carbohidratos;
-                                                      resetFields[`${tipo}_grasas`] = comida.grasas;
-                                                      resetFields[`${tipo}_ingredientes`] = Array.isArray(comida.ingredientes) 
-                                                        ? comida.ingredientes.join(", ") 
-                                                        : comida.ingredientes || "";
-                                                      resetFields[`${tipo}_instrucciones`] = comida.instrucciones || "";
-                                                    }
-                                                  });
-                                                  setCurrentComida({ ...currentComida, ...resetFields });
-                                                  toast({
-                                                    title: "📝 Editando día específico",
-                                                    description: `Editando ${diaInfo?.nombre}. Puedes seleccionar más días o aplicar cambios solo a este día.`,
-                                                  });
-                                                }}
-                                                className="px-3 py-1 bg-blue-500 text-white rounded text-xs hover:bg-blue-600 transition-colors"
-                                              >
-                                                Editar
-                                              </button>
-                                              
-                                              {/* Botón para eliminar todas las comidas del día */}
-                                              <button
-                                                type="button"
-                                                onClick={() => {
-                                                  const confirmar = window.confirm(
-                                                    `¿Estás seguro de que quieres eliminar todas las comidas del ${diaInfo?.nombre}?\n\n` +
-                                                    `Se eliminarán ${comidasDelDia.length} comidas (${totalCalorias} calorías total).`
-                                                  );
-                                                  
-                                                  if (confirmar) {
-                                                    const newPlan = new Map(planSemanal);
-                                                    tiposComida.forEach(tipo => {
-                                                      const key = `${dia}-${tipo}`;
-                                                      newPlan.delete(key);
-                                                    });
-                                                    setPlanSemanal(newPlan);
-                                                    
-                                                    toast({
-                                                      title: "🗑️ Día eliminado",
-                                                      description: `Se eliminaron todas las comidas del ${diaInfo?.nombre}`,
-                                                    });
-                                                  }
-                                                }}
-                                                className="px-3 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600 transition-colors"
-                                              >
-                                                Eliminar
-                                              </button>
-                                            </div>
-                                          </div>
-                                        );
-                                      })}
-                                  </div>
-                                </div>
-                                
-                                <div className="text-sm text-green-800 space-y-2 bg-green-100 rounded-lg p-3">
-                                  <p className="font-medium">💡 Opciones disponibles:</p>
-                                  <ul className="space-y-1 ml-4">
-                                    <li>• <span className="font-medium">Editar:</span> Modifica las comidas del día específico</li>
-                                    <li>• <span className="font-medium">Eliminar:</span> Borra todas las comidas del día</li>
-                                    <li>• <span className="font-medium">Agregar días:</span> Selecciona días vacíos arriba para crear nuevas comidas</li>
-                                    <li>• <span className="font-medium">Continuar:</span> Procede al siguiente paso cuando estés satisfecho</li>
-                                  </ul>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Mensaje cuando no hay días seleccionados ni comidas creadas */}
-                          {selectedDays.length === 0 && planSemanal.size === 0 && (
-                            <div className="text-center py-12">
-                              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <Calendar className="h-8 w-8 text-gray-400" />
-                              </div>
-                              <h4 className="font-semibold text-gray-900 mb-2">Selecciona los días</h4>
-                              <p className="text-gray-600 text-sm">
-                                Elige uno o más días de la semana para crear el plan nutricional
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-
-                      {/* Step 3: Resumen con diseño moderno */}
-                      {currentStep === 3 && (
-                        <div className="space-y-6">
-                          {/* Icono central y título */}
-                          <div className="text-center mb-6">
-                            <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4">
-                              <Eye className="h-8 w-8 text-white" />
-                            </div>
-                            <h3 className="text-xl font-bold text-gray-900 mb-2">Resumen del Plan de {dietForm.watch("duracionDias") || 15} Días</h3>
-                            <p className="text-gray-600 text-sm">
-                              Revisa tu plan nutricional antes de crearlo. 
-                              {dietForm.watch("duracionDias") === 30 ? 
-                                " Este plan se aplicará durante 4 semanas completas (30 días)." : 
-                                " Este plan se aplicará durante 3 semanas laborales (15 días hábiles)."
-                              }
-                            </p>
-                          </div>
-
-                          {/* Alerta informativa sobre la funcionalidad del resumen */}
-                          <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg p-4 mb-6">
-                            <div className="flex items-start gap-3">
-                              <div className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                                <span className="text-white text-xs font-bold">💡</span>
-                              </div>
-                              <div>
-                                <h5 className="font-medium text-amber-900 mb-1">¿Para qué sirve esta sección?</h5>
-                                <p className="text-amber-800 text-sm leading-relaxed mb-2">
-                                  Esta es tu <span className="font-medium">última oportunidad para revisar</span> toda la información antes de crear la dieta. Aquí puedes:
-                                </p>
-                                <ul className="text-amber-800 text-sm space-y-1 ml-4">
-                                  <li className="flex items-start gap-2">
-                                    <span className="w-1 h-1 bg-amber-600 rounded-full mt-2 flex-shrink-0"></span>
-                                    <span>Verificar que todas las comidas estén completas</span>
-                                  </li>
-                                  <li className="flex items-start gap-2">
-                                    <span className="w-1 h-1 bg-amber-600 rounded-full mt-2 flex-shrink-0"></span>
-                                    <span>Confirmar las calorías totales del plan semanal</span>
-                                  </li>
-                                  <li className="flex items-start gap-2">
-                                    <span className="w-1 h-1 bg-amber-600 rounded-full mt-2 flex-shrink-0"></span>
-                                    <span>Asegurar que cada día tenga las comidas necesarias</span>
-                                  </li>
-                                </ul>
-                                <div className="mt-3 p-2 bg-amber-100 rounded text-xs text-amber-700">
-                                  <span className="font-medium">💼 Tip profesional:</span> Una vez creada, la dieta estará lista para asignar a tus clientes inmediatamente.
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Estadísticas del plan */}
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="bg-purple-50 rounded-xl p-4 text-center border border-purple-200">
-                              <div className="text-2xl font-bold text-purple-600">{planSemanal.size}</div>
-                              <div className="text-purple-700 text-sm font-medium">Comidas base/semana</div>
-                              <div className="text-xs text-purple-600 mt-1">
-                                = {planSemanal.size * (dietForm.getValues().duracionDias === 30 ? 4 : 3)} comidas totales
-                              </div>
-                            </div>
-                            <div className="bg-teal-50 rounded-xl p-4 text-center border border-teal-200">
-                              <div className="text-2xl font-bold text-teal-600">{getTotalCaloriasSemana()}</div>
-                              <div className="text-teal-700 text-sm font-medium">Cal/semana base</div>
-                              <div className="text-xs text-teal-600 mt-1">
-                                ≈ {Math.round(getTotalCaloriasSemana() * (dietForm.watch("duracionDias") === 30 ? 4 : 3))} cal totales
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* Validación específica del plan de 15 días */}
-                          {planSemanal.size > 0 && dietForm.watch("duracionDias") === 15 && (
-                            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4">
-                              <div className="flex items-start gap-3">
-                                <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                                  <span className="text-white text-xs font-bold">📋</span>
-                                </div>
-                                <div className="flex-1">
-                                  <h5 className="font-bold text-blue-900 mb-2">Validación Plan de 15 Días</h5>
-                                  <div className="space-y-2 text-blue-800 text-sm">
-                                    <div className="flex items-center justify-between">
-                                      <span>Comidas en plan base:</span>
-                                      <span className="font-bold">{planSemanal.size}</span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                      <span>Días laborales (L-V):</span>
-                                      <span className="font-bold">15 días</span>
-                                    </div>
-                                    <div className="flex items-center justify-between">
-                                      <span>Comidas totales generadas:</span>
-                                      <span className="font-bold text-green-700">{planSemanal.size * (dietForm.watch("duracionDias") === 30 ? 4 : 3)}</span>
-                                    </div>
-                                    <div className="mt-3 p-2 bg-blue-100 rounded-lg">
-                                      <div className="text-xs text-blue-700">
-                                        <span className="font-medium">✓ Patrón semanal:</span> Se repetirá 3 veces (semanas 1, 2 y 3) solo en días laborales
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          {planSemanal.size > 0 ? (
-                            <div className="space-y-4">
-                              <h4 className="font-semibold text-gray-900">Plan Detallado</h4>
-                              <div className="space-y-3 max-h-[60vh] overflow-y-auto" style={{
-                                WebkitOverflowScrolling: 'touch',
-                                overscrollBehavior: 'contain'
-                              }}>
-                                {diasSemana.map((dia) => {
-                                  const comidasDelDia = tiposComida.filter(tipo => getComidaFromPlan(dia.id, tipo));
-                                  if (comidasDelDia.length === 0) return null;
-
-                                  return (
-                                    <div key={dia.id} className="bg-gray-50 rounded-xl p-4 border border-gray-200">
-                                      <div className="flex justify-between items-center mb-3">
-                                        <h5 className="font-semibold text-gray-900">{dia.nombre}</h5>
-                                        <div className="bg-gray-200 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">
-                                          {getTotalCaloriasDia(dia.id)} cal
-                                        </div>
-                                      </div>
-                                      <div className="grid grid-cols-2 gap-2">
-                                        {comidasDelDia.map((tipo) => {
-                                          const comida = getComidaFromPlan(dia.id, tipo);
-                                          return (
-                                            <div key={tipo} className="bg-white p-3 rounded-lg border border-gray-200">
-                                              <div className="font-medium text-gray-900 capitalize text-sm">{tipo}</div>
-                                              <div className="text-gray-600 text-xs truncate">{comida?.nombre}</div>
-                                              <div className="text-gray-500 text-xs">{comida?.calorias} cal</div>
-                                            </div>
-                                          );
-                                        })}
-                                      </div>
-                                    </div>
-                                  );
-                                })}
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="text-center py-12">
-                              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <AlertCircle className="h-8 w-8 text-gray-400" />
-                              </div>
-                              <h4 className="font-semibold text-gray-900 mb-2">No hay comidas programadas</h4>
-                              <p className="text-gray-600 text-sm">
-                                Regresa al paso anterior para agregar comidas al plan
-                              </p>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </form>
-                  </Form>
-                </div>
-              </div>
-
-              {/* Footer móvil moderno con botones de navegación - SIEMPRE VISIBLE */}
-              <div className="border-t bg-white p-4 flex-shrink-0 sticky bottom-0 z-50 shadow-lg">
-                <div className="flex gap-3">
-                  {/* Botón Anterior */}
-                  {currentStep > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setCurrentStep(prev => prev - 1)}
-                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 min-h-[48px]"
-                    >
-                      <ArrowLeft className="h-4 w-4" />
-                      Anterior
-                    </button>
-                  )}
-
-                  {/* Botón Siguiente - SIEMPRE VISIBLE */}
-                  <button
-                    type="button"
-                    onClick={async (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      
-                      console.log("Botón siguiente presionado - currentStep:", currentStep, "isEditMode:", isEditMode);
-                      
-                      if (currentStep < totalSteps) {
-                        // Validaciones por step antes de avanzar
-                        if (currentStep === 1) {
-                          console.log("Validando paso 1...");
-                          
-                          // Obtener valores actuales del formulario
-                          const formValues = dietForm.getValues();
-                          console.log("Form values:", formValues);
-                          console.log("Form state:", dietForm.formState);
-
-                          // Validaciones manuales específicas
-                          const errores = [];
-
-                          if (!formValues.nombre || formValues.nombre.trim() === "") {
-                            errores.push("El nombre de la dieta es requerido");
-                          }
-
-                          if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
-                            errores.push("El objetivo calórico debe ser mayor a 0");
-                          }
-
-                          // Validación específica para duracionDias
-                          if (!formValues.duracionDias) {
-                            errores.push("Debes seleccionar la duración del plan (15 o 30 días)");
-                          } else if (formValues.duracionDias !== 15 && formValues.duracionDias !== 30) {
-                            errores.push("La duración debe ser exactamente 15 o 30 días");
-                          }
-
-                          // Si hay errores manuales, mostrarlos
-                          if (errores.length > 0) {
-                            console.log("Errores de validación manual:", errores);
-                            toast({
-                              title: "⚠️ Campos requeridos",
-                              description: errores[0],
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-
-                          // Validación simple sin usar el resolver zodResolver que está causando problemas
-                          console.log("Saltando validación de zod para paso 1 - validación manual exitosa");
-
-                          console.log("Step 1 validation passed, proceeding to step 2");
-                        }
-                        
-                        if (currentStep === 2) {
-                          console.log("Validando paso 2...");
-                          
-                          if (planSemanal.size === 0) {
-                            toast({
-                              title: "⚠️ Plan incompleto",
-                              description: "Por favor agrega al menos una comida al plan semanal",
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-                          
-                          console.log("Step 2 validation passed, proceeding to step 3");
-                        }
-                        
-                        console.log("Avanzando al siguiente paso:", currentStep + 1);
-                        setCurrentStep(prev => prev + 1);
-                      } else {
-                        console.log("Último paso - procesando dieta...");
-                        
-                        // Último paso - crear/actualizar dieta
-                        if (planSemanal.size === 0) {
-                          toast({
-                            title: "⚠️ Plan incompleto",
-                            description: "Por favor agrega al menos una comida al plan semanal",
-                            variant: "destructive"
-                          });
-                          return;
-                        }
-
-                        // Verificar que el formulario sea válido
-                        const isFormValid = await dietForm.trigger();
-                        if (!isFormValid) {
-                          console.log("Form validation failed on submit");
-                          toast({
-                            title: "⚠️ Formulario incompleto",
-                            description: "Por favor completa todos los campos requeridos",
-                            variant: "destructive"
-                          });
-                          return;
-                        }
-
-                        // Obtener datos del formulario y crear/actualizar la dieta
-                        const formData = dietForm.getValues();
-                        console.log("=== DATOS DEL FORMULARIO ANTES DE ENVIAR ===");
-                        console.log("Datos completos:", formData);
-                        console.log("Duración específica:", formData.duracionDias);
-                        console.log("Nombre:", formData.nombre);
-                        console.log("Objetivo calorías:", formData.objetivoCaloriasdiarias);
-                        console.log("Descripción:", formData.descripcion);
-                        console.log("Modo edición:", isEditMode);
-                        
-                        try {
-                          // Crear el objeto con todos los datos necesarios
-                          const dietaCompleta = {
-                            ...formData,
-                            creadoPor: user.id,
-                            duracionDias: formData.duracionDias || 15, // Asegurar que siempre tenga un valor
-                            comidas: Array.from(planSemanal.values()).map(comida => ({
-                              ...comida,
-                              instrucciones: comida.instrucciones || ""
-                            }))
-                          };
-                          
-                          console.log("=== DIETA COMPLETA ANTES DE ENVIAR ===");
-                          console.log("Duración final:", dietaCompleta.duracionDias);
-                          console.log("Objeto completo:", dietaCompleta);
-                          
-                          if (isEditMode && editingDiet) {
-                            updateDietMutation.mutate({
-                              ...dietaCompleta,
-                              id: editingDiet.id
-                            });
-                          } else {
-                            createDietMutation.mutate(dietaCompleta);
-                          }
-                        } catch (error) {
-                          console.error("Error al procesar dieta:", error);
-                          toast({
-                            title: "❌ Error",
-                            description: "Hubo un problema al procesar la dieta",
-                            variant: "destructive"
-                          });
-                        }
-                      }
-                    }}
-                    disabled={(createDietMutation.isPending || updateDietMutation.isPending) && currentStep === totalSteps}
-                    className={`${currentStep > 1 ? 'flex-1' : 'flex-[2]'} py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[48px] ${
-                      currentStep < totalSteps
-                        ? "bg-gradient-to-r from-purple-500 to-teal-400 text-white hover:from-purple-600 hover:to-teal-500"
-                        : "bg-gradient-to-r from-green-500 to-emerald-500 text-white hover:from-green-600 hover:to-emerald-600 disabled:opacity-50 disabled:cursor-not-allowed"
-                    }`}
-                  >
-                    {currentStep < totalSteps ? (
-                      <>
-                        Siguiente
-                        <ArrowRight className="h-4 w-4" />
-                      </>
-                    ) : (
-                      (createDietMutation.isPending || updateDietMutation.isPending) ? (
-                        <>
-                          <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
-                          {isEditMode ? "Actualizando..." : "Creando..."}
-                        </>
-                      ) : (
-                        <>
-                          <CheckCircle className="h-4 w-4" />
-                          {isEditMode ? "Actualizar" : "Crear Dieta"}
-                        </>
-                      )
-                    )}
-                  </button>
-
-                  {/* Botón Cancelar */}
-                  <button
-                    type="button"
-                    onClick={() => resetForm()}
-                    className="px-4 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors min-h-[48px] min-w-[48px] flex items-center justify-center"
-                    title="Cancelar"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                {/* Indicador del step actual en el footer */}
-                <div className="flex justify-center mt-3">
-                  <div className="flex items-center gap-2">
-                    {Array.from({ length: totalSteps }, (_, i) => (
-                      <div
-                        key={i + 1}
-                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                          i + 1 <= currentStep
-                            ? "bg-purple-500"
-                            : "bg-gray-300"
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Dialog para asignar dieta mejorado */}
-        <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden p-0">
-            <div className="flex flex-col h-full">
-              {/* Header mejorado */}
-              <div className="p-6 border-b bg-gradient-to-br from-purple-50 to-teal-50">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-teal-400 rounded-xl flex items-center justify-center">
-                      <Users className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <div className="text-xl font-bold text-gray-900">Asignar Dieta a Usuarios</div>
-                      <div className="text-sm text-gray-600 font-medium">
-                        "{selectedDiet?.nombre}"
-                      </div>
-                    </div>
-                  </DialogTitle>
-
-                  {selectedDiet && (
-                    <div className="mt-4 p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-6">
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                              <Target className="h-4 w-4 text-purple-600" />
-                            </div>
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">{selectedDiet.objetivoCaloriasdiarias} cal/día</div>
-                              <div className="text-xs text-gray-500">Objetivo diario</div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center">
-                              <Calendar className="h-4 w-4 text-teal-600" />
-                            </div>
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">Plan semanal</div>
-                              <div className="text-xs text-gray-500">7 días completos</div>
-                            </div>
-                          </div>
-                        </div>
-                        <Badge variant="secondary" className="bg-gray-100 text-gray-700">
-                          {selectedDiet.comidas ?
-                            (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                             JSON.parse(selectedDiet.comidas || '[]').length) : 0} comidas
-                        </Badge>
-                      </div>
-                    </div>
-                  )}
-                </DialogHeader>
-
-                {/* Contenido mejorado */}
-                <div className="flex-1 overflow-y-auto p-6">
-                  <Form {...assignForm}>
-                    <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-6">
-                      {/* Selección de usuarios mejorada */}
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <Label className="text-lg font-semibold text-gray-900">Seleccionar Usuarios</Label>
-                          <div className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-                            {Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario').length : 0} disponibles
-                          </div>
-                        </div>
-
-                        {/* Lista de usuarios rediseñada */}
-                        <div className="space-y-3 max-h-[280px] overflow-y-auto">
-                          {Array.isArray(usuarios) && usuarios.filter((u: any) => u.rol === 'usuario').length > 0 ? (
-                            usuarios.filter((u: any) => u.rol === 'usuario').map((usuario: any) => (
-                              <div key={usuario.id} className="group">
-                                <label 
-                                  htmlFor={`user-${usuario.id}`} 
-                                  className="flex items-center p-4 bg-gray-50 hover:bg-gradient-to-r hover:from-purple-50 hover:to-teal-50 rounded-xl border border-gray-200 hover:border-purple-200 transition-all duration-200 cursor-pointer group-hover:shadow-sm"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    id={`user-${usuario.id}`}
-                                    className="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500 focus:ring-2 mr-4"
-                                    checked={selectedUsers.includes(usuario.id)}
-                                    onChange={(e) => {
-                                      if (e.target.checked) {
-                                        setSelectedUsers([...selectedUsers, usuario.id]);
-                                      } else {
-                                        setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
-                                      }
-                                    }}
-                                  />
-                                  <div className="flex-1">
-                                    <div className="flex items-center justify-between">
-                                      <div>
-                                        <div className="font-semibold text-gray-900">{usuario.nombre}</div>
-                                        <div className="text-sm text-gray-600">{usuario.email}</div>
-                                      </div>
-                                      <div className="text-right">
-                                        <div className="text-xs text-gray-500">
-                                          <div className="mb-1">
-                                            <span className="inline-block w-12 text-gray-400">Edad:</span>
-                                            <span className="font-medium text-gray-700">{usuario.edad || 'N/A'}</span>
-                                          </div>
-                                          <div>
-                                            <span className="inline-block w-12 text-gray-400">Meta:</span>
-                                            <span className="font-medium text-gray-700 capitalize">{usuario.objetivo || 'N/A'}</span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </label>
-                              </div>
-                            ))
-                          ) : (
-                            <div className="text-center py-12">
-                              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <Users className="w-8 h-8 text-gray-400" />
-                              </div>
-                              <h3 className="font-semibold text-gray-900 mb-2">No hay usuarios disponibles</h3>
-                              <p className="text-gray-500 text-sm">
-                                No tienes usuarios registrados para asignar esta dieta
-                              </p>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Contador de seleccionados */}
-                        {selectedUsers.length > 0 && (
-                          <div className="bg-gradient-to-r from-purple-50 to-teal-50 border border-purple-200 rounded-lg p-3">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <CheckCircle className="h-5 w-5 text-purple-600" />
-                                <span className="font-medium text-purple-900">
-                                  {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''} seleccionado{selectedUsers.length !== 1 ? 's' : ''}
-                                </span>
-                              </div>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setSelectedUsers([])}
-                                className="text-purple-600 hover:text-purple-700 hover:bg-purple-100"
-                              >
-                                Limpiar selección
-                              </Button>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Fechas opcionales */}
-                        <div className="grid grid-cols-2 gap-4">
-                          <FormField
-                            control={assignForm.control}
-                            name="fechaInicio"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                  <Calendar className="h-4 w-4 text-gray-500" />
-                                  Fecha de Inicio (Opcional)
-                                </FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="date"
-                                    className="border-gray-200 focus:border-purple-500 focus:ring-purple-500"
-                                    {...field}
-                                    value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
-                                    onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={assignForm.control}
-                            name="fechaFin"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel className="flex items-center gap-2 text-sm font-medium text-gray-700">
-                                  <Calendar className="h-4 w-4 text-gray-500" />
-                                  Fecha de Finalización (Opcional)
-                                </FormLabel>
-                                <FormControl>
-                                  <Input
-                                    type="date"
-                                    className="border-gray-200 focus:border-purple-500 focus:ring-purple-500"
-                                    {...field}
-                                    value={field.value ? new Date(field.value).toISOString().split('T')[0] : ''}
-                                    onChange={(e) => field.onChange(e.target.value ? new Date(e.target.value) : undefined)}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
-
-                        {/* Resumen de asignación simplificado */}
-                        {selectedUsers.length > 0 && (
-                          <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
-                            <h4 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-                              <CheckCircle className="h-5 w-5 text-green-600" />
-                              Resumen de Asignación
-                            </h4>
-                            <div className="text-sm text-green-800">
-                              <div>• El plan estará disponible inmediatamente en la sección de nutrición</div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </form>
-                  </Form>
-                </div>
-
-                {/* Footer mejorado */}
-                <div className="border-t bg-gray-50 p-6">
-                  <div className="flex justify-between gap-3">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        setShowAssignDialog(false);
-                        setSelectedUsers([]);
-                      }}
-                      className="px-6 border-gray-300 text-gray-700 hover:bg-gray-100"
-                    >
-                      <X className="h-4 w-4 mr-2" />
-                      Cancelar
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => {
-                        if (selectedUsers.length === 0) {
-                          toast({
-                            title: "⚠️ Selección requerida",
-                            description: "Por favor selecciona al menos un usuario",
-                            variant: "destructive"
-                          });
-                          return;
-                        }
-
-                        // Asignar a múltiples usuarios
-                        const promises = selectedUsers.map(usuarioId =>
-                          fetch("/api/dietas/asignar", {
-                            method: "POST",
-                            headers: {
-                              "Content-Type": "application/json",
-                            },
-                            credentials: "include",
-                            body: JSON.stringify({
-                              usuarioId,
-                              dietaId: selectedDiet?.id,
-                              fechaInicio: assignForm.getValues().fechaInicio,
-                              fechaFin: assignForm.getValues().fechaFin
-                            })
-                          })
-                        );
-
-                      Promise.all(promises)
-                        .then(() => {
-                          toast({
-                            title: "✅ Dieta asignada",
-                            description: `La dieta ha sido asignada exitosamente a ${selectedUsers.length} usuario(s)`
-                          });
-                          setShowAssignDialog(false);
-                          setSelectedUsers([]);
-                          assignForm.reset();
-                        })
-                        .catch((error) => {
-                          console.error("Error asignando dieta:", error);
-                          toast({
-                            title: "❌ Error",
-                            description: "No se pudo asignar la dieta",
-                            variant: "destructive"
-                          });
-                        });
-                    }}
-                    disabled={assignDietMutation.isPending || selectedUsers.length === 0}
-                    className="px-6 bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 text-white shadow-md"
-                  >
-                    {assignDietMutation.isPending ? (
-                      <>
-                        <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                        Asignando...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle className="h-4 w-4 mr-2" />
-                        Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
-                      </>
-                    )}
-                  </Button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Dialog de confirmación profesional para edición de días - Decisión obligatoria */}
-        <Dialog open={showEditConfirmDialog} onOpenChange={() => {
-          // Prevenir el cierre del modal - decisión obligatoria
-        }}>
-          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-2xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0" hideCloseButton={true}>
-            <div className="flex flex-col h-full w-full bg-white">
-              {/* Header con gradiente profesional optimizado para móviles */}
-              <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
-                {/* Efectos decorativos de fondo */}
-                <div className="absolute inset-0 opacity-20">
-                  <div className="absolute top-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-full blur-3xl"></div>
-                  <div className="absolute bottom-2 left-2 w-12 h-12 sm:w-16 sm:h-16 bg-pink-200 rounded-full blur-2xl"></div>
-                  <div className="absolute top-1/2 left-1/3 w-6 h-6 sm:w-8 sm:h-8 bg-indigo-200 rounded-full blur-xl"></div>
-                </div>
-
-                {/* Contenido del header - Sin botón de cerrar */}
-                <div className="relative z-10">
-                  <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
-                    <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                      <AlertCircle className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🎯 Decisión Inteligente Requerida</h3>
-                      <p className="text-white/90 text-xs sm:text-sm">Sistema de edición avanzada detectado</p>
-                    </div>
-                  </div>
-
-                  <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
-                    <p className="text-white/95 text-xs sm:text-sm leading-relaxed">
-                      <span className="font-semibold">Situación detectada:</span> Estás editando un día que ya contiene comidas programadas y existen otros días con planes nutricionales activos en el sistema.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {editConfirmData && (
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 min-h-0" style={{
-                  WebkitOverflowScrolling: 'touch',
-                  overscrollBehavior: 'contain'
-                }}>
-                  <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
-                    {/* Análisis de la situación actual - Stack en móvil */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-                      {/* Día en edición */}
-                      <div className="bg-white rounded-xl p-4 border border-blue-200 shadow-sm">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
-                            <span className="text-white font-bold text-sm">{editConfirmData.diaEditado}</span>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-gray-900 text-base truncate">
-                              {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}
-                            </h4>
-                            <p className="text-blue-600 text-xs font-medium">📝 Día en edición activa</p>
-                          </div>
-                        </div>
-                        <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
-                          <p className="text-blue-800 text-xs font-medium mb-1">Estado actual:</p>
-                          <p className="text-blue-700 text-xs leading-relaxed">Este día contiene comidas que estás modificando ahora mismo</p>
-                        </div>
-                      </div>
-
-                      {/* Otros días afectados */}
-                      <div className="bg-white rounded-xl p-4 border border-purple-200 shadow-sm">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
-                            <Calendar className="h-5 w-5 text-white" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <h4 className="font-bold text-gray-900 text-base">Otros días activos</h4>
-                            <p className="text-purple-600 text-xs font-medium">⚡ {editConfirmData.otrosDiasConComidas.length} días con comidas</p>
-                          </div>
-                        </div>
-                        <div className="bg-purple-50 rounded-lg p-3 border border-purple-100">
-                          <div className="flex flex-wrap gap-1.5 mb-2">
-                            {editConfirmData.otrosDiasConComidas.map(diaId => {
-                              const dia = diasSemana.find(d => d.id === diaId);
-                              return (
-                                <span key={diaId} className="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-semibold border border-purple-200">
-                                  {dia?.nombre?.slice(0, 3)}
-                                </span>
-                              );
-                            })}
-                          </div>
-                          <p className="text-purple-700 text-xs leading-relaxed">Días que también tienen comidas programadas</p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Mensaje de decisión obligatoria */}
-                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-4 mb-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-white text-xs font-bold">⚠</span>
-                        </div>
-                        <div>
-                          <h5 className="font-bold text-amber-900 mb-1">Decisión Obligatoria</h5>
-                          <p className="text-amber-800 text-sm leading-relaxed">
-                            Debes seleccionar una de las dos opciones para continuar. Esta decisión determinará cómo se aplicarán los cambios que has realizado.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Opciones de acción con diseño premium móvil - Selección única */}
-                    <div className="space-y-4">
-                      <div className="text-center mb-4">
-                        <h4 className="font-bold text-gray-900 text-lg mb-1">🎛️ Selecciona UNA opción</h4>
-                        <p className="text-gray-600 text-sm">Elige cómo quieres que el sistema aplique tus cambios nutricionales</p>
-                      </div>
-                      
-                      <div className="space-y-4">
-                        {/* Opción 1: Aplicar solo al día específico */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            try {
-                              console.log('=== BOTÓN EDICIÓN ESPECÍFICA PRESIONADO ===');
-                              if (editConfirmData && editConfirmData.onConfirm) {
-                                console.log('Ejecutando onConfirm con false (edición específica)');
-                                setShowEditConfirmDialog(false);
-                                setEditConfirmData(null);
-                                // Ejecutar después de cerrar el modal
-                                setTimeout(() => {
-                                  editConfirmData.onConfirm(false);
-                                }, 100);
-                              } else {
-                                console.error('editConfirmData o onConfirm no disponible');
-                              }
-                            } catch (error) {
-                              console.error('Error al aplicar cambios específicos:', error);
-                              toast({
-                                title: "❌ Error",
-                                description: "Hubo un problema al aplicar los cambios",
-                                variant: "destructive"
-                              });
-                            }
-                          }}
-                          className="w-full p-4 bg-gradient-to-r from-emerald-50 via-green-50 to-teal-50 border-2 border-emerald-200 hover:border-emerald-400 active:border-emerald-500 rounded-xl text-left transition-all duration-200 hover:shadow-md active:shadow-lg touch-manipulation hover:scale-[1.02]"
-                        >
-                          <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
-                              <Check className="h-5 w-5 text-white" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex flex-col gap-1 mb-2">
-                                <h5 className="font-bold text-emerald-900 text-base">✅ Edición precisa y controlada</h5>
-                                <span className="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold border border-emerald-200 self-start">
-                                  RECOMENDADO
-                                </span>
-                              </div>
-                              <p className="text-emerald-800 text-sm mb-2 leading-relaxed">
-                                Solo aplicar cambios al <span className="font-semibold">{diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre}</span>. Los otros días mantendrán sus comidas actuales intactas.
-                              </p>
-                              <div className="flex items-center gap-2 text-emerald-700">
-                                <div className="w-2 h-2 bg-emerald-500 rounded-full flex-shrink-0"></div>
-                                <span className="text-xs font-semibold">Edición específica del día seleccionado</span>
-                              </div>
-                            </div>
-                          </div>
-                        </button>
-
-                        {/* Opción 2: Aplicar a todos los días */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            try {
-                              console.log('=== BOTÓN APLICACIÓN MASIVA PRESIONADO ===');
-                              if (editConfirmData && editConfirmData.onConfirm) {
-                                console.log('Ejecutando onConfirm con true (aplicación masiva)');
-                                setShowEditConfirmDialog(false);
-                                setEditConfirmData(null);
-                                // Ejecutar después de cerrar el modal
-                                setTimeout(() => {
-                                  editConfirmData.onConfirm(true);
-                                }, 100);
-                              } else {
-                                console.error('editConfirmData o onConfirm no disponible');
-                              }
-                            } catch (error) {
-                              console.error('Error al aplicar cambios masivos:', error);
-                              toast({
-                                title: "❌ Error",
-                                description: "Hubo un problema al aplicar los cambios",
-                                variant: "destructive"
-                              });
-                            }
-                          }}
-                          className="w-full p-4 bg-gradient-to-r from-orange-50 via-red-50 to-pink-50 border-2 border-orange-200 hover:border-orange-400 active:border-orange-500 rounded-xl text-left transition-all duration-200 hover:shadow-md active:shadow-lg touch-manipulation hover:scale-[1.02]"
-                        >
-                          <div className="flex items-start gap-3">
-                            <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
-                              <Users className="h-5 w-5 text-white" />
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex flex-col gap-1 mb-2">
-                                <h5 className="font-bold text-orange-900 text-base">⚠️ Aplicación Masiva</h5>
-                                <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs font-bold border border-orange-200 self-start">
-                                  CUIDADO
-                                </span>
-                              </div>
-                              <p className="text-orange-800 text-sm mb-2 leading-relaxed">
-                                Aplicar a <span className="font-semibold">TODOS los días con comidas</span>: {diasSemana.find(d => d.id === editConfirmData.diaEditado)?.nombre} + {editConfirmData.otrosDiasConComidas.map(d => diasSemana.find(ds => ds.id === d)?.nombre).join(", ")}
-                              </p>
-                              <div className="flex items-center gap-2 text-orange-700">
-                                <div className="w-2 h-2 bg-orange-500 rounded-full flex-shrink-0"></div>
-                                <span className="text-xs font-semibold">Sobrescribirá {editConfirmData.otrosDiasConComidas.length + 1} días completos</span>
-                              </div>
-                            </div>
-                          </div>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Panel informativo mejorado */}
-                    <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <span className="text-white text-xs font-bold">💡</span>
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h6 className="font-bold text-gray-900 mb-2 text-sm">Información del Sistema Inteligente</h6>
-                          <div className="space-y-1.5 text-xs text-gray-700">
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Esta decisión <span className="font-medium">solo afecta la aplicación actual</span> de tus cambios</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Puedes <span className="font-medium">seguir editando días individuales</span> en cualquier momento</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Los cambios <span className="font-medium">se pueden revertir</span> editando cada día por separado</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-red-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed font-medium text-red-700">Debes seleccionar una opción para continuar</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Dialog de confirmación para eliminar dieta - Diseño profesional */}
-        <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-2xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0" hideCloseButton={true}>
-            <div className="flex flex-col h-full w-full bg-white">
-              {/* Header con gradiente profesional optimizado para móviles */}
-              <div className="bg-gradient-to-br from-red-600 via-red-500 to-pink-500 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
-                {/* Efectos decorativos de fondo */}
-                <div className="absolute inset-0 opacity-20">
-                  <div className="absolute top-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-full blur-3xl"></div>
-                  <div className="absolute bottom-2 left-2 w-12 h-12 sm:w-16 sm:h-16 bg-pink-200 rounded-full blur-2xl"></div>
-                  <div className="absolute top-1/2 left-1/3 w-6 h-6 sm:w-8 sm:h-8 bg-red-200 rounded-full blur-xl"></div>
-                </div>
-
-                {/* Contenido del header con botón de cerrar */}
-                <div className="relative z-10">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                        <Trash2 className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🗑️ Eliminación Permanente</h3>
-                        <p className="text-white/90 text-xs sm:text-sm">Confirmar acción irreversible del sistema</p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => {
-                        setShowDeleteDialog(false);
-                        setSelectedDiet(null);
-                      }}
-                      className="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 ml-2"
-                    >
-                      <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                    </button>
-                  </div>
-
-                  <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
-                    <p className="text-white/95 text-xs sm:text-sm leading-relaxed">
-                      <span className="font-semibold">Acción crítica:</span> Estás a punto de eliminar permanentemente una dieta del sistema. Esta operación no se puede deshacer y afectará a todos los usuarios asignados.
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {selectedDiet && (
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 min-h-0" style={{
-                  WebkitOverflowScrolling: 'touch',
-                  overscrollBehavior: 'contain'
-                }}>
-                  <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
-                    {/* Información de la dieta a eliminar con diseño atractivo */}
-                    <div className="bg-white rounded-xl p-4 sm:p-6 border border-red-200 shadow-sm">
-                      <div className="flex items-start gap-3 sm:gap-4 mb-4">
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-red-500 to-pink-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                          <ChefHat className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-gray-900 text-lg sm:text-xl mb-1 leading-tight">{selectedDiet.nombre}</h4>
-                          <p className="text-red-600 text-sm font-medium mb-2">📋 Dieta seleccionada para eliminación</p>
-                          <p className="text-gray-600 text-sm leading-relaxed line-clamp-3">{selectedDiet.descripcion}</p>
-                        </div>
-                      </div>
-
-                      {/* Métricas de la dieta */}
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
-                        <div className="bg-red-50 rounded-lg p-3 text-center border border-red-100">
-                          <div className="text-lg sm:text-xl font-bold text-red-600">{selectedDiet.objetivoCaloriasdiarias}</div>
-                          <div className="text-red-500 text-xs font-medium">cal/día objetivo</div>
-                        </div>
-                        <div className="bg-orange-50 rounded-lg p-3 text-center border border-orange-100">
-                          <div className="text-lg sm:text-xl font-bold text-orange-600">
-                            {selectedDiet.comidas ? 
-                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                               JSON.parse(selectedDiet.comidas || '[]').length) : 0}
-                          </div>
-                          <div className="text-orange-500 text-xs font-medium">comidas programadas</div>
-                        </div>
-                        <div className="bg-purple-50 rounded-lg p-3 text-center border border-purple-100 col-span-2 sm:col-span-1">
-                          <div className="text-lg sm:text-xl font-bold text-purple-600">
-                            {new Set(
-                              selectedDiet.comidas ?
-                                (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
-                                 JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
-                            ).size}
-                          </div>
-                          <div className="text-purple-500 text-xs font-medium">días programados</div>
-                        </div>
-                      </div>
-
-                      {/* Información adicional */}
-                      <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                        <div className="text-sm text-gray-700 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">ID de la dieta:</span>
-                            <span className="text-gray-600">#{selectedDiet.id}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">Fecha de creación:</span>
-                            <span className="text-gray-600">
-                              {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
-                                day: 'numeric',
-                                month: 'short',
-                                year: 'numeric'
-                              })}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Advertencias críticas con diseño profesional */}
-                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-4 sm:p-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <span className="text-white text-xs font-bold">⚠</span>
-                        </div>
-                        <div className="flex-1">
-                          <h5 className="font-bold text-amber-900 mb-2 text-sm sm:text-base">Advertencias Críticas del Sistema</h5>
-                          <div className="space-y-2 text-amber-800 text-sm">
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-amber-600 rounded-full mt-2 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Eliminación total:</span> Se eliminarán todas las comidas, macronutrientes e instrucciones asociadas</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-amber-600 rounded-full mt-2 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Usuarios afectados:</span> Todos los usuarios asignados perderán acceso inmediato a esta dieta</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-red-600 rounded-full mt-2 flex-shrink-0"></div>
-                              <span className="leading-relaxed font-medium text-red-700">Acción irreversible: Esta operación no se puede deshacer bajo ninguna circunstancia</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Consecuencias técnicas */}
-                    <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <span className="text-white text-xs font-bold">🔧</span>
-                        </div>
-                        <div className="flex-1">
-                          <h6 className="font-bold text-gray-900 mb-2 text-sm sm:text-base">Impacto Técnico de la Eliminación</h6>
-                          <div className="space-y-2 text-xs sm:text-sm text-gray-700">
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Se eliminarán <span className="font-medium">todos los registros</span> de la base de datos relacionados con esta dieta</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Las <span className="font-medium">asignaciones de usuarios</span> se desactivarán automáticamente</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Los <span className="font-medium">historiales nutricionales</span> asociados pueden verse afectados</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-red-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed font-medium text-red-700">No existe función de papelera o recuperación</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Alternativas sugeridas */}
-                    <div className="bg-gradient-to-r from-green-50 to-teal-50 border border-green-200 rounded-xl p-4 sm:p-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <span className="text-white text-xs font-bold">💡</span>
-                        </div>
-                        <div className="flex-1">
-                          <h5 className="font-bold text-green-900 mb-2 text-sm sm:text-base">Alternativas Profesionales</h5>
-                          <div className="space-y-1.5 text-green-800 text-xs sm:text-sm">
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Editar:</span> Modifica la dieta existente en lugar de eliminarla</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Desasignar:</span> Retira la dieta de usuarios específicos sin eliminarla</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Duplicar:</span> Crea una versión modificada manteniendo la original</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Mensaje de decisión obligatoria */}
-                    <div className="bg-gradient-to-r from-red-50 to-pink-50 border-2 border-red-300 rounded-xl p-4 mb-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-white text-xs font-bold">🚨</span>
-                        </div>
-                        <div>
-                          <h5 className="font-bold text-red-900 mb-1">Confirmación Requerida</h5>
-                          <p className="text-red-800 text-sm leading-relaxed">
-                            Esta es tu última oportunidad para reconsiderar. Una vez confirmada, la eliminación será inmediata e irreversible.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Footer con botones de acción profesionales */}
-              <div className="bg-white border-t border-gray-200 p-4 sm:p-6 flex-shrink-0 shadow-lg">
-                <div className="max-w-4xl mx-auto">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    {/* Botón Cancelar */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowDeleteDialog(false);
-                        setSelectedDiet(null);
-                      }}
-                      className="flex-1 py-3 sm:py-4 px-4 sm:px-6 border-2 border-gray-300 text-gray-700 rounded-lg sm:rounded-xl font-medium hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 flex items-center justify-center gap-2 min-h-[48px] touch-manipulation"
-                    >
-                      <X className="h-4 w-4 sm:h-5 sm:w-5" />
-                      <span className="text-sm sm:text-base">Cancelar Operación</span>
-                    </button>
-
-                    {/* Botón Eliminar */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (selectedDiet) {
-                          deleteDietMutation.mutate(selectedDiet.id);
-                        }
-                      }}
-                      disabled={deleteDietMutation.isPending}
-                      className="flex-1 py-3 sm:py-4 px-4 sm:px-6 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg sm:rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2 min-h-[48px] shadow-lg hover:shadow-xl touch-manipulation"
-                    >
-                      {deleteDietMutation.isPending ? (
-                        <>
-                          <div className="animate-spin w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full"></div>
-                          <span className="text-sm sm:text-base">Eliminando...</span>
-                        </>
-                      ) : (
-                        <>
-                          <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                          <span className="text-sm sm:text-base">Eliminar Definitivamente</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Nota final de seguridad */}
-                  <div className="mt-3 text-center">
-                    <p className="text-xs text-gray-500">
-                      🔐 Esta acción requiere confirmación doble por seguridad del sistema
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
-
-        {/* Dialog para ver detalles - Diseño profesional y atractivo */}
-        <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-          <DialogContent className="max-w-6xl max-h-[95vh] p-0 gap-0 overflow-hidden" hideCloseButton={true}>
-            {selectedDiet && (
-              <div className="flex flex-col h-full bg-white">
-                {/* Header profesional con gradiente optimizado para móviles */}
-                <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 p-4 pt-8 sm:p-6 sm:pt-8 text-white relative overflow-hidden">
-                  {/* Patrón de fondo decorativo */}
-                  <div className="absolute inset-0 opacity-10">
-                    <div className="absolute top-2 left-2 w-20 h-20 sm:w-32 sm:h-32 bg-white rounded-full blur-3xl"></div>
-                    <div className="absolute bottom-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-teal-200 rounded-full blur-2xl"></div>
-                    <div className="absolute top-1/2 left-1/2 w-12 h-12 sm:w-16 sm:h-16 bg-purple-200 rounded-full blur-xl"></div>
-                  </div>
-
-                  <div className="relative z-10">
-                    <div className="flex items-start justify-between mb-4 sm:mb-6">
-                      <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                          <ChefHat className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h2 className="text-lg sm:text-2xl font-bold mb-1 sm:mb-2 line-clamp-2">{selectedDiet.nombre}</h2>
-                          <p className="text-white/90 text-xs sm:text-sm leading-relaxed line-clamp-2 sm:line-clamp-3">
-                            {selectedDiet.descripcion}
-                          </p>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() => setShowDetailsDialog(false)}
-                        className="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 ml-2"
-                      >
-                        <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-                      </button>
-                    </div>
-
-                    {/* Métricas principales con diseño profesional optimizado para móviles */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <Target className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
-                        </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">{selectedDiet.objetivoCaloriasdiarias}</div>
-                        <div className="text-white/80 text-xs sm:text-sm">Calorías/día</div>
-                      </div>
-
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <Calendar className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
-                        </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
-                          {new Set(
-                            selectedDiet.comidas ?
-                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
-                               JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
-                          ).size}/7
-                        </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Días completos</div>
-                      </div>
-
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <Utensils className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
-                        </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
-                          {selectedDiet.comidas ?
-                            (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                             JSON.parse(selectedDiet.comidas || '[]').length) : 0}
-                        </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Comidas totales</div>
-                      </div>
-
-                      <div className="bg-white/15 backdrop-blur rounded-lg sm:rounded-xl p-3 sm:p-4 text-center">
-                        <div className="w-8 h-8 sm:w-12 sm:h-12 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2 sm:mb-3">
-                          <CheckCircle className="h-4 w-4 sm:h-6 sm:w-6 text-white" />
-                        </div>
-                        <div className="text-lg sm:text-2xl font-bold text-white mb-1">
-                          {Math.round((new Set(
-                            selectedDiet.comidas ?
-                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
-                               JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
-                          ).size / 7) * 100)}%
-                        </div>
-                        <div className="text-white/80 text-xs sm:text-sm">Completitud</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Contenido principal con scroll mejorado */}
-                <div className="flex-1 overflow-y-auto p-6 bg-gray-50" style={{
-                  WebkitOverflowScrolling: 'touch',
-                  overscrollBehavior: 'contain'
-                }}>
-                  <div className="max-w-5xl mx-auto">
-                    {/* Título de sección con diseño elegante */}
-                    <div className="flex items-center gap-3 mb-6">
-                      <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
-                        <Calendar className="h-4 w-4 text-white" />
-                      </div>
-                      <h3 className="text-xl font-bold text-gray-900">Plan Semanal Detallado</h3>
-                      <div className="flex-1 h-px bg-gradient-to-r from-gray-300 to-transparent"></div>
-                    </div>
-
-                    {/* Grid de días de la semana con diseño moderno - Solo días con comidas */}
+          </                    {/* Grid de días de la semana con diseño moderno - Solo días con comidas */}
                     <div className="space-y-6">
                       {diasSemana.filter((dia) => {
                         // Filtrar solo días que tienen comidas programadas
