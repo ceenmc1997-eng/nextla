@@ -655,86 +655,272 @@ function DetailedView({ selectedDiet }: { selectedDiet: any }) {
     (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
      JSON.parse(selectedDiet.comidas || '[]')) : [];
 
+  // Agrupar comidas por día para una mejor organización
+  const comidasPorDia = comidas.reduce((acc: any, comida: any) => {
+    if (!acc[comida.dia]) {
+      acc[comida.dia] = [];
+    }
+    acc[comida.dia].push(comida);
+    return acc;
+  }, {});
+
+  // Calcular estadísticas generales
+  const totalCalorias = comidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0);
+  const totalProteinas = comidas.reduce((sum: number, c: any) => sum + (c.proteinas || 0), 0);
+  const totalCarbohidratos = comidas.reduce((sum: number, c: any) => sum + (c.carbohidratos || 0), 0);
+  const totalGrasas = comidas.reduce((sum: number, c: any) => sum + (c.grasas || 0), 0);
+  const promedioDiario = Math.round(totalCalorias / Object.keys(comidasPorDia).length) || 0;
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
-          <Eye className="h-4 w-4 text-white" />
+      {/* Header con diseño profesional */}
+      <div className="text-center mb-6">
+        <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg">
+          <Eye className="h-8 w-8 text-white" />
         </div>
-        <h3 className="text-xl font-bold text-gray-900">Vista Detallada Completa</h3>
-        <div className="flex-1 h-px bg-gradient-to-r from-gray-300 to-transparent"></div>
+        <h3 className="text-xl font-bold text-gray-900 mb-2">Vista Detallada Completa</h3>
+        <p className="text-gray-600 text-sm">Análisis completo del plan nutricional por comidas</p>
       </div>
 
-      <div className="space-y-4">
-        {comidas.map((comida: any, index: number) => {
-          const diaInfo = diasSemana.find(d => d.id === comida.dia);
-          const iconoComida = {
-            desayuno: "🌅",
-            almuerzo: "🌞", 
-            merienda: "🥨",
-            cena: "🌙"
-          }[comida.tipo];
+      {/* Estadísticas generales del plan */}
+      <div className="bg-gradient-to-br from-gray-50 to-purple-50 rounded-xl p-6 border border-purple-200 mb-6">
+        <h4 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-teal-400 rounded-full flex items-center justify-center">
+            <span className="text-white text-xs font-bold">📊</span>
+          </div>
+          Resumen Nutricional General
+        </h4>
+        
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+          <div className="bg-white rounded-lg p-4 text-center border border-gray-200 shadow-sm">
+            <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Target className="h-4 w-4 text-purple-600" />
+            </div>
+            <div className="text-lg font-bold text-purple-600">{totalCalorias}</div>
+            <div className="text-xs text-gray-600">Cal totales</div>
+          </div>
+          <div className="bg-white rounded-lg p-4 text-center border border-gray-200 shadow-sm">
+            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Dumbbell className="h-4 w-4 text-blue-600" />
+            </div>
+            <div className="text-lg font-bold text-blue-600">{totalProteinas}g</div>
+            <div className="text-xs text-gray-600">Proteínas totales</div>
+          </div>
+          <div className="bg-white rounded-lg p-4 text-center border border-gray-200 shadow-sm">
+            <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Apple className="h-4 w-4 text-green-600" />
+            </div>
+            <div className="text-lg font-bold text-green-600">{totalCarbohidratos}g</div>
+            <div className="text-xs text-gray-600">Carbohidratos</div>
+          </div>
+          <div className="bg-white rounded-lg p-4 text-center border border-gray-200 shadow-sm">
+            <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Utensils className="h-4 w-4 text-orange-600" />
+            </div>
+            <div className="text-lg font-bold text-orange-600">{totalGrasas}g</div>
+            <div className="text-xs text-gray-600">Grasas totales</div>
+          </div>
+          <div className="bg-white rounded-lg p-4 text-center border border-gray-200 shadow-sm col-span-2 sm:col-span-1">
+            <div className="w-8 h-8 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Activity className="h-4 w-4 text-teal-600" />
+            </div>
+            <div className="text-lg font-bold text-teal-600">{promedioDiario}</div>
+            <div className="text-xs text-gray-600">Cal/día promedio</div>
+          </div>
+        </div>
+      </div>
 
-          return (
-            <Card key={index} className="overflow-hidden">
-              <CardContent className="p-6">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-teal-400 rounded-xl flex items-center justify-center flex-shrink-0">
-                    <span className="text-white text-lg">{iconoComida}</span>
-                  </div>
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <h4 className="font-bold text-gray-900">{comida.nombre}</h4>
-                      <Badge variant="outline" className="capitalize">
-                        {diaInfo?.nombre} - {comida.tipo}
-                      </Badge>
-                    </div>
-                    
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-purple-600">{comida.calorias}</div>
-                        <div className="text-xs text-gray-600">Calorías</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-blue-600">{comida.proteinas}g</div>
-                        <div className="text-xs text-gray-600">Proteínas</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-green-600">{comida.carbohidratos}g</div>
-                        <div className="text-xs text-gray-600">Carbohidratos</div>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-orange-600">{comida.grasas}g</div>
-                        <div className="text-xs text-gray-600">Grasas</div>
-                      </div>
-                    </div>
+      {/* Comidas organizadas por días */}
+      <div className="space-y-6">
+        {Object.keys(comidasPorDia)
+          .sort((a, b) => Number(a) - Number(b))
+          .map((dia) => {
+            const diaInfo = diasSemana.find(d => d.id === Number(dia));
+            const comidasDelDia = comidasPorDia[dia];
+            const caloriasDia = comidasDelDia.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0);
+            const porcentajeObjetivo = Math.round((caloriasDia / selectedDiet.objetivoCaloriasdiarias) * 100);
 
-                    {comida.ingredientes && comida.ingredientes.length > 0 && (
-                      <div className="mb-3">
-                        <h5 className="font-medium text-gray-900 mb-2">Ingredientes:</h5>
-                        <p className="text-sm text-gray-700">
-                          {Array.isArray(comida.ingredientes) 
-                            ? comida.ingredientes.join(", ")
-                            : comida.ingredientes
-                          }
-                        </p>
+            return (
+              <div key={dia} className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden">
+                {/* Header del día */}
+                <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-teal-400 rounded-xl flex items-center justify-center shadow-md">
+                        <span className="text-white font-bold text-lg">{dia}</span>
                       </div>
-                    )}
-
-                    {comida.instrucciones && (
                       <div>
-                        <h5 className="font-medium text-gray-900 mb-2">Preparación:</h5>
-                        <p className="text-sm text-gray-700 leading-relaxed">
-                          {comida.instrucciones}
-                        </p>
+                        <h4 className="font-bold text-gray-900 text-lg">{diaInfo?.nombre}</h4>
+                        <div className="flex items-center gap-2 text-sm text-gray-600">
+                          <span>{comidasDelDia.length} comidas programadas</span>
+                          <span>•</span>
+                          <span className={`font-medium ${
+                            porcentajeObjetivo >= 90 && porcentajeObjetivo <= 110 ? 'text-green-600' : 
+                            porcentajeObjetivo < 90 ? 'text-amber-600' : 'text-red-600'
+                          }`}>
+                            {porcentajeObjetivo}% del objetivo diario
+                          </span>
+                        </div>
                       </div>
-                    )}
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-gray-900">{caloriasDia}</div>
+                      <div className="text-sm text-gray-600">calorías totales</div>
+                    </div>
+                  </div>
+
+                  {/* Barra de progreso del día */}
+                  <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                    <div 
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        porcentajeObjetivo >= 90 && porcentajeObjetivo <= 110 
+                          ? 'bg-gradient-to-r from-green-400 to-green-500' 
+                          : porcentajeObjetivo < 90 
+                            ? 'bg-gradient-to-r from-amber-400 to-amber-500' 
+                            : 'bg-gradient-to-r from-red-400 to-red-500'
+                      }`}
+                      style={{ width: `${Math.min(porcentajeObjetivo, 100)}%` }}
+                    />
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+
+                {/* Comidas del día */}
+                <div className="p-6">
+                  <div className="grid gap-6">
+                    {comidasDelDia
+                      .sort((a: any, b: any) => {
+                        const orden = { desayuno: 1, almuerzo: 2, merienda: 3, cena: 4 };
+                        return orden[a.tipo as keyof typeof orden] - orden[b.tipo as keyof typeof orden];
+                      })
+                      .map((comida: any, index: number) => {
+                        const iconoComida = {
+                          desayuno: "🌅",
+                          almuerzo: "🌞", 
+                          merienda: "🥨",
+                          cena: "🌙"
+                        }[comida.tipo];
+
+                        const colorComida = {
+                          desayuno: "from-yellow-400 to-orange-500",
+                          almuerzo: "from-orange-400 to-red-500", 
+                          merienda: "from-pink-400 to-purple-500",
+                          cena: "from-blue-400 to-indigo-500"
+                        }[comida.tipo];
+
+                        return (
+                          <div key={index} className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200">
+                            {/* Header de la comida */}
+                            <div className="flex items-start gap-4 mb-4">
+                              <div className={`w-16 h-16 bg-gradient-to-br ${colorComida} rounded-xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                                <span className="text-white text-2xl">{iconoComida}</span>
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between mb-2">
+                                  <div className="flex-1 min-w-0">
+                                    <h5 className="font-bold text-gray-900 text-lg mb-1 leading-tight">{comida.nombre}</h5>
+                                    <div className="flex items-center gap-2 mb-2">
+                                      <Badge variant="outline" className="capitalize text-xs bg-white">
+                                        {comida.tipo}
+                                      </Badge>
+                                      <span className="text-sm text-gray-500">•</span>
+                                      <span className="text-sm font-medium text-gray-700">{comida.calorias} calorías</span>
+                                    </div>
+                                  </div>
+                                </div>
+                                
+                                {/* Macronutrientes en grid */}
+                                <div className="grid grid-cols-3 gap-3 mb-4">
+                                  <div className="bg-white rounded-lg p-3 border border-blue-200 text-center">
+                                    <div className="text-lg font-bold text-blue-600">{comida.proteinas}g</div>
+                                    <div className="text-xs text-blue-500 font-medium">Proteínas</div>
+                                  </div>
+                                  <div className="bg-white rounded-lg p-3 border border-green-200 text-center">
+                                    <div className="text-lg font-bold text-green-600">{comida.carbohidratos}g</div>
+                                    <div className="text-xs text-green-500 font-medium">Carbohidratos</div>
+                                  </div>
+                                  <div className="bg-white rounded-lg p-3 border border-orange-200 text-center">
+                                    <div className="text-lg font-bold text-orange-600">{comida.grasas}g</div>
+                                    <div className="text-xs text-orange-500 font-medium">Grasas</div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Ingredientes */}
+                            {comida.ingredientes && comida.ingredientes.length > 0 && (
+                              <div className="mb-4">
+                                <h6 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                                  <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+                                    <span className="text-white text-xs">🥬</span>
+                                  </div>
+                                  Ingredientes principales
+                                </h6>
+                                <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+                                  <p className="text-sm text-green-800 leading-relaxed">
+                                    {Array.isArray(comida.ingredientes) 
+                                      ? comida.ingredientes.join(", ")
+                                      : comida.ingredientes
+                                    }
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Instrucciones de preparación */}
+                            {comida.instrucciones && (
+                              <div>
+                                <h6 className="font-semibold text-gray-900 mb-2 flex items-center gap-2">
+                                  <div className="w-4 h-4 bg-purple-500 rounded-full flex items-center justify-center">
+                                    <span className="text-white text-xs">👨‍🍳</span>
+                                  </div>
+                                  Instrucciones de preparación
+                                </h6>
+                                <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
+                                  <p className="text-sm text-purple-800 leading-relaxed whitespace-pre-line">
+                                    {comida.instrucciones}
+                                  </p>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+      </div>
+
+      {/* Resumen final profesional */}
+      <div className="bg-gradient-to-br from-teal-50 to-blue-50 rounded-xl p-6 border border-teal-200">
+        <h4 className="font-bold text-teal-900 mb-4 flex items-center gap-2">
+          <div className="w-6 h-6 bg-gradient-to-r from-teal-500 to-blue-400 rounded-full flex items-center justify-center">
+            <CheckCircle className="h-4 w-4 text-white" />
+          </div>
+          Resumen del Plan Completo
+        </h4>
+        
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
+          <div>
+            <div className="text-2xl font-bold text-teal-600">{comidas.length}</div>
+            <div className="text-sm text-teal-700 font-medium">Comidas totales</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-blue-600">{Object.keys(comidasPorDia).length}</div>
+            <div className="text-sm text-blue-700 font-medium">Días programados</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-purple-600">{promedioDiario}</div>
+            <div className="text-sm text-purple-700 font-medium">Cal promedio/día</div>
+          </div>
+          <div>
+            <div className="text-2xl font-bold text-green-600">
+              {Math.round((promedioDiario / selectedDiet.objetivoCaloriasdiarias) * 100)}%
+            </div>
+            <div className="text-sm text-green-700 font-medium">Adherencia objetivo</div>
+          </div>
+        </div>
       </div>
     </div>
   );
