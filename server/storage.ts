@@ -107,6 +107,9 @@ export interface IStorage {
 
   eliminarAsignacionesDieta(dietaId: number): Promise<any>;
   eliminarDieta(dietaId: number): Promise<Dieta | undefined>;
+
+  desactivarDietaAsignada(asignacionId: number): Promise<any>;
+  activarDietaAsignada(asignacionId: number): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -1163,7 +1166,7 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
 
-    this.notificaciones.set(notificacion.id, notificacion);
+    this.notificaciones.set(notificacion.id, notificacion.id);
     return notificacion;
   }
 
@@ -1456,6 +1459,28 @@ export class MemStorage implements IStorage {
       console.error("Error eliminando dieta:", error);
       throw error;
     }
+  }
+
+  async desactivarDietaAsignada(asignacionId: number): Promise<any> {
+    const asignacion = this.dietasAsignadas.get(asignacionId);
+    if (!asignacion) {
+      throw new Error("Asignación de dieta no encontrada");
+    }
+
+    asignacion.activa = false;
+    this.dietasAsignadas.set(asignacionId, asignacion);
+    return asignacion;
+  }
+
+  async activarDietaAsignada(asignacionId: number): Promise<any> {
+     const asignacion = this.dietasAsignadas.get(asignacionId);
+      if (!asignacion) {
+        throw new Error("Asignación de dieta no encontrada");
+      }
+
+      asignacion.activa = true;
+      this.dietasAsignadas.set(asignacionId, asignacion);
+      return asignacion;
   }
 }
 

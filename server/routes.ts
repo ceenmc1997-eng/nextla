@@ -504,6 +504,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Desactivar una dieta asignada
+  app.put("/api/dietas/desactivar/:asignacionId", requireAuth, async (req, res) => {
+    try {
+      const { asignacionId } = req.params;
+
+      await storage.desactivarDietaAsignada(parseInt(asignacionId));
+
+      res.json({ message: "Dieta desactivada exitosamente" });
+    } catch (error) {
+      console.error("Error al desactivar dieta:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Activar una dieta asignada
+  app.put("/api/dietas/activar/:asignacionId", requireAuth, async (req, res) => {
+    try {
+      const { asignacionId } = req.params;
+
+      await storage.activarDietaAsignada(parseInt(asignacionId));
+
+      res.json({ message: "Dieta activada exitosamente" });
+    } catch (error) {
+      console.error("Error al activar dieta:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
   // Rutas para dietas completadas
   app.get("/api/dietas/completadas/:userId", requireAuth, async (req, res) => {
     try {
