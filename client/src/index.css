@@ -1056,6 +1056,75 @@
   opacity: 0.8;
 }
 
+/* Member badges styles */
+.member-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #8b5cf6 0%, #14b8a6 100%);
+  border-radius: 50%;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s ease;
+  cursor: help;
+}
+
+.member-badge:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  transform: translateY(-1px);
+}
+
+.member-badge-overflow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: #9ca3af;
+  border-radius: 50%;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Assignment modal styles */
+.assignment-tab-active {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: white;
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+.assignment-tab-inactive {
+  background: #f3f4f6;
+  color: #6b7280;
+}
+
+.assignment-tab-inactive:hover {
+  background: #e5e7eb;
+}
+
+.user-card-selected {
+  border-color: #8b5cf6;
+  background: #faf5ff;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
+  transform: scale(1.02);
+}
+
+.user-card-unselected {
+  border-color: #e5e7eb;
+  background: white;
+}
+
+.user-card-unselected:hover {
+  border-color: #c084fc;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
 /* Compact description */
 .diet-description-compact {
   display: -webkit-box;

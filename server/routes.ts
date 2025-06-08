@@ -111,7 +111,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const requireAuth = (req: any, res: any, next: any) => {
     console.log('Auth check - isAuthenticated:', req.isAuthenticated());
     console.log('Auth check - user:', req.user);
-    
+
     if (!req.isAuthenticated() || !req.user) {
       console.log('Authentication failed - redirecting to login');
       return res.status(401).json({ message: "No autorizado" });
@@ -122,7 +122,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const requireTrainer = (req: any, res: any, next: any) => {
     console.log('Trainer auth check - isAuthenticated:', req.isAuthenticated());
     console.log('Trainer auth check - user role:', req.user?.rol);
-    
+
     if (!req.isAuthenticated() || !req.user || req.user.rol !== "entrenador") {
       console.log('Trainer authentication failed');
       return res.status(403).json({ message: "Acceso denegado. Se requiere rol de entrenador" });
@@ -396,7 +396,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       console.log("Datos recibidos para crear dieta:", req.body);
       console.log("Usuario creador:", req.user.id);
-      
+
       // Validar que el usuario esté autenticado
       if (!req.user || !req.user.id) {
         return res.status(401).json({ message: "Usuario no autenticado" });
@@ -410,7 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!req.body.objetivoCaloriasdiarias || req.body.objetivoCaloriasdiarias <= 0) {
         return res.status(400).json({ message: "El objetivo calórico debe ser mayor a 0" });
       }
-      
+
       // Procesar las comidas - pueden venir como array o string
       let comidas = req.body.comidas;
       if (typeof comidas === 'string') {
@@ -452,10 +452,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertDietaSchema.parse(dietaData);
 
       console.log("Datos validados con Zod:", validatedData);
-      
+
       const dieta = await storage.createDieta(validatedData);
       console.log("Dieta creada exitosamente:", dieta);
-      
+
       res.status(201).json(dieta);
     } catch (error) {
       console.error("Error creando dieta:", error);
@@ -474,7 +474,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/dietas/asignar", requireTrainer, async (req, res) => {
+  // Asignar dieta a usuario
+  app.post("/api/dietas/asignar", requireAuth, async (req, res) => {
     try {
       const { usuarioId, dietaId, fechaInicio, fechaFin } = req.body;
       const asignacion = await storage.asignarDieta({
@@ -487,6 +488,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(asignacion);
     } catch (error) {
       res.status(500).json({ message: "Error al asignar dieta" });
+    }
+  });
+
+  // Eliminar una asignacion de dieta
+  app.delete("/api/dietas/asignar", requireAuth, async (req, res) => {
+    try {
+      const { asignacionId } = req.body;
+
+      const asignacion = await storage.eliminarDietaAsignada(asignacionId);
+
+      res.status(201).json(asignacion);
+    } catch (error) {
+      res.status(500).json({ message: "Error al eliminar asignacion de dieta" });
     }
   });
 

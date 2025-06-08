@@ -1256,6 +1256,23 @@ export default function TrainerNutrition() {
     retry: 2
   });
 
+  // Query para obtener asignaciones de dietas
+  const { data: asignaciones = [], isLoading: asignacionesLoading } = useQuery({
+    queryKey: ["/api/dietas/asignaciones"],
+    queryFn: async () => {
+      const response = await fetch("/api/dietas/asignaciones", {
+        credentials: "include"
+      });
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+      return response.json();
+    },
+    enabled: !!user && user.rol === "entrenador",
+    staleTime: 30 * 1000,
+    retry: 2
+  });
+
   // Schema específico para el formulario (sin el campo comidas requerido)
   const dietFormSchema = insertDietaSchema.omit({ comidas: true, creadoPor: true }).extend({
     duracionDias: z.number().min(1, "La duración debe ser mayor a 0").refine(
@@ -2198,7 +2215,329 @@ export default function TrainerNutrition() {
   console.log("TrainerNutrition - dietas:", dietas);
   console.log("TrainerNutrition - user:", user);
 
-  if (dietasLoading || usuariosLoading) {
+  // Componente para mostrar miembros asignados con badges
+  function MembersAssigned({ dietaId, asignaciones, usuarios }: { dietaId: number; asignaciones: any[]; usuarios: any[] }) {
+    const usuariosAsignados = asignaciones
+      .filter((a: any) => a.dietaId === dietaId && a.activa)
+      .map((a: any) => {
+        const usuario = usuarios.find((u: any) => u.id === a.usuarioId);
+        return usuario ? {
+          id: usuario.id,
+          nombre: usuario.nombre,
+          email: usuario.email,
+          iniciales: usuario.nombre.split(' ').map((n: string) => n.charAt(0)).slice(0, 2).join('').toUpperCase()
+        } : null;
+      })
+      .filter(Boolean);
+
+    if (usuariosAsignados.length === 0) {
+      return (
+        <div className="flex items-center justify-center py-2">
+          <span className="text-xs text-gray-400 italic">Sin usuarios asignados</span>
+        </div>
+      );
+    }
+
+    const maxVisible = 4;
+    const visibleUsers = usuariosAsignados.slice(0, maxVisible);
+    const remainingCount = usuariosAsignados.length - maxVisible;
+
+    return (
+      <div className="flex items-center gap-1 flex-wrap">
+        {visibleUsers.map((usuario: any) => (
+          <div
+            key={usuario.id}
+            className="inline-flex items-center justify-center w-6 h-6 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full text-white text-xs font-bold shadow-sm hover:shadow-md transition-shadow cursor-help"
+            title={`${usuario.nombre} - ${usuario.email}`}
+          >
+            {usuario.iniciales}
+          </div>
+        ))}
+        {remainingCount > 0 && (
+          <div className="inline-flex items-center justify-center w-6 h-6 bg-gray-400 rounded-full text-white text-xs font-bold shadow-sm">
+            +{remainingCount}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // Componente para gestión avanzada de asignaciones
+  function AssignmentContent({ 
+    selectedDiet, 
+    usuarios, 
+    selectedUsers, 
+    setSelectedUsers, 
+    onAssign 
+  }: {
+    selectedDiet: any;
+    usuarios: any[];
+    selectedUsers: number[];
+    setSelectedUsers: (users: number[]) => void;
+    onAssign: (action: 'assign' | 'unassign', userIds: number[]) => Promise<void>;
+  }) {
+    const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
+    const [searchTerm, setSearchTerm] = useState('');
+    
+    // Obtener usuarios asignados a esta dieta
+    const usuariosAsignados = asignaciones
+      .filter((a: any) => a.dietaId === selectedDiet?.id && a.activa)
+      .map((a: any) => a.usuarioId);
+    
+    // Filtrar usuarios
+    const usuariosDisponibles = usuarios.filter((u: any) => 
+      u.rol === 'usuario' && 
+      !usuariosAsignados.includes(u.id) &&
+      (u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
+       u.email.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+    
+    const usuariosConDieta = usuarios.filter((u: any) => 
+      usuariosAsignados.includes(u.id) &&
+      (u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
+       u.email.toLowerCase().includes(searchTerm.toLowerCase()))
+    );
+
+    return (
+      <div className="space-y-4 sm:space-y-6 max-w-6xl mx-auto">
+        {/* Tabs de navegación */}
+        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row gap-2">
+            <button
+              onClick={() => setActiveTab('assign')}
+              className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 ${
+                activeTab === 'assign'
+                  ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              <Plus className="h-4 w-4" />
+              Asignar Usuarios ({usuariosDisponibles.length})
+            </button>
+            <button
+              onClick={() => setActiveTab('manage')}
+              className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 ${
+                activeTab === 'manage'
+                  ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md'
+                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              }`}
+            >
+              <Users className="h-4 w-4" />
+              Gestionar Asignados ({usuariosConDieta.length})
+            </button>
+          </div>
+        </div>
+
+        {/* Barra de búsqueda */}
+        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Input
+              placeholder="Buscar usuarios por nombre o email..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 h-12 border-gray-200 focus:border-purple-500 rounded-lg"
+            />
+          </div>
+        </div>
+
+        {/* Contenido según tab activo */}
+        {activeTab === 'assign' ? (
+          <UserAssignSection 
+            usuarios={usuariosDisponibles}
+            selectedUsers={selectedUsers}
+            setSelectedUsers={setSelectedUsers}
+            onAssign={onAssign}
+          />
+        ) : (
+          <UserManageSection 
+            usuarios={usuariosConDieta}
+            selectedUsers={selectedUsers}
+            setSelectedUsers={setSelectedUsers}
+            onAssign={onAssign}
+          />
+        )}
+      </div>
+    );
+  }
+
+  // Componente para asignar nuevos usuarios
+  function UserAssignSection({ usuarios, selectedUsers, setSelectedUsers, onAssign }: any) {
+    return (
+      <div className="space-y-4">
+        {/* Header con acciones masivas */}
+        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold text-gray-900 text-lg">Usuarios Disponibles</h3>
+              <p className="text-gray-600 text-sm">Selecciona los usuarios que quieres asignar a esta dieta</p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (selectedUsers.length === usuarios.length) {
+                    setSelectedUsers([]);
+                  } else {
+                    setSelectedUsers(usuarios.map((u: any) => u.id));
+                  }
+                }}
+                className="text-purple-600 border-purple-200 hover:bg-purple-50"
+              >
+                {selectedUsers.length === usuarios.length ? 'Deseleccionar todos' : 'Seleccionar todos'}
+              </Button>
+              {selectedUsers.length > 0 && (
+                <Button
+                  onClick={() => onAssign('assign', selectedUsers)}
+                  className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Asignar {selectedUsers.length}
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Lista de usuarios */}
+        <UserList usuarios={usuarios} selectedUsers={selectedUsers} setSelectedUsers={setSelectedUsers} showAssigned={false} />
+      </div>
+    );
+  }
+
+  // Componente para gestionar usuarios asignados
+  function UserManageSection({ usuarios, selectedUsers, setSelectedUsers, onAssign }: any) {
+    return (
+      <div className="space-y-4">
+        {/* Header con acciones masivas */}
+        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="font-bold text-gray-900 text-lg">Usuarios Asignados</h3>
+              <p className="text-gray-600 text-sm">Gestiona los usuarios que ya tienen asignada esta dieta</p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  if (selectedUsers.length === usuarios.length) {
+                    setSelectedUsers([]);
+                  } else {
+                    setSelectedUsers(usuarios.map((u: any) => u.id));
+                  }
+                }}
+                className="text-purple-600 border-purple-200 hover:bg-purple-50"
+              >
+                {selectedUsers.length === usuarios.length ? 'Deseleccionar todos' : 'Seleccionar todos'}
+              </Button>
+              {selectedUsers.length > 0 && (
+                <Button
+                  variant="destructive"
+                  onClick={() => onAssign('unassign', selectedUsers)}
+                  className="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600"
+                >
+                  <Trash2 className="h-4 w-4 mr-2" />
+                  Desasignar {selectedUsers.length}
+                </Button>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Lista de usuarios */}
+        <UserList usuarios={usuarios} selectedUsers={selectedUsers} setSelectedUsers={setSelectedUsers} showAssigned={true} />
+      </div>
+    );
+  }
+
+  // Componente para lista de usuarios reutilizable
+  function UserList({ usuarios, selectedUsers, setSelectedUsers, showAssigned }: any) {
+    if (usuarios.length === 0) {
+      return (
+        <div className="bg-white rounded-xl p-8 border border-gray-200 text-center">
+          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <Users className="w-8 h-8 text-gray-400" />
+          </div>
+          <h3 className="font-semibold text-gray-900 mb-2">
+            {showAssigned ? 'No hay usuarios asignados' : 'No hay usuarios disponibles'}
+          </h3>
+          <p className="text-gray-500 text-sm">
+            {showAssigned 
+              ? 'Esta dieta no tiene usuarios asignados aún'
+              : 'Todos los usuarios ya tienen esta dieta asignada o no hay usuarios registrados'
+            }
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {usuarios.map((usuario: any) => (
+          <div key={usuario.id} className="group">
+            <label 
+              htmlFor={`user-${usuario.id}`} 
+              className={`flex items-center p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
+                selectedUsers.includes(usuario.id)
+                  ? 'border-purple-500 bg-purple-50 shadow-md scale-[1.02]'
+                  : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-sm'
+              }`}
+            >
+              <input
+                type="checkbox"
+                id={`user-${usuario.id}`}
+                className="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500 mr-3 flex-shrink-0"
+                checked={selectedUsers.includes(usuario.id)}
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSelectedUsers([...selectedUsers, usuario.id]);
+                  } else {
+                    setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
+                  }
+                }}
+              />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+                        {usuario.nombre.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-semibold text-gray-900 truncate">{usuario.nombre}</div>
+                        <div className="text-sm text-gray-600 truncate">{usuario.email}</div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 text-xs">
+                      <div className="bg-blue-50 rounded-lg p-2 text-center">
+                        <div className="font-bold text-blue-700">{usuario.edad || 'N/A'}</div>
+                        <div className="text-blue-600">Edad</div>
+                      </div>
+                      <div className="bg-green-50 rounded-lg p-2 text-center">
+                        <div className="font-bold text-green-700 capitalize">{usuario.objetivo || 'N/A'}</div>
+                        <div className="text-green-600">Objetivo</div>
+                      </div>
+                    </div>
+                  </div>
+                  {showAssigned && (
+                    <div className="flex-shrink-0 ml-3">
+                      <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
+                        Asignado
+                      </Badge>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </label>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (dietasLoading || usuariosLoading || asignacionesLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
         <MobileHeader user={user} />
@@ -2525,6 +2864,17 @@ export default function TrainerNutrition() {
                               <div className="flex justify-between text-xs text-gray-400">
                                 <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
                               </div>
+                            </div>
+
+                            {/* Miembros asignados */}
+                            <div className="mb-3">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-xs font-medium text-gray-700">Miembros asignados:</span>
+                                <span className="text-xs text-gray-500">
+                                  {asignaciones.filter((a: any) => a.dietaId === dieta.id && a.activa).length} usuarios
+                                </span>
+                              </div>
+                              <MembersAssigned dietaId={dieta.id} asignaciones={asignaciones} usuarios={usuarios} />
                             </div>
 
                             {/* Badges diferenciados por duración */}
@@ -3979,249 +4329,126 @@ export default function TrainerNutrition() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog para asignar dieta mejorado */}
+        {/* Dialog para gestión avanzada de asignaciones */}
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-hidden p-0">
-            <div className="flex flex-col h-full">
-              {/* Header mejorado */}
-              <div className="p-6 border-b bg-gradient-to-br from-purple-50 to-teal-50">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-teal-400 rounded-xl flex items-center justify-center">
-                      <Users className="h-6 w-6 text-white" />
-                    </div>
-                    <div>
-                      <div className="text-xl font-bold text-gray-900">Asignar Dieta a Usuarios</div>
-                      <div className="text-sm text-gray-600 font-medium">
-                        "{selectedDiet?.nombre}"
-                      </div>
-                    </div>
-                  </DialogTitle>
-
-                  {selectedDiet && (
-                    <div className="mt-4 p-4 bg-white rounded-xl border border-gray-200 shadow-sm">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-6">
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                              <Target className="h-4 w-4 text-purple-600" />
-                            </div>
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">{selectedDiet.objetivoCaloriasdiarias} cal/día</div>
-                              <div className="text-xs text-gray-500">Objetivo diario</div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 bg-teal-100 rounded-lg flex items-center justify-center">
-                              <Calendar className="h-4 w-4 text-teal-600" />
-                            </div>
-                            <div>
-                              <div className="text-sm font-medium text-gray-900">Plan semanal</div>
-                              <div className="text-xs text-gray-500">7 días completos</div>
-                            </div>
-                          </div>
-                        </div>
-                        <Badge variant="secondary" className="bg-gray-100 text-gray-700">
-                          {selectedDiet.comidas ?
-                            (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                             JSON.parse(selectedDiet.comidas || '[]').length) : 0} comidas
-                        </Badge>
-                      </div>
-                    </div>
-                  )}
-                </DialogHeader>
-
-                {/* Contenido mejorado */}
-                <div className="flex-1 overflow-y-auto p-6">
-                  <Form {...assignForm}>
-                    <form onSubmit={assignForm.handleSubmit(onSubmitAssign)} className="space-y-6">
-                      {/* Selección de usuarios mejorada */}
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between">
-                          <Label className="text-lg font-semibold text-gray-900">Seleccionar Usuarios</Label>
-                          <div className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-                            {Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario').length : 0} disponibles
-                          </div>
-                        </div>
-
-                        {/* Lista de usuarios rediseñada */}
-                        <div className="space-y-3 max-h-[280px] overflow-y-auto">
-                          {Array.isArray(usuarios) && usuarios.filter((u: any) => u.rol === 'usuario').length > 0 ? (
-                            usuarios.filter((u: any) => u.rol === 'usuario').map((usuario: any) => (
-                              <div key={usuario.id} className="group">
-                                <label 
-                                  htmlFor={`user-${usuario.id}`} 
-                                  className="flex items-center p-4 bg-gray-50 hover:bg-gradient-to-r hover:from-purple-50 hover:to-teal-50 rounded-xl border border-gray-200 hover:border-purple-200 transition-all duration-200 cursor-pointer group-hover:shadow-sm"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    id={`user-${usuario.id}`}
-                                    className="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500 focus:ring-2 mr-4"
-                                    checked={selectedUsers.includes(usuario.id)}
-                                    onChange={(e) => {
-                                      if (e.target.checked) {
-                                        setSelectedUsers([...selectedUsers, usuario.id]);
-                                      } else {
-                                        setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
-                                      }
-                                    }}
-                                  />
-                                  <div className="flex-1">
-                                    <div className="flex items-center justify-between">
-                                      <div>
-                                        <div className="font-semibold text-gray-900">{usuario.nombre}</div>
-                                        <div className="text-sm text-gray-600">{usuario.email}</div>
-                                      </div>
-                                      <div className="text-right">
-                                        <div className="text-xs text-gray-500">
-                                          <div className="mb-1">
-                                            <span className="inline-block w-12 text-gray-400">Edad:</span>
-                                            <span className="font-medium text-gray-700">{usuario.edad || 'N/A'}</span>
-                                          </div>
-                                          <div>
-                                            <span className="inline-block w-12 text-gray-400">Meta:</span>
-                                            <span className="font-medium text-gray-700 capitalize">{usuario.objetivo || 'N/A'}</span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </label>
-                              </div>
-                            ))
-                          ) : (
-                            <div className="text-center py-12">
-                              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <Users className="w-8 h-8 text-gray-400" />
-                              </div>
-                              <h3 className="font-semibold text-gray-900 mb-2">No hay usuarios disponibles</h3>
-                              <p className="text-gray-500 text-sm">
-                                No tienes usuarios registrados para asignar esta dieta
-                              </p>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Contador de seleccionados */}
-                        {selectedUsers.length > 0 && (
-                          <div className="bg-gradient-to-r from-purple-50 to-teal-50 border border-purple-200 rounded-lg p-3">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-2">
-                                <CheckCircle className="h-5 w-5 text-purple-600" />
-                                <span className="font-medium text-purple-900">
-                                  {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''} seleccionado{selectedUsers.length !== 1 ? 's' : ''}
-                                </span>
-                              </div>
-                              <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                onClick={() => setSelectedUsers([])}
-                                className="text-purple-600 hover:text-purple-700 hover:bg-purple-100"
-                              >
-                                Limpiar selección
-                              </Button>
-                            </div>
-                          </div>
-                        )}
-
-                        
-
-                        {/* Resumen de asignación simplificado */}
-                        {selectedUsers.length > 0 && (
-                          <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
-                            <h4 className="font-semibold text-green-900 mb-2 flex items-center gap-2">
-                              <CheckCircle className="h-5 w-5 text-green-600" />
-                              Resumen de Asignación
-                            </h4>
-                            <div className="text-sm text-green-800">
-                              <div>• El plan estará disponible inmediatamente en la sección de nutrición</div>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </form>
-                  </Form>
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-6xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0" hideCloseButton={true}>
+            <div className="flex flex-col h-full w-full bg-white">
+              {/* Header profesional optimizado para móvil */}
+              <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+                <div className="absolute inset-0 opacity-20">
+                  <div className="absolute top-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-full blur-3xl"></div>
+                  <div className="absolute bottom-2 left-2 w-12 h-12 sm:w-16 sm:h-16 bg-pink-200 rounded-full blur-2xl"></div>
                 </div>
 
-                {/* Footer mejorado */}
-                <div className="border-t bg-gray-50 p-6">
-                  <div className="flex justify-between gap-3">
-                    <Button
-                      type="button"
-                      variant="outline"
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
+                      <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
+                        <Users className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🎯 Gestión Avanzada de Asignaciones</h3>
+                        <p className="text-white/90 text-xs sm:text-sm leading-tight break-words pr-2 line-clamp-2">
+                          "{selectedDiet?.nombre}"
+                        </p>
+                      </div>
+                    </div>
+                    <button
                       onClick={() => {
                         setShowAssignDialog(false);
                         setSelectedUsers([]);
                       }}
-                      className="px-6 border-gray-300 text-gray-700 hover:bg-gray-100"
+                      className="w-10 h-10 sm:w-12 sm:h-12 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 shadow-lg"
                     >
-                      <X className="h-4 w-4 mr-2" />
-                      Cancelar
-                    </Button>
-                    <Button
-                      type="button"
-                      onClick={() => {
-                        if (selectedUsers.length === 0) {
-                          toast({
-                            title: "⚠️ Selección requerida",
-                            description: "Por favor selecciona al menos un usuario",
-                            variant: "destructive"
-                          });
-                          return;
-                        }
+                      <X className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                    </button>
+                  </div>
 
-                        // Asignar a múltiples usuarios
-                        const promises = selectedUsers.map(usuarioId =>
+                  {/* Información de la dieta */}
+                  {selectedDiet && (
+                    <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div className="text-center">
+                          <div className="text-lg sm:text-xl font-bold">{selectedDiet.objetivoCaloriasdiarias}</div>
+                          <div className="text-white/90 text-xs">cal/día</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-lg sm:text-xl font-bold">{selectedDiet.duracionDias || 7}</div>
+                          <div className="text-white/90 text-xs">días</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-lg sm:text-xl font-bold">
+                            {selectedDiet.comidas ? (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length : JSON.parse(selectedDiet.comidas || '[]').length) : 0}
+                          </div>
+                          <div className="text-white/90 text-xs">comidas</div>
+                        </div>
+                        <div className="text-center">
+                          <div className="text-lg sm:text-xl font-bold">
+                            {new Set(selectedDiet.comidas ? (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas : JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []).size}
+                          </div>
+                          <div className="text-white/90 text-xs">días únicos</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Contenido principal con scroll */}
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 min-h-0" style={{
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain'
+              }}>
+                <AssignmentContent 
+                  selectedDiet={selectedDiet}
+                  usuarios={usuarios}
+                  selectedUsers={selectedUsers}
+                  setSelectedUsers={setSelectedUsers}
+                  onAssign={async (action, userIds) => {
+                    try {
+                      if (action === 'assign') {
+                        const promises = userIds.map(usuarioId =>
                           fetch("/api/dietas/asignar", {
                             method: "POST",
-                            headers: {
-                              "Content-Type": "application/json",
-                            },
+                            headers: { "Content-Type": "application/json" },
                             credentials: "include",
-                            body: JSON.stringify({
-                              usuarioId,
-                              dietaId: selectedDiet?.id
-                            })
+                            body: JSON.stringify({ usuarioId, dietaId: selectedDiet?.id })
                           })
                         );
-
-                      Promise.all(promises)
-                        .then(() => {
-                          toast({
-                            title: "✅ Dieta asignada",
-                            description: `La dieta ha sido asignada exitosamente a ${selectedUsers.length} usuario(s)`
-                          });
-                          setShowAssignDialog(false);
-                          setSelectedUsers([]);
-                          assignForm.reset();
-                        })
-                        .catch((error) => {
-                          console.error("Error asignando dieta:", error);
-                          toast({
-                            title: "❌ Error",
-                            description: "No se pudo asignar la dieta",
-                            variant: "destructive"
-                          });
+                        await Promise.all(promises);
+                        toast({
+                          title: "✅ Usuarios asignados",
+                          description: `${userIds.length} usuario(s) asignado(s) exitosamente`
                         });
-                    }}
-                    disabled={assignDietMutation.isPending || selectedUsers.length === 0}
-                    className="px-6 bg-gradient-to-r from-purple-500 to-teal-400 hover:from-purple-600 hover:to-teal-500 text-white shadow-md"
-                  >
-                    {assignDietMutation.isPending ? (
-                      <>
-                        <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                        Asignando...
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle className="h-4 w-4 mr-2" />
-                        Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
-                      </>
-                    )}
-                  </Button>
-                  </div>
-                </div>
+                      } else {
+                        const promises = userIds.map(usuarioId =>
+                          fetch("/api/dietas/desasignar", {
+                            method: "DELETE",
+                            headers: { "Content-Type": "application/json" },
+                            credentials: "include",
+                            body: JSON.stringify({ usuarioId, dietaId: selectedDiet?.id })
+                          })
+                        );
+                        await Promise.all(promises);
+                        toast({
+                          title: "✅ Usuarios desasignados", 
+                          description: `${userIds.length} usuario(s) desasignado(s) exitosamente`
+                        });
+                      }
+                      
+                      // Refrescar datos
+                      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+                      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+                      setSelectedUsers([]);
+                    } catch (error) {
+                      toast({
+                        title: "❌ Error",
+                        description: "No se pudo completar la operación",
+                        variant: "destructive"
+                      });
+                    }
+                  }}
+                />
               </div>
             </div>
           </DialogContent>
