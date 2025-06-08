@@ -110,6 +110,8 @@ export interface IStorage {
 
   desactivarDietaAsignada(asignacionId: number): Promise<any>;
   activarDietaAsignada(asignacionId: number): Promise<any>;
+
+  getDietasAsignaciones(): Promise<any[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -1481,6 +1483,15 @@ export class MemStorage implements IStorage {
       asignacion.activa = true;
       this.dietasAsignadas.set(asignacionId, asignacion);
       return asignacion;
+  }
+
+  async getDietasAsignaciones(): Promise<any[]> {
+    try {
+      return Array.from(this.dietasAsignadas.values());
+    } catch (error) {
+      console.error("Error getting diet assignments:", error);
+      throw error;
+    }
   }
 }
 
