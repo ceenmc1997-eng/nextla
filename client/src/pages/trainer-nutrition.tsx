@@ -2278,19 +2278,29 @@ export default function TrainerNutrition() {
   }) {
     const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
     const [searchTerm, setSearchTerm] = useState('');
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [filterBy, setFilterBy] = useState<'all' | 'objective' | 'activity'>('all');
     
     // Obtener usuarios asignados a esta dieta
     const usuariosAsignados = asignaciones
       .filter((a: any) => a.dietaId === selectedDiet?.id && a.activa)
       .map((a: any) => a.usuarioId);
     
-    // Filtrar usuarios
-    const usuariosDisponibles = usuarios.filter((u: any) => 
-      u.rol === 'usuario' && 
-      !usuariosAsignados.includes(u.id) &&
-      (u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
-       u.email.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+    // Filtrar usuarios con lógica avanzada
+    const usuariosDisponibles = usuarios.filter((u: any) => {
+      if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
+      
+      const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                           u.email.toLowerCase().includes(searchTerm.toLowerCase());
+      
+      if (filterBy === 'objective') {
+        return matchesSearch && u.objetivo === 'perder_peso';
+      } else if (filterBy === 'activity') {
+        return matchesSearch && ['medio', 'alto', 'muy_activo'].includes(u.nivelActividad);
+      }
+      
+      return matchesSearch;
+    });
     
     const usuariosConDieta = usuarios.filter((u: any) => 
       usuariosAsignados.includes(u.id) &&
@@ -2298,46 +2308,157 @@ export default function TrainerNutrition() {
        u.email.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
+    // Función mejorada para asignar/desasignar
+    const handleAction = async (action: 'assign' | 'unassign', userIds: number[]) => {
+      if (userIds.length === 0) return;
+      
+      setIsProcessing(true);
+      try {
+        await onAssign(action, userIds);
+        setSelectedUsers([]);
+      } catch (error) {
+        console.error('Error en acción:', error);
+      } finally {
+        setIsProcessing(false);
+      }
+    };
+
     return (
-      <div className="space-y-4 sm:space-y-6 max-w-6xl mx-auto">
-        {/* Tabs de navegación */}
-        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-          <div className="flex flex-col sm:flex-row gap-2">
+      <div className="space-y-6 max-w-7xl mx-auto">
+        {/* Header mejorado con información de la dieta */}
+        <div className="bg-gradient-to-br from-purple-500 via-blue-500 to-teal-400 rounded-2xl p-6 text-white shadow-xl">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center flex-shrink-0">
+              <Apple className="h-8 w-8 text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-2xl font-bold mb-2">{selectedDiet?.nombre}</h2>
+              <p className="text-white/90 text-sm leading-relaxed line-clamp-2">{selectedDiet?.descripcion}</p>
+              <div className="flex flex-wrap items-center gap-4 mt-3">
+                <div className="bg-white/20 backdrop-blur px-3 py-1 rounded-full">
+                  <span className="text-sm font-medium">{selectedDiet?.objetivoCaloriasdiarias} cal/día</span>
+                </div>
+                <div className="bg-white/20 backdrop-blur px-3 py-1 rounded-full">
+                  <span className="text-sm font-medium">{selectedDiet?.duracionDias} días</span>
+                </div>
+                <div className="bg-white/20 backdrop-blur px-3 py-1 rounded-full">
+                  <span className="text-sm font-medium">{usuariosAsignados.length} usuarios asignados</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Tabs de navegación mejorados */}
+        <div className="bg-white rounded-2xl p-2 border border-gray-200 shadow-lg">
+          <div className="grid grid-cols-2 gap-2">
             <button
-              onClick={() => setActiveTab('assign')}
-              className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 ${
+              onClick={() => {
+                setActiveTab('assign');
+                setSelectedUsers([]);
+                setSearchTerm('');
+              }}
+              className={`relative overflow-hidden py-4 px-6 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
                 activeTab === 'assign'
-                  ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-md'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-gradient-to-r from-green-500 to-emerald-500 text-white shadow-lg transform scale-105'
+                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800'
               }`}
             >
-              <Plus className="h-4 w-4" />
-              Asignar Usuarios ({usuariosDisponibles.length})
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                activeTab === 'assign' ? 'bg-white/20' : 'bg-green-100'
+              }`}>
+                <Plus className={`h-5 w-5 ${activeTab === 'assign' ? 'text-white' : 'text-green-600'}`} />
+              </div>
+              <div className="text-left">
+                <div className="text-sm font-bold">Asignar Usuarios</div>
+                <div className={`text-xs ${activeTab === 'assign' ? 'text-white/80' : 'text-gray-500'}`}>
+                  {usuariosDisponibles.length} disponibles
+                </div>
+              </div>
+              {activeTab === 'assign' && (
+                <div className="absolute inset-0 bg-gradient-to-r from-green-400/20 to-emerald-400/20 rounded-xl" />
+              )}
             </button>
+            
             <button
-              onClick={() => setActiveTab('manage')}
-              className={`flex-1 py-3 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 ${
+              onClick={() => {
+                setActiveTab('manage');
+                setSelectedUsers([]);
+                setSearchTerm('');
+              }}
+              className={`relative overflow-hidden py-4 px-6 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
                 activeTab === 'manage'
-                  ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-md'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                  ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-lg transform scale-105'
+                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800'
               }`}
             >
-              <Users className="h-4 w-4" />
-              Gestionar Asignados ({usuariosConDieta.length})
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                activeTab === 'manage' ? 'bg-white/20' : 'bg-blue-100'
+              }`}>
+                <Users className={`h-5 w-5 ${activeTab === 'manage' ? 'text-white' : 'text-blue-600'}`} />
+              </div>
+              <div className="text-left">
+                <div className="text-sm font-bold">Gestionar Asignados</div>
+                <div className={`text-xs ${activeTab === 'manage' ? 'text-white/80' : 'text-gray-500'}`}>
+                  {usuariosConDieta.length} asignados
+                </div>
+              </div>
+              {activeTab === 'manage' && (
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-indigo-400/20 rounded-xl" />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Barra de búsqueda */}
-        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <Input
-              placeholder="Buscar usuarios por nombre o email..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 h-12 border-gray-200 focus:border-purple-500 rounded-lg"
-            />
+        {/* Barra de búsqueda y filtros avanzados */}
+        <div className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg">
+          <div className="flex flex-col sm:flex-row gap-4">
+            {/* Búsqueda */}
+            <div className="flex-1 relative">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <Input
+                placeholder="Buscar por nombre, email o características..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-12 h-12 border-gray-300 focus:border-purple-500 focus:ring-purple-500 rounded-xl text-base"
+              />
+            </div>
+            
+            {/* Filtros */}
+            {activeTab === 'assign' && (
+              <div className="flex gap-2">
+                <Select value={filterBy} onValueChange={(value: any) => setFilterBy(value)}>
+                  <SelectTrigger className="w-48 h-12 border-gray-300 rounded-xl">
+                    <Filter className="h-4 w-4 mr-2" />
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Todos los usuarios</SelectItem>
+                    <SelectItem value="objective">Solo pérdida de peso</SelectItem>
+                    <SelectItem value="activity">Alta actividad</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+          </div>
+          
+          {/* Estadísticas de filtrado */}
+          <div className="flex flex-wrap items-center gap-3 mt-4 pt-4 border-t border-gray-100">
+            <div className="text-sm text-gray-600">
+              <span className="font-medium">
+                {activeTab === 'assign' ? usuariosDisponibles.length : usuariosConDieta.length}
+              </span> usuarios {activeTab === 'assign' ? 'disponibles' : 'asignados'}
+            </div>
+            {searchTerm && (
+              <div className="text-sm bg-purple-100 text-purple-700 px-3 py-1 rounded-full">
+                Filtrado por: "{searchTerm}"
+              </div>
+            )}
+            {filterBy !== 'all' && activeTab === 'assign' && (
+              <div className="text-sm bg-blue-100 text-blue-700 px-3 py-1 rounded-full">
+                {filterBy === 'objective' ? 'Pérdida de peso' : 'Alta actividad'}
+              </div>
+            )}
           </div>
         </div>
 
@@ -2347,14 +2468,18 @@ export default function TrainerNutrition() {
             usuarios={usuariosDisponibles}
             selectedUsers={selectedUsers}
             setSelectedUsers={setSelectedUsers}
-            onAssign={onAssign}
+            onAssign={handleAction}
+            isProcessing={isProcessing}
+            selectedDiet={selectedDiet}
           />
         ) : (
           <UserManageSection 
             usuarios={usuariosConDieta}
             selectedUsers={selectedUsers}
             setSelectedUsers={setSelectedUsers}
-            onAssign={onAssign}
+            onAssign={handleAction}
+            isProcessing={isProcessing}
+            selectedDiet={selectedDiet}
           />
         )}
       </div>
@@ -2362,17 +2487,53 @@ export default function TrainerNutrition() {
   }
 
   // Componente para asignar nuevos usuarios
-  function UserAssignSection({ usuarios, selectedUsers, setSelectedUsers, onAssign }: any) {
+  function UserAssignSection({ usuarios, selectedUsers, setSelectedUsers, onAssign, isProcessing, selectedDiet }: any) {
+    const compatibilityScore = (usuario: any) => {
+      let score = 0;
+      const dietObjective = selectedDiet?.objetivoCaloriasdiarias || 2000;
+      
+      // Compatibilidad por objetivo
+      if (usuario.objetivo === 'perder_peso' && dietObjective < 1800) score += 3;
+      else if (usuario.objetivo === 'ganar_masa' && dietObjective > 2200) score += 3;
+      else if (usuario.objetivo === 'mantenimiento' && dietObjective >= 1800 && dietObjective <= 2200) score += 3;
+      else score += 1;
+      
+      // Compatibilidad por nivel de actividad
+      if (usuario.nivelActividad === 'muy_activo' && dietObjective > 2000) score += 2;
+      else if (usuario.nivelActividad === 'medio' && dietObjective >= 1600 && dietObjective <= 2200) score += 2;
+      else score += 1;
+      
+      return Math.min(score, 5);
+    };
+
+    const usuariosConCompatibilidad = usuarios.map((u: any) => ({
+      ...u,
+      compatibilidad: compatibilityScore(u)
+    })).sort((a: any, b: any) => b.compatibilidad - a.compatibilidad);
+
     return (
-      <div className="space-y-4">
-        {/* Header con acciones masivas */}
-        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="font-bold text-gray-900 text-lg">Usuarios Disponibles</h3>
-              <p className="text-gray-600 text-sm">Selecciona los usuarios que quieres asignar a esta dieta</p>
+      <div className="space-y-6">
+        {/* Header con acciones masivas mejorado */}
+        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-6 border border-green-200 shadow-lg">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg">
+                <Plus className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h3 className="font-bold text-gray-900 text-xl mb-1">Usuarios Disponibles</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Selecciona los usuarios compatibles con esta dieta. La compatibilidad se basa en objetivos y nivel de actividad.
+                </p>
+                <div className="flex items-center gap-2 mt-2">
+                  <div className="text-sm font-medium text-green-700">
+                    {usuariosConCompatibilidad.filter((u: any) => u.compatibilidad >= 4).length} usuarios altamente compatibles
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="flex gap-2">
+            
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
               <Button
                 variant="outline"
                 size="sm"
@@ -2383,41 +2544,115 @@ export default function TrainerNutrition() {
                     setSelectedUsers(usuarios.map((u: any) => u.id));
                   }
                 }}
-                className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                className="border-green-300 text-green-700 hover:bg-green-50 hover:border-green-400"
               >
+                <Check className="h-4 w-4 mr-2" />
                 {selectedUsers.length === usuarios.length ? 'Deseleccionar todos' : 'Seleccionar todos'}
               </Button>
+              
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const altamenteCompatibles = usuariosConCompatibilidad
+                    .filter((u: any) => u.compatibilidad >= 4)
+                    .map((u: any) => u.id);
+                  setSelectedUsers(altamenteCompatibles);
+                }}
+                className="border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400"
+              >
+                <Target className="h-4 w-4 mr-2" />
+                Solo compatibles
+              </Button>
+              
               {selectedUsers.length > 0 && (
                 <Button
                   onClick={() => onAssign('assign', selectedUsers)}
-                  className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600"
+                  disabled={isProcessing}
+                  className="bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 shadow-lg min-w-[140px]"
                 >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Asignar {selectedUsers.length}
+                  {isProcessing ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Asignando...
+                    </div>
+                  ) : (
+                    <>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Asignar {selectedUsers.length}
+                    </>
+                  )}
                 </Button>
               )}
             </div>
           </div>
+          
+          {selectedUsers.length > 0 && (
+            <div className="mt-4 p-4 bg-white/70 backdrop-blur rounded-xl border border-green-300">
+              <div className="text-sm text-green-800">
+                <span className="font-medium">{selectedUsers.length} usuarios seleccionados</span> - 
+                La dieta se asignará inmediatamente y los usuarios recibirán una notificación.
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Lista de usuarios */}
-        <UserList usuarios={usuarios} selectedUsers={selectedUsers} setSelectedUsers={setSelectedUsers} showAssigned={false} />
+        {/* Lista de usuarios mejorada */}
+        <UserList 
+          usuarios={usuariosConCompatibilidad} 
+          selectedUsers={selectedUsers} 
+          setSelectedUsers={setSelectedUsers} 
+          showAssigned={false}
+          showCompatibility={true}
+        />
       </div>
     );
   }
 
   // Componente para gestionar usuarios asignados
-  function UserManageSection({ usuarios, selectedUsers, setSelectedUsers, onAssign }: any) {
+  function UserManageSection({ usuarios, selectedUsers, setSelectedUsers, onAssign, isProcessing, selectedDiet }: any) {
+    const calcularDiasAsignados = (usuarioId: number) => {
+      const asignacion = asignaciones.find((a: any) => 
+        a.dietaId === selectedDiet?.id && a.usuarioId === usuarioId && a.activa
+      );
+      if (!asignacion) return 0;
+      
+      const fechaAsignacion = new Date(asignacion.fechaAsignacion);
+      const ahora = new Date();
+      return Math.floor((ahora.getTime() - fechaAsignacion.getTime()) / (1000 * 60 * 60 * 24));
+    };
+
+    const usuariosConInfo = usuarios.map((u: any) => ({
+      ...u,
+      diasAsignados: calcularDiasAsignados(u.id)
+    })).sort((a: any, b: any) => b.diasAsignados - a.diasAsignados);
+
     return (
-      <div className="space-y-4">
-        {/* Header con acciones masivas */}
-        <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="font-bold text-gray-900 text-lg">Usuarios Asignados</h3>
-              <p className="text-gray-600 text-sm">Gestiona los usuarios que ya tienen asignada esta dieta</p>
+      <div className="space-y-6">
+        {/* Header con acciones masivas mejorado */}
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200 shadow-lg">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
+                <Users className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <h3 className="font-bold text-gray-900 text-xl mb-1">Usuarios Asignados</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">
+                  Gestiona los usuarios que actualmente tienen asignada esta dieta nutricional.
+                </p>
+                <div className="flex items-center gap-4 mt-2 text-sm">
+                  <div className="font-medium text-blue-700">
+                    {usuarios.length} usuarios activos
+                  </div>
+                  <div className="text-gray-500">
+                    Promedio: {usuarios.length > 0 ? Math.round(usuariosConInfo.reduce((sum: number, u: any) => sum + u.diasAsignados, 0) / usuarios.length) : 0} días asignados
+                  </div>
+                </div>
+              </div>
             </div>
-            <div className="flex gap-2">
+            
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
               <Button
                 variant="outline"
                 size="sm"
@@ -2428,111 +2663,273 @@ export default function TrainerNutrition() {
                     setSelectedUsers(usuarios.map((u: any) => u.id));
                   }
                 }}
-                className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                className="border-blue-300 text-blue-700 hover:bg-blue-50 hover:border-blue-400"
               >
+                <Check className="h-4 w-4 mr-2" />
                 {selectedUsers.length === usuarios.length ? 'Deseleccionar todos' : 'Seleccionar todos'}
               </Button>
+              
               {selectedUsers.length > 0 && (
                 <Button
-                  variant="destructive"
                   onClick={() => onAssign('unassign', selectedUsers)}
-                  className="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600"
+                  disabled={isProcessing}
+                  className="bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 shadow-lg min-w-[140px]"
                 >
-                  <Trash2 className="h-4 w-4 mr-2" />
-                  Desasignar {selectedUsers.length}
+                  {isProcessing ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      Desasignando...
+                    </div>
+                  ) : (
+                    <>
+                      <Trash2 className="h-4 w-4 mr-2" />
+                      Desasignar {selectedUsers.length}
+                    </>
+                  )}
                 </Button>
               )}
             </div>
           </div>
+          
+          {selectedUsers.length > 0 && (
+            <div className="mt-4 p-4 bg-white/70 backdrop-blur rounded-xl border border-red-300">
+              <div className="text-sm text-red-800">
+                <span className="font-medium">⚠️ {selectedUsers.length} usuarios serán desasignados</span> - 
+                Se eliminará el acceso a la dieta y se notificará a los usuarios afectados.
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Lista de usuarios */}
-        <UserList usuarios={usuarios} selectedUsers={selectedUsers} setSelectedUsers={setSelectedUsers} showAssigned={true} />
+        {/* Lista de usuarios mejorada */}
+        <UserList 
+          usuarios={usuariosConInfo} 
+          selectedUsers={selectedUsers} 
+          setSelectedUsers={setSelectedUsers} 
+          showAssigned={true}
+          showDaysAssigned={true}
+        />
       </div>
     );
   }
 
   // Componente para lista de usuarios reutilizable
-  function UserList({ usuarios, selectedUsers, setSelectedUsers, showAssigned }: any) {
+  function UserList({ usuarios, selectedUsers, setSelectedUsers, showAssigned, showCompatibility, showDaysAssigned }: any) {
     if (usuarios.length === 0) {
       return (
-        <div className="bg-white rounded-xl p-8 border border-gray-200 text-center">
-          <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Users className="w-8 h-8 text-gray-400" />
+        <div className="bg-white rounded-2xl p-12 border border-gray-200 text-center shadow-lg">
+          <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Users className="w-10 h-10 text-gray-400" />
           </div>
-          <h3 className="font-semibold text-gray-900 mb-2">
+          <h3 className="font-bold text-gray-900 mb-3 text-xl">
             {showAssigned ? 'No hay usuarios asignados' : 'No hay usuarios disponibles'}
           </h3>
-          <p className="text-gray-500 text-sm">
+          <p className="text-gray-600 text-sm leading-relaxed max-w-md mx-auto">
             {showAssigned 
-              ? 'Esta dieta no tiene usuarios asignados aún'
-              : 'Todos los usuarios ya tienen esta dieta asignada o no hay usuarios registrados'
+              ? 'Esta dieta no tiene usuarios asignados aún. Los usuarios aparecerán aquí una vez que sean asignados.'
+              : 'Todos los usuarios ya tienen esta dieta asignada o no hay usuarios registrados en el sistema.'
             }
           </p>
+          <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
+            <p className="text-xs text-blue-700 font-medium">
+              💡 Tip: {showAssigned ? 'Usa la pestaña "Asignar Usuarios" para agregar nuevos miembros' : 'Revisa los filtros de búsqueda para encontrar usuarios específicos'}
+            </p>
+          </div>
         </div>
       );
     }
 
+    const getCompatibilityColor = (score: number) => {
+      if (score >= 4) return 'from-green-500 to-emerald-500';
+      if (score >= 3) return 'from-yellow-500 to-orange-500';
+      return 'from-red-500 to-pink-500';
+    };
+
+    const getCompatibilityText = (score: number) => {
+      if (score >= 4) return 'Alta';
+      if (score >= 3) return 'Media';
+      return 'Baja';
+    };
+
+    const getObjectiveIcon = (objetivo: string) => {
+      switch (objetivo) {
+        case 'perder_peso': return '🔥';
+        case 'ganar_masa': return '💪';
+        case 'mantenimiento': return '⚖️';
+        default: return '🎯';
+      }
+    };
+
+    const getActivityLevel = (nivel: string) => {
+      switch (nivel) {
+        case 'bajo': return { text: 'Bajo', color: 'bg-gray-100 text-gray-700' };
+        case 'medio': return { text: 'Medio', color: 'bg-blue-100 text-blue-700' };
+        case 'alto': return { text: 'Alto', color: 'bg-green-100 text-green-700' };
+        case 'muy_activo': return { text: 'Muy Alto', color: 'bg-purple-100 text-purple-700' };
+        default: return { text: 'N/A', color: 'bg-gray-100 text-gray-500' };
+      }
+    };
+
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {usuarios.map((usuario: any) => (
-          <div key={usuario.id} className="group">
-            <label 
-              htmlFor={`user-${usuario.id}`} 
-              className={`flex items-center p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer ${
-                selectedUsers.includes(usuario.id)
-                  ? 'border-purple-500 bg-purple-50 shadow-md scale-[1.02]'
-                  : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-sm'
-              }`}
-            >
-              <input
-                type="checkbox"
-                id={`user-${usuario.id}`}
-                className="w-5 h-5 text-purple-600 border-gray-300 rounded focus:ring-purple-500 mr-3 flex-shrink-0"
-                checked={selectedUsers.includes(usuario.id)}
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    setSelectedUsers([...selectedUsers, usuario.id]);
-                  } else {
-                    setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
-                  }
-                }}
-              />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-3 mb-2">
-                      <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+      <div className="space-y-4">
+        {/* Resumen de selección */}
+        {selectedUsers.length > 0 && (
+          <div className="bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl p-4 border border-purple-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+                  <Check className="h-4 w-4 text-white" />
+                </div>
+                <span className="font-medium text-purple-800">
+                  {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''} seleccionado{selectedUsers.length !== 1 ? 's' : ''}
+                </span>
+              </div>
+              <button
+                onClick={() => setSelectedUsers([])}
+                className="text-purple-600 hover:text-purple-800 text-sm font-medium"
+              >
+                Limpiar selección
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Grid de usuarios */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+          {usuarios.map((usuario: any) => (
+            <div key={usuario.id} className="group">
+              <label 
+                htmlFor={`user-${usuario.id}`} 
+                className={`block p-6 rounded-2xl border-2 transition-all duration-300 cursor-pointer transform hover:scale-[1.02] ${
+                  selectedUsers.includes(usuario.id)
+                    ? 'border-purple-500 bg-gradient-to-br from-purple-50 to-blue-50 shadow-xl scale-[1.02]'
+                    : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-lg'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  id={`user-${usuario.id}`}
+                  className="sr-only"
+                  checked={selectedUsers.includes(usuario.id)}
+                  onChange={(e) => {
+                    if (e.target.checked) {
+                      setSelectedUsers([...selectedUsers, usuario.id]);
+                    } else {
+                      setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
+                    }
+                  }}
+                />
+                
+                {/* Header del usuario */}
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-teal-400 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg">
                         {usuario.nombre.charAt(0).toUpperCase()}
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-gray-900 truncate">{usuario.nombre}</div>
-                        <div className="text-sm text-gray-600 truncate">{usuario.email}</div>
+                      {selectedUsers.includes(usuario.id) && (
+                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-lg">
+                          <Check className="h-3 w-3 text-white" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-bold text-gray-900 truncate text-lg">{usuario.nombre}</h4>
+                      <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
+                    </div>
+                  </div>
+                  
+                  {showAssigned && (
+                    <Badge className="bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 border-green-200 font-medium">
+                      ✓ Asignado
+                    </Badge>
+                  )}
+                </div>
+
+                {/* Información del usuario */}
+                <div className="space-y-4">
+                  {/* Datos básicos */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 text-center border border-blue-200">
+                      <div className="text-lg font-bold text-blue-700">{usuario.edad || 'N/A'}</div>
+                      <div className="text-xs text-blue-600 font-medium">Edad</div>
+                    </div>
+                    <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 text-center border border-green-200">
+                      <div className="text-lg font-bold text-green-700">{usuario.peso || 'N/A'}kg</div>
+                      <div className="text-xs text-green-600 font-medium">Peso</div>
+                    </div>
+                  </div>
+
+                  {/* Objetivo y actividad */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{getObjectiveIcon(usuario.objetivo)}</span>
+                        <span className="text-sm font-medium text-purple-700 capitalize">
+                          {usuario.objetivo?.replace('_', ' ') || 'No definido'}
+                        </span>
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="bg-blue-50 rounded-lg p-2 text-center">
-                        <div className="font-bold text-blue-700">{usuario.edad || 'N/A'}</div>
-                        <div className="text-blue-600">Edad</div>
+                    
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-xl border border-teal-200">
+                      <div className="flex items-center gap-2">
+                        <Activity className="h-4 w-4 text-teal-600" />
+                        <span className="text-sm font-medium text-teal-700">
+                          {getActivityLevel(usuario.nivelActividad).text}
+                        </span>
                       </div>
-                      <div className="bg-green-50 rounded-lg p-2 text-center">
-                        <div className="font-bold text-green-700 capitalize">{usuario.objetivo || 'N/A'}</div>
-                        <div className="text-green-600">Objetivo</div>
+                      <div className={`px-2 py-1 rounded-full text-xs font-bold ${getActivityLevel(usuario.nivelActividad).color}`}>
+                        {usuario.entrenamientosPorSemana || 0}/sem
                       </div>
                     </div>
                   </div>
-                  {showAssigned && (
-                    <div className="flex-shrink-0 ml-3">
-                      <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
-                        Asignado
-                      </Badge>
+
+                  {/* Indicadores especiales */}
+                  <div className="flex flex-wrap gap-2">
+                    {showCompatibility && usuario.compatibilidad && (
+                      <div className={`px-3 py-1 rounded-full text-xs font-bold text-white bg-gradient-to-r ${getCompatibilityColor(usuario.compatibilidad)}`}>
+                        {getCompatibilityText(usuario.compatibilidad)} compatibilidad
+                      </div>
+                    )}
+                    
+                    {showDaysAssigned && usuario.diasAsignados !== undefined && (
+                      <div className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
+                        {usuario.diasAsignados} días asignados
+                      </div>
+                    )}
+                    
+                    {usuario.experiencia && (
+                      <div className="px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 capitalize">
+                        {usuario.experiencia}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Información adicional */}
+                  {usuario.lesiones && (
+                    <div className="p-3 bg-gradient-to-r from-orange-50 to-red-50 rounded-xl border border-orange-200">
+                      <div className="flex items-center gap-2 mb-1">
+                        <AlertCircle className="h-4 w-4 text-orange-600" />
+                        <span className="text-xs font-medium text-orange-700">Lesiones reportadas</span>
+                      </div>
+                      <p className="text-xs text-orange-600 line-clamp-2">{usuario.lesiones}</p>
                     </div>
                   )}
                 </div>
-              </div>
-            </label>
-          </div>
-        ))}
+
+                {/* Footer con acción */}
+                <div className="mt-4 pt-4 border-t border-gray-200">
+                  <div className="flex items-center justify-between text-xs text-gray-500">
+                    <span>ID: {usuario.id}</span>
+                    <span className="font-medium">
+                      {selectedUsers.includes(usuario.id) ? '✓ Seleccionado' : 'Clic para seleccionar'}
+                    </span>
+                  </div>
+                </div>
+              </label>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
