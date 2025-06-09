@@ -392,6 +392,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener todas las asignaciones de dietas (solo entrenadores)
+  app.get("/api/dietas/asignaciones", requireTrainer, async (req, res) => {
+    try {
+      console.log(`Trainer ${req.user.id} requesting diet assignments`);
+      const asignaciones = await storage.getDietasAsignaciones();
+      console.log(`Found ${Array.isArray(asignaciones) ? asignaciones.length : 0} diet assignments`);
+      res.json(Array.isArray(asignaciones) ? asignaciones : []);
+    } catch (error) {
+      console.error("Error al obtener asignaciones de dietas:", error);
+      res.status(500).json({ message: "Error al obtener asignaciones de dietas", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
   app.post("/api/dietas", requireTrainer, async (req, res) => {
     try {
       console.log("Datos recibidos para crear dieta:", req.body);
@@ -478,6 +491,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dietas/asignar", requireAuth, async (req, res) => {
     try {
       const { usuarioId, dietaId, fechaInicio, fechaFin } = req.body;
+      
+      console.log(`Assigning diet ${dietaId} to user ${usuarioId} by trainer ${req.user.id}`);
+      
       const asignacion = await storage.asignarDieta({
         usuarioId,
         dietaId,
@@ -485,9 +501,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
         fechaFin: fechaFin ? new Date(fechaFin) : undefined
       });
+
+      // Crear notificación para el usuario
+      await storage.createNotificacion({
+        usuarioId: usuarioId,
+        tipo: "dieta_asignada",
+        titulo: "Nueva dieta asignada",
+        mensaje: `Tu entrenador te ha asignado un nuevo plan nutricional`,
+        leida: false
+      });
+
       res.status(201).json(asignacion);
     } catch (error) {
+      console.error("Error assigning diet:", error);
       res.status(500).json({ message: "Error al asignar dieta" });
+    }
+  });
+
+  // Desasignar dieta de usuario
+  app.post("/api/dietas/desasignar", requireTrainer, async (req, res) => {
+    try {
+      const { usuarioId, dietaId } = req.body;
+      
+      console.log(`Unassigning diet ${dietaId} from user ${usuarioId} by trainer ${req.user.id}`);
+      
+      const result = await storage.desasignarDieta(usuarioId, dietaId);
+
+      // Crear notificación para el usuario
+      await storage.createNotificacion({
+        usuarioId: usuarioId,
+        tipo: "dieta_removida",
+        titulo: "Dieta actualizada",
+        mensaje: `Tu entrenador ha actualizado tu plan nutricional`,
+        leida: false
+      });
+
+      res.json({ message: "Dieta desasignada exitosamente", result });
+    } catch (error) {
+      console.error("Error unassigning diet:", error);
+      res.status(500).json({ message: "Error al desasignar dieta" });
     }
   });
 

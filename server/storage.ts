@@ -1185,6 +1185,11 @@ export class MemStorage implements IStorage {
     }
   }
 
+  async contarNotificacionesNoLeidas(usuarioId: number): Promise<number> {
+    return Array.from(this.notificaciones.values())
+      .filter(n => n.usuarioId === usuarioId && !n.leida).length;
+  }
+
     // Crear o actualizar sesión de usuario
   async registrarSesionUsuario(usuarioId: number) {
     const id = this.currentSesionUsuarioId++;
@@ -1481,6 +1486,38 @@ export class MemStorage implements IStorage {
       asignacion.activa = true;
       this.dietasAsignadas.set(asignacionId, asignacion);
       return asignacion;
+  }
+
+  async getDietasAsignaciones(): Promise<any[]> {
+    const asignaciones = Array.from(this.dietasAsignadas.values());
+    const asignacionesConDatos = asignaciones.map(asignacion => {
+      const usuario = this.users.get(asignacion.usuarioId);
+      const dieta = this.dietas.get(asignacion.dietaId);
+
+      return {
+        ...asignacion,
+        usuarioNombre: usuario?.nombre,
+        usuarioEmail: usuario?.email,
+        dietaNombre: dieta?.nombre,
+        dietaDescripcion: dieta?.descripcion,
+        objetivoCaloriasdiarias: dieta?.objetivoCaloriasdiarias,
+        duracionDias: dieta?.duracionDias
+      };
+    });
+    return asignacionesConDatos;
+  }
+
+  async desasignarDieta(usuarioId: number, dietaId: number): Promise<any> {
+    const asignaciones = Array.from(this.dietasAsignadas.values());
+    const asignacionToUpdate = asignaciones.find(asignacion => asignacion.usuarioId === usuarioId && asignacion.dietaId === dietaId);
+
+    if (!asignacionToUpdate) {
+      throw new Error("Asignación de dieta no encontrada");
+    }
+
+    asignacionToUpdate.activa = false;
+    this.dietasAsignadas.set(asignacionToUpdate.id, asignacionToUpdate);
+    return asignacionToUpdate;
   }
 }
 

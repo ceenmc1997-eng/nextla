@@ -2314,10 +2314,76 @@ export default function TrainerNutrition() {
       
       setIsProcessing(true);
       try {
-        await onAssign(action, userIds);
+        if (action === 'assign') {
+          // Asignar dieta a usuarios
+          const promises = userIds.map(async (usuarioId) => {
+            const response = await fetch("/api/dietas/asignar", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+              body: JSON.stringify({
+                usuarioId,
+                dietaId: selectedDiet.id
+              })
+            });
+            
+            if (!response.ok) {
+              throw new Error(`Error ${response.status}: ${response.statusText}`);
+            }
+            
+            return response.json();
+          });
+          
+          await Promise.all(promises);
+          
+          toast({
+            title: "✅ Dietas asignadas",
+            description: `La dieta "${selectedDiet.nombre}" ha sido asignada exitosamente a ${userIds.length} usuario(s)`
+          });
+        } else {
+          // Desasignar dieta de usuarios
+          const promises = userIds.map(async (usuarioId) => {
+            const response = await fetch("/api/dietas/desasignar", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              credentials: "include",
+              body: JSON.stringify({
+                usuarioId,
+                dietaId: selectedDiet.id
+              })
+            });
+            
+            if (!response.ok) {
+              throw new Error(`Error ${response.status}: ${response.statusText}`);
+            }
+            
+            return response.json();
+          });
+          
+          await Promise.all(promises);
+          
+          toast({
+            title: "✅ Dietas desasignadas",
+            description: `La dieta "${selectedDiet.nombre}" ha sido desasignada de ${userIds.length} usuario(s)`
+          });
+        }
+        
+        // Refrescar datos
+        queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+        
         setSelectedUsers([]);
       } catch (error) {
         console.error('Error en acción:', error);
+        toast({
+          title: "❌ Error",
+          description: error instanceof Error ? error.message : "Error en la operación",
+          variant: "destructive"
+        });
       } finally {
         setIsProcessing(false);
       }
