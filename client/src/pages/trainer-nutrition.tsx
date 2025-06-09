@@ -566,7 +566,8 @@ function WeeklyView({ selectedDiet }: { selectedDiet: any }) {
             <div className="text-xs text-gray-600">Comidas totales</div>
           </div>
           <div className="bg-white rounded-lg p-3 sm:p-4 text-center border border-gray-200 shadow-sm">
-            <div className="w-6 h-6 sm:w-8 sm:h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
+            <```text
+div className="w-6 h-6 sm:w-8 sm:h-8 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-2">
               <Calendar className="h-3 w-3 sm:h-4 sm:w-4 text-green-600" />
             </div>
             <div className="text-sm sm:text-lg font-bold text-green-600">{diasConComidas}/7</div>
@@ -1199,7 +1200,7 @@ export default function TrainerNutrition() {
   } | null>(null);
 
   // Estados para comida actual
-  const [currentComida, setCurrentComida] = useState<Partial<z.infer<typeof comidaSchema>>>({
+  const [currentComida, setCurrentComida] useState<Partial<z.infer<typeof comidaSchema>>>({
     tipo: "desayuno",
     calorias: 0,
     proteinas: 0,
@@ -2557,3 +2558,4 @@ export default function TrainerNutrition() {
         )}
       </div>
     );
+  }
