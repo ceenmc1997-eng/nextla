@@ -2557,4 +2557,3 @@ export default function TrainerNutrition() {
         )}
       </div>
     );
-</new_str>
