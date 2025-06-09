@@ -1,3 +1,4 @@
+typescript
 import { 
   users, categorias, ejercicios, rutinas, rutinaAsignada, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, rutinaCompletada, calendarioEventos, notificaciones, sesionesUsuario,
@@ -110,6 +111,9 @@ export interface IStorage {
 
   desactivarDietaAsignada(asignacionId: number): Promise<any>;
   activarDietaAsignada(asignacionId: number): Promise<any>;
+
+  eliminarDietaAsignada(asignacionId: number): Promise<any>;
+  desasignarDietaUsuario(usuarioId: number, dietaId: number): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -803,6 +807,10 @@ export class MemStorage implements IStorage {
     return asignacion;
   }
 
+  async getDietasAsignaciones() {
+    return Array.from(this.dietasAsignadas.values());
+  }
+
   async getProgreso(usuarioId: number): Promise<Progreso[]> {
     return Array.from(this.progresos.values()).filter(p => p.usuarioId === usuarioId);
   }
@@ -1070,92 +1078,60 @@ export class MemStorage implements IStorage {
     return notificaciones;
   }
 
-  async createNotificacion(data: any): Promise<Notificacion> {
-    const id = this.notificaciones.size + 1;
-    const notificacion = {
-      id,
-      ...data,
-      createdAt: new Date()
-    };
-    this.notificaciones.set(id, notificacion);
-    return notificacion;
-  }
-
-  async marcarNotificacionLeida(id: number, usuarioId: number): Promise<void> {
-    const notificacion = this.notificaciones.get(id);
-    if (notificacion && notificacion.usuarioId === usuarioId) {
-      notificacion.leida = true;
-      this.notificaciones.set(id, notificacion);
-    }
-  }
-
-  async eliminarNotificacion(id: number, usuarioId: number): Promise<void> {
-    const notificacion = this.notificaciones.get(id);
-    if (notificacion && notificacion.usuarioId === usuarioId) {
-      this.notificaciones.delete(id);
-    }
-  }
-
-  async contarNotificacionesNoLeidas(usuarioId: number): Promise<number> {
-    return Array.from(this.notificaciones.values())
-      .filter(n => n.usuarioId === usuarioId && !n.leida).length;
-  }
-
   async actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'>>): Promise<Dieta> {
     const dieta = this.dietas.get(dietaId);
-    if (!dieta) {
-      throw new Error("Dieta no encontrada");
-    }
-
-    console.log("Actualizando dieta en storage:", dietaId);
-    console.log("Datos recibidos:", data);
-
-    // Validaciones básicas
-    if (data.nombre && data.nombre.trim() === "") {
-      throw new Error("El nombre de la dieta no puede estar vacío");
-    }
-
-    if (data.objetivoCaloriasdiarias && data.objetivoCaloriasdiarias <= 0) {
-      throw new Error("El objetivo calórico debe ser mayor a 0");
-    }
-
-    if (data.duracionDias && (data.duracionDias < 7 || data.duracionDias > 30)) {
-      throw new Error("La duración debe estar entre 7 y 30 días");
-    }
-
-    if (data.comidas && Array.isArray(data.comidas)) {
-      // Validar estructura de cada comida
-      for (const comida of data.comidas) {
-        if (!comida.nombre || comida.nombre.trim() === "") {
-          throw new Error("Todas las comidas deben tener un nombre");
+        if (!dieta) {
+            throw new Error("Dieta no encontrada");
         }
-        if (!comida.tipo || !["desayuno", "almuerzo", "merienda", "cena"].includes(comida.tipo)) {
-          throw new Error("Tipo de comida inválido");
+
+        console.log("Actualizando dieta en storage:", dietaId);
+        console.log("Datos recibidos:", data);
+
+        // Validaciones básicas
+        if (data.nombre && data.nombre.trim() === "") {
+            throw new Error("El nombre de la dieta no puede estar vacío");
         }
-        if (!comida.dia || comida.dia < 1 || comida.dia > 30) {
-          throw new Error("El día debe estar entre 1 y 30");
+
+        if (data.objetivoCaloriasdiarias && data.objetivoCaloriasdiarias <= 0) {
+            throw new Error("El objetivo calórico debe ser mayor a 0");
         }
-        if (typeof comida.calorias !== "number" || comida.calorias < 0) {
-          throw new Error("Las calorías deben ser un número válido");
+
+        if (data.duracionDias && (data.duracionDias < 7 || data.duracionDias > 30)) {
+            throw new Error("La duración debe estar entre 7 y 30 días");
         }
-      }
+
+        if (data.comidas && Array.isArray(data.comidas)) {
+            // Validar estructura de cada comida
+            for (const comida of data.comidas) {
+                if (!comida.nombre || comida.nombre.trim() === "") {
+                    throw new Error("Todas las comidas deben tener un nombre");
+                }
+                if (!comida.tipo || !["desayuno", "almuerzo", "merienda", "cena"].includes(comida.tipo)) {
+                    throw new Error("Tipo de comida inválido");
+                }
+                if (!comida.dia || comida.dia < 1 || comida.dia > 30) {
+                    throw new Error("El día debe estar entre 1 y 30");
+                }
+                if (typeof comida.calorias !== "number" || comida.calorias < 0) {
+                    throw new Error("Las calorías deben ser un número válido");
+                }
+            }
+        }
+
+        const updatedDieta: Dieta = {
+            ...dieta,
+            ...data,
+            nombre: data.nombre ? data.nombre.trim() : dieta.nombre,
+            descripcion: data.descripcion !== undefined ? (data.descripcion?.trim() || null) : dieta.descripcion,
+            objetivoCaloriasdiarias: data.objetivoCaloriasdiarias !== undefined ? data.objetivoCaloriasdiarias : dieta.objetivoCaloriasdiarias,
+            duracionDias: data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias,
+            comidas: data.comidas !== undefined ? data.comidas : dieta.comidas
+        };
+
+        this.dietas.set(dietaId, updatedDieta);
+        console.log("Dieta actualizada en storage:", updatedDieta);
+        return updatedDieta;
     }
-
-    const updatedDieta: Dieta = {
-      ...dieta,
-      ...data,
-      nombre: data.nombre ? data.nombre.trim() : dieta.nombre,
-      descripcion: data.descripcion !== undefined ? (data.descripcion?.trim() || null) : dieta.descripcion,
-      objetivoCaloriasdiarias: data.objetivoCaloriasdiarias !== undefined ? data.objetivoCaloriasdiarias : dieta.objetivoCaloriasdiarias,
-      duracionDias: data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias,
-      comidas: data.comidas !== undefined ? data.comidas : dieta.comidas
-    };
-
-    this.dietas.set(dietaId, updatedDieta);
-    console.log("Dieta actualizada en storage:", updatedDieta);
-    return updatedDieta;
-  }
-
   async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
     const notificacion: Notificacion = {
       id: this.currentNotificacionId++,
@@ -1481,6 +1457,25 @@ export class MemStorage implements IStorage {
       asignacion.activa = true;
       this.dietasAsignadas.set(asignacionId, asignacion);
       return asignacion;
+  }
+
+  async eliminarDietaAsignada(asignacionId: number): Promise<any> {
+    const asignacion = this.dietasAsignadas.get(asignacionId);
+    if (!asignacion) {
+      throw new Error("Asignación de dieta no encontrada");
+    }
+
+    this.dietasAsignadas.delete(asignacionId);
+    return asignacion;
+  }
+
+  async desasignarDietaUsuario(usuarioId: number, dietaId: number): Promise<any> {
+    Array.from(this.dietasAsignadas.values()).forEach(asignacion => {
+        if(asignacion.usuarioId === usuarioId && asignacion.dietaId === dietaId){
+            this.dietasAsignadas.delete(asignacion.id)
+        }
+    })
+    return { success: true };
   }
 }
 

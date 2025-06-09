@@ -1362,53 +1362,40 @@ export default function TrainerNutrition() {
   });
 
   const assignDietMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof asignacionSchema>) => {
-      // Si hay usuarios seleccionados múltiples, asignar a cada uno
-      if (selectedUsers.length > 0) {
-        const promises = selectedUsers.map(async usuarioId => {
-          const response = await fetch("/api/dietas/asignar", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-            body: JSON.stringify({
-              ...data,
-              usuarioId
-            })
-          });
-          
-          if (!response.ok) {
-            throw new Error(`Error ${response.status}: ${response.statusText}`);
-          }
-          
-          return response.json();
-        });
-        return Promise.all(promises);
-      } else {
-        // Asignación individual
-        const response = await fetch("/api/dietas/asignar", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify(data)
-        });
-        
-        if (!response.ok) {
-          throw new Error(`Error ${response.status}: ${response.statusText}`);
-        }
-        
-        return response.json();
-      }
-    },
-    onSuccess: () => {
-      const count = selectedUsers.length > 0 ? selectedUsers.length : 1;
-      toast({
-        title: "✅ Dieta asignada",
-        description: `La dieta ha sido asignada exitosamente a ${count} usuario(s)`
+    mutationFn: async (data: { action: 'assign' | 'unassign', userIds: number[], dietaId: number }) => {
+      const endpoint = data.action === 'assign' ? "/api/dietas/asignar" : "/api/dietas/desasignar";
+      
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          usuarioIds: data.userIds,
+          dietaId: data.dietaId
+        })
       });
+      
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || `Error ${response.status}: ${response.statusText}`);
+      }
+      
+      return response.json();
+    },
+    onSuccess: (result, variables) => {
+      const actionText = variables.action === 'assign' ? 'asignada' : 'desasignada';
+      toast({
+        title: `✅ Dieta ${actionText}`,
+        description: result.message || `La dieta ha sido ${actionText} exitosamente`
+      });
+      
+      // Refrescar datos en tiempo real
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+      queryClient.refetchQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      
       setShowAssignDialog(false);
       setSelectedUsers([]);
       assignForm.reset();
@@ -1416,7 +1403,7 @@ export default function TrainerNutrition() {
     onError: (error: any) => {
       toast({
         title: "❌ Error",
-        description: error.message || "No se pudo asignar la dieta",
+        description: error.message || "No se pudo completar la acción",
         variant: "destructive"
       });
     }
@@ -2215,7 +2202,7 @@ export default function TrainerNutrition() {
   console.log("TrainerNutrition - dietas:", dietas);
   console.log("TrainerNutrition - user:", user);
 
-  // Componente para mostrar miembros asignados con badges
+  // Componente para mostrar miembros asignados con badges mejorado
   function MembersAssigned({ dietaId, asignaciones, usuarios }: { dietaId: number; asignaciones: any[]; usuarios: any[] }) {
     const usuariosAsignados = asignaciones
       .filter((a: any) => a.dietaId === dietaId && a.activa)
@@ -2225,39 +2212,95 @@ export default function TrainerNutrition() {
           id: usuario.id,
           nombre: usuario.nombre,
           email: usuario.email,
-          iniciales: usuario.nombre.split(' ').map((n: string) => n.charAt(0)).slice(0, 2).join('').toUpperCase()
+          objetivo: usuario.objetivo,
+          iniciales: usuario.nombre.split(' ').map((n: string) => n.charAt(0)).slice(0, 2).join('').toUpperCase(),
+          fechaAsignacion: a.fechaAsignacion
         } : null;
       })
-      .filter(Boolean);
+      .filter(Boolean)
+      .sort((a: any, b: any) => new Date(b.fechaAsignacion).getTime() - new Date(a.fechaAsignacion).getTime());
 
     if (usuariosAsignados.length === 0) {
       return (
-        <div className="flex items-center justify-center py-2">
-          <span className="text-xs text-gray-400 italic">Sin usuarios asignados</span>
+        <div className="flex items-center justify-center py-3">
+          <div className="text-center">
+            <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-2">
+              <Users className="h-4 w-4 text-gray-400" />
+            </div>
+            <span className="text-xs text-gray-500 font-medium">Sin usuarios asignados</span>
+          </div>
         </div>
       );
     }
 
-    const maxVisible = 4;
+    const maxVisible = 6;
     const visibleUsers = usuariosAsignados.slice(0, maxVisible);
     const remainingCount = usuariosAsignados.length - maxVisible;
 
+    const getObjectiveColor = (objetivo: string) => {
+      switch (objetivo) {
+        case 'perder_peso': return 'from-red-500 to-pink-500';
+        case 'ganar_masa': return 'from-green-500 to-emerald-500';
+        case 'mantenimiento': return 'from-blue-500 to-cyan-500';
+        default: return 'from-purple-500 to-teal-400';
+      }
+    };
+
     return (
-      <div className="flex items-center gap-1 flex-wrap">
-        {visibleUsers.map((usuario: any) => (
-          <div
-            key={usuario.id}
-            className="inline-flex items-center justify-center w-6 h-6 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full text-white text-xs font-bold shadow-sm hover:shadow-md transition-shadow cursor-help"
-            title={`${usuario.nombre} - ${usuario.email}`}
-          >
-            {usuario.iniciales}
-          </div>
-        ))}
-        {remainingCount > 0 && (
-          <div className="inline-flex items-center justify-center w-6 h-6 bg-gray-400 rounded-full text-white text-xs font-bold shadow-sm">
-            +{remainingCount}
-          </div>
-        )}
+      <div className="space-y-2">
+        <div className="flex items-center gap-1 flex-wrap">
+          {visibleUsers.map((usuario: any, index: number) => (
+            <div
+              key={usuario.id}
+              className={`group relative inline-flex items-center justify-center w-8 h-8 bg-gradient-to-br ${getObjectiveColor(usuario.objetivo)} rounded-full text-white text-xs font-bold shadow-md hover:shadow-lg transition-all duration-200 cursor-help hover:scale-110`}
+              title={`${usuario.nombre} - ${usuario.email}\nObjetivo: ${usuario.objetivo?.replace('_', ' ')}\nAsignado: ${new Date(usuario.fechaAsignacion).toLocaleDateString('es-ES')}`}
+            >
+              {usuario.iniciales}
+              
+              {/* Tooltip mejorado */}
+              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-900 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-20 shadow-lg">
+                <div className="font-semibold">{usuario.nombre}</div>
+                <div className="text-gray-300">{usuario.email}</div>
+                <div className="text-green-300 capitalize">
+                  🎯 {usuario.objetivo?.replace('_', ' ') || 'Sin objetivo'}
+                </div>
+                <div className="text-blue-300">
+                  📅 {new Date(usuario.fechaAsignacion).toLocaleDateString('es-ES')}
+                </div>
+                {/* Flecha del tooltip */}
+                <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-gray-900"></div>
+              </div>
+              
+              {/* Indicador de reciente si fue asignado hace menos de 24h */}
+              {new Date().getTime() - new Date(usuario.fechaAsignacion).getTime() < 24 * 60 * 60 * 1000 && (
+                <div className="absolute -top-1 -right-1 w-3 h-3 bg-yellow-400 rounded-full border border-white flex items-center justify-center">
+                  <span className="text-white text-[8px] font-bold">!</span>
+                </div>
+              )}
+            </div>
+          ))}
+          
+          {remainingCount > 0 && (
+            <div
+              className="inline-flex items-center justify-center w-8 h-8 bg-gradient-to-br from-gray-400 to-gray-500 rounded-full text-white text-xs font-bold shadow-md cursor-help hover:shadow-lg transition-all duration-200"
+              title={`${remainingCount} usuario(s) más asignado(s) a esta dieta`}
+            >
+              +{remainingCount}
+            </div>
+          )}
+        </div>
+        
+        {/* Contador total más visible */}
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-medium text-gray-700">
+            {usuariosAsignados.length} usuario{usuariosAsignados.length !== 1 ? 's' : ''} asignado{usuariosAsignados.length !== 1 ? 's' : ''}
+          </span>
+          {usuariosAsignados.length > 0 && (
+            <span className="text-xs text-green-600 font-medium bg-green-50 px-2 py-1 rounded-full">
+              ✅ Activa
+            </span>
+          )}
+        </div>
       </div>
     );
   }
@@ -2279,45 +2322,109 @@ export default function TrainerNutrition() {
     const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
     const [searchTerm, setSearchTerm] = useState('');
     const [isProcessing, setIsProcessing] = useState(false);
-    const [filterBy, setFilterBy] = useState<'all' | 'objective' | 'activity'>('all');
+    const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'active'>('all');
     
     // Obtener usuarios asignados a esta dieta
     const usuariosAsignados = asignaciones
       .filter((a: any) => a.dietaId === selectedDiet?.id && a.activa)
       .map((a: any) => a.usuarioId);
     
-    // Filtrar usuarios con lógica avanzada
+    // Función para calcular compatibilidad (sin restricciones)
+    const calcularCompatibilidad = (usuario: any) => {
+      let puntos = 5; // Todos empiezan con compatibilidad alta
+      
+      // Bonificaciones según objetivos
+      if (usuario.objetivo === 'perder_peso' && selectedDiet.objetivoCaloriasdiarias < 2000) puntos += 2;
+      if (usuario.objetivo === 'ganar_masa' && selectedDiet.objetivoCaloriasdiarias > 2200) puntos += 2;
+      if (usuario.objetivo === 'mantenimiento') puntos += 1;
+      
+      // Bonificaciones según actividad
+      if (usuario.nivelActividad === 'muy_activo') puntos += 1;
+      if (usuario.nivelActividad === 'alto') puntos += 1;
+      
+      return Math.min(puntos, 10);
+    };
+    
+    // Filtrar usuarios disponibles (todos los usuarios válidos, sin restricciones)
     const usuariosDisponibles = usuarios.filter((u: any) => {
       if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
       
       const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
                            u.email.toLowerCase().includes(searchTerm.toLowerCase());
       
-      if (filterBy === 'objective') {
-        return matchesSearch && u.objetivo === 'perder_peso';
-      } else if (filterBy === 'activity') {
-        return matchesSearch && ['medio', 'alto', 'muy_activo'].includes(u.nivelActividad);
+      if (filterBy === 'compatible') {
+        const compatibilidad = calcularCompatibilidad(u);
+        return matchesSearch && compatibilidad >= 6;
+      } else if (filterBy === 'active') {
+        return matchesSearch && ['alto', 'muy_activo'].includes(u.nivelActividad);
       }
       
       return matchesSearch;
-    });
+    }).map(u => ({ ...u, compatibilidad: calcularCompatibilidad(u) }));
     
     const usuariosConDieta = usuarios.filter((u: any) => 
       usuariosAsignados.includes(u.id) &&
       (u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
        u.email.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+    ).map(u => ({ ...u, compatibilidad: calcularCompatibilidad(u) }));
 
-    // Función mejorada para asignar/desasignar
+    // Función mejorada para asignar/desasignar en tiempo real
     const handleAction = async (action: 'assign' | 'unassign', userIds: number[]) => {
       if (userIds.length === 0) return;
       
       setIsProcessing(true);
       try {
-        await onAssign(action, userIds);
+        if (action === 'assign') {
+          // Asignar múltiples usuarios
+          const response = await fetch("/api/dietas/asignar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+              usuarioIds: userIds,
+              dietaId: selectedDiet.id
+            })
+          });
+          
+          if (!response.ok) throw new Error("Error al asignar dieta");
+          
+          toast({
+            title: "✅ Dieta asignada exitosamente",
+            description: `La dieta "${selectedDiet.nombre}" ha sido asignada a ${userIds.length} usuario(s)`
+          });
+        } else {
+          // Desasignar múltiples usuarios
+          const response = await fetch("/api/dietas/desasignar", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+              usuarioIds: userIds,
+              dietaId: selectedDiet.id
+            })
+          });
+          
+          if (!response.ok) throw new Error("Error al desasignar dieta");
+          
+          toast({
+            title: "✅ Dieta desasignada exitosamente",
+            description: `La dieta ha sido removida de ${userIds.length} usuario(s)`
+          });
+        }
+        
+        // Refrescar datos en tiempo real
+        queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+        queryClient.refetchQueries({ queryKey: ["/api/dietas/asignaciones"] });
+        
         setSelectedUsers([]);
       } catch (error) {
         console.error('Error en acción:', error);
+        toast({
+          title: "❌ Error",
+          description: error instanceof Error ? error.message : "Error desconocido",
+          variant: "destructive"
+        });
       } finally {
         setIsProcessing(false);
       }
@@ -2740,15 +2847,17 @@ export default function TrainerNutrition() {
     }
 
     const getCompatibilityColor = (score: number) => {
-      if (score >= 4) return 'from-green-500 to-emerald-500';
-      if (score >= 3) return 'from-yellow-500 to-orange-500';
-      return 'from-red-500 to-pink-500';
+      if (score >= 8) return 'from-emerald-500 to-green-500';
+      if (score >= 6) return 'from-blue-500 to-cyan-500';
+      if (score >= 4) return 'from-yellow-500 to-orange-500';
+      return 'from-gray-400 to-gray-500';
     };
 
     const getCompatibilityText = (score: number) => {
-      if (score >= 4) return 'Alta';
-      if (score >= 3) return 'Media';
-      return 'Baja';
+      if (score >= 8) return 'Excelente';
+      if (score >= 6) return 'Muy Buena';
+      if (score >= 4) return 'Buena';
+      return 'Básica';
     };
 
     const getObjectiveIcon = (objetivo: string) => {

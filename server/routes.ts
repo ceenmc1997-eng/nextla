@@ -368,6 +368,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Obtener asignaciones de dietas
+  app.get("/api/dietas/asignaciones", requireTrainer, async (req, res) => {
+    try {
+      const asignaciones = await storage.getDietasAsignaciones();
+      res.json(Array.isArray(asignaciones) ? asignaciones : []);
+    } catch (error) {
+      console.error("Error al obtener asignaciones de dietas:", error);
+      res.status(500).json({ message: "Error al obtener asignaciones de dietas" });
+    }
+  });
+
   app.get("/api/dietas/usuario/:userId", requireAuth, async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
@@ -474,20 +485,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Asignar dieta a usuario
+  // Asignar dieta a usuario(s)
   app.post("/api/dietas/asignar", requireAuth, async (req, res) => {
     try {
-      const { usuarioId, dietaId, fechaInicio, fechaFin } = req.body;
-      const asignacion = await storage.asignarDieta({
-        usuarioId,
-        dietaId,
-        entrenadorId: req.user.id,
-        fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
-        fechaFin: fechaFin ? new Date(fechaFin) : undefined
+      const { usuarioId, usuarioIds, dietaId, fechaInicio, fechaFin } = req.body;
+      
+      // Determinar lista de usuarios a asignar
+      const userIds = usuarioIds && Array.isArray(usuarioIds) ? usuarioIds : [usuarioId];
+      
+      if (!userIds.length || !dietaId) {
+        return res.status(400).json({ message: "Se requiere al menos un usuario y una dieta" });
+      }
+      
+      const asignaciones = [];
+      
+      for (const userId of userIds) {
+        try {
+          const asignacion = await storage.asignarDieta({
+            usuarioId: userId,
+            dietaId,
+            entrenadorId: req.user.id,
+            fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
+            fechaFin: fechaFin ? new Date(fechaFin) : undefined
+          });
+          asignaciones.push(asignacion);
+        } catch (error) {
+          console.error(`Error asignando dieta a usuario ${userId}:`, error);
+        }
+      }
+      
+      res.status(201).json({
+        message: `Dieta asignada a ${asignaciones.length} usuario(s)`,
+        asignaciones
       });
-      res.status(201).json(asignacion);
     } catch (error) {
+      console.error("Error al asignar dieta:", error);
       res.status(500).json({ message: "Error al asignar dieta" });
+    }
+  });
+
+  // Desasignar dieta de usuarios
+  app.post("/api/dietas/desasignar", requireAuth, async (req, res) => {
+    try {
+      const { usuarioIds, dietaId } = req.body;
+      
+      if (!usuarioIds || !Array.isArray(usuarioIds) || !dietaId) {
+        return res.status(400).json({ message: "Se requieren usuarios y dieta" });
+      }
+      
+      const desasignaciones = [];
+      
+      for (const usuarioId of usuarioIds) {
+        try {
+          await storage.desasignarDietaUsuario(usuarioId, dietaId);
+          desasignaciones.push(usuarioId);
+        } catch (error) {
+          console.error(`Error desasignando dieta del usuario ${usuarioId}:`, error);
+        }
+      }
+      
+      res.json({
+        message: `Dieta desasignada de ${desasignaciones.length} usuario(s)`,
+        usuariosDesasignados: desasignaciones
+      });
+    } catch (error) {
+      console.error("Error al desasignar dieta:", error);
+      res.status(500).json({ message: "Error al desasignar dieta" });
     }
   });
 
