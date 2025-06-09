@@ -491,9 +491,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dietas/asignar", requireAuth, async (req, res) => {
     try {
       const { usuarioId, dietaId, fechaInicio, fechaFin } = req.body;
-
+      
       console.log(`Assigning diet ${dietaId} to user ${usuarioId} by trainer ${req.user.id}`);
-
+      
       const asignacion = await storage.asignarDieta({
         usuarioId,
         dietaId,
@@ -522,9 +522,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dietas/desasignar", requireTrainer, async (req, res) => {
     try {
       const { usuarioId, dietaId } = req.body;
-
+      
       console.log(`Unassigning diet ${dietaId} from user ${usuarioId} by trainer ${req.user.id}`);
-
+      
       const result = await storage.desasignarDieta(usuarioId, dietaId);
 
       // Crear notificación para el usuario
