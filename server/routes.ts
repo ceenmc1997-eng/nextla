@@ -451,6 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         descripcion: req.body.descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(req.body.objetivoCaloriasdiarias),
         duracionDias: parseInt(req.body.duracionDias) || 15, // Default a 15 si no viene
+        notasAdicionales: req.body.notasAdicionales?.trim() || "",
         comidas: comidas,
         creadoPor: req.user.id
       };
@@ -1652,7 +1653,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Usuario que actualiza:", req.user.id);
 
       const { dietaId } = req.params;
-      const { nombre, descripcion, objetivoCaloriasdiarias, duracionDias, comidas } = req.body;
+      const { nombre, descripcion, objetivoCaloriasdiarias, duracionDias, notasAdicionales, comidas } = req.body;
 
       // Validar que el usuario esté autenticado
       if (!req.user || !req.user.id) {
@@ -1694,6 +1695,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         descripcion: descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(objetivoCaloriasdiarias),
         duracionDias: duracionDias ? parseInt(duracionDias) : undefined,
+        notasAdicionales: notasAdicionales?.trim() || "",
         comidas: comidasParsed
       });
 

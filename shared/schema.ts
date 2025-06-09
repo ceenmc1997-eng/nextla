@@ -97,6 +97,7 @@ export const dietas = pgTable("dietas", {
   descripcion: text("descripcion"),
   objetivoCaloriasdiarias: integer("objetivo_calorias_diarias"),
   duracionDias: integer("duracion_dias").default(15),
+  notasAdicionales: text("notas_adicionales"), // Campo para suplementos, pre/post entreno, etc.
   creadoPor: integer("creado_por").references(() => users.id),
   comidas: json("comidas").$type<Array<{
     tipo: "desayuno" | "almuerzo" | "merienda" | "cena";
@@ -251,6 +252,7 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
   descripcion: z.string().optional(),
   objetivoCaloriasdiarias: z.number().min(800, "Mínimo 800 calorías").max(5000, "Máximo 5000 calorías"),
   duracionDias: z.number().min(7).max(30).optional().default(15),
+  notasAdicionales: z.string().optional(),
   creadoPor: z.number().min(1, "ID de creador inválido"),
   comidas: z.array(z.object({
     tipo: z.enum(["desayuno", "almuerzo", "merienda", "cena"], {

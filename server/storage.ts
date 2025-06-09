@@ -799,7 +799,8 @@ export class MemStorage implements IStorage {
       fechaAsignacion: new Date(),
       activa: true
     };
-    this.dietasAsignadas.set(id, asignacion);
+    this.dietasAsignadas```text
+.set(id, asignacion);
     return asignacion;
   }
 
@@ -1101,7 +1102,7 @@ export class MemStorage implements IStorage {
       .filter(n => n.usuarioId === usuarioId && !n.leida).length;
   }
 
-  async actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'>>): Promise<Dieta> {
+  async actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta> {
     const dieta = this.dietas.get(dietaId);
     if (!dieta) {
       throw new Error("Dieta no encontrada");
@@ -1148,7 +1149,8 @@ export class MemStorage implements IStorage {
       descripcion: data.descripcion !== undefined ? (data.descripcion?.trim() || null) : dieta.descripcion,
       objetivoCaloriasdiarias: data.objetivoCaloriasdiarias !== undefined ? data.objetivoCaloriasdiarias : dieta.objetivoCaloriasdiarias,
       duracionDias: data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias,
-      comidas: data.comidas !== undefined ? data.comidas : dieta.comidas
+      comidas: data.comidas !== undefined ? data.comidas : dieta.comidas,
+      notasAdicionales: data.notasAdicionales !== undefined ? data.notasAdicionales : dieta.notasAdicionales
     };
 
     this.dietas.set(dietaId, updatedDieta);
