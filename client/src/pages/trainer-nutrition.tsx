@@ -968,13 +968,13 @@ function DetailedView({ selectedDiet }: { selectedDiet: any }) {
                 {/* Header del día optimizado para móvil */}
                 <div className="bg-gradient-to-r from-gray-50 to-gray-100 border-b border-gray-200 p-3 sm:p-4">
                   <div className="flex items-center justify-between mb-2 sm:mb-3">
-                    <div className="flex items-center gap-2 sm:gap-3">
-                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-purple-500 to-teal-400 rounded-xl flex items-center justify-center shadow-md">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-purple-500 to-teal-400 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
                         <span className="text-white font-bold text-sm sm:text-lg">{dia}</span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <h4 className="font-bold text-gray-900 text-sm sm:text-lg truncate">{diaInfo?.nombre}</h4>
-                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-xs sm:text-sm text-gray-600">
+                        <h4 className="font-bold text-gray-900 text-sm sm:text-lg leading-tight">{diaInfo?.nombre}</h4>
+                        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 text-xs sm:text-sm text-gray-600 mt-1">
                           <span className="whitespace-nowrap">{comidasDelDia.length} comidas</span>
                           <span className="hidden sm:inline">•</span>
                           <span className={`font-medium whitespace-nowrap ${
@@ -986,7 +986,7 @@ function DetailedView({ selectedDiet }: { selectedDiet: any }) {
                         </div>
                       </div>
                     </div>
-                    <div className="text-right flex-shrink-0">
+                    <div className="text-right flex-shrink-0 ml-2">
                       <div className="text-lg sm:text-2xl font-bold text-gray-900">{caloriasDia}</div>
                       <div className="text-xs sm:text-sm text-gray-600">calorías</div>
                     </div>
@@ -1031,38 +1031,38 @@ function DetailedView({ selectedDiet }: { selectedDiet: any }) {
                         }[comida.tipo];
 
                         return (
-                          <div key={index} className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
+                          <div key={index} className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-3 sm:p-6 border border-gray-200 shadow-sm">
                             {/* Header de la comida optimizado para móvil */}
-                            <div className="flex items-start gap-3 sm:gap-4 mb-3 sm:mb-4">
-                              <div className={`w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br ${colorComida} rounded-xl flex items-center justify-center shadow-lg flex-shrink-0`}>
-                                <span className="text-white text-lg sm:text-2xl">{iconoComida}</span>
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="mb-2 sm:mb-3">
-                                  <h5 className="font-bold text-gray-900 text-base sm:text-lg mb-1 leading-tight break-words">{comida.nombre}</h5>
-                                  <div className="flex flex-wrap items-center gap-2 mb-2">
+                            <div className="flex flex-col sm:flex-row sm:items-start gap-3 mb-3 sm:mb-4">
+                              <div className="flex items-center gap-3">
+                                <div className={`w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br ${colorComida} rounded-xl flex items-center justify-center shadow-lg flex-shrink-0`}>
+                                  <span className="text-white text-lg sm:text-2xl">{iconoComida}</span>
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <h5 className="font-bold text-gray-900 text-sm sm:text-lg mb-1 leading-tight">{comida.nombre}</h5>
+                                  <div className="flex flex-wrap items-center gap-2">
                                     <Badge variant="outline" className="capitalize text-xs bg-white">
                                       {comida.tipo}
                                     </Badge>
-                                    <span className="text-xs sm:text-sm font-medium text-gray-700">{comida.calorias} calorías</span>
+                                    <span className="text-xs font-medium text-gray-700">{comida.calorias} calorías</span>
                                   </div>
                                 </div>
-                                
-                                {/* Macronutrientes en grid optimizado para móvil */}
-                                <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-3 sm:mb-4">
-                                  <div className="bg-white rounded-lg p-2 sm:p-3 border border-blue-200 text-center">
-                                    <div className="text-sm sm:text-lg font-bold text-blue-600">{comida.proteinas}g</div>
-                                    <div className="text-xs text-blue-500 font-medium">Proteínas</div>
-                                  </div>
-                                  <div className="bg-white rounded-lg p-2 sm:p-3 border border-green-200 text-center">
-                                    <div className="text-sm sm:text-lg font-bold text-green-600">{comida.carbohidratos}g</div>
-                                    <div className="text-xs text-green-500 font-medium">Carbohidratos</div>
-                                  </div>
-                                  <div className="bg-white rounded-lg p-2 sm:p-3 border border-orange-200 text-center">
-                                    <div className="text-sm sm:text-lg font-bold text-orange-600">{comida.grasas}g</div>
-                                    <div className="text-xs text-orange-500 font-medium">Grasas</div>
-                                  </div>
-                                </div>
+                              </div>
+                            </div>
+                            
+                            {/* Macronutrientes en grid optimizado para móvil */}
+                            <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-3 sm:mb-4">
+                              <div className="bg-white rounded-lg p-2 sm:p-3 border border-blue-200 text-center">
+                                <div className="text-sm sm:text-lg font-bold text-blue-600">{comida.proteinas}g</div>
+                                <div className="text-xs text-blue-500 font-medium">Proteínas</div>
+                              </div>
+                              <div className="bg-white rounded-lg p-2 sm:p-3 border border-green-200 text-center">
+                                <div className="text-sm sm:text-lg font-bold text-green-600">{comida.carbohidratos}g</div>
+                                <div className="text-xs text-green-500 font-medium">Carbohidratos</div>
+                              </div>
+                              <div className="bg-white rounded-lg p-2 sm:p-3 border border-orange-200 text-center">
+                                <div className="text-sm sm:text-lg font-bold text-orange-600">{comida.grasas}g</div>
+                                <div className="text-xs text-orange-500 font-medium">Grasas</div>
                               </div>
                             </div>
 
