@@ -1332,24 +1332,30 @@ export default function TrainerNutrition() {
     onSuccess: (newDiet) => {
       console.log("Dieta creada exitosamente:", newDiet);
       
-      // Análisis del plan creado
-      const comidas = newDiet.comidas || [];
-      const diasUnicos = new Set(comidas.map((c: any) => c.dia)).size;
-      const duracion = newDiet.duracionDias || 15;
-      
-      toast({
-        title: "✅ Dieta creada exitosamente",
-        description: `Plan de ${duracion} días con ${comidas.length} comidas distribuidas en ${diasUnicos} días únicos. ¡Lista para asignar!`
-      });
-      
-      // Invalidar las queries para refrescar la lista de dietas
-      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] }).catch(console.error);
-      queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] }).catch(console.error);
-      
-      // Refetch manual para asegurar que los datos se actualicen
-      queryClient.refetchQueries({ queryKey: ["/api/dietas"] }).catch(console.error);
-      
-      resetForm();
+      try {
+        // Análisis del plan creado
+        const comidas = newDiet.comidas || [];
+        const diasUnicos = new Set(comidas.map((c: any) => c.dia)).size;
+        const duracion = newDiet.duracionDias || 15;
+        
+        toast({
+          title: "✅ Dieta creada exitosamente",
+          description: `Plan de ${duracion} días con ${comidas.length} comidas distribuidas en ${diasUnicos} días únicos. ¡Lista para asignar!`
+        });
+        
+        // Invalidar las queries para refrescar la lista de dietas
+        Promise.all([
+          queryClient.invalidateQueries({ queryKey: ["/api/dietas"] }),
+          queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] }),
+          queryClient.refetchQueries({ queryKey: ["/api/dietas"] })
+        ]).catch(error => {
+          console.error("Error refrescando queries:", error);
+        });
+        
+        resetForm();
+      } catch (error) {
+        console.error("Error en onSuccess:", error);
+      }
     },
     onError: (error: any) => {
       console.error("Error creating diet:", error);
@@ -3686,131 +3692,8 @@ export default function TrainerNutrition() {
       </div>
     );
   }
-
-                <input
-                  type="checkbox"
-                  id={`user-${usuario.id}`}
-                  className="sr-only"
-                  checked={selectedUsers.includes(usuario.id)}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setSelectedUsers([...selectedUsers, usuario.id]);
-                    } else {
-                      setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
-                    }
-                  }}
-                />
                 
-                {/* Header del usuario */}
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3">
-                    <div className="relative">
-                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-teal-400 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg">
-                        {usuario.nombre.charAt(0).toUpperCase()}
-                      </div>
-                      {selectedUsers.includes(usuario.id) && (
-                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-lg">
-                          <Check className="h-3 w-3 text-white" />
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-gray-900 truncate text-lg">{usuario.nombre}</h4>
-                      <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
-                    </div>
-                  </div>
-                  
-                  {showAssigned && (
-                    <Badge className="bg-gradient-to-r from-green-100 to-emerald-100 text-green-700 border-green-200 font-medium">
-                      ✓ Asignado
-                    </Badge>
-                  )}
-                </div>
-
-                {/* Información del usuario */}
-                <div className="space-y-4">
-                  {/* Datos básicos */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 text-center border border-blue-200">
-                      <div className="text-lg font-bold text-blue-700">{usuario.edad || 'N/A'}</div>
-                      <div className="text-xs text-blue-600 font-medium">Edad</div>
-                    </div>
-                    <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 text-center border border-green-200">
-                      <div className="text-lg font-bold text-green-700">{usuario.peso || 'N/A'}kg</div>
-                      <div className="text-xs text-green-600 font-medium">Peso</div>
-                    </div>
-                  </div>
-
-                  {/* Objetivo y actividad */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200">
-                      <div className="flex items-center gap-2">
-                        <span className="text-lg">{getObjectiveIcon(usuario.objetivo)}</span>
-                        <span className="text-sm font-medium text-purple-700 capitalize">
-                          {usuario.objetivo?.replace('_', ' ') || 'No definido'}
-                        </span>
-                      </div>
-                    </div>
-                    
-                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-xl border border-teal-200">
-                      <div className="flex items-center gap-2">
-                        <Activity className="h-4 w-4 text-teal-600" />
-                        <span className="text-sm font-medium text-teal-700">
-                          {getActivityLevel(usuario.nivelActividad).text}
-                        </span>
-                      </div>
-                      <div className={`px-2 py-1 rounded-full text-xs font-bold ${getActivityLevel(usuario.nivelActividad).color}`}>
-                        {usuario.entrenamientosPorSemana || 0}/sem
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Indicadores especiales */}
-                  <div className="flex flex-wrap gap-2">
-                    {showCompatibility && usuario.compatibilidad && (
-                      <div className={`px-3 py-1 rounded-full text-xs font-bold text-white bg-gradient-to-r ${getCompatibilityColor(usuario.compatibilidad)}`}>
-                        {getCompatibilityText(usuario.compatibilidad)} compatibilidad
-                      </div>
-                    )}
-                    
-                    {showDaysAssigned && usuario.diasAsignados !== undefined && (
-                      <div className="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700">
-                        {usuario.diasAsignados} días asignados
-                      </div>
-                    )}
-                    
-                    {usuario.experiencia && (
-                      <div className="px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 capitalize">
-                        {usuario.experiencia}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Información adicional */}
-                  {usuario.lesiones && (
-                    <div className="p-3 bg-gradient-to-r from-orange-50 to-red-50 rounded-xl border border-orange-200">
-                      <div className="flex items-center gap-2 mb-1">
-                        <AlertCircle className="h-4 w-4 text-orange-600" />
-                        <span className="text-xs font-medium text-orange-700">Lesiones reportadas</span>
-                      </div>
-                      <p className="text-xs text-orange-600 line-clamp-2">{usuario.lesiones}</p>
-                    </div>
-                  )}
-                </div>
-
-                {/* Footer con acción */}
-                <div className="mt-4 pt-4 border-t border-gray-200">
-                  <div className="flex items-center justify-between text-xs text-gray-500">
-                    <span>ID: {usuario.id}</span>
-                    <span className="font-medium">
-                      {selectedUsers.includes(usuario.id) ? '✓ Seleccionado' : 'Clic para seleccionar'}
-                    </span>
-                  </div>
-                </div>
-              </label>
-            </div>
-          ))}
-        </div>
+                
       </div>
     );
   }
