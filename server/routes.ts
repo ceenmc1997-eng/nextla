@@ -368,17 +368,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Obtener todas las asignaciones de dietas (para entrenadores)
-  app.get("/api/dietas/asignaciones", requireAuth, async (req, res) => {
-    try {
-      const asignaciones = await storage.getDietasAsignaciones();
-      res.json(Array.isArray(asignaciones) ? asignaciones : []);
-    } catch (error) {
-      console.error("Error al obtener asignaciones de dietas:", error);
-      res.status(500).json({ message: "Error al obtener asignaciones de dietas" });
-    }
-  });
-
   app.get("/api/dietas/usuario/:userId", requireAuth, async (req, res) => {
     try {
       const userId = parseInt(req.params.userId);
