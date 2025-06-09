@@ -2276,7 +2276,7 @@ export default function TrainerNutrition() {
     setSelectedUsers: (users: number[]) => void;
     onAssign: (action: 'assign' | 'unassign', userIds: number[]) => Promise<void>;
   }) {
-    const [activeTab, setActiveTab<'assign' | 'manage'>>('assign');
+    const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
     const [searchTerm, setSearchTerm] = useState('');
     const [isProcessing, setIsProcessing] = useState(false);
     const [filterBy, setFilterBy] = useState<'all' | 'objective' | 'activity'>('all');
