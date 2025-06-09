@@ -799,8 +799,7 @@ export class MemStorage implements IStorage {
       fechaAsignacion: new Date(),
       activa: true
     };
-    this.dietasAsignadas```text
-.set(id, asignacion);
+    this.dietasAsignadas.set(id, asignacion);
     return asignacion;
   }
 
