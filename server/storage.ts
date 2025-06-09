@@ -1,4 +1,3 @@
-typescript
 import { 
   users, categorias, ejercicios, rutinas, rutinaAsignada, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, rutinaCompletada, calendarioEventos, notificaciones, sesionesUsuario,
@@ -1476,6 +1475,18 @@ export class MemStorage implements IStorage {
         }
     })
     return { success: true };
+  }
+
+  async getDietasAsignadasUsuario(usuarioId: number): Promise<any[]> {
+    return Array.from(this.dietasAsignadas.values())
+      .filter(da => da.usuarioId === usuarioId && da.activa)
+      .map(asignacion => {
+        const dieta = this.dietas.get(asignacion.dietaId);
+        return {
+          ...asignacion,
+          dieta: dieta
+        };
+      });
   }
 }
 

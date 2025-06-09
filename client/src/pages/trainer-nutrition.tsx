@@ -1388,13 +1388,19 @@ export default function TrainerNutrition() {
       const actionText = variables.action === 'assign' ? 'asignada' : 'desasignada';
       toast({
         title: `✅ Dieta ${actionText}`,
-        description: result.message || `La dieta ha sido ${actionText} exitosamente`
+        description: `La dieta ha sido ${actionText} a ${variables.userIds.length} usuario(s) exitosamente`
       });
       
-      // Refrescar datos en tiempo real
+      // Refrescar datos en tiempo real inmediatamente
       queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
       queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
-      queryClient.refetchQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+      
+      // Refetch manual para asegurar actualización inmediata
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ["/api/dietas/asignaciones"] });
+        queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
+      }, 100);
       
       setShowAssignDialog(false);
       setSelectedUsers([]);
@@ -2204,21 +2210,23 @@ export default function TrainerNutrition() {
 
   // Componente para mostrar miembros asignados con badges mejorado
   function MembersAssigned({ dietaId, asignaciones, usuarios }: { dietaId: number; asignaciones: any[]; usuarios: any[] }) {
-    const usuariosAsignados = asignaciones
-      .filter((a: any) => a.dietaId === dietaId && a.activa)
-      .map((a: any) => {
-        const usuario = usuarios.find((u: any) => u.id === a.usuarioId);
-        return usuario ? {
-          id: usuario.id,
-          nombre: usuario.nombre,
-          email: usuario.email,
-          objetivo: usuario.objetivo,
-          iniciales: usuario.nombre.split(' ').map((n: string) => n.charAt(0)).slice(0, 2).join('').toUpperCase(),
-          fechaAsignacion: a.fechaAsignacion
-        } : null;
-      })
-      .filter(Boolean)
-      .sort((a: any, b: any) => new Date(b.fechaAsignacion).getTime() - new Date(a.fechaAsignacion).getTime());
+    const usuariosAsignados = React.useMemo(() => {
+      return asignaciones
+        .filter((a: any) => a.dietaId === dietaId && a.activa)
+        .map((a: any) => {
+          const usuario = usuarios.find((u: any) => u.id === a.usuarioId);
+          return usuario ? {
+            id: usuario.id,
+            nombre: usuario.nombre,
+            email: usuario.email,
+            objetivo: usuario.objetivo,
+            iniciales: usuario.nombre.split(' ').map((n: string) => n.charAt(0)).slice(0, 2).join('').toUpperCase(),
+            fechaAsignacion: a.fechaAsignacion
+          } : null;
+        })
+        .filter(Boolean)
+        .sort((a: any, b: any) => new Date(b.fechaAsignacion).getTime() - new Date(a.fechaAsignacion).getTime());
+    }, [asignaciones, usuarios, dietaId]);
 
     if (usuariosAsignados.length === 0) {
       return (
@@ -3376,8 +3384,8 @@ export default function TrainerNutrition() {
                             <div className="mb-3">
                               <div className="flex items-center justify-between mb-2">
                                 <span className="text-xs font-medium text-gray-700">Miembros asignados:</span>
-                                <span className="text-xs text-gray-500">
-                                  {asignaciones.filter((a: any) => a.dietaId === dieta.id && a.activa).length} usuarios
+                                <span className="text-xs text-gray-500 bg-blue-50 px-2 py-1 rounded-full">
+                                  {asignaciones.filter((a: any) => a.dietaId === dieta.id && a.activa).length} usuarios activos
                                 </span>
                               </div>
                               <MembersAssigned dietaId={dieta.id} asignaciones={asignaciones} usuarios={usuarios} />

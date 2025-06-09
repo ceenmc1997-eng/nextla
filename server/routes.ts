@@ -496,11 +496,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!userIds.length || !dietaId) {
         return res.status(400).json({ message: "Se requiere al menos un usuario y una dieta" });
       }
+
+      // Verificar que la dieta existe
+      const dieta = await storage.getDieta(dietaId);
+      if (!dieta) {
+        return res.status(404).json({ message: "Dieta no encontrada" });
+      }
       
       const asignaciones = [];
+      const errores = [];
       
       for (const userId of userIds) {
         try {
+          // Verificar que el usuario existe
+          const usuario = await storage.getUser(userId);
+          if (!usuario) {
+            errores.push(`Usuario con ID ${userId} no encontrado`);
+            continue;
+          }
+
+          // Verificar si ya tiene esta dieta asignada y activa
+          const asignacionExistente = await storage.getDietasUsuario(userId);
+          const yaAsignada = asignacionExistente.some((a: any) => a.dietaId === dietaId && a.activa);
+          
+          if (yaAsignada) {
+            errores.push(`El usuario ${usuario.nombre} ya tiene esta dieta asignada`);
+            continue;
+          }
+
           const asignacion = await storage.asignarDieta({
             usuarioId: userId,
             dietaId,
@@ -509,14 +532,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
             fechaFin: fechaFin ? new Date(fechaFin) : undefined
           });
           asignaciones.push(asignacion);
+
+          // Crear notificación para el usuario
+          await storage.createNotificacion({
+            usuarioId: userId,
+            tipo: "dieta_asignada",
+            titulo: "Nueva dieta asignada",
+            mensaje: `Tu entrenador te ha asignado la dieta "${dieta.nombre}". ¡Comienza hoy mismo!`,
+            leida: false
+          });
         } catch (error) {
           console.error(`Error asignando dieta a usuario ${userId}:`, error);
+          errores.push(`Error asignando dieta al usuario ${userId}`);
         }
       }
       
+      let responseMessage = `Dieta asignada exitosamente a ${asignaciones.length} usuario(s)`;
+      if (errores.length > 0) {
+        responseMessage += `. Errores: ${errores.join(', ')}`;
+      }
+
       res.status(201).json({
-        message: `Dieta asignada a ${asignaciones.length} usuario(s)`,
-        asignaciones
+        message: responseMessage,
+        asignaciones,
+        errores: errores.length > 0 ? errores : null,
+        usuariosAsignados: asignaciones.length,
+        totalUsuarios: userIds.length
       });
     } catch (error) {
       console.error("Error al asignar dieta:", error);
