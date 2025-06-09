@@ -1278,7 +1278,8 @@ export default function TrainerNutrition() {
     duracionDias: z.number().min(1, "La duración debe ser mayor a 0").refine(
       (val) => val === 15 || val === 30,
       "La duración debe ser 15 o 30 días"
-    )
+    ),
+    notasAdicionales: z.string().optional()
   });
 
   // Forms
@@ -1288,7 +1289,8 @@ export default function TrainerNutrition() {
       nombre: "",
       descripcion: "",
       objetivoCaloriasdiarias: 2000,
-      duracionDias: 15
+      duracionDias: 15,
+      notasAdicionales: ""
     },
     mode: "onChange" // Cambiar a onChange para validación en tiempo real
   });
@@ -1538,7 +1540,8 @@ export default function TrainerNutrition() {
         nombre: "",
         descripcion: "",
         objetivoCaloriasdiarias: 2000,
-        duracionDias: currentDuracion || 15
+        duracionDias: currentDuracion || 15,
+        notasAdicionales: ""
       });
       
       setPlanSemanal(new Map());
@@ -2170,6 +2173,7 @@ export default function TrainerNutrition() {
       dietForm.setValue("descripcion", diet.descripcion || "");
       dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
       dietForm.setValue("duracionDias", diet.duracionDias || 15);
+      dietForm.setValue("notasAdicionales", diet.notasAdicionales || "");
 
       // Cargar plan semanal existente
       const newPlan = new Map();
@@ -3340,6 +3344,23 @@ export default function TrainerNutrition() {
                               <MembersAssigned dietaId={dieta.id} asignaciones={asignaciones} usuarios={usuarios} />
                             </div>
 
+                            {/* Notas adicionales si existen */}
+                            {dieta.notasAdicionales && dieta.notasAdicionales.trim() && (
+                              <div className="mb-3 p-3 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg border border-amber-200">
+                                <div className="flex items-start gap-2">
+                                  <div className="w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <span className="text-white text-xs font-bold">💡</span>
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <h6 className="font-medium text-amber-900 text-sm mb-1">Notas del Entrenador:</h6>
+                                    <p className="text-amber-800 text-xs leading-relaxed line-clamp-3">
+                                      {dieta.notasAdicionales}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
+
                             {/* Badges diferenciados por duración */}
                             <div className="nutrition-badges-mobile">
                               <div className={`nutrition-badge-mobile ${is15Days ? 'nutrition-badge-15' : is30Days ? 'nutrition-badge-30' : 'nutrition-badge-15'}`}>
@@ -3678,6 +3699,39 @@ export default function TrainerNutrition() {
                                       {...field}
                                     />
                                   </FormControl>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            <FormField
+                              control={dietForm.control}
+                              name="notasAdicionales"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                    <Target className="h-4 w-4 text-purple-500" />
+                                    Notas Adicionales
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Textarea 
+                                      placeholder="Suplementos recomendados, timing de pre-entreno y post-entreno, hidratación, restricciones alimentarias, etc..."
+                                      className="min-h-[100px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <div className="text-sm text-gray-600 mt-2">
+                                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                                      <div className="font-medium text-amber-900 mb-1">💡 Ejemplos de notas útiles:</div>
+                                      <ul className="text-xs text-amber-800 space-y-1">
+                                        <li>• <span className="font-medium">Suplementos:</span> Proteína whey post-entreno, creatina 5g diarios</li>
+                                        <li>• <span className="font-medium">Pre-entreno:</span> Café 30 min antes, banana + avena 1h antes</li>
+                                        <li>• <span className="font-medium">Post-entreno:</span> Batido de proteínas dentro de 30 min</li>
+                                        <li>• <span className="font-medium">Hidratación:</span> 2-3 litros de agua al día, más durante entrenamientos</li>
+                                        <li>• <span className="font-medium">Restricciones:</span> Sin lácteos, bajo en sodio, etc.</li>
+                                      </ul>
+                                    </div>
+                                  </div>
                                   <FormMessage />
                                 </FormItem>
                               )}
