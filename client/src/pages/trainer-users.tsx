@@ -612,7 +612,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   {user.nombre || 'Usuario'}
                 </DialogTitle>
                 <p className="text-white text-opacity-90 text-sm text-left">
-                  Análisis de progreso
+                  {user.email} • {user.edad ? `${user.edad} años` : 'Edad no especificada'}
                 </p>
               </div>
             </div>
