@@ -590,27 +590,29 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-md sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden" hideCloseButton>
         <div className="flex flex-col h-full">
-          {/* Header compacto y fijo */}
-          <DialogHeader className="sticky top-0 z-10 bg-gradient-to-r from-green-400 to-blue-500 p-3 text-white flex-shrink-0">
+          {/* Header con diseño como en la imagen */}
+          <DialogHeader className="sticky top-0 z-10 bg-gradient-to-r from-blue-500 to-blue-700 p-4 text-white flex-shrink-0">
             <button
               onClick={onClose}
-              className="absolute top-3 right-3 w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center hover:bg-opacity-30 transition-all backdrop-blur-sm"
+              className="absolute top-4 right-4 w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center hover:bg-opacity-30 transition-all backdrop-blur-sm"
             >
               <X className="w-4 h-4 text-white" />
             </button>
 
-            <div className="flex items-center space-x-3">
-              <Avatar className="w-8 h-8 border-2 border-white border-opacity-30">
-                <AvatarFallback className="bg-white bg-opacity-20 text-white text-sm font-bold">
-                  {user.nombre?.charAt(0)?.toUpperCase() || 'U'}
-                </AvatarFallback>
-              </Avatar>
+            <div className="flex items-start space-x-4">
+              <div className="flex-shrink-0">
+                <Avatar className="w-12 h-12 border-3 border-white border-opacity-40">
+                  <AvatarFallback className="bg-white bg-opacity-30 text-blue-700 text-lg font-bold">
+                    {user.nombre?.charAt(0)?.toUpperCase() || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+              </div>
               <div className="flex-1 min-w-0">
-                <DialogTitle className="text-sm font-bold text-white truncate">
+                <DialogTitle className="text-lg font-bold text-white truncate mb-1">
                   {user.nombre || 'Usuario'}
                 </DialogTitle>
-                <p className="text-white text-opacity-90 text-xs">
-                  Progreso y estadísticas en tiempo real
+                <p className="text-white text-opacity-90 text-sm">
+                  Análisis de progreso
                 </p>
               </div>
             </div>
