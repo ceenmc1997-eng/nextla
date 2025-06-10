@@ -1702,7 +1702,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         descripcion: descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(objetivoCaloriasdiarias),
         duracionDias: duracionDias ? parseInt(duracionDias) : undefined,
-        notasAdicionales: notasAdicionales !== undefined ? (notasAdicionales?.trim() || "") : undefined,
+        notasAdicionales: notasAdicionales?.trim() || "",
         comidas: comidasParsed
       };
 
