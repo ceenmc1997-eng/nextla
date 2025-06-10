@@ -2246,7 +2246,7 @@ export default function TrainerNutrition() {
 
     if (usuariosAsignados.length === 0) {
       return (
-        <div className="members-badges-container">
+        <div className="flex items-center justify-center py-2">
           <span className="text-xs text-gray-400 italic">Sin usuarios asignados</span>
         </div>
       );
@@ -2257,18 +2257,18 @@ export default function TrainerNutrition() {
     const remainingCount = usuariosAsignados.length - maxVisible;
 
     return (
-      <div className="members-badges-container">
+      <div className="flex items-center gap-1 flex-wrap">
         {visibleUsers.map((usuario: any) => (
           <div
             key={usuario.id}
-            className="member-badge"
+            className="inline-flex items-center justify-center w-6 h-6 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full text-white text-xs font-bold shadow-sm hover:shadow-md transition-shadow cursor-help"
             title={`${usuario.nombre} - ${usuario.email}`}
           >
             {usuario.iniciales}
           </div>
         ))}
         {remainingCount > 0 && (
-          <div className="member-badge-overflow">
+          <div className="inline-flex items-center justify-center w-6 h-6 bg-gray-400 rounded-full text-white text-xs font-bold shadow-sm">
             +{remainingCount}
           </div>
         )}
@@ -3345,9 +3345,9 @@ export default function TrainerNutrition() {
 
                             {/* Miembros asignados */}
                             <div className="mb-3">
-                              <div className="members-assigned-section">
-                                <span className="members-assigned-label">Miembros asignados:</span>
-                                <span className="members-count">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-xs font-medium text-gray-700">Miembros asignados:</span>
+                                <span className="text-xs text-gray-500">
                                   {asignaciones.filter((a: any) => a.dietaId === dieta.id && a.activa).length} usuarios
                                 </span>
                               </div>
