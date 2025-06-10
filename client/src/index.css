@@ -365,6 +365,8 @@
     }
   }
 
+}
+
 /* Scrollbar personalizado */
 .scrollbar-hide {
   -ms-overflow-style: none;
@@ -427,24 +429,6 @@
   /* Safe area para dispositivos con notch */
   .safe-area-inset-bottom {
     padding-bottom: env(safe-area-inset-bottom, 1rem);
-  }
-
-  /* Safe area para header del modal */
-  .pt-safe {
-    padding-top: max(env(safe-area-inset-top, 0px), 3rem);
-  }
-
-  /* Mejoras para el modal de progreso profesional */
-  .progress-modal-header {
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-  }
-
-  /* Gradiente profesional para badges */
-  .professional-badge {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
   }
 }
 
