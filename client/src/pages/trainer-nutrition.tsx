@@ -3354,7 +3354,22 @@ export default function TrainerNutrition() {
                               <MembersAssigned dietaId={dieta.id} asignaciones={asignaciones} usuarios={usuarios} />
                             </div>
 
-                            
+                            {/* Notas adicionales si existen */}
+                            {dieta.notasAdicionales && dieta.notasAdicionales.trim() && (
+                              <div className="mb-3 p-3 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg border border-amber-200">
+                                <div className="flex items-start gap-2">
+                                  <div className="w-4 h-4 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    <span className="text-white text-xs font-bold">💡</span>
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <h6 className="font-medium text-amber-900 text-sm mb-1">Notas del Entrenador:</h6>
+                                    <p className="text-amber-800 text-xs leading-relaxed line-clamp-3">
+                                      {dieta.notasAdicionales}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            )}
 
                             {/* Badges diferenciados por duración */}
                             <div className="nutrition-badges-mobile">
