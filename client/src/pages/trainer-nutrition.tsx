@@ -3378,7 +3378,11 @@ export default function TrainerNutrition() {
                                  is15Days ? "📋 Plan Quincenal (15d)" : 
                                  "⚡ Plan Semanal (7d)"}
                               </div>
-                              <div className={`nutrition-badge-mobile ${totalComidas > 0 ? "border-green-200 text-green-700 bg-green-50" : "border-orange-200 text-orange-700 bg-orange-50"}`}>
+                              <div className={`nutrition-badge-mobile ${
+                                totalComidas > 0 
+                                  ? (is15Days ? 'nutrition-badge-15' : is30Days ? 'nutrition-badge-30' : 'nutrition-badge-15')
+                                  : "border-orange-200 text-orange-700 bg-orange-50"
+                              }`}>
                                 {totalComidas > 0 ? "Lista" : "🔄 En desarrollo"}
                               </div>
                               {dieta.duracionDias && dieta.duracionDias > 7 && (

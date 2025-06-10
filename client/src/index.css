@@ -290,11 +290,11 @@
   .user-card-mobile {
     @apply p-3;
   }
-  
+
   .user-card-mobile .user-info {
     @apply space-y-2;
   }
-  
+
   .user-card-mobile .user-stats {
     @apply grid-cols-2 gap-2;
   }
@@ -704,13 +704,13 @@
   }
 
   .nutrition-badge-15 {
-    background: #EEF2FF !important;
-    color: #6366F1 !important;
-    border: 1px solid #C7D2FE !important;
+    background: #EDE9FE !important;
+    color: #7C3AED !important;
+    border: 1px solid #C4B5FD !important;
   }
 
   .nutrition-badge-30 {
-    background: #ECFDF5 !important;
+    background: #D1FAE5 !important;
     color: #059669 !important;
     border: 1px solid #A7F3D0 !important;
   }
@@ -843,7 +843,7 @@
 
 /* Estilos para estados de carga */
 .skeleton {
-  background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--background)) 50%, hsl(var(--muted)) 75%);
+  background: linear-gradient(90deg, hsl(var(--muted)) 25%,hsl(var(--background)) 50%, hsl(var(--muted)) 75%);
   background-size: 200% 100%;
   animation: loading 1.5s infinite;
 }
@@ -1368,11 +1368,11 @@
     padding: 6px;
     margin: 16px 0;
   }
-  
+
   .diet-modal-tabs-list {
     gap: 4px !important;
   }
-  
+
   .diet-modal-tab-trigger {
     padding: 12px 6px !important;
     min-height: 68px !important;
@@ -1422,3 +1422,16 @@
     line-height: 1.2 !important;
   }
 }
+
+/* Clases CSS para los badges diferenciados por duración */
+.nutrition-badge-15 {
+    background: #EDE9FE !important;
+    color: #7C3AED !important;
+    border: 1px solid #C4B5FD !important;
+  }
+
+  .nutrition-badge-30 {
+    background: #D1FAE5 !important;
+    color: #059669 !important;
+    border: 1px solid #A7F3D0 !important;
+  }
