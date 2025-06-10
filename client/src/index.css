@@ -197,6 +197,7 @@
 
 .animate-slide-up {
   animation: slide-up 0.3s ease-out;
+}
 
 /* Estilos específicos para asignación de dietas */
 .diet-assignment-container {
