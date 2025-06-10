@@ -370,118 +370,119 @@ export default function TrainerProgress() {
       {/* Modal de Progreso Detallado */}
       <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
         <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-gray-50 overflow-y-auto">
-          <DialogHeader className="relative bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white pt-safe pb-6 px-4 sm:px-6 sticky top-0 z-20 shadow-xl border-b border-white/10">
-            {/* Patrón de fondo profesional */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-indigo-600/5">
-              <div className="absolute top-0 right-0 w-40 h-40 bg-white/3 rounded-full -translate-y-20 translate-x-20 blur-3xl"></div>
-              <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/3 rounded-full translate-y-16 -translate-x-16 blur-2xl"></div>
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.02] to-transparent"></div>
+          <DialogHeader className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-blue-800 text-white pt-safe pb-6 px-4 sticky top-0 z-20 shadow-2xl">
+            {/* Patrón de fondo sutil */}
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 via-transparent to-blue-900/10">
+              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-16 translate-x-16 blur-2xl"></div>
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12 blur-xl"></div>
             </div>
             
             {/* Contenido principal del header */}
             <div className="relative z-10">
-              {/* Header mobile/desktop responsive */}
-              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
-                {/* Información principal del usuario */}
-                <div className="flex items-center space-x-4 min-w-0 flex-1">
-                  <div className="relative flex-shrink-0">
-                    <Avatar className="w-14 h-14 sm:w-16 sm:h-16 ring-4 ring-white/20 shadow-xl border-2 border-white/10">
-                      <AvatarFallback className="bg-gradient-to-br from-white/20 to-white/5 text-white font-bold text-lg sm:text-xl backdrop-blur-sm">
-                        {selectedUser?.nombre?.charAt(0)?.toUpperCase() || '?'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="absolute -bottom-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-green-400 rounded-full border-2 border-white shadow-lg ring-2 ring-green-400/30"></div>
-                  </div>
+              {/* Información principal del usuario */}
+              <div className="flex items-center space-x-4 mb-6">
+                <div className="relative flex-shrink-0">
+                  <Avatar className="w-16 h-16 ring-3 ring-white/30 shadow-xl">
+                    <AvatarFallback className="bg-gradient-to-br from-white/25 to-white/10 text-white font-bold text-xl backdrop-blur-sm">
+                      {selectedUser?.nombre?.charAt(0)?.toUpperCase() || '?'}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-green-400 rounded-full border-3 border-white shadow-lg"></div>
+                </div>
+                
+                <div className="flex-1 min-w-0">
+                  <DialogTitle className="text-2xl font-bold text-white mb-1 tracking-tight">
+                    {selectedUser?.nombre}
+                  </DialogTitle>
+                  <DialogDescription className="text-blue-100 text-sm font-medium mb-3">
+                    Análisis completo de progreso
+                  </DialogDescription>
                   
-                  <div className="flex-1 min-w-0">
-                    <DialogTitle className="text-xl sm:text-2xl font-bold text-white mb-1 tracking-tight truncate">
-                      {selectedUser?.nombre}
-                    </DialogTitle>
-                    <DialogDescription className="text-blue-100/90 text-sm mb-3 font-medium">
-                      Análisis completo de progreso
-                    </DialogDescription>
-                    
-                    {/* Badges informativos - responsive */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <div className="flex items-center space-x-1 bg-white/10 px-3 py-1.5 rounded-full text-xs text-white backdrop-blur-sm border border-white/10">
-                        <Target className="w-3 h-3 flex-shrink-0" />
-                        <span className="capitalize font-medium">{selectedUser?.objetivo?.replace('_', ' ')}</span>
-                      </div>
-                      <div className="flex items-center space-x-1 bg-white/10 px-3 py-1.5 rounded-full text-xs text-white backdrop-blur-sm border border-white/10">
-                        <Calendar className="w-3 h-3 flex-shrink-0" />
-                        <span className="font-medium">Activo {selectedUser?.rachaDiasActivos || 0} días</span>
-                      </div>
+                  {/* Badges informativos */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center space-x-1.5 bg-white/15 px-3 py-1.5 rounded-full text-xs text-white backdrop-blur-sm border border-white/20">
+                      <Target className="w-3 h-3 flex-shrink-0" />
+                      <span className="capitalize font-medium">{selectedUser?.objetivo?.replace('_', ' ')}</span>
+                    </div>
+                    <div className="flex items-center space-x-1.5 bg-white/15 px-3 py-1.5 rounded-full text-xs text-white backdrop-blur-sm border border-white/20">
+                      <Calendar className="w-3 h-3 flex-shrink-0" />
+                      <span className="font-medium">Activo {selectedUser?.rachaDiasActivos || 0} días</span>
                     </div>
                   </div>
                 </div>
-                
-                {/* Métricas rápidas - responsive */}
-                <div className="flex sm:flex-col items-center sm:items-end gap-4 sm:gap-3 flex-shrink-0">
-                  <div className="text-center sm:text-right">
-                    <div className="text-2xl sm:text-3xl font-bold text-white leading-none">
+              </div>
+              
+              {/* Métricas principales */}
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/15">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-white leading-none mb-1">
                       {statsProgreso ? statsProgreso.pesoActual : selectedUser?.peso}
-                      <span className="text-sm sm:text-base font-normal text-blue-100 ml-1">kg</span>
+                      <span className="text-lg font-normal text-blue-100 ml-1">kg</span>
                     </div>
                     <div className="text-xs text-blue-200 font-medium">Peso Actual</div>
                   </div>
-                  <div className="hidden sm:block w-8 h-px bg-white/20"></div>
-                  <div className="text-center sm:text-right">
-                    <div className="text-2xl sm:text-3xl font-bold text-white leading-none">
+                </div>
+                
+                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/15">
+                  <div className="text-center">
+                    <div className="text-3xl font-bold text-white leading-none mb-1">
                       {selectedUser?.altura}
-                      <span className="text-sm sm:text-base font-normal text-blue-100 ml-1">cm</span>
+                      <span className="text-lg font-normal text-blue-100 ml-1">cm</span>
                     </div>
                     <div className="text-xs text-blue-200 font-medium">Altura</div>
                   </div>
                 </div>
               </div>
               
-              {/* Barra de progreso profesional */}
+              {/* Indicador de progreso mejorado */}
               {statsProgreso && (
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/10 shadow-lg">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="bg-white/15 rounded-xl p-4 backdrop-blur-sm border border-white/20">
+                  <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                        statsProgreso.tendencia === 'aumento' ? 'bg-green-500/20 border border-green-400/30' :
-                        statsProgreso.tendencia === 'disminucion' ? 'bg-red-500/20 border border-red-400/30' :
-                        'bg-blue-500/20 border border-blue-400/30'
+                      <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                        statsProgreso.tendencia === 'aumento' ? 'bg-green-500/25 border-2 border-green-400/40' :
+                        statsProgreso.tendencia === 'disminucion' ? 'bg-red-500/25 border-2 border-red-400/40' :
+                        'bg-blue-500/25 border-2 border-blue-400/40'
                       }`}>
                         {statsProgreso.tendencia === 'aumento' && (
-                          <TrendingUp className="w-4 h-4 text-green-300" />
+                          <TrendingUp className="w-5 h-5 text-green-300" />
                         )}
                         {statsProgreso.tendencia === 'disminucion' && (
-                          <TrendingDown className="w-4 h-4 text-red-300" />
+                          <TrendingDown className="w-5 h-5 text-red-300" />
                         )}
                         {statsProgreso.tendencia === 'mantenimiento' && (
-                          <Target className="w-4 h-4 text-blue-300" />
+                          <Target className="w-5 h-5 text-blue-300" />
                         )}
                       </div>
-                      <div className="flex-1">
-                        <span className="text-sm font-semibold text-white block">
-                          {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg desde inicio
-                        </span>
-                        <span className="text-xs text-blue-200">
+                      <div>
+                        <div className="text-lg font-bold text-white">
+                          {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg
+                        </div>
+                        <div className="text-xs text-blue-200">
                           {statsProgreso.tendencia === 'aumento' ? 'Ganancia de peso' :
                            statsProgreso.tendencia === 'disminucion' ? 'Pérdida de peso' :
                            'Peso estable'}
-                        </span>
+                        </div>
                       </div>
                     </div>
+                    
                     <div className="flex items-center space-x-4 text-xs text-blue-100">
                       <div className="text-center">
-                        <div className="font-bold text-white text-sm">{statsProgreso.registros}</div>
-                        <div>Registros</div>
+                        <div className="font-bold text-white text-lg">{statsProgreso.registros}</div>
+                        <div className="text-blue-200">Registros</div>
                       </div>
-                      <div className="w-px h-8 bg-white/20"></div>
+                      <div className="w-px h-10 bg-white/30"></div>
                       <div className="text-center">
-                        <div className="font-bold text-white text-sm">
+                        <div className="font-bold text-white text-lg">
                           {(() => {
                             const inicio = new Date(statsProgreso.ultimaActualizacion);
                             const ahora = new Date();
                             const diff = Math.floor((ahora.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24));
                             return diff;
-                          })()}d
+                          })()}
                         </div>
-                        <div>Seguimiento</div>
+                        <div className="text-blue-200">Días</div>
                       </div>
                     </div>
                   </div>
