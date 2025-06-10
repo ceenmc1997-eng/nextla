@@ -590,58 +590,60 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-md sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden" hideCloseButton>
         <div className="flex flex-col h-full">
-          {/* Header con gradiente optimizado para móviles - Añadido padding-top para evitar superposición */}
-          <div className="bg-gradient-to-r from-green-400 to-blue-500 pt-12 pb-4 px-4 sm:p-6 text-white relative flex-shrink-0">
+          {/* Header compacto y fijo */}
+          <DialogHeader className="sticky top-0 z-10 bg-gradient-to-r from-green-400 to-blue-500 p-3 text-white flex-shrink-0">
             <button
               onClick={onClose}
-              className="absolute top-14 right-4 w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-30 rounded-full flex items-center justify-center hover:bg-opacity-40 transition-all z-20 backdrop-blur-sm sm:top-4"
+              className="absolute top-3 right-3 w-8 h-8 bg-white bg-opacity-20 rounded-full flex items-center justify-center hover:bg-opacity-30 transition-all backdrop-blur-sm"
             >
-              <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              <X className="w-4 h-4 text-white" />
             </button>
 
-            <div className="flex items-center space-x-3 sm:space-x-4">
-              <Avatar className="w-12 h-12 sm:w-16 sm:h-16 border-3 sm:border-4 border-white border-opacity-30">
-                <AvatarFallback className="bg-white bg-opacity-20 text-white text-lg sm:text-xl font-bold">
+            <div className="flex items-center space-x-3">
+              <Avatar className="w-8 h-8 border-2 border-white border-opacity-30">
+                <AvatarFallback className="bg-white bg-opacity-20 text-white text-sm font-bold">
                   {user.nombre?.charAt(0)?.toUpperCase() || 'U'}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1 min-w-0">
-                <h2 className="text-lg sm:text-xl font-bold truncate">{user.nombre || 'Usuario'}</h2>
-                <p className="text-white text-opacity-90 text-xs sm:text-sm">
+                <DialogTitle className="text-sm font-bold text-white truncate">
+                  {user.nombre || 'Usuario'}
+                </DialogTitle>
+                <p className="text-white text-opacity-90 text-xs">
                   Progreso y estadísticas en tiempo real
                 </p>
               </div>
             </div>
-          </div>
+          </DialogHeader>
 
           {/* Contenido scrolleable */}
-          <div className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3 sm:space-y-4 bg-gray-50">
+          <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
             {/* Información del Usuario */}
             <Card className="bg-white shadow-sm">
-              <CardContent className="p-3 sm:p-4">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                   <User className="w-4 h-4 mr-2 text-blue-500" />
                   Información del Usuario
                 </h3>
-                <div className="grid grid-cols-2 gap-2 sm:gap-3 text-xs sm:text-sm">
+                <div className="grid grid-cols-2 gap-3 text-sm">
                   <div className="flex items-center space-x-2 min-w-0">
-                    <Mail className="w-3 h-3 text-gray-400 flex-shrink-0" />
+                    <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
                     <span className="text-gray-600 truncate">{user.email}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Calendar className="w-3 h-3 text-gray-400" />
+                    <Calendar className="w-4 h-4 text-gray-400" />
                     <span className="text-gray-600">{user.edad || 'N/A'} años</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Activity className="w-3 h-3 text-gray-400" />
+                    <Activity className="w-4 h-4 text-gray-400" />
                     <span className="text-gray-600 capitalize">{user.experiencia || 'Principiante'}</span>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <Clock className="w-3 h-3 text-gray-400" />
+                    <Clock className="w-4 h-4 text-gray-400" />
                     <span className="text-gray-600">{user.entrenamientosPorSemana || 3}/semana</span>
                   </div>
                   <div className="flex items-center space-x-2 col-span-2">
-                    <Zap className="w-3 h-3 text-gray-400" />
+                    <Zap className="w-4 h-4 text-gray-400" />
                     <span className="text-gray-600 capitalize">{user.nivelActividad?.replace('_', ' ') || 'Medio'}</span>
                   </div>
                 </div>
@@ -650,12 +652,12 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
             {/* Objetivo */}
             <Card className="bg-white shadow-sm">
-              <CardContent className="p-3 sm:p-4">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                   <Target className="w-4 h-4 mr-2 text-purple-500" />
                   Objetivo
                 </h3>
-                <div className={`inline-flex items-center px-3 py-2 rounded-full text-xs sm:text-sm font-medium border ${getObjetivoColor(user.objetivo)}`}>
+                <div className={`inline-flex items-center px-3 py-2 rounded-full text-sm font-medium border ${getObjetivoColor(user.objetivo)}`}>
                   {getObjetivoIcon(user.objetivo)}
                   <span className="ml-2">{getObjetivoTexto(user.objetivo)}</span>
                 </div>
@@ -664,31 +666,31 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
             {/* Medidas al Registrarse */}
             <Card className="bg-white shadow-sm">
-              <CardContent className="p-3 sm:p-4">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                   <Activity className="w-4 h-4 mr-2 text-green-500" />
                   Medidas al Registrarse
                 </h3>
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="grid grid-cols-2 gap-4">
                   <div className="text-center">
                     <div className="flex items-center justify-center mb-2">
-                      <TrendingDown className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500" />
+                      <TrendingDown className="w-6 h-6 text-blue-500" />
                     </div>
-                    <div className="text-xl sm:text-2xl font-bold text-gray-900">{user.peso || '--'}</div>
-                    <div className="text-xs sm:text-sm text-gray-500">Peso Inicial (kg)</div>
-                    <div className="text-[10px] sm:text-xs text-gray-400 mt-1">Al momento del registro</div>
+                    <div className="text-2xl font-bold text-gray-900">{user.peso || '--'}</div>
+                    <div className="text-sm text-gray-500">Peso Inicial (kg)</div>
+                    <div className="text-xs text-gray-400 mt-1">Al momento del registro</div>
                   </div>
                   <div className="text-center">
                     <div className="flex items-center justify-center mb-2">
-                      <TrendingUp className="w-5 h-5 sm:w-6 sm:h-6 text-green-500" />
+                      <TrendingUp className="w-6 h-6 text-green-500" />
                     </div>
-                    <div className="text-xl sm:text-2xl font-bold text-gray-900">{user.altura || '--'}</div>
-                    <div className="text-xs sm:text-sm text-gray-500">Altura (cm)</div>
-                    <div className="text-[10px] sm:text-xs text-gray-400 mt-1">Al momento del registro</div>
+                    <div className="text-2xl font-bold text-gray-900">{user.altura || '--'}</div>
+                    <div className="text-sm text-gray-500">Altura (cm)</div>
+                    <div className="text-xs text-gray-400 mt-1">Al momento del registro</div>
                   </div>
                 </div>
-                <div className="mt-3 sm:mt-4 text-center">
-                  <Badge variant="outline" className="text-[10px] sm:text-xs">
+                <div className="mt-4 text-center">
+                  <Badge variant="outline" className="text-xs">
                     <Calendar className="w-3 h-3 mr-1" />
                     Registrado {formatDistanceToNow(new Date(user.createdAt), { 
                       addSuffix: true, 
@@ -701,12 +703,12 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
             {/* Información de Registro */}
             <Card className="bg-white shadow-sm">
-              <CardContent className="p-3 sm:p-4">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center text-sm sm:text-base">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
                   <User className="w-4 h-4 mr-2 text-gray-500" />
                   Información de Registro
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                   <div>
                     <span className="text-gray-500">Miembro desde:</span>
                     <div className="font-medium text-gray-900">
