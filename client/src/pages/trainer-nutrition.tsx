@@ -2068,11 +2068,16 @@ export default function TrainerNutrition() {
     console.log("Duración final a usar:", duracion);
     console.log("Datos completos del formulario:", data);
     console.log("Valor duracionDias del formulario:", data.duracionDias);
+    console.log("Notas adicionales:", data.notasAdicionales);
     const comidasCompletas = generarPlanCompleto(planSemanal, duracion);
     console.log("Comidas generadas para", duracion, "días:", comidasCompletas);
 
     const finalData = {
-      ...data,
+      nombre: data.nombre.trim(),
+      descripcion: data.descripcion?.trim() || "",
+      objetivoCaloriasdiarias: data.objetivoCaloriasdiarias,
+      duracionDias: data.duracionDias,
+      notasAdicionales: data.notasAdicionales?.trim() || "",
       comidas: comidasCompletas,
       creadoPor: user?.id || 999 // Asegurar que tenemos el ID del usuario
     };
@@ -2174,6 +2179,11 @@ export default function TrainerNutrition() {
       dietForm.setValue("objetivoCaloriasdiarias", diet.objetivoCaloriasdiarias);
       dietForm.setValue("duracionDias", diet.duracionDias || 15);
       dietForm.setValue("notasAdicionales", diet.notasAdicionales || "");
+      
+      console.log("Cargando datos de edición:");
+      console.log("- Nombre:", diet.nombre);
+      console.log("- Descripción:", diet.descripcion);
+      console.log("- Notas adicionales:", diet.notasAdicionales);
 
       // Cargar plan semanal existente
       const newPlan = new Map();

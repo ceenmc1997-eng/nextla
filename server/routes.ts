@@ -1655,6 +1655,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { dietaId } = req.params;
       const { nombre, descripcion, objetivoCaloriasdiarias, duracionDias, notasAdicionales, comidas } = req.body;
 
+      console.log("=== DATOS ESPECÍFICOS RECIBIDOS ===");
+      console.log("Nombre:", nombre);
+      console.log("Descripción:", descripcion);
+      console.log("Notas adicionales:", notasAdicionales);
+      console.log("Objetivo calórico:", objetivoCaloriasdiarias);
+      console.log("Duración días:", duracionDias);
+
       // Validar que el usuario esté autenticado
       if (!req.user || !req.user.id) {
         return res.status(401).json({ message: "Usuario no autenticado" });
@@ -1690,14 +1697,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Debe incluir al menos una comida en el plan" });
       }
 
-      const updatedDieta = await storage.actualizarDieta(parseInt(dietaId), {
+      const updateData = {
         nombre: nombre.trim(),
         descripcion: descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(objetivoCaloriasdiarias),
         duracionDias: duracionDias ? parseInt(duracionDias) : undefined,
         notasAdicionales: notasAdicionales?.trim() || "",
         comidas: comidasParsed
-      });
+      };
+
+      console.log("=== DATOS PREPARADOS PARA ACTUALIZACIÓN ===");
+      console.log("Update data:", updateData);
+
+      const updatedDieta = await storage.actualizarDieta(parseInt(dietaId), updateData);
 
       console.log("Dieta actualizada exitosamente:", updatedDieta);
 
