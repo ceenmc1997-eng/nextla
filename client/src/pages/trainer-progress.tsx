@@ -369,113 +369,129 @@ export default function TrainerProgress() {
 
       {/* Modal de Progreso Detallado */}
       <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
-        <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-gray-50 flex flex-col overflow-hidden">
-          <DialogHeader className="flex-shrink-0 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white relative overflow-hidden">
-            {/* Patrón de fondo decorativo */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-transparent">
-              <div className="absolute top-0 right-0 w-20 h-20 bg-white/5 rounded-full -translate-y-10 translate-x-10"></div>
-              <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-8 -translate-x-8"></div>
+        <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-gray-50 overflow-y-auto">
+          <DialogHeader className="relative bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 text-white pt-safe pb-6 px-4 sm:px-6 sticky top-0 z-20 shadow-xl border-b border-white/10">
+            {/* Patrón de fondo profesional */}
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-indigo-600/5">
+              <div className="absolute top-0 right-0 w-40 h-40 bg-white/3 rounded-full -translate-y-20 translate-x-20 blur-3xl"></div>
+              <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/3 rounded-full translate-y-16 -translate-x-16 blur-2xl"></div>
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/[0.02] to-transparent"></div>
             </div>
             
-            {/* Safe area y contenido principal del header */}
-            <div className="relative z-10 pt-safe px-4 pb-6" style={{ paddingTop: 'max(env(safe-area-inset-top), 3rem)' }}>
-              <div className="flex flex-col space-y-4 max-w-none">
-                {/* Primera fila: Avatar y info básica */}
-                <div className="flex items-start space-x-3">
+            {/* Contenido principal del header */}
+            <div className="relative z-10">
+              {/* Header mobile/desktop responsive */}
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
+                {/* Información principal del usuario */}
+                <div className="flex items-center space-x-4 min-w-0 flex-1">
                   <div className="relative flex-shrink-0">
-                    <Avatar className="w-12 h-12 sm:w-16 sm:h-16 ring-2 sm:ring-4 ring-white/30 shadow-xl border border-white/20">
-                      <AvatarFallback className="bg-gradient-to-br from-white/20 to-white/10 text-white font-bold text-lg sm:text-xl backdrop-blur-sm">
+                    <Avatar className="w-14 h-14 sm:w-16 sm:h-16 ring-4 ring-white/20 shadow-xl border-2 border-white/10">
+                      <AvatarFallback className="bg-gradient-to-br from-white/20 to-white/5 text-white font-bold text-lg sm:text-xl backdrop-blur-sm">
                         {selectedUser?.nombre?.charAt(0)?.toUpperCase() || '?'}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-400 rounded-full border-2 border-white shadow-md"></div>
+                    <div className="absolute -bottom-1 -right-1 w-4 h-4 sm:w-5 sm:h-5 bg-green-400 rounded-full border-2 border-white shadow-lg ring-2 ring-green-400/30"></div>
                   </div>
                   
-                  <div className="flex-1 min-w-0 overflow-hidden">
-                    <DialogTitle className="text-lg sm:text-2xl font-bold text-white mb-1 tracking-tight line-clamp-1">
+                  <div className="flex-1 min-w-0">
+                    <DialogTitle className="text-xl sm:text-2xl font-bold text-white mb-1 tracking-tight truncate">
                       {selectedUser?.nombre}
                     </DialogTitle>
-                    <DialogDescription className="text-blue-100 text-xs sm:text-sm">
+                    <DialogDescription className="text-blue-100/90 text-sm mb-3 font-medium">
                       Análisis completo de progreso
                     </DialogDescription>
-                  </div>
-
-                  {/* Métricas móviles compactas */}
-                  <div className="flex sm:hidden flex-col items-end space-y-1 text-right flex-shrink-0">
-                    <div className="text-sm font-bold text-white whitespace-nowrap">
-                      {statsProgreso ? statsProgreso.pesoActual : selectedUser?.peso}kg
-                    </div>
-                    <div className="text-xs text-blue-100">Peso</div>
-                  </div>
-                </div>
-
-                {/* Segunda fila: Badges y métricas */}
-                <div className="flex flex-col space-y-3 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between">
-                  {/* Badges informativos */}
-                  <div className="flex flex-wrap items-center gap-2 overflow-hidden">
-                    <div className="flex items-center space-x-1 bg-white/10 px-2 py-1 rounded-full text-xs text-white backdrop-blur-sm border border-white/20">
-                      <Target className="w-3 h-3 flex-shrink-0" />
-                      <span className="capitalize truncate max-w-20 sm:max-w-none">
-                        {selectedUser?.objetivo?.replace('_', ' ')}
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-1 bg-white/10 px-2 py-1 rounded-full text-xs text-white backdrop-blur-sm border border-white/20">
-                      <Calendar className="w-3 h-3 flex-shrink-0" />
-                      <span className="whitespace-nowrap">
-                        {selectedUser?.rachaDiasActivos || 0} días
-                      </span>
-                    </div>
-                  </div>
-                  
-                  {/* Métricas para escritorio */}
-                  <div className="hidden sm:flex items-center space-x-4 flex-shrink-0">
-                    <div className="text-center">
-                      <div className="text-xl font-bold text-white">
-                        {statsProgreso ? statsProgreso.pesoActual : selectedUser?.peso}kg
+                    
+                    {/* Badges informativos - responsive */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex items-center space-x-1 bg-white/10 px-3 py-1.5 rounded-full text-xs text-white backdrop-blur-sm border border-white/10">
+                        <Target className="w-3 h-3 flex-shrink-0" />
+                        <span className="capitalize font-medium">{selectedUser?.objetivo?.replace('_', ' ')}</span>
                       </div>
-                      <div className="text-xs text-blue-100">Peso Actual</div>
-                    </div>
-                    <div className="w-px h-10 bg-white/20"></div>
-                    <div className="text-center">
-                      <div className="text-xl font-bold text-white">
-                        {selectedUser?.altura}cm
+                      <div className="flex items-center space-x-1 bg-white/10 px-3 py-1.5 rounded-full text-xs text-white backdrop-blur-sm border border-white/10">
+                        <Calendar className="w-3 h-3 flex-shrink-0" />
+                        <span className="font-medium">Activo {selectedUser?.rachaDiasActivos || 0} días</span>
                       </div>
-                      <div className="text-xs text-blue-100">Altura</div>
                     </div>
                   </div>
                 </div>
-
-                {/* Barra de progreso compacta */}
-                {statsProgreso && (
-                  <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm border border-white/20">
-                    <div className="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between">
-                      <div className="flex items-center space-x-2 min-w-0">
+                
+                {/* Métricas rápidas - responsive */}
+                <div className="flex sm:flex-col items-center sm:items-end gap-4 sm:gap-3 flex-shrink-0">
+                  <div className="text-center sm:text-right">
+                    <div className="text-2xl sm:text-3xl font-bold text-white leading-none">
+                      {statsProgreso ? statsProgreso.pesoActual : selectedUser?.peso}
+                      <span className="text-sm sm:text-base font-normal text-blue-100 ml-1">kg</span>
+                    </div>
+                    <div className="text-xs text-blue-200 font-medium">Peso Actual</div>
+                  </div>
+                  <div className="hidden sm:block w-8 h-px bg-white/20"></div>
+                  <div className="text-center sm:text-right">
+                    <div className="text-2xl sm:text-3xl font-bold text-white leading-none">
+                      {selectedUser?.altura}
+                      <span className="text-sm sm:text-base font-normal text-blue-100 ml-1">cm</span>
+                    </div>
+                    <div className="text-xs text-blue-200 font-medium">Altura</div>
+                  </div>
+                </div>
+              </div>
+              
+              {/* Barra de progreso profesional */}
+              {statsProgreso && (
+                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/10 shadow-lg">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div className="flex items-center space-x-3">
+                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                        statsProgreso.tendencia === 'aumento' ? 'bg-green-500/20 border border-green-400/30' :
+                        statsProgreso.tendencia === 'disminucion' ? 'bg-red-500/20 border border-red-400/30' :
+                        'bg-blue-500/20 border border-blue-400/30'
+                      }`}>
                         {statsProgreso.tendencia === 'aumento' && (
-                          <TrendingUp className="w-4 h-4 text-green-300 flex-shrink-0" />
+                          <TrendingUp className="w-4 h-4 text-green-300" />
                         )}
                         {statsProgreso.tendencia === 'disminucion' && (
-                          <TrendingDown className="w-4 h-4 text-red-300 flex-shrink-0" />
+                          <TrendingDown className="w-4 h-4 text-red-300" />
                         )}
                         {statsProgreso.tendencia === 'mantenimiento' && (
-                          <Target className="w-4 h-4 text-blue-300 flex-shrink-0" />
+                          <Target className="w-4 h-4 text-blue-300" />
                         )}
-                        <span className="text-sm font-medium text-white truncate">
+                      </div>
+                      <div className="flex-1">
+                        <span className="text-sm font-semibold text-white block">
                           {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg desde inicio
                         </span>
+                        <span className="text-xs text-blue-200">
+                          {statsProgreso.tendencia === 'aumento' ? 'Ganancia de peso' :
+                           statsProgreso.tendencia === 'disminucion' ? 'Pérdida de peso' :
+                           'Peso estable'}
+                        </span>
                       </div>
-                      <div className="text-xs text-blue-100 flex-shrink-0">
-                        {statsProgreso.registros} registros
+                    </div>
+                    <div className="flex items-center space-x-4 text-xs text-blue-100">
+                      <div className="text-center">
+                        <div className="font-bold text-white text-sm">{statsProgreso.registros}</div>
+                        <div>Registros</div>
+                      </div>
+                      <div className="w-px h-8 bg-white/20"></div>
+                      <div className="text-center">
+                        <div className="font-bold text-white text-sm">
+                          {(() => {
+                            const inicio = new Date(statsProgreso.ultimaActualizacion);
+                            const ahora = new Date();
+                            const diff = Math.floor((ahora.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24));
+                            return diff;
+                          })()}d
+                        </div>
+                        <div>Seguimiento</div>
                       </div>
                     </div>
                   </div>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </DialogHeader>
 
           {selectedUser && (
-            <div className="flex-1 overflow-y-auto bg-gray-50">
-              <div className="space-y-5 p-4 pb-8 sm:p-6 sm:pb-20">
+            <div className="space-y-5 p-6 pb-20">
               {/* Información Básica */}
               <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
                 <h3 className="font-semibold text-gray-900 mb-4 flex items-center">

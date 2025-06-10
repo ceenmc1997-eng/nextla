@@ -197,7 +197,6 @@
 
 .animate-slide-up {
   animation: slide-up 0.3s ease-out;
-}
 
 /* Estilos específicos para asignación de dietas */
 .diet-assignment-container {
@@ -302,10 +301,8 @@
 }
 
 
-  }
-
-/* Estilos para modal de detalles optimizado para móvil */
-@media (max-width: 640px) {
+  /* Estilos para modal de detalles optimizado para móvil */
+  @media (max-width: 640px) {
     .modal-details-mobile {
       height: 100vh !important;
       max-height: 100vh !important;
@@ -430,6 +427,24 @@
   /* Safe area para dispositivos con notch */
   .safe-area-inset-bottom {
     padding-bottom: env(safe-area-inset-bottom, 1rem);
+  }
+
+  /* Safe area para header del modal */
+  .pt-safe {
+    padding-top: max(env(safe-area-inset-top, 0px), 3rem);
+  }
+
+  /* Mejoras para el modal de progreso profesional */
+  .progress-modal-header {
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  /* Gradiente profesional para badges */
+  .professional-badge {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
 }
 
@@ -1062,34 +1077,14 @@
       margin: 0 !important;
       padding: 0 !important;
       border-radius: 0 !important;
-      overflow: hidden !important;
-      position: fixed !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      bottom: 0 !important;
-    }
-
-    /* Progress modal header fixes */
-    [data-radix-dialog-content][class*="bg-gray-50"] [data-radix-dialog-title] {
-      overflow: hidden !important;
-      text-overflow: ellipsis !important;
-      white-space: nowrap !important;
-    }
-
-    /* Ensure progress modal content structure */
-    [data-radix-dialog-content][class*="bg-gray-50"] {
-      display: flex !important;
-      flex-direction: column !important;
-    }
-
-    /* Scrollable content area */
-    [data-radix-dialog-content][class*="bg-gray-50"] .flex-1.overflow-y-auto {
-      flex: 1 !important;
-      min-height: 0 !important;
       overflow-y: auto !important;
-      -webkit-overflow-scrolling: touch !important;
-      overscroll-behavior: contain !important;
+    }
+
+    /* Ensure progress modal content is scrollable */
+    [data-radix-dialog-content][class*="bg-gray-50"] > div {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
     }
   }
 
@@ -1125,8 +1120,6 @@
 }
 
 .line-clamp-3 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;

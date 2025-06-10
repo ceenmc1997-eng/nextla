@@ -590,24 +590,24 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="w-[100vw] h-[100vh] max-w-none max-h-none rounded-none p-0 gap-0 sm:w-[95vw] sm:max-w-md sm:h-[95vh] sm:max-h-[95vh] sm:rounded-lg overflow-hidden" hideCloseButton>
         <div className="flex flex-col h-full">
-          {/* Header con gradiente optimizado para móviles */}
-          <div className="bg-gradient-to-r from-green-400 to-blue-500 pt-14 pb-6 px-4 sm:pt-6 sm:pb-6 sm:px-6 text-white relative flex-shrink-0">
+          {/* Header con gradiente optimizado para móviles - Añadido padding-top para evitar superposición */}
+          <div className="bg-gradient-to-r from-green-400 to-blue-500 pt-12 pb-4 px-4 sm:p-6 text-white relative flex-shrink-0">
             <button
               onClick={onClose}
-              className="absolute top-16 right-4 sm:top-4 sm:right-4 w-10 h-10 bg-white bg-opacity-20 rounded-full flex items-center justify-center hover:bg-opacity-30 transition-all z-20 backdrop-blur-sm"
+              className="absolute top-14 right-4 w-8 h-8 sm:w-10 sm:h-10 bg-white bg-opacity-30 rounded-full flex items-center justify-center hover:bg-opacity-40 transition-all z-20 backdrop-blur-sm sm:top-4"
             >
-              <X className="w-5 h-5 text-white" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </button>
 
-            <div className="flex items-center space-x-4">
-              <Avatar className="w-14 h-14 sm:w-16 sm:h-16 border-2 border-white border-opacity-30">
-                <AvatarFallback className="bg-white bg-opacity-20 text-white text-xl font-bold">
+            <div className="flex items-center space-x-3 sm:space-x-4">
+              <Avatar className="w-12 h-12 sm:w-16 sm:h-16 border-3 sm:border-4 border-white border-opacity-30">
+                <AvatarFallback className="bg-white bg-opacity-20 text-white text-lg sm:text-xl font-bold">
                   {user.nombre?.charAt(0)?.toUpperCase() || 'U'}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex-1 min-w-0 pr-12 sm:pr-0">
-                <h2 className="text-xl sm:text-2xl font-bold truncate">{user.nombre || 'Usuario'}</h2>
-                <p className="text-white text-opacity-90 text-sm">
+              <div className="flex-1 min-w-0">
+                <h2 className="text-lg sm:text-xl font-bold truncate">{user.nombre || 'Usuario'}</h2>
+                <p className="text-white text-opacity-90 text-xs sm:text-sm">
                   Progreso y estadísticas en tiempo real
                 </p>
               </div>
