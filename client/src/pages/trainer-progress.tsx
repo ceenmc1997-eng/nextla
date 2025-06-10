@@ -382,10 +382,10 @@ export default function TrainerProgress() {
                 </Avatar>
 
                 <div className="min-w-0 flex-1">
-                  <DialogTitle className="text-sm font-semibold text-white leading-tight">
+                  <DialogTitle className="text-sm font-semibold text-white leading-tight text-left">
                     {selectedUser?.nombre}
                   </DialogTitle>
-                  <DialogDescription className="text-blue-100 text-xs leading-tight">
+                  <DialogDescription className="text-blue-100 text-xs leading-tight text-left">
                     Análisis de progreso
                   </DialogDescription>
                 </div>
