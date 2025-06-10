@@ -2246,7 +2246,7 @@ export default function TrainerNutrition() {
 
     if (usuariosAsignados.length === 0) {
       return (
-        <div className="flex items-center justify-center py-2">
+        <div className="members-badges-container">
           <span className="text-xs text-gray-400 italic">Sin usuarios asignados</span>
         </div>
       );
@@ -2257,18 +2257,18 @@ export default function TrainerNutrition() {
     const remainingCount = usuariosAsignados.length - maxVisible;
 
     return (
-      <div className="flex items-center gap-1 flex-wrap">
+      <div className="members-badges-container">
         {visibleUsers.map((usuario: any) => (
           <div
             key={usuario.id}
-            className="inline-flex items-center justify-center w-6 h-6 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full text-white text-xs font-bold shadow-sm hover:shadow-md transition-shadow cursor-help"
+            className="member-badge"
             title={`${usuario.nombre} - ${usuario.email}`}
           >
             {usuario.iniciales}
           </div>
         ))}
         {remainingCount > 0 && (
-          <div className="inline-flex items-center justify-center w-6 h-6 bg-gray-400 rounded-full text-white text-xs font-bold shadow-sm">
+          <div className="member-badge-overflow">
             +{remainingCount}
           </div>
         )}
@@ -3345,9 +3345,9 @@ export default function TrainerNutrition() {
 
                             {/* Miembros asignados */}
                             <div className="mb-3">
-                              <div className="flex items-center justify-between mb-2">
-                                <span className="text-xs font-medium text-gray-700">Miembros asignados:</span>
-                                <span className="text-xs text-gray-500">
+                              <div className="members-assigned-section">
+                                <span className="members-assigned-label">Miembros asignados:</span>
+                                <span className="members-count">
                                   {asignaciones.filter((a: any) => a.dietaId === dieta.id && a.activa).length} usuarios
                                 </span>
                               </div>
