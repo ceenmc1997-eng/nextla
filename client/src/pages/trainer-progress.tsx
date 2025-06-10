@@ -381,40 +381,23 @@ export default function TrainerProgress() {
                   </AvatarFallback>
                 </Avatar>
                 
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <DialogTitle className="text-sm font-semibold text-white leading-tight">
                     {selectedUser?.nombre}
                   </DialogTitle>
                   <DialogDescription className="text-blue-100 text-xs leading-tight">
-                    Progreso del usuario
+                    Análisis de progreso
                   </DialogDescription>
                 </div>
               </div>
 
-              {/* Métricas principales compactas */}
-              <div className="flex items-center space-x-2">
-                <div className="text-center">
-                  <div className="text-sm font-bold text-white leading-none">
-                    {statsProgreso ? statsProgreso.pesoActual : selectedUser?.peso}kg
-                  </div>
-                  <div className="text-xs text-blue-200">Peso</div>
-                </div>
-                
-                <div className="text-center">
-                  <div className="text-sm font-bold text-white leading-none">
-                    {selectedUser?.altura}cm
-                  </div>
-                  <div className="text-xs text-blue-200">Altura</div>
-                </div>
-
-                {/* Botón de cerrar */}
-                <button
-                  onClick={() => setShowProgressDialog(false)}
-                  className="w-6 h-6 bg-white/15 hover:bg-white/25 rounded-full flex items-center justify-center transition-colors ml-2"
-                >
-                  <X className="w-3 h-3 text-white" />
-                </button>
-              </div>
+              {/* Botón de cerrar */}
+              <button
+                onClick={() => setShowProgressDialog(false)}
+                className="w-6 h-6 bg-white/15 hover:bg-white/25 rounded-full flex items-center justify-center transition-colors"
+              >
+                <X className="w-3 h-3 text-white" />
+              </button>
             </div>
           </DialogHeader>
 
