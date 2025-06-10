@@ -693,7 +693,10 @@
     display: flex !important;
     gap: 6px !important;
     margin-bottom: 12px !important;
-    flex-wrap: wrap !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+    overflow-x: auto !important;
   }
 
   .nutrition-badge-mobile {
@@ -701,6 +704,8 @@
     padding: 4px 8px !important;
     border-radius: 6px !important;
     font-weight: 600 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   .nutrition-badge-15 {
