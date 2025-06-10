@@ -1137,30 +1137,44 @@ export default function EnhancedChatModal({ userId, onClose }: ChatModalProps) {
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg shadow-xl w-full max-w-md h-[600px] flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 border-b">
-          <div className="flex items-center space-x-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="p-1"
-            >
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-            <Avatar className="w-8 h-8">
-              <AvatarFallback className="bg-blue-100 text-blue-600 text-sm">
-                EN
-              </AvatarFallback>
-            </Avatar>
-            <div>
-              <h3 className="font-medium text-sm">Entrenador NextLevel</h3>
-              <div className="flex items-center space-x-1">
-                <p className="text-xs text-gray-500">entrenador@nextlevelfitness.com</p>
-                <Badge variant={isConnected ? "default" : "secondary"} className="text-xs px-1 py-0">
-                  {isConnected ? "En línea" : "Desconectado"}
-                </Badge>
+        <div className="bg-gradient-to-r from-green-600 to-blue-600 text-white p-3 border-b border-blue-500/30 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <Avatar className="w-8 h-8">
+                <AvatarFallback className="bg-white/20 text-white font-semibold text-sm">
+                  EN
+                </AvatarFallback>
+              </Avatar>
+              
+              <div className="min-w-0 flex-1">
+                <h3 className="text-sm font-semibold text-white leading-tight">
+                  Entrenador NextLevel
+                </h3>
+                <div className="flex items-center space-x-2">
+                  <p className="text-blue-100 text-xs leading-tight">
+                    entrenador@nextlevelfitness.com
+                  </p>
+                  <Badge 
+                    variant={isConnected ? "default" : "secondary"} 
+                    className={`text-xs px-2 py-0 ${
+                      isConnected 
+                        ? "bg-green-500/20 text-green-100 border-green-400/30" 
+                        : "bg-white/15 text-white/70 border-white/20"
+                    }`}
+                  >
+                    {isConnected ? "En línea" : "Desconectado"}
+                  </Badge>
+                </div>
               </div>
             </div>
+
+            {/* Botón de cerrar */}
+            <button
+              onClick={onClose}
+              className="w-6 h-6 bg-white/15 hover:bg-white/25 rounded-full flex items-center justify-center transition-colors"
+            >
+              <X className="w-3 h-3 text-white" />
+            </button>
           </div>
         </div>
 
