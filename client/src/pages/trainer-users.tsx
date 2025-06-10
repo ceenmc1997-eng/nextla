@@ -607,11 +607,11 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   </AvatarFallback>
                 </Avatar>
               </div>
-              <div className="flex-1 min-w-0">
-                <DialogTitle className="text-lg font-bold text-white truncate mb-1">
+              <div className="flex-1 min-w-0 text-left">
+                <DialogTitle className="text-lg font-bold text-white truncate mb-1 text-left">
                   {user.nombre || 'Usuario'}
                 </DialogTitle>
-                <p className="text-white text-opacity-90 text-sm">
+                <p className="text-white text-opacity-90 text-sm text-left">
                   Análisis de progreso
                 </p>
               </div>

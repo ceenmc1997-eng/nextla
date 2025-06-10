@@ -380,7 +380,7 @@ export default function TrainerProgress() {
                     {selectedUser?.nombre?.charAt(0)?.toUpperCase() || '?'}
                   </AvatarFallback>
                 </Avatar>
-                
+
                 <div className="min-w-0 flex-1">
                   <DialogTitle className="text-sm font-semibold text-white leading-tight">
                     {selectedUser?.nombre}
