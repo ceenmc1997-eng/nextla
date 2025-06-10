@@ -842,6 +842,7 @@
   font-size: 10px;
   font-weight: 600;
   display: flex;
+```text
   align-items: center;
   justify-content: center;
 }
@@ -1061,14 +1062,34 @@
       margin: 0 !important;
       padding: 0 !important;
       border-radius: 0 !important;
-      overflow-y: auto !important;
+      overflow: hidden !important;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
     }
 
-    /* Ensure progress modal content is scrollable */
-    [data-radix-dialog-content][class*="bg-gray-50"] > div {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+    /* Progress modal header fixes */
+    [data-radix-dialog-content][class*="bg-gray-50"] [data-radix-dialog-title] {
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      white-space: nowrap !important;
+    }
+
+    /* Ensure progress modal content structure */
+    [data-radix-dialog-content][class*="bg-gray-50"] {
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    /* Scrollable content area */
+    [data-radix-dialog-content][class*="bg-gray-50"] .flex-1.overflow-y-auto {
+      flex: 1 !important;
+      min-height: 0 !important;
+      overflow-y: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior: contain !important;
     }
   }
 
@@ -1104,6 +1125,8 @@
 }
 
 .line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;

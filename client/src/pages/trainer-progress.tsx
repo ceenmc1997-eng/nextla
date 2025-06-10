@@ -369,30 +369,30 @@ export default function TrainerProgress() {
 
       {/* Modal de Progreso Detallado */}
       <Dialog open={showProgressDialog} onOpenChange={setShowProgressDialog}>
-        <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-gray-50 overflow-y-auto">
-          <DialogHeader className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white pt-12 pb-6 px-4 sticky top-0 z-10 shadow-2xl">
+        <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-gray-50 flex flex-col overflow-hidden">
+          <DialogHeader className="flex-shrink-0 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 text-white relative overflow-hidden">
             {/* Patrón de fondo decorativo */}
             <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-transparent">
               <div className="absolute top-0 right-0 w-20 h-20 bg-white/5 rounded-full -translate-y-10 translate-x-10"></div>
               <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full translate-y-8 -translate-x-8"></div>
             </div>
             
-            {/* Contenido principal del header */}
-            <div className="relative z-10">
-              <div className="flex flex-col space-y-4">
+            {/* Safe area y contenido principal del header */}
+            <div className="relative z-10 pt-safe px-4 pb-6" style={{ paddingTop: 'max(env(safe-area-inset-top), 3rem)' }}>
+              <div className="flex flex-col space-y-4 max-w-none">
                 {/* Primera fila: Avatar y info básica */}
-                <div className="flex items-center space-x-3">
+                <div className="flex items-start space-x-3">
                   <div className="relative flex-shrink-0">
                     <Avatar className="w-12 h-12 sm:w-16 sm:h-16 ring-2 sm:ring-4 ring-white/30 shadow-xl border border-white/20">
                       <AvatarFallback className="bg-gradient-to-br from-white/20 to-white/10 text-white font-bold text-lg sm:text-xl backdrop-blur-sm">
                         {selectedUser?.nombre?.charAt(0)?.toUpperCase() || '?'}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-400 rounded-full border border-white shadow-md"></div>
+                    <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 sm:w-4 sm:h-4 bg-green-400 rounded-full border-2 border-white shadow-md"></div>
                   </div>
                   
-                  <div className="flex-1 min-w-0">
-                    <DialogTitle className="text-lg sm:text-2xl font-bold text-white mb-1 tracking-tight truncate">
+                  <div className="flex-1 min-w-0 overflow-hidden">
+                    <DialogTitle className="text-lg sm:text-2xl font-bold text-white mb-1 tracking-tight line-clamp-1">
                       {selectedUser?.nombre}
                     </DialogTitle>
                     <DialogDescription className="text-blue-100 text-xs sm:text-sm">
@@ -400,31 +400,35 @@ export default function TrainerProgress() {
                     </DialogDescription>
                   </div>
 
-                  {/* Métricas móviles */}
-                  <div className="flex sm:hidden flex-col items-end space-y-1 text-right">
-                    <div className="text-sm font-bold text-white">
+                  {/* Métricas móviles compactas */}
+                  <div className="flex sm:hidden flex-col items-end space-y-1 text-right flex-shrink-0">
+                    <div className="text-sm font-bold text-white whitespace-nowrap">
                       {statsProgreso ? statsProgreso.pesoActual : selectedUser?.peso}kg
                     </div>
                     <div className="text-xs text-blue-100">Peso</div>
                   </div>
                 </div>
 
-                {/* Segunda fila: Badges y métricas de escritorio */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-3 sm:space-y-0">
+                {/* Segunda fila: Badges y métricas */}
+                <div className="flex flex-col space-y-3 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between">
                   {/* Badges informativos */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center space-x-1 bg-white/10 px-2 py-1 rounded-full text-xs text-white backdrop-blur-sm">
+                  <div className="flex flex-wrap items-center gap-2 overflow-hidden">
+                    <div className="flex items-center space-x-1 bg-white/10 px-2 py-1 rounded-full text-xs text-white backdrop-blur-sm border border-white/20">
                       <Target className="w-3 h-3 flex-shrink-0" />
-                      <span className="capitalize truncate">{selectedUser?.objetivo?.replace('_', ' ')}</span>
+                      <span className="capitalize truncate max-w-20 sm:max-w-none">
+                        {selectedUser?.objetivo?.replace('_', ' ')}
+                      </span>
                     </div>
-                    <div className="flex items-center space-x-1 bg-white/10 px-2 py-1 rounded-full text-xs text-white backdrop-blur-sm">
+                    <div className="flex items-center space-x-1 bg-white/10 px-2 py-1 rounded-full text-xs text-white backdrop-blur-sm border border-white/20">
                       <Calendar className="w-3 h-3 flex-shrink-0" />
-                      <span>Activo {selectedUser?.rachaDiasActivos || 0} días</span>
+                      <span className="whitespace-nowrap">
+                        {selectedUser?.rachaDiasActivos || 0} días
+                      </span>
                     </div>
                   </div>
                   
                   {/* Métricas para escritorio */}
-                  <div className="hidden sm:flex items-center space-x-4">
+                  <div className="hidden sm:flex items-center space-x-4 flex-shrink-0">
                     <div className="text-center">
                       <div className="text-xl font-bold text-white">
                         {statsProgreso ? statsProgreso.pesoActual : selectedUser?.peso}kg
@@ -440,37 +444,38 @@ export default function TrainerProgress() {
                     </div>
                   </div>
                 </div>
-              </div>
-              
-              {/* Barra de progreso o estado */}
-              {statsProgreso && (
-                <div className="mt-4 bg-white/10 rounded-lg p-3 backdrop-blur-sm">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between space-y-2 sm:space-y-0">
-                    <div className="flex items-center space-x-2">
-                      {statsProgreso.tendencia === 'aumento' && (
-                        <TrendingUp className="w-4 h-4 text-green-300 flex-shrink-0" />
-                      )}
-                      {statsProgreso.tendencia === 'disminucion' && (
-                        <TrendingDown className="w-4 h-4 text-red-300 flex-shrink-0" />
-                      )}
-                      {statsProgreso.tendencia === 'mantenimiento' && (
-                        <Target className="w-4 h-4 text-blue-300 flex-shrink-0" />
-                      )}
-                      <span className="text-sm font-medium text-white">
-                        {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg desde inicio
-                      </span>
-                    </div>
-                    <div className="text-xs text-blue-100 text-right sm:text-left">
-                      {statsProgreso.registros} registros totales
+
+                {/* Barra de progreso compacta */}
+                {statsProgreso && (
+                  <div className="bg-white/10 rounded-lg p-3 backdrop-blur-sm border border-white/20">
+                    <div className="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex items-center space-x-2 min-w-0">
+                        {statsProgreso.tendencia === 'aumento' && (
+                          <TrendingUp className="w-4 h-4 text-green-300 flex-shrink-0" />
+                        )}
+                        {statsProgreso.tendencia === 'disminucion' && (
+                          <TrendingDown className="w-4 h-4 text-red-300 flex-shrink-0" />
+                        )}
+                        {statsProgreso.tendencia === 'mantenimiento' && (
+                          <Target className="w-4 h-4 text-blue-300 flex-shrink-0" />
+                        )}
+                        <span className="text-sm font-medium text-white truncate">
+                          {statsProgreso.cambioTotal > 0 ? '+' : ''}{statsProgreso.cambioTotal.toFixed(1)}kg desde inicio
+                        </span>
+                      </div>
+                      <div className="text-xs text-blue-100 flex-shrink-0">
+                        {statsProgreso.registros} registros
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </DialogHeader>
 
           {selectedUser && (
-            <div className="space-y-5 p-6 pb-20">
+            <div className="flex-1 overflow-y-auto bg-gray-50">
+              <div className="space-y-5 p-4 pb-8 sm:p-6 sm:pb-20">
               {/* Información Básica */}
               <div className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
                 <h3 className="font-semibold text-gray-900 mb-4 flex items-center">
