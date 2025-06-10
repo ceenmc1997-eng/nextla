@@ -1188,7 +1188,7 @@ export default function TrainerNutrition() {
   const [activeMealType, setActiveMealType] = useState<"desayuno" | "almuerzo" | "merienda" | "cena">("desayuno");
   const [planSemanal, setPlanSemanal] = useState<Map<string, z.infer<typeof comidaSchema>>>(new Map());
   const [currentStep, setCurrentStep] = useState(1);
-  const totalSteps = 3;
+  const totalSteps = 4;
 
   // Estados para modal de confirmación de edición
   const [showEditConfirmDialog, setShowEditConfirmDialog] = useState(false);
@@ -3512,7 +3512,8 @@ export default function TrainerNutrition() {
                   <div className="flex justify-between text-white/80 text-xs">
                     <span className={currentStep >= 1 ? "text-white font-medium" : ""}>Información</span>
                     <span className={currentStep >= 2 ? "text-white font-medium" : ""}>Plan Semanal</span>
-                    <span className={currentStep >= 3 ? "text-white font-medium" : ""}>Resumen</span>
+                    <span className={currentStep >= 3 ? "text-white font-medium" : ""}>Notas</span>
+                    <span className={currentStep >= 4 ? "text-white font-medium" : ""}>Resumen</span>
                   </div>
                 </div>
               </div>
@@ -3704,38 +3705,7 @@ export default function TrainerNutrition() {
                               )}
                             />
 
-                            <FormField
-                              control={dietForm.control}
-                              name="notasAdicionales"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                                    <Target className="h-4 w-4 text-purple-500" />
-                                    Notas Adicionales
-                                  </FormLabel>
-                                  <FormControl>
-                                    <Textarea 
-                                      placeholder="Suplementos recomendados, timing de pre-entreno y post-entreno, hidratación, restricciones alimentarias, etc..."
-                                      className="min-h-[100px] border-gray-200 focus:border-purple-500 focus:ring-purple-500 rounded-lg resize-none text-base"
-                                      {...field}
-                                    />
-                                  </FormControl>
-                                  <div className="text-sm text-gray-600 mt-2">
-                                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                                      <div className="font-medium text-amber-900 mb-1">💡 Ejemplos de notas útiles:</div>
-                                      <ul className="text-xs text-amber-800 space-y-1">
-                                        <li>• <span className="font-medium">Suplementos:</span> Proteína whey post-entreno, creatina 5g diarios</li>
-                                        <li>• <span className="font-medium">Pre-entreno:</span> Café 30 min antes, banana + avena 1h antes</li>
-                                        <li>• <span className="font-medium">Post-entreno:</span> Batido de proteínas dentro de 30 min</li>
-                                        <li>• <span className="font-medium">Hidratación:</span> 2-3 litros de agua al día, más durante entrenamientos</li>
-                                        <li>• <span className="font-medium">Restricciones:</span> Sin lácteos, bajo en sodio, etc.</li>
-                                      </ul>
-                                    </div>
-                                  </div>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
+                            
                           </div>
 
                           {/* Plantillas rápidas con diseño moderno */}
@@ -4478,8 +4448,220 @@ export default function TrainerNutrition() {
                         </div>
                       )}
 
-                      {/* Step 3: Resumen con diseño moderno */}
+                      {/* Step 3: Notas Adicionales */}
                       {currentStep === 3 && (
+                        <div className="space-y-6">
+                          {/* Icono central y título */}
+                          <div className="text-center mb-6">
+                            <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                              <Target className="h-8 w-8 text-white" />
+                            </div>
+                            <h3 className="text-xl font-bold text-gray-900 mb-2">Notas Adicionales del Entrenador</h3>
+                            <p className="text-gray-600 text-sm">
+                              Agrega información importante sobre suplementos, timing de entrenos y recomendaciones especiales
+                            </p>
+                          </div>
+
+                          {/* Formulario de notas adicionales */}
+                          <div className="space-y-6">
+                            <FormField
+                              control={dietForm.control}
+                              name="notasAdicionales"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                                    <Target className="h-4 w-4 text-amber-500" />
+                                    Notas Adicionales para los Clientes
+                                  </FormLabel>
+                                  <FormControl>
+                                    <Textarea 
+                                      placeholder="Escribe aquí las notas adicionales para tus clientes..."
+                                      className="min-h-[200px] border-gray-200 focus:border-amber-500 focus:ring-amber-500 rounded-lg resize-none text-base"
+                                      {...field}
+                                    />
+                                  </FormControl>
+                                  <div className="text-sm text-gray-600 mt-2">
+                                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                                      <div className="font-medium text-amber-900 mb-3">💡 Ejemplos de notas útiles:</div>
+                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                          <h6 className="font-semibold text-amber-800 mb-2">🥤 Suplementación:</h6>
+                                          <ul className="text-xs text-amber-700 space-y-1">
+                                            <li>• Proteína whey: 30g post-entreno</li>
+                                            <li>• Creatina: 5g diarios</li>
+                                            <li>• Vitamina D: 2000 UI/día</li>
+                                            <li>• Omega-3: 1g con las comidas</li>
+                                          </ul>
+                                        </div>
+                                        <div>
+                                          <h6 className="font-semibold text-amber-800 mb-2">⏰ Timing de Entreno:</h6>
+                                          <ul className="text-xs text-amber-700 space-y-1">
+                                            <li>• <span className="font-medium">Pre-entreno:</span> Café + banana 30-60 min antes</li>
+                                            <li>• <span className="font-medium">Post-entreno:</span> Batido de proteínas inmediatamente</li>
+                                            <li>• <span className="font-medium">Comida completa:</span> 1-2 horas después</li>
+                                          </ul>
+                                        </div>
+                                        <div>
+                                          <h6 className="font-semibold text-amber-800 mb-2">💧 Hidratación:</h6>
+                                          <ul className="text-xs text-amber-700 space-y-1">
+                                            <li>• 2-3 litros de agua al día</li>
+                                            <li>• +500ml durante el entreno</li>
+                                            <li>• Electrolitos en entrenamientos largos</li>
+                                          </ul>
+                                        </div>
+                                        <div>
+                                          <h6 className="font-semibold text-amber-800 mb-2">⚠️ Restricciones:</h6>
+                                          <ul className="text-xs text-amber-700 space-y-1">
+                                            <li>• Sin lácteos si hay intolerancia</li>
+                                            <li>• Bajo en sodio para hipertensos</li>
+                                            <li>• Sin gluten si es celíaco</li>
+                                            <li>• Adaptar porciones según peso</li>
+                                          </ul>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <FormMessage />
+                                </FormItem>
+                              )}
+                            />
+
+                            {/* Plantillas rápidas para notas */}
+                            <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-6 border border-orange-200">
+                              <h4 className="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                                <Clock className="h-5 w-5 text-orange-500" />
+                                Plantillas de Notas Profesionales
+                              </h4>
+                              <div className="grid gap-3">
+                                {[
+                                  { 
+                                    titulo: "Plan de Pérdida de Peso",
+                                    contenido: `SUPLEMENTACIÓN RECOMENDADA:
+• Proteína whey: 25-30g post-entreno para preservar masa muscular
+• L-Carnitina: 2g antes del cardio para optimizar la quema de grasas
+• Multivitamínico completo para cubrir déficits nutricionales
+
+TIMING NUTRICIONAL:
+• Pre-entreno (30-45 min antes): Café negro + 1 manzana pequeña
+• Post-entreno (inmediato): Batido de proteínas con agua
+• Comida completa: 1-2 horas después del entreno
+
+HIDRATACIÓN:
+• Mínimo 2.5 litros de agua al día
+• +500ml durante cada sesión de entrenamiento
+• Agregar limón y sal marina para mejor absorción
+
+RECOMENDACIONES ESPECIALES:
+• Evitar carbohidratos simples después de las 18:00h
+• Realizar 2-3 comidas trampa controladas por semana
+• Priorizar el descanso: 7-8 horas de sueño diarias`,
+                                    color: "from-red-100 to-pink-50 border-red-200"
+                                  },
+                                  { 
+                                    titulo: "Plan de Ganancia Muscular",
+                                    contenido: `SUPLEMENTACIÓN PARA MASA MUSCULAR:
+• Proteína whey: 30-40g post-entreno + 25g antes de dormir
+• Creatina monohidrato: 5g diarios (cualquier momento)
+• BCAA: 10g durante entrenamientos largos (>90 min)
+• ZMA: Zinc, Magnesio y B6 antes de dormir
+
+TIMING ANABÓLICO:
+• Pre-entreno (60-90 min): Avena + plátano + proteína
+• Durante entreno: BCAA si la sesión supera 90 minutos
+• Post-entreno (ventana anabólica): Batido + carbohidratos simples
+• Antes de dormir: Caseína o proteína de absorción lenta
+
+ESTRATEGIAS NUTRICIONALES:
+• Surplus calórico de 300-500 calorías diarias
+• 6-7 comidas pequeñas para mantener anabolismo
+• Carbohidratos periworkout para máximo rendimiento
+
+HIDRATACIÓN Y RECUPERACIÓN:
+• 3-4 litros de agua diarios
+• Electrolitos durante entrenamientos intensos
+• Descanso activo en días libres`,
+                                    color: "from-green-100 to-emerald-50 border-green-200"
+                                  },
+                                  { 
+                                    titulo: "Plan de Mantenimiento Saludable",
+                                    contenido: `SUPLEMENTACIÓN BÁSICA:
+• Multivitamínico de alta calidad diario
+• Omega-3: 1-2g con las comidas principales
+• Vitamina D: 2000-4000 UI según exposición solar
+• Probióticos para salud intestinal
+
+TIMING EQUILIBRADO:
+• Pre-entreno: Alimentación 2-3 horas antes o snack ligero 30 min antes
+• Post-entreno: Comida balanceada dentro de las 2 horas siguientes
+• Distribución: 4-5 comidas equilibradas a lo largo del día
+
+PRINCIPIOS NUTRICIONALES:
+• Balance energético para mantener peso estable
+• Enfoque en alimentos integrales y mínimamente procesados
+• Flexibilidad para ocasiones sociales (regla 80/20)
+
+ESTILO DE VIDA:
+• Hidratación constante: 2-3 litros según actividad
+• Sueño reparador: 7-9 horas por noche
+• Gestión del estrés: técnicas de relajación
+• Actividad física regular: mínimo 150 min/semana`,
+                                    color: "from-blue-100 to-indigo-50 border-blue-200"
+                                  }
+                                ].map((plantilla) => (
+                                  <button
+                                    key={plantilla.titulo}
+                                    type="button"
+                                    className={`w-full p-4 bg-gradient-to-r ${plantilla.color} border rounded-lg text-left hover:scale-[1.02] transition-all duration-200 shadow-sm hover:shadow-md`}
+                                    onClick={() => {
+                                      dietForm.setValue("notasAdicionales", plantilla.contenido, { shouldValidate: true });
+                                      toast({
+                                        title: "✅ Plantilla aplicada",
+                                        description: `Se ha cargado la plantilla: ${plantilla.titulo}`
+                                      });
+                                    }}
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <div className="flex-1 mr-3">
+                                        <p className="font-semibold text-gray-900 mb-1 text-sm leading-tight">{plantilla.titulo}</p>
+                                        <p className="text-xs text-gray-600 mb-2 leading-snug line-clamp-2">
+                                          {plantilla.contenido.substring(0, 100)}...
+                                        </p>
+                                        <div className="flex items-center gap-3">
+                                          <span className="text-xs text-gray-500 font-medium bg-white/70 px-2 py-1 rounded-full">
+                                            Plantilla profesional
+                                          </span>
+                                        </div>
+                                      </div>
+                                      <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
+                                    </div>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+
+                            {/* Preview de las notas actuales */}
+                            {dietForm.watch("notasAdicionales") && (
+                              <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                                <h5 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                                  <Eye className="h-4 w-4 text-gray-600" />
+                                  Vista Previa de las Notas
+                                </h5>
+                                <div className="bg-gray-50 rounded-lg p-4 border border-gray-200 max-h-40 overflow-y-auto">
+                                  <pre className="text-sm text-gray-700 whitespace-pre-wrap font-sans leading-relaxed">
+                                    {dietForm.watch("notasAdicionales")}
+                                  </pre>
+                                </div>
+                                <div className="mt-3 text-xs text-gray-500">
+                                  {dietForm.watch("notasAdicionales").length} caracteres • Esta información será visible para todos los clientes asignados a esta dieta
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Step 4: Resumen con diseño moderno */}
+                      {currentStep === 4 && (
                         <div className="space-y-6">
                           {/* Icono central y título */}
                           <div className="text-center mb-6">
@@ -4715,6 +4897,12 @@ export default function TrainerNutrition() {
                           }
                           
                           console.log("Step 2 validation passed, proceeding to step 3");
+                        }
+                        
+                        if (currentStep === 3) {
+                          console.log("Validando paso 3 (notas adicionales)...");
+                          // Las notas adicionales son opcionales, no hay validación requerida
+                          console.log("Step 3 validation passed, proceeding to step 4");
                         }
                         
                         console.log("Avanzando al siguiente paso:", currentStep + 1);
