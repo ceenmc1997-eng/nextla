@@ -13,7 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Plus, Utensils, Target, Calendar, CheckCircle, Clock, Trash2, Edit, Eye, AlertTriangle } from "lucide-react";
+import { Plus, Utensils, Target, Calendar, CheckCircle, Clock, Trash2, Edit } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -78,8 +78,6 @@ export default function NutritionPage() {
   const queryClient = useQueryClient();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [comidaDialogOpen, setComidaDialogOpen] = useState(false);
-  const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
-  const [selectedDiet, setSelectedDiet] = useState<DietaAsignada | null>(null);
   const [editingDieta, setEditingDieta] = useState<Dieta | null>(null);
   const [currentComidas, setCurrentComidas] = useState<ComidaForm[]>([]);
 
@@ -518,138 +516,7 @@ export default function NutritionPage() {
         )}
       </div>
 
-      {/* Modal de Detalles */}
-      <Dialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Utensils className="w-5 h-5" />
-              {selectedDiet?.dieta.nombre}
-            </DialogTitle>
-            <DialogDescription>
-              Detalles completos del plan nutricional asignado
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="flex-1 overflow-hidden">
-            <ScrollArea className="h-full pr-4">
-              {selectedDiet && (
-                <div className="space-y-6">
-                  {/* Resumen Ejecutivo */}
-                  <Card className="bg-gradient-to-r from-primary/5 to-accent/5 border-primary/20">
-                    <CardHeader>
-                      <CardTitle className="text-lg flex items-center gap-2">
-                        <Target className="w-5 h-5 text-primary" />
-                        Resumen Ejecutivo del Plan
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">Objetivo Calórico</p>
-                          <p className="text-2xl font-bold text-primary">
-                            {selectedDiet.dieta.objetivoCaloriasdiarias} cal/día
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-muted-foreground">Comidas Incluidas</p>
-                          <p className="text-2xl font-bold text-accent">
-                            {selectedDiet.dieta.comidas?.length || 0} comidas
-                          </p>
-                        </div>
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-muted-foreground mb-2">Descripción del Plan</p>
-                        <p className="text-sm leading-relaxed">{selectedDiet.dieta.descripcion}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={selectedDiet.activa ? "default" : "secondary"}>
-                          {selectedDiet.activa ? "Plan Activo" : "Plan Inactivo"}
-                        </Badge>
-                        <Badge variant="outline">
-                          Desde {new Date(selectedDiet.fechaInicio).toLocaleDateString()}
-                        </Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {/* Notas del Entrenador */}
-                  {selectedDiet.notasAdicionales && (
-                    <Card className="border-amber-200 bg-amber-50/50">
-                      <CardHeader>
-                        <CardTitle className="text-lg flex items-center gap-2">
-                          <AlertTriangle className="w-5 h-5 text-amber-600" />
-                          Notas del Entrenador
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="bg-white p-4 rounded-lg border border-amber-200">
-                          <p className="text-sm leading-relaxed text-gray-700 whitespace-pre-wrap">
-                            {selectedDiet.notasAdicionales}
-                          </p>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
-
-                  {/* Detalle de Comidas */}
-                  <Card>
-                    <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Utensils className="w-5 h-5" />
-                        Plan de Comidas Detallado
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        {selectedDiet.dieta.comidas?.map((comida: Comida, index: number) => (
-                          <Card key={index} className="border-l-4 border-l-primary/30">
-                            <CardContent className="p-4">
-                              <div className="flex items-start justify-between mb-3">
-                                <div>
-                                  <h4 className="font-semibold text-lg">{comida.nombre}</h4>
-                                  <Badge variant="outline" className="mt-1">
-                                    <Clock className="w-3 h-3 mr-1" />
-                                    {comida.horario}
-                                  </Badge>
-                                </div>
-                                <div className="text-right">
-                                  <p className="text-xl font-bold text-primary">{comida.calorias} cal</p>
-                                </div>
-                              </div>
-                              
-                              {comida.descripcion && (
-                                <p className="text-sm text-muted-foreground mb-3">{comida.descripcion}</p>
-                              )}
-                              
-                              <div className="grid grid-cols-3 gap-4 pt-3 border-t">
-                                <div className="text-center">
-                                  <p className="text-sm font-medium text-green-600">{comida.proteinas}g</p>
-                                  <p className="text-xs text-muted-foreground">Proteínas</p>
-                                </div>
-                                <div className="text-center">
-                                  <p className="text-sm font-medium text-blue-600">{comida.carbohidratos}g</p>
-                                  <p className="text-xs text-muted-foreground">Carbohidratos</p>
-                                </div>
-                                <div className="text-center">
-                                  <p className="text-sm font-medium text-orange-600">{comida.grasas}g</p>
-                                  <p className="text-xs text-muted-foreground">Grasas</p>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        ))}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              )}
-            </ScrollArea>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <div className="flex-1 overflow-hidden"></div>
+      <div className="flex-1 overflow-hidden">
         <Tabs defaultValue="activas" className="h-full flex flex-col">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="activas">Dietas Activas</TabsTrigger>
@@ -720,20 +587,8 @@ export default function NutritionPage() {
                             ))}
                           </div>
                           
-                          <div className="flex justify-between items-center pt-4 border-t">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => {
-                                setSelectedDiet(dietaAsignada);
-                                setDetailsDialogOpen(true);
-                              }}
-                            >
-                              <Eye className="w-4 h-4 mr-2" />
-                              Ver Detalles
-                            </Button>
-                            
-                            {user?.rol === "usuario" && dietaAsignada.activa && (
+                          {user?.rol === "usuario" && dietaAsignada.activa && (
+                            <div className="flex justify-end pt-4 border-t">
                               <Button 
                                 onClick={() => marcarDietaCompletada(dietaAsignada)}
                                 disabled={completarDietaMutation.isPending}
@@ -741,8 +596,8 @@ export default function NutritionPage() {
                                 <CheckCircle className="w-4 h-4 mr-2" />
                                 Marcar como Completada
                               </Button>
-                            )}
-                          </div>
+                            </div>
+                          )}
                         </div>
                       </CardContent>
                     </Card>
