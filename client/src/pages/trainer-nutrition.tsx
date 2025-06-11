@@ -1337,39 +1337,29 @@ function ProfessionalAssignmentModal({
 
   return (
     <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-blue-50">
-      {/* Header profesional mejorado */}
-      <div className="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
-        {/* Efectos decorativos mejorados */}
+      {/* Header optimizado para móviles - más compacto */}
+      <div className="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 p-3 pt-6 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+        {/* Efectos decorativos más sutiles para móvil */}
         <div className="absolute inset-0">
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-3xl transform translate-x-8 -translate-y-8"></div>
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-cyan-400/30 to-transparent rounded-full blur-2xl transform -translate-x-4 translate-y-4"></div>
-          <div className="absolute top-1/2 left-1/2 w-16 h-16 bg-gradient-to-r from-pink-400/20 to-transparent rounded-full blur-xl transform -translate-x-8 -translate-y-8"></div>
-          
-          {/* Patrón de grid sutil */}
-          <div className="absolute inset-0 opacity-5">
-            <div className="grid grid-cols-8 grid-rows-8 h-full w-full">
-              {Array.from({ length: 64 }).map((_, i) => (
-                <div key={i} className="border border-white/20"></div>
-              ))}
-            </div>
-          </div>
+          <div className="absolute top-0 right-0 w-16 h-16 sm:w-32 sm:h-32 bg-gradient-to-br from-white/15 to-transparent rounded-full blur-2xl sm:blur-3xl transform translate-x-4 sm:translate-x-8 -translate-y-4 sm:-translate-y-8"></div>
+          <div className="absolute bottom-0 left-0 w-12 h-12 sm:w-24 sm:h-24 bg-gradient-to-tr from-cyan-400/20 to-transparent rounded-full blur-xl sm:blur-2xl transform -translate-x-2 sm:-translate-x-4 translate-y-2 sm:translate-y-4"></div>
         </div>
 
         <div className="relative z-10">
-          <div className="flex items-start justify-between mb-6">
-            <div className="flex items-start gap-4 flex-1 min-w-0">
-              <div className="w-16 h-16 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center flex-shrink-0 shadow-lg border border-white/20">
-                <Users className="h-8 w-8 text-white drop-shadow-lg" />
+          <div className="flex items-start justify-between mb-3 sm:mb-6">
+            <div className="flex items-start gap-2 sm:gap-4 flex-1 min-w-0">
+              <div className="w-8 h-8 sm:w-16 sm:h-16 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-3xl flex items-center justify-center flex-shrink-0 shadow-lg border border-white/20">
+                <Users className="h-4 w-4 sm:h-8 sm:w-8 text-white drop-shadow-lg" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-2xl font-bold mb-3 leading-tight bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
+                <h3 className="text-lg sm:text-2xl font-bold mb-1 sm:mb-3 leading-tight bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
                   Gestión de Asignaciones
                 </h3>
-                <div className="bg-gradient-to-r from-white/20 to-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
-                  <p className="text-white/95 text-sm font-medium leading-tight mb-1">
+                <div className="bg-gradient-to-r from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl p-2 sm:p-3 border border-white/20">
+                  <p className="text-white/95 text-xs sm:text-sm font-medium leading-tight mb-1 truncate">
                     "{selectedDiet?.nombre}"
                   </p>
-                  <p className="text-white/80 text-xs leading-relaxed line-clamp-2">
+                  <p className="text-white/80 text-xs leading-relaxed line-clamp-1 sm:line-clamp-2">
                     {selectedDiet?.descripcion}
                   </p>
                 </div>
@@ -1377,48 +1367,48 @@ function ProfessionalAssignmentModal({
             </div>
             <button
               onClick={onClose}
-              className="w-12 h-12 bg-gradient-to-br from-white/15 to-white/5 backdrop-blur hover:from-white/25 hover:to-white/10 rounded-2xl flex items-center justify-center transition-all duration-300 flex-shrink-0 border border-white/20 shadow-lg hover:scale-105"
+              className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-white/15 to-white/5 backdrop-blur hover:from-white/25 hover:to-white/10 rounded-lg sm:rounded-2xl flex items-center justify-center transition-all duration-300 flex-shrink-0 border border-white/20 shadow-lg hover:scale-105"
             >
-              <X className="w-6 h-6 text-white drop-shadow" />
+              <X className="w-4 h-4 sm:w-6 sm:h-6 text-white drop-shadow" />
             </button>
           </div>
 
-          {/* Estadísticas mejoradas */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/20 shadow-lg">
-              <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-red-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-md">
-                <Target className="h-5 w-5 text-white" />
+          {/* Estadísticas más compactas para móvil */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-6 h-6 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                <Target className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div className="text-2xl font-bold text-white mb-1">{selectedDiet?.objetivoCaloriasdiarias}</div>
+              <div className="text-lg sm:text-2xl font-bold text-white mb-0 sm:mb-1">{selectedDiet?.objetivoCaloriasdiarias}</div>
               <div className="text-white/80 text-xs font-medium">Calorías/día</div>
             </div>
-            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/20 shadow-lg">
-              <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-md">
-                <Calendar className="h-5 w-5 text-white" />
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-6 h-6 sm:w-10 sm:h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                <Calendar className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div className="text-2xl font-bold text-white mb-1">{selectedDiet?.duracionDias || 7}</div>
+              <div className="text-lg sm:text-2xl font-bold text-white mb-0 sm:mb-1">{selectedDiet?.duracionDias || 7}</div>
               <div className="text-white/80 text-xs font-medium">Días totales</div>
             </div>
-            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/20 shadow-lg">
-              <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-md">
-                <CheckCircle className="h-5 w-5 text-white" />
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-6 h-6 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                <CheckCircle className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div className="text-2xl font-bold text-white mb-1">{usuariosAsignados.length}</div>
+              <div className="text-lg sm:text-2xl font-bold text-white mb-0 sm:mb-1">{usuariosAsignados.length}</div>
               <div className="text-white/80 text-xs font-medium">Asignados</div>
             </div>
-            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/20 shadow-lg">
-              <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-md">
-                <Users className="h-5 w-5 text-white" />
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-6 h-6 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                <Users className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
               </div>
-              <div className="text-2xl font-bold text-white mb-1">{usuariosDisponibles.length}</div>
+              <div className="text-lg sm:text-2xl font-bold text-white mb-0 sm:mb-1">{usuariosDisponibles.length}</div>
               <div className="text-white/80 text-xs font-medium">Disponibles</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Navegación por pestañas mejorada */}
-      <div className="bg-white border-b border-gray-100 px-4 sm:px-6 shadow-sm">
+      {/* Navegación por pestañas optimizada para móvil */}
+      <div className="bg-white border-b border-gray-100 px-3 sm:px-6 shadow-sm flex-shrink-0">
         <div className="flex relative">
           {/* Indicador deslizante */}
           <div 
@@ -1434,7 +1424,7 @@ function ProfessionalAssignmentModal({
               setSearchTerm('');
               setFilterBy('all');
             }}
-            className={`flex-1 py-5 px-6 text-sm font-semibold transition-all duration-300 relative overflow-hidden group ${
+            className={`flex-1 py-3 sm:py-5 px-2 sm:px-6 text-xs sm:text-sm font-semibold transition-all duration-300 relative overflow-hidden group touch-manipulation ${
               activeTab === 'assign'
                 ? 'text-blue-600 bg-gradient-to-b from-blue-50 to-white'
                 : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
@@ -1443,16 +1433,16 @@ function ProfessionalAssignmentModal({
             {/* Efecto de hover */}
             <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             
-            <div className="flex items-center justify-center gap-3 relative z-10">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-3 relative z-10">
+              <div className={`w-6 h-6 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-300 ${
                 activeTab === 'assign'
                   ? 'bg-gradient-to-br from-blue-500 to-indigo-500 text-white shadow-lg scale-110'
                   : 'bg-gray-100 text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600'
               }`}>
-                <Plus className="h-5 w-5" />
+                <Plus className="h-3 w-3 sm:h-5 sm:w-5" />
               </div>
-              <div className="text-left">
-                <div className="font-bold">Asignar Usuarios</div>
+              <div className="text-center sm:text-left">
+                <div className="font-bold text-xs sm:text-sm">Asignar</div>
                 <div className={`text-xs mt-0.5 ${
                   activeTab === 'assign' ? 'text-blue-500' : 'text-gray-400'
                 }`}>
@@ -1469,7 +1459,7 @@ function ProfessionalAssignmentModal({
               setSearchTerm('');
               setFilterBy('all');
             }}
-            className={`flex-1 py-5 px-6 text-sm font-semibold transition-all duration-300 relative overflow-hidden group ${
+            className={`flex-1 py-3 sm:py-5 px-2 sm:px-6 text-xs sm:text-sm font-semibold transition-all duration-300 relative overflow-hidden group touch-manipulation ${
               activeTab === 'manage'
                 ? 'text-purple-600 bg-gradient-to-b from-purple-50 to-white'
                 : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
@@ -1478,16 +1468,16 @@ function ProfessionalAssignmentModal({
             {/* Efecto de hover */}
             <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             
-            <div className="flex items-center justify-center gap-3 relative z-10">
-              <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-3 relative z-10">
+              <div className={`w-6 h-6 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-300 ${
                 activeTab === 'manage'
                   ? 'bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg scale-110'
                   : 'bg-gray-100 text-gray-500 group-hover:bg-purple-100 group-hover:text-purple-600'
               }`}>
-                <Users className="h-5 w-5" />
+                <Users className="h-3 w-3 sm:h-5 sm:w-5" />
               </div>
-              <div className="text-left">
-                <div className="font-bold">Gestionar Asignados</div>
+              <div className="text-center sm:text-left">
+                <div className="font-bold text-xs sm:text-sm">Gestionar</div>
                 <div className={`text-xs mt-0.5 ${
                   activeTab === 'manage' ? 'text-purple-500' : 'text-gray-400'
                 }`}>
@@ -1608,10 +1598,12 @@ function ProfessionalAssignmentModal({
         </div>
       </div>
 
-      {/* Contenido principal */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6" style={{
+      {/* Contenido principal con scroll optimizado para móvil */}
+      <div className="flex-1 overflow-y-auto p-3 sm:p-6 min-h-0" style={{
         WebkitOverflowScrolling: 'touch',
-        overscrollBehavior: 'contain'
+        overscrollBehavior: 'contain',
+        touchAction: 'pan-y',
+        transform: 'translateZ(0)'
       }}>
         {activeTab === 'assign' ? (
           <div className="space-y-6">
