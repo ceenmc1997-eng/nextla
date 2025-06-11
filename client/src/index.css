@@ -2,6 +2,197 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Estilos para la aplicación de nutrición */
+.nutrition-card-mobile {
+  @apply transition-all duration-200 hover:shadow-md;
+}
+
+.nutrition-card-header-15 {
+  @apply bg-gradient-to-r from-blue-500 to-indigo-500;
+}
+
+.nutrition-card-header-30 {
+  @apply bg-gradient-to-r from-green-500 to-emerald-500;
+}
+
+.nutrition-header-content {
+  @apply flex items-center justify-between;
+}
+
+.nutrition-title-section {
+  @apply flex-1;
+}
+
+.nutrition-card-title-mobile {
+  @apply font-bold text-lg leading-tight;
+}
+
+.nutrition-card-subtitle {
+  @apply text-white/90 text-sm mt-1;
+}
+
+.nutrition-duration-badge-mobile {
+  @apply text-center;
+}
+
+.nutrition-duration-number {
+  @apply text-2xl font-bold;
+}
+
+.nutrition-duration-label {
+  @apply text-xs text-white/80;
+}
+
+.nutrition-stats-mobile {
+  @apply grid grid-cols-4 gap-2 mt-3;
+}
+
+.nutrition-stat-mobile {
+  @apply text-center;
+}
+
+.nutrition-stat-value {
+  @apply text-sm font-bold;
+}
+
+.nutrition-stat-label {
+  @apply text-xs text-white/80;
+}
+
+.nutrition-card-body-mobile {
+  @apply p-4;
+}
+
+.nutrition-description-mobile {
+  @apply mb-3;
+}
+
+.nutrition-metrics-mobile {
+  @apply grid grid-cols-4 gap-2 mb-3;
+}
+
+.nutrition-metric-mobile {
+  @apply text-center;
+}
+
+.nutrition-metric-value {
+  @apply text-sm font-bold text-gray-900;
+}
+
+.nutrition-metric-label {
+  @apply text-xs text-gray-600;
+}
+
+.nutrition-badges-mobile {
+  @apply flex flex-wrap gap-2 mb-3;
+}
+
+.nutrition-badge-mobile {
+  @apply px-2 py-1 rounded-full text-xs font-medium border;
+}
+
+.nutrition-badge-15 {
+  @apply border-blue-200 text-blue-700 bg-blue-50;
+}
+
+.nutrition-badge-30 {
+  @apply border-green-200 text-green-700 bg-green-50;
+}
+
+.nutrition-actions-mobile {
+  @apply flex gap-2 mb-3;
+}
+
+.nutrition-action-btn-mobile {
+  @apply flex-1 py-1.5 px-2 text-xs border border-gray-200 rounded hover:bg-gray-50 transition-colors;
+}
+
+.nutrition-assign-btn-mobile {
+  @apply w-full py-2 px-4 rounded font-medium text-white text-sm flex items-center justify-center transition-colors;
+}
+
+.nutrition-assign-btn-15 {
+  @apply bg-blue-500 hover:bg-blue-600;
+}
+
+.nutrition-assign-btn-30 {
+  @apply bg-green-500 hover:bg-green-600;
+}
+
+.nutrition-footer-mobile {
+  @apply px-4 py-2 bg-gray-50 border-t flex items-center justify-between text-xs text-gray-500;
+}
+
+.nutrition-footer-date {
+  @apply font-medium;
+}
+
+.nutrition-footer-id {
+  @apply opacity-75;
+}
+
+.members-badges-container {
+  @apply flex items-center gap-1 mt-1;
+}
+
+.member-badge {
+  @apply w-6 h-6 bg-gradient-to-br from-purple-500 to-teal-400 rounded-full flex items-center justify-center text-white text-xs font-bold;
+}
+
+.member-badge-overflow {
+  @apply w-6 h-6 bg-gray-400 rounded-full flex items-center justify-center text-white text-xs font-bold;
+}
+
+.members-assigned-section {
+  @apply flex items-center justify-between text-sm;
+}
+
+.members-assigned-label {
+  @apply text-gray-600;
+}
+
+.members-count {
+  @apply font-medium;
+}
+
+/* Estilos para diálogos móviles */
+.dialog-content-mobile {
+  @apply w-full h-full max-w-none max-h-none m-0 p-0 rounded-none;
+}
+
+.diet-modal-tabs {
+  @apply w-full;
+}
+
+.diet-modal-tabs-list {
+  @apply grid grid-cols-3 w-full gap-1;
+}
+
+.diet-modal-tab-trigger {
+  @apply flex flex-col items-center gap-1 p-2 text-xs font-medium;
+}
+
+.diet-modal-tab-icon {
+  @apply h-4 w-4;
+}
+
+.diet-modal-tab-text {
+  @apply hidden sm:block;
+}
+
+.touch-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Utilidades adicionales */
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 /* Safe area support for mobile devices */
 .safe-area-top {
   padding-top: env(safe-area-inset-top);
