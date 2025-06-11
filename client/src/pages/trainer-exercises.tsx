@@ -3,6 +3,7 @@ import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { useLocation } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import MobileHeader from "@/components/mobile-header";
+import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { 
   Dumbbell, Plus, Search, Edit, Trash2, Eye, Clock, Target, 
   Activity, Settings, Calendar, CheckCircle, AlertCircle, 
@@ -77,6 +80,7 @@ export default function TrainerExercises() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [location] = useLocation();
   
   // Estados para el manejo de la interfaz
   const [activeTab, setActiveTab] = useState("biblioteca");
@@ -291,8 +295,9 @@ export default function TrainerExercises() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      <div className="container mx-auto px-4 py-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 pb-20">
+      <MobileHeader title="Ejercicios" />
+      <div className="container mx-auto px-4 pt-20 pb-8">
         {/* Header con estadísticas */}
         <div className="mb-8">
           <div className="flex items-center gap-3 mb-6">
@@ -848,6 +853,8 @@ export default function TrainerExercises() {
           </DialogContent>
         </Dialog>
       </div>
+      
+      <TrainerBottomNavigation currentPath={location} />
     </div>
   );
 }
