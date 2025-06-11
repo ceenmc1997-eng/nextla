@@ -63,13 +63,16 @@ const rutinaSchema = z.object({
   objetivo: z.enum(["fuerza", "hipertrofia", "resistencia", "perdida_peso", "general"]),
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"]),
   duracionSemanas: z.number().min(1).max(52),
+  duracionDias: z.number().refine((val) => val === 15 || val === 30, {
+    message: "La duración debe ser 15 o 30 días"
+  }),
   diasPorSemana: z.number().min(1).max(7),
   tiempoEstimado: z.number().optional(),
   equipoNecesario: z.array(z.string()).default([]),
   notasAdicionales: z.string().optional(),
   ejercicios: z.array(z.object({
     ejercicioId: z.number(),
-    dia: z.number().min(1).max(7),
+    dia: z.number().min(1).max(30),
     orden: z.number().min(1),
     series: z.number().min(1),
     repeticiones: z.string(),
@@ -153,6 +156,7 @@ export default function TrainerRoutines() {
       objetivo: "general",
       nivelDificultad: "principiante",
       duracionSemanas: 4,
+      duracionDias: 15,
       diasPorSemana: 3,
       tiempoEstimado: 60,
       equipoNecesario: [],
@@ -332,6 +336,7 @@ export default function TrainerRoutines() {
       objetivo: rutina.objetivo,
       nivelDificultad: rutina.nivelDificultad,
       duracionSemanas: rutina.duracionSemanas,
+      duracionDias: rutina.duracionDias || 15,
       diasPorSemana: rutina.diasPorSemana,
       tiempoEstimado: rutina.tiempoEstimado || 60,
       equipoNecesario: rutina.equipoNecesario || [],
@@ -546,7 +551,7 @@ export default function TrainerRoutines() {
                           <div className="flex items-center gap-4 text-sm text-gray-500">
                             <span className="flex items-center gap-1">
                               <Calendar className="w-4 h-4" />
-                              {rutina.duracionSemanas} semanas
+                              {rutina.duracionDias || 15} días
                             </span>
                             <span className="flex items-center gap-1">
                               <Activity className="w-4 h-4" />
@@ -950,7 +955,7 @@ export default function TrainerRoutines() {
                     <div className="mt-8 p-4 bg-white/10 rounded-xl backdrop-blur-sm">
                       <h4 className="font-medium mb-2">Vista Previa</h4>
                       <div className="text-sm text-white/80 space-y-1">
-                        <div>📅 {editingRoutine.duracionSemanas} semanas</div>
+                        <div>📅 {editingRoutine.duracionDias || 15} días</div>
                         <div>🗓️ {editingRoutine.diasPorSemana} días/semana</div>
                         <div>⏱️ {editingRoutine.tiempoEstimado} min/sesión</div>
                       </div>
@@ -1085,26 +1090,48 @@ export default function TrainerRoutines() {
                         <p className="text-sm text-gray-600">Duración, frecuencia y tiempo por sesión</p>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className="grid grid-cols-4 gap-4">
+                        <FormField
+                          control={rutinaForm.control}
+                          name="duracionDias"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Duración Plan</FormLabel>
+                              <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
+                                <FormControl>
+                                  <SelectTrigger className="border-gray-200 focus:border-green-500 focus:ring-green-500/20">
+                                    <SelectValue placeholder="Días" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="15">15 días</SelectItem>
+                                  <SelectItem value="30">30 días</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
                         <FormField
                           control={rutinaForm.control}
                           name="duracionSemanas"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-gray-700 font-medium">Duración Total</FormLabel>
+                              <FormLabel className="text-gray-700 font-medium">Semanas</FormLabel>
                               <FormControl>
                                 <div className="relative">
                                   <Input 
                                     type="number" 
                                     min="1"
                                     max="52"
-                                    placeholder="8"
-                                    className="border-gray-200 focus:border-green-500 focus:ring-green-500/20 pr-16"
+                                    placeholder="4"
+                                    className="border-gray-200 focus:border-green-500 focus:ring-green-500/20 pr-12"
                                     {...field} 
                                     onChange={(e) => field.onChange(parseInt(e.target.value))}
                                   />
                                   <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-gray-500">
-                                    semanas
+                                    sem
                                   </span>
                                 </div>
                               </FormControl>
@@ -1171,21 +1198,27 @@ export default function TrainerRoutines() {
                       {/* Información calculada */}
                       <div className="bg-gray-50 rounded-lg p-4 mt-4">
                         <h4 className="font-medium text-gray-900 mb-2">Resumen Calculado</h4>
-                        <div className="grid grid-cols-3 gap-4 text-sm">
+                        <div className="grid grid-cols-4 gap-4 text-sm">
                           <div className="text-center">
                             <div className="text-2xl font-bold text-blue-600">
-                              {(rutinaForm.watch("duracionSemanas") || 0) * (rutinaForm.watch("diasPorSemana") || 0)}
+                              {rutinaForm.watch("duracionDias") || 15}
+                            </div>
+                            <div className="text-gray-600">Días del plan</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-2xl font-bold text-purple-600">
+                              {Math.ceil((rutinaForm.watch("duracionDias") || 15) * (rutinaForm.watch("diasPorSemana") || 0) / 7)}
                             </div>
                             <div className="text-gray-600">Sesiones totales</div>
                           </div>
                           <div className="text-center">
-                            <div className="text-2xl font-bold text-purple-600">
-                              {Math.round(((rutinaForm.watch("duracionSemanas") || 0) * (rutinaForm.watch("diasPorSemana") || 0) * (rutinaForm.watch("tiempoEstimado") || 0)) / 60)}h
+                            <div className="text-2xl font-bold text-green-600">
+                              {Math.round((Math.ceil((rutinaForm.watch("duracionDias") || 15) * (rutinaForm.watch("diasPorSemana") || 0) / 7) * (rutinaForm.watch("tiempoEstimado") || 0)) / 60)}h
                             </div>
                             <div className="text-gray-600">Tiempo total</div>
                           </div>
                           <div className="text-center">
-                            <div className="text-2xl font-bold text-green-600">
+                            <div className="text-2xl font-bold text-orange-600">
                               {rutinaForm.watch("diasPorSemana") || 0}/7
                             </div>
                             <div className="text-gray-600">Días activos</div>
@@ -1257,7 +1290,7 @@ export default function TrainerRoutines() {
                           </div>
                           <div className="flex items-center gap-2">
                             <Calendar className="w-4 h-4" />
-                            <span>{selectedRoutine.duracionSemanas} semanas</span>
+                            <span>{selectedRoutine.duracionDias || 15} días</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Activity className="w-4 h-4" />

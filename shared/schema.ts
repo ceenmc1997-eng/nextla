@@ -174,6 +174,7 @@ export const rutinas = pgTable("rutinas", {
   objetivo: text("objetivo").notNull(), // "fuerza", "hipertrofia", "resistencia", "perdida_peso", "general"
   nivelDificultad: text("nivel_dificultad").notNull(), // "principiante", "intermedio", "avanzado"
   duracionSemanas: integer("duracion_semanas").default(4),
+  duracionDias: integer("duracion_dias").default(15), // 15 o 30 días
   diasPorSemana: integer("dias_por_semana").default(3),
   tiempoEstimado: integer("tiempo_estimado"), // en minutos
   equipoNecesario: json("equipo_necesario").$type<string[]>().default([]),
@@ -361,6 +362,9 @@ export const insertRutinaSchema = createInsertSchema(rutinas).omit({
     errorMap: () => ({ message: "Nivel de dificultad inválido" })
   }),
   duracionSemanas: z.number().min(1).max(52).default(4),
+  duracionDias: z.number().refine((val) => val === 15 || val === 30, {
+    message: "La duración debe ser 15 o 30 días"
+  }).default(15),
   diasPorSemana: z.number().min(1).max(7).default(3),
   tiempoEstimado: z.number().min(15).max(300).optional(),
   equipoNecesario: z.array(z.string()).default([]),
@@ -368,7 +372,7 @@ export const insertRutinaSchema = createInsertSchema(rutinas).omit({
   creadoPor: z.number().min(1, "ID de creador inválido"),
   ejercicios: z.array(z.object({
     ejercicioId: z.number().min(1),
-    dia: z.number().min(1).max(7),
+    dia: z.number().min(1).max(30), // Cambiado a 30 días máximo
     orden: z.number().min(1),
     series: z.number().min(1).max(10),
     repeticiones: z.string().min(1, "Las repeticiones son requeridas"),

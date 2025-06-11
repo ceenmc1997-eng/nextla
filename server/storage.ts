@@ -738,7 +738,6 @@ export class MemStorage implements IStorage {
       metadata: insertNotificacion.metadata ?? null,
       createdAt: new Date()
     };
-
     this.notificaciones.set(notificacion.id, notificacion.id);
     return notificacion;
   }
@@ -1253,6 +1252,11 @@ export class MemStorage implements IStorage {
         throw new Error("El ID del creador es requerido");
       }
 
+      // Asegurar que duracionDias esté presente y sea válido
+      if (!rutinaData.duracionDias) {
+        rutinaData.duracionDias = 15;
+      }
+
       const id = this.currentRutinaId++;
       const rutina = {
         id,
@@ -1268,7 +1272,8 @@ export class MemStorage implements IStorage {
         creadoPor: rutinaData.creadoPor,
         ejercicios: rutinaData.ejercicios || [],
         activa: true,
-        createdAt: new Date()
+        createdAt: new Date(),
+        duracionDias: rutinaData.duracionDias
       };
 
       this.rutinas.set(id, rutina);
@@ -1316,13 +1321,19 @@ export class MemStorage implements IStorage {
         throw new Error("El nombre de la rutina no puede estar vacío");
       }
 
+      // Asegurar que duracionDias sea válido si se proporciona
+      if (rutinaData.duracionDias && rutinaData.duracionDias !== 15 && rutinaData.duracionDias !== 30) {
+        throw new Error("La duración debe ser de 15 o 30 días");
+      }
+
       const updatedRutina = {
         ...rutina,
         ...rutinaData,
         nombre: rutinaData.nombre ? rutinaData.nombre.trim() : rutina.nombre,
         descripcion: rutinaData.descripcion !== undefined ? rutinaData.descripcion : rutina.descripcion,
         equipoNecesario: rutinaData.equipoNecesario !== undefined ? rutinaData.equipoNecesario : rutina.equipoNecesario,
-        ejercicios: rutinaData.ejercicios !== undefined ? rutinaData.ejercicios : rutina.ejercicios
+        ejercicios: rutinaData.ejercicios !== undefined ? rutinaData.ejercicios : rutina.ejercicios,
+        duracionDias: rutinaData.duracionDias !== undefined ? rutinaData.duracionDias : rutina.duracionDias
       };
 
       this.rutinas.set(id, updatedRutina);
@@ -1413,12 +1424,12 @@ export class MemStorage implements IStorage {
   async getRutinasAsignaciones() {
     try {
       const asignaciones = Array.from(this.rutinasAsignadas.values());
-      
+
       // Enriquecer con datos de usuario y rutina
       const asignacionesConDatos = asignaciones.map(asignacion => {
         const usuario = this.users.get(asignacion.usuarioId);
         const rutina = this.rutinas.get(asignacion.rutinaId);
-        
+
         return {
           ...asignacion,
           usuarioNombre: usuario?.nombre,
@@ -1447,7 +1458,7 @@ export class MemStorage implements IStorage {
       // Enriquecer con datos de rutina
       const rutinasUsuario = asignaciones.map(asignacion => {
         const rutina = this.rutinas.get(asignacion.rutinaId);
-        
+
         return {
           ...asignacion,
           rutina: rutina
@@ -1479,7 +1490,7 @@ export class MemStorage implements IStorage {
       asignacionToUpdate.activa = false;
       asignacionToUpdate.fechaDesasignacion = new Date();
       this.rutinasAsignadas.set(asignacionToUpdate.id, asignacionToUpdate);
-      
+
       console.log(`Rutina ${rutinaId} desasignada del usuario ${usuarioId}`);
       return asignacionToUpdate;
     } catch (error) {
