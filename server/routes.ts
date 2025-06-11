@@ -337,6 +337,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.put("/api/rutinas/:id", requireTrainer, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const rutinaData = insertRutinaSchema.parse({
+        ...req.body,
+        creadoPor: req.user.id
+      });
+      const rutina = await storage.updateRutina(id, rutinaData);
+      if (!rutina) {
+        return res.status(404).json({ message: "Rutina no encontrada" });
+      }
+      res.json(rutina);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Error al actualizar rutina" });
+      }
+    }
+  });
+
+  app.delete("/api/rutinas/:id", requireTrainer, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const rutina = await storage.deleteRutina(id);
+      if (!rutina) {
+        return res.status(404).json({ message: "Rutina no encontrada" });
+      }
+      res.json({ message: "Rutina eliminada correctamente" });
+    } catch (error) {
+      res.status(500).json({ message: "Error al eliminar rutina" });
+    }
+  });
+
   app.post("/api/rutinas/asignar", requireTrainer, async (req, res) => {
     try {
       const { usuarioId, rutinaId, fechaInicio, fechaFin } = req.body;

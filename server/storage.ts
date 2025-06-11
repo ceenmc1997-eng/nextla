@@ -41,6 +41,8 @@ export interface IStorage {
   getRutinas(): Promise<Rutina[]>;
   getRutina(id: number): Promise<Rutina | undefined>;
   createRutina(rutina: InsertRutina): Promise<Rutina>;
+  updateRutina(id: number, rutina: InsertRutina): Promise<Rutina | undefined>;
+  deleteRutina(id: number): Promise<Rutina | undefined>;
   getRutinasUsuario(usuarioId: number): Promise<any[]>;
   asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
 
