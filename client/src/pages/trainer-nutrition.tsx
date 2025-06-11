@@ -851,6 +851,23 @@ function WeeklyView({ selectedDiet }: { selectedDiet: any }) {
         })}
       </div>
 
+      {/* Notas adicionales del plan */}
+      {selectedDiet?.notasAdicionales && (
+        <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-4 sm:p-6 border border-amber-200 mb-4 sm:mb-6">
+          <h4 className="font-bold text-amber-900 mb-3 sm:mb-4 flex items-center gap-2 text-sm sm:text-base">
+            <div className="w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-r from-amber-500 to-orange-400 rounded-full flex items-center justify-center">
+              <span className="text-white text-xs font-bold">📝</span>
+            </div>
+            Notas Personalizadas del Plan
+          </h4>
+          <div className="bg-white rounded-lg p-3 sm:p-4 border border-amber-200">
+            <p className="text-amber-800 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+              {selectedDiet.notasAdicionales}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Mensaje cuando no hay días programados */}
       {diasSemana.filter((dia) => {
         const comidasDelDia = comidas.filter((c: any) => c.dia === dia.id);
@@ -1111,6 +1128,26 @@ function DetailedView({ selectedDiet }: { selectedDiet: any }) {
             );
           })}
       </div>
+
+      {/* Notas adicionales del plan en vista detallada */}
+      {selectedDiet?.notasAdicionales && (
+        <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-4 sm:p-6 border border-amber-200">
+          <h4 className="font-bold text-amber-900 mb-3 sm:mb-4 flex items-center gap-2 text-sm sm:text-base">
+            <div className="w-5 h-5 sm:w-6 sm:h-6 bg-gradient-to-r from-amber-500 to-orange-400 rounded-full flex items-center justify-center">
+              <span className="text-white text-xs font-bold">📝</span>
+            </div>
+            Notas Personalizadas del Entrenador
+          </h4>
+          <div className="bg-white rounded-lg p-3 sm:p-4 border border-amber-200">
+            <p className="text-amber-800 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+              {selectedDiet.notasAdicionales}
+            </p>
+          </div>
+          <div className="mt-3 text-xs text-amber-600 font-medium">
+            💡 Estas notas incluyen recomendaciones específicas sobre suplementos, horarios de comidas, pre/post entreno, etc.
+          </div>
+        </div>
+      )}
 
       {/* Resumen final profesional optimizado para móvil */}
       <div className="bg-gradient-to-br from-teal-50 to-blue-50 rounded-xl p-4 sm:p-6 border border-teal-200">
