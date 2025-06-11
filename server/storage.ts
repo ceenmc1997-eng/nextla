@@ -1156,7 +1156,7 @@ export class MemStorage implements IStorage {
       objetivoCaloriasdiarias: data.objetivoCaloriasdiarias !== undefined ? data.objetivoCaloriasdiarias : dieta.objetivoCaloriasdiarias,
       duracionDias: data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias,
       comidas: data.comidas !== undefined ? data.comidas : dieta.comidas,
-      notasAdicionales: data.notasAdicionales !== undefined ? (data.notasAdicionales?.trim() || "") : dieta.notasAdicionales
+      notasAdicionales: data.notasAdicionales !== undefined ? data.notasAdicionales : dieta.notasAdicionales
     };
 
     this.dietas.set(dietaId, updatedDieta);

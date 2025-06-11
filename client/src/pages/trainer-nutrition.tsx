@@ -2663,6 +2663,7 @@ export default function TrainerNutrition() {
       console.log("- Nombre:", diet.nombre);
       console.log("- Descripción:", diet.descripcion);
       console.log("- Notas adicionales:", diet.notasAdicionales);
+      console.log("- Valor del formulario después de cargar:", dietForm.getValues());
 
       // Cargar plan semanal existente
       const newPlan = new Map();
