@@ -2091,6 +2091,7 @@ export default function TrainerNutrition() {
           descripcion: data.descripcion,
           objetivoCaloriasdiarias: data.objetivoCaloriasdiarias,
           duracionDias: data.duracionDias,
+          notasAdicionales: data.notasAdicionales,
           comidas: data.comidas
         })
       });
