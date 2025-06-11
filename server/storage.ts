@@ -1513,7 +1513,7 @@ export class MemStorage implements IStorage {
   async getDietasAsignaciones(): Promise<any[]> {
     const asignaciones = Array.from(this.dietasAsignadas.values());
     console.log(`Total asignaciones en storage: ${asignaciones.length}`);
-    
+
     const asignacionesConDatos = asignaciones.map(asignacion => {
       const usuario = this.users.get(asignacion.usuarioId);
       const dieta = this.dietas.get(asignacion.dietaId);
@@ -1528,7 +1528,7 @@ export class MemStorage implements IStorage {
         duracionDias: dieta?.duracionDias
       };
     });
-    
+
     console.log(`Asignaciones con datos: ${asignacionesConDatos.length}`);
     return asignacionesConDatos;
   }
