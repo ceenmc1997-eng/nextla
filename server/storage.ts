@@ -1,10 +1,9 @@
 import { 
-  users, categorias, ejercicios, rutinas, rutinaAsignada, dietas, dietaAsignada, dietaCompletada, 
-  progreso, mensajes, rutinaCompletada, calendarioEventos, notificaciones, sesionesUsuario,
-  type User, type InsertUser, type Categoria, type InsertCategoria,
-  type Ejercicio, type InsertEjercicio, type Rutina, type InsertRutina, 
+  users, dietas, dietaAsignada, dietaCompletada, 
+  progreso, mensajes, calendarioEventos, notificaciones, sesionesUsuario,
+  type User, type InsertUser,
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
-  type Mensaje, type InsertMensaje, type DietaCompletada, type RutinaCompletada, type CalendarioEvento,
+  type Mensaje, type InsertMensaje, type DietaCompletada, type CalendarioEvento,
   type Notificacion, type InsertNotificacion, type SesionUsuario
 } from "@shared/schema";
 import session from "express-session";
@@ -23,26 +22,7 @@ export interface IStorage {
   updateUser(id: number, data: Partial<User>): Promise<User>;
   getUsuarios(): Promise<User[]>;
 
-  // Categorías
-  getCategorias(): Promise<Categoria[]>;
-  getCategoria(id: number): Promise<Categoria | undefined>;
-  createCategoria(categoria: InsertCategoria): Promise<Categoria>;
-  updateCategoria(id: number, categoria: InsertCategoria): Promise<Categoria | undefined>;
-  deleteCategoria(id: number): Promise<Categoria | undefined>;
 
-  // Ejercicios
-  getEjercicios(filters?: { parteCuerpo?: string; dificultad?: string; equipamiento?: string }): Promise<Ejercicio[]>;
-  getEjercicio(id: number): Promise<Ejercicio | undefined>;
-  createEjercicio(ejercicio: InsertEjercicio): Promise<Ejercicio>;
-  updateEjercicio(id: number, ejercicio: InsertEjercicio): Promise<Ejercicio | undefined>;
-  deleteEjercicio(id: number): Promise<Ejercicio | undefined>;
-
-  // Rutinas
-  getRutinas(): Promise<Rutina[]>;
-  getRutina(id: number): Promise<Rutina | undefined>;
-  createRutina(rutina: InsertRutina): Promise<Rutina>;
-  getRutinasUsuario(usuarioId: number): Promise<any[]>;
-  asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
 
   // Dietas
   getDietas(): Promise<Dieta[]>;

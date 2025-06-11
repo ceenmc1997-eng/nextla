@@ -7,7 +7,7 @@ import fs from "fs";
 import ffmpeg from "fluent-ffmpeg";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
-import { insertCategoriaSchema, insertEjercicioSchema, insertRutinaSchema, insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
+import { insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -214,78 +214,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Rutas de ejercicios
-  app.get("/api/ejercicios", requireAuth, async (req, res) => {
-    try {
-      const { parteCuerpo, dificultad, equipamiento } = req.query;
-      const ejercicios = await storage.getEjercicios({
-        parteCuerpo: parteCuerpo as string,
-        dificultad: dificultad as string,
-        equipamiento: equipamiento as string
-      });
-      res.json(ejercicios);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener ejercicios" });
-    }
-  });
 
-  app.get("/api/ejercicios/:id", requireAuth, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const ejercicio = await storage.getEjercicio(id);
-      if (!ejercicio) {
-        return res.status(404).json({ message: "Ejercicio no encontrado" });
-      }
-      res.json(ejercicio);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener ejercicio" });
-    }
-  });
-
-  app.post("/api/ejercicios", requireTrainer, async (req, res) => {
-    try {
-      const ejercicioData = insertEjercicioSchema.parse(req.body);
-      const ejercicio = await storage.createEjercicio(ejercicioData);
-      res.status(201).json(ejercicio);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
-      } else {
-        res.status(500).json({ message: "Error al crear ejercicio" });
-      }
-    }
-  });
-
-  app.put("/api/ejercicios/:id", requireTrainer, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const ejercicioData = insertEjercicioSchema.parse(req.body);
-      const ejercicio = await storage.updateEjercicio(id, ejercicioData);
-      if (!ejercicio) {
-        return res.status(404).json({ message: "Ejercicio no encontrado" });
-      }
-      res.json(ejercicio);
-    } catch (error) {
-      if (error instanceof z.ZodError) {
-        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
-      } else {
-        res.status(500).json({ message: "Error al actualizar ejercicio" });
-      }
-    }
-  });
-
-  app.delete("/api/ejercicios/:id", requireTrainer, async (req, res) => {
-    try {
-      const id = parseInt(req.params.id);
-      const ejercicio = await storage.deleteEjercicio(id);
-      if (!ejercicio) {
-        return res.status(404).json({ message: "Ejercicio no encontrado" });
-      }
-      res.json({ message: "Ejercicio eliminado correctamente" });
-    } catch (error) {
-      res.status(500).json({ message: "Error al eliminar ejercicio" });
-    }
-  });
 
   // Rutas de rutinas
   app.get("/api/rutinas", requireAuth, async (req, res) => {

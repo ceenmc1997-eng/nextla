@@ -23,73 +23,7 @@ export const users = pgTable("users", {
   registroCompleto: boolean("registro_completo").default(false)
 });
 
-export const categorias = pgTable("categorias", {
-  id: serial("id").primaryKey(),
-  nombre: text("nombre").notNull().unique(),
-  descripcion: text("descripcion"),
-  icono: text("icono").notNull(), // emoji icon
-  imagenUrl: text("imagen_url"), // custom uploaded image
-  color: text("color").notNull().default("bg-gray-100 text-gray-800"),
-  activa: boolean("activa").default(true),
-  createdAt: timestamp("created_at").defaultNow()
-});
 
-export const ejercicios = pgTable("ejercicios", {
-  id: serial("id").primaryKey(),
-  nombre: text("nombre").notNull(),
-  descripcion: text("descripcion"),
-  instrucciones: text("instrucciones"),
-  categoriaId: integer("categoria_id").references(() => categorias.id).notNull(),
-  parteCuerpo: text("parte_cuerpo").notNull(), // "pecho", "espalda", "hombros", "brazos", "piernas", "core", "cardio"
-  dificultad: text("dificultad").notNull(), // "principiante", "intermedio", "avanzado"
-  equipamiento: text("equipamiento"), // "casa", "gimnasio", "ambos"
-  duracion: integer("duracion"), // en segundos
-  repeticiones: integer("repeticiones"),
-  series: integer("series"),
-  descanso: integer("descanso"), // en segundos
-  imagenUrl: text("imagen_url"),
-  videoUrl: text("video_url"),
-  calorias: integer("calorias"),
-  createdAt: timestamp("created_at").defaultNow()
-});
-
-export const rutinas = pgTable("rutinas", {
-  id: serial("id").primaryKey(),
-  nombre: text("nombre").notNull(),
-  descripcion: text("descripcion"),
-  dificultad: text("dificultad").notNull(),
-  tiempoEstimado: integer("tiempo_estimado").default(60), // en minutos
-  imagenUrl: text("imagen_url"),
-  creadoPor: integer("creado_por").references(() => users.id),
-  esPublica: boolean("es_publica").default(false),
-  ejercicios: json("ejercicios").$type<Array<{
-    ejercicioId: number;
-    orden: number;
-    series: number;
-    repeticiones: number;
-    duracion: number;
-    descanso: number;
-  }>>(),
-  createdAt: timestamp("created_at").defaultNow()
-});
-
-export const rutinaAsignada = pgTable("rutina_asignada", {
-  id: serial("id").primaryKey(),
-  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
-  rutinaId: integer("rutina_id").references(() => rutinas.id).notNull(),
-  entrenadorId: integer("entrenador_id").references(() => users.id).notNull(),
-  fechaAsignacion: timestamp("fecha_asignacion").defaultNow(),
-  fechaInicio: timestamp("fecha_inicio"),
-  fechaFin: timestamp("fecha_fin"),
-  completada: boolean("completada").default(false),
-  progreso: json("progreso").$type<Array<{
-    fecha: string;
-    ejercicioId: number;
-    completado: boolean;
-    tiempo: number;
-    notas: string;
-  }>>()
-});
 
 export const dietas = pgTable("dietas", {
   id: serial("id").primaryKey(),
@@ -229,20 +163,7 @@ export const extendedUserSchema = insertUserSchema.extend({
   entrenamientosPorSemana: z.number().min(1).max(7)
 });
 
-export const insertCategoriaSchema = createInsertSchema(categorias).omit({
-  id: true,
-  createdAt: true
-});
 
-export const insertEjercicioSchema = createInsertSchema(ejercicios).omit({
-  id: true,
-  createdAt: true
-});
-
-export const insertRutinaSchema = createInsertSchema(rutinas).omit({
-  id: true,
-  createdAt: true
-});
 
 export const insertDietaSchema = createInsertSchema(dietas).omit({
   id: true,
@@ -338,14 +259,7 @@ export type ExtendedUser = z.infer<typeof extendedUserSchema>;
 export type LoginData = z.infer<typeof loginSchema>;
 export type RegisterData = z.infer<typeof registerSchema>;
 
-export type Categoria = typeof categorias.$inferSelect;
-export type InsertCategoria = z.infer<typeof insertCategoriaSchema>;
 
-export type Ejercicio = typeof ejercicios.$inferSelect;
-export type InsertEjercicio = z.infer<typeof insertEjercicioSchema>;
-
-export type Rutina = typeof rutinas.$inferSelect;
-export type InsertRutina = z.infer<typeof insertRutinaSchema>;
 
 export type Dieta = typeof dietas.$inferSelect;
 export type InsertDieta = z.infer<typeof insertDietaSchema>;
@@ -359,8 +273,7 @@ export type InsertMensaje = z.infer<typeof insertMensajeSchema>;
 export type DietaCompletada = typeof dietaCompletada.$inferSelect;
 export type InsertDietaCompletada = z.infer<typeof insertDietaCompletadaSchema>;
 
-export type RutinaCompletada = typeof rutinaCompletada.$inferSelect;
-export type InsertRutinaCompletada = z.infer<typeof insertRutinaCompletadaSchema>;
+
 
 export type CalendarioEvento = typeof calendarioEventos.$inferSelect;
 
