@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
@@ -595,12 +594,12 @@ export default function TrainerRoutines() {
             {/* Tab de Asignaciones */}
             <TabsContent value="assignments" className="space-y-4">
               <h2 className="text-lg font-semibold">Rutinas Asignadas</h2>
-              
+
               <div className="grid gap-4">
                 {asignaciones.filter((a: any) => a.activa).map((asignacion: any) => {
                   const usuario = usuarios.find((u: any) => u.id === asignacion.usuarioId);
                   const rutina = rutinas.find((r: any) => r.id === asignacion.rutinaId);
-                  
+
                   return (
                     <Card key={asignacion.id}>
                       <CardContent className="p-4">
@@ -695,7 +694,7 @@ export default function TrainerRoutines() {
                       createEjercicioMutation.mutate(data);
                     }
                   })} className="space-y-6">
-                    
+
                     {/* Información básica */}
                     <div className="space-y-4">
                       <div className="border-l-4 border-blue-500 pl-4">
@@ -775,7 +774,7 @@ export default function TrainerRoutines() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={ejercicioForm.control}
                           name="tipoEjercicio"
@@ -980,7 +979,7 @@ export default function TrainerRoutines() {
                       createRutinaMutation.mutate(data);
                     }
                   })} className="space-y-8">
-                    
+
                     {/* Información básica */}
                     <div className="space-y-4">
                       <div className="border-l-4 border-purple-500 pl-4">
@@ -1059,7 +1058,7 @@ export default function TrainerRoutines() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={rutinaForm.control}
                           name="nivelDificultad"
@@ -1114,7 +1113,7 @@ export default function TrainerRoutines() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={rutinaForm.control}
                           name="duracionSemanas"
@@ -1141,7 +1140,7 @@ export default function TrainerRoutines() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={rutinaForm.control}
                           name="diasPorSemana"
@@ -1168,7 +1167,7 @@ export default function TrainerRoutines() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={rutinaForm.control}
                           name="tiempoEstimado"
@@ -1270,19 +1269,19 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog para asignar rutina */}
+        {/* Dialog para asignar rutina con calendario */}
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:max-w-4xl sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:max-w-6xl sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
             <div className="flex flex-col sm:flex-row h-full w-full bg-white">
-              {/* Panel superior/izquierdo - Información de la rutina */}
-              <div className="w-full sm:w-2/5 bg-gradient-to-br from-green-600 via-blue-600 to-teal-700 p-4 pt-8 sm:p-8 sm:pt-8 text-white relative overflow-hidden flex-shrink-0">
+              {/* Panel izquierdo - Información de la rutina */}
+              <div className="w-full sm:w-1/3 bg-gradient-to-br from-green-600 via-blue-600 to-teal-700 p-4 pt-8 sm:p-8 sm:pt-8 text-white relative overflow-hidden flex-shrink-0">
                 <div className="relative z-10">
                   <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 sm:mb-6">
-                    <Users className="w-6 h-6 sm:w-8 sm:h-8" />
+                    <Calendar className="w-6 h-6 sm:w-8 sm:h-8" />
                   </div>
                   <h2 className="text-xl sm:text-2xl font-bold mb-2">Asignar Rutina</h2>
                   <h3 className="text-lg sm:text-xl font-medium mb-4 text-white/90 line-clamp-2">{selectedRoutine?.nombre}</h3>
-                  
+
                   {selectedRoutine && (
                     <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-8">
                       <div className="bg-white/10 rounded-xl p-3 sm:p-4 backdrop-blur-sm">
@@ -1303,10 +1302,6 @@ export default function TrainerRoutines() {
                           <div className="flex items-center gap-2">
                             <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
                             <span>{selectedRoutine.tiempoEstimado} min por sesión</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
-                            <span className="capitalize">{selectedRoutine.nivelDificultad}</span>
                           </div>
                         </div>
                       </div>
@@ -1398,12 +1393,12 @@ export default function TrainerRoutines() {
                               onCheckedChange={() => handleUserSelect(usuario.id)}
                               className="data-[state=checked]:bg-green-600 data-[state=checked]:border-green-600"
                             />
-                            
+
                             {/* Avatar placeholder */}
                             <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-semibold">
                               {usuario.nombre.charAt(0).toUpperCase()}
                             </div>
-                            
+
                             {/* Información del usuario */}
                             <div className="flex-1">
                               <div className="flex items-center justify-between">
@@ -1424,7 +1419,7 @@ export default function TrainerRoutines() {
                                     )}
                                   </div>
                                 </div>
-                                
+
                                 {/* Indicador de selección */}
                                 {isSelected && (
                                   <div className="flex items-center gap-2">
