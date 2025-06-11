@@ -489,9 +489,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Asignar dieta a usuario
-  app.post("/api/dietas/asignar", requireAuth, async (req, res) => {
+  app.post("/api/dietas/asignar", requireTrainer, async (req, res) => {
     try {
       const { usuarioId, dietaId, fechaInicio, fechaFin } = req.body;
+
+      // Validaciones
+      if (!usuarioId || !dietaId) {
+        return res.status(400).json({ message: "usuarioId y dietaId son requeridos" });
+      }
+
+      // Verificar que la dieta existe
+      const dieta = await storage.getDieta(dietaId);
+      if (!dieta) {
+        return res.status(404).json({ message: "Dieta no encontrada" });
+      }
+
+      // Verificar que el usuario existe y no es un entrenador
+      const usuario = await storage.getUser(usuarioId);
+      if (!usuario) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+      if (usuario.rol === "entrenador") {
+        return res.status(400).json({ message: "No se puede asignar dieta a un entrenador" });
+      }
+
+      // Verificar si ya existe una asignación activa
+      const asignacionExistente = await storage.getDietaAsignadaActiva(usuarioId, dietaId);
+      if (asignacionExistente) {
+        return res.status(409).json({ message: "El usuario ya tiene esta dieta asignada" });
+      }
 
       console.log(`Assigning diet ${dietaId} to user ${usuarioId} by trainer ${req.user.id}`);
 
@@ -508,14 +534,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         usuarioId: usuarioId,
         tipo: "dieta_asignada",
         titulo: "Nueva dieta asignada",
-        mensaje: `Tu entrenador te ha asignado un nuevo plan nutricional`,
+        mensaje: `Tu entrenador te ha asignado el plan nutricional "${dieta.nombre}"`,
         leida: false
       });
 
       res.status(201).json(asignacion);
     } catch (error) {
       console.error("Error assigning diet:", error);
-      res.status(500).json({ message: "Error al asignar dieta" });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "Error al asignar dieta" });
+      }
     }
   });
 

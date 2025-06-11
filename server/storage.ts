@@ -9,6 +9,7 @@ import {
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
+import { and, eq } from "drizzle-orm";
 
 const MemoryStore = createMemoryStore(session);
 
@@ -114,6 +115,8 @@ export interface IStorage {
   actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta>;
   getDietasAsignaciones(): Promise<any[]>;
   desasignarDieta(usuarioId: number, dietaId: number): Promise<any>;
+
+  getDietaAsignadaActiva(usuarioId: number, dietaId: number): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
@@ -796,7 +799,17 @@ export class MemStorage implements IStorage {
     return Array.from(this.dietasAsignadas.values()).filter(da => da.usuarioId === usuarioId);
   }
 
+  async getDietaAsignadaActiva(usuarioId: number, dietaId: number): Promise<any> {
+    return Array.from(this.dietasAsignadas.values()).find(da => da.usuarioId === usuarioId && da.dietaId === dietaId && da.activa === true);
+  }
+
   async asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
+    const existingAssignment = this.getDietaAsignadaActiva(data.usuarioId, data.dietaId);
+    if (existingAssignment) {
+      console.warn(`Dieta ${data.dietaId} ya asignada y activa para usuario ${data.usuarioId}. No se creará una nueva asignación.`);
+      return existingAssignment;
+    }
+
     const id = this.currentDietaAsignadaId++;
     const asignacion = {
       id,
