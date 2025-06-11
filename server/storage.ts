@@ -791,8 +791,7 @@ export class MemStorage implements IStorage {
       notasAdicionales: insertDieta.notasAdicionales || null
     };
 
-This update incorporates the `diaSemana` field in the `asignarRutina` method and also includes `getRutina` to fetch routine details.
-    this.dietas.set(id, dieta);
+This update incorporates the `diaSemana` field in the `dietas.set(id, dieta);
     return dieta;
   }
 
@@ -1092,11 +1091,11 @@ This update incorporates the `diaSemana` field in the `asignarRutina` method and
     return notificaciones;
   }
 
-  async createNotificacion(data: any): Promise<Notificacion> {
+  async createNotificacion(notificacion: InsertNotificacion): Promise<Notificacion> {
     const id = this.notificaciones.size + 1;
     const notificacion = {
       id,
-      ...data,
+      ...notificacion,
       createdAt: new Date()
     };
     this.notificaciones.set(id, notificacion);
@@ -1177,20 +1176,6 @@ This update incorporates the `diaSemana` field in the `asignarRutina` method and
     this.dietas.set(dietaId, updatedDieta);
     console.log("Dieta actualizada en storage:", updatedDieta);
     return updatedDieta;
-  }
-
-  async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
-    const notificacion: Notificacion = {
-      id: this.currentNotificacionId++,
-      ...insertNotificacion,
-      leida: insertNotificacion.leida ?? false,
-      accionUrl: insertNotificacion.accionUrl ?? null,
-      metadata: insertNotificacion.metadata ?? null,
-      createdAt: new Date()
-    };
-
-    this.notificaciones.set(notificacion.id, notificacion.id);
-    return notificacion;
   }
 
   async marcarNotificacionLeida(id: number, usuarioId: number): Promise<void> {
