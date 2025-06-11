@@ -249,10 +249,10 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
   createdAt: true
 }).extend({
   nombre: z.string().min(1, "El nombre es requerido").max(100, "El nombre es muy largo"),
-  descripcion: z.string().optional(),
+  descripcion: z.string().optional().nullable(),
   objetivoCaloriasdiarias: z.number().min(800, "Mínimo 800 calorías").max(5000, "Máximo 5000 calorías"),
   duracionDias: z.number().min(7).max(30).optional().default(15),
-  notasAdicionales: z.string().optional(),
+  notasAdicionales: z.string().optional().nullable(),
   creadoPor: z.number().min(1, "ID de creador inválido"),
   comidas: z.array(z.object({
     tipo: z.enum(["desayuno", "almuerzo", "merienda", "cena"], {

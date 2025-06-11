@@ -451,7 +451,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         descripcion: req.body.descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(req.body.objetivoCaloriasdiarias),
         duracionDias: parseInt(req.body.duracionDias) || 15, // Default a 15 si no viene
-        notasAdicionales: req.body.notasAdicionales?.trim() || "",
+        notasAdicionales: req.body.notasAdicionales ? req.body.notasAdicionales.trim() : null,
         comidas: comidas,
         creadoPor: req.user.id
       };
@@ -1702,7 +1702,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         descripcion: descripcion?.trim() || "",
         objetivoCaloriasdiarias: parseInt(objetivoCaloriasdiarias),
         duracionDias: duracionDias ? parseInt(duracionDias) : undefined,
-        notasAdicionales: notasAdicionales !== undefined ? (notasAdicionales?.trim() || "") : undefined,
+        notasAdicionales: notasAdicionales !== undefined ? (notasAdicionales ? notasAdicionales.trim() : null) : undefined,
         comidas: comidasParsed
       };
 

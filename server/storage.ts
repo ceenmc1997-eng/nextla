@@ -110,6 +110,8 @@ export interface IStorage {
 
   desactivarDietaAsignada(asignacionId: number): Promise<any>;
   activarDietaAsignada(asignacionId: number): Promise<any>;
+
+  actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta>;
 }
 
 export class MemStorage implements IStorage {
@@ -780,7 +782,8 @@ export class MemStorage implements IStorage {
       objetivoCaloriasdiarias: insertDieta.objetivoCaloriasdiarias,
       creadoPor: insertDieta.creadoPor,
       comidas: insertDieta.comidas,
-      createdAt: new Date()
+      createdAt: new Date(),
+      notasAdicionales: insertDieta.notasAdicionales || null
     };
 
     this.dietas.set(id, dieta);
