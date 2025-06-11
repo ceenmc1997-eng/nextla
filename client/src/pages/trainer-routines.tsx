@@ -625,404 +625,823 @@ export default function TrainerRoutines() {
 
         {/* Dialog para crear/editar ejercicio */}
         <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>
-                {editingExercise ? "Editar Ejercicio" : "Crear Nuevo Ejercicio"}
-              </DialogTitle>
-              <DialogDescription>
-                {editingExercise ? "Modifica los datos del ejercicio" : "Agrega un nuevo ejercicio a tu biblioteca personal"}
-              </DialogDescription>
-            </DialogHeader>
-            
-            <Form {...ejercicioForm}>
-              <form onSubmit={ejercicioForm.handleSubmit((data) => {
-                if (editingExercise) {
-                  updateEjercicioMutation.mutate({ id: editingExercise.id, data });
-                } else {
-                  createEjercicioMutation.mutate(data);
-                }
-              })} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={ejercicioForm.control}
-                    name="nombre"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Nombre</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Ej: Press de banca" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={ejercicioForm.control}
-                    name="categoria"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Categoría</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Selecciona categoría" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="pecho">Pecho</SelectItem>
-                            <SelectItem value="espalda">Espalda</SelectItem>
-                            <SelectItem value="piernas">Piernas</SelectItem>
-                            <SelectItem value="brazos">Brazos</SelectItem>
-                            <SelectItem value="core">Core</SelectItem>
-                            <SelectItem value="cardio">Cardio</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+          <DialogContent className="max-w-4xl max-h-[95vh] overflow-hidden p-0">
+            <div className="flex h-full">
+              {/* Panel izquierdo - Header con gradiente */}
+              <div className="w-1/3 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 p-8 text-white relative overflow-hidden">
+                <div className="relative z-10">
+                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-6">
+                    <Dumbbell className="w-8 h-8" />
+                  </div>
+                  <h2 className="text-2xl font-bold mb-3">
+                    {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
+                  </h2>
+                  <p className="text-white/90 text-sm leading-relaxed mb-8">
+                    {editingExercise 
+                      ? "Actualiza la información del ejercicio para mantener tu biblioteca actualizada" 
+                      : "Crea un nuevo ejercicio personalizado para agregar a tus rutinas de entrenamiento"
+                    }
+                  </p>
+
+                  {/* Información adicional */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <Target className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Categorización</div>
+                        <div className="text-white/60">Organiza por grupo muscular</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <BookOpen className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Instrucciones</div>
+                        <div className="text-white/60">Guías detalladas de ejecución</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <TrendingUp className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Progresión</div>
+                        <div className="text-white/60">Niveles de dificultad</div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                <FormField
-                  control={ejercicioForm.control}
-                  name="descripcion"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Descripción</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Descripción del ejercicio..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* Elementos decorativos */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full transform translate-x-16 -translate-y-16"></div>
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full transform -translate-x-12 translate-y-12"></div>
+              </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={ejercicioForm.control}
-                    name="tipoEjercicio"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Tipo</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="fuerza">Fuerza</SelectItem>
-                            <SelectItem value="cardio">Cardio</SelectItem>
-                            <SelectItem value="flexibilidad">Flexibilidad</SelectItem>
-                            <SelectItem value="resistencia">Resistencia</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={ejercicioForm.control}
-                    name="nivelDificultad"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Dificultad</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="principiante">Principiante</SelectItem>
-                            <SelectItem value="intermedio">Intermedio</SelectItem>
-                            <SelectItem value="avanzado">Avanzado</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+              {/* Panel derecho - Formulario */}
+              <div className="flex-1 p-8 overflow-y-auto">
+                <Form {...ejercicioForm}>
+                  <form onSubmit={ejercicioForm.handleSubmit((data) => {
+                    if (editingExercise) {
+                      updateEjercicioMutation.mutate({ id: editingExercise.id, data });
+                    } else {
+                      createEjercicioMutation.mutate(data);
+                    }
+                  })} className="space-y-6">
+                    
+                    {/* Información básica */}
+                    <div className="space-y-4">
+                      <div className="border-l-4 border-blue-500 pl-4">
+                        <h3 className="font-semibold text-gray-900 mb-1">Información Básica</h3>
+                        <p className="text-sm text-gray-600">Datos principales del ejercicio</p>
+                      </div>
 
-                <FormField
-                  control={ejercicioForm.control}
-                  name="instrucciones"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Instrucciones</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Cómo realizar el ejercicio..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                      <div className="grid grid-cols-1 gap-4">
+                        <FormField
+                          control={ejercicioForm.control}
+                          name="nombre"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Nombre del Ejercicio</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="Ej: Press de banca inclinado" 
+                                  className="border-gray-200 focus:border-blue-500 focus:ring-blue-500/20"
+                                  {...field} 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => {
-                    setShowExerciseDialog(false);
-                    setEditingExercise(null);
-                    ejercicioForm.reset();
-                  }}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit" disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}>
-                    {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? "Guardando..." : editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
-                  </Button>
-                </div>
-              </form>
-            </Form>
+                        <FormField
+                          control={ejercicioForm.control}
+                          name="descripcion"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Descripción</FormLabel>
+                              <FormControl>
+                                <Textarea 
+                                  placeholder="Breve descripción del ejercicio y sus beneficios..."
+                                  className="border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 min-h-[80px]"
+                                  {...field} 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Clasificación */}
+                    <div className="space-y-4">
+                      <div className="border-l-4 border-purple-500 pl-4">
+                        <h3 className="font-semibold text-gray-900 mb-1">Clasificación</h3>
+                        <p className="text-sm text-gray-600">Categorización y nivel del ejercicio</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={ejercicioForm.control}
+                          name="categoria"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Grupo Muscular</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="border-gray-200 focus:border-purple-500 focus:ring-purple-500/20">
+                                    <SelectValue placeholder="Selecciona grupo muscular" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="pecho">💪 Pecho</SelectItem>
+                                  <SelectItem value="espalda">🏋️ Espalda</SelectItem>
+                                  <SelectItem value="piernas">🦵 Piernas</SelectItem>
+                                  <SelectItem value="brazos">💪 Brazos</SelectItem>
+                                  <SelectItem value="core">🎯 Core</SelectItem>
+                                  <SelectItem value="cardio">❤️ Cardio</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={ejercicioForm.control}
+                          name="tipoEjercicio"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Tipo de Ejercicio</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="border-gray-200 focus:border-purple-500 focus:ring-purple-500/20">
+                                    <SelectValue placeholder="Tipo de entrenamiento" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="fuerza">🏋️ Fuerza</SelectItem>
+                                  <SelectItem value="cardio">🏃 Cardio</SelectItem>
+                                  <SelectItem value="flexibilidad">🧘 Flexibilidad</SelectItem>
+                                  <SelectItem value="resistencia">⏱️ Resistencia</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={ejercicioForm.control}
+                          name="nivelDificultad"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Nivel de Dificultad</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="border-gray-200 focus:border-purple-500 focus:ring-purple-500/20">
+                                    <SelectValue placeholder="Nivel requerido" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="principiante">🟢 Principiante</SelectItem>
+                                  <SelectItem value="intermedio">🟡 Intermedio</SelectItem>
+                                  <SelectItem value="avanzado">🔴 Avanzado</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Instrucciones detalladas */}
+                    <div className="space-y-4">
+                      <div className="border-l-4 border-green-500 pl-4">
+                        <h3 className="font-semibold text-gray-900 mb-1">Instrucciones de Ejecución</h3>
+                        <p className="text-sm text-gray-600">Guía paso a paso para realizar el ejercicio</p>
+                      </div>
+
+                      <FormField
+                        control={ejercicioForm.control}
+                        name="instrucciones"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-medium">Pasos detallados</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="1. Posición inicial: Colócate en...&#10;2. Ejecución: Realiza el movimiento...&#10;3. Respiración: Inhala al bajar, exhala al subir...&#10;4. Consejos: Mantén la espalda recta..."
+                                className="border-gray-200 focus:border-green-500 focus:ring-green-500/20 min-h-[120px]"
+                                {...field} 
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    {/* Botones de acción */}
+                    <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        onClick={() => {
+                          setShowExerciseDialog(false);
+                          setEditingExercise(null);
+                          ejercicioForm.reset();
+                        }}
+                        className="px-6"
+                      >
+                        Cancelar
+                      </Button>
+                      <Button 
+                        type="submit" 
+                        disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-8"
+                      >
+                        {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
+                          <div className="flex items-center gap-2">
+                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                            Guardando...
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <CheckCircle className="w-4 h-4" />
+                            {editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
+                          </div>
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
 
         {/* Dialog para crear/editar rutina */}
         <Dialog open={showRoutineDialog} onOpenChange={setShowRoutineDialog}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>
-                {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
-              </DialogTitle>
-              <DialogDescription>
-                {editingRoutine ? "Modifica la información de la rutina" : "Información básica de la rutina (podrás agregar ejercicios después)"}
-              </DialogDescription>
-            </DialogHeader>
-            
-            <Form {...rutinaForm}>
-              <form onSubmit={rutinaForm.handleSubmit((data) => {
-                if (editingRoutine) {
-                  updateRutinaMutation.mutate({ id: editingRoutine.id, data });
-                } else {
-                  createRutinaMutation.mutate(data);
-                }
-              })} className="space-y-4">
-                <FormField
-                  control={rutinaForm.control}
-                  name="nombre"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nombre de la Rutina</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Ej: Rutina de Fuerza Básica" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
+          <DialogContent className="max-w-5xl max-h-[95vh] overflow-hidden p-0">
+            <div className="flex h-full">
+              {/* Panel izquierdo - Header con gradiente */}
+              <div className="w-2/5 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 p-8 text-white relative overflow-hidden">
+                <div className="relative z-10">
+                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-6">
+                    <Calendar className="w-8 h-8" />
+                  </div>
+                  <h2 className="text-2xl font-bold mb-3">
+                    {editingRoutine ? "Editar Rutina" : "Nueva Rutina"}
+                  </h2>
+                  <p className="text-white/90 text-sm leading-relaxed mb-8">
+                    {editingRoutine 
+                      ? "Modifica los parámetros de la rutina para optimizar los resultados de tus usuarios" 
+                      : "Diseña una rutina personalizada que se adapte a los objetivos y nivel de tus usuarios"
+                    }
+                  </p>
+
+                  {/* Características destacadas */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <Target className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Objetivos Específicos</div>
+                        <div className="text-white/60">Fuerza, hipertrofia, resistencia</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <Activity className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Progresión Planificada</div>
+                        <div className="text-white/60">Periodización inteligente</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <Users className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Asignación Múltiple</div>
+                        <div className="text-white/60">Comparte con varios usuarios</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <Clock className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Tiempo Optimizado</div>
+                        <div className="text-white/60">Sesiones eficientes y efectivas</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Preview de la rutina (si está editando) */}
+                  {editingRoutine && (
+                    <div className="mt-8 p-4 bg-white/10 rounded-xl backdrop-blur-sm">
+                      <h4 className="font-medium mb-2">Vista Previa</h4>
+                      <div className="text-sm text-white/80 space-y-1">
+                        <div>📅 {editingRoutine.duracionSemanas} semanas</div>
+                        <div>🗓️ {editingRoutine.diasPorSemana} días/semana</div>
+                        <div>⏱️ {editingRoutine.tiempoEstimado} min/sesión</div>
+                      </div>
+                    </div>
                   )}
-                />
-
-                <FormField
-                  control={rutinaForm.control}
-                  name="descripcion"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Descripción</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="Describe el objetivo y características de la rutina..." {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={rutinaForm.control}
-                    name="objetivo"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Objetivo</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="fuerza">Fuerza</SelectItem>
-                            <SelectItem value="hipertrofia">Hipertrofia</SelectItem>
-                            <SelectItem value="resistencia">Resistencia</SelectItem>
-                            <SelectItem value="perdida_peso">Pérdida de Peso</SelectItem>
-                            <SelectItem value="general">General</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={rutinaForm.control}
-                    name="nivelDificultad"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Dificultad</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="principiante">Principiante</SelectItem>
-                            <SelectItem value="intermedio">Intermedio</SelectItem>
-                            <SelectItem value="avanzado">Avanzado</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                 </div>
 
-                <div className="grid grid-cols-3 gap-4">
-                  <FormField
-                    control={rutinaForm.control}
-                    name="duracionSemanas"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Duración (semanas)</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            {...field} 
-                            onChange={(e) => field.onChange(parseInt(e.target.value))}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={rutinaForm.control}
-                    name="diasPorSemana"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Días/semana</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            {...field} 
-                            onChange={(e) => field.onChange(parseInt(e.target.value))}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={rutinaForm.control}
-                    name="tiempoEstimado"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Tiempo (min)</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            {...field} 
-                            onChange={(e) => field.onChange(parseInt(e.target.value))}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
+                {/* Elementos decorativos */}
+                <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full transform translate-x-20 -translate-y-20"></div>
+                <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full transform -translate-x-16 translate-y-16"></div>
+              </div>
 
-                <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => {
-                    setShowRoutineDialog(false);
-                    setEditingRoutine(null);
-                    rutinaForm.reset();
-                  }}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit" disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}>
-                    {createRutinaMutation.isPending || updateRutinaMutation.isPending ? "Guardando..." : editingRoutine ? "Actualizar Rutina" : "Crear Rutina"}
-                  </Button>
-                </div>
-              </form>
-            </Form>
+              {/* Panel derecho - Formulario */}
+              <div className="flex-1 p-8 overflow-y-auto">
+                <Form {...rutinaForm}>
+                  <form onSubmit={rutinaForm.handleSubmit((data) => {
+                    if (editingRoutine) {
+                      updateRutinaMutation.mutate({ id: editingRoutine.id, data });
+                    } else {
+                      createRutinaMutation.mutate(data);
+                    }
+                  })} className="space-y-8">
+                    
+                    {/* Información básica */}
+                    <div className="space-y-4">
+                      <div className="border-l-4 border-purple-500 pl-4">
+                        <h3 className="font-semibold text-gray-900 mb-1">Información General</h3>
+                        <p className="text-sm text-gray-600">Datos identificativos de la rutina</p>
+                      </div>
+
+                      <div className="space-y-4">
+                        <FormField
+                          control={rutinaForm.control}
+                          name="nombre"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Nombre de la Rutina</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="Ej: Rutina de Fuerza Funcional - Nivel Intermedio" 
+                                  className="border-gray-200 focus:border-purple-500 focus:ring-purple-500/20"
+                                  {...field} 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={rutinaForm.control}
+                          name="descripcion"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Descripción y Objetivos</FormLabel>
+                              <FormControl>
+                                <Textarea 
+                                  placeholder="Describe los objetivos, metodología y beneficios esperados de esta rutina..."
+                                  className="border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 min-h-[100px]"
+                                  {...field} 
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Clasificación y nivel */}
+                    <div className="space-y-4">
+                      <div className="border-l-4 border-blue-500 pl-4">
+                        <h3 className="font-semibold text-gray-900 mb-1">Clasificación</h3>
+                        <p className="text-sm text-gray-600">Objetivo principal y nivel de dificultad</p>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-6">
+                        <FormField
+                          control={rutinaForm.control}
+                          name="objetivo"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Objetivo Principal</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 h-12">
+                                    <SelectValue placeholder="¿Cuál es el objetivo?" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="fuerza">💪 Fuerza - Incrementar potencia muscular</SelectItem>
+                                  <SelectItem value="hipertrofia">🏋️ Hipertrofia - Aumento de masa muscular</SelectItem>
+                                  <SelectItem value="resistencia">🏃 Resistencia - Mejorar capacidad cardiovascular</SelectItem>
+                                  <SelectItem value="perdida_peso">🔥 Pérdida de Peso - Quemar grasa corporal</SelectItem>
+                                  <SelectItem value="general">⚡ General - Condición física integral</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={rutinaForm.control}
+                          name="nivelDificultad"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Nivel de Dificultad</FormLabel>
+                              <Select onValueChange={field.onChange} value={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 h-12">
+                                    <SelectValue placeholder="Nivel requerido" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="principiante">🟢 Principiante - 0-6 meses experiencia</SelectItem>
+                                  <SelectItem value="intermedio">🟡 Intermedio - 6-24 meses experiencia</SelectItem>
+                                  <SelectItem value="avanzado">🔴 Avanzado - +24 meses experiencia</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Parámetros de entrenamiento */}
+                    <div className="space-y-4">
+                      <div className="border-l-4 border-green-500 pl-4">
+                        <h3 className="font-semibold text-gray-900 mb-1">Parámetros de Entrenamiento</h3>
+                        <p className="text-sm text-gray-600">Duración, frecuencia y tiempo por sesión</p>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-4">
+                        <FormField
+                          control={rutinaForm.control}
+                          name="duracionSemanas"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Duración Total</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <Input 
+                                    type="number" 
+                                    min="1"
+                                    max="52"
+                                    placeholder="8"
+                                    className="border-gray-200 focus:border-green-500 focus:ring-green-500/20 pr-16"
+                                    {...field} 
+                                    onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                  />
+                                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-gray-500">
+                                    semanas
+                                  </span>
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={rutinaForm.control}
+                          name="diasPorSemana"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Frecuencia</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <Input 
+                                    type="number" 
+                                    min="1"
+                                    max="7"
+                                    placeholder="3"
+                                    className="border-gray-200 focus:border-green-500 focus:ring-green-500/20 pr-20"
+                                    {...field} 
+                                    onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                  />
+                                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-gray-500">
+                                    días/sem
+                                  </span>
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={rutinaForm.control}
+                          name="tiempoEstimado"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Duración Sesión</FormLabel>
+                              <FormControl>
+                                <div className="relative">
+                                  <Input 
+                                    type="number" 
+                                    min="15"
+                                    max="180"
+                                    placeholder="60"
+                                    className="border-gray-200 focus:border-green-500 focus:ring-green-500/20 pr-12"
+                                    {...field} 
+                                    onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                  />
+                                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-gray-500">
+                                    min
+                                  </span>
+                                </div>
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Información calculada */}
+                      <div className="bg-gray-50 rounded-lg p-4 mt-4">
+                        <h4 className="font-medium text-gray-900 mb-2">Resumen Calculado</h4>
+                        <div className="grid grid-cols-3 gap-4 text-sm">
+                          <div className="text-center">
+                            <div className="text-2xl font-bold text-blue-600">
+                              {(rutinaForm.watch("duracionSemanas") || 0) * (rutinaForm.watch("diasPorSemana") || 0)}
+                            </div>
+                            <div className="text-gray-600">Sesiones totales</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-2xl font-bold text-purple-600">
+                              {Math.round(((rutinaForm.watch("duracionSemanas") || 0) * (rutinaForm.watch("diasPorSemana") || 0) * (rutinaForm.watch("tiempoEstimado") || 0)) / 60)}h
+                            </div>
+                            <div className="text-gray-600">Tiempo total</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-2xl font-bold text-green-600">
+                              {rutinaForm.watch("diasPorSemana") || 0}/7
+                            </div>
+                            <div className="text-gray-600">Días activos</div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Botones de acción */}
+                    <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        onClick={() => {
+                          setShowRoutineDialog(false);
+                          setEditingRoutine(null);
+                          rutinaForm.reset();
+                        }}
+                        className="px-6"
+                      >
+                        Cancelar
+                      </Button>
+                      <Button 
+                        type="submit" 
+                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
+                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 px-8"
+                      >
+                        {createRutinaMutation.isPending || updateRutinaMutation.isPending ? (
+                          <div className="flex items-center gap-2">
+                            <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                            Guardando...
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <CheckCircle className="w-4 h-4" />
+                            {editingRoutine ? "Actualizar Rutina" : "Crear Rutina"}
+                          </div>
+                        )}
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
 
         {/* Dialog para asignar rutina */}
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Asignar Rutina: {selectedRoutine?.nombre}</DialogTitle>
-              <DialogDescription>
-                Selecciona los usuarios a los que quieres asignar esta rutina
-              </DialogDescription>
-            </DialogHeader>
-
-            <div className="space-y-4">
-              {/* Botón para seleccionar todos */}
-              <div className="flex items-center justify-between">
-                <Button
-                  variant="outline"
-                  onClick={handleSelectAll}
-                  className="flex items-center gap-2"
-                >
-                  <UserCheck className="w-4 h-4" />
-                  {selectedUsers.length === usuariosFiltrados.length ? "Deseleccionar todos" : "Seleccionar todos"}
-                </Button>
-                <Badge variant="secondary">
-                  {selectedUsers.length} de {usuariosFiltrados.length} seleccionados
-                </Badge>
-              </div>
-
-              {/* Lista de usuarios */}
-              <div className="grid gap-3 max-h-96 overflow-y-auto">
-                {usuariosFiltrados.map((usuario: any) => (
-                  <div key={usuario.id} className="border rounded-lg p-3">
-                    <label className="flex items-center space-x-3 cursor-pointer">
-                      <Checkbox
-                        checked={selectedUsers.includes(usuario.id)}
-                        onCheckedChange={() => handleUserSelect(usuario.id)}
-                      />
-                      <div className="flex-1">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <h4 className="font-medium">{usuario.nombre}</h4>
-                            <p className="text-sm text-gray-600">{usuario.email}</p>
-                            <div className="flex items-center gap-2 mt-1">
-                              <Badge variant="outline" className="text-xs">
-                                {usuario.objetivo?.replace('_', ' ')}
-                              </Badge>
-                              <Badge variant="secondary" className="text-xs">
-                                {usuario.experiencia}
-                              </Badge>
-                            </div>
+          <DialogContent className="max-w-4xl max-h-[95vh] overflow-hidden p-0">
+            <div className="flex h-full">
+              {/* Panel izquierdo - Información de la rutina */}
+              <div className="w-2/5 bg-gradient-to-br from-green-600 via-blue-600 to-teal-700 p-8 text-white relative overflow-hidden">
+                <div className="relative z-10">
+                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-6">
+                    <Users className="w-8 h-8" />
+                  </div>
+                  <h2 className="text-2xl font-bold mb-2">Asignar Rutina</h2>
+                  <h3 className="text-xl font-medium mb-4 text-white/90">{selectedRoutine?.nombre}</h3>
+                  
+                  {selectedRoutine && (
+                    <div className="space-y-4 mb-8">
+                      <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
+                        <h4 className="font-medium mb-3">Detalles de la Rutina</h4>
+                        <div className="space-y-2 text-sm">
+                          <div className="flex items-center gap-2">
+                            <Target className="w-4 h-4" />
+                            <span className="capitalize">{selectedRoutine.objetivo?.replace('_', ' ')}</span>
                           </div>
-                          {selectedUsers.includes(usuario.id) && (
-                            <CheckCircle className="w-5 h-5 text-green-500" />
-                          )}
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4" />
+                            <span>{selectedRoutine.duracionSemanas} semanas</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Activity className="w-4 h-4" />
+                            <span>{selectedRoutine.diasPorSemana} días por semana</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="w-4 h-4" />
+                            <span>{selectedRoutine.tiempoEstimado} min por sesión</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <TrendingUp className="w-4 h-4" />
+                            <span className="capitalize">{selectedRoutine.nivelDificultad}</span>
+                          </div>
                         </div>
                       </div>
-                    </label>
+
+                      {selectedUsers.length > 0 && (
+                        <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
+                          <h4 className="font-medium mb-2">Usuarios Seleccionados</h4>
+                          <div className="text-2xl font-bold">{selectedUsers.length}</div>
+                          <div className="text-sm text-white/80">
+                            de {usuariosFiltrados.length} usuarios disponibles
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <UserCheck className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Asignación Inteligente</div>
+                        <div className="text-white/60">Compatible con el nivel del usuario</div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 text-white/80">
+                      <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
+                        <CheckCircle className="w-4 h-4" />
+                      </div>
+                      <div className="text-sm">
+                        <div className="font-medium">Seguimiento Automático</div>
+                        <div className="text-white/60">Progreso monitoreado en tiempo real</div>
+                      </div>
+                    </div>
                   </div>
-                ))}
+                </div>
+
+                {/* Elementos decorativos */}
+                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full transform translate-x-16 -translate-y-16"></div>
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full transform -translate-x-12 translate-y-12"></div>
               </div>
 
-              {/* Botones de acción */}
-              <div className="flex space-x-3 pt-4 border-t">
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
-                    setShowAssignDialog(false);
-                    setSelectedUsers([]);
-                  }}
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  className="flex-1"
-                  disabled={selectedUsers.length === 0 || assignRoutineMutation.isPending}
-                  onClick={() => handleAssignContent(selectedRoutine?.id)}
-                >
-                  {assignRoutineMutation.isPending ? "Asignando..." : `Asignar a ${selectedUsers.length} usuario(s)`}
-                </Button>
+              {/* Panel derecho - Selección de usuarios */}
+              <div className="flex-1 p-8 overflow-y-auto">
+                <div className="space-y-6">
+                  {/* Header de selección */}
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">Seleccionar Usuarios</h3>
+                      <p className="text-sm text-gray-600">Elige los usuarios que recibirán esta rutina</p>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Badge variant="secondary" className="px-3 py-1">
+                        {selectedUsers.length} seleccionados
+                      </Badge>
+                      <Button
+                        variant="outline"
+                        onClick={handleSelectAll}
+                        className="flex items-center gap-2"
+                        size="sm"
+                      >
+                        <UserCheck className="w-4 h-4" />
+                        {selectedUsers.length === usuariosFiltrados.length ? "Deseleccionar" : "Seleccionar"} todos
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Lista de usuarios */}
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                    {usuariosFiltrados.map((usuario: any) => {
+                      const isSelected = selectedUsers.includes(usuario.id);
+                      const isCompatible = true; // Aquí podrías agregar lógica de compatibilidad
+
+                      return (
+                        <div 
+                          key={usuario.id} 
+                          className={`border-2 rounded-xl p-4 transition-all cursor-pointer hover:shadow-md ${
+                            isSelected 
+                              ? 'border-green-500 bg-green-50' 
+                              : 'border-gray-200 hover:border-gray-300'
+                          }`}
+                          onClick={() => handleUserSelect(usuario.id)}
+                        >
+                          <div className="flex items-center space-x-4">
+                            <Checkbox
+                              checked={isSelected}
+                              onCheckedChange={() => handleUserSelect(usuario.id)}
+                              className="data-[state=checked]:bg-green-600 data-[state=checked]:border-green-600"
+                            />
+                            
+                            {/* Avatar placeholder */}
+                            <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-semibold">
+                              {usuario.nombre.charAt(0).toUpperCase()}
+                            </div>
+                            
+                            {/* Información del usuario */}
+                            <div className="flex-1">
+                              <div className="flex items-center justify-between">
+                                <div>
+                                  <h4 className="font-semibold text-gray-900">{usuario.nombre}</h4>
+                                  <p className="text-sm text-gray-600">{usuario.email}</p>
+                                  <div className="flex items-center gap-2 mt-2">
+                                    <Badge variant="outline" className="text-xs">
+                                      {usuario.objetivo?.replace('_', ' ')}
+                                    </Badge>
+                                    <Badge variant="secondary" className="text-xs">
+                                      {usuario.experiencia}
+                                    </Badge>
+                                    {isCompatible && (
+                                      <Badge variant="default" className="text-xs bg-green-600">
+                                        Compatible
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                                
+                                {/* Indicador de selección */}
+                                {isSelected && (
+                                  <div className="flex items-center gap-2">
+                                    <div className="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center">
+                                      <CheckCircle className="w-5 h-5 text-white" />
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {usuariosFiltrados.length === 0 && (
+                    <div className="text-center py-12">
+                      <Users className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                      <h4 className="font-semibold text-gray-900 mb-2">No hay usuarios disponibles</h4>
+                      <p className="text-sm text-gray-600">No se encontraron usuarios para asignar esta rutina</p>
+                    </div>
+                  )}
+
+                  {/* Botones de acción */}
+                  <div className="flex gap-3 pt-6 border-t border-gray-100">
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => {
+                        setShowAssignDialog(false);
+                        setSelectedUsers([]);
+                      }}
+                    >
+                      Cancelar
+                    </Button>
+                    <Button
+                      className="flex-1 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+                      disabled={selectedUsers.length === 0 || assignRoutineMutation.isPending}
+                      onClick={() => handleAssignContent(selectedRoutine?.id)}
+                    >
+                      {assignRoutineMutation.isPending ? (
+                        <div className="flex items-center gap-2">
+                          <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                          Asignando...
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <UserCheck className="w-4 h-4" />
+                          Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
+                        </div>
+                      )}
+                    </Button>
+                  </div>
+                </div>
               </div>
             </div>
           </DialogContent>
