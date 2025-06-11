@@ -8,6 +8,20 @@
       "when": 1748809605759,
       "tag": "0000_faulty_night_nurse",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1748883883171,
+      "tag": "0004_add_notas_adicionales",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7", 
+      "when": 1749000000000,
+      "tag": "0005_add_dia_semana_rutinas",
+      "breakpoints": true
     }
   ]
 }

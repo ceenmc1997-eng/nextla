@@ -339,16 +339,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/rutinas/asignar", requireTrainer, async (req, res) => {
     try {
-      const { usuarioId, rutinaId, fechaInicio, fechaFin } = req.body;
+      const { usuarioId, rutinaId, diaSemana, fechaInicio, fechaFin } = req.body;
+      
+      // Validaciones
+      if (!usuarioId || !rutinaId || !diaSemana) {
+        return res.status(400).json({ message: "usuarioId, rutinaId y diaSemana son requeridos" });
+      }
+
+      // Verificar que la rutina existe
+      const rutina = await storage.getRutina(rutinaId);
+      if (!rutina) {
+        return res.status(404).json({ message: "Rutina no encontrada" });
+      }
+
+      // Verificar que el usuario existe y no es un entrenador
+      const usuario = await storage.getUser(usuarioId);
+      if (!usuario) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+      if (usuario.rol === "entrenador") {
+        return res.status(400).json({ message: "No se puede asignar rutina a un entrenador" });
+      }
+
       const asignacion = await storage.asignarRutina({
         usuarioId,
         rutinaId,
         entrenadorId: req.user.id,
+        diaSemana,
         fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
         fechaFin: fechaFin ? new Date(fechaFin) : undefined
       });
+
+      // Crear notificación para el usuario
+      await storage.createNotificacion({
+        usuarioId: usuarioId,
+        tipo: "rutina_asignada",
+        titulo: "Nueva rutina asignada",
+        mensaje: `Tu entrenador te ha asignado la rutina "${rutina.nombre}" para ${diaSemana}`,
+        leida: false
+      });
+
       res.status(201).json(asignacion);
     } catch (error) {
+      console.error("Error assigning routine:", error);
       res.status(500).json({ message: "Error al asignar rutina" });
     }
   });

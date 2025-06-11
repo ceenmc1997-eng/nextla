@@ -78,9 +78,11 @@ export const rutinaAsignada = pgTable("rutina_asignada", {
   usuarioId: integer("usuario_id").references(() => users.id).notNull(),
   rutinaId: integer("rutina_id").references(() => rutinas.id).notNull(),
   entrenadorId: integer("entrenador_id").references(() => users.id).notNull(),
+  diaSemana: text("dia_semana").notNull(), // "lunes", "martes", etc.
   fechaAsignacion: timestamp("fecha_asignacion").defaultNow(),
   fechaInicio: timestamp("fecha_inicio"),
   fechaFin: timestamp("fecha_fin"),
+  activa: boolean("activa").default(true),
   completada: boolean("completada").default(false),
   progreso: json("progreso").$type<Array<{
     fecha: string;

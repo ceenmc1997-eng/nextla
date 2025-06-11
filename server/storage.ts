@@ -42,7 +42,7 @@ export interface IStorage {
   getRutina(id: number): Promise<Rutina | undefined>;
   createRutina(rutina: InsertRutina): Promise<Rutina>;
   getRutinasUsuario(usuarioId: number): Promise<any[]>;
-  asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
+  asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; diaSemana: string; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
 
   // Dietas
   getDietas(): Promise<Dieta[]>;
@@ -719,7 +719,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.rutinasAsignadas.values()).filter(ra => ra.usuarioId === usuarioId);
   }
 
-  async asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
+  async asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; diaSemana: string; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
     const id = this.currentRutinaAsignadaId++;
     const asignacion = {
       id,
@@ -791,6 +791,7 @@ export class MemStorage implements IStorage {
       notasAdicionales: insertDieta.notasAdicionales || null
     };
 
+This update incorporates the `diaSemana` field in the `asignarRutina` method and also includes `getRutina` to fetch routine details.
     this.dietas.set(id, dieta);
     return dieta;
   }
