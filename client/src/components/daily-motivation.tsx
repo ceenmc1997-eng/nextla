@@ -35,11 +35,7 @@ export default function DailyMotivation({ user, onStartWorkout }: DailyMotivatio
       return `¡Bienvenido, ${user.nombre.split(' ')[0]}!`;
     }
 
-    if (!stats || stats.entrenamientosCompletados === 0) {
-      return `Es hora de comenzar, ${user.nombre.split(' ')[0]}!`;
-    }
-
-    return `¡Excelente progreso, ${user.nombre.split(' ')[0]}!`;
+    return `¡Es hora de entrenar, ${user.nombre.split(' ')[0]}!`;
   };
 
   const getProgressDetails = () => {
@@ -47,11 +43,7 @@ export default function DailyMotivation({ user, onStartWorkout }: DailyMotivatio
       return "Tu entrenador aún no te ha asignado rutinas. ¡Pronto comenzarás tu viaje fitness!";
     }
 
-    if (!stats || stats.entrenamientosCompletados === 0) {
-      return "Tienes rutinas asignadas. ¡Es momento de comenzar!";
-    }
-
-    return `Has completado ${stats.entrenamientosCompletados} de ${stats.entrenamientosAsignados} entrenamientos esta semana`;
+    return "Tienes rutinas asignadas. ¡Es momento de comenzar tu entrenamiento!";
   };
 
   const hasAssignedWorkouts = rutinasAsignadas && rutinasAsignadas.length > 0;

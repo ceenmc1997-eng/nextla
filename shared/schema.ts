@@ -379,11 +379,7 @@ export const insertRutinaSchema = createInsertSchema(rutinas).omit({
   })).min(1, "Debe incluir al menos un ejercicio")
 });
 
-// Schema para entrenamiento completado
-export const insertEntrenamientoCompletadoSchema = createInsertSchema(entrenamientoCompletado).omit({
-  id: true,
-  fecha: true
-});
+
 
 export const loginSchema = z.object({
   email: z.string().email("Email inválido"),
@@ -438,5 +434,3 @@ export type InsertRutina = z.infer<typeof insertRutinaSchema>;
 
 export type RutinaEjercicio = typeof rutinaEjercicios.$inferSelect;
 export type RutinaAsignada = typeof rutinaAsignada.$inferSelect;
-export type EntrenamientoCompletado = typeof entrenamientoCompletado.$inferSelect;
-export type InsertEntrenamientoCompletado = z.infer<typeof insertEntrenamientoCompletadoSchema>;

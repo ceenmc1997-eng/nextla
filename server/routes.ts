@@ -1276,42 +1276,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Completar ejercicio
-  app.post("/api/rutinas/:rutinaId/ejercicios/:ejercicioId/completar", requireAuth, async (req, res) => {
-    try {
-      const { rutinaId, ejercicioId } = req.params;
-      const { series } = req.body;
-      const userId = req.user!.id;
-
-      await storage.completarEjercicio(userId, parseInt(rutinaId), parseInt(ejercicioId), series);
-
-      // Notificar via WebSocket sobre la finalización del ejercicio
-      if (wss) {
-        const message = {
-          type: "workout_completed",
-          userId: userId,
-          rutinaId: parseInt(rutinaId),
-          ejercicioId: parseInt(ejercicioId),
-          timestamp: new Date().toISOString()
-        };
-
-        wss.clients.forEach((client) => {
-          if (client.readyState === 1) { // OPEN state
-            try {
-              client.send(JSON.stringify(message));
-            } catch (error) {
-              console.error("Error sending WebSocket message:", error);
-            }
-          }
-        });
-      }
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error completing exercise:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
-    }
-  });
+  
 
   // Obtener dietas asignadas a un usuario específico
   app.get("/api/dietas/usuario/:usuarioId", requireAuth, async (req, res) => {

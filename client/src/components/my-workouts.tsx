@@ -111,12 +111,12 @@ export default function MyWorkouts({ userId, onStartWorkout }: MyWorkoutsProps) 
                 <div className="flex items-center justify-between mt-4">
                   <div className="flex items-center space-x-4 text-sm text-muted-foreground">
                     <span className="flex items-center">
-                      <Flame className="w-3 h-3 mr-1" />
-                      {rutina.caloriasTotal || 320} cal
+                      <Dumbbell className="w-3 h-3 mr-1" />
+                      {rutina.rutina?.objetivo || 'Entrenamiento completo'}
                     </span>
                     <span className="flex items-center">
-                      <Dumbbell className="w-3 h-3 mr-1" />
-                      Todo el cuerpo
+                      <Flame className="w-3 h-3 mr-1" />
+                      {rutina.rutina?.tiempoEstimado || 45} min
                     </span>
                   </div>
                   <Button 
