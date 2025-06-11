@@ -630,26 +630,26 @@ export default function TrainerRoutines() {
 
         {/* Dialog para crear/editar ejercicio */}
         <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
-          <DialogContent className="max-w-4xl max-h-[95vh] overflow-hidden p-0">
-            <div className="flex h-full">
-              {/* Panel izquierdo - Header con gradiente */}
-              <div className="w-1/3 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 p-8 text-white relative overflow-hidden">
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:max-w-4xl sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
+            <div className="flex flex-col sm:flex-row h-full w-full bg-white">
+              {/* Panel superior/izquierdo - Header con gradiente */}
+              <div className="w-full sm:w-1/3 bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 p-4 pt-8 sm:p-8 sm:pt-8 text-white relative overflow-hidden flex-shrink-0">
                 <div className="relative z-10">
-                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-6">
-                    <Dumbbell className="w-8 h-8" />
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 sm:mb-6">
+                    <Dumbbell className="w-6 h-6 sm:w-8 sm:h-8" />
                   </div>
-                  <h2 className="text-2xl font-bold mb-3">
+                  <h2 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3">
                     {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
                   </h2>
-                  <p className="text-white/90 text-sm leading-relaxed mb-8">
+                  <p className="text-white/90 text-sm leading-relaxed mb-4 sm:mb-8">
                     {editingExercise 
                       ? "Actualiza la información del ejercicio para mantener tu biblioteca actualizada" 
                       : "Crea un nuevo ejercicio personalizado para agregar a tus rutinas de entrenamiento"
                     }
                   </p>
 
-                  {/* Información adicional */}
-                  <div className="space-y-4">
+                  {/* Información adicional - Solo en desktop */}
+                  <div className="hidden sm:block space-y-4">
                     <div className="flex items-center gap-3 text-white/80">
                       <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
                         <Target className="w-4 h-4" />
@@ -681,12 +681,12 @@ export default function TrainerRoutines() {
                 </div>
 
                 {/* Elementos decorativos */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full transform translate-x-16 -translate-y-16"></div>
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full transform -translate-x-12 translate-y-12"></div>
+                <div className="absolute top-0 right-0 w-20 h-20 sm:w-32 sm:h-32 bg-white/5 rounded-full transform translate-x-10 -translate-y-10 sm:translate-x-16 sm:-translate-y-16"></div>
+                <div className="absolute bottom-0 left-0 w-16 h-16 sm:w-24 sm:h-24 bg-white/5 rounded-full transform -translate-x-8 translate-y-8 sm:-translate-x-12 sm:translate-y-12"></div>
               </div>
 
-              {/* Panel derecho - Formulario */}
-              <div className="flex-1 p-8 overflow-y-auto">
+              {/* Panel inferior/derecho - Formulario */}
+              <div className="flex-1 p-4 sm:p-8 overflow-y-auto">
                 <Form {...ejercicioForm}>
                   <form onSubmit={ejercicioForm.handleSubmit((data) => {
                     if (editingExercise) {
@@ -852,7 +852,7 @@ export default function TrainerRoutines() {
                     </div>
 
                     {/* Botones de acción */}
-                    <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
+                    <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 sm:pt-6 border-t border-gray-100">
                       <Button 
                         type="button" 
                         variant="outline" 
@@ -861,24 +861,26 @@ export default function TrainerRoutines() {
                           setEditingExercise(null);
                           ejercicioForm.reset();
                         }}
-                        className="px-6"
+                        className="w-full sm:w-auto px-6 h-12 sm:h-auto"
                       >
                         Cancelar
                       </Button>
                       <Button 
                         type="submit" 
                         disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
-                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-8"
+                        className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-8 h-12 sm:h-auto"
                       >
                         {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
                           <div className="flex items-center gap-2">
                             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                            Guardando...
+                            <span className="hidden sm:inline">Guardando...</span>
+                            <span className="sm:hidden">Guardando</span>
                           </div>
                         ) : (
                           <div className="flex items-center gap-2">
                             <CheckCircle className="w-4 h-4" />
-                            {editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
+                            <span className="hidden sm:inline">{editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}</span>
+                            <span className="sm:hidden">{editingExercise ? "Actualizar" : "Crear"}</span>
                           </div>
                         )}
                       </Button>
@@ -892,26 +894,26 @@ export default function TrainerRoutines() {
 
         {/* Dialog para crear/editar rutina */}
         <Dialog open={showRoutineDialog} onOpenChange={setShowRoutineDialog}>
-          <DialogContent className="max-w-5xl max-h-[95vh] overflow-hidden p-0">
-            <div className="flex h-full">
-              {/* Panel izquierdo - Header con gradiente */}
-              <div className="w-2/5 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 p-8 text-white relative overflow-hidden">
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:max-w-5xl sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
+            <div className="flex flex-col sm:flex-row h-full w-full bg-white">
+              {/* Panel superior/izquierdo - Header con gradiente */}
+              <div className="w-full sm:w-2/5 bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-700 p-4 pt-8 sm:p-8 sm:pt-8 text-white relative overflow-hidden flex-shrink-0">
                 <div className="relative z-10">
-                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-6">
-                    <Calendar className="w-8 h-8" />
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 sm:mb-6">
+                    <Calendar className="w-6 h-6 sm:w-8 sm:h-8" />
                   </div>
-                  <h2 className="text-2xl font-bold mb-3">
+                  <h2 className="text-xl sm:text-2xl font-bold mb-2 sm:mb-3">
                     {editingRoutine ? "Editar Rutina" : "Nueva Rutina"}
                   </h2>
-                  <p className="text-white/90 text-sm leading-relaxed mb-8">
+                  <p className="text-white/90 text-sm leading-relaxed mb-4 sm:mb-8">
                     {editingRoutine 
                       ? "Modifica los parámetros de la rutina para optimizar los resultados de tus usuarios" 
                       : "Diseña una rutina personalizada que se adapte a los objetivos y nivel de tus usuarios"
                     }
                   </p>
 
-                  {/* Características destacadas */}
-                  <div className="space-y-4">
+                  {/* Características destacadas - Solo en desktop */}
+                  <div className="hidden sm:block space-y-4">
                     <div className="flex items-center gap-3 text-white/80">
                       <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
                         <Target className="w-4 h-4" />
@@ -950,11 +952,11 @@ export default function TrainerRoutines() {
                     </div>
                   </div>
 
-                  {/* Preview de la rutina (si está editando) */}
+                  {/* Preview de la rutina - Compacto en móvil */}
                   {editingRoutine && (
-                    <div className="mt-8 p-4 bg-white/10 rounded-xl backdrop-blur-sm">
-                      <h4 className="font-medium mb-2">Vista Previa</h4>
-                      <div className="text-sm text-white/80 space-y-1">
+                    <div className="mt-4 sm:mt-8 p-3 sm:p-4 bg-white/10 rounded-xl backdrop-blur-sm">
+                      <h4 className="font-medium mb-2 text-sm sm:text-base">Vista Previa</h4>
+                      <div className="text-xs sm:text-sm text-white/80 space-y-1">
                         <div>📅 {editingRoutine.duracionDias || 15} días</div>
                         <div>🗓️ {editingRoutine.diasPorSemana} días/semana</div>
                         <div>⏱️ {editingRoutine.tiempoEstimado} min/sesión</div>
@@ -964,12 +966,12 @@ export default function TrainerRoutines() {
                 </div>
 
                 {/* Elementos decorativos */}
-                <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full transform translate-x-20 -translate-y-20"></div>
-                <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/5 rounded-full transform -translate-x-16 translate-y-16"></div>
+                <div className="absolute top-0 right-0 w-24 h-24 sm:w-40 sm:h-40 bg-white/5 rounded-full transform translate-x-12 -translate-y-12 sm:translate-x-20 sm:-translate-y-20"></div>
+                <div className="absolute bottom-0 left-0 w-20 h-20 sm:w-32 sm:h-32 bg-white/5 rounded-full transform -translate-x-10 translate-y-10 sm:-translate-x-16 sm:translate-y-16"></div>
               </div>
 
-              {/* Panel derecho - Formulario */}
-              <div className="flex-1 p-8 overflow-y-auto">
+              {/* Panel inferior/derecho - Formulario */}
+              <div className="flex-1 p-4 sm:p-8 overflow-y-auto">
                 <Form {...rutinaForm}>
                   <form onSubmit={rutinaForm.handleSubmit((data) => {
                     if (editingRoutine) {
@@ -1228,7 +1230,7 @@ export default function TrainerRoutines() {
                     </div>
 
                     {/* Botones de acción */}
-                    <div className="flex justify-end gap-3 pt-6 border-t border-gray-100">
+                    <div className="flex flex-col sm:flex-row justify-end gap-3 pt-4 sm:pt-6 border-t border-gray-100">
                       <Button 
                         type="button" 
                         variant="outline" 
@@ -1237,24 +1239,26 @@ export default function TrainerRoutines() {
                           setEditingRoutine(null);
                           rutinaForm.reset();
                         }}
-                        className="px-6"
+                        className="w-full sm:w-auto px-6 h-12 sm:h-auto"
                       >
                         Cancelar
                       </Button>
                       <Button 
                         type="submit" 
                         disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
-                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 px-8"
+                        className="w-full sm:w-auto bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 px-8 h-12 sm:h-auto"
                       >
                         {createRutinaMutation.isPending || updateRutinaMutation.isPending ? (
                           <div className="flex items-center gap-2">
                             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                            Guardando...
+                            <span className="hidden sm:inline">Guardando...</span>
+                            <span className="sm:hidden">Guardando</span>
                           </div>
                         ) : (
                           <div className="flex items-center gap-2">
                             <CheckCircle className="w-4 h-4" />
-                            {editingRoutine ? "Actualizar Rutina" : "Crear Rutina"}
+                            <span className="hidden sm:inline">{editingRoutine ? "Actualizar Rutina" : "Crear Rutina"}</span>
+                            <span className="sm:hidden">{editingRoutine ? "Actualizar" : "Crear"}</span>
                           </div>
                         )}
                       </Button>
@@ -1268,50 +1272,50 @@ export default function TrainerRoutines() {
 
         {/* Dialog para asignar rutina */}
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogContent className="max-w-4xl max-h-[95vh] overflow-hidden p-0">
-            <div className="flex h-full">
-              {/* Panel izquierdo - Información de la rutina */}
-              <div className="w-2/5 bg-gradient-to-br from-green-600 via-blue-600 to-teal-700 p-8 text-white relative overflow-hidden">
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:max-w-4xl sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
+            <div className="flex flex-col sm:flex-row h-full w-full bg-white">
+              {/* Panel superior/izquierdo - Información de la rutina */}
+              <div className="w-full sm:w-2/5 bg-gradient-to-br from-green-600 via-blue-600 to-teal-700 p-4 pt-8 sm:p-8 sm:pt-8 text-white relative overflow-hidden flex-shrink-0">
                 <div className="relative z-10">
-                  <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-6">
-                    <Users className="w-8 h-8" />
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-2xl flex items-center justify-center mb-4 sm:mb-6">
+                    <Users className="w-6 h-6 sm:w-8 sm:h-8" />
                   </div>
-                  <h2 className="text-2xl font-bold mb-2">Asignar Rutina</h2>
-                  <h3 className="text-xl font-medium mb-4 text-white/90">{selectedRoutine?.nombre}</h3>
+                  <h2 className="text-xl sm:text-2xl font-bold mb-2">Asignar Rutina</h2>
+                  <h3 className="text-lg sm:text-xl font-medium mb-4 text-white/90 line-clamp-2">{selectedRoutine?.nombre}</h3>
                   
                   {selectedRoutine && (
-                    <div className="space-y-4 mb-8">
-                      <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
-                        <h4 className="font-medium mb-3">Detalles de la Rutina</h4>
-                        <div className="space-y-2 text-sm">
+                    <div className="space-y-3 sm:space-y-4 mb-4 sm:mb-8">
+                      <div className="bg-white/10 rounded-xl p-3 sm:p-4 backdrop-blur-sm">
+                        <h4 className="font-medium mb-2 sm:mb-3 text-sm sm:text-base">Detalles de la Rutina</h4>
+                        <div className="space-y-1 sm:space-y-2 text-xs sm:text-sm">
                           <div className="flex items-center gap-2">
-                            <Target className="w-4 h-4" />
+                            <Target className="w-3 h-3 sm:w-4 sm:h-4" />
                             <span className="capitalize">{selectedRoutine.objetivo?.replace('_', ' ')}</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Calendar className="w-4 h-4" />
+                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4" />
                             <span>{selectedRoutine.duracionDias || 15} días</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Activity className="w-4 h-4" />
+                            <Activity className="w-3 h-3 sm:w-4 sm:h-4" />
                             <span>{selectedRoutine.diasPorSemana} días por semana</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Clock className="w-4 h-4" />
+                            <Clock className="w-3 h-3 sm:w-4 sm:h-4" />
                             <span>{selectedRoutine.tiempoEstimado} min por sesión</span>
                           </div>
                           <div className="flex items-center gap-2">
-                            <TrendingUp className="w-4 h-4" />
+                            <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4" />
                             <span className="capitalize">{selectedRoutine.nivelDificultad}</span>
                           </div>
                         </div>
                       </div>
 
                       {selectedUsers.length > 0 && (
-                        <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm">
-                          <h4 className="font-medium mb-2">Usuarios Seleccionados</h4>
-                          <div className="text-2xl font-bold">{selectedUsers.length}</div>
-                          <div className="text-sm text-white/80">
+                        <div className="bg-white/10 rounded-xl p-3 sm:p-4 backdrop-blur-sm">
+                          <h4 className="font-medium mb-2 text-sm sm:text-base">Usuarios Seleccionados</h4>
+                          <div className="text-xl sm:text-2xl font-bold">{selectedUsers.length}</div>
+                          <div className="text-xs sm:text-sm text-white/80">
                             de {usuariosFiltrados.length} usuarios disponibles
                           </div>
                         </div>
@@ -1319,7 +1323,8 @@ export default function TrainerRoutines() {
                     </div>
                   )}
 
-                  <div className="space-y-3">
+                  {/* Información adicional - Solo en desktop */}
+                  <div className="hidden sm:block space-y-3">
                     <div className="flex items-center gap-3 text-white/80">
                       <div className="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center">
                         <UserCheck className="w-4 h-4" />
@@ -1342,12 +1347,12 @@ export default function TrainerRoutines() {
                 </div>
 
                 {/* Elementos decorativos */}
-                <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full transform translate-x-16 -translate-y-16"></div>
-                <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full transform -translate-x-12 translate-y-12"></div>
+                <div className="absolute top-0 right-0 w-20 h-20 sm:w-32 sm:h-32 bg-white/5 rounded-full transform translate-x-10 -translate-y-10 sm:translate-x-16 sm:-translate-y-16"></div>
+                <div className="absolute bottom-0 left-0 w-16 h-16 sm:w-24 sm:h-24 bg-white/5 rounded-full transform -translate-x-8 translate-y-8 sm:-translate-x-12 sm:translate-y-12"></div>
               </div>
 
-              {/* Panel derecho - Selección de usuarios */}
-              <div className="flex-1 p-8 overflow-y-auto">
+              {/* Panel inferior/derecho - Selección de usuarios */}
+              <div className="flex-1 p-4 sm:p-8 overflow-y-auto">
                 <div className="space-y-6">
                   {/* Header de selección */}
                   <div className="flex items-center justify-between">
@@ -1445,10 +1450,10 @@ export default function TrainerRoutines() {
                   )}
 
                   {/* Botones de acción */}
-                  <div className="flex gap-3 pt-6 border-t border-gray-100">
+                  <div className="flex flex-col sm:flex-row gap-3 pt-4 sm:pt-6 border-t border-gray-100">
                     <Button
                       variant="outline"
-                      className="flex-1"
+                      className="flex-1 h-12 sm:h-auto"
                       onClick={() => {
                         setShowAssignDialog(false);
                         setSelectedUsers([]);
@@ -1457,19 +1462,21 @@ export default function TrainerRoutines() {
                       Cancelar
                     </Button>
                     <Button
-                      className="flex-1 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+                      className="flex-1 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 h-12 sm:h-auto"
                       disabled={selectedUsers.length === 0 || assignRoutineMutation.isPending}
                       onClick={() => handleAssignContent(selectedRoutine?.id)}
                     >
                       {assignRoutineMutation.isPending ? (
                         <div className="flex items-center gap-2">
                           <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                          Asignando...
+                          <span className="hidden sm:inline">Asignando...</span>
+                          <span className="sm:hidden">Asignando</span>
                         </div>
                       ) : (
                         <div className="flex items-center gap-2">
                           <UserCheck className="w-4 h-4" />
-                          Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
+                          <span className="hidden sm:inline">Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}</span>
+                          <span className="sm:hidden">Asignar ({selectedUsers.length})</span>
                         </div>
                       )}
                     </Button>
