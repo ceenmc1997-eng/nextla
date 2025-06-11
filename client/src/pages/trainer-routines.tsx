@@ -182,3 +182,237 @@ const handleFileSelect = async (event: React.ChangeEvent<HTMLInputElement>) => {
       });
     }
   };
+// Estados para el modal de ejercicios
+  const [showExerciseModal, setShowExerciseModal] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [uploadedFile, setUploadedFile] = useState<{name: string, url: string, type: string} | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Formulario para ejercicios con validación mejorada
+  const exerciseForm = useForm<{
+    nombre: string;
+    descripcion: string;
+    categoria: string;
+    tipoEjercicio: string;
+    equipoNecesario: string[];
+    instrucciones: string;
+    musculosPrimarios: string[];
+    musculosSecundarios: string[];
+    nivelDificultad: string;
+    videoUrl: string;
+    imagenUrl: string;
+  }>({
+    resolver: zodResolver(z.object({
+      nombre: z.string().min(1, "El nombre es requerido").max(100, "Máximo 100 caracteres"),
+      descripcion: z.string().optional(),
+      categoria: z.enum(["pecho", "espalda", "piernas", "brazos", "core", "cardio"], {
+        errorMap: () => ({ message: "Selecciona una categoría válida" })
+      }),
+      tipoEjercicio: z.enum(["fuerza", "cardio", "flexibilidad", "resistencia"], {
+        errorMap: () => ({ message: "Selecciona un tipo válido" })
+      }),
+      equipoNecesario: z.array(z.string()).default([]),
+      instrucciones: z.string().optional(),
+      musculosPrimarios: z.array(z.string()).min(1, "Selecciona al menos un músculo primario"),
+      musculosSecundarios: z.array(z.string()).default([]),
+      nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"], {
+        errorMap: () => ({ message: "Selecciona un nivel válido" })
+      }),
+      videoUrl: z.string().optional(),
+      imagenUrl: z.string().optional()
+    })),
+    defaultValues: {
+      nombre: "",
+      descripcion: "",
+      categoria: "pecho",
+      tipoEjercicio: "fuerza",
+      equipoNecesario: [],
+      instrucciones: "",
+      musculosPrimarios: [],
+      musculosSecundarios: [],
+      nivelDificultad: "principiante",
+      videoUrl: "",
+      imagenUrl: ""
+    }
+  });
+const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+  };
+
+  const handleDrop = async (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragging(false);
+
+    try {
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        const file = files[0];
+
+        // Crear un evento sintético para reutilizar la validación
+        const syntheticEvent = {
+          target: { files: [file], value: '' }
+        } as React.ChangeEvent<HTMLInputElement>;
+
+        await handleFileSelect(syntheticEvent);
+      }
+    } catch (error) {
+      console.error('Error en handleDrop:', error);
+      toast({
+        title: "❌ Error al procesar archivo",
+        description: "No se pudo procesar el archivo arrastrado",
+        variant: "destructive"
+      });
+    }
+  };
+const canProceedToStep2 = () => {
+    try {
+      const formData = exerciseForm.getValues();
+      return !!(formData.nombre?.trim() && 
+               formData.categoria && 
+               formData.tipoEjercicio && 
+               formData.nivelDificultad &&
+               formData.musculosPrimarios?.length > 0);
+    } catch (error) {
+      console.error('Error checking step 2 validation:', error);
+      return false;
+    }
+  };
+
+  const canProceedToStep3 = () => {
+    return uploadedFile !== null;
+  };
+
+  const resetExerciseForm = () => {
+    try {
+      exerciseForm.reset({
+        nombre: "",
+        descripcion: "",
+        categoria: "pecho",
+        tipoEjercicio: "fuerza",
+        equipoNecesario: [],
+        instrucciones: "",
+        musculosPrimarios: [],
+        musculosSecundarios: [],
+        nivelDificultad: "principiante",
+        videoUrl: "",
+        imagenUrl: ""
+      });
+      setUploadedFile(null);
+      setCurrentStep(1);
+      setIsDragging(false);
+      setIsUploading(false);
+    } catch (error) {
+      console.error('Error resetting form:', error);
+    }
+  };
+
+  const handleCloseExerciseModal = () => {
+    setShowExerciseModal(false);
+    resetExerciseForm();
+  };
+const onSubmitExercise = async (data: any) => {
+    if (isUploading) {
+      toast({
+        title: "⏳ Subida en progreso",
+        description: "Espera a que termine la subida del archivo",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    try {
+      console.log("Enviando datos del ejercicio:", data);
+
+      // Validar que se haya subido un archivo
+      if (!uploadedFile) {
+        toast({
+          title: "❌ Archivo requerido",
+          description: "Debes subir una imagen o video para el ejercicio",
+          variant: "destructive"
+        });
+        setCurrentStep(2); // Volver al paso de subida de archivo
+        return;
+      }
+
+      // Validar datos básicos
+      if (!data.nombre?.trim()) {
+        toast({
+          title: "❌ Nombre requerido",
+          description: "El ejercicio debe tener un nombre",
+          variant: "destructive"
+        });
+        setCurrentStep(1);
+        return;
+      }
+
+      if (!data.musculosPrimarios?.length) {
+        toast({
+          title: "❌ Músculos primarios requeridos",
+          description: "Selecciona al menos un músculo primario",
+          variant: "destructive"
+        });
+        setCurrentStep(1);
+        return;
+      }
+
+      const exerciseData = {
+        ...data,
+        equipoNecesario: Array.isArray(data.equipoNecesario) ? data.equipoNecesario : [],
+        musculosSecundarios: Array.isArray(data.musculosSecundarios) ? data.musculosSecundarios : []
+      };
+
+      console.log("Datos finales a enviar:", exerciseData);
+
+      const response = await fetch('/api/ejercicios', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
+        body: JSON.stringify(exerciseData)
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        let errorMessage = 'Error al crear ejercicio';
+
+        try {
+          const errorData = JSON.parse(errorText);
+          errorMessage = errorData.message || errorMessage;
+        } catch {
+          errorMessage = `Error del servidor: ${response.status}`;
+        }
+
+        throw new Error(errorMessage);
+      }
+
+      const result = await response.json();
+      console.log("Ejercicio creado:", result);
+
+      toast({
+        title: "✅ Ejercicio creado exitosamente",
+        description: `El ejercicio "${data.nombre}" ha sido añadido a tu biblioteca`
+      });
+
+      handleCloseExerciseModal();
+
+    } catch (error) {
+      console.error('Error creating exercise:', error);
+      toast({
+        title: "❌ Error al crear ejercicio",
+        description: error instanceof Error ? error.message : "Hubo un problema al crear el ejercicio",
+        variant: "destructive"
+      });
+    }
+  };
