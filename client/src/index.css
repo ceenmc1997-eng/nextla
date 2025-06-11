@@ -917,6 +917,33 @@
       overflow: hidden !important;
     }
 
+    /* Mejorar scroll específico para modal de asignación */
+    .assignment-modal-content {
+      height: 100vh !important;
+      height: 100dvh !important;
+      display: flex !important;
+      flex-direction: column !important;
+      overflow: hidden !important;
+    }
+
+    .assignment-modal-content > div {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      overflow: hidden !important;
+    }
+
+    .assignment-modal-scroll {
+      flex: 1 !important;
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      -webkit-overflow-scrolling: touch !important;
+      overscroll-behavior: contain !important;
+      touch-action: pan-y !important;
+      scroll-behavior: smooth !important;
+      position: relative !important;
+    }
+
     /* Ensure dialog content is properly contained on mobile */
     .dialog-content-mobile {
       width: 100% !important;
