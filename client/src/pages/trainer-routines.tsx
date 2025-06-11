@@ -1006,65 +1006,67 @@ export default function TrainerRoutines() {
                         <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
 
                         <div className="space-y-8">
-                            <FormField
-                              control={ejercicioForm.control}
-                              name="nombre"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="text-base font-medium text-gray-900 mb-3 block">
-                                    Nombre del Ejercicio *
-                                  </FormLabel>
-                                  <FormControl>
-                                    <div className="relative">
-                                      <Input 
-                                        placeholder="Ej: Press de banca inclinado con mancuernas" 
-                                        className="h-14 text-lg bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl px-4 transition-all duration-200"
-                                        {...field} 
-                                      />
-                                      {field.value && field.value.length > 0 && (
-                                        <CheckCircle className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-green-500" />
-                                      )}
-                                    </div>
-                                  </FormControl>
-                                  <p className="text-sm text-gray-500 mt-2">
-                                    Incluye el grupo muscular principal y el equipo necesario
-                                  </p>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={ejercicioForm.control}
-                              name="descripcion"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel className="text-base font-medium text-gray-900 mb-3 block">
-                                    Descripción del Ejercicio
-                                  </FormLabel>
-                                  <FormControl>
-                                    <div className="relative">
-                                      <Textarea 
-                                        placeholder="Describe brevemente el ejercicio, sus beneficios principales, músculos trabajados y para qué tipo de objetivo es ideal..."
-                                        className="min-h-[120px] text-base bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl p-4 resize-none transition-all duration-200"
-                                        {...field} 
-                                      />
-                                      <div className="absolute bottom-3 right-3 text-xs text-gray-400">
-                                        {field.value?.length || 0}/500
+                              <FormField
+                                control={ejercicioForm.control}
+                                name="nombre"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="text-base font-medium text-gray-900 mb-3 block">
+                                      Nombre del Ejercicio *
+                                    </FormLabel>
+                                    <FormControl>
+                                      <div className="relative">
+                                        <Input 
+                                          placeholder="Ej: Press de banca inclinado con mancuernas" 
+                                          className="h-14 text-lg bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl px-4 transition-all duration-200"
+                                          {...field} 
+                                        />
+                                        {field.value && field.value.length > 0 && (
+                                          <CheckCircle className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-green-500" />
+                                        )}
                                       </div>
-                                    </div>
-                                  </FormControl>
-                                  <p className="text-sm text-gray-500 mt-2">
-                                    Explica los beneficios y el propósito del ejercicio
-                                  </p>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
+                                    </FormControl>
+                                    <p className="text-sm text-gray-500 mt-2">
+                                      Incluye el grupo muscular principal y el equipo necesario
+                                    </p>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+
+                              <FormField
+                                control={ejercicioForm.control}
+                                name="descripcion"
+                                render={({ field }) => (
+                                  <FormItem>
+                                    <FormLabel className="text-base font-medium text-gray-900 mb-3 block">
+                                      Descripción del Ejercicio
+                                    </FormLabel>
+                                    <FormControl>
+                                      <div className="relative">
+                                        <Textarea 
+                                          placeholder="Describe brevemente el ejercicio, sus beneficios principales, músculos trabajados y para qué tipo de objetivo es ideal..."
+                                          className="min-h-[120px] text-base bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl p-4 resize-none transition-all duration-200"
+                                          {...field} 
+                                        />
+                                        <div className="absolute bottom-3 right-3 text-xs text-gray-400">
+                                          {field.value?.length || 0}/500
+                                        </div>
+                                      </div>
+                                    </FormControl>
+                                    <p className="text-sm text-gray-500 mt-2">
+                                      Explica los beneficios y el propósito del ejercicio
+                                    </p>
+                                    <FormMessage />
+                                  </FormItem>
+                                )}
+                              />
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      )}
+                    </div>
+                  )}
 
                     {/* Step 2: Categorización */}
                     {currentExerciseStep === 2 && (
