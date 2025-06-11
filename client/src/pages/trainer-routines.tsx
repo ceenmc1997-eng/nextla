@@ -20,10 +20,10 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
 import { 
   Plus, 
   Search, 
-  Filter, 
   Users,
   Eye,
   Edit,
@@ -36,8 +36,11 @@ import {
   TrendingUp,
   CheckCircle,
   BookOpen,
-  Zap
+  Zap,
+  UserCheck,
+  X
 } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 // Esquemas de validación
 const ejercicioSchema = z.object({
@@ -45,10 +48,10 @@ const ejercicioSchema = z.object({
   descripcion: z.string().optional(),
   categoria: z.enum(["pecho", "espalda", "piernas", "brazos", "core", "cardio"]),
   tipoEjercicio: z.enum(["fuerza", "cardio", "flexibilidad", "resistencia"]),
-  equipoNecesario: z.array(z.string()),
+  equipoNecesario: z.array(z.string()).default([]),
   instrucciones: z.string().optional(),
-  musculosPrimarios: z.array(z.string()),
-  musculosSecundarios: z.array(z.string()),
+  musculosPrimarios: z.array(z.string()).default([]),
+  musculosSecundarios: z.array(z.string()).default([]),
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"]),
   videoUrl: z.string().optional(),
   imagenUrl: z.string().optional()
@@ -62,7 +65,7 @@ const rutinaSchema = z.object({
   duracionSemanas: z.number().min(1).max(52),
   diasPorSemana: z.number().min(1).max(7),
   tiempoEstimado: z.number().optional(),
-  equipoNecesario: z.array(z.string()),
+  equipoNecesario: z.array(z.string()).default([]),
   notasAdicionales: z.string().optional(),
   ejercicios: z.array(z.object({
     ejercicioId: z.number(),
@@ -74,7 +77,7 @@ const rutinaSchema = z.object({
     descanso: z.number().optional(),
     notas: z.string().optional(),
     tiempoEjecucion: z.number().optional()
-  }))
+  })).default([])
 });
 
 type EjercicioForm = z.infer<typeof ejercicioSchema>;
@@ -95,6 +98,8 @@ export default function TrainerRoutines() {
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [editingExercise, setEditingExercise] = useState<any>(null);
+  const [editingRoutine, setEditingRoutine] = useState<any>(null);
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -159,39 +164,127 @@ export default function TrainerRoutines() {
   // Mutations
   const createEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm) => {
-      const response = await fetch("/api/ejercicios", {
+      const response = await apiRequest("/api/ejercicios", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error("Error al crear ejercicio");
-      return response.json();
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
       setShowExerciseDialog(false);
       ejercicioForm.reset();
+      setEditingExercise(null);
       toast({ title: "✅ Ejercicio creado exitosamente" });
+    }
+  });
+
+  const updateEjercicioMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: EjercicioForm }) => {
+      const response = await apiRequest(`/api/ejercicios/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data)
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
+      setShowExerciseDialog(false);
+      ejercicioForm.reset();
+      setEditingExercise(null);
+      toast({ title: "✅ Ejercicio actualizado exitosamente" });
+    }
+  });
+
+  const deleteEjercicioMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest(`/api/ejercicios/${id}`, {
+        method: "DELETE"
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
+      toast({ title: "✅ Ejercicio eliminado exitosamente" });
     }
   });
 
   const createRutinaMutation = useMutation({
     mutationFn: async (data: RutinaForm) => {
-      const response = await fetch("/api/rutinas", {
+      const response = await apiRequest("/api/rutinas", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
         body: JSON.stringify(data)
       });
-      if (!response.ok) throw new Error("Error al crear rutina");
-      return response.json();
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
       setShowRoutineDialog(false);
       rutinaForm.reset();
+      setEditingRoutine(null);
       toast({ title: "✅ Rutina creada exitosamente" });
+    }
+  });
+
+  const updateRutinaMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: RutinaForm }) => {
+      const response = await apiRequest(`/api/rutinas/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data)
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
+      setShowRoutineDialog(false);
+      rutinaForm.reset();
+      setEditingRoutine(null);
+      toast({ title: "✅ Rutina actualizada exitosamente" });
+    }
+  });
+
+  const deleteRutinaMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest(`/api/rutinas/${id}`, {
+        method: "DELETE"
+      });
+      return response;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
+      toast({ title: "✅ Rutina eliminada exitosamente" });
+    }
+  });
+
+  const assignRoutineMutation = useMutation({
+    mutationFn: async ({ rutinaId, usuarioIds }: { rutinaId: number; usuarioIds: number[] }) => {
+      const promises = usuarioIds.map(usuarioId =>
+        apiRequest("/api/rutinas/asignar", {
+          method: "POST",
+          body: JSON.stringify({
+            usuarioId,
+            rutinaId,
+            entrenadorId: user.id
+          })
+        })
+      );
+      return Promise.all(promises);
+    },
+    onSuccess: (_, { usuarioIds }) => {
+      toast({
+        title: "Rutina asignada",
+        description: `Rutina asignada exitosamente a ${usuarioIds.length} usuario(s)`
+      });
+      setSelectedUsers([]);
+      setShowAssignDialog(false);
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas/asignaciones"] });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo asignar la rutina",
+        variant: "destructive"
+      });
     }
   });
 
@@ -202,12 +295,70 @@ export default function TrainerRoutines() {
     return matchesSearch && matchesCategory;
   });
 
+  // Filtrar usuarios (solo mostrar usuarios, no entrenadores)
+  const usuariosFiltrados = usuarios.filter((usuario: any) => usuario.rol !== "entrenador");
+
   // Estadísticas
   const stats = {
     totalEjercicios: ejercicios.length,
     totalRutinas: rutinas.length,
     rutinasAsignadas: asignaciones.filter((a: any) => a.activa).length,
     usuariosConRutinas: new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size
+  };
+
+  const handleEditExercise = (ejercicio: any) => {
+    setEditingExercise(ejercicio);
+    ejercicioForm.reset({
+      nombre: ejercicio.nombre,
+      descripcion: ejercicio.descripcion || "",
+      categoria: ejercicio.categoria,
+      tipoEjercicio: ejercicio.tipoEjercicio,
+      equipoNecesario: ejercicio.equipoNecesario || [],
+      instrucciones: ejercicio.instrucciones || "",
+      musculosPrimarios: ejercicio.musculosPrimarios || [],
+      musculosSecundarios: ejercicio.musculosSecundarios || [],
+      nivelDificultad: ejercicio.nivelDificultad,
+      videoUrl: ejercicio.videoUrl || "",
+      imagenUrl: ejercicio.imagenUrl || ""
+    });
+    setShowExerciseDialog(true);
+  };
+
+  const handleEditRoutine = (rutina: any) => {
+    setEditingRoutine(rutina);
+    rutinaForm.reset({
+      nombre: rutina.nombre,
+      descripcion: rutina.descripcion || "",
+      objetivo: rutina.objetivo,
+      nivelDificultad: rutina.nivelDificultad,
+      duracionSemanas: rutina.duracionSemanas,
+      diasPorSemana: rutina.diasPorSemana,
+      tiempoEstimado: rutina.tiempoEstimado || 60,
+      equipoNecesario: rutina.equipoNecesario || [],
+      notasAdicionales: rutina.notasAdicionales || "",
+      ejercicios: rutina.ejercicios || []
+    });
+    setShowRoutineDialog(true);
+  };
+
+  const handleUserSelect = (userId: number) => {
+    setSelectedUsers(prev => 
+      prev.includes(userId) 
+        ? prev.filter(id => id !== userId)
+        : [...prev, userId]
+    );
+  };
+
+  const handleSelectAll = () => {
+    if (selectedUsers.length === usuariosFiltrados.length) {
+      setSelectedUsers([]);
+    } else {
+      setSelectedUsers(usuariosFiltrados.map(u => u.id));
+    }
+  };
+
+  const handleAssignContent = (rutinaId: number) => {
+    assignRoutineMutation.mutate({ rutinaId, usuarioIds: selectedUsers });
   };
 
   if (ejerciciosLoading || rutinasLoading) {
@@ -304,7 +455,11 @@ export default function TrainerRoutines() {
                     </SelectContent>
                   </Select>
                 </div>
-                <Button onClick={() => setShowExerciseDialog(true)}>
+                <Button onClick={() => {
+                  setEditingExercise(null);
+                  ejercicioForm.reset();
+                  setShowExerciseDialog(true);
+                }}>
                   <Plus className="w-4 h-4 mr-2" />
                   Nuevo Ejercicio
                 </Button>
@@ -338,13 +493,14 @@ export default function TrainerRoutines() {
                           </div>
                         </div>
                         <div className="flex gap-2">
-                          <Button variant="ghost" size="sm">
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="sm">
+                          <Button variant="ghost" size="sm" onClick={() => handleEditExercise(ejercicio)}>
                             <Edit className="w-4 h-4" />
                           </Button>
-                          <Button variant="ghost" size="sm">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => deleteEjercicioMutation.mutate(ejercicio.id)}
+                          >
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
@@ -359,7 +515,11 @@ export default function TrainerRoutines() {
             <TabsContent value="routines" className="space-y-4">
               <div className="flex justify-between items-center">
                 <h2 className="text-lg font-semibold">Rutinas Creadas</h2>
-                <Button onClick={() => setShowRoutineDialog(true)}>
+                <Button onClick={() => {
+                  setEditingRoutine(null);
+                  rutinaForm.reset();
+                  setShowRoutineDialog(true);
+                }}>
                   <Plus className="w-4 h-4 mr-2" />
                   Nueva Rutina
                 </Button>
@@ -409,13 +569,14 @@ export default function TrainerRoutines() {
                           >
                             <Users className="w-4 h-4" />
                           </Button>
-                          <Button variant="ghost" size="sm">
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button variant="ghost" size="sm">
+                          <Button variant="ghost" size="sm" onClick={() => handleEditRoutine(rutina)}>
                             <Edit className="w-4 h-4" />
                           </Button>
-                          <Button variant="ghost" size="sm">
+                          <Button 
+                            variant="ghost" 
+                            size="sm" 
+                            onClick={() => deleteRutinaMutation.mutate(rutina.id)}
+                          >
                             <Trash2 className="w-4 h-4" />
                           </Button>
                         </div>
@@ -462,18 +623,26 @@ export default function TrainerRoutines() {
           </Tabs>
         </div>
 
-        {/* Dialog para crear ejercicio */}
+        {/* Dialog para crear/editar ejercicio */}
         <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Crear Nuevo Ejercicio</DialogTitle>
+              <DialogTitle>
+                {editingExercise ? "Editar Ejercicio" : "Crear Nuevo Ejercicio"}
+              </DialogTitle>
               <DialogDescription>
-                Agrega un nuevo ejercicio a tu biblioteca personal
+                {editingExercise ? "Modifica los datos del ejercicio" : "Agrega un nuevo ejercicio a tu biblioteca personal"}
               </DialogDescription>
             </DialogHeader>
             
             <Form {...ejercicioForm}>
-              <form onSubmit={ejercicioForm.handleSubmit((data) => createEjercicioMutation.mutate(data))} className="space-y-4">
+              <form onSubmit={ejercicioForm.handleSubmit((data) => {
+                if (editingExercise) {
+                  updateEjercicioMutation.mutate({ id: editingExercise.id, data });
+                } else {
+                  createEjercicioMutation.mutate(data);
+                }
+              })} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={ejercicioForm.control}
@@ -494,7 +663,7 @@ export default function TrainerRoutines() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Categoría</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue placeholder="Selecciona categoría" />
@@ -536,7 +705,7 @@ export default function TrainerRoutines() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Tipo</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue />
@@ -559,7 +728,7 @@ export default function TrainerRoutines() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Dificultad</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue />
@@ -592,11 +761,15 @@ export default function TrainerRoutines() {
                 />
 
                 <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setShowExerciseDialog(false)}>
+                  <Button type="button" variant="outline" onClick={() => {
+                    setShowExerciseDialog(false);
+                    setEditingExercise(null);
+                    ejercicioForm.reset();
+                  }}>
                     Cancelar
                   </Button>
-                  <Button type="submit" disabled={createEjercicioMutation.isPending}>
-                    {createEjercicioMutation.isPending ? "Creando..." : "Crear Ejercicio"}
+                  <Button type="submit" disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}>
+                    {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? "Guardando..." : editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
                   </Button>
                 </div>
               </form>
@@ -604,18 +777,26 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog para crear rutina - simplificado */}
+        {/* Dialog para crear/editar rutina */}
         <Dialog open={showRoutineDialog} onOpenChange={setShowRoutineDialog}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle>Crear Nueva Rutina</DialogTitle>
+              <DialogTitle>
+                {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
+              </DialogTitle>
               <DialogDescription>
-                Información básica de la rutina (podrás agregar ejercicios después)
+                {editingRoutine ? "Modifica la información de la rutina" : "Información básica de la rutina (podrás agregar ejercicios después)"}
               </DialogDescription>
             </DialogHeader>
             
             <Form {...rutinaForm}>
-              <form onSubmit={rutinaForm.handleSubmit((data) => createRutinaMutation.mutate(data))} className="space-y-4">
+              <form onSubmit={rutinaForm.handleSubmit((data) => {
+                if (editingRoutine) {
+                  updateRutinaMutation.mutate({ id: editingRoutine.id, data });
+                } else {
+                  createRutinaMutation.mutate(data);
+                }
+              })} className="space-y-4">
                 <FormField
                   control={rutinaForm.control}
                   name="nombre"
@@ -651,7 +832,7 @@ export default function TrainerRoutines() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Objetivo</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue />
@@ -675,7 +856,7 @@ export default function TrainerRoutines() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Dificultad</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <Select onValueChange={field.onChange} value={field.value}>
                           <FormControl>
                             <SelectTrigger>
                               <SelectValue />
@@ -748,15 +929,102 @@ export default function TrainerRoutines() {
                 </div>
 
                 <div className="flex justify-end gap-2">
-                  <Button type="button" variant="outline" onClick={() => setShowRoutineDialog(false)}>
+                  <Button type="button" variant="outline" onClick={() => {
+                    setShowRoutineDialog(false);
+                    setEditingRoutine(null);
+                    rutinaForm.reset();
+                  }}>
                     Cancelar
                   </Button>
-                  <Button type="submit" disabled={createRutinaMutation.isPending}>
-                    {createRutinaMutation.isPending ? "Creando..." : "Crear Rutina"}
+                  <Button type="submit" disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}>
+                    {createRutinaMutation.isPending || updateRutinaMutation.isPending ? "Guardando..." : editingRoutine ? "Actualizar Rutina" : "Crear Rutina"}
                   </Button>
                 </div>
               </form>
             </Form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog para asignar rutina */}
+        <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Asignar Rutina: {selectedRoutine?.nombre}</DialogTitle>
+              <DialogDescription>
+                Selecciona los usuarios a los que quieres asignar esta rutina
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4">
+              {/* Botón para seleccionar todos */}
+              <div className="flex items-center justify-between">
+                <Button
+                  variant="outline"
+                  onClick={handleSelectAll}
+                  className="flex items-center gap-2"
+                >
+                  <UserCheck className="w-4 h-4" />
+                  {selectedUsers.length === usuariosFiltrados.length ? "Deseleccionar todos" : "Seleccionar todos"}
+                </Button>
+                <Badge variant="secondary">
+                  {selectedUsers.length} de {usuariosFiltrados.length} seleccionados
+                </Badge>
+              </div>
+
+              {/* Lista de usuarios */}
+              <div className="grid gap-3 max-h-96 overflow-y-auto">
+                {usuariosFiltrados.map((usuario: any) => (
+                  <div key={usuario.id} className="border rounded-lg p-3">
+                    <label className="flex items-center space-x-3 cursor-pointer">
+                      <Checkbox
+                        checked={selectedUsers.includes(usuario.id)}
+                        onCheckedChange={() => handleUserSelect(usuario.id)}
+                      />
+                      <div className="flex-1">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="font-medium">{usuario.nombre}</h4>
+                            <p className="text-sm text-gray-600">{usuario.email}</p>
+                            <div className="flex items-center gap-2 mt-1">
+                              <Badge variant="outline" className="text-xs">
+                                {usuario.objetivo?.replace('_', ' ')}
+                              </Badge>
+                              <Badge variant="secondary" className="text-xs">
+                                {usuario.experiencia}
+                              </Badge>
+                            </div>
+                          </div>
+                          {selectedUsers.includes(usuario.id) && (
+                            <CheckCircle className="w-5 h-5 text-green-500" />
+                          )}
+                        </div>
+                      </div>
+                    </label>
+                  </div>
+                ))}
+              </div>
+
+              {/* Botones de acción */}
+              <div className="flex space-x-3 pt-4 border-t">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    setShowAssignDialog(false);
+                    setSelectedUsers([]);
+                  }}
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  className="flex-1"
+                  disabled={selectedUsers.length === 0 || assignRoutineMutation.isPending}
+                  onClick={() => handleAssignContent(selectedRoutine?.id)}
+                >
+                  {assignRoutineMutation.isPending ? "Asignando..." : `Asignar a ${selectedUsers.length} usuario(s)`}
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </main>
