@@ -1710,7 +1710,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (uploadType === 'exercise-media') {
       // Para archivos de ejercicios, usar una carpeta específica
       const exerciseFileName = `exercise-${Date.now()}-${Math.floor(Math.random() * 1000000)}.${req.file.originalname.split('.').pop()}`;
-      const exercisePath = path.join(__dirname, '../uploads/exercises');
+      const exercisePath = path.join(process.cwd(), 'uploads/exercises');
 
       // Crear directorio si no existe
       if (!fs.existsSync(exercisePath)) {
@@ -1733,7 +1733,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       url: fileUrl,
       filename: req.file.filename,
       originalName: req.file.originalname,
-      size: req.file.size
+      size: req.file.size,
+      mimetype: req.file.mimetype
     });
   });
 
