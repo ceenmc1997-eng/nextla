@@ -110,9 +110,7 @@ export default function Dashboard() {
       }
     }
 
-    // Rutinas disponibles y completadas
-    const rutinasDisponibles = rutinas?.length || 0;
-    const rutinasCompletadas = stats?.rutinasCompletadas || 0;
+    // Routine functionality removed - nutrition-only focus
     
     // Dietas asignadas
     const dietasAsignadas = dietas?.length || 0;
@@ -121,8 +119,6 @@ export default function Dashboard() {
       weekProgress,
       pesoActual,
       cambiopeso,
-      rutinasDisponibles,
-      rutinasCompletadas,
       dietasAsignadas,
       registrosProgreso: progreso?.length || 0
     };
@@ -140,29 +136,26 @@ export default function Dashboard() {
 
   // Mensaje motivacional basado en progreso real
   const getMotivationalMessage = () => {
-    if (metrics.rutinasCompletadas === 0 && metrics.rutinasDisponibles > 0) {
-      return "¡Es hora de comenzar tu primera rutina!";
-    }
-    if (metrics.rutinasCompletadas > 0) {
-      return `¡Excelente! Has completado ${metrics.rutinasCompletadas} entrenamientos`;
+    if (metrics.dietasAsignadas > 0) {
+      return "¡Sigue tu plan nutricional asignado!";
     }
     if (metrics.registrosProgreso > 0) {
       return "¡Sigue registrando tu progreso!";
     }
-    return "¡Bienvenido a tu viaje fitness!";
+    return "¡Bienvenido a tu viaje de bienestar!";
   };
 
   // Objetivos de la semana
   const getWeeklyGoals = () => {
     const goals = [];
     
-    if (metrics.rutinasDisponibles > 0) {
+    if (metrics.dietasAsignadas > 0) {
       goals.push({
-        icon: Dumbbell,
-        title: "Completar rutinas",
-        current: metrics.rutinasCompletadas,
-        target: Math.min(metrics.rutinasDisponibles, 5),
-        color: "bg-blue-500"
+        icon: Target,
+        title: "Seguir plan nutricional",
+        current: 1,
+        target: 7,
+        color: "bg-green-500"
       });
     }
 
@@ -233,10 +226,10 @@ export default function Dashboard() {
               <div className="grid grid-cols-3 gap-3">
                 <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
                   <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <CheckCircle2 className="w-6 h-6 text-white" />
+                    <Target className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2">{metrics.rutinasCompletadas}</div>
-                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Entrenamientos</div>
+                  <div className="text-xl font-bold leading-tight mb-2">{metrics.dietasAsignadas}</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Planes Nutricionales</div>
                 </div>
                 
                 {metrics.pesoActual && (
