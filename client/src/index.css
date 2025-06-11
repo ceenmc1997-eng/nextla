@@ -1300,6 +1300,51 @@
   margin: 0 auto;
 }
 
+/* Mejorar scroll en modales de asignación móvil */
+@media (max-width: 768px) {
+  [data-radix-dialog-content] {
+    height: 100vh !important;
+    max-height: 100vh !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    overflow: hidden !important;
+  }
+
+  [data-radix-dialog-content] .flex-1.overflow-y-auto {
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    transform: translateZ(0) !important;
+    flex: 1 !important;
+    min-height: 0 !important;
+  }
+
+  /* Asegurar que las listas de usuarios sean scrolleables */
+  .grid.grid-cols-1.lg\\:grid-cols-2.xl\\:grid-cols-3 {
+    max-height: 50vh !important;
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+  }
+
+  /* Prevenir el zoom en inputs en iOS */
+  input, textarea, select {
+    font-size: 16px !important;
+  }
+
+  /* Asegurar que el cuerpo no haga scroll cuando el modal está abierto */
+  body:has([data-radix-dialog-content]) {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+    height: 100% !important;
+  }
+}
+
 .diet-modal-tabs-list {
   display: grid !important;
   grid-template-columns: repeat(3, 1fr) !important;
