@@ -804,7 +804,7 @@ export class MemStorage implements IStorage {
   }
 
   async asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
-    const existingAssignment = this.getDietaAsignadaActiva(data.usuarioId, data.dietaId);
+    const existingAssignment = await this.getDietaAsignadaActiva(data.usuarioId, data.dietaId);
     if (existingAssignment) {
       console.warn(`Dieta ${data.dietaId} ya asignada y activa para usuario ${data.usuarioId}. No se creará una nueva asignación.`);
       return existingAssignment;
@@ -818,6 +818,7 @@ export class MemStorage implements IStorage {
       activa: true
     };
     this.dietasAsignadas.set(id, asignacion);
+    console.log(`Nueva asignación creada: Dieta ${data.dietaId} asignada a usuario ${data.usuarioId}`);
     return asignacion;
   }
 
@@ -1511,6 +1512,8 @@ export class MemStorage implements IStorage {
 
   async getDietasAsignaciones(): Promise<any[]> {
     const asignaciones = Array.from(this.dietasAsignadas.values());
+    console.log(`Total asignaciones en storage: ${asignaciones.length}`);
+    
     const asignacionesConDatos = asignaciones.map(asignacion => {
       const usuario = this.users.get(asignacion.usuarioId);
       const dieta = this.dietas.get(asignacion.dietaId);
@@ -1525,19 +1528,28 @@ export class MemStorage implements IStorage {
         duracionDias: dieta?.duracionDias
       };
     });
+    
+    console.log(`Asignaciones con datos: ${asignacionesConDatos.length}`);
     return asignacionesConDatos;
   }
 
   async desasignarDieta(usuarioId: number, dietaId: number): Promise<any> {
     const asignaciones = Array.from(this.dietasAsignadas.values());
-    const asignacionToUpdate = asignaciones.find(asignacion => asignacion.usuarioId === usuarioId && asignacion.dietaId === dietaId);
+    const asignacionToUpdate = asignaciones.find(asignacion => 
+      asignacion.usuarioId === usuarioId && 
+      asignacion.dietaId === dietaId && 
+      asignacion.activa === true
+    );
 
     if (!asignacionToUpdate) {
-      throw new Error("Asignación de dieta no encontrada");
+      console.warn(`No se encontró asignación activa para usuario ${usuarioId} y dieta ${dietaId}`);
+      throw new Error("Asignación de dieta activa no encontrada");
     }
 
     asignacionToUpdate.activa = false;
+    asignacionToUpdate.fechaDesasignacion = new Date();
     this.dietasAsignadas.set(asignacionToUpdate.id, asignacionToUpdate);
+    console.log(`Dieta ${dietaId} desasignada del usuario ${usuarioId}`);
     return asignacionToUpdate;
   }
 }

@@ -513,13 +513,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No se puede asignar dieta a un entrenador" });
       }
 
+      console.log(`Attempting to assign diet ${dietaId} to user ${usuarioId} by trainer ${req.user.id}`);
+
       // Verificar si ya existe una asignación activa
       const asignacionExistente = await storage.getDietaAsignadaActiva(usuarioId, dietaId);
       if (asignacionExistente) {
-        return res.status(409).json({ message: "El usuario ya tiene esta dieta asignada" });
+        console.log(`Diet ${dietaId} already assigned to user ${usuarioId}, returning existing assignment`);
+        return res.status(200).json({
+          message: "El usuario ya tiene esta dieta asignada",
+          asignacion: asignacionExistente
+        });
       }
-
-      console.log(`Assigning diet ${dietaId} to user ${usuarioId} by trainer ${req.user.id}`);
 
       const asignacion = await storage.asignarDieta({
         usuarioId,
@@ -528,6 +532,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
         fechaFin: fechaFin ? new Date(fechaFin) : undefined
       });
+
+      console.log(`Successfully assigned diet ${dietaId} to user ${usuarioId}:`, asignacion);
 
       // Crear notificación para el usuario
       await storage.createNotificacion({
