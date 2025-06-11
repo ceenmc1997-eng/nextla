@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 
 
 interface TrainerBottomNavigationProps {
-  currentPath?: string;
+  currentPath: string;
 }
 
-export default function TrainerBottomNavigation({ currentPath = "/trainer" }: TrainerBottomNavigationProps) {
+export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNavigationProps) {
   const [, setLocation] = useLocation();
 
   const navItems = [
@@ -22,7 +22,7 @@ export default function TrainerBottomNavigation({ currentPath = "/trainer" }: Tr
       <div className="flex items-center justify-around">
         {navItems.map(({ icon: Icon, label, path }) => {
           const isActive = currentPath === path || 
-                          (path === "/trainer" && currentPath?.startsWith("/trainer") && currentPath === "/trainer");
+                          (path === "/trainer" && currentPath.startsWith("/trainer") && currentPath === "/trainer");
           return (
             <button
               key={path}
