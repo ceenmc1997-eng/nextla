@@ -8,24 +8,31 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-import { Dumbbell, Plus, Search, Filter, Edit, Trash2, Eye, Clock, Users, Target } from "lucide-react";
+import { 
+  Dumbbell, Plus, Search, Edit, Trash2, Eye, Clock, Target, 
+  Activity, Settings, Calendar, CheckCircle, AlertCircle, 
+  TrendingUp, Filter, MoreVertical, Zap, Timer, Users, PlayCircle
+} from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
+import { format } from "date-fns";
+import { es } from "date-fns/locale";
 import type { Ejercicio, Categoria } from "@shared/schema";
 
+// Schema para crear/editar ejercicios
 const ejercicioSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
   descripcion: z.string().optional(),
   instrucciones: z.string().optional(),
   categoriaId: z.number().min(1, "Selecciona una categoría"),
-  parteCuerpo: z.enum(["pecho", "espalda", "hombros", "brazos", "piernas", "core", "cardio"]),
+  parteCuerpo: z.enum(["pecho", "espalda", "hombros", "brazos", "piernas", "core", "cardio", "cuerpo completo", "abdomen"]),
   dificultad: z.enum(["principiante", "intermedio", "avanzado"]),
-  equipamiento: z.enum(["casa", "gimnasio", "ambos"]).optional(),
+  equipamiento: z.enum(["sin equipamiento", "mancuernas", "barras", "máquinas", "bandas elásticas", "kettlebells", "esterilla", "banca"]),
   duracion: z.number().min(1).optional(),
   repeticiones: z.number().min(1).optional(),
   series: z.number().min(1).optional(),
@@ -44,7 +51,9 @@ const PARTES_CUERPO = [
   { value: "brazos", label: "Brazos", color: "bg-green-100 text-green-800" },
   { value: "piernas", label: "Piernas", color: "bg-purple-100 text-purple-800" },
   { value: "core", label: "Core", color: "bg-orange-100 text-orange-800" },
-  { value: "cardio", label: "Cardio", color: "bg-pink-100 text-pink-800" }
+  { value: "cardio", label: "Cardio", color: "bg-pink-100 text-pink-800" },
+  { value: "cuerpo completo", label: "Cuerpo Completo", color: "bg-indigo-100 text-indigo-800" },
+  { value: "abdomen", label: "Abdomen", color: "bg-teal-100 text-teal-800" }
 ];
 
 const DIFICULTADES = [
@@ -53,21 +62,44 @@ const DIFICULTADES = [
   { value: "avanzado", label: "Avanzado", color: "bg-red-100 text-red-800" }
 ];
 
+const EQUIPAMIENTOS = [
+  { value: "sin equipamiento", label: "Sin equipamiento" },
+  { value: "mancuernas", label: "Mancuernas" },
+  { value: "barras", label: "Barras" },
+  { value: "máquinas", label: "Máquinas" },
+  { value: "bandas elásticas", label: "Bandas elásticas" },
+  { value: "kettlebells", label: "Kettlebells" },
+  { value: "esterilla", label: "Esterilla" },
+  { value: "banca", label: "Banca" }
+];
+
 export default function TrainerExercises() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
-  const [selectedExercise, setSelectedExercise] = useState<Ejercicio | null>(null);
-  const [editingExercise, setEditingExercise] = useState<Ejercicio | null>(null);
-  const [showCreateDialog, setShowCreateDialog] = useState(false);
-  const [showDetailsDialog, setShowDetailsDialog] = useState(false);
-  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  // Estados para el manejo de la interfaz
+  const [activeTab, setActiveTab] = useState("biblioteca");
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedParteCuerpo, setSelectedParteCuerpo] = useState<string>("all");
   const [selectedDificultad, setSelectedDificultad] = useState<string>("all");
+  const [selectedEquipamiento, setSelectedEquipamiento] = useState<string>("all");
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [editingEjercicio, setEditingEjercicio] = useState<Ejercicio | null>(null);
 
+  // Queries para obtener datos
+  const { data: ejercicios = [], isLoading: loadingEjercicios } = useQuery({
+    queryKey: ["/api/ejercicios"],
+    enabled: !!user && user.rol === "entrenador"
+  });
+
+  const { data: categorias = [], isLoading: loadingCategorias } = useQuery({
+    queryKey: ["/api/categorias"],
+    enabled: !!user && user.rol === "entrenador"
+  });
+
+  // Form para crear/editar ejercicios
   const form = useForm<EjercicioForm>({
     resolver: zodResolver(ejercicioSchema),
     defaultValues: {
@@ -77,8 +109,8 @@ export default function TrainerExercises() {
       categoriaId: 0,
       parteCuerpo: "pecho",
       dificultad: "principiante",
-      equipamiento: "ambos",
-      duracion: 30,
+      equipamiento: "sin equipamiento",
+      duracion: 60,
       repeticiones: 10,
       series: 3,
       descanso: 60,
@@ -88,88 +120,87 @@ export default function TrainerExercises() {
     }
   });
 
-  // Queries
-  const { data: ejercicios = [], isLoading: ejerciciosLoading } = useQuery({
-    queryKey: ["/api/ejercicios"],
-    queryFn: () => apiRequest("/api/ejercicios")
-  });
-
-  const { data: categorias = [] } = useQuery({
-    queryKey: ["/api/categorias"],
-    queryFn: () => apiRequest("/api/categorias")
-  });
-
-  // Mutations
+  // Mutation para crear ejercicio
   const createEjercicioMutation = useMutation({
-    mutationFn: (data: EjercicioForm) => apiRequest("/api/ejercicios", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    }),
+    mutationFn: async (data: EjercicioForm) => {
+      return apiRequest("/api/ejercicios", {
+        method: "POST",
+        body: data
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
-      setShowCreateDialog(false);
+      setIsCreateDialogOpen(false);
       form.reset();
-      toast({ title: "Ejercicio creado exitosamente" });
+      toast({
+        title: "Ejercicio creado",
+        description: "El ejercicio se ha creado correctamente",
+      });
     },
-    onError: () => {
-      toast({ title: "Error al crear ejercicio", variant: "destructive" });
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "No se pudo crear el ejercicio",
+      });
     }
   });
 
+  // Mutation para actualizar ejercicio
   const updateEjercicioMutation = useMutation({
-    mutationFn: ({ id, data }: { id: number; data: EjercicioForm }) => 
-      apiRequest(`/api/ejercicios/${id}`, {
+    mutationFn: async (data: EjercicioForm & { id: number }) => {
+      const { id, ...ejercicioData } = data;
+      return apiRequest(`/api/ejercicios/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data)
-      }),
+        body: ejercicioData
+      });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
-      setEditingExercise(null);
-      setShowCreateDialog(false);
+      setIsCreateDialogOpen(false);
+      setIsEditMode(false);
+      setEditingEjercicio(null);
       form.reset();
-      toast({ title: "Ejercicio actualizado exitosamente" });
+      toast({
+        title: "Ejercicio actualizado",
+        description: "El ejercicio se ha actualizado correctamente",
+      });
     },
-    onError: () => {
-      toast({ title: "Error al actualizar ejercicio", variant: "destructive" });
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "No se pudo actualizar el ejercicio",
+      });
     }
   });
 
+  // Mutation para eliminar ejercicio
   const deleteEjercicioMutation = useMutation({
     mutationFn: (id: number) => apiRequest(`/api/ejercicios/${id}`, { method: "DELETE" }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
-      setShowDeleteDialog(false);
-      setSelectedExercise(null);
-      toast({ title: "Ejercicio eliminado exitosamente" });
+      toast({
+        title: "Ejercicio eliminado",
+        description: "El ejercicio se ha eliminado correctamente",
+      });
     },
-    onError: () => {
-      toast({ title: "Error al eliminar ejercicio", variant: "destructive" });
+    onError: (error: any) => {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: error.message || "No se pudo eliminar el ejercicio",
+      });
     }
   });
 
-  // Filtrar ejercicios
-  const filteredEjercicios = ejercicios.filter((ejercicio: Ejercicio) => {
-    const matchesSearch = ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         ejercicio.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = selectedCategory === "all" || ejercicio.categoriaId.toString() === selectedCategory;
-    const matchesParteCuerpo = selectedParteCuerpo === "all" || ejercicio.parteCuerpo === selectedParteCuerpo;
-    const matchesDificultad = selectedDificultad === "all" || ejercicio.dificultad === selectedDificultad;
+  // Funciones para manejar ejercicios
+  const handleEditEjercicio = (ejercicio: Ejercicio) => {
+    setIsEditMode(true);
+    setEditingEjercicio(ejercicio);
+    setIsCreateDialogOpen(true);
     
-    return matchesSearch && matchesCategory && matchesParteCuerpo && matchesDificultad;
-  });
-
-  const handleCreateOrUpdate = (data: EjercicioForm) => {
-    if (editingExercise) {
-      updateEjercicioMutation.mutate({ id: editingExercise.id, data });
-    } else {
-      createEjercicioMutation.mutate(data);
-    }
-  };
-
-  const handleEdit = (ejercicio: Ejercicio) => {
-    setEditingExercise(ejercicio);
+    // Cargar datos en el formulario
     form.reset({
       nombre: ejercicio.nombre,
       descripcion: ejercicio.descripcion || "",
@@ -177,8 +208,8 @@ export default function TrainerExercises() {
       categoriaId: ejercicio.categoriaId,
       parteCuerpo: ejercicio.parteCuerpo as any,
       dificultad: ejercicio.dificultad as any,
-      equipamiento: ejercicio.equipamiento as any || "ambos",
-      duracion: ejercicio.duracion || 30,
+      equipamiento: ejercicio.equipamiento as any,
+      duracion: ejercicio.duracion || 60,
       repeticiones: ejercicio.repeticiones || 10,
       series: ejercicio.series || 3,
       descanso: ejercicio.descanso || 60,
@@ -186,48 +217,332 @@ export default function TrainerExercises() {
       imagenUrl: ejercicio.imagenUrl || "",
       videoUrl: ejercicio.videoUrl || ""
     });
-    setShowCreateDialog(true);
   };
 
-  const handleDelete = (ejercicio: Ejercicio) => {
-    setSelectedExercise(ejercicio);
-    setShowDeleteDialog(true);
+  const handleDeleteEjercicio = (ejercicio: Ejercicio) => {
+    if (window.confirm(`¿Estás seguro de que quieres eliminar el ejercicio "${ejercicio.nombre}"?`)) {
+      deleteEjercicioMutation.mutate(ejercicio.id);
+    }
   };
 
+  const openCreateDialog = () => {
+    setIsEditMode(false);
+    setEditingEjercicio(null);
+    form.reset();
+    setIsCreateDialogOpen(true);
+  };
+
+  const closeCreateDialog = () => {
+    setIsCreateDialogOpen(false);
+    setIsEditMode(false);
+    setEditingEjercicio(null);
+    form.reset();
+  };
+
+  // Filtrar ejercicios
+  const filteredEjercicios = ejercicios.filter((ejercicio: Ejercicio) => {
+    const matchesSearch = ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (ejercicio.descripcion || "").toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesParteCuerpo = selectedParteCuerpo === "all" || ejercicio.parteCuerpo === selectedParteCuerpo;
+    const matchesDificultad = selectedDificultad === "all" || ejercicio.dificultad === selectedDificultad;
+    const matchesEquipamiento = selectedEquipamiento === "all" || ejercicio.equipamiento === selectedEquipamiento;
+    
+    return matchesSearch && matchesParteCuerpo && matchesDificultad && matchesEquipamiento;
+  });
+
+  // Estadísticas
+  const totalEjercicios = ejercicios.length;
+  const ejerciciosPorDificultad = {
+    principiante: ejercicios.filter((e: Ejercicio) => e.dificultad === "principiante").length,
+    intermedio: ejercicios.filter((e: Ejercicio) => e.dificultad === "intermedio").length,
+    avanzado: ejercicios.filter((e: Ejercicio) => e.dificultad === "avanzado").length
+  };
+  const partesCuerpoUnicas = new Set(ejercicios.map((e: Ejercicio) => e.parteCuerpo)).size;
+
+  const onSubmit = async (data: EjercicioForm) => {
+    if (isEditMode && editingEjercicio) {
+      updateEjercicioMutation.mutate({ ...data, id: editingEjercicio.id });
+    } else {
+      createEjercicioMutation.mutate(data);
+    }
+  };
+
+  // Función para obtener el color de la parte del cuerpo
   const getParteCuerpoColor = (parteCuerpo: string) => {
-    return PARTES_CUERPO.find(p => p.value === parteCuerpo)?.color || "bg-gray-100 text-gray-800";
+    const parte = PARTES_CUERPO.find(p => p.value === parteCuerpo);
+    return parte?.color || "bg-gray-100 text-gray-800";
   };
 
+  // Función para obtener el color de la dificultad
   const getDificultadColor = (dificultad: string) => {
-    return DIFICULTADES.find(d => d.value === dificultad)?.color || "bg-gray-100 text-gray-800";
+    const dif = DIFICULTADES.find(d => d.value === dificultad);
+    return dif?.color || "bg-gray-100 text-gray-800";
   };
+
+  if (!user || user.rol !== "entrenador") {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-900">Acceso restringido</h2>
+          <p className="text-gray-600">Solo los entrenadores pueden acceder a esta sección.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-7xl">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-3xl font-bold text-foreground">Biblioteca de Ejercicios</h1>
-          <p className="text-muted-foreground">Gestiona tu biblioteca de ejercicios</p>
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+      <div className="container mx-auto px-4 py-8">
+        {/* Header con estadísticas */}
+        <div className="mb-8">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-3 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl text-white shadow-lg">
+              <Dumbbell className="h-8 w-8" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900">Biblioteca de Ejercicios</h1>
+              <p className="text-gray-600">Gestiona y crea ejercicios personalizados para tus rutinas</p>
+            </div>
+          </div>
+
+          {/* Tarjetas de estadísticas */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <Card className="bg-gradient-to-r from-green-500 to-green-600 text-white border-0 shadow-lg">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-green-100 text-sm font-medium">Total Ejercicios</p>
+                    <p className="text-3xl font-bold">{totalEjercicios}</p>
+                  </div>
+                  <Dumbbell className="h-8 w-8 text-green-200" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-gradient-to-r from-blue-500 to-blue-600 text-white border-0 shadow-lg">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-blue-100 text-sm font-medium">Principiante</p>
+                    <p className="text-3xl font-bold">{ejerciciosPorDificultad.principiante}</p>
+                  </div>
+                  <Target className="h-8 w-8 text-blue-200" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-gradient-to-r from-orange-500 to-orange-600 text-white border-0 shadow-lg">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-orange-100 text-sm font-medium">Intermedio</p>
+                    <p className="text-3xl font-bold">{ejerciciosPorDificultad.intermedio}</p>
+                  </div>
+                  <Activity className="h-8 w-8 text-orange-200" />
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-gradient-to-r from-red-500 to-red-600 text-white border-0 shadow-lg">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-red-100 text-sm font-medium">Avanzado</p>
+                    <p className="text-3xl font-bold">{ejerciciosPorDificultad.avanzado}</p>
+                  </div>
+                  <Zap className="h-8 w-8 text-red-200" />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
-        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
-          <DialogTrigger asChild>
-            <Button onClick={() => {
-              setEditingExercise(null);
-              form.reset();
-            }}>
-              <Plus className="w-4 h-4 mr-2" />
-              Nuevo Ejercicio
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+
+        {/* Controles de búsqueda y filtros */}
+        <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg mb-8">
+          <CardContent className="p-6">
+            <div className="flex flex-col lg:flex-row gap-4 items-center justify-between">
+              <div className="flex flex-col sm:flex-row gap-4 items-center flex-1">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                  <Input
+                    placeholder="Buscar ejercicios..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 bg-white"
+                  />
+                </div>
+                
+                <div className="flex flex-wrap gap-2">
+                  <Select value={selectedParteCuerpo} onValueChange={setSelectedParteCuerpo}>
+                    <SelectTrigger className="w-full sm:w-48 bg-white">
+                      <SelectValue placeholder="Parte del cuerpo" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas las partes</SelectItem>
+                      {PARTES_CUERPO.map((parte) => (
+                        <SelectItem key={parte.value} value={parte.value}>
+                          {parte.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={selectedDificultad} onValueChange={setSelectedDificultad}>
+                    <SelectTrigger className="w-full sm:w-48 bg-white">
+                      <SelectValue placeholder="Dificultad" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todas las dificultades</SelectItem>
+                      {DIFICULTADES.map((dif) => (
+                        <SelectItem key={dif.value} value={dif.value}>
+                          {dif.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <Select value={selectedEquipamiento} onValueChange={setSelectedEquipamiento}>
+                    <SelectTrigger className="w-full sm:w-48 bg-white">
+                      <SelectValue placeholder="Equipamiento" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">Todo equipamiento</SelectItem>
+                      {EQUIPAMIENTOS.map((equip) => (
+                        <SelectItem key={equip.value} value={equip.value}>
+                          {equip.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+              
+              <Button onClick={openCreateDialog} className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white shadow-lg">
+                <Plus className="h-4 w-4 mr-2" />
+                Nuevo Ejercicio
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Lista de ejercicios */}
+        <div className="grid gap-6">
+          {loadingEjercicios ? (
+            <div className="text-center py-12">
+              <div className="animate-spin h-8 w-8 border-4 border-green-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+              <p className="text-gray-600">Cargando ejercicios...</p>
+            </div>
+          ) : filteredEjercicios.length === 0 ? (
+            <Card className="bg-white/80 backdrop-blur-sm border-0 shadow-lg">
+              <CardContent className="p-12 text-center">
+                <Dumbbell className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">No hay ejercicios</h3>
+                <p className="text-gray-600 mb-6">
+                  {searchTerm || selectedParteCuerpo !== "all" || selectedDificultad !== "all" || selectedEquipamiento !== "all"
+                    ? "No se encontraron ejercicios con los filtros aplicados" 
+                    : "Aún no has creado ningún ejercicio. ¡Crea tu primer ejercicio!"
+                  }
+                </p>
+                <Button onClick={openCreateDialog} className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Crear Primer Ejercicio
+                </Button>
+              </CardContent>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredEjercicios.map((ejercicio: Ejercicio) => (
+                <Card key={ejercicio.id} className="bg-white/80 backdrop-blur-sm border-0 shadow-lg hover:shadow-xl transition-all duration-200">
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold text-gray-900 mb-2">{ejercicio.nombre}</h3>
+                        <div className="flex flex-wrap gap-2 mb-3">
+                          <Badge className={getParteCuerpoColor(ejercicio.parteCuerpo)}>
+                            {ejercicio.parteCuerpo}
+                          </Badge>
+                          <Badge className={getDificultadColor(ejercicio.dificultad)}>
+                            {ejercicio.dificultad}
+                          </Badge>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-1 ml-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEditEjercicio(ejercicio)}
+                          className="border-blue-200 text-blue-700 hover:bg-blue-50 h-8 w-8 p-0"
+                        >
+                          <Edit className="h-3 w-3" />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDeleteEjercicio(ejercicio)}
+                          className="border-red-200 text-red-700 hover:bg-red-50 h-8 w-8 p-0"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    {ejercicio.descripcion && (
+                      <p className="text-gray-600 text-sm mb-4 line-clamp-3">{ejercicio.descripcion}</p>
+                    )}
+                    
+                    <div className="grid grid-cols-2 gap-4 text-sm text-gray-500">
+                      {ejercicio.duracion && (
+                        <div className="flex items-center gap-1">
+                          <Timer className="h-3 w-3" />
+                          <span>{ejercicio.duracion}s</span>
+                        </div>
+                      )}
+                      {ejercicio.repeticiones && (
+                        <div className="flex items-center gap-1">
+                          <Target className="h-3 w-3" />
+                          <span>{ejercicio.repeticiones} reps</span>
+                        </div>
+                      )}
+                      {ejercicio.series && (
+                        <div className="flex items-center gap-1">
+                          <Activity className="h-3 w-3" />
+                          <span>{ejercicio.series} series</span>
+                        </div>
+                      )}
+                      {ejercicio.calorias && (
+                        <div className="flex items-center gap-1">
+                          <Zap className="h-3 w-3" />
+                          <span>{ejercicio.calorias} cal</span>
+                        </div>
+                      )}
+                    </div>
+                    
+                    <div className="mt-4 pt-4 border-t border-gray-200">
+                      <div className="flex items-center justify-between text-xs text-gray-500">
+                        <span className="font-medium">{ejercicio.equipamiento}</span>
+                        <span>{ejercicio.createdAt ? format(new Date(ejercicio.createdAt), "dd MMM yyyy", { locale: es }) : "N/A"}</span>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Dialog para crear/editar ejercicio */}
+        <Dialog open={isCreateDialogOpen} onOpenChange={closeCreateDialog}>
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>
-                {editingExercise ? "Editar Ejercicio" : "Crear Nuevo Ejercicio"}
+              <DialogTitle className="flex items-center gap-2">
+                <Dumbbell className="h-5 w-5" />
+                {isEditMode ? "Editar Ejercicio" : "Crear Nuevo Ejercicio"}
               </DialogTitle>
             </DialogHeader>
             
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(handleCreateOrUpdate)} className="space-y-4">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -236,13 +551,13 @@ export default function TrainerExercises() {
                       <FormItem>
                         <FormLabel>Nombre del ejercicio</FormLabel>
                         <FormControl>
-                          <Input placeholder="Ej: Press de banca" {...field} />
+                          <Input placeholder="Ej: Push-ups, Sentadillas..." {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-
+                  
                   <FormField
                     control={form.control}
                     name="categoriaId"
@@ -252,7 +567,7 @@ export default function TrainerExercises() {
                         <Select onValueChange={(value) => field.onChange(parseInt(value))} value={field.value?.toString()}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue placeholder="Selecciona categoría" />
+                              <SelectValue placeholder="Selecciona una categoría" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -276,11 +591,9 @@ export default function TrainerExercises() {
                     <FormItem>
                       <FormLabel>Descripción</FormLabel>
                       <FormControl>
-                        <Textarea 
-                          placeholder="Descripción breve del ejercicio"
-                          className="resize-none"
-                          rows={2}
-                          {...field} 
+                        <Textarea
+                          placeholder="Describe el ejercicio, sus beneficios y técnica..."
+                          {...field}
                         />
                       </FormControl>
                       <FormMessage />
@@ -295,11 +608,9 @@ export default function TrainerExercises() {
                     <FormItem>
                       <FormLabel>Instrucciones</FormLabel>
                       <FormControl>
-                        <Textarea 
-                          placeholder="Instrucciones detalladas para realizar el ejercicio"
-                          className="resize-none"
-                          rows={3}
-                          {...field} 
+                        <Textarea
+                          placeholder="Paso a paso para ejecutar el ejercicio correctamente..."
+                          {...field}
                         />
                       </FormControl>
                       <FormMessage />
@@ -314,10 +625,10 @@ export default function TrainerExercises() {
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Parte del cuerpo</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue />
+                              <SelectValue placeholder="Selecciona parte" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -332,23 +643,23 @@ export default function TrainerExercises() {
                       </FormItem>
                     )}
                   />
-
+                  
                   <FormField
                     control={form.control}
                     name="dificultad"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Dificultad</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue />
+                              <SelectValue placeholder="Selecciona dificultad" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {DIFICULTADES.map((dificultad) => (
-                              <SelectItem key={dificultad.value} value={dificultad.value}>
-                                {dificultad.label}
+                            {DIFICULTADES.map((dif) => (
+                              <SelectItem key={dif.value} value={dif.value}>
+                                {dif.label}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -357,23 +668,25 @@ export default function TrainerExercises() {
                       </FormItem>
                     )}
                   />
-
+                  
                   <FormField
                     control={form.control}
                     name="equipamiento"
                     render={({ field }) => (
                       <FormItem>
                         <FormLabel>Equipamiento</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value}>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
                           <FormControl>
                             <SelectTrigger>
-                              <SelectValue />
+                              <SelectValue placeholder="Selecciona equipamiento" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            <SelectItem value="casa">Casa</SelectItem>
-                            <SelectItem value="gimnasio">Gimnasio</SelectItem>
-                            <SelectItem value="ambos">Ambos</SelectItem>
+                            {EQUIPAMIENTOS.map((equip) => (
+                              <SelectItem key={equip.value} value={equip.value}>
+                                {equip.label}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -382,17 +695,17 @@ export default function TrainerExercises() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                   <FormField
                     control={form.control}
-                    name="series"
+                    name="duracion"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Series</FormLabel>
+                        <FormLabel>Duración (segundos)</FormLabel>
                         <FormControl>
                           <Input 
                             type="number" 
-                            min="1"
+                            placeholder="60"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                           />
@@ -401,7 +714,7 @@ export default function TrainerExercises() {
                       </FormItem>
                     )}
                   />
-
+                  
                   <FormField
                     control={form.control}
                     name="repeticiones"
@@ -411,7 +724,7 @@ export default function TrainerExercises() {
                         <FormControl>
                           <Input 
                             type="number" 
-                            min="1"
+                            placeholder="10"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                           />
@@ -420,17 +733,17 @@ export default function TrainerExercises() {
                       </FormItem>
                     )}
                   />
-
+                  
                   <FormField
                     control={form.control}
-                    name="duracion"
+                    name="series"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Duración (seg)</FormLabel>
+                        <FormLabel>Series</FormLabel>
                         <FormControl>
                           <Input 
                             type="number" 
-                            min="1"
+                            placeholder="3"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                           />
@@ -439,7 +752,7 @@ export default function TrainerExercises() {
                       </FormItem>
                     )}
                   />
-
+                  
                   <FormField
                     control={form.control}
                     name="descanso"
@@ -449,26 +762,7 @@ export default function TrainerExercises() {
                         <FormControl>
                           <Input 
                             type="number" 
-                            min="0"
-                            {...field}
-                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="calorias"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Calorías</FormLabel>
-                        <FormControl>
-                          <Input 
-                            type="number" 
-                            min="0"
+                            placeholder="60"
                             {...field}
                             onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                           />
@@ -479,7 +773,26 @@ export default function TrainerExercises() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="calorias"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Calorías quemadas</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            placeholder="50"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
                   <FormField
                     control={form.control}
                     name="imagenUrl"
@@ -493,7 +806,7 @@ export default function TrainerExercises() {
                       </FormItem>
                     )}
                   />
-
+                  
                   <FormField
                     control={form.control}
                     name="videoUrl"
@@ -510,14 +823,24 @@ export default function TrainerExercises() {
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4">
-                  <Button type="button" variant="outline" onClick={() => setShowCreateDialog(false)}>
+                  <Button type="button" variant="outline" onClick={closeCreateDialog}>
                     Cancelar
                   </Button>
                   <Button 
                     type="submit" 
                     disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
                   >
-                    {editingExercise ? "Actualizar" : "Crear"} Ejercicio
+                    {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
+                      <div className="flex items-center gap-2">
+                        <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></div>
+                        {isEditMode ? "Actualizando..." : "Creando..."}
+                      </div>
+                    ) : (
+                      <>
+                        {isEditMode ? "Actualizar Ejercicio" : "Crear Ejercicio"}
+                      </>
+                    )}
                   </Button>
                 </div>
               </form>
@@ -525,324 +848,6 @@ export default function TrainerExercises() {
           </DialogContent>
         </Dialog>
       </div>
-
-      {/* Filtros */}
-      <Card className="mb-6">
-        <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div className="relative md:col-span-2">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
-              <Input
-                placeholder="Buscar ejercicios..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-            
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger>
-                <SelectValue placeholder="Todas las categorías" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas las categorías</SelectItem>
-                {categorias.map((categoria: Categoria) => (
-                  <SelectItem key={categoria.id} value={categoria.id.toString()}>
-                    {categoria.nombre}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={selectedParteCuerpo} onValueChange={setSelectedParteCuerpo}>
-              <SelectTrigger>
-                <SelectValue placeholder="Parte del cuerpo" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas las partes</SelectItem>
-                {PARTES_CUERPO.map((parte) => (
-                  <SelectItem key={parte.value} value={parte.value}>
-                    {parte.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={selectedDificultad} onValueChange={setSelectedDificultad}>
-              <SelectTrigger>
-                <SelectValue placeholder="Dificultad" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas las dificultades</SelectItem>
-                {DIFICULTADES.map((dificultad) => (
-                  <SelectItem key={dificultad.value} value={dificultad.value}>
-                    {dificultad.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Lista de ejercicios */}
-      {ejerciciosLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[...Array(6)].map((_, i) => (
-            <Card key={i} className="animate-pulse">
-              <CardContent className="p-4">
-                <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                <div className="h-3 bg-gray-200 rounded mb-2"></div>
-                <div className="flex gap-2 mb-2">
-                  <div className="h-6 w-16 bg-gray-200 rounded"></div>
-                  <div className="h-6 w-20 bg-gray-200 rounded"></div>
-                </div>
-                <div className="h-8 w-full bg-gray-200 rounded"></div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : filteredEjercicios.length === 0 ? (
-        <Card>
-          <CardContent className="p-8 text-center">
-            <Dumbbell className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="font-semibold mb-2">No se encontraron ejercicios</h3>
-            <p className="text-sm text-muted-foreground mb-4">
-              {searchTerm || selectedCategory !== "all" || selectedParteCuerpo !== "all" || selectedDificultad !== "all"
-                ? "Intenta ajustar los filtros de búsqueda"
-                : "Comienza creando tu primer ejercicio"}
-            </p>
-            {!(searchTerm || selectedCategory !== "all" || selectedParteCuerpo !== "all" || selectedDificultad !== "all") && (
-              <Button onClick={() => setShowCreateDialog(true)}>
-                <Plus className="w-4 h-4 mr-2" />
-                Crear primer ejercicio
-              </Button>
-            )}
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredEjercicios.map((ejercicio: Ejercicio) => (
-            <Card key={ejercicio.id} className="hover:shadow-md transition-shadow">
-              <CardContent className="p-4">
-                <div className="flex justify-between items-start mb-2">
-                  <h3 className="font-semibold text-foreground line-clamp-1">{ejercicio.nombre}</h3>
-                  <div className="flex gap-1 ml-2">
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => {
-                        setSelectedExercise(ejercicio);
-                        setShowDetailsDialog(true);
-                      }}
-                    >
-                      <Eye className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleEdit(ejercicio)}
-                    >
-                      <Edit className="w-4 h-4" />
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => handleDelete(ejercicio)}
-                      className="text-destructive hover:text-destructive"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </Button>
-                  </div>
-                </div>
-
-                {ejercicio.descripcion && (
-                  <p className="text-sm text-muted-foreground mb-3 line-clamp-2">
-                    {ejercicio.descripcion}
-                  </p>
-                )}
-
-                <div className="flex flex-wrap gap-2 mb-3">
-                  <Badge className={getParteCuerpoColor(ejercicio.parteCuerpo)}>
-                    {PARTES_CUERPO.find(p => p.value === ejercicio.parteCuerpo)?.label}
-                  </Badge>
-                  <Badge className={getDificultadColor(ejercicio.dificultad)}>
-                    {DIFICULTADES.find(d => d.value === ejercicio.dificultad)?.label}
-                  </Badge>
-                  {ejercicio.equipamiento && (
-                    <Badge variant="outline">
-                      {ejercicio.equipamiento === "casa" ? "Casa" : ejercicio.equipamiento === "gimnasio" ? "Gimnasio" : "Ambos"}
-                    </Badge>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                  {ejercicio.series && ejercicio.repeticiones && (
-                    <div className="flex items-center gap-1">
-                      <Target className="w-3 h-3" />
-                      {ejercicio.series}x{ejercicio.repeticiones}
-                    </div>
-                  )}
-                  {ejercicio.duracion && (
-                    <div className="flex items-center gap-1">
-                      <Clock className="w-3 h-3" />
-                      {ejercicio.duracion}s
-                    </div>
-                  )}
-                  {ejercicio.calorias && (
-                    <div className="flex items-center gap-1">
-                      🔥 {ejercicio.calorias} cal
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      )}
-
-      {/* Dialog de detalles */}
-      <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          {selectedExercise && (
-            <>
-              <DialogHeader>
-                <DialogTitle>{selectedExercise.nombre}</DialogTitle>
-              </DialogHeader>
-              
-              <div className="space-y-4">
-                {selectedExercise.imagenUrl && (
-                  <img 
-                    src={selectedExercise.imagenUrl} 
-                    alt={selectedExercise.nombre}
-                    className="w-full h-48 object-cover rounded-lg"
-                  />
-                )}
-
-                {selectedExercise.descripcion && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Descripción</h4>
-                    <p className="text-muted-foreground">{selectedExercise.descripcion}</p>
-                  </div>
-                )}
-
-                {selectedExercise.instrucciones && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Instrucciones</h4>
-                    <p className="text-muted-foreground whitespace-pre-wrap">{selectedExercise.instrucciones}</p>
-                  </div>
-                )}
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <h4 className="font-semibold mb-2">Detalles</h4>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex justify-between">
-                        <span>Parte del cuerpo:</span>
-                        <Badge className={getParteCuerpoColor(selectedExercise.parteCuerpo)}>
-                          {PARTES_CUERPO.find(p => p.value === selectedExercise.parteCuerpo)?.label}
-                        </Badge>
-                      </div>
-                      <div className="flex justify-between">
-                        <span>Dificultad:</span>
-                        <Badge className={getDificultadColor(selectedExercise.dificultad)}>
-                          {DIFICULTADES.find(d => d.value === selectedExercise.dificultad)?.label}
-                        </Badge>
-                      </div>
-                      {selectedExercise.equipamiento && (
-                        <div className="flex justify-between">
-                          <span>Equipamiento:</span>
-                          <Badge variant="outline">
-                            {selectedExercise.equipamiento === "casa" ? "Casa" : 
-                             selectedExercise.equipamiento === "gimnasio" ? "Gimnasio" : "Ambos"}
-                          </Badge>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-semibold mb-2">Parámetros</h4>
-                    <div className="space-y-2 text-sm">
-                      {selectedExercise.series && (
-                        <div className="flex justify-between">
-                          <span>Series:</span>
-                          <span>{selectedExercise.series}</span>
-                        </div>
-                      )}
-                      {selectedExercise.repeticiones && (
-                        <div className="flex justify-between">
-                          <span>Repeticiones:</span>
-                          <span>{selectedExercise.repeticiones}</span>
-                        </div>
-                      )}
-                      {selectedExercise.duracion && (
-                        <div className="flex justify-between">
-                          <span>Duración:</span>
-                          <span>{selectedExercise.duracion}s</span>
-                        </div>
-                      )}
-                      {selectedExercise.descanso && (
-                        <div className="flex justify-between">
-                          <span>Descanso:</span>
-                          <span>{selectedExercise.descanso}s</span>
-                        </div>
-                      )}
-                      {selectedExercise.calorias && (
-                        <div className="flex justify-between">
-                          <span>Calorías:</span>
-                          <span>{selectedExercise.calorias} cal</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                {selectedExercise.videoUrl && (
-                  <div>
-                    <h4 className="font-semibold mb-2">Video tutorial</h4>
-                    <a 
-                      href={selectedExercise.videoUrl} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="text-primary hover:underline"
-                    >
-                      Ver video en nueva pestaña
-                    </a>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {/* Dialog de confirmación de eliminación */}
-      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirmar eliminación</DialogTitle>
-          </DialogHeader>
-          
-          <p className="text-muted-foreground">
-            ¿Estás seguro de que quieres eliminar el ejercicio "{selectedExercise?.nombre}"? 
-            Esta acción no se puede deshacer.
-          </p>
-
-          <div className="flex justify-end gap-2">
-            <Button variant="outline" onClick={() => setShowDeleteDialog(false)}>
-              Cancelar
-            </Button>
-            <Button 
-              variant="destructive" 
-              onClick={() => selectedExercise && deleteEjercicioMutation.mutate(selectedExercise.id)}
-              disabled={deleteEjercicioMutation.isPending}
-            >
-              Eliminar
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
