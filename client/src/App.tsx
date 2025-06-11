@@ -14,6 +14,7 @@ import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
 import TrainerUsersPage from "@/pages/trainer-users";
 import TrainerNutrition from "@/pages/trainer-nutrition";
 import TrainerProgress from "@/pages/trainer-progress";
+import TrainerRoutines from "@/pages/trainer-routines";
 import ExtendedRegistration from "@/pages/extended-registration";
 import Progress from "@/pages/progress";
 import Nutrition from "@/pages/nutrition";
@@ -43,6 +44,7 @@ function Router() {
       <ProtectedRoute path="/trainer/nutrition-plans" component={TrainerNutrition} />
       <ProtectedRoute path="/trainer/nutrition" component={TrainerNutrition} />
       <ProtectedRoute path="/trainer/progress" component={TrainerProgress} />
+      <ProtectedRoute path="/trainer/routines" component={TrainerRoutines} />
 
       <Route component={NotFound} />
     </Switch>

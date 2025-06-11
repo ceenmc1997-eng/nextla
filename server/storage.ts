@@ -1079,6 +1079,155 @@ export class MemStorage implements IStorage {
     console.log(`Dieta ${dietaId} desasignada del usuario ${usuarioId}`);
     return asignacionToUpdate;
   }
+
+  // === FUNCIONES PARA EJERCICIOS ===
+
+  async createEjercicio(ejercicioData: any) {
+    
+      console.log("Creando ejercicio:", ejercicioData);
+
+      const id = this.currentEventoId++;
+      const ejercicio = { 
+        id,
+        ...ejercicioData,
+        activo: true
+      };
+
+      console.log("Ejercicio creado:", ejercicio);
+      return ejercicio;
+    
+  }
+
+  async getEjercicios() {
+    
+      return Array.from(this.eventos.values()).filter(e => e.activo === true);
+  }
+
+  async getEjercicio(id: number) {
+    
+      const ejercicio = Array.from(this.eventos.values()).filter(e => e.id === id && e.activo === true)[0];
+
+      return ejercicio;
+  }
+
+  async updateEjercicio(id: number, ejercicioData: any) {
+    
+      const ejercicio = Array.from(this.eventos.values()).filter(e => e.id === id)[0];
+      if (!ejercicio) {
+        throw new Error("Ejercicio no encontrado");
+      }
+
+      const updatedEjercicio = { ...ejercicio, ...ejercicioData };
+      this.eventos.set(id, updatedEjercicio);
+
+      return updatedEjercicio;
+    
+  }
+
+  async deleteEjercicio(id: number) {
+    
+      const ejercicio = Array.from(this.eventos.values()).filter(e => e.id === id)[0];
+      ejercicio.activo = false;
+
+      return { success: true };
+    
+  }
+
+  // === FUNCIONES PARA RUTINAS ===
+
+  async createRutina(rutinaData: any) {
+    
+      console.log("Creando rutina:", rutinaData);
+
+      const id = this.currentEventoId++;
+      const rutina = { 
+        id,
+        ...rutinaData,
+        activo: true,
+        ejercicios: rutinaData.ejercicios || []
+      };
+
+      return rutina;
+  }
+
+  async getRutinas() {
+    
+      const rutinasResult = Array.from(this.eventos.values()).filter(e => e.activo === true);
+      return rutinasResult;
+  }
+
+  async getRutina(id: number) {
+    
+      const rutina = Array.from(this.eventos.values()).filter(e => e.id === id && e.activo === true)[0];
+      return rutina;
+  }
+
+  async updateRutina(id: number, rutinaData: any) {
+    
+      const rutina = Array.from(this.eventos.values()).filter(e => e.id === id)[0];
+      if (!rutina) {
+        throw new Error("Rutina no encontrada");
+      }
+
+      const updatedRutina = { ...rutina, ...rutinaData };
+      this.eventos.set(id, updatedRutina);
+      
+      return updatedRutina;
+  }
+
+  async deleteRutina(id: number) {
+    
+      const rutina = Array.from(this.eventos.values()).filter(e => e.id === id)[0];
+      rutina.activo = false;
+
+      return { success: true };
+  }
+
+  // === FUNCIONES PARA ASIGNACIÓN DE RUTINAS ===
+
+  async asignarRutina(asignacionData: any) {
+    
+      const id = this.currentEventoId++;
+      const asignacion = { 
+        id,
+        ...asignacionData
+      };
+
+      return asignacion;
+  }
+
+  async getRutinasAsignaciones() {
+    
+      return Array.from(this.eventos.values());
+  }
+
+  async getRutinasUsuario(usuarioId: number) {
+    
+      const result = Array.from(this.eventos.values()).filter(e => e.usuarioId === usuarioId);
+      return result;
+  }
+
+  async desasignarRutina(usuarioId: number, rutinaId: number) {
+    
+      const rutina = Array.from(this.eventos.values()).filter(e => e.usuarioId === usuarioId && e.rutinaId === rutinaId)[0];
+      rutina.activa = false;
+
+      return { success: true };
+  }
+
+  async completarEjercicio(usuarioId: number, rutinaId: number, ejercicioId: number, datosEjecucion: any) {
+    
+      const id = this.currentEventoId++;
+      const completado = { 
+        id,
+        usuarioId,
+        rutinaAsignadaId: rutinaId,
+        ejercicioId,
+        ...datosEjecucion
+      };
+
+      return completado;
+  }
 }
 
 // This line creates a new instance of the MemStorage class and assigns it to the storage constant.

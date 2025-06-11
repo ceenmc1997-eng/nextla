@@ -147,6 +147,90 @@ export const sesionesUsuario = pgTable("sesiones_usuario", {
   ultimaActividad: timestamp("ultima_actividad").defaultNow()
 });
 
+// Tabla para ejercicios individuales (biblioteca del entrenador)
+export const ejercicios = pgTable("ejercicios", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  descripcion: text("descripcion"),
+  categoria: text("categoria").notNull(), // "pecho", "espalda", "piernas", "brazos", "core", "cardio"
+  tipoEjercicio: text("tipo_ejercicio").notNull(), // "fuerza", "cardio", "flexibilidad", "resistencia"
+  equipoNecesario: json("equipo_necesario").$type<string[]>().default([]),
+  instrucciones: text("instrucciones"),
+  musculosPrimarios: json("musculos_primarios").$type<string[]>().default([]),
+  musculosSecundarios: json("musculos_secundarios").$type<string[]>().default([]),
+  nivelDificultad: text("nivel_dificultad").notNull(), // "principiante", "intermedio", "avanzado"
+  videoUrl: text("video_url"),
+  imagenUrl: text("imagen_url"),
+  creadoPor: integer("creado_por").references(() => users.id).notNull(),
+  activo: boolean("activo").default(true),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Tabla para rutinas (plantillas de entrenamiento)
+export const rutinas = pgTable("rutinas", {
+  id: serial("id").primaryKey(),
+  nombre: text("nombre").notNull(),
+  descripcion: text("descripcion"),
+  objetivo: text("objetivo").notNull(), // "fuerza", "hipertrofia", "resistencia", "perdida_peso", "general"
+  nivelDificultad: text("nivel_dificultad").notNull(), // "principiante", "intermedio", "avanzado"
+  duracionSemanas: integer("duracion_semanas").default(4),
+  diasPorSemana: integer("dias_por_semana").default(3),
+  tiempoEstimado: integer("tiempo_estimado"), // en minutos
+  equipoNecesario: json("equipo_necesario").$type<string[]>().default([]),
+  notasAdicionales: text("notas_adicionales"),
+  creadoPor: integer("creado_por").references(() => users.id).notNull(),
+  activa: boolean("activa").default(true),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+// Tabla para ejercicios dentro de rutinas
+export const rutinaEjercicios = pgTable("rutina_ejercicios", {
+  id: serial("id").primaryKey(),
+  rutinaId: integer("rutina_id").references(() => rutinas.id).notNull(),
+  ejercicioId: integer("ejercicio_id").references(() => ejercicios.id).notNull(),
+  dia: integer("dia").notNull(), // Día de la semana (1-7)
+  orden: integer("orden").notNull(), // Orden del ejercicio en el día
+  series: integer("series").notNull(),
+  repeticiones: text("repeticiones"), // "12", "8-10", "hasta fallo"
+  peso: text("peso"), // "bodyweight", "15kg", "progresivo"
+  descanso: integer("descanso"), // segundos de descanso
+  notas: text("notas"), // notas específicas para este ejercicio en esta rutina
+  tiempoEjecucion: integer("tiempo_ejecucion") // para ejercicios de cardio (segundos)
+});
+
+// Tabla para asignación de rutinas a usuarios
+export const rutinaAsignada = pgTable("rutina_asignada", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  rutinaId: integer("rutina_id").references(() => rutinas.id).notNull(),
+  entrenadorId: integer("entrenador_id").references(() => users.id).notNull(),
+  fechaAsignacion: timestamp("fecha_asignacion").defaultNow(),
+  fechaInicio: timestamp("fecha_inicio"),
+  fechaFin: timestamp("fecha_fin"),
+  activa: boolean("activa").default(true),
+  progreso: json("progreso").$type<{
+    semanaActual: number;
+    diasCompletados: number[];
+    ultimaActividad: string;
+  }>()
+});
+
+// Tabla para seguimiento de entrenamientos completados
+export const entrenamientoCompletado = pgTable("entrenamiento_completado", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  rutinaAsignadaId: integer("rutina_asignada_id").references(() => rutinaAsignada.id).notNull(),
+  ejercicioId: integer("ejercicio_id").references(() => ejercicios.id).notNull(),
+  fecha: timestamp("fecha").defaultNow(),
+  seriesCompletadas: integer("series_completadas"),
+  repeticionesReales: json("repeticiones_reales").$type<number[]>(), // [12, 10, 8] por ejemplo
+  pesoUtilizado: json("peso_utilizado").$type<number[]>(), // [50, 50, 45] por ejemplo
+  tiempoTotal: integer("tiempo_total"), // en segundos
+  dificultadPercibida: integer("dificultad_percibida"), // escala 1-10
+  notas: text("notas"),
+  completado: boolean("completado").default(true)
+});
+
 // Esquemas de inserción
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -238,6 +322,69 @@ export const insertSesionUsuarioSchema = createInsertSchema(sesionesUsuario).omi
   ultimaActividad: true
 });
 
+// Schemas para ejercicios
+export const insertEjercicioSchema = createInsertSchema(ejercicios).omit({
+  id: true,
+  createdAt: true
+}).extend({
+  nombre: z.string().min(1, "El nombre es requerido").max(100, "El nombre es muy largo"),
+  descripcion: z.string().optional(),
+  categoria: z.enum(["pecho", "espalda", "piernas", "brazos", "core", "cardio"], {
+    errorMap: () => ({ message: "Categoría inválida" })
+  }),
+  tipoEjercicio: z.enum(["fuerza", "cardio", "flexibilidad", "resistencia"], {
+    errorMap: () => ({ message: "Tipo de ejercicio inválido" })
+  }),
+  equipoNecesario: z.array(z.string()).default([]),
+  instrucciones: z.string().optional(),
+  musculosPrimarios: z.array(z.string()).default([]),
+  musculosSecundarios: z.array(z.string()).default([]),
+  nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"], {
+    errorMap: () => ({ message: "Nivel de dificultad inválido" })
+  }),
+  videoUrl: z.string().url().optional().or(z.literal("")),
+  imagenUrl: z.string().url().optional().or(z.literal("")),
+  creadoPor: z.number().min(1, "ID de creador inválido")
+});
+
+// Schema para rutinas
+export const insertRutinaSchema = createInsertSchema(rutinas).omit({
+  id: true,
+  createdAt: true
+}).extend({
+  nombre: z.string().min(1, "El nombre es requerido").max(100, "El nombre es muy largo"),
+  descripcion: z.string().optional(),
+  objetivo: z.enum(["fuerza", "hipertrofia", "resistencia", "perdida_peso", "general"], {
+    errorMap: () => ({ message: "Objetivo inválido" })
+  }),
+  nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"], {
+    errorMap: () => ({ message: "Nivel de dificultad inválido" })
+  }),
+  duracionSemanas: z.number().min(1).max(52).default(4),
+  diasPorSemana: z.number().min(1).max(7).default(3),
+  tiempoEstimado: z.number().min(15).max(300).optional(),
+  equipoNecesario: z.array(z.string()).default([]),
+  notasAdicionales: z.string().optional().nullable(),
+  creadoPor: z.number().min(1, "ID de creador inválido"),
+  ejercicios: z.array(z.object({
+    ejercicioId: z.number().min(1),
+    dia: z.number().min(1).max(7),
+    orden: z.number().min(1),
+    series: z.number().min(1).max(10),
+    repeticiones: z.string().min(1, "Las repeticiones son requeridas"),
+    peso: z.string().optional().default("bodyweight"),
+    descanso: z.number().min(30).max(600).optional(),
+    notas: z.string().optional(),
+    tiempoEjecucion: z.number().optional()
+  })).min(1, "Debe incluir al menos un ejercicio")
+});
+
+// Schema para entrenamiento completado
+export const insertEntrenamientoCompletadoSchema = createInsertSchema(entrenamientoCompletado).omit({
+  id: true,
+  fecha: true
+});
+
 export const loginSchema = z.object({
   email: z.string().email("Email inválido"),
   password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres")
@@ -282,3 +429,14 @@ export type InsertNotificacion = z.infer<typeof insertNotificacionSchema>;
 
 export type SesionUsuario = typeof sesionesUsuario.$inferSelect;
 export type InsertSesionUsuario = z.infer<typeof insertSesionUsuarioSchema>;
+
+export type Ejercicio = typeof ejercicios.$inferSelect;
+export type InsertEjercicio = z.infer<typeof insertEjercicioSchema>;
+
+export type Rutina = typeof rutinas.$inferSelect;
+export type InsertRutina = z.infer<typeof insertRutinaSchema>;
+
+export type RutinaEjercicio = typeof rutinaEjercicios.$inferSelect;
+export type RutinaAsignada = typeof rutinaAsignada.$inferSelect;
+export type EntrenamientoCompletado = typeof entrenamientoCompletado.$inferSelect;
+export type InsertEntrenamientoCompletado = z.infer<typeof insertEntrenamientoCompletadoSchema>;

@@ -1397,6 +1397,256 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // === RUTAS PARA EJERCICIOS ===
+
+  // Obtener todos los ejercicios
+  app.get("/api/ejercicios", requireTrainer, async (req, res) => {
+    try {
+      const ejercicios = await storage.getEjercicios();
+      res.json(ejercicios);
+    } catch (error) {
+      console.error("Error al obtener ejercicios:", error);
+      res.status(500).json({ message: "Error al obtener ejercicios" });
+    }
+  });
+
+  // Crear nuevo ejercicio
+  app.post("/api/ejercicios", requireTrainer, async (req, res) => {
+    try {
+      console.log("Datos recibidos para crear ejercicio:", req.body);
+
+      const ejercicioData = {
+        ...req.body,
+        creadoPor: req.user.id
+      };
+
+      const ejercicio = await storage.createEjercicio(ejercicioData);
+      res.status(201).json(ejercicio);
+    } catch (error) {
+      console.error("Error creando ejercicio:", error);
+      res.status(500).json({ message: "Error al crear ejercicio" });
+    }
+  });
+
+  // Obtener ejercicio específico
+  app.get("/api/ejercicios/:id", requireAuth, async (req, res) => {
+    try {
+      const ejercicioId = parseInt(req.params.id);
+      const ejercicio = await storage.getEjercicio(ejercicioId);
+      
+      if (!ejercicio) {
+        return res.status(404).json({ message: "Ejercicio no encontrado" });
+      }
+      
+      res.json(ejercicio);
+    } catch (error) {
+      console.error("Error al obtener ejercicio:", error);
+      res.status(500).json({ message: "Error al obtener ejercicio" });
+    }
+  });
+
+  // Actualizar ejercicio
+  app.put("/api/ejercicios/:id", requireTrainer, async (req, res) => {
+    try {
+      const ejercicioId = parseInt(req.params.id);
+      const ejercicio = await storage.updateEjercicio(ejercicioId, req.body);
+      res.json(ejercicio);
+    } catch (error) {
+      console.error("Error al actualizar ejercicio:", error);
+      res.status(500).json({ message: "Error al actualizar ejercicio" });
+    }
+  });
+
+  // Eliminar ejercicio
+  app.delete("/api/ejercicios/:id", requireTrainer, async (req, res) => {
+    try {
+      const ejercicioId = parseInt(req.params.id);
+      await storage.deleteEjercicio(ejercicioId);
+      res.json({ message: "Ejercicio eliminado exitosamente" });
+    } catch (error) {
+      console.error("Error al eliminar ejercicio:", error);
+      res.status(500).json({ message: "Error al eliminar ejercicio" });
+    }
+  });
+
+  // === RUTAS PARA RUTINAS ===
+
+  // Obtener todas las rutinas
+  app.get("/api/rutinas", requireTrainer, async (req, res) => {
+    try {
+      const rutinas = await storage.getRutinas();
+      res.json(rutinas);
+    } catch (error) {
+      console.error("Error al obtener rutinas:", error);
+      res.status(500).json({ message: "Error al obtener rutinas" });
+    }
+  });
+
+  // Crear nueva rutina
+  app.post("/api/rutinas", requireTrainer, async (req, res) => {
+    try {
+      console.log("Datos recibidos para crear rutina:", req.body);
+
+      const rutinaData = {
+        ...req.body,
+        creadoPor: req.user.id
+      };
+
+      const rutina = await storage.createRutina(rutinaData);
+      res.status(201).json(rutina);
+    } catch (error) {
+      console.error("Error creando rutina:", error);
+      res.status(500).json({ message: "Error al crear rutina" });
+    }
+  });
+
+  // Obtener rutina específica
+  app.get("/api/rutinas/:id", requireAuth, async (req, res) => {
+    try {
+      const rutinaId = parseInt(req.params.id);
+      const rutina = await storage.getRutina(rutinaId);
+      
+      if (!rutina) {
+        return res.status(404).json({ message: "Rutina no encontrada" });
+      }
+      
+      res.json(rutina);
+    } catch (error) {
+      console.error("Error al obtener rutina:", error);
+      res.status(500).json({ message: "Error al obtener rutina" });
+    }
+  });
+
+  // Actualizar rutina
+  app.put("/api/rutinas/:id", requireTrainer, async (req, res) => {
+    try {
+      const rutinaId = parseInt(req.params.id);
+      const rutina = await storage.updateRutina(rutinaId, req.body);
+      res.json(rutina);
+    } catch (error) {
+      console.error("Error al actualizar rutina:", error);
+      res.status(500).json({ message: "Error al actualizar rutina" });
+    }
+  });
+
+  // Eliminar rutina
+  app.delete("/api/rutinas/:id", requireTrainer, async (req, res) => {
+    try {
+      const rutinaId = parseInt(req.params.id);
+      await storage.deleteRutina(rutinaId);
+      res.json({ message: "Rutina eliminada exitosamente" });
+    } catch (error) {
+      console.error("Error al eliminar rutina:", error);
+      res.status(500).json({ message: "Error al eliminar rutina" });
+    }
+  });
+
+  // === RUTAS PARA ASIGNACIÓN DE RUTINAS ===
+
+  // Asignar rutina a usuario
+  app.post("/api/rutinas/asignar", requireTrainer, async (req, res) => {
+    try {
+      const { usuarioId, rutinaId, fechaInicio, fechaFin } = req.body;
+
+      // Validaciones
+      if (!usuarioId || !rutinaId) {
+        return res.status(400).json({ message: "usuarioId y rutinaId son requeridos" });
+      }
+
+      // Verificar que la rutina existe
+      const rutina = await storage.getRutina(rutinaId);
+      if (!rutina) {
+        return res.status(404).json({ message: "Rutina no encontrada" });
+      }
+
+      // Verificar que el usuario existe
+      const usuario = await storage.getUser(usuarioId);
+      if (!usuario) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      const asignacion = await storage.asignarRutina({
+        usuarioId,
+        rutinaId,
+        entrenadorId: req.user.id,
+        fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
+        fechaFin: fechaFin ? new Date(fechaFin) : undefined
+      });
+
+      // Crear notificación
+      await storage.createNotificacion({
+        usuarioId: usuarioId,
+        tipo: "rutina_asignada",
+        titulo: "Nueva rutina asignada",
+        mensaje: `Tu entrenador te ha asignado la rutina "${rutina.nombre}"`,
+        leida: false
+      });
+
+      res.status(201).json(asignacion);
+    } catch (error) {
+      console.error("Error assigning rutina:", error);
+      res.status(500).json({ message: "Error al asignar rutina" });
+    }
+  });
+
+  // Obtener asignaciones de rutinas
+  app.get("/api/rutinas/asignaciones", requireTrainer, async (req, res) => {
+    try {
+      const asignaciones = await storage.getRutinasAsignaciones();
+      res.json(asignaciones);
+    } catch (error) {
+      console.error("Error al obtener asignaciones de rutinas:", error);
+      res.status(500).json({ message: "Error al obtener asignaciones de rutinas" });
+    }
+  });
+
+  // Obtener rutinas de usuario específico
+  app.get("/api/rutinas/usuario/:userId", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (req.user.id !== userId && req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
+      const rutinas = await storage.getRutinasUsuario(userId);
+      res.json(rutinas);
+    } catch (error) {
+      res.status(500).json({ message: "Error al obtener rutinas del usuario" });
+    }
+  });
+
+  // Obtener rutinas del usuario autenticado
+  app.get("/api/rutinas/usuario", requireAuth, async (req, res) => {
+    try {
+      const rutinas = await storage.getRutinasUsuario(req.user.id);
+      res.json(rutinas);
+    } catch (error) {
+      console.error("Error obteniendo rutinas del usuario:", error);
+      res.status(500).json({ message: "Error al obtener rutinas del usuario" });
+    }
+  });
+
+  // Desasignar rutina
+  app.post("/api/rutinas/desasignar", requireTrainer, async (req, res) => {
+    try {
+      const { usuarioId, rutinaId } = req.body;
+      const result = await storage.desasignarRutina(usuarioId, rutinaId);
+
+      // Crear notificación
+      await storage.createNotificacion({
+        usuarioId: usuarioId,
+        tipo: "rutina_removida",
+        titulo: "Rutina actualizada",
+        mensaje: "Tu entrenador ha actualizado tu plan de entrenamiento",
+        leida: false
+      });
+
+      res.json({ message: "Rutina desasignada exitosamente", result });
+    } catch (error) {
+      console.error("Error unassigning rutina:", error);
+      res.status(500).json({ message: "Error al desasignar rutina" });
+    }
+  });
+
   // Editar una dieta
   app.put("/api/dietas/:dietaId", requireTrainer, async (req, res) => {
     try {
