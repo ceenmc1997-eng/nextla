@@ -1706,6 +1706,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         comidas: comidasParsed
       };
 
+      console.log("=== NOTAS ADICIONALES EN UPDATE ===");
+      console.log("Notas recibidas:", notasAdicionales);
+      console.log("Notas procesadas:", updateData.notasAdicionales);
+
       console.log("=== DATOS PREPARADOS PARA ACTUALIZACIÓN ===");
       console.log("Update data:", updateData);
 

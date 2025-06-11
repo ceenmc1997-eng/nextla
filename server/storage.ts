@@ -112,6 +112,8 @@ export interface IStorage {
   activarDietaAsignada(asignacionId: number): Promise<any>;
 
   actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta>;
+  getDietasAsignaciones(): Promise<any[]>;
+  desasignarDieta(usuarioId: number, dietaId: number): Promise<any>;
 }
 
 export class MemStorage implements IStorage {
