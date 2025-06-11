@@ -14,7 +14,7 @@ import { and, eq } from "drizzle-orm";
 const MemoryStore = createMemoryStore(session);
 
 export interface IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any;
 
   // Usuarios
   getUser(id: number): Promise<User | undefined>;
@@ -122,7 +122,7 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any;
 
   private users: Map<number, User>;
   private categorias: Map<number, Categoria>;
@@ -285,7 +285,11 @@ export class MemStorage implements IStorage {
     ];
 
     categoriasDefault.forEach(categoria => {
-      this.createCategoria(categoria);
+      this.createCategoria({
+        ...categoria,
+        descripcion: categoria.descripcion || null,
+        activa: true
+      });
     });
 
     // Crear ejercicios predeterminados con datos realistas
@@ -487,14 +491,14 @@ export class MemStorage implements IStorage {
         remitenteId: 999,
         destinatarioId: 1000,
         mensaje: "¡Hola! Soy tu entrenador personal. Estoy aquí para ayudarte a alcanzar tus objetivos fitness.",
-        tipo: "texto"
+        tipo: "texto" as const
       },
       {
         conversacionId: "1000-999",
         remitenteId: 999,
         destinatarioId: 1000,
         mensaje: "He revisado tu perfil y veo que quieres perder peso. Te ayudaré a crear un plan personalizado.",
-        tipo: "texto"
+        tipo: "texto" as const
       }
     ];
 
@@ -714,6 +718,31 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
     this.rutinas.set(id, rutina);
+    return rutina;
+  }
+
+  async updateRutina(id: number, data: InsertRutina): Promise<Rutina | undefined> {
+    const rutina = this.rutinas.get(id);
+    if (!rutina) {
+      return undefined;
+    }
+
+    const updatedRutina: Rutina = {
+      ...rutina,
+      ...data
+    };
+
+    this.rutinas.set(id, updatedRutina);
+    return updatedRutina;
+  }
+
+  async deleteRutina(id: number): Promise<Rutina | undefined> {
+    const rutina = this.rutinas.get(id);
+    if (!rutina) {
+      return undefined;
+    }
+
+    this.rutinas.delete(id);
     return rutina;
   }
 
