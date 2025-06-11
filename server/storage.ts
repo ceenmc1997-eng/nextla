@@ -14,7 +14,7 @@ import { and, eq } from "drizzle-orm";
 const MemoryStore = createMemoryStore(session);
 
 export interface IStorage {
-  sessionStore: any;
+  sessionStore: session.SessionStore;
 
   // Usuarios
   getUser(id: number): Promise<User | undefined>;
@@ -41,8 +41,6 @@ export interface IStorage {
   getRutinas(): Promise<Rutina[]>;
   getRutina(id: number): Promise<Rutina | undefined>;
   createRutina(rutina: InsertRutina): Promise<Rutina>;
-  updateRutina(id: number, rutina: InsertRutina): Promise<Rutina | undefined>;
-  deleteRutina(id: number): Promise<Rutina | undefined>;
   getRutinasUsuario(usuarioId: number): Promise<any[]>;
   asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
 
@@ -122,7 +120,7 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
-  sessionStore: any;
+  sessionStore: session.SessionStore;
 
   private users: Map<number, User>;
   private categorias: Map<number, Categoria>;
@@ -285,11 +283,7 @@ export class MemStorage implements IStorage {
     ];
 
     categoriasDefault.forEach(categoria => {
-      this.createCategoria({
-        ...categoria,
-        descripcion: categoria.descripcion || null,
-        activa: true
-      });
+      this.createCategoria(categoria);
     });
 
     // Crear ejercicios predeterminados con datos realistas
@@ -491,14 +485,14 @@ export class MemStorage implements IStorage {
         remitenteId: 999,
         destinatarioId: 1000,
         mensaje: "¡Hola! Soy tu entrenador personal. Estoy aquí para ayudarte a alcanzar tus objetivos fitness.",
-        tipo: "texto" as const
+        tipo: "texto"
       },
       {
         conversacionId: "1000-999",
         remitenteId: 999,
         destinatarioId: 1000,
         mensaje: "He revisado tu perfil y veo que quieres perder peso. Te ayudaré a crear un plan personalizado.",
-        tipo: "texto" as const
+        tipo: "texto"
       }
     ];
 
@@ -718,31 +712,6 @@ export class MemStorage implements IStorage {
       createdAt: new Date()
     };
     this.rutinas.set(id, rutina);
-    return rutina;
-  }
-
-  async updateRutina(id: number, data: InsertRutina): Promise<Rutina | undefined> {
-    const rutina = this.rutinas.get(id);
-    if (!rutina) {
-      return undefined;
-    }
-
-    const updatedRutina: Rutina = {
-      ...rutina,
-      ...data
-    };
-
-    this.rutinas.set(id, updatedRutina);
-    return updatedRutina;
-  }
-
-  async deleteRutina(id: number): Promise<Rutina | undefined> {
-    const rutina = this.rutinas.get(id);
-    if (!rutina) {
-      return undefined;
-    }
-
-    this.rutinas.delete(id);
     return rutina;
   }
 

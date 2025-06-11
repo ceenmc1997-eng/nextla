@@ -1,4 +1,4 @@
-import { Home, Users, Target, BarChart3, MessageCircle, Apple, Dumbbell } from "lucide-react";
+import { Home, Users, Target, BarChart3, MessageCircle, Apple } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,6 @@ export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNa
     { icon: Home, label: "Inicio", path: "/trainer" },
     { icon: Users, label: "Clientes", path: "/trainer/users" },
     { icon: Apple, label: "Nutrición", path: "/trainer/nutrition-plans" },
-    { icon: Dumbbell, label: "Ejercicios", path: "/trainer/exercises" },
     { icon: BarChart3, label: "Progreso", path: "/trainer/progress" }
   ];
 
