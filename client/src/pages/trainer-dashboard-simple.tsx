@@ -276,14 +276,7 @@ export default function TrainerDashboardSimple() {
               <span className="text-sm">Planes de Nutrición</span>
             </Button>
 
-            <Button 
-              variant="outline" 
-              className="h-20 flex flex-col space-y-2"
-              onClick={() => setLocation("/trainer/routines")}
-            >
-              <Dumbbell className="h-6 w-6" />
-              <span className="text-sm">Rutinas</span>
-            </Button>
+
 
             <Button 
               variant="outline" 

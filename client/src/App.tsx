@@ -13,15 +13,11 @@ import TrainerDashboard from "@/pages/trainer-dashboard";
 import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
 import TrainerUsersPage from "@/pages/trainer-users";
 import TrainerNutrition from "@/pages/trainer-nutrition";
-import TrainerExercises from "@/pages/trainer-exercises";
 import TrainerProgress from "@/pages/trainer-progress";
 import ExtendedRegistration from "@/pages/extended-registration";
 import Progress from "@/pages/progress";
 import Nutrition from "@/pages/nutrition";
-import Routines from "@/pages/routines";
-import Exercises from "@/pages/exercises";
 import CoachPage from "@/pages/coach";
-import TrainerRoutines from "@/pages/trainer-routines";
 
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
@@ -40,16 +36,12 @@ function Router() {
       <ProtectedRoute path="/user/dashboard" component={Dashboard} />
       <ProtectedRoute path="/user/progress" component={Progress} />
       <ProtectedRoute path="/user/nutrition" component={Nutrition} />
-      <ProtectedRoute path="/user/routines" component={Routines} />
-      <ProtectedRoute path="/user/exercises" component={Exercises} />
       <ProtectedRoute path="/user/coach" component={CoachPage} />
 
       <ProtectedRoute path="/trainer" component={TrainerDashboardSimple} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/nutrition-plans" component={TrainerNutrition} />
       <ProtectedRoute path="/trainer/nutrition" component={TrainerNutrition} />
-      <ProtectedRoute path="/trainer/routines" component={TrainerRoutines} />
-      <ProtectedRoute path="/trainer/exercises" component={TrainerExercises} />
       <ProtectedRoute path="/trainer/progress" component={TrainerProgress} />
 
       <Route component={NotFound} />

@@ -65,10 +65,7 @@ export default function Dashboard() {
     enabled: !!user?.id
   });
 
-  const { data: rutinas } = useQuery({
-    queryKey: ["/api/rutinas/usuario", user?.id],
-    enabled: !!user?.id
-  });
+
 
   const { data: progreso } = useQuery({
     queryKey: [`/api/progreso/${user?.id}`],
