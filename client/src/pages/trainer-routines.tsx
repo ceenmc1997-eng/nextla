@@ -440,114 +440,109 @@ export default function TrainerRoutines() {
             {/* Tab de Ejercicios */}
             <TabsContent value="exercises" className="space-y-6">
               {/* Header de la sección con estadísticas rápidas */}
-              <div className="bg-gradient-to-r from-green-50 to-blue-50 rounded-2xl p-4 border border-green-100">
-                <div className="flex items-center justify-between mb-3">
+              <div className="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+                <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center">
-                      <Dumbbell className="w-5 h-5 text-white" />
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
+                      <Dumbbell className="w-6 h-6 text-white" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-gray-900">Biblioteca de Ejercicios</h3>
+                      <h3 className="text-lg font-bold text-gray-900">Biblioteca de Ejercicios</h3>
                       <p className="text-sm text-gray-600">Gestiona tu colección personalizada</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-green-600">{ejercicios.length}</div>
+                    <div className="text-2xl font-bold text-blue-600">{ejercicios.length}</div>
                     <div className="text-xs text-gray-500">ejercicios</div>
                   </div>
                 </div>
 
-                {/* Filtros rápidos por categoría */}
-                <div className="flex gap-2 overflow-x-auto pb-2">
-                  <button
-                    onClick={() => setCategoryFilter("all")}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors ${
-                      categoryFilter === "all" 
-                        ? "bg-green-600 text-white" 
-                        : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
-                    }`}
-                  >
-                    Todos ({ejercicios.length})
-                  </button>
-                  {[
-                    { key: "pecho", label: "Pecho", icon: "💪" },
-                    { key: "espalda", label: "Espalda", icon: "🔄" },
-                    { key: "hombros", label: "Hombros", icon: "🤸" },
-                    { key: "biceps", label: "Bíceps", icon: "💪" },
-                    { key: "triceps", label: "Tríceps", icon: "🏋️" },
-                    { key: "abdomen", label: "Core", icon: "⚡" },
-                    { key: "cuadriceps", label: "Piernas", icon: "🦵" }
-                  ].map(({ key, label, icon }) => {
-                    const count = ejercicios.filter((e: any) => e.categoria === key).length;
-                    if (count === 0) return null;
-                    return (
-                      <button
-                        key={key}
-                        onClick={() => setCategoryFilter(key)}
-                        className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors flex items-center gap-1 ${
-                          categoryFilter === key 
-                            ? "bg-green-600 text-white" 
-                            : "bg-white text-gray-600 border border-gray-200 hover:bg-gray-50"
-                        }`}
-                      >
-                        <span className="text-xs">{icon}</span>
-                        {label} ({count})
-                      </button>
-                    );
-                  })}
+                {/* Filtros deslizables por categoría */}
+                <div className="overflow-x-auto scrollbar-hide">
+                  <div className="flex gap-3 pb-2 min-w-max">
+                    <button
+                      onClick={() => setCategoryFilter("all")}
+                      className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                        categoryFilter === "all" 
+                          ? "bg-blue-600 text-white shadow-lg transform scale-105" 
+                          : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                      }`}
+                    >
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                        categoryFilter === "all" ? "bg-white/20" : "bg-gray-300"
+                      }`}>
+                        T
+                      </div>
+                      Todos ({ejercicios.length})
+                    </button>
+                    {[
+                      { key: "pecho", label: "Pecho", initial: "P" },
+                      { key: "espalda", label: "Espalda", initial: "E" },
+                      { key: "hombros", label: "Hombros", initial: "H" },
+                      { key: "biceps", label: "Bíceps", initial: "B" },
+                      { key: "triceps", label: "Tríceps", initial: "T" },
+                      { key: "antebrazos", label: "Antebrazos", initial: "A" },
+                      { key: "abdomen", label: "Abdomen", initial: "Ab" },
+                      { key: "oblicuos", label: "Oblicuos", initial: "O" },
+                      { key: "zona_lumbar", label: "Lumbar", initial: "L" },
+                      { key: "gluteos", label: "Glúteos", initial: "G" },
+                      { key: "cuadriceps", label: "Cuádriceps", initial: "C" },
+                      { key: "isquiotibiales", label: "Isquios", initial: "I" },
+                      { key: "pantorrillas", label: "Pantorrillas", initial: "P" }
+                    ].map(({ key, label, initial }) => {
+                      const count = ejercicios.filter((e: any) => e.categoria === key).length;
+                      if (count === 0) return null;
+                      return (
+                        <button
+                          key={key}
+                          onClick={() => setCategoryFilter(key)}
+                          className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium whitespace-nowrap transition-all duration-200 ${
+                            categoryFilter === key 
+                              ? "bg-blue-600 text-white shadow-lg transform scale-105" 
+                              : "bg-gray-100 text-gray-700 hover:bg-gray-200"
+                          }`}
+                        >
+                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                            categoryFilter === key ? "bg-white/20 text-white" : "bg-gray-300 text-gray-600"
+                          }`}>
+                            {initial}
+                          </div>
+                          {label} ({count})
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
 
               {/* Barra de búsqueda y filtros avanzados */}
-              <div className="space-y-3">
+              <div className="space-y-4">
                 <div className="relative">
                   <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
                   <Input
-                    placeholder="Buscar por nombre, músculo o tipo de ejercicio..."
+                    placeholder="Buscar ejercicios por nombre, músculo o tipo..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-12 h-12 bg-white border-gray-200 focus:border-green-500 focus:ring-green-500/20 rounded-xl"
+                    className="pl-12 h-12 bg-white border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 rounded-xl shadow-sm"
                   />
                   {searchTerm && (
                     <button
                       onClick={() => setSearchTerm("")}
-                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                      className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                    <SelectTrigger className="w-full sm:flex-1 h-11 bg-white border-gray-200 focus:border-green-500 focus:ring-green-500/20 rounded-xl">
-                      <SelectValue placeholder="Filtrar por grupo muscular" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">📋 Todas las categorías</SelectItem>
-                      <SelectItem value="pecho">💪 Pecho</SelectItem>
-                      <SelectItem value="espalda">🔄 Espalda</SelectItem>
-                      <SelectItem value="hombros">🤸 Hombros</SelectItem>
-                      <SelectItem value="biceps">💪 Bíceps</SelectItem>
-                      <SelectItem value="triceps">🏋️ Tríceps</SelectItem>
-                      <SelectItem value="antebrazos">🤲 Antebrazos</SelectItem>
-                      <SelectItem value="abdomen">⚡ Abdomen</SelectItem>
-                      <SelectItem value="oblicuos">🌊 Oblicuos</SelectItem>
-                      <SelectItem value="zona_lumbar">🔗 Zona Lumbar</SelectItem>
-                      <SelectItem value="gluteos">🍑 Glúteos</SelectItem>
-                      <SelectItem value="cuadriceps">🦵 Cuádriceps</SelectItem>
-                      <SelectItem value="isquiotibiales">🦴 Isquiotibiales</SelectItem>
-                      <SelectItem value="pantorrillas">🦵 Pantorrillas</SelectItem>
-                    </SelectContent>
-                  </Select>
-
+                <div className="flex justify-end">
                   <Button 
                     onClick={() => {
                       setEditingExercise(null);
                       ejercicioForm.reset();
                       setShowExerciseDialog(true);
                     }}
-                    className="h-11 px-6 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-xl font-medium"
+                    className="h-12 px-6 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 rounded-xl font-medium shadow-lg"
                   >
                     <Plus className="w-4 h-4 mr-2" />
                     Nuevo Ejercicio
@@ -571,106 +566,86 @@ export default function TrainerRoutines() {
               {ejerciciosFiltrados.length > 0 ? (
                 <div className="space-y-3">
                   {ejerciciosFiltrados.map((ejercicio: any) => (
-                    <Card key={ejercicio.id} className="hover:shadow-lg hover:shadow-green-100 transition-all duration-300 border-0 bg-white rounded-2xl overflow-hidden">
-                      <CardContent className="p-0">
-                        <div className="p-4">
-                          {/* Header del ejercicio */}
-                          <div className="flex items-start justify-between mb-3">
-                            <div className="flex-1">
-                              <div className="flex items-start gap-3 mb-2">
-                                <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                                  <Dumbbell className="w-6 h-6 text-white" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <h3 className="font-bold text-gray-900 text-lg leading-tight mb-1 line-clamp-2">
-                                    {ejercicio.nombre}
-                                  </h3>
-                                  <div className="flex flex-wrap gap-2 mb-2">
-                                    <Badge variant="outline" className="capitalize text-xs font-medium border-green-200 text-green-700 bg-green-50">
-                                      {ejercicio.categoria?.replace('_', ' ')}
-                                    </Badge>
-                                    <Badge 
-                                      variant="secondary" 
-                                      className={`capitalize text-xs font-medium ${
-                                        ejercicio.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-700' :
-                                        ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
-                                        'bg-red-100 text-red-700'
-                                      }`}
-                                    >
-                                      {ejercicio.nivelDificultad}
-                                    </Badge>
-                                    <Badge variant="outline" className="capitalize text-xs font-medium border-blue-200 text-blue-700 bg-blue-50">
-                                      {ejercicio.tipoEjercicio}
-                                    </Badge>
-                                  </div>
-                                </div>
+                    <Card key={ejercicio.id} className="hover:shadow-md transition-all duration-200 border border-gray-200 bg-white rounded-xl overflow-hidden">
+                      <CardContent className="p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <div className="flex items-start gap-3 mb-3">
+                              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-lg flex items-center justify-center flex-shrink-0">
+                                <Dumbbell className="w-5 h-5 text-white" />
                               </div>
-
-                              {ejercicio.descripcion && (
-                                <p className="text-sm text-gray-600 mb-3 line-clamp-2 leading-relaxed">
-                                  {ejercicio.descripcion}
-                                </p>
-                              )}
-
-                              {/* Músculos trabajados */}
-                              {ejercicio.musculosPrimarios?.length > 0 && (
-                                <div className="mb-3">
-                                  <p className="text-xs font-medium text-gray-500 mb-1">Músculos principales:</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {ejercicio.musculosPrimarios.map((musculo: string, index: number) => (
-                                      <span 
-                                        key={index} 
-                                        className="text-xs bg-gradient-to-r from-blue-100 to-indigo-100 text-blue-800 px-2 py-1 rounded-lg font-medium"
-                                      >
-                                        {musculo}
-                                      </span>
-                                    ))}
-                                  </div>
+                              <div className="min-w-0 flex-1">
+                                <h3 className="font-semibold text-gray-900 text-base leading-tight mb-2 line-clamp-2">
+                                  {ejercicio.nombre}
+                                </h3>
+                                <div className="flex flex-wrap gap-2">
+                                  <Badge variant="outline" className="capitalize text-xs font-medium border-gray-300 text-gray-700">
+                                    {ejercicio.categoria?.replace('_', ' ')}
+                                  </Badge>
+                                  <Badge 
+                                    variant="secondary" 
+                                    className={`capitalize text-xs font-medium ${
+                                      ejercicio.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-700' :
+                                      ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' :
+                                      'bg-red-100 text-red-700'
+                                    }`}
+                                  >
+                                    {ejercicio.nivelDificultad}
+                                  </Badge>
+                                  <Badge variant="outline" className="capitalize text-xs font-medium border-blue-200 text-blue-700">
+                                    {ejercicio.tipoEjercicio}
+                                  </Badge>
                                 </div>
-                              )}
-
-                              {/* Información adicional */}
-                              <div className="flex items-center gap-4 text-xs text-gray-500">
-                                {ejercicio.equipoNecesario?.length > 0 && (
-                                  <div className="flex items-center gap-1">
-                                    <Target className="w-3 h-3" />
-                                    <span>{ejercicio.equipoNecesario.length} equipo{ejercicio.equipoNecesario.length !== 1 ? 's' : ''}</span>
-                                  </div>
-                                )}
-                                {ejercicio.videoUrl && (
-                                  <div className="flex items-center gap-1">
-                                    <Eye className="w-3 h-3" />
-                                    <span>Video disponible</span>
-                                  </div>
-                                )}
-                                {ejercicio.instrucciones && (
-                                  <div className="flex items-center gap-1">
-                                    <BookOpen className="w-3 h-3" />
-                                    <span>Con instrucciones</span>
-                                  </div>
-                                )}
                               </div>
                             </div>
 
-                            {/* Botones de acción */}
-                            <div className="flex flex-col gap-2 ml-4">
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                onClick={() => handleEditExercise(ejercicio)}
-                                className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600 rounded-lg"
-                              >
-                                <Edit className="w-4 h-4" />
-                              </Button>
-                              <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                onClick={() => deleteEjercicioMutation.mutate(ejercicio.id)}
-                                className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600 rounded-lg"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
+                            {ejercicio.descripcion && (
+                              <p className="text-sm text-gray-600 mb-3 line-clamp-2 leading-relaxed">
+                                {ejercicio.descripcion}
+                              </p>
+                            )}
+
+                            {/* Información adicional compacta */}
+                            <div className="flex items-center gap-4 text-xs text-gray-500">
+                              {ejercicio.equipoNecesario?.length > 0 && (
+                                <div className="flex items-center gap-1">
+                                  <Target className="w-3 h-3" />
+                                  <span>{ejercicio.equipoNecesario.length} equipo{ejercicio.equipoNecesario.length !== 1 ? 's' : ''}</span>
+                                </div>
+                              )}
+                              {ejercicio.videoUrl && (
+                                <div className="flex items-center gap-1">
+                                  <Eye className="w-3 h-3" />
+                                  <span>Video</span>
+                                </div>
+                              )}
+                              {ejercicio.instrucciones && (
+                                <div className="flex items-center gap-1">
+                                  <BookOpen className="w-3 h-3" />
+                                  <span>Instrucciones</span>
+                                </div>
+                              )}
                             </div>
+                          </div>
+
+                          {/* Botones de acción */}
+                          <div className="flex gap-1 ml-4">
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              onClick={() => handleEditExercise(ejercicio)}
+                              className="h-8 w-8 p-0 hover:bg-blue-50 hover:text-blue-600 rounded-lg"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                            <Button 
+                              variant="ghost" 
+                              size="sm" 
+                              onClick={() => deleteEjercicioMutation.mutate(ejercicio.id)}
+                              className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600 rounded-lg"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                           </div>
                         </div>
                       </CardContent>
@@ -679,17 +654,17 @@ export default function TrainerRoutines() {
                 </div>
               ) : (
                 /* Estado vacío */
-                <div className="text-center py-12">
-                  <div className="w-20 h-20 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <Dumbbell className="w-10 h-10 text-gray-400" />
+                <div className="text-center py-16">
+                  <div className="w-16 h-16 bg-gray-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+                    <Dumbbell className="w-8 h-8 text-gray-400" />
                   </div>
                   <h3 className="text-lg font-semibold text-gray-900 mb-2">
                     {searchTerm || categoryFilter !== "all" ? "No se encontraron ejercicios" : "Crea tu primer ejercicio"}
                   </h3>
-                  <p className="text-gray-600 mb-6 max-w-md mx-auto">
+                  <p className="text-gray-600 mb-6 max-w-sm mx-auto text-sm">
                     {searchTerm || categoryFilter !== "all" 
                       ? "Intenta con otros términos de búsqueda o filtros diferentes"
-                      : "Comienza construyendo tu biblioteca personal de ejercicios para crear rutinas más efectivas"
+                      : "Comienza construyendo tu biblioteca personal de ejercicios"
                     }
                   </p>
                   {!searchTerm && categoryFilter === "all" && (
@@ -699,7 +674,7 @@ export default function TrainerRoutines() {
                         ejercicioForm.reset();
                         setShowExerciseDialog(true);
                       }}
-                      className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-xl"
+                      className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 rounded-xl shadow-lg"
                     >
                       <Plus className="w-4 h-4 mr-2" />
                       Crear primer ejercicio
