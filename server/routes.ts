@@ -1276,7 +1276,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  
+
 
   // Obtener dietas asignadas a un usuario específico
   app.get("/api/dietas/usuario/:usuarioId", requireAuth, async (req, res) => {
@@ -1398,11 +1398,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const ejercicioId = parseInt(req.params.id);
       const ejercicio = await storage.getEjercicio(ejercicioId);
-      
+
       if (!ejercicio) {
         return res.status(404).json({ message: "Ejercicio no encontrado" });
       }
-      
+
       res.json(ejercicio);
     } catch (error) {
       console.error("Error al obtener ejercicio:", error);
@@ -1470,11 +1470,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const rutinaId = parseInt(req.params.id);
       const rutina = await storage.getRutina(rutinaId);
-      
+
       if (!rutina) {
         return res.status(404).json({ message: "Rutina no encontrada" });
       }
-      
+
       res.json(rutina);
     } catch (error) {
       console.error("Error al obtener rutina:", error);
@@ -1696,6 +1696,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
         res.status(500).json({ message: "Error interno del servidor" });
       }
     }
+  });
+
+  // Upload endpoint
+  app.post("/api/upload", upload.single("file"), (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ message: "No se recibió ningún archivo" });
+    }
+
+    const uploadType = req.body.type || 'chat';
+    let fileUrl: string;
+
+    if (uploadType === 'exercise-media') {
+      // Para archivos de ejercicios, usar una carpeta específica
+      const exerciseFileName = `exercise-${Date.now()}-${Math.floor(Math.random() * 1000000)}.${req.file.originalname.split('.').pop()}`;
+      const exercisePath = path.join(__dirname, '../uploads/exercises');
+
+      // Crear directorio si no existe
+      if (!fs.existsSync(exercisePath)) {
+        fs.mkdirSync(exercisePath, { recursive: true });
+      }
+
+      // Mover archivo a la carpeta de ejercicios
+      const oldPath = req.file.path;
+      const newPath = path.join(exercisePath, exerciseFileName);
+      fs.renameSync(oldPath, newPath);
+
+      fileUrl = `/uploads/exercises/${exerciseFileName}`;
+    } else {
+      fileUrl = `/uploads/chat/${req.file.filename}`;
+    }
+
+    console.log(`Archivo subido: ${req.file.filename} (tipo: ${uploadType})`);
+
+    res.json({ 
+      url: fileUrl,
+      filename: req.file.filename,
+      originalName: req.file.originalname,
+      size: req.file.size
+    });
   });
 
   return httpServer;

@@ -371,6 +371,39 @@ export default function TrainerRoutines() {
     assignRoutineMutation.mutate({ rutinaId, usuarioIds: selectedUsers });
   };
 
+  // Función para subir archivos de ejercicios
+  const uploadFile = async (file: File, field: any) => {
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('type', 'exercise-media');
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error('Error al subir el archivo');
+      }
+
+      const data = await response.json();
+      field.onChange(data.url);
+      
+      toast({
+        title: "✅ Archivo subido",
+        description: "El archivo se ha cargado correctamente"
+      });
+    } catch (error) {
+      console.error('Error uploading file:', error);
+      toast({
+        title: "❌ Error al subir archivo",
+        description: "No se pudo cargar el archivo. Inténtalo de nuevo.",
+        variant: "destructive"
+      });
+    }
+  };
+
   if (ejerciciosLoading || rutinasLoading) {
     return (
       <div className="min-h-screen bg-gray-50">
@@ -884,6 +917,24 @@ export default function TrainerRoutines() {
                           <p className="text-gray-600">Comencemos con los datos principales del ejercicio</p>
                         </div>
 
+                        {/* Alerta informativa */}
+                        <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+                          <div className="flex items-start gap-3">
+                            <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <BookOpen className="w-3 h-3 text-blue-600" />
+                            </div>
+                            <div>
+                              <h4 className="font-medium text-blue-900 mb-1">💡 Consejos para crear ejercicios efectivos</h4>
+                              <ul className="text-sm text-blue-700 space-y-1">
+                                <li>• Usa nombres descriptivos que incluyan el grupo muscular y equipo</li>
+                                <li>• Describe claramente los beneficios del ejercicio</li>
+                                <li>• Menciona variaciones o adaptaciones posibles</li>
+                                <li>• Incluye precauciones para evitar lesiones</li>
+                              </ul>
+                            </div>
+                          </div>
+                        </div>
+
                         <div className="space-y-6">
                           <FormField
                             control={ejercicioForm.control}
@@ -1018,13 +1069,97 @@ export default function TrainerRoutines() {
                             name="videoUrl"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel className="text-lg font-medium text-gray-900">URL de Video (Opcional)</FormLabel>
+                                <FormLabel className="text-lg font-medium text-gray-900">Video o Imagen del Ejercicio (Opcional)</FormLabel>
                                 <FormControl>
-                                  <Input 
-                                    placeholder="https://youtube.com/watch?v=..." 
-                                    className="h-12 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20"
-                                    {...field} 
-                                  />
+                                  <div className="space-y-3">
+                                    <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-purple-400 transition-colors">
+                                      <input
+                                        type="file"
+                                        accept="video/*,image/*"
+                                        onChange={async (e) => {
+                                          const file = e.target.files?.[0];
+                                          if (file) {
+                                            // Validar duración de video
+                                            if (file.type.startsWith('video/')) {
+                                              const video = document.createElement('video');
+                                              video.preload = 'metadata';
+                                              
+                                              video.onloadedmetadata = () => {
+                                                if (video.duration > 60) {
+                                                  toast({
+                                                    title: "❌ Video muy largo",
+                                                    description: "Los videos deben tener una duración máxima de 1 minuto",
+                                                    variant: "destructive"
+                                                  });
+                                                  e.target.value = '';
+                                                  return;
+                                                }
+                                                
+                                                // Proceder con la carga
+                                                uploadFile(file, field);
+                                              };
+                                              
+                                              video.src = URL.createObjectURL(file);
+                                            } else {
+                                              // Es una imagen, proceder directamente
+                                              uploadFile(file, field);
+                                            }
+                                          }
+                                        }}
+                                        className="hidden"
+                                        id="media-upload"
+                                      />
+                                      <label htmlFor="media-upload" className="cursor-pointer">
+                                        <div className="flex flex-col items-center gap-3">
+                                          <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                                            <Eye className="w-6 h-6 text-purple-600" />
+                                          </div>
+                                          <div>
+                                            <p className="text-lg font-medium text-gray-900">Subir archivo</p>
+                                            <p className="text-sm text-gray-600">Videos (máx. 1 min) o imágenes</p>
+                                          </div>
+                                          <Button type="button" variant="outline" className="mt-2">
+                                            Seleccionar archivo
+                                          </Button>
+                                        </div>
+                                      </label>
+                                    </div>
+                                    
+                                    {field.value && (
+                                      <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                                        <div className="flex items-center gap-2">
+                                          <CheckCircle className="w-4 h-4 text-green-600" />
+                                          <span className="text-sm font-medium text-green-700">
+                                            Archivo cargado correctamente
+                                          </span>
+                                          <Button
+                                            type="button"
+                                            variant="ghost"
+                                            size="sm"
+                                            onClick={() => field.onChange('')}
+                                            className="ml-auto text-green-700 hover:text-green-800"
+                                          >
+                                            <X className="w-4 h-4" />
+                                          </Button>
+                                        </div>
+                                      </div>
+                                    )}
+                                    
+                                    {/* Alerta sobre duración de videos */}
+                                    <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+                                      <div className="flex items-start gap-2">
+                                        <Clock className="w-4 h-4 text-amber-600 mt-0.5" />
+                                        <div className="text-sm text-amber-700">
+                                          <p className="font-medium">Restricciones de archivos:</p>
+                                          <ul className="mt-1 space-y-1">
+                                            <li>• Videos: máximo 1 minuto de duración</li>
+                                            <li>• Imágenes: formatos JPG, PNG, WebP</li>
+                                            <li>• Tamaño máximo: 50MB por archivo</li>
+                                          </ul>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
