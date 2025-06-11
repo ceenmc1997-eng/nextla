@@ -1226,19 +1226,52 @@ function ProfessionalAssignmentModal({
   const [searchTerm, setSearchTerm] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
   const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
+  const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'beginner' | 'advanced'>('all');
 
   // Obtener usuarios ya asignados a esta dieta
   const usuariosAsignados = asignaciones
     .filter((a: any) => a.dietaId === selectedDiet?.id && a.activa)
     .map((a: any) => a.usuarioId);
 
+  // Función para calcular compatibilidad
+  const calcularCompatibilidad = (usuario: any) => {
+    let score = 0;
+    const dietObjective = selectedDiet?.objetivoCaloriasdiarias || 2000;
+    
+    // Compatibilidad por objetivo
+    if (usuario.objetivo === 'perder_peso' && dietObjective < 1800) score += 3;
+    else if (usuario.objetivo === 'ganar_masa' && dietObjective > 2200) score += 3;
+    else if (usuario.objetivo === 'mantenimiento' && dietObjective >= 1800 && dietObjective <= 2200) score += 3;
+    else score += 1;
+    
+    // Compatibilidad por nivel de actividad
+    if (usuario.nivelActividad === 'muy_activo' && dietObjective > 2000) score += 2;
+    else if (usuario.nivelActividad === 'medio' && dietObjective >= 1600 && dietObjective <= 2200) score += 2;
+    else score += 1;
+    
+    return Math.min(score, 5);
+  };
+
   // Filtrar usuarios disponibles (no asignados)
-  const usuariosDisponibles = usuarios.filter((u: any) => 
-    u.rol === 'usuario' && 
-    !usuariosAsignados.includes(u.id) &&
-    (u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
-     u.email.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const usuariosDisponibles = usuarios.filter((u: any) => {
+    if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
+    
+    const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                         u.email.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    if (!matchesSearch) return false;
+    
+    switch (filterBy) {
+      case 'compatible':
+        return calcularCompatibilidad(u) >= 4;
+      case 'beginner':
+        return u.experiencia === 'principiante' || u.experiencia === 'novato';
+      case 'advanced':
+        return u.experiencia === 'avanzado' || u.experiencia === 'experto';
+      default:
+        return true;
+    }
+  });
 
   // Usuarios actualmente asignados con filtro
   const usuariosConDieta = usuarios.filter((u: any) => 
@@ -1303,110 +1336,275 @@ function ProfessionalAssignmentModal({
   };
 
   return (
-    <div className="flex flex-col h-full w-full bg-white">
-      {/* Header profesional */}
-      <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
-        {/* Efectos decorativos */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-4 right-4 w-20 h-20 bg-white rounded-full blur-3xl"></div>
-          <div className="absolute bottom-2 left-2 w-16 h-16 bg-blue-200 rounded-full blur-2xl"></div>
+    <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-blue-50">
+      {/* Header profesional mejorado */}
+      <div className="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+        {/* Efectos decorativos mejorados */}
+        <div className="absolute inset-0">
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-3xl transform translate-x-8 -translate-y-8"></div>
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-cyan-400/30 to-transparent rounded-full blur-2xl transform -translate-x-4 translate-y-4"></div>
+          <div className="absolute top-1/2 left-1/2 w-16 h-16 bg-gradient-to-r from-pink-400/20 to-transparent rounded-full blur-xl transform -translate-x-8 -translate-y-8"></div>
+          
+          {/* Patrón de grid sutil */}
+          <div className="absolute inset-0 opacity-5">
+            <div className="grid grid-cols-8 grid-rows-8 h-full w-full">
+              {Array.from({ length: 64 }).map((_, i) => (
+                <div key={i} className="border border-white/20"></div>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div className="relative z-10">
-          <div className="flex items-start justify-between mb-4">
+          <div className="flex items-start justify-between mb-6">
             <div className="flex items-start gap-4 flex-1 min-w-0">
-              <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center flex-shrink-0">
-                <Users className="h-7 w-7 text-white" />
+              <div className="w-16 h-16 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center flex-shrink-0 shadow-lg border border-white/20">
+                <Users className="h-8 w-8 text-white drop-shadow-lg" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-xl font-bold mb-2 leading-tight">Asignar Dieta a Usuarios</h3>
-                <p className="text-white/90 text-sm leading-tight line-clamp-2">
-                  "{selectedDiet?.nombre}"
-                </p>
+                <h3 className="text-2xl font-bold mb-3 leading-tight bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
+                  Gestión de Asignaciones
+                </h3>
+                <div className="bg-gradient-to-r from-white/20 to-white/10 backdrop-blur-sm rounded-xl p-3 border border-white/20">
+                  <p className="text-white/95 text-sm font-medium leading-tight mb-1">
+                    "{selectedDiet?.nombre}"
+                  </p>
+                  <p className="text-white/80 text-xs leading-relaxed line-clamp-2">
+                    {selectedDiet?.descripcion}
+                  </p>
+                </div>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="w-12 h-12 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0"
+              className="w-12 h-12 bg-gradient-to-br from-white/15 to-white/5 backdrop-blur hover:from-white/25 hover:to-white/10 rounded-2xl flex items-center justify-center transition-all duration-300 flex-shrink-0 border border-white/20 shadow-lg hover:scale-105"
             >
-              <X className="w-6 h-6 text-white" />
+              <X className="w-6 h-6 text-white drop-shadow" />
             </button>
           </div>
 
-          {/* Información de la dieta */}
-          <div className="bg-white/15 backdrop-blur-sm rounded-xl p-4 border border-white/20">
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="text-center">
-                <div className="text-xl font-bold">{selectedDiet?.objetivoCaloriasdiarias}</div>
-                <div className="text-white/90 text-xs">Calorías/día</div>
+          {/* Estadísticas mejoradas */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-10 h-10 bg-gradient-to-br from-orange-400 to-red-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-md">
+                <Target className="h-5 w-5 text-white" />
               </div>
-              <div className="text-center">
-                <div className="text-xl font-bold">{selectedDiet?.duracionDias || 7}</div>
-                <div className="text-white/90 text-xs">Días</div>
+              <div className="text-2xl font-bold text-white mb-1">{selectedDiet?.objetivoCaloriasdiarias}</div>
+              <div className="text-white/80 text-xs font-medium">Calorías/día</div>
+            </div>
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-md">
+                <Calendar className="h-5 w-5 text-white" />
               </div>
-              <div className="text-center">
-                <div className="text-xl font-bold">{usuariosAsignados.length}</div>
-                <div className="text-white/90 text-xs">Asignados</div>
+              <div className="text-2xl font-bold text-white mb-1">{selectedDiet?.duracionDias || 7}</div>
+              <div className="text-white/80 text-xs font-medium">Días totales</div>
+            </div>
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-md">
+                <CheckCircle className="h-5 w-5 text-white" />
               </div>
-              <div className="text-center">
-                <div className="text-xl font-bold">{usuariosDisponibles.length}</div>
-                <div className="text-white/90 text-xs">Disponibles</div>
+              <div className="text-2xl font-bold text-white mb-1">{usuariosAsignados.length}</div>
+              <div className="text-white/80 text-xs font-medium">Asignados</div>
+            </div>
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-md">
+                <Users className="h-5 w-5 text-white" />
               </div>
+              <div className="text-2xl font-bold text-white mb-1">{usuariosDisponibles.length}</div>
+              <div className="text-white/80 text-xs font-medium">Disponibles</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Navegación por pestañas */}
-      <div className="bg-gray-50 border-b border-gray-200 px-4 sm:px-6">
-        <div className="flex">
+      {/* Navegación por pestañas mejorada */}
+      <div className="bg-white border-b border-gray-100 px-4 sm:px-6 shadow-sm">
+        <div className="flex relative">
+          {/* Indicador deslizante */}
+          <div 
+            className={`absolute bottom-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-300 ease-out rounded-full ${
+              activeTab === 'assign' ? 'left-0 w-1/2' : 'left-1/2 w-1/2'
+            }`}
+          />
+          
           <button
             onClick={() => {
               setActiveTab('assign');
               setSelectedUsers([]);
               setSearchTerm('');
+              setFilterBy('all');
             }}
-            className={`flex-1 py-4 px-6 text-sm font-medium border-b-2 transition-colors ${
+            className={`flex-1 py-5 px-6 text-sm font-semibold transition-all duration-300 relative overflow-hidden group ${
               activeTab === 'assign'
-                ? 'border-blue-500 text-blue-600 bg-white'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'text-blue-600 bg-gradient-to-b from-blue-50 to-white'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
             }`}
           >
-            <div className="flex items-center justify-center gap-2">
-              <Plus className="h-4 w-4" />
-              <span>Asignar Nuevos ({usuariosDisponibles.length})</span>
+            {/* Efecto de hover */}
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            
+            <div className="flex items-center justify-center gap-3 relative z-10">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${
+                activeTab === 'assign'
+                  ? 'bg-gradient-to-br from-blue-500 to-indigo-500 text-white shadow-lg scale-110'
+                  : 'bg-gray-100 text-gray-500 group-hover:bg-blue-100 group-hover:text-blue-600'
+              }`}>
+                <Plus className="h-5 w-5" />
+              </div>
+              <div className="text-left">
+                <div className="font-bold">Asignar Usuarios</div>
+                <div className={`text-xs mt-0.5 ${
+                  activeTab === 'assign' ? 'text-blue-500' : 'text-gray-400'
+                }`}>
+                  {usuariosDisponibles.length} disponibles
+                </div>
+              </div>
             </div>
           </button>
+          
           <button
             onClick={() => {
               setActiveTab('manage');
               setSelectedUsers([]);
               setSearchTerm('');
+              setFilterBy('all');
             }}
-            className={`flex-1 py-4 px-6 text-sm font-medium border-b-2 transition-colors ${
+            className={`flex-1 py-5 px-6 text-sm font-semibold transition-all duration-300 relative overflow-hidden group ${
               activeTab === 'manage'
-                ? 'border-blue-500 text-blue-600 bg-white'
-                : 'border-transparent text-gray-500 hover:text-gray-700'
+                ? 'text-purple-600 bg-gradient-to-b from-purple-50 to-white'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
             }`}
           >
-            <div className="flex items-center justify-center gap-2">
-              <Users className="h-4 w-4" />
-              <span>Gestionar Asignados ({usuariosConDieta.length})</span>
+            {/* Efecto de hover */}
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            
+            <div className="flex items-center justify-center gap-3 relative z-10">
+              <div className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all duration-300 ${
+                activeTab === 'manage'
+                  ? 'bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg scale-110'
+                  : 'bg-gray-100 text-gray-500 group-hover:bg-purple-100 group-hover:text-purple-600'
+              }`}>
+                <Users className="h-5 w-5" />
+              </div>
+              <div className="text-left">
+                <div className="font-bold">Gestionar Asignados</div>
+                <div className={`text-xs mt-0.5 ${
+                  activeTab === 'manage' ? 'text-purple-500' : 'text-gray-400'
+                }`}>
+                  {usuariosConDieta.length} asignados
+                </div>
+              </div>
             </div>
           </button>
         </div>
       </div>
 
-      {/* Barra de búsqueda */}
-      <div className="p-4 sm:p-6 bg-white border-b border-gray-200">
-        <div className="relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
-          <Input
-            placeholder="Buscar por nombre o email..."
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="pl-10 h-12 border-gray-300 focus:border-blue-500 focus:ring-blue-500"
-          />
+      {/* Barra de búsqueda y filtros mejorada */}
+      <div className="p-4 sm:p-6 bg-white border-b border-gray-100 shadow-sm">
+        <div className="space-y-4">
+          {/* Búsqueda principal */}
+          <div className="relative">
+            <div className="absolute left-4 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
+              <Search className="h-5 w-5 text-gray-400" />
+              <div className="w-px h-5 bg-gray-300"></div>
+            </div>
+            <Input
+              placeholder="Buscar usuarios por nombre, email o características..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-14 h-14 border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 rounded-2xl text-base shadow-sm hover:shadow-md transition-all duration-200 bg-gradient-to-r from-white to-gray-50"
+            />
+            {searchTerm && (
+              <button
+                onClick={() => setSearchTerm('')}
+                className="absolute right-4 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-gray-100 hover:bg-gray-200 rounded-full flex items-center justify-center transition-colors"
+              >
+                <X className="h-4 w-4 text-gray-500" />
+              </button>
+            )}
+          </div>
+
+          {/* Filtros avanzados */}
+          {activeTab === 'assign' && (
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <Filter className="h-4 w-4 text-gray-500" />
+                <span className="text-sm font-medium text-gray-700">Filtros:</span>
+              </div>
+              
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { value: 'all', label: 'Todos', icon: '👥', color: 'gray' },
+                  { value: 'compatible', label: 'Compatibles', icon: '✨', color: 'green' },
+                  { value: 'beginner', label: 'Principiantes', icon: '🌱', color: 'blue' },
+                  { value: 'advanced', label: 'Avanzados', icon: '🏆', color: 'purple' }
+                ].map((filter) => (
+                  <button
+                    key={filter.value}
+                    onClick={() => setFilterBy(filter.value as any)}
+                    className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-200 border-2 ${
+                      filterBy === filter.value
+                        ? `bg-gradient-to-r ${
+                            filter.color === 'green' ? 'from-green-500 to-emerald-500 border-green-500 text-white shadow-lg scale-105' :
+                            filter.color === 'blue' ? 'from-blue-500 to-indigo-500 border-blue-500 text-white shadow-lg scale-105' :
+                            filter.color === 'purple' ? 'from-purple-500 to-pink-500 border-purple-500 text-white shadow-lg scale-105' :
+                            'from-gray-500 to-gray-600 border-gray-500 text-white shadow-lg scale-105'
+                          }`
+                        : `${
+                            filter.color === 'green' ? 'border-green-200 text-green-700 bg-green-50 hover:bg-green-100' :
+                            filter.color === 'blue' ? 'border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100' :
+                            filter.color === 'purple' ? 'border-purple-200 text-purple-700 bg-purple-50 hover:bg-purple-100' :
+                            'border-gray-200 text-gray-700 bg-gray-50 hover:bg-gray-100'
+                          }`
+                    }`}
+                  >
+                    <span className="mr-2">{filter.icon}</span>
+                    {filter.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Estadísticas de filtrado */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gray-100">
+            <div className="flex items-center gap-4 text-sm">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                <span className="text-gray-600">
+                  <span className="font-semibold text-gray-900">
+                    {activeTab === 'assign' ? usuariosDisponibles.length : usuariosConDieta.length}
+                  </span> usuarios {activeTab === 'assign' ? 'disponibles' : 'asignados'}
+                </span>
+              </div>
+              
+              {searchTerm && (
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                  <span className="text-amber-700 font-medium">
+                    Filtrado por: "{searchTerm}"
+                  </span>
+                </div>
+              )}
+              
+              {filterBy !== 'all' && activeTab === 'assign' && (
+                <div className="flex items-center gap-2">
+                  <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                  <span className="text-purple-700 font-medium">
+                    Filtro: {filterBy === 'compatible' ? 'Compatibles' : filterBy === 'beginner' ? 'Principiantes' : 'Avanzados'}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {selectedUsers.length > 0 && (
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl px-4 py-2">
+                <span className="text-blue-800 font-semibold text-sm">
+                  {selectedUsers.length} seleccionados
+                </span>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
