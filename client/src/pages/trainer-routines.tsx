@@ -430,9 +430,10 @@ export default function TrainerRoutines() {
       }
 
       // Mostrar toast de progreso
+      const loadingToastId = `upload-${Date.now()}`;
       toast({
         title: "📤 Subiendo archivo...",
-        description: `Cargando ${file.name}`,
+        description: `Cargando ${file.name} (${Math.round(file.size / 1024)}KB)`,
       });
 
       const formData = new FormData();
@@ -446,21 +447,45 @@ export default function TrainerRoutines() {
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || 'Error al subir el archivo');
+        throw new Error(errorData.message || `Error ${response.status}: No se pudo subir el archivo`);
       }
 
       const data = await response.json();
+      
+      if (!data.url) {
+        throw new Error('El servidor no devolvió una URL válida para el archivo');
+      }
+
+      // Actualizar el campo del formulario
       field.onChange(data.url);
+
+      // Validar que el archivo se puede acceder
+      const testResponse = await fetch(data.url, { method: 'HEAD' });
+      if (!testResponse.ok) {
+        console.warn('El archivo subido no es accesible inmediatamente, pero se guardó la URL');
+      }
 
       toast({
         title: "✅ Archivo subido exitosamente",
-        description: `${file.name} se ha cargado correctamente`
+        description: `${file.name} se ha cargado correctamente y está listo para usar`
       });
+
+      console.log('Archivo subido exitosamente:', {
+        originalName: file.name,
+        size: file.size,
+        type: file.type,
+        url: data.url
+      });
+
     } catch (error) {
       console.error('Error uploading file:', error);
+      
+      // Limpiar el campo si hubo error
+      field.onChange('');
+      
       toast({
         title: "❌ Error al subir archivo",
-        description: error instanceof Error ? error.message : "No se pudo cargar el archivo. Inténtalo de nuevo.",
+        description: error instanceof Error ? error.message : "No se pudo cargar el archivo. Verifica tu conexión e inténtalo de nuevo.",
         variant: "destructive"
       });
     }
@@ -1193,79 +1218,196 @@ export default function TrainerRoutines() {
                                     <FormLabel className="text-base font-medium text-gray-900">Video o Imagen Demostrativa</FormLabel>
                                     <FormControl>
                                       <div className="space-y-3 sm:space-y-4">
-                                        <div className="border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center hover:border-purple-400 transition-all duration-200 bg-gradient-to-br from-purple-50 to-pink-50">
-                                          <input
-                                            type="file"
-                                            accept="video/*,image/*"
-                                            onChange={async (e) => {
-                                              const file = e.target.files?.[0];
-                                              if (file) {
-                                                // Validar duración de video
-                                                if (file.type.startsWith('video/')) {
-                                                  const video = document.createElement('video');
-                                                  video.preload = 'metadata';
+                                        {/* Zona de carga de archivos */}
+                                        {!field.value && (
+                                          <div className="border-2 border-dashed border-gray-300 rounded-2xl p-6 text-center hover:border-purple-400 transition-all duration-200 bg-gradient-to-br from-purple-50 to-pink-50">
+                                            <input
+                                              type="file"
+                                              accept="video/mp4,video/mov,video/avi,video/webm,video/3gp,image/jpeg,image/jpg,image/png,image/webp,image/gif"
+                                              onChange={async (e) => {
+                                                const file = e.target.files?.[0];
+                                                if (file) {
+                                                  // Validar tamaño de archivo
+                                                  const maxSize = 50 * 1024 * 1024; // 50MB
+                                                  if (file.size > maxSize) {
+                                                    toast({
+                                                      title: "❌ Archivo muy grande",
+                                                      description: "El archivo debe ser menor a 50MB",
+                                                      variant: "destructive"
+                                                    });
+                                                    e.target.value = '';
+                                                    return;
+                                                  }
 
-                                                  video.onloadedmetadata = () => {
-                                                    if (video.duration > 60) {
+                                                  // Validar tipo de archivo
+                                                  const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+                                                  const validVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/3gp'];
+                                                  
+                                                  if (!validImageTypes.includes(file.type) && !validVideoTypes.includes(file.type)) {
+                                                    toast({
+                                                      title: "❌ Tipo de archivo no válido",
+                                                      description: "Solo se permiten imágenes (JPG, PNG, WebP, GIF) y videos (MP4, MOV, AVI, WebM, 3GP)",
+                                                      variant: "destructive"
+                                                    });
+                                                    e.target.value = '';
+                                                    return;
+                                                  }
+
+                                                  // Validar duración de video
+                                                  if (file.type.startsWith('video/')) {
+                                                    const video = document.createElement('video');
+                                                    video.preload = 'metadata';
+
+                                                    video.onloadedmetadata = () => {
+                                                      window.URL.revokeObjectURL(video.src);
+                                                      if (video.duration > 60) {
+                                                        toast({
+                                                          title: "❌ Video muy largo",
+                                                          description: "Los videos deben tener una duración máxima de 1 minuto",
+                                                          variant: "destructive"
+                                                        });
+                                                        e.target.value = '';
+                                                        return;
+                                                      }
+
+                                                      // Proceder con la carga
+                                                      uploadFile(file, field);
+                                                    };
+
+                                                    video.onerror = () => {
+                                                      window.URL.revokeObjectURL(video.src);
                                                       toast({
-                                                        title: "❌ Video muy largo",
-                                                        description: "Los videos deben tener una duración máxima de 1 minuto",
+                                                        title: "❌ Error al procesar video",
+                                                        description: "No se pudo validar el video. Verifica que el archivo no esté corrupto.",
                                                         variant: "destructive"
                                                       });
                                                       e.target.value = '';
-                                                      return;
-                                                    }
+                                                    };
 
-                                                    // Proceder con la carga
+                                                    video.src = window.URL.createObjectURL(file);
+                                                  } else {
+                                                    // Es una imagen, proceder directamente
                                                     uploadFile(file, field);
-                                                  };
-
-                                                  video.src = URL.createObjectURL(file);
-                                                } else {
-                                                  // Es una imagen, proceder directamente
-                                                  uploadFile(file, field);
+                                                  }
                                                 }
-                                              }
-                                            }}
-                                            className="hidden"
-                                            id="media-upload"
-                                          />
-                                          <label htmlFor="media-upload" className="cursor-pointer">
-                                            <div className="flex flex-col items-center gap-3 sm:gap-4">
-                                              <div className="w-12 h-12 sm:w-16 sm:h-16 bg-purple-100 rounded-2xl flex items-center justify-center">
-                                                <Eye className="w-6 h-6 sm:w-8 sm:h-8 text-purple-600" />
+                                              }}
+                                              className="hidden"
+                                              id="media-upload"
+                                            />
+                                            <label htmlFor="media-upload" className="cursor-pointer">
+                                              <div className="flex flex-col items-center gap-3 sm:gap-4">
+                                                <div className="w-12 h-12 sm:w-16 sm:h-16 bg-purple-100 rounded-2xl flex items-center justify-center">
+                                                  <Eye className="w-6 h-6 sm:w-8 sm:h-8 text-purple-600" />
+                                                </div>
+                                                <div>
+                                                  <p className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">Subir archivo</p>
+                                                  <p className="text-sm text-gray-600">Videos (máx. 1 min) o imágenes</p>
+                                                  <p className="text-xs text-gray-500 mt-1">Formatos: MP4, MOV, JPG, PNG, WebP</p>
+                                                </div>
+                                                <Button type="button" variant="outline" className="mt-1 sm:mt-2 bg-white hover:bg-purple-50 border-purple-200">
+                                                  <Plus className="w-4 h-4 mr-2" />
+                                                  Seleccionar archivo
+                                                </Button>
                                               </div>
-                                              <div>
-                                                <p className="text-lg sm:text-xl font-semibold text-gray-900 mb-1 sm:mb-2">Subir archivo</p>
-                                                <p className="text-sm text-gray-600">Videos (máx. 1 min) o imágenes</p>
-                                                <p className="text-xs text-gray-500 mt-1">Formatos: MP4, MOV, JPG, PNG, WebP</p>
-                                              </div>
-                                              <Button type="button" variant="outline" className="mt-1 sm:mt-2 bg-white hover:bg-purple-50 border-purple-200">
-                                                <Plus className="w-4 h-4 mr-2" />
-                                                Seleccionar archivo
-                                              </Button>
-                                            </div>
-                                          </label>
-                                        </div>
+                                            </label>
+                                          </div>
+                                        )}
 
+                                        {/* Preview del archivo cargado */}
                                         {field.value && (
-                                          <div className="bg-green-50 border-2 border-green-200 rounded-xl p-3 sm:p-4">
-                                            <div className="flex items-center gap-3">
-                                              <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
-                                              <div className="flex-1">
-                                                <span className="text-base font-medium text-green-800">
-                                                  Archivo cargado correctamente
-                                                </span>
-                                                <p className="text-sm text-green-600">El contenido multimedia está listo</p>
+                                          <div className="space-y-4">
+                                            {/* Vista previa del contenido */}
+                                            <div className="bg-gray-50 rounded-2xl p-4 border-2 border-gray-200">
+                                              <h5 className="text-sm font-medium text-gray-900 mb-3">Vista Previa</h5>
+                                              
+                                              {/* Detectar si es video o imagen basado en la URL */}
+                                              {field.value.includes('/exercises/') && (
+                                                <div className="relative bg-white rounded-xl overflow-hidden shadow-sm">
+                                                  {/* Asumimos que es video si contiene extensiones de video */}
+                                                  {(field.value.includes('.mp4') || field.value.includes('.mov') || field.value.includes('.avi') || field.value.includes('.webm')) ? (
+                                                    <video 
+                                                      src={field.value} 
+                                                      controls 
+                                                      className="w-full h-48 object-cover rounded-xl"
+                                                      preload="metadata"
+                                                      poster=""
+                                                    >
+                                                      Tu navegador no soporta la reproducción de video.
+                                                    </video>
+                                                  ) : (
+                                                    <img 
+                                                      src={field.value} 
+                                                      alt="Vista previa del ejercicio" 
+                                                      className="w-full h-48 object-cover rounded-xl"
+                                                      onError={(e) => {
+                                                        e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik04NyA3NFY4Nkg5OVY3NEg4N1oiIGZpbGw9IiM2QjcyODAiLz4KPHA+dGggZD0iTTEwNSA3NFY4Nkg5M1Y3NEgxMDVaIiBmaWxsPSIjNkI3MjgwIi8+CjwvZz4KPC9zdmc+';
+                                                      }}
+                                                    />
+                                                  )}
+                                                  
+                                                  {/* Información del archivo */}
+                                                  <div className="absolute bottom-2 left-2 right-2 bg-black/70 text-white text-xs p-2 rounded-lg backdrop-blur-sm">
+                                                    <div className="flex items-center justify-between">
+                                                      <span className="font-medium">
+                                                        {(field.value.includes('.mp4') || field.value.includes('.mov') || field.value.includes('.avi') || field.value.includes('.webm')) ? '🎥 Video' : '🖼️ Imagen'}
+                                                      </span>
+                                                      <span className="text-xs opacity-80">
+                                                        Cargado exitosamente
+                                                      </span>
+                                                    </div>
+                                                  </div>
+                                                </div>
+                                              )}
+                                            </div>
+
+                                            {/* Información del archivo cargado */}
+                                            <div className="bg-green-50 border-2 border-green-200 rounded-xl p-3 sm:p-4">
+                                              <div className="flex items-center gap-3">
+                                                <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-green-600 flex-shrink-0" />
+                                                <div className="flex-1 min-w-0">
+                                                  <span className="text-base font-medium text-green-800 block">
+                                                    Archivo cargado correctamente
+                                                  </span>
+                                                  <p className="text-sm text-green-600">
+                                                    El contenido multimedia está listo para usar
+                                                  </p>
+                                                </div>
+                                                <Button
+                                                  type="button"
+                                                  variant="ghost"
+                                                  size="sm"
+                                                  onClick={() => {
+                                                    field.onChange('');
+                                                    // Reset del input file
+                                                    const fileInput = document.getElementById('media-upload') as HTMLInputElement;
+                                                    if (fileInput) fileInput.value = '';
+                                                    
+                                                    toast({
+                                                      title: "🗑️ Archivo eliminado",
+                                                      description: "Puedes subir un nuevo archivo si lo deseas"
+                                                    });
+                                                  }}
+                                                  className="text-green-700 hover:text-green-800 hover:bg-green-100 flex-shrink-0"
+                                                >
+                                                  <X className="w-4 h-4" />
+                                                </Button>
                                               </div>
+                                            </div>
+
+                                            {/* Botón para cambiar archivo */}
+                                            <div className="flex justify-center">
                                               <Button
                                                 type="button"
-                                                variant="ghost"
+                                                variant="outline"
                                                 size="sm"
-                                                onClick={() => field.onChange('')}
-                                                className="text-green-700 hover:text-green-800 hover:bg-green-100"
+                                                onClick={() => {
+                                                  const fileInput = document.getElementById('media-upload') as HTMLInputElement;
+                                                  if (fileInput) fileInput.click();
+                                                }}
+                                                className="text-purple-600 border-purple-200 hover:bg-purple-50"
                                               >
-                                                <X className="w-4 h-4" />
+                                                <Eye className="w-4 h-4 mr-2" />
+                                                Cambiar archivo
                                               </Button>
                                             </div>
                                           </div>
@@ -1279,7 +1421,8 @@ export default function TrainerRoutines() {
                                               <p className="font-medium mb-2">📋 Especificaciones técnicas:</p>
                                               <ul className="space-y-1">
                                                 <li>• Videos: máximo 1 minuto de duración</li>
-                                                <li>• Imágenes: JPG, PNG, WebP</li>
+                                                <li>• Imágenes: JPG, PNG, WebP, GIF</li>
+                                                <li>• Videos: MP4, MOV, AVI, WebM, 3GP</li>
                                                 <li>• Tamaño máximo: 50MB por archivo</li>
                                                 <li>• Resolución recomendada: 1080p o superior</li>
                                               </ul>
