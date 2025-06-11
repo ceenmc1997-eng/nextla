@@ -1699,42 +1699,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Upload endpoint
-  app.post("/api/upload", upload.single("file"), (req, res) => {
+  app.post("/api/upload", requireAuth, upload.single("file"), (req, res) => {
     if (!req.file) {
       return res.status(400).json({ message: "No se recibió ningún archivo" });
     }
 
-    const uploadType = req.body.type || 'chat';
-    let fileUrl: string;
+    try {
+      const uploadType = req.body.type || 'chat';
+      let fileUrl: string;
 
-    if (uploadType === 'exercise-media') {
-      // Para archivos de ejercicios, usar una carpeta específica
-      const exerciseFileName = `exercise-${Date.now()}-${Math.floor(Math.random() * 1000000)}.${req.file.originalname.split('.').pop()}`;
-      const exercisePath = path.join(__dirname, '../uploads/exercises');
+      if (uploadType === 'exercise-media') {
+        // Para archivos de ejercicios, usar una carpeta específica
+        const fileExtension = req.file.originalname.split('.').pop()?.toLowerCase() || '';
+        const exerciseFileName = `exercise-${Date.now()}-${Math.floor(Math.random() * 1000000)}.${fileExtension}`;
+        const exercisePath = path.join(process.cwd(), 'uploads', 'exercises');
 
-      // Crear directorio si no existe
-      if (!fs.existsSync(exercisePath)) {
-        fs.mkdirSync(exercisePath, { recursive: true });
+        // Crear directorio si no existe
+        if (!fs.existsSync(exercisePath)) {
+          fs.mkdirSync(exercisePath, { recursive: true });
+        }
+
+        // Mover archivo a la carpeta de ejercicios
+        const oldPath = req.file.path;
+        const newPath = path.join(exercisePath, exerciseFileName);
+        
+        // Verificar que el archivo original existe antes de moverlo
+        if (fs.existsSync(oldPath)) {
+          fs.renameSync(oldPath, newPath);
+          fileUrl = `/uploads/exercises/${exerciseFileName}`;
+        } else {
+          throw new Error('El archivo temporal no fue encontrado');
+        }
+      } else {
+        fileUrl = `/uploads/categories/${req.file.filename}`;
       }
 
-      // Mover archivo a la carpeta de ejercicios
-      const oldPath = req.file.path;
-      const newPath = path.join(exercisePath, exerciseFileName);
-      fs.renameSync(oldPath, newPath);
+      console.log(`Archivo subido exitosamente: ${req.file.originalname} -> ${fileUrl} (tipo: ${uploadType})`);
 
-      fileUrl = `/uploads/exercises/${exerciseFileName}`;
-    } else {
-      fileUrl = `/uploads/chat/${req.file.filename}`;
+      res.json({ 
+        url: fileUrl,
+        filename: req.file.filename,
+        originalName: req.file.originalname,
+        size: req.file.size,
+        type: req.file.mimetype
+      });
+    } catch (error) {
+      console.error("Error processing uploaded file:", error);
+      
+      // Limpiar archivo temporal si existe
+      if (req.file && fs.existsSync(req.file.path)) {
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch (unlinkError) {
+          console.error("Error cleaning up temporary file:", unlinkError);
+        }
+      }
+      
+      res.status(500).json({ 
+        message: "Error al procesar el archivo subido",
+        error: error instanceof Error ? error.message : "Error desconocido"
+      });
     }
-
-    console.log(`Archivo subido: ${req.file.filename} (tipo: ${uploadType})`);
-
-    res.json({ 
-      url: fileUrl,
-      filename: req.file.filename,
-      originalName: req.file.originalname,
-      size: req.file.size
-    });
   });
 
   return httpServer;
