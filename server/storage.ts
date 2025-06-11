@@ -22,8 +22,6 @@ export interface IStorage {
   updateUser(id: number, data: Partial<User>): Promise<User>;
   getUsuarios(): Promise<User[]>;
 
-
-
   // Dietas
   getDietas(): Promise<Dieta[]>;
   getDieta(id: number): Promise<Dieta | undefined>;
@@ -35,7 +33,26 @@ export interface IStorage {
   getDietasCompletadas(usuarioId: number): Promise<any[]>;
   marcarDietaCompletada(data: { usuarioId: number; dietaAsignadaId: number; fecha: Date; completada: boolean; notas?: string | null }): Promise<any>;
 
-  // Routine functionality removed - nutrition-only focus
+  // Ejercicios
+  getEjercicios(): Promise<any[]>;
+  getEjercicio(id: number): Promise<any | null>;
+  createEjercicio(ejercicioData: any): Promise<any>;
+  updateEjercicio(id: number, ejercicioData: any): Promise<any>;
+  deleteEjercicio(id: number): Promise<any>;
+
+  // Rutinas
+  getRutinas(): Promise<any[]>;
+  getRutina(id: number): Promise<any | null>;
+  createRutina(rutinaData: any): Promise<any>;
+  updateRutina(id: number, rutinaData: any): Promise<any>;
+  deleteRutina(id: number): Promise<any>;
+
+  // Asignación de rutinas
+  asignarRutina(asignacionData: any): Promise<any>;
+  getRutinasAsignaciones(): Promise<any[]>;
+  getRutinasUsuario(usuarioId: number): Promise<any[]>;
+  desasignarRutina(usuarioId: number, rutinaId: number): Promise<any>;
+  completarEjercicio(usuarioId: number, rutinaAsignadaId: number, ejercicioId: number, datosEjecucion: any): Promise<any>;
 
   // Progreso
   getProgreso(usuarioId: number): Promise<Progreso[]>;
@@ -93,6 +110,9 @@ export interface IStorage {
   desasignarDieta(usuarioId: number, dietaId: number): Promise<any>;
 
   getDietaAsignadaActiva(usuarioId: number, dietaId: number): Promise<any>;
+
+  // Autenticación
+  authenticateUser(email: string, password: string): Promise<User | null>;
 }
 
 export class MemStorage implements IStorage {
@@ -128,7 +148,11 @@ export class MemStorage implements IStorage {
     this.mensajes = new Map();
     this.eventos = new Map();
     this.notificaciones = new Map();
-    this.sesionesUsuario = new Map(); // Initialize user sessions
+    this.sesionesUsuario = new Map();
+    this.ejercicios = new Map();
+    this.rutinas = new Map();
+    this.rutinasAsignadas = new Map();
+    this.entrenamientosCompletados = new Map();
 
     this.initializeDefaultData();
     this.createSampleNotifications();
@@ -1081,152 +1105,414 @@ export class MemStorage implements IStorage {
   }
 
   // === FUNCIONES PARA EJERCICIOS ===
+  private ejercicios: Map<number, any>;
+  private rutinas: Map<number, any>;
+  private rutinasAsignadas: Map<number, any>;
+  private entrenamientosCompletados: Map<number, any>;
+
+  private currentEjercicioId: number = 1;
+  private currentRutinaId: number = 1;
+  private currentRutinaAsignadaId: number = 1;
+  private currentEntrenamientoCompletadoId: number = 1;
 
   async createEjercicio(ejercicioData: any) {
-    
+    try {
       console.log("Creando ejercicio:", ejercicioData);
 
-      const id = this.currentEventoId++;
-      const ejercicio = { 
+      // Validaciones
+      if (!ejercicioData.nombre || ejercicioData.nombre.trim() === "") {
+        throw new Error("El nombre del ejercicio es requerido");
+      }
+
+      if (!ejercicioData.categoria) {
+        throw new Error("La categoría del ejercicio es requerida");
+      }
+
+      if (!ejercicioData.creadoPor) {
+        throw new Error("El ID del creador es requerido");
+      }
+
+      const id = this.currentEjercicioId++;
+      const ejercicio = {
         id,
-        ...ejercicioData,
-        activo: true
+        nombre: ejercicioData.nombre.trim(),
+        descripcion: ejercicioData.descripcion || null,
+        categoria: ejercicioData.categoria,
+        tipoEjercicio: ejercicioData.tipoEjercicio,
+        equipoNecesario: ejercicioData.equipoNecesario || [],
+        instrucciones: ejercicioData.instrucciones || null,
+        musculosPrimarios: ejercicioData.musculosPrimarios || [],
+        musculosSecundarios: ejercicioData.musculosSecundarios || [],
+        nivelDificultad: ejercicioData.nivelDificultad,
+        videoUrl: ejercicioData.videoUrl || null,
+        imagenUrl: ejercicioData.imagenUrl || null,
+        creadoPor: ejercicioData.creadoPor,
+        activo: true,
+        createdAt: new Date()
       };
 
-      console.log("Ejercicio creado:", ejercicio);
+      this.ejercicios.set(id, ejercicio);
+      console.log("Ejercicio creado exitosamente:", ejercicio);
       return ejercicio;
-    
+    } catch (error) {
+      console.error("Error creando ejercicio:", error);
+      throw error;
+    }
   }
 
   async getEjercicios() {
-    
-      return Array.from(this.eventos.values()).filter(e => e.activo === true);
+    try {
+      const ejercicios = Array.from(this.ejercicios.values()).filter(e => e.activo === true);
+      console.log(`Obteniendo ${ejercicios.length} ejercicios activos`);
+      return ejercicios;
+    } catch (error) {
+      console.error("Error obteniendo ejercicios:", error);
+      return [];
+    }
   }
 
   async getEjercicio(id: number) {
-    
-      const ejercicio = Array.from(this.eventos.values()).filter(e => e.id === id && e.activo === true)[0];
-
+    try {
+      const ejercicio = this.ejercicios.get(id);
+      if (!ejercicio || !ejercicio.activo) {
+        return null;
+      }
       return ejercicio;
+    } catch (error) {
+      console.error("Error obteniendo ejercicio:", error);
+      return null;
+    }
   }
 
   async updateEjercicio(id: number, ejercicioData: any) {
-    
-      const ejercicio = Array.from(this.eventos.values()).filter(e => e.id === id)[0];
+    try {
+      const ejercicio = this.ejercicios.get(id);
+      if (!ejercicio || !ejercicio.activo) {
+        throw new Error("Ejercicio no encontrado");
+      }
+
+      // Validaciones
+      if (ejercicioData.nombre && ejercicioData.nombre.trim() === "") {
+        throw new Error("El nombre del ejercicio no puede estar vacío");
+      }
+
+      const updatedEjercicio = {
+        ...ejercicio,
+        ...ejercicioData,
+        nombre: ejercicioData.nombre ? ejercicioData.nombre.trim() : ejercicio.nombre,
+        descripcion: ejercicioData.descripcion !== undefined ? ejercicioData.descripcion : ejercicio.descripcion,
+        equipoNecesario: ejercicioData.equipoNecesario !== undefined ? ejercicioData.equipoNecesario : ejercicio.equipoNecesario,
+        musculosPrimarios: ejercicioData.musculosPrimarios !== undefined ? ejercicioData.musculosPrimarios : ejercicio.musculosPrimarios,
+        musculosSecundarios: ejercicioData.musculosSecundarios !== undefined ? ejercicioData.musculosSecundarios : ejercicio.musculosSecundarios
+      };
+
+      this.ejercicios.set(id, updatedEjercicio);
+      console.log("Ejercicio actualizado:", updatedEjercicio);
+      return updatedEjercicio;
+    } catch (error) {
+      console.error("Error actualizando ejercicio:", error);
+      throw error;
+    }
+  }
+
+  async deleteEjercicio(id: number) {
+    try {
+      const ejercicio = this.ejercicios.get(id);
       if (!ejercicio) {
         throw new Error("Ejercicio no encontrado");
       }
 
-      const updatedEjercicio = { ...ejercicio, ...ejercicioData };
-      this.eventos.set(id, updatedEjercicio);
-
-      return updatedEjercicio;
-    
-  }
-
-  async deleteEjercicio(id: number) {
-    
-      const ejercicio = Array.from(this.eventos.values()).filter(e => e.id === id)[0];
+      // Marcar como inactivo en lugar de eliminar
       ejercicio.activo = false;
+      this.ejercicios.set(id, ejercicio);
 
+      console.log(`Ejercicio ${id} marcado como inactivo`);
       return { success: true };
-    
+    } catch (error) {
+      console.error("Error eliminando ejercicio:", error);
+      throw error;
+    }
   }
 
   // === FUNCIONES PARA RUTINAS ===
 
   async createRutina(rutinaData: any) {
-    
+    try {
       console.log("Creando rutina:", rutinaData);
 
-      const id = this.currentEventoId++;
-      const rutina = { 
+      // Validaciones
+      if (!rutinaData.nombre || rutinaData.nombre.trim() === "") {
+        throw new Error("El nombre de la rutina es requerido");
+      }
+
+      if (!rutinaData.objetivo) {
+        throw new Error("El objetivo de la rutina es requerido");
+      }
+
+      if (!rutinaData.creadoPor) {
+        throw new Error("El ID del creador es requerido");
+      }
+
+      const id = this.currentRutinaId++;
+      const rutina = {
         id,
-        ...rutinaData,
-        activo: true,
-        ejercicios: rutinaData.ejercicios || []
+        nombre: rutinaData.nombre.trim(),
+        descripcion: rutinaData.descripcion || null,
+        objetivo: rutinaData.objetivo,
+        nivelDificultad: rutinaData.nivelDificultad,
+        duracionSemanas: rutinaData.duracionSemanas || 4,
+        diasPorSemana: rutinaData.diasPorSemana || 3,
+        tiempoEstimado: rutinaData.tiempoEstimado || 60,
+        equipoNecesario: rutinaData.equipoNecesario || [],
+        notasAdicionales: rutinaData.notasAdicionales || null,
+        creadoPor: rutinaData.creadoPor,
+        ejercicios: rutinaData.ejercicios || [],
+        activa: true,
+        createdAt: new Date()
       };
 
+      this.rutinas.set(id, rutina);
+      console.log("Rutina creada exitosamente:", rutina);
       return rutina;
+    } catch (error) {
+      console.error("Error creando rutina:", error);
+      throw error;
+    }
   }
 
   async getRutinas() {
-    
-      const rutinasResult = Array.from(this.eventos.values()).filter(e => e.activo === true);
-      return rutinasResult;
+    try {
+      const rutinas = Array.from(this.rutinas.values()).filter(r => r.activa === true);
+      console.log(`Obteniendo ${rutinas.length} rutinas activas`);
+      return rutinas;
+    } catch (error) {
+      console.error("Error obteniendo rutinas:", error);
+      return [];
+    }
   }
 
   async getRutina(id: number) {
-    
-      const rutina = Array.from(this.eventos.values()).filter(e => e.id === id && e.activo === true)[0];
+    try {
+      const rutina = this.rutinas.get(id);
+      if (!rutina || !rutina.activa) {
+        return null;
+      }
       return rutina;
+    } catch (error) {
+      console.error("Error obteniendo rutina:", error);
+      return null;
+    }
   }
 
   async updateRutina(id: number, rutinaData: any) {
-    
-      const rutina = Array.from(this.eventos.values()).filter(e => e.id === id)[0];
+    try {
+      const rutina = this.rutinas.get(id);
+      if (!rutina || !rutina.activa) {
+        throw new Error("Rutina no encontrada");
+      }
+
+      // Validaciones
+      if (rutinaData.nombre && rutinaData.nombre.trim() === "") {
+        throw new Error("El nombre de la rutina no puede estar vacío");
+      }
+
+      const updatedRutina = {
+        ...rutina,
+        ...rutinaData,
+        nombre: rutinaData.nombre ? rutinaData.nombre.trim() : rutina.nombre,
+        descripcion: rutinaData.descripcion !== undefined ? rutinaData.descripcion : rutina.descripcion,
+        equipoNecesario: rutinaData.equipoNecesario !== undefined ? rutinaData.equipoNecesario : rutina.equipoNecesario,
+        ejercicios: rutinaData.ejercicios !== undefined ? rutinaData.ejercicios : rutina.ejercicios
+      };
+
+      this.rutinas.set(id, updatedRutina);
+      console.log("Rutina actualizada:", updatedRutina);
+      return updatedRutina;
+    } catch (error) {
+      console.error("Error actualizando rutina:", error);
+      throw error;
+    }
+  }
+
+  async deleteRutina(id: number) {
+    try {
+      const rutina = this.rutinas.get(id);
       if (!rutina) {
         throw new Error("Rutina no encontrada");
       }
 
-      const updatedRutina = { ...rutina, ...rutinaData };
-      this.eventos.set(id, updatedRutina);
-      
-      return updatedRutina;
-  }
+      // Marcar como inactiva en lugar de eliminar
+      rutina.activa = false;
+      this.rutinas.set(id, rutina);
 
-  async deleteRutina(id: number) {
-    
-      const rutina = Array.from(this.eventos.values()).filter(e => e.id === id)[0];
-      rutina.activo = false;
+      // También desactivar asignaciones activas
+      Array.from(this.rutinasAsignadas.values()).forEach(asignacion => {
+        if (asignacion.rutinaId === id && asignacion.activa) {
+          asignacion.activa = false;
+          this.rutinasAsignadas.set(asignacion.id, asignacion);
+        }
+      });
 
+      console.log(`Rutina ${id} marcada como inactiva`);
       return { success: true };
+    } catch (error) {
+      console.error("Error eliminando rutina:", error);
+      throw error;
+    }
   }
 
   // === FUNCIONES PARA ASIGNACIÓN DE RUTINAS ===
 
   async asignarRutina(asignacionData: any) {
-    
-      const id = this.currentEventoId++;
-      const asignacion = { 
+    try {
+      console.log("Asignando rutina:", asignacionData);
+
+      // Validaciones
+      if (!asignacionData.usuarioId || !asignacionData.rutinaId || !asignacionData.entrenadorId) {
+        throw new Error("usuarioId, rutinaId y entrenadorId son requeridos");
+      }
+
+      // Verificar si ya existe una asignación activa
+      const asignacionExistente = Array.from(this.rutinasAsignadas.values()).find(a => 
+        a.usuarioId === asignacionData.usuarioId && 
+        a.rutinaId === asignacionData.rutinaId && 
+        a.activa === true
+      );
+
+      if (asignacionExistente) {
+        console.log("Asignación ya existe:", asignacionExistente);
+        return asignacionExistente;
+      }
+
+      const id = this.currentRutinaAsignadaId++;
+      const asignacion = {
         id,
-        ...asignacionData
+        usuarioId: asignacionData.usuarioId,
+        rutinaId: asignacionData.rutinaId,
+        entrenadorId: asignacionData.entrenadorId,
+        fechaAsignacion: new Date(),
+        fechaInicio: asignacionData.fechaInicio || null,
+        fechaFin: asignacionData.fechaFin || null,
+        activa: true,
+        progreso: {
+          semanaActual: 1,
+          diasCompletados: [],
+          ultimaActividad: new Date().toISOString()
+        }
       };
 
+      this.rutinasAsignadas.set(id, asignacion);
+      console.log("Rutina asignada exitosamente:", asignacion);
       return asignacion;
+    } catch (error) {
+      console.error("Error asignando rutina:", error);
+      throw error;
+    }
   }
 
   async getRutinasAsignaciones() {
-    
-      return Array.from(this.eventos.values());
+    try {
+      const asignaciones = Array.from(this.rutinasAsignadas.values());
+      
+      // Enriquecer con datos de usuario y rutina
+      const asignacionesConDatos = asignaciones.map(asignacion => {
+        const usuario = this.users.get(asignacion.usuarioId);
+        const rutina = this.rutinas.get(asignacion.rutinaId);
+        
+        return {
+          ...asignacion,
+          usuarioNombre: usuario?.nombre,
+          usuarioEmail: usuario?.email,
+          rutinaNombre: rutina?.nombre,
+          rutinaDescripcion: rutina?.descripcion,
+          rutinaObjetivo: rutina?.objetivo,
+          rutinaDuracionSemanas: rutina?.duracionSemanas,
+          rutinaDiasPorSemana: rutina?.diasPorSemana
+        };
+      });
+
+      console.log(`Obteniendo ${asignacionesConDatos.length} asignaciones de rutinas`);
+      return asignacionesConDatos;
+    } catch (error) {
+      console.error("Error obteniendo asignaciones de rutinas:", error);
+      return [];
+    }
   }
 
   async getRutinasUsuario(usuarioId: number) {
-    
-      const result = Array.from(this.eventos.values()).filter(e => e.usuarioId === usuarioId);
-      return result;
+    try {
+      const asignaciones = Array.from(this.rutinasAsignadas.values())
+        .filter(a => a.usuarioId === usuarioId && a.activa === true);
+
+      // Enriquecer con datos de rutina
+      const rutinasUsuario = asignaciones.map(asignacion => {
+        const rutina = this.rutinas.get(asignacion.rutinaId);
+        
+        return {
+          ...asignacion,
+          rutina: rutina
+        };
+      }).filter(item => item.rutina); // Solo incluir si la rutina existe
+
+      console.log(`Usuario ${usuarioId} tiene ${rutinasUsuario.length} rutinas asignadas`);
+      return rutinasUsuario;
+    } catch (error) {
+      console.error("Error obteniendo rutinas del usuario:", error);
+      return [];
+    }
   }
 
   async desasignarRutina(usuarioId: number, rutinaId: number) {
-    
-      const rutina = Array.from(this.eventos.values()).filter(e => e.usuarioId === usuarioId && e.rutinaId === rutinaId)[0];
-      rutina.activa = false;
+    try {
+      const asignaciones = Array.from(this.rutinasAsignadas.values());
+      const asignacionToUpdate = asignaciones.find(asignacion => 
+        asignacion.usuarioId === usuarioId && 
+        asignacion.rutinaId === rutinaId && 
+        asignacion.activa === true
+      );
 
-      return { success: true };
+      if (!asignacionToUpdate) {
+        console.warn(`No se encontró asignación activa para usuario ${usuarioId} y rutina ${rutinaId}`);
+        throw new Error("Asignación de rutina activa no encontrada");
+      }
+
+      asignacionToUpdate.activa = false;
+      asignacionToUpdate.fechaDesasignacion = new Date();
+      this.rutinasAsignadas.set(asignacionToUpdate.id, asignacionToUpdate);
+      
+      console.log(`Rutina ${rutinaId} desasignada del usuario ${usuarioId}`);
+      return asignacionToUpdate;
+    } catch (error) {
+      console.error("Error desasignando rutina:", error);
+      throw error;
+    }
   }
 
-  async completarEjercicio(usuarioId: number, rutinaId: number, ejercicioId: number, datosEjecucion: any) {
-    
-      const id = this.currentEventoId++;
-      const completado = { 
+  async completarEjercicio(usuarioId: number, rutinaAsignadaId: number, ejercicioId: number, datosEjecucion: any) {
+    try {
+      const id = this.currentEntrenamientoCompletadoId++;
+      const entrenamiento = {
         id,
         usuarioId,
-        rutinaAsignadaId: rutinaId,
+        rutinaAsignadaId,
         ejercicioId,
-        ...datosEjecucion
+        fecha: new Date(),
+        seriesCompletadas: datosEjecucion.seriesCompletadas || 0,
+        repeticionesReales: datosEjecucion.repeticionesReales || [],
+        pesoUtilizado: datosEjecucion.pesoUtilizado || [],
+        tiempoTotal: datosEjecucion.tiempoTotal || 0,
+        dificultadPercibida: datosEjecucion.dificultadPercibida || 5,
+        notas: datosEjecucion.notas || null,
+        completado: true
       };
 
-      return completado;
+      this.entrenamientosCompletados.set(id, entrenamiento);
+      console.log("Ejercicio completado registrado:", entrenamiento);
+      return entrenamiento;
+    } catch (error) {
+      console.error("Error completando ejercicio:", error);
+      throw error;
+    }
   }
 }
 
