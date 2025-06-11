@@ -42,7 +42,7 @@ export interface IStorage {
   getRutina(id: number): Promise<Rutina | undefined>;
   createRutina(rutina: InsertRutina): Promise<Rutina>;
   getRutinasUsuario(usuarioId: number): Promise<any[]>;
-  asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; diaSemana: string; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
+  asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
 
   // Dietas
   getDietas(): Promise<Dieta[]>;
@@ -719,7 +719,7 @@ export class MemStorage implements IStorage {
     return Array.from(this.rutinasAsignadas.values()).filter(ra => ra.usuarioId === usuarioId);
   }
 
-  async asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; diaSemana: string; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
+  async asignarRutina(data: { usuarioId: number; rutinaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
     const id = this.currentRutinaAsignadaId++;
     const asignacion = {
       id,
@@ -791,7 +791,7 @@ export class MemStorage implements IStorage {
       notasAdicionales: insertDieta.notasAdicionales || null
     };
 
-This update incorporates the `diaSemana` field in the `dietas.set(id, dieta);
+    this.dietas.set(id, dieta);
     return dieta;
   }
 
@@ -1091,11 +1091,11 @@ This update incorporates the `diaSemana` field in the `dietas.set(id, dieta);
     return notificaciones;
   }
 
-  async createNotificacion(notificacion: InsertNotificacion): Promise<Notificacion> {
+  async createNotificacion(data: any): Promise<Notificacion> {
     const id = this.notificaciones.size + 1;
     const notificacion = {
       id,
-      ...notificacion,
+      ...data,
       createdAt: new Date()
     };
     this.notificaciones.set(id, notificacion);
@@ -1176,6 +1176,20 @@ This update incorporates the `diaSemana` field in the `dietas.set(id, dieta);
     this.dietas.set(dietaId, updatedDieta);
     console.log("Dieta actualizada en storage:", updatedDieta);
     return updatedDieta;
+  }
+
+  async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
+    const notificacion: Notificacion = {
+      id: this.currentNotificacionId++,
+      ...insertNotificacion,
+      leida: insertNotificacion.leida ?? false,
+      accionUrl: insertNotificacion.accionUrl ?? null,
+      metadata: insertNotificacion.metadata ?? null,
+      createdAt: new Date()
+    };
+
+    this.notificaciones.set(notificacion.id, notificacion.id);
+    return notificacion;
   }
 
   async marcarNotificacionLeida(id: number, usuarioId: number): Promise<void> {
