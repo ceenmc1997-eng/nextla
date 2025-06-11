@@ -35,11 +35,7 @@ export interface IStorage {
   getDietasCompletadas(usuarioId: number): Promise<any[]>;
   marcarDietaCompletada(data: { usuarioId: number; dietaAsignadaId: number; fecha: Date; completada: boolean; notas?: string | null }): Promise<any>;
 
-  // Rutinas completadas
-  getRutinasCompletadas(usuarioId: number): Promise<any[]>;
-  marcarRutinaCompletada(data: { usuarioId: number; rutinaAsignadaId: number; fecha: Date; completada: boolean; ejerciciosCompletados?: any[]; tiempoTotal?: number; notas?: string | null }): Promise<any>;
-  iniciarRutina(usuarioId: number, rutinaAsignadaId: number): Promise<any>;
-  actualizarEjercicioCompletado(rutinaCompletadaId: number, ejercicioId: number, completado: boolean): Promise<any>;
+  // Routine functionality removed - nutrition-only focus
 
   // Progreso
   getProgreso(usuarioId: number): Promise<Progreso[]>;
@@ -571,13 +567,11 @@ export class MemStorage implements IStorage {
   }
 
   async getDashboardStats(usuarioId: number): Promise<any> {
-    let rutinasCompletadas = 0;
     let dietasCompletadas = 0;
     let registrosProgreso = 0;
     let diasActivos = 0;
     let rachaDiasActivos = 0;
     try {
-      rutinasCompletadas = Array.from(this.rutinasCompletadas.values()).filter(rc => rc.usuarioId === usuarioId).length;
       dietasCompletadas = Array.from(this.dietasCompletadas.values()).filter(dc => dc.usuarioId === usuarioId).length;
       registrosProgreso = Array.from(this.progresos.values()).filter(p => p.usuarioId === usuarioId).length;
       diasActivos = await this.getDiasActivos(usuarioId);
@@ -586,13 +580,12 @@ export class MemStorage implements IStorage {
         console.error("Error getting dashboard stats:", error);
     }
     return {
-        rutinasCompletadas,
         dietasCompletadas,
         registrosProgreso,
         diasActivos,
         rachaDiasActivos,
-        caloriasQuemadas: 0, // Placeholder
-        tiempoActivo: "0h 0m" // Placeholder
+        caloriasQuemadas: 0,
+        tiempoActivo: "0h 0m"
     };
   }
 
@@ -615,58 +608,7 @@ export class MemStorage implements IStorage {
     return completada;
   }
 
-  async getRutinasCompletadas(usuarioId: number): Promise<any[]> {
-    return Array.from(this.rutinasCompletadas.values()).filter(rc => rc.usuarioId === usuarioId);
-  }
-
-  async marcarRutinaCompletada(data: { usuarioId: number; rutinaAsignadaId: number; fecha: Date; completada: boolean; ejerciciosCompletados?: any[]; tiempoTotal?: number; notas?: string | null }): Promise<any> {
-    const id = this.currentRutinaCompletadaId++;
-    const completada = {
-      id,
-      ...data,
-      createdAt: new Date()
-    };
-    this.rutinasCompletadas.set(id, completada);
-    return completada;
-  }
-
-  async iniciarRutina(usuarioId: number, rutinaAsignadaId: number): Promise<any> {
-    const id = this.currentRutinaCompletadaId++;
-    const rutina = {
-      id,
-      usuarioId,
-      rutinaAsignadaId,
-      fecha: new Date(),
-      completada: false,
-      ejerciciosCompletados: [],
-      tiempoTotal: 0,
-      notas: null,
-      createdAt: new Date()
-    };
-    this.rutinasCompletadas.set(id, rutina);
-    return rutina;
-  }
-
-  async actualizarEjercicioCompletado(rutinaCompletadaId: number, ejercicioId: number, completado: boolean): Promise<any> {
-    const rutinaCompletada = this.rutinasCompletadas.get(rutinaCompletadaId);
-    if (!rutinaCompletada) {
-      throw new Error("Rutina completada no encontrada");
-    }
-
-    // Actualizar ejercicio completado
-    const ejerciciosCompletados = rutinaCompletada.ejerciciosCompletados || [];
-    const index = ejerciciosCompletados.findIndex((e: any) => e.ejercicioId === ejercicioId);
-
-    if (index >= 0) {
-      ejerciciosCompletados[index].completado = false;
-    } else {
-      ejerciciosCompletados.push({ ejercicioId, completado, series: 0, repeticiones: 0 });
-    }
-
-    rutinaCompletada.ejerciciosCompletados = ejerciciosCompletados;
-    this.rutinasCompletadas.set(rutinaCompletadaId, rutinaCompletada);
-    return rutinaCompletada;
-  }
+  // Routine functionality removed - nutrition-only focus
 
   // Funciones de notificaciones
   async getNotificaciones(usuarioId: number): Promise<Notificacion[]> {
