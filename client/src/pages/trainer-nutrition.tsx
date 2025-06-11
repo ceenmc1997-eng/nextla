@@ -2719,7 +2719,12 @@ export default function TrainerNutrition() {
     console.log("Duración final a usar:", duracion);
     console.log("Datos completos del formulario:", data);
     console.log("Valor duracionDias del formulario:", data.duracionDias);
-    console.log("Notas adicionales:", data.notasAdicionales);
+    console.log("Notas adicionales del formulario:", data.notasAdicionales);
+    
+    // Obtener las notas adicionales desde el formulario y procesarlas correctamente
+    const notasActuales = dietForm.getValues("notasAdicionales");
+    console.log("Notas obtenidas directamente del form:", notasActuales);
+    
     const comidasCompletas = generarPlanCompleto(planSemanal, duracion);
     console.log("Comidas generadas para", duracion, "días:", comidasCompletas);
 
@@ -2728,12 +2733,13 @@ export default function TrainerNutrition() {
       descripcion: data.descripcion?.trim() || "",
       objetivoCaloriasdiarias: data.objetivoCaloriasdiarias,
       duracionDias: data.duracionDias,
-      notasAdicionales: data.notasAdicionales?.trim() || "",
+      notasAdicionales: notasActuales ? notasActuales.trim() : null,
       comidas: comidasCompletas,
       creadoPor: user?.id || 999 // Asegurar que tenemos el ID del usuario
     };
 
     console.log("Datos finales a enviar:", finalData);
+    console.log("Notas adicionales finales:", finalData.notasAdicionales);
 
     // Verificar si estamos en modo edición
     console.log("=== VERIFICANDO MODO ===");
@@ -2831,11 +2837,15 @@ export default function TrainerNutrition() {
       dietForm.setValue("duracionDias", diet.duracionDias || 15);
       dietForm.setValue("notasAdicionales", diet.notasAdicionales || "");
       
+      // Forzar actualización del campo de notas adicionales
+      dietForm.trigger("notasAdicionales");
+      
       console.log("Cargando datos de edición:");
       console.log("- Nombre:", diet.nombre);
       console.log("- Descripción:", diet.descripcion);
-      console.log("- Notas adicionales:", diet.notasAdicionales);
+      console.log("- Notas adicionales cargadas:", diet.notasAdicionales);
       console.log("- Valor del formulario después de cargar:", dietForm.getValues());
+      console.log("- Notas en formulario:", dietForm.getValues("notasAdicionales"));
 
       // Cargar plan semanal existente
       const newPlan = new Map();
