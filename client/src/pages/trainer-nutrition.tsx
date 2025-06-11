@@ -1166,6 +1166,375 @@ const diasSemana = [
   { id: 7, nombre: "Domingo" }
 ];
 
+// Componente principal de Trainer Nutrition
+export default function TrainerNutrition() {
+  const { user } = useAuth();
+  const [location, setLocation] = useLocation();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedDiet, setSelectedDiet] = useState(null);
+  const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
+  const [showAssignModal, setShowAssignModal] = useState(false);
+  const [dietModalView, setDietModalView] = useState<'weekly' | 'calendar' | 'detailed'>('weekly');
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+
+  // Verificar autenticación
+  if (!user) {
+    return <div>Cargando...</div>;
+  }
+
+  if (user.rol !== 'entrenador') {
+    setLocation('/dashboard');
+    return null;
+  }
+
+  // Consultas
+  const { data: dietas = [], isLoading: isLoadingDietas } = useQuery({
+    queryKey: ['/api/dietas'],
+    queryFn: () => apiRequest<any[]>('/api/dietas')
+  });
+
+  const { data: usuarios = [] } = useQuery({
+    queryKey: ['/api/usuarios'],
+    queryFn: () => apiRequest<any[]>('/api/usuarios')
+  });
+
+  const { data: asignaciones = [] } = useQuery({
+    queryKey: ['/api/dietas/asignaciones'],
+    queryFn: () => apiRequest<any[]>('/api/dietas/asignaciones')
+  });
+
+  // Mutaciones
+  const createDietMutation = useMutation({
+    mutationFn: (data: InsertDieta) => apiRequest('/api/dietas', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      headers: { 'Content-Type': 'application/json' }
+    }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/dietas'] });
+      toast({
+        title: "✅ Dieta creada exitosamente",
+        description: "La nueva dieta ha sido agregada al sistema"
+      });
+    },
+    onError: () => {
+      toast({
+        title: "❌ Error al crear dieta",
+        description: "No se pudo crear la dieta. Intenta nuevamente.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const assignDietMutation = useMutation({
+    mutationFn: async (data: { dietaId: number; userIds: number[] }) => {
+      for (const userId of data.userIds) {
+        await apiRequest('/api/dietas/asignar', {
+          method: 'POST',
+          body: JSON.stringify({ dietaId: data.dietaId, usuarioId: userId }),
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/dietas/asignaciones'] });
+      setShowAssignModal(false);
+      setSelectedUsers([]);
+    }
+  });
+
+  const unassignDietMutation = useMutation({
+    mutationFn: async (data: { dietaId: number; userIds: number[] }) => {
+      for (const userId of data.userIds) {
+        await apiRequest('/api/dietas/desasignar', {
+          method: 'POST',
+          body: JSON.stringify({ dietaId: data.dietaId, usuarioId: userId }),
+          headers: { 'Content-Type': 'application/json' }
+        });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/dietas/asignaciones'] });
+      setSelectedUsers([]);
+    }
+  });
+
+  const handleAssignDiet = async (userIds: number[]) => {
+    if (!selectedDiet) return;
+    await assignDietMutation.mutateAsync({ dietaId: selectedDiet.id, userIds });
+  };
+
+  const handleUnassignDiet = async (userIds: number[]) => {
+    if (!selectedDiet) return;
+    await unassignDietMutation.mutateAsync({ dietaId: selectedDiet.id, userIds });
+  };
+
+  // Filtrar dietas
+  const filteredDietas = dietas.filter(dieta =>
+    dieta.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    dieta.descripcion?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <MobileHeader user={user} />
+      
+      <main className="pb-20">
+        <div className="p-4">
+          <div className="max-w-6xl mx-auto space-y-6">
+            {/* Header */}
+            <div className="bg-gradient-to-br from-green-50 to-teal-50 rounded-3xl p-6 text-gray-900 relative overflow-hidden border border-green-200">
+              <div className="relative z-10">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h1 className="text-2xl font-bold mb-2">Planes Nutricionales</h1>
+                    <p className="text-gray-600">Gestiona y asigna dietas personalizadas</p>
+                  </div>
+                  <div className="w-16 h-16 bg-green-500 rounded-2xl flex items-center justify-center">
+                    <Apple className="w-8 h-8 text-white" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Estadísticas */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Total Dietas</p>
+                      <p className="text-2xl font-bold">{dietas.length}</p>
+                    </div>
+                    <ChefHat className="h-8 w-8 text-green-500" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Asignaciones</p>
+                      <p className="text-2xl font-bold">{asignaciones.filter(a => a.activa).length}</p>
+                    </div>
+                    <Users className="h-8 w-8 text-blue-500" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Usuarios Activos</p>
+                      <p className="text-2xl font-bold">
+                        {new Set(asignaciones.filter(a => a.activa).map(a => a.usuarioId)).size}
+                      </p>
+                    </div>
+                    <Activity className="h-8 w-8 text-purple-500" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-muted-foreground">Promedio Cal/día</p>
+                      <p className="text-2xl font-bold">
+                        {Math.round(dietas.reduce((acc, d) => acc + (d.objetivoCaloriasdiarias || 0), 0) / Math.max(dietas.length, 1))}
+                      </p>
+                    </div>
+                    <Target className="h-8 w-8 text-orange-500" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Barra de búsqueda */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                placeholder="Buscar dietas por nombre o descripción..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
+            {/* Lista de dietas */}
+            {isLoadingDietas ? (
+              <div className="text-center py-8">Cargando dietas...</div>
+            ) : (
+              <div className="grid gap-4">
+                {filteredDietas.map((dieta) => {
+                  const usuariosAsignados = asignaciones
+                    .filter(a => a.dietaId === dieta.id && a.activa)
+                    .map(a => a.usuarioId);
+
+                  return (
+                    <Card key={dieta.id} className="hover:shadow-md transition-shadow">
+                      <CardContent className="p-6">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h3 className="text-lg font-semibold mb-2">{dieta.nombre}</h3>
+                            <p className="text-gray-600 text-sm mb-4 line-clamp-2">
+                              {dieta.descripcion}
+                            </p>
+                            
+                            <div className="flex flex-wrap gap-3 text-sm text-gray-500 mb-4">
+                              <div className="flex items-center">
+                                <Target className="w-4 h-4 mr-1" />
+                                {dieta.objetivoCaloriasdiarias} cal/día
+                              </div>
+                              <div className="flex items-center">
+                                <Calendar className="w-4 h-4 mr-1" />
+                                {dieta.duracionDias || 7} días
+                              </div>
+                              <div className="flex items-center">
+                                <Users className="w-4 h-4 mr-1" />
+                                {usuariosAsignados.length} asignados
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedDiet(dieta);
+                                setDietModalView('weekly');
+                              }}
+                            >
+                              <Eye className="w-4 h-4 mr-1" />
+                              Ver
+                            </Button>
+                            
+                            <Button
+                              size="sm"
+                              onClick={() => {
+                                setSelectedDiet(dieta);
+                                setShowAssignModal(true);
+                              }}
+                            >
+                              <Users className="w-4 h-4 mr-1" />
+                              Asignar
+                            </Button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            )}
+
+            {filteredDietas.length === 0 && !isLoadingDietas && (
+              <div className="text-center py-12">
+                <ChefHat className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  {searchTerm ? 'No se encontraron dietas' : 'No hay dietas creadas'}
+                </h3>
+                <p className="text-gray-600">
+                  {searchTerm 
+                    ? 'Intenta con otro término de búsqueda'
+                    : 'Comienza creando tu primera dieta para tus usuarios'
+                  }
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+
+      <TrainerBottomNavigation />
+
+      {/* Modal de detalles de dieta */}
+      <Dialog open={!!selectedDiet && !showAssignModal} onOpenChange={() => setSelectedDiet(null)}>
+        <DialogContent className="w-full h-full max-w-none max-h-none dialog-content-mobile">
+          <div className="flex flex-col h-full bg-gray-50">
+            {/* Header del modal */}
+            <DialogHeader className="flex-shrink-0 bg-white border-b border-gray-200 p-4 pt-8 sm:p-6 sm:pt-6">
+              <div className="flex items-center justify-between">
+                <div className="flex-1 min-w-0">
+                  <DialogTitle className="text-lg font-bold text-gray-900 line-clamp-1">
+                    {selectedDiet?.nombre}
+                  </DialogTitle>
+                  <DialogDescription className="text-sm text-gray-600 mt-1 line-clamp-2">
+                    {selectedDiet?.descripcion}
+                  </DialogDescription>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setSelectedDiet(null)}
+                  className="flex-shrink-0 ml-4"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            </DialogHeader>
+
+            {/* Navegación de vistas */}
+            <div className="flex-shrink-0 bg-white border-b border-gray-200 p-4">
+              <Tabs value={dietModalView} onValueChange={(value: any) => setDietModalView(value)}>
+                <TabsList className="diet-modal-tabs">
+                  <div className="diet-modal-tabs-list">
+                    <TabsTrigger value="weekly" className="diet-modal-tab-trigger">
+                      <Activity className="diet-modal-tab-icon" />
+                      <span className="diet-modal-tab-text">Vista Semanal</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="calendar" className="diet-modal-tab-trigger">
+                      <Calendar className="diet-modal-tab-icon" />
+                      <span className="diet-modal-tab-text">Calendario</span>
+                    </TabsTrigger>
+                    <TabsTrigger value="detailed" className="diet-modal-tab-trigger">
+                      <Eye className="diet-modal-tab-icon" />
+                      <span className="diet-modal-tab-text">Detallada</span>
+                    </TabsTrigger>
+                  </div>
+                </TabsList>
+              </Tabs>
+            </div>
+
+            {/* Contenido del modal */}
+            <div className="flex-1 overflow-y-auto p-4 touch-scroll">
+              {selectedDiet && (
+                <>
+                  {dietModalView === 'weekly' && <WeeklyView selectedDiet={selectedDiet} />}
+                  {dietModalView === 'calendar' && <CalendarView selectedDiet={selectedDiet} />}
+                  {dietModalView === 'detailed' && <DetailedView selectedDiet={selectedDiet} />}
+                </>
+              )}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal de asignación */}
+      <Dialog open={showAssignModal} onOpenChange={setShowAssignModal}>
+        <DialogContent className="w-full h-full max-w-none max-h-none dialog-content-mobile">
+          {selectedDiet && (
+            <ProfessionalAssignmentModal
+              selectedDiet={selectedDiet}
+              usuarios={usuarios}
+              asignaciones={asignaciones}
+              selectedUsers={selectedUsers}
+              setSelectedUsers={setSelectedUsers}
+              onClose={() => setShowAssignModal(false)}
+              onAssign={handleAssignDiet}
+              onUnassign={handleUnassignDiet}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
 // Componente profesional para asignación de dietas con diseño mejorado
 function ProfessionalAssignmentModal({ 
   selectedDiet, 
