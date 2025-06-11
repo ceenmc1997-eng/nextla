@@ -2,77 +2,27 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { insertDietaSchema, type InsertDieta } from "@shared/schema";
 
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
-  Plus, 
   Search, 
-  Filter, 
   Users,
   Eye,
-  Edit,
-  Trash2,
   ChefHat,
   Apple,
-  Calendar,
   Target,
-  Utensils,
-  Clock,
-  Save,
-  X,
-  CheckCircle,
-  AlertCircle,
-  Dumbbell,
-  ArrowLeft,
-  ArrowRight,
-  Check,
-  ChevronRight,
   Activity,
-  TrendingUp
+  X,
+  Check
 } from "lucide-react";
-
-// Schema para comidas individuales
-const comidaSchema = z.object({
-  nombre: z.string().min(1, "El nombre es requerido"),
-  tipo: z.enum(["desayuno", "almuerzo", "merienda", "cena"]),
-  calorias: z.number().min(0),
-  proteinas: z.number().min(0),
-  carbohidratos: z.number().min(0),
-  grasas: z.number().min(0),
-  ingredientes: z.array(z.string()),
-  instrucciones: z.string().optional(),
-  dia: z.number().min(1).max(7)
-});
-
-// Tipos de comida para cada día
-const tiposComida = ["desayuno", "almuerzo", "merienda", "cena"] as const;
-const diasSemana = [
-  { id: 1, nombre: "Lunes" },
-  { id: 2, nombre: "Martes" },
-  { id: 3, nombre: "Miércoles" },
-  { id: 4, nombre: "Jueves" },
-  { id: 5, nombre: "Viernes" },
-  { id: 6, nombre: "Sábado" },
-  { id: 7, nombre: "Domingo" }
-];
 
 // Componente principal de Trainer Nutrition
 export default function TrainerNutrition() {
@@ -232,10 +182,6 @@ export default function TrainerNutrition() {
                                 {dieta.objetivoCaloriasdiarias} cal/día
                               </div>
                               <div className="flex items-center">
-                                <Calendar className="w-4 h-4 mr-1" />
-                                {dieta.duracionDias || 7} días
-                              </div>
-                              <div className="flex items-center">
                                 <Users className="w-4 h-4 mr-1" />
                                 {usuariosAsignados.length} asignados
                               </div>
@@ -318,27 +264,6 @@ export default function TrainerNutrition() {
                 </Button>
               </div>
             </DialogHeader>
-
-            <div className="flex-shrink-0 bg-white border-b border-gray-200 p-4">
-              <Tabs value={dietModalView} onValueChange={(value: any) => setDietModalView(value)}>
-                <TabsList className="diet-modal-tabs">
-                  <div className="diet-modal-tabs-list">
-                    <TabsTrigger value="weekly" className="diet-modal-tab-trigger">
-                      <Activity className="diet-modal-tab-icon" />
-                      <span className="diet-modal-tab-text">Vista Semanal</span>
-                    </TabsTrigger>
-                    <TabsTrigger value="calendar" className="diet-modal-tab-trigger">
-                      <Calendar className="diet-modal-tab-icon" />
-                      <span className="diet-modal-tab-text">Calendario</span>
-                    </TabsTrigger>
-                    <TabsTrigger value="detailed" className="diet-modal-tab-trigger">
-                      <Eye className="diet-modal-tab-icon" />
-                      <span className="diet-modal-tab-text">Detallada</span>
-                    </TabsTrigger>
-                  </div>
-                </TabsList>
-              </Tabs>
-            </div>
 
             <div className="flex-1 overflow-y-auto p-4 touch-scroll">
               {selectedDiet && (
