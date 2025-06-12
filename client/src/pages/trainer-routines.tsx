@@ -1820,7 +1820,7 @@ export default function TrainerRoutines() {
       
       <main className="container mx-auto px-4 pt-20 pb-24 max-w-6xl">
         {/* Header compacto para ejercicios - adaptado a móvil */}
-        <div className="mb-4 mt-4 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden"></div>
+        <div className="mb-4 mt-4 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
           <div className="absolute inset-0">
             <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-4 -translate-y-4"></div>
             <div className="absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-2 translate-y-2"></div>
