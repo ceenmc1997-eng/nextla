@@ -448,7 +448,7 @@ export default function TrainerRoutines() {
 
         const validateDuration = new Promise<boolean>((resolve) => {
           video.onloadedmetadata = () => {
-            resolve(video.duration <= 60);
+            resolve(video.duration <= 45);
           };
           video.onerror = () => resolve(false);
         });
@@ -460,7 +460,7 @@ export default function TrainerRoutines() {
         if (!isDurationValid) {
           toast({
             title: "❌ Video muy largo",
-            description: "El video debe durar máximo 1 minuto",
+            description: "El video debe durar máximo 45 segundos para optimizar la experiencia",
             variant: "destructive"
           });
           return;
@@ -1429,7 +1429,7 @@ export default function TrainerRoutines() {
                             </div>
                             <h3 className="font-bold text-gray-900">Material Visual</h3>
                           </div>
-                          <p className="text-sm text-gray-600">Añade contenido visual para demostrar la técnica correcta del ejercicio</p>
+                          <p className="text-sm text-gray-600">Captura o sube contenido visual para demostrar la técnica correcta del ejercicio</p>
                         </div>
 
                         <div className="space-y-4">
@@ -1439,110 +1439,272 @@ export default function TrainerRoutines() {
 
                             {/* Solo mostrar si no hay contenido cargado */}
                             {!ejercicioForm.watch("imagenUrl") && !ejercicioForm.watch("videoUrl") && (
-                              <div className="flex items-center gap-3">
-                                <Input
-                                  type="file"
-                                  accept="image/*,video/*"
-                                  onChange={(e) => {
-                                    const file = e.target.files?.[0];
-                                    if (file) {
-                                      // Validar duración del video si es un video
-                                      if (file.type.startsWith('video/')) {
-                                        const video = document.createElement('video');
-                                        video.preload = 'metadata';
-                                        video.onloadedmetadata = () => {
-                                          if (video.duration > 60) {
-                                            toast({
-                                              title: "Video muy largo",
-                                              description: "El video debe durar máximo 1 minuto",
-                                              variant: "destructive"
-                                            });
-                                            return;
-                                          }
+                              <div className="space-y-4">
+                                {/* Opciones de captura directa */}
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                  {/* Capturar foto */}
+                                  <div>
+                                    <Input
+                                      type="file"
+                                      accept="image/*"
+                                      capture="environment"
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) {
                                           uploadFile(file, { 
-                                            onChange: (url: string) => ejercicioForm.setValue("videoUrl", url) 
+                                            onChange: (url: string) => ejercicioForm.setValue("imagenUrl", url) 
                                           });
-                                        };
-                                        video.src = URL.createObjectURL(file);
-                                      } else {
-                                        uploadFile(file, { 
-                                          onChange: (url: string) => ejercicioForm.setValue("imagenUrl", url) 
-                                        });
+                                        }
+                                      }}
+                                      className="hidden"
+                                      id="camera-photo"
+                                    />
+                                    <Label
+                                      htmlFor="camera-photo"
+                                      className="flex flex-col items-center gap-2 p-4 bg-gradient-to-br from-green-50 to-emerald-50 text-green-700 rounded-xl cursor-pointer hover:from-green-100 hover:to-emerald-100 transition-colors border-2 border-green-200 hover:border-green-300 text-center group"
+                                    >
+                                      <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                                        <Camera className="w-6 h-6 text-white" />
+                                      </div>
+                                      <div>
+                                        <div className="font-semibold text-sm">Capturar Foto</div>
+                                        <div className="text-xs text-green-600">Usa la cámara del dispositivo</div>
+                                      </div>
+                                    </Label>
+                                  </div>
+
+                                  {/* Capturar video */}
+                                  <div>
+                                    <Input
+                                      type="file"
+                                      accept="video/*"
+                                      capture="environment"
+                                      onChange={(e) => {
+                                        const file = e.target.files?.[0];
+                                        if (file) {
+                                          // Validar duración del video
+                                          if (file.type.startsWith('video/')) {
+                                            const video = document.createElement('video');
+                                            video.preload = 'metadata';
+                                            video.onloadedmetadata = () => {
+                                              URL.revokeObjectURL(video.src);
+                                              if (video.duration > 45) {
+                                                toast({
+                                                  title: "❌ Video muy largo",
+                                                  description: "El video debe durar máximo 45 segundos para optimizar la experiencia",
+                                                  variant: "destructive"
+                                                });
+                                                // Limpiar el input
+                                                if (e.target) e.target.value = '';
+                                                return;
+                                              }
+                                              uploadFile(file, { 
+                                                onChange: (url: string) => ejercicioForm.setValue("videoUrl", url) 
+                                              });
+                                            };
+                                            video.onerror = () => {
+                                              URL.revokeObjectURL(video.src);
+                                              uploadFile(file, { 
+                                                onChange: (url: string) => ejercicioForm.setValue("videoUrl", url) 
+                                              });
+                                            };
+                                            video.src = URL.createObjectURL(file);
+                                          }
+                                        }
+                                      }}
+                                      className="hidden"
+                                      id="camera-video"
+                                    />
+                                    <Label
+                                      htmlFor="camera-video"
+                                      className="flex flex-col items-center gap-2 p-4 bg-gradient-to-br from-purple-50 to-indigo-50 text-purple-700 rounded-xl cursor-pointer hover:from-purple-100 hover:to-indigo-100 transition-colors border-2 border-purple-200 hover:border-purple-300 text-center group"
+                                    >
+                                      <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                                        <Camera className="w-6 h-6 text-white" />
+                                      </div>
+                                      <div>
+                                        <div className="font-semibold text-sm">Grabar Video</div>
+                                        <div className="text-xs text-purple-600">Máximo 45 segundos</div>
+                                      </div>
+                                    </Label>
+                                  </div>
+                                </div>
+
+                                {/* Separador */}
+                                <div className="flex items-center gap-4">
+                                  <div className="flex-1 h-px bg-gray-200"></div>
+                                  <span className="text-sm text-gray-500 font-medium">o</span>
+                                  <div className="flex-1 h-px bg-gray-200"></div>
+                                </div>
+
+                                {/* Subir desde galería */}
+                                <div>
+                                  <Input
+                                    type="file"
+                                    accept="image/*,video/*"
+                                    onChange={(e) => {
+                                      const file = e.target.files?.[0];
+                                      if (file) {
+                                        // Validar duración del video si es un video
+                                        if (file.type.startsWith('video/')) {
+                                          const video = document.createElement('video');
+                                          video.preload = 'metadata';
+                                          video.onloadedmetadata = () => {
+                                            URL.revokeObjectURL(video.src);
+                                            if (video.duration > 45) {
+                                              toast({
+                                                title: "❌ Video muy largo",
+                                                description: "El video debe durar máximo 45 segundos",
+                                                variant: "destructive"
+                                              });
+                                              // Limpiar el input
+                                              if (e.target) e.target.value = '';
+                                              return;
+                                            }
+                                            uploadFile(file, { 
+                                              onChange: (url: string) => ejercicioForm.setValue("videoUrl", url) 
+                                            });
+                                          };
+                                          video.onerror = () => {
+                                            URL.revokeObjectURL(video.src);
+                                            uploadFile(file, { 
+                                              onChange: (url: string) => ejercicioForm.setValue("videoUrl", url) 
+                                            });
+                                          };
+                                          video.src = URL.createObjectURL(file);
+                                        } else {
+                                          uploadFile(file, { 
+                                            onChange: (url: string) => ejercicioForm.setValue("imagenUrl", url) 
+                                          });
+                                        }
                                       }
-                                    }
-                                  }}
-                                  className="hidden"
-                                  id="media-upload"
-                                />
-                                <Label
-                                  htmlFor="media-upload"
-                                  className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-50 to-purple-50 text-blue-700 rounded-lg cursor-pointer hover:from-blue-100 hover:to-purple-100 transition-colors border border-blue-200 text-sm font-medium"
-                                >
-                                  <Plus className="w-4 h-4" />
-                                  Subir Imagen o Video
-                                </Label>
+                                    }}
+                                    className="hidden"
+                                    id="media-upload"
+                                  />
+                                  <Label
+                                    htmlFor="media-upload"
+                                    className="flex items-center justify-center gap-3 p-4 bg-gradient-to-r from-blue-50 to-cyan-50 text-blue-700 rounded-xl cursor-pointer hover:from-blue-100 hover:to-cyan-100 transition-colors border-2 border-blue-200 hover:border-blue-300 text-center group"
+                                  >
+                                    <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+                                      <Plus className="w-5 h-5 text-white" />
+                                    </div>
+                                    <div>
+                                      <div className="font-semibold text-sm">Subir desde Galería</div>
+                                      <div className="text-xs text-blue-600">Selecciona imagen o video existente</div>
+                                    </div>
+                                  </Label>
+                                </div>
                               </div>
                             )}
 
                             {/* Preview de imagen */}
                             {ejercicioForm.watch("imagenUrl") && (
-                              <div className="relative">
-                                <img
-                                  src={ejercicioForm.watch("imagenUrl")}
-                                  alt="Preview"
-                                  className="w-full h-48 object-cover rounded-lg border border-gray-200"
-                                />
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    ejercicioForm.setValue("imagenUrl", "");
-                                  }}
-                                  className="absolute top-2 right-2 bg-white text-red-600 hover:text-red-700 hover:bg-red-50"
-                                >
-                                  <X className="w-4 h-4" />
-                                </Button>
-                                <div className="absolute bottom-2 left-2 bg-black/50 text-white px-2 py-1 rounded text-xs">
-                                  Imagen
+                              <div className="relative bg-gray-50 rounded-xl p-4">
+                                <div className="flex items-center gap-3 mb-3">
+                                  <div className="w-8 h-8 bg-green-600 rounded-lg flex items-center justify-center">
+                                    <Camera className="w-4 h-4 text-white" />
+                                  </div>
+                                  <div>
+                                    <div className="font-medium text-gray-900">Imagen cargada</div>
+                                    <div className="text-xs text-gray-600">Vista previa de la demostración</div>
+                                  </div>
+                                </div>
+                                <div className="relative">
+                                  <img
+                                    src={ejercicioForm.watch("imagenUrl")}
+                                    alt="Preview"
+                                    className="w-full h-48 object-cover rounded-lg border border-gray-200 shadow-sm"
+                                  />
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      ejercicioForm.setValue("imagenUrl", "");
+                                    }}
+                                    className="absolute top-2 right-2 bg-white/90 backdrop-blur text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 hover:border-red-300"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </Button>
+                                  <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-medium backdrop-blur">
+                                    📸 Imagen
+                                  </div>
                                 </div>
                               </div>
                             )}
 
                             {/* Preview de video */}
                             {ejercicioForm.watch("videoUrl") && (
-                              <div className="relative">
-                                <video
-                                  src={ejercicioForm.watch("videoUrl")}
-                                  controls
-                                  className="w-full h-48 rounded-lg border border-gray-200"
-                                >
-                                  Tu navegador no soporta el elemento video.
-                                </video>
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => {
-                                    ejercicioForm.setValue("videoUrl", "");
-                                  }}
-                                  className="absolute top-2 right-2 bg-white text-red-600 hover:text-red-700 hover:bg-red-50"
-                                >
-                                  <X className="w-4 h-4" />
-                                </Button>
-                                <div className="absolute bottom-2 left-2 bg-black/50 text-white px-2 py-1 rounded text-xs">
-                                  Video
+                              <div className="relative bg-gray-50 rounded-xl p-4">
+                                <div className="flex items-center gap-3 mb-3">
+                                  <div className="w-8 h-8 bg-purple-600 rounded-lg flex items-center justify-center">
+                                    <Camera className="w-4 h-4 text-white" />
+                                  </div>
+                                  <div>
+                                    <div className="font-medium text-gray-900">Video cargado</div>
+                                    <div className="text-xs text-gray-600">Demostración del ejercicio</div>
+                                  </div>
+                                </div>
+                                <div className="relative">
+                                  <video
+                                    src={ejercicioForm.watch("videoUrl")}
+                                    controls
+                                    className="w-full h-48 rounded-lg border border-gray-200 shadow-sm"
+                                    preload="metadata"
+                                  >
+                                    Tu navegador no soporta el elemento video.
+                                  </video>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      ejercicioForm.setValue("videoUrl", "");
+                                    }}
+                                    className="absolute top-2 right-2 bg-white/90 backdrop-blur text-red-600 hover:text-red-700 hover:bg-red-50 border-red-200 hover:border-red-300"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </Button>
+                                  <div className="absolute bottom-2 left-2 bg-black/70 text-white px-2 py-1 rounded text-xs font-medium backdrop-blur">
+                                    🎥 Video
+                                  </div>
                                 </div>
                               </div>
                             )}
                           </div>
 
-                          <div className="bg-gray-50 rounded-lg p-4">
-                            <h4 className="font-medium text-gray-900 mb-2">Recomendaciones</h4>
-                            <div className="text-sm text-gray-600 space-y-1">
-                              <div><strong>Imágenes:</strong> JPG, PNG, WebP (máx. 10MB) - Muestra la posición correcta</div>
-                              <div><strong>Videos:</strong> MP4, WebM, MOV (máx. 1 minuto de duración) - Demuestra el movimiento completo</div>
-                              <div className="text-xs text-orange-600 mt-2">Solo se permite subir un archivo (imagen o video)</div>
+                          {/* Información y recomendaciones */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {/* Especificaciones técnicas */}
+                            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                              <h4 className="font-semibold text-blue-900 mb-2 flex items-center gap-2">
+                                <div className="w-5 h-5 bg-blue-600 rounded-full flex items-center justify-center">
+                                  <span className="text-white text-xs font-bold">i</span>
+                                </div>
+                                Especificaciones
+                              </h4>
+                              <div className="text-sm text-blue-800 space-y-1">
+                                <div><strong>Imágenes:</strong> JPG, PNG, WebP (máx. 10MB)</div>
+                                <div><strong>Videos:</strong> MP4, WebM, MOV (máx. 45 segundos)</div>
+                                <div><strong>Compatibilidad:</strong> Android, iOS, navegadores web</div>
+                              </div>
+                            </div>
+
+                            {/* Consejos de grabación */}
+                            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                              <h4 className="font-semibold text-amber-900 mb-2 flex items-center gap-2">
+                                <div className="w-5 h-5 bg-amber-600 rounded-full flex items-center justify-center">
+                                  <span className="text-white text-xs font-bold">💡</span>
+                                </div>
+                                Consejos de Grabación
+                              </h4>
+                              <div className="text-sm text-amber-800 space-y-1">
+                                <div>• Buena iluminación natural</div>
+                                <div>• Mostrar el movimiento completo</div>
+                                <div>• Encuadre desde ángulo frontal/lateral</div>
+                                <div>• Máximo 45 segundos de duración</div>
+                              </div>
                             </div>
                           </div>
                         </div>
