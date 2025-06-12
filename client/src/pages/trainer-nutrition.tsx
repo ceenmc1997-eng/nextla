@@ -4477,7 +4477,7 @@ export default function TrainerNutrition() {
                                 ? "Modifica el plan existente o agrega nuevos días" 
                                 : dietForm.watch("duracionDias") === 30 
                                   ? "Crea un plan completo para 4 semanas (30 días). Tu plan semanal se repetirá automáticamente."
-                                  : "Crea un plan semanal que se aplicará por 3 semanas (15 días hábiles, L-V)."
+                                  : "Crea un plan semanal que se aplicará por 2 semanas completas + 1 día (15 días totales, L-D)."
                               }
                             </p>
                           </div>
@@ -4499,9 +4499,9 @@ export default function TrainerNutrition() {
                                     </>
                                   ) : (
                                     <>
-                                      <div>• <span className="font-medium">3 semanas laborales:</span> Solo días hábiles (Lunes a Viernes)</div>
-                                      <div>• <span className="font-medium">15 días total:</span> Excluyendo fines de semana</div>
-                                      <div>• <span className="font-medium">Ideal para rutinas de trabajo:</span> Enfoque en días laborales</div>
+                                      <div>• <span className="font-medium">2 semanas completas:</span> Lunes a Domingo (14 días) + 1 día adicional</div>
+                                      <div>• <span className="font-medium">15 días total:</span> Incluyendo fines de semana</div>
+                                      <div>• <span className="font-medium">Máxima flexibilidad:</span> Todos los días de la semana disponibles</div>
                                     </>
                                   )}
                                 </div>
@@ -4535,22 +4535,15 @@ export default function TrainerNutrition() {
                                 ))}
                               </div>
                             ) : (
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                {[1, 2, 3].map((semana) => (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                {[1, 2].map((semana) => (
                                   <div key={semana} className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-3 border border-blue-200">
                                     <div className="text-center">
                                       <div className="text-lg font-bold text-blue-700 mb-1">Semana {semana}</div>
-                                      <div className="text-sm text-blue-600 mb-2">Días {(semana-1)*5 + 1}-{semana*5}</div>
+                                      <div className="text-sm text-blue-600 mb-2">Días {(semana-1)*7 + 1}-{Math.min(semana*7, 15)}</div>
                                       <div className="flex justify-center gap-1">
-                                        {["L", "M", "X", "J", "V"].map((dia, index) => (
+                                        {["L", "M", "X", "J", "V", "S", "D"].map((dia, index) => (
                                           <div key={index} className="w-6 h-6 bg-blue-100 rounded text-xs flex items-center justify-center text-blue-700 font-medium">
-                                            {dia}
-                                          </div>
-                                        ))}
-                                      </div>
-                                      <div className="flex justify-center gap-1 mt-1">
-                                        {["S", "D"].map((dia, index) => (
-                                          <div key={index} className="w-6 h-6 bg-gray-100 rounded text-xs flex items-center justify-center text-gray-400 font-medium opacity-50">
                                             {dia}
                                           </div>
                                         ))}
@@ -4558,12 +4551,24 @@ export default function TrainerNutrition() {
                                     </div>
                                   </div>
                                 ))}
+                                {/* Día adicional */}
+                                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
+                                  <div className="text-center">
+                                    <div className="text-lg font-bold text-green-700 mb-1">Día Extra</div>
+                                    <div className="text-sm text-green-600 mb-2">Día 15</div>
+                                    <div className="flex justify-center gap-1">
+                                      <div className="w-6 h-6 bg-green-100 rounded text-xs flex items-center justify-center text-green-700 font-medium">
+                                        L
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
                               </div>
                             )}
                             
                             <div className="mt-4 p-3 bg-gray-50 rounded-lg">
                               <p className="text-sm text-gray-700">
-                                <span className="font-medium">📋 Resumen:</span> Tu plan semanal base se aplicará automáticamente a {dietForm.watch("duracionDias") === 30 ? "las 4 semanas completas" : "los 15 días laborales"}. 
+                                <span className="font-medium">📋 Resumen:</span> Tu plan semanal base se aplicará automáticamente a {dietForm.watch("duracionDias") === 30 ? "las 4 semanas completas" : "las 2 semanas completas + 1 día"}. 
                                 Solo necesitas crear el plan de una semana y el sistema lo extenderá según la duración seleccionada.
                               </p>
                             </div>
