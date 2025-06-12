@@ -402,6 +402,31 @@ export default function TrainerRoutines() {
     }
   });
 
+  const updateRutinaMutation = useMutation({
+    mutationFn: async (data: RutinaForm & { ejercicios: RoutineExercise[] }) => {
+      if (!editingRoutine) throw new Error("No hay rutina para editar");
+      const response = await fetch(`/api/rutinas/${editingRoutine.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include"
+      });
+      if (!response.ok) throw new Error("Error al actualizar rutina");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
+      toast({ title: "Rutina actualizada exitosamente" });
+      setShowCreateDialog(false);
+      rutinaForm.reset();
+      setDayExercises([]);
+      setEditingRoutine(null);
+    },
+    onError: () => {
+      toast({ title: "Error al actualizar rutina", variant: "destructive" });
+    }
+  });
+
   const deleteRutinaMutation = useMutation({
     mutationFn: async (rutinaId: number) => {
       const response = await fetch(`/api/rutinas/${rutinaId}`, {
@@ -511,10 +536,17 @@ export default function TrainerRoutines() {
       return;
     }
 
-    createRutinaMutation.mutate({
-      ...data,
-      ejercicios: dayExercises
-    });
+    if (editingRoutine) {
+      updateRutinaMutation.mutate({
+        ...data,
+        ejercicios: dayExercises
+      });
+    } else {
+      createRutinaMutation.mutate({
+        ...data,
+        ejercicios: dayExercises
+      });
+    }
   };
 
   const filteredRutinas = (rutinas as Routine[]).filter((rutina: Routine) => {
@@ -842,7 +874,11 @@ export default function TrainerRoutines() {
                               equipoNecesario: rutina.equipoNecesario || [],
                               notasAdicionales: rutina.notasAdicionales || ""
                             });
-                            setActiveTab('create');
+                            // Cargar ejercicios existentes de la rutina
+                            if (rutina.ejercicios) {
+                              setDayExercises(rutina.ejercicios);
+                            }
+                            setShowCreateDialog(true);
                           }}
                         >
                           <Edit className="w-4 h-4 mr-2" />
@@ -873,12 +909,30 @@ export default function TrainerRoutines() {
           <TabsContent value="create" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Plus className="w-5 h-5" />
-                  Crear Nueva Rutina
+                <CardTitle className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Plus className="w-5 h-5" />
+                    {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
+                  </div>
+                  {editingRoutine && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setEditingRoutine(null);
+                        rutinaForm.reset();
+                        setDayExercises([]);
+                      }}
+                    >
+                      Nueva Rutina
+                    </Button>
+                  )}
                 </CardTitle>
                 <CardDescription>
-                  Crea una rutina personalizada de 15 o 30 días con ejercicios asignados por día
+                  {editingRoutine 
+                    ? "Modifica los detalles y ejercicios de la rutina existente"
+                    : "Crea una rutina personalizada de 15 o 30 días con ejercicios asignados por día"
+                  }
                 </CardDescription>
               </CardHeader>
               <CardContent>

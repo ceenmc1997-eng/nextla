@@ -1494,6 +1494,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Actualizar rutina existente
+  app.put("/api/rutinas/:id", requireTrainer, async (req, res) => {
+    try {
+      const rutinaId = parseInt(req.params.id);
+      console.log("Actualizando rutina:", rutinaId, req.body);
+
+      const rutina = await storage.updateRutina(rutinaId, req.body);
+      res.json(rutina);
+    } catch (error) {
+      console.error("Error actualizando rutina:", error);
+      res.status(500).json({ message: "Error al actualizar rutina" });
+    }
+  });
+
+  // Eliminar rutina
+  app.delete("/api/rutinas/:id", requireTrainer, async (req, res) => {
+    try {
+      const rutinaId = parseInt(req.params.id);
+      console.log("Eliminando rutina:", rutinaId);
+
+      await storage.deleteRutina(rutinaId);
+      res.json({ message: "Rutina eliminada exitosamente" });
+    } catch (error) {
+      console.error("Error eliminando rutina:", error);
+      res.status(500).json({ message: "Error al eliminar rutina" });
+    }
+  });
+
   // === RUTAS PARA ASIGNACIÓN DE RUTINAS ===
   // NOTA: Las rutas específicas deben ir antes de las rutas con parámetros
 
