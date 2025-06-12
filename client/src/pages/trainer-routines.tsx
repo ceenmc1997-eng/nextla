@@ -218,6 +218,11 @@ export default function TrainerRoutines() {
     enabled: !!user && user.rol === "entrenador"
   });
 
+  const { data: asignaciones = [], isLoading: asignacionesLoading } = useQuery({
+    queryKey: ["/api/rutinas/asignaciones"],
+    enabled: !!user && user.rol === "entrenador"
+  });
+
   // Mutations para ejercicios
   const createEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm) => {
@@ -372,9 +377,13 @@ export default function TrainerRoutines() {
       return response.json();
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas/asignaciones"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
       toast({ title: "Rutina asignada exitosamente" });
       setShowAssignDialog(false);
+      setShowAssignmentDialog(false);
       setSelectedUsers([]);
+      setSelectedRoutine(null);
     },
     onError: () => {
       toast({ title: "Error al asignar rutina", variant: "destructive" });
@@ -1826,6 +1835,152 @@ export default function TrainerRoutines() {
                   onClick={() => {
                     setShowAssignDialog(false);
                     setSelectedUsers([]);
+                  }}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog para crear nueva asignación */}
+        <Dialog open={showAssignmentDialog} onOpenChange={setShowAssignmentDialog}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Nueva Asignación de Rutina</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              {/* Seleccionar rutina */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900">1. Selecciona una rutina</h3>
+                <div className="grid gap-3 max-h-64 overflow-y-auto">
+                  {rutinasLoading ? (
+                    <div className="text-center py-8">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                      <p className="text-gray-600 mt-2">Cargando rutinas...</p>
+                    </div>
+                  ) : (rutinas as Routine[]).length === 0 ? (
+                    <div className="text-center py-8">
+                      <Dumbbell className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+                      <p className="text-gray-600">No hay rutinas disponibles</p>
+                    </div>
+                  ) : (
+                    (rutinas as Routine[]).map((rutina: Routine) => (
+                      <Card
+                        key={rutina.id}
+                        className={`p-4 cursor-pointer transition-all ${
+                          selectedRoutine?.id === rutina.id 
+                            ? 'ring-2 ring-blue-500 bg-blue-50' 
+                            : 'hover:shadow-md'
+                        }`}
+                        onClick={() => setSelectedRoutine(rutina)}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                            {rutina.nombre.charAt(0).toUpperCase()}
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-900">{rutina.nombre}</h4>
+                            <p className="text-sm text-gray-600">{rutina.descripcion}</p>
+                            <div className="flex gap-2 mt-2">
+                              <Badge className={getObjectiveColor(rutina.objetivo)}>
+                                {rutina.objetivo}
+                              </Badge>
+                              <Badge className={getDifficultyColor(rutina.nivelDificultad)}>
+                                {rutina.nivelDificultad}
+                              </Badge>
+                              <Badge variant="outline">
+                                {rutina.duracionDias} días
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                      </Card>
+                    ))
+                  )}
+                </div>
+              </div>
+
+              {/* Seleccionar usuarios */}
+              {selectedRoutine && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-gray-900">2. Selecciona usuarios</h3>
+                  <div className="grid gap-3 max-h-64 overflow-y-auto">
+                    {usuariosLoading ? (
+                      <div className="text-center py-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+                        <p className="text-gray-600 mt-2">Cargando usuarios...</p>
+                      </div>
+                    ) : (usuarios as any[]).filter((u: any) => u.rol === "usuario").length === 0 ? (
+                      <div className="text-center py-8">
+                        <User className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+                        <p className="text-gray-600">No hay usuarios disponibles</p>
+                      </div>
+                    ) : (
+                      (usuarios as any[])
+                        .filter((u: any) => u.rol === "usuario")
+                        .map((usuario: any) => (
+                          <Card key={usuario.id} className="p-4">
+                            <div className="flex items-center gap-4">
+                              <Checkbox
+                                checked={selectedUsers.includes(usuario.id)}
+                                onCheckedChange={(checked) => {
+                                  if (checked) {
+                                    setSelectedUsers([...selectedUsers, usuario.id]);
+                                  } else {
+                                    setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
+                                  }
+                                }}
+                              />
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center text-white font-bold">
+                                {usuario.nombre.charAt(0).toUpperCase()}
+                              </div>
+                              <div className="flex-1">
+                                <h4 className="font-medium">{usuario.nombre}</h4>
+                                <p className="text-sm text-gray-600">{usuario.email}</p>
+                              </div>
+                            </div>
+                          </Card>
+                        ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Botones de acción */}
+              <div className="flex gap-3 pt-4 border-t">
+                <Button
+                  onClick={() => {
+                    if (selectedRoutine && selectedUsers.length > 0) {
+                      assignRutinaMutation.mutate({
+                        rutinaId: selectedRoutine.id,
+                        usuarioIds: selectedUsers
+                      });
+                    }
+                  }}
+                  disabled={!selectedRoutine || selectedUsers.length === 0 || assignRutinaMutation.isPending}
+                  className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                >
+                  {assignRutinaMutation.isPending ? (
+                    <div className="flex items-center gap-2">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      Asignando...
+                    </div>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 mr-2" />
+                      Asignar rutina a {selectedUsers.length} usuarios
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowAssignmentDialog(false);
+                    setSelectedUsers([]);
+                    setSelectedRoutine(null);
                   }}
                 >
                   Cancelar
