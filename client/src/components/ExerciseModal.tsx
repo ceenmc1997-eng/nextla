@@ -686,35 +686,48 @@ export function ExerciseModal({
       onOpenChange(isOpen);
     }}>
       <DialogContent className="w-full h-full max-w-none max-h-none m-0 p-0 border-0 rounded-none md:w-[95vw] md:h-[95vh] md:max-w-6xl md:max-h-[90vh] md:m-auto md:border md:rounded-3xl overflow-hidden flex flex-col bg-gradient-to-br from-slate-50 via-white to-blue-50/30">
-        {/* Enhanced Header with professional design */}
-        <div className="flex-shrink-0 relative bg-white/95 backdrop-blur-xl border-b border-gray-200/50 px-4 py-4 md:px-8 md:py-6 safe-area-top">
-          {/* Animated background elements */}
-          <div className="absolute -top-4 -right-4 w-24 h-24 md:w-32 md:h-32 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full blur-2xl animate-pulse"></div>
-          <div className="absolute -bottom-2 -left-2 w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-indigo-500/10 to-pink-500/10 rounded-full blur-xl animate-pulse delay-1000"></div>
+        {/* Enhanced Header with nutrition-style design */}
+        <div className="flex-shrink-0 relative bg-gradient-to-br from-purple-600 via-blue-600 to-teal-500 px-4 py-6 md:px-8 md:py-8 safe-area-top">
+          {/* Animated background overlay */}
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 via-blue-500/20 to-teal-500/20 animate-pulse"></div>
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full blur-2xl animate-pulse delay-500"></div>
 
-          <div className="relative z-10 flex items-center justify-between">
-            <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0">
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={handleClose}
-                className="flex-shrink-0 h-10 w-10 md:h-12 md:w-12 rounded-full bg-gray-100/80 hover:bg-gray-200 shadow-sm hover:shadow-md hover:scale-105 transition-all duration-200 touch-manipulation"
-              >
-                <ArrowLeft className="h-5 w-5 md:h-6 md:w-6" />
-              </Button>
-              
-              <div className="flex-shrink-0 w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-2xl md:rounded-3xl flex items-center justify-center shadow-lg">
-                <Sparkles className="w-6 h-6 md:w-8 md:h-8 text-white drop-shadow-sm" />
+          <div className="relative z-10">
+            {/* Top row with icon and close button */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 md:w-12 md:h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/30 shadow-lg">
+                  <Sparkles className="w-5 h-5 md:w-6 md:h-6 text-white drop-shadow-sm" />
+                </div>
+                <div className="w-6 h-6 bg-white/30 rounded-full flex items-center justify-center">
+                  <X 
+                    className="w-4 h-4 text-white cursor-pointer hover:scale-110 transition-transform duration-200" 
+                    onClick={handleClose}
+                  />
+                </div>
               </div>
-              
-              <div className="flex-1 min-w-0">
-                <h1 className="text-lg md:text-2xl lg:text-3xl font-bold text-gray-900 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent truncate">
-                  {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
-                </h1>
-                <p className="text-xs md:text-sm text-gray-600 mt-0.5 md:mt-1 truncate">
-                  Completa la información para crear un ejercicio profesional
-                </p>
+            </div>
+
+            {/* Main title */}
+            <div className="mb-4">
+              <h1 className="text-xl md:text-2xl lg:text-3xl font-bold text-white mb-2 tracking-tight">
+                {editingExercise ? "Editar Ejercicio" : "Crear Nuevo Ejercicio"}
+              </h1>
+              <p className="text-white/80 text-sm md:text-base font-medium">
+                Paso {activeTab === "basico" ? "1" : activeTab === "detalles" ? "2" : "3"} de 3 - Completa la información para crear un ejercicio profesional
+              </p>
+            </div>
+
+            {/* Progress indicator */}
+            <div className="w-full bg-white/20 rounded-full h-2 md:h-3 overflow-hidden backdrop-blur-sm">
+              <div 
+                className="h-full bg-gradient-to-r from-white/60 to-white/80 rounded-full transition-all duration-500 shadow-sm"
+                style={{
+                  width: `${((tabs.findIndex(tab => tab.id === activeTab) + 1) / tabs.length) * 100}%`
+                }}
+              >
+                <div className="absolute inset-0 bg-white/20 animate-pulse rounded-full"></div>
               </div>
             </div>
           </div>
