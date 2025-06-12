@@ -510,7 +510,9 @@ export default function TrainerRoutines() {
   const onSubmitEjercicio = async (data: EjercicioForm) => {
     console.log("=== INICIO SUBMIT EJERCICIO ===");
     console.log("Datos del formulario ejercicio:", data);
-    console.log("MediaFile:", data.mediaFile);
+    console.log("MediaFile presente:", !!data.mediaFile);
+    console.log("MediaFile name:", data.mediaFile?.name);
+    console.log("MediaFile size:", data.mediaFile?.size);
     console.log("MediaType:", data.mediaType);
     console.log("Todos los valores del formulario:", ejercicioForm.getValues());
     

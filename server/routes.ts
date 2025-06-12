@@ -1414,19 +1414,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Upload de archivos multimedia para ejercicios
   app.post("/api/ejercicios/upload", requireTrainer, exerciseUpload.single('media'), async (req, res) => {
     try {
-      console.log("Exercise file upload request:", req.file);
+      console.log("=== EXERCISE UPLOAD REQUEST ===");
+      console.log("Headers:", req.headers);
+      console.log("Body:", req.body);
+      console.log("File:", req.file);
       
       if (!req.file) {
+        console.log("ERROR: No file provided in request");
         return res.status(400).json({ message: "No se ha proporcionado ningún archivo" });
       }
 
       const baseUrl = `${req.protocol}://${req.get('host')}`;
       const fileUrl = `${baseUrl}/uploads/exercises/${req.file.filename}`;
       
-      console.log("Exercise file uploaded successfully:", fileUrl);
+      console.log("Exercise file uploaded successfully:");
+      console.log("- File URL:", fileUrl);
+      console.log("- Original name:", req.file.originalname);
+      console.log("- Size:", req.file.size);
+      console.log("- Mimetype:", req.file.mimetype);
       
       res.json({
-        url: fileUrl,
+        fileUrl: fileUrl,
         filename: req.file.filename,
         originalName: req.file.originalname,
         mimetype: req.file.mimetype,
