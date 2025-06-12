@@ -11,6 +11,7 @@ import { es } from "date-fns/locale";
 
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
+import { ExerciseModal } from "@/components/ExerciseModal";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -504,6 +505,7 @@ export default function TrainerRoutines() {
   };
 
   const onSubmitEjercicio = (data: EjercicioForm) => {
+    console.log("onSubmitEjercicio - Datos recibidos:", data);
     if (editingExercise) {
       updateEjercicioMutation.mutate({ ...data, id: editingExercise.id });
     } else {
