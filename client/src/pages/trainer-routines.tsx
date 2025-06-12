@@ -197,7 +197,7 @@ export default function TrainerRoutines() {
 
   // Form para ejercicios
   const ejercicioForm = useForm<EjercicioForm>({
-    resolver: zodResolver(ejercicioSchema),
+    resolver: zodResolver(ejercicioSchema.passthrough()),
     defaultValues: {
       nombre: "",
       descripcion: "",
@@ -508,9 +508,11 @@ export default function TrainerRoutines() {
   };
 
   const onSubmitEjercicio = async (data: EjercicioForm) => {
+    console.log("=== INICIO SUBMIT EJERCICIO ===");
     console.log("Datos del formulario ejercicio:", data);
     console.log("MediaFile:", data.mediaFile);
     console.log("MediaType:", data.mediaType);
+    console.log("Todos los valores del formulario:", ejercicioForm.getValues());
     
     try {
       let mediaUrl = "";
@@ -2022,6 +2024,7 @@ export default function TrainerRoutines() {
                                   e.target.value = "";
                                   return;
                                 } else {
+                                  console.log("Video válido, configurando en formulario:", file);
                                   ejercicioForm.setValue('mediaFile', file);
                                   ejercicioForm.setValue('mediaType', 'video');
                                   ejercicioForm.setValue('videoDuration', video.duration);
@@ -2029,6 +2032,12 @@ export default function TrainerRoutines() {
                                   // Limpiar el input de imagen
                                   const imageInput = document.getElementById('image-upload') as HTMLInputElement;
                                   if (imageInput) imageInput.value = "";
+                                  
+                                  console.log("Valores del formulario después de seleccionar video:", {
+                                    mediaFile: ejercicioForm.getValues('mediaFile'),
+                                    mediaType: ejercicioForm.getValues('mediaType'),
+                                    videoDuration: ejercicioForm.getValues('videoDuration')
+                                  });
                                   
                                   toast({
                                     title: "Video seleccionado",
