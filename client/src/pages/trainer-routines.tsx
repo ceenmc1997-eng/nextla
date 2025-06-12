@@ -451,7 +451,7 @@ export default function TrainerRoutines() {
       }
 
       const data = await response.json();
-      
+
       if (!data.url) {
         throw new Error('El servidor no devolvió una URL válida para el archivo');
       }
@@ -479,10 +479,10 @@ export default function TrainerRoutines() {
 
     } catch (error) {
       console.error('Error uploading file:', error);
-      
+
       // Limpiar el campo si hubo error
       field.onChange('');
-      
+
       toast({
         title: "❌ Error al subir archivo",
         description: error instanceof Error ? error.message : "No se pudo cargar el archivo. Verifica tu conexión e inténtalo de nuevo.",
@@ -1064,9 +1064,8 @@ export default function TrainerRoutines() {
                             </div>
                           </div>
                         </div>
-                      )}
-                    </div>
-                  )}
+                      </div>
+                    )}
 
                     {/* Step 2: Categorización */}
                     {currentExerciseStep === 2 && (
@@ -1204,7 +1203,7 @@ export default function TrainerRoutines() {
                                                   // Validar tipo de archivo
                                                   const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
                                                   const validVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/3gp'];
-                                                  
+
                                                   if (!validImageTypes.includes(file.type) && !validVideoTypes.includes(file.type)) {
                                                     toast({
                                                       title: "❌ Tipo de archivo no válido",
@@ -1281,7 +1280,7 @@ export default function TrainerRoutines() {
                                             {/* Vista previa del contenido */}
                                             <div className="bg-gray-50 rounded-2xl p-4 border-2 border-gray-200">
                                               <h5 className="text-sm font-medium text-gray-900 mb-3">Vista Previa</h5>
-                                              
+
                                               {/* Detectar si es video o imagen basado en la URL */}
                                               {field.value.includes('/exercises/') && (
                                                 <div className="relative bg-white rounded-xl overflow-hidden shadow-sm">
@@ -1306,7 +1305,7 @@ export default function TrainerRoutines() {
                                                       }}
                                                     />
                                                   )}
-                                                  
+
                                                   {/* Información del archivo */}
                                                   <div className="absolute bottom-2 left-2 right-2 bg-black/70 text-white text-xs p-2 rounded-lg backdrop-blur-sm">
                                                     <div className="flex items-center justify-between">
@@ -1343,7 +1342,7 @@ export default function TrainerRoutines() {
                                                     // Reset del input file
                                                     const fileInput = document.getElementById('media-upload') as HTMLInputElement;
                                                     if (fileInput) fileInput.value = '';
-                                                    
+
                                                     toast({
                                                       title: "🗑️ Archivo eliminado",
                                                       description: "Puedes subir un nuevo archivo si lo deseas"
