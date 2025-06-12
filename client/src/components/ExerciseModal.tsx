@@ -111,28 +111,6 @@ export function ExerciseModal({
     }
   }, [editingExercise, open]);
 
-  // Prevent body scroll when modal is open on mobile
-  useEffect(() => {
-    if (open) {
-      document.body.style.overflow = 'hidden';
-      document.body.style.position = 'fixed';
-      document.body.style.width = '100%';
-      document.body.style.height = '100%';
-    } else {
-      document.body.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.width = '';
-      document.body.style.height = '';
-    }
-
-    return () => {
-      document.body.style.overflow = '';
-      document.body.style.position = '';
-      document.body.style.width = '';
-      document.body.style.height = '';
-    };
-  }, [open]);
-
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -804,7 +782,7 @@ export function ExerciseModal({
       if (!isOpen) handleClose();
       onOpenChange(isOpen);
     }}>
-      <DialogContent className="w-full max-w-4xl h-[95vh] md:h-auto md:max-h-[90vh] overflow-hidden flex flex-col rounded-3xl border-0 shadow-2xl exercise-modal-content">
+      <DialogContent className="w-full max-w-4xl h-[95vh] md:h-auto md:max-h-[90vh] overflow-hidden flex flex-col rounded-3xl border-0 shadow-2xl">
         {/* Header */}
         <DialogHeader className="flex-shrink-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white p-6 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20"></div>
@@ -837,86 +815,77 @@ export function ExerciseModal({
         </DialogHeader>
 
         {/* Content */}
-        <div className="flex-1 flex flex-col overflow-hidden">
-          {/* Fixed Tab Navigation */}
-          <div className="flex-shrink-0 bg-white border-b border-gray-100 p-6 pb-4">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-              {/* Mobile-Optimized Tab Navigation */}
-              <TabsList className="grid grid-cols-3 gap-2 p-2 h-auto bg-gray-100 rounded-2xl mb-4">
-                {tabs.map((tab) => {
-                  const status = getTabStatus(tab.id);
-                  const IconComponent = tab.icon;
-                  const isActive = activeTab === tab.id;
-                  
-                  return (
-                    <TabsTrigger
-                      key={tab.id}
-                      value={tab.id}
-                      className={`relative min-h-[80px] md:min-h-[90px] rounded-xl transition-all duration-300 ${
-                        isActive 
-                          ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg scale-105' 
-                          : 'bg-white hover:bg-gray-50 text-gray-700 shadow-sm'
-                      }`}
-                    >
-                      <div className="flex flex-col items-center gap-2 p-2">
-                        <div className="relative">
-                          <div className={`w-8 h-8 md:w-10 md:h-10 rounded-xl flex items-center justify-center ${
-                            isActive ? 'bg-white/20' : 'bg-gray-100'
-                          }`}>
-                            <IconComponent className={`w-4 h-4 md:w-5 md:h-5 ${
-                              isActive ? 'text-white' : 'text-gray-600'
-                            }`} />
+        <div className="flex-1 overflow-y-auto">
+          <div className="p-6">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
+                <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                  {/* Mobile-Optimized Tab Navigation */}
+                  <TabsList className="grid grid-cols-3 gap-2 p-2 h-auto bg-gray-100 rounded-2xl mb-8">
+                    {tabs.map((tab) => {
+                      const status = getTabStatus(tab.id);
+                      const IconComponent = tab.icon;
+                      const isActive = activeTab === tab.id;
+                      
+                      return (
+                        <TabsTrigger
+                          key={tab.id}
+                          value={tab.id}
+                          className={`relative min-h-[80px] md:min-h-[90px] rounded-xl transition-all duration-300 ${
+                            isActive 
+                              ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white shadow-lg scale-105' 
+                              : 'bg-white hover:bg-gray-50 text-gray-700 shadow-sm'
+                          }`}
+                        >
+                          <div className="flex flex-col items-center gap-2 p-2">
+                            <div className="relative">
+                              <div className={`w-8 h-8 md:w-10 md:h-10 rounded-xl flex items-center justify-center ${
+                                isActive ? 'bg-white/20' : 'bg-gray-100'
+                              }`}>
+                                <IconComponent className={`w-4 h-4 md:w-5 md:h-5 ${
+                                  isActive ? 'text-white' : 'text-gray-600'
+                                }`} />
+                              </div>
+                              {status === "complete" && (
+                                <CheckCircle className="w-4 h-4 absolute -top-1 -right-1 text-green-500 bg-white rounded-full" />
+                              )}
+                              {status === "incomplete" && !isActive && (
+                                <AlertCircle className="w-4 h-4 absolute -top-1 -right-1 text-amber-500 bg-white rounded-full" />
+                              )}
+                            </div>
+                            <div className="text-center">
+                              <span className="text-sm md:text-base font-bold block">
+                                {window.innerWidth < 640 ? tab.shortLabel : tab.label}
+                              </span>
+                              <span className={`text-xs mt-1 hidden md:block ${
+                                isActive ? 'text-white/80' : 'text-gray-500'
+                              }`}>
+                                {tab.description}
+                              </span>
+                            </div>
                           </div>
-                          {status === "complete" && (
-                            <CheckCircle className="w-4 h-4 absolute -top-1 -right-1 text-green-500 bg-white rounded-full" />
-                          )}
-                          {status === "incomplete" && !isActive && (
-                            <AlertCircle className="w-4 h-4 absolute -top-1 -right-1 text-amber-500 bg-white rounded-full" />
-                          )}
-                        </div>
-                        <div className="text-center">
-                          <span className="text-sm md:text-base font-bold block">
-                            {window.innerWidth < 640 ? tab.shortLabel : tab.label}
-                          </span>
-                          <span className={`text-xs mt-1 hidden md:block ${
-                            isActive ? 'text-white/80' : 'text-gray-500'
-                          }`}>
-                            {tab.description}
-                          </span>
-                        </div>
-                      </div>
-                    </TabsTrigger>
-                  );
-                })}
-              </TabsList>
-            </Tabs>
-          </div>
-
-          {/* Scrollable Content Area */}
-          <div className="flex-1 overflow-y-auto">
-            <div className="p-6 pt-2">
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
-                  <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                        </TabsTrigger>
+                      );
+                    })}
+                  </TabsList>
 
                   {/* Tab Content */}
-                    <div className="min-h-[500px]">
-                      <TabsContent value="basico" className="mt-0 space-y-6">
-                        {renderBasicTab()}
-                      </TabsContent>
+                  <div className="min-h-[500px]">
+                    <TabsContent value="basico" className="mt-0 space-y-6">
+                      {renderBasicTab()}
+                    </TabsContent>
 
-                      <TabsContent value="detalles" className="mt-0 space-y-6">
-                        {renderDetailsTab()}
-                      </TabsContent>
+                    <TabsContent value="detalles" className="mt-0 space-y-6">
+                      {renderDetailsTab()}
+                    </TabsContent>
 
-                      <TabsContent value="multimedia" className="mt-0 space-y-6">
-                        {renderMultimediaTab()}
-                      </TabsContent>
-                    </div>
-                  </Tabs>
-                </form>
-              </Form>
-            </div>
+                    <TabsContent value="multimedia" className="mt-0 space-y-6">
+                      {renderMultimediaTab()}
+                    </TabsContent>
+                  </div>
+                </Tabs>
+              </form>
+            </Form>
           </div>
         </div>
 
