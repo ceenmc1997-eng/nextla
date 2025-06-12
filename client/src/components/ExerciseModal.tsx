@@ -735,29 +735,18 @@ export function ExerciseModal({
           <div className="absolute -top-4 -right-4 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-2xl animate-pulse"></div>
           <div className="absolute -bottom-2 -left-2 w-24 h-24 bg-gradient-to-br from-pink-400/20 to-indigo-400/20 rounded-full blur-xl animate-pulse delay-1000"></div>
           
-          <div className="relative z-10 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300">
-                <Sparkles className="w-8 h-8 text-white drop-shadow-lg" />
-              </div>
-              <div>
-                <DialogTitle className="text-xl md:text-2xl font-bold text-gray-900 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                  {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
-                </DialogTitle>
-                <p className="text-sm text-gray-600 mt-1">
-                  Completa la información para crear un ejercicio profesional
-                </p>
-              </div>
+          <div className="relative z-10 flex items-center gap-4">
+            <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300">
+              <Sparkles className="w-8 h-8 text-white drop-shadow-lg" />
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleClose}
-              className="h-12 w-12 rounded-full bg-white/80 hover:bg-white shadow-sm hover:shadow-lg hover:scale-110 transition-all duration-200 border border-gray-200/50"
-            >
-              <X className="h-5 w-5" />
-            </Button>
+            <div>
+              <DialogTitle className="text-xl md:text-2xl font-bold text-gray-900 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
+              </DialogTitle>
+              <p className="text-sm text-gray-600 mt-1">
+                Completa la información para crear un ejercicio profesional
+              </p>
+            </div>
           </div>
         </DialogHeader>
 
