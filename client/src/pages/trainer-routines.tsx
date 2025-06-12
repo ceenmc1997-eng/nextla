@@ -280,14 +280,23 @@ export default function TrainerRoutines() {
           {/* Stats Header */}
           <div className="mb-8">
             <div className="bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 rounded-3xl p-6 text-white">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                  <Dumbbell className="w-6 h-6 text-white" />
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center gap-3">
+                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                    <Dumbbell className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold">Gestión de Entrenamientos</h2>
+                    <p className="text-blue-100">Ejercicios, rutinas y asignaciones</p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-xl font-bold">Gestión de Entrenamientos</h2>
-                  <p className="text-blue-100">Ejercicios, rutinas y asignaciones</p>
-                </div>
+                
+                <button
+                  onClick={handleNewExercise}
+                  className="w-12 h-12 bg-white/20 backdrop-blur-sm hover:bg-white/30 rounded-xl flex items-center justify-center transition-all duration-200 border border-white/20 shadow-lg hover:scale-105"
+                >
+                  <Plus className="w-6 h-6 text-white" />
+                </button>
               </div>
 
               {/* Stats Grid */}
@@ -394,15 +403,7 @@ export default function TrainerRoutines() {
                         ? "Intenta con otros términos de búsqueda" 
                         : "Comienza creando tu primer ejercicio"}
                     </p>
-                    {!searchTerm && categoryFilter === "all" && (
-                      <Button 
-                        onClick={handleNewExercise}
-                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-2xl px-8 h-12 shadow-lg font-semibold"
-                      >
-                        <Plus className="w-5 h-5 mr-2" />
-                        Crear Ejercicio
-                      </Button>
-                    )}
+
                   </div>
                 ) : (
                   <>
@@ -452,16 +453,6 @@ export default function TrainerRoutines() {
                         </div>
                       </div>
                     ))}
-
-                    {/* Floating Action Button */}
-                    <div className="fixed bottom-24 right-6 z-50">
-                      <Button 
-                        onClick={handleNewExercise}
-                        className="w-14 h-14 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
-                      >
-                        <Plus className="w-6 h-6 text-white" />
-                      </Button>
-                    </div>
                   </>
                 )}
               </div>
