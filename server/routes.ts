@@ -47,12 +47,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const upload = multer({ 
     storage: storageConfig,
-    limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB para permitir videos
     fileFilter: (req, file, cb) => {
-      if (file.mimetype.startsWith('image/')) {
+      const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+      const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/quicktime'];
+      
+      if (allowedImageTypes.includes(file.mimetype) || allowedVideoTypes.includes(file.mimetype)) {
         cb(null, true);
       } else {
-        cb(new Error('Solo se permiten archivos de imagen'));
+        cb(new Error('Solo se permiten archivos de imagen o video'));
       }
     }
   });
