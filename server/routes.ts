@@ -1411,6 +1411,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Upload de archivos multimedia para ejercicios
+  app.post("/api/ejercicios/upload", requireTrainer, exerciseUpload.single('media'), async (req, res) => {
+    try {
+      console.log("Exercise file upload request:", req.file);
+      
+      if (!req.file) {
+        return res.status(400).json({ message: "No se ha proporcionado ningún archivo" });
+      }
+
+      const baseUrl = `${req.protocol}://${req.get('host')}`;
+      const fileUrl = `${baseUrl}/uploads/exercises/${req.file.filename}`;
+      
+      console.log("Exercise file uploaded successfully:", fileUrl);
+      
+      res.json({
+        url: fileUrl,
+        filename: req.file.filename,
+        originalName: req.file.originalname,
+        mimetype: req.file.mimetype,
+        size: req.file.size
+      });
+    } catch (error) {
+      console.error("Error uploading exercise file:", error);
+      res.status(500).json({ message: "Error al subir el archivo" });
+    }
+  });
+
   // Crear nuevo ejercicio
   app.post("/api/ejercicios", requireTrainer, async (req, res) => {
     try {

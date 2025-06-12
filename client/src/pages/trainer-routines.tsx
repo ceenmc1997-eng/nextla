@@ -255,16 +255,19 @@ export default function TrainerRoutines() {
       // Upload media file if exists
       if (data.mediaFile) {
         const formData = new FormData();
-        formData.append('file', data.mediaFile);
-        formData.append('type', 'exercise-media');
+        formData.append('media', data.mediaFile);
 
-        const uploadResponse = await fetch('/api/upload', {
+        const uploadResponse = await fetch('/api/ejercicios/upload', {
           method: 'POST',
           body: formData,
           credentials: 'include'
         });
 
-        if (!uploadResponse.ok) throw new Error('Error uploading file');
+        if (!uploadResponse.ok) {
+          const errorData = await uploadResponse.json();
+          throw new Error(errorData.message || 'Error uploading file');
+        }
+        
         const uploadResult = await uploadResponse.json();
 
         if (data.mediaType === 'video') {
@@ -304,16 +307,19 @@ export default function TrainerRoutines() {
       // Upload media file if exists
       if (data.mediaFile) {
         const formData = new FormData();
-        formData.append('file', data.mediaFile);
-        formData.append('type', 'exercise-media');
+        formData.append('media', data.mediaFile);
 
-        const uploadResponse = await fetch('/api/upload', {
+        const uploadResponse = await fetch('/api/ejercicios/upload', {
           method: 'POST',
           body: formData,
           credentials: 'include'
         });
 
-        if (!uploadResponse.ok) throw new Error('Error uploading file');
+        if (!uploadResponse.ok) {
+          const errorData = await uploadResponse.json();
+          throw new Error(errorData.message || 'Error uploading file');
+        }
+        
         const uploadResult = await uploadResponse.json();
 
         if (data.mediaType === 'video') {
