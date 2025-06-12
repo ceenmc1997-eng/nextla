@@ -363,7 +363,7 @@ export default function TrainerRoutines() {
                         >
                           {category.initial}
                         </button>
-                        <span className={`text-xs font-bold uppercase tracking-wide transition-colors leading-tight text-center ${
+                        <span className={`text-[10px] font-bold uppercase tracking-wide transition-colors leading-tight text-center ${
                           categoryFilter === category.key ? 'text-blue-600' : 'text-gray-500'
                         }`}>
                           {category.label}
