@@ -478,6 +478,10 @@ export default function TrainerRoutines() {
 
   // Funciones auxiliares para ejercicios
   const handleEditExercise = (ejercicio: Exercise) => {
+    console.log("Editando ejercicio:", ejercicio);
+    console.log("Video URL:", ejercicio.videoUrl);
+    console.log("Imagen URL:", ejercicio.imagenUrl);
+    
     setEditingExercise(ejercicio);
     ejercicioForm.reset({
       nombre: ejercicio.nombre,
