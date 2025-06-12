@@ -2099,6 +2099,56 @@ export default function TrainerRoutines() {
                       </div>
                     </CardHeader>
                     <CardContent>
+                      {/* Usuarios asignados */}
+                      {(() => {
+                        const usuariosAsignados = (asignaciones as any[])
+                          .filter((a: any) => a.rutinaId === rutina.id && a.activa)
+                          .map((a: any) => {
+                            const usuario = (usuarios as any[]).find((u: any) => u.id === a.usuarioId);
+                            return usuario;
+                          })
+                          .filter(Boolean);
+
+                        if (usuariosAsignados.length > 0) {
+                          return (
+                            <div className="mb-4 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
+                              <div className="flex items-center gap-2 mb-2">
+                                <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
+                                  <Users className="w-3 h-3 text-white" />
+                                </div>
+                                <span className="text-sm font-medium text-green-800">
+                                  {usuariosAsignados.length} usuario{usuariosAsignados.length !== 1 ? 's' : ''} asignado{usuariosAsignados.length !== 1 ? 's' : ''}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap gap-1">
+                                {usuariosAsignados.slice(0, 3).map((usuario: any) => (
+                                  <div
+                                    key={usuario.id}
+                                    className="flex items-center gap-1 bg-white rounded-full px-2 py-1 border border-green-300"
+                                    title={`${usuario.nombre} - ${usuario.email}`}
+                                  >
+                                    <div className="w-5 h-5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                      {usuario.nombre.charAt(0).toUpperCase()}
+                                    </div>
+                                    <span className="text-xs font-medium text-green-700 truncate max-w-20">
+                                      {usuario.nombre.split(' ')[0]}
+                                    </span>
+                                  </div>
+                                ))}
+                                {usuariosAsignados.length > 3 && (
+                                  <div className="flex items-center justify-center w-6 h-6 bg-green-100 rounded-full border border-green-300">
+                                    <span className="text-xs font-bold text-green-600">
+                                      +{usuariosAsignados.length - 3}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
+
                       <div className="flex gap-2">
                         <Button
                           variant="outline"
