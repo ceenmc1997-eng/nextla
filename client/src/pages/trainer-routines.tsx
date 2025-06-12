@@ -1102,7 +1102,10 @@ export default function TrainerRoutines() {
               <div className="flex-1 p-4 sm:p-6 overflow-y-auto max-h-full">
                 <Form {...ejercicioForm}>
                   <form onSubmit={ejercicioForm.handleSubmit((data) => {
-                    console.log("Datos del formulario:", data);
+                    console.log("🚀 FORM SUBMIT - Datos del formulario:", data);
+                    console.log("🚀 FORM SUBMIT - Form errors:", ejercicioForm.formState.errors);
+                    console.log("🚀 FORM SUBMIT - Current step:", currentExerciseStep);
+                    console.log("🚀 FORM SUBMIT - Editing exercise:", editingExercise);
 
                     // Limpiar datos antes de enviar
                     const cleanData = {
@@ -1112,13 +1115,19 @@ export default function TrainerRoutines() {
                       descripcion: data.descripcion || null
                     };
 
-                    console.log("Datos limpiados:", cleanData);
+                    console.log("🚀 FORM SUBMIT - Datos limpiados:", cleanData);
 
                     if (editingExercise) {
+                      console.log("🚀 FORM SUBMIT - Updating exercise");
                       updateEjercicioMutation.mutate({ id: editingExercise.id, data: cleanData });
                     } else {
+                      console.log("🚀 FORM SUBMIT - Creating new exercise");
                       createEjercicioMutation.mutate(cleanData);
                     }
+                  }, (errors) => {
+                    console.log("❌ FORM VALIDATION ERRORS:", errors);
+                    console.log("❌ FORM STATE:", ejercicioForm.formState);
+                    console.log("❌ FORM VALUES:", ejercicioForm.getValues());
                   })} className="space-y-6">
 
                     {/* Step 1: Información básica */}
