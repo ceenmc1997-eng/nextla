@@ -137,7 +137,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
               <span className="text-gray-400 hidden sm:inline">•</span>
               <span className="text-purple-700 font-medium">
                 {duracion === 30 ? "Plan mensual completo" :
-                 duracion === 15 ? "Plan quincenal laborales" :
+                 duracion === 15 ? "Plan quincenal completo" :
                  "Plan semanal básico"}
               </span>
             </div>
@@ -5405,7 +5405,7 @@ ESTILO DE VIDA:
                                       <span className="font-bold">{planSemanal.size}</span>
                                     </div>
                                     <div className="flex items-center justify-between">
-                                      <span>Días laborales (L-V):</span>
+                                      <span>Días totales (L-D):</span>
                                       <span className="font-bold">15 días</span>
                                     </div>
                                     <div className="flex items-center justify-between">
@@ -5414,7 +5414,7 @@ ESTILO DE VIDA:
                                     </div>
                                     <div className="mt-3 p-2 bg-blue-100 rounded-lg">
                                       <div className="text-xs text-blue-700">
-                                        <span className="font-medium">✓ Patrón semanal:</span> Se repetirá 3 veces (semanas 1, 2 y 3) solo en días laborales
+                                        <span className="font-medium">✓ Patrón semanal:</span> Se aplicará por 2 semanas completas + 1 día adicional
                                       </div>
                                     </div>
                                   </div>
