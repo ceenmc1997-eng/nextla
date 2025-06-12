@@ -40,11 +40,16 @@ const ejercicioSchema = z.object({
   tipoEjercicio: z.enum(["fuerza", "cardio", "flexibilidad", "equilibrio"]),
   instrucciones: z.string().min(10, "Las instrucciones deben tener al menos 10 caracteres"),
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"]),
-  videoUrl: z.string().optional(),
-  imagenUrl: z.string().optional()
+  videoUrl: z.string().nullable().optional(),
+  imagenUrl: z.string().nullable().optional()
 });
 
-type EjercicioForm = z.infer<typeof ejercicioSchema>;
+// Extended type for form handling with media upload capabilities
+type EjercicioForm = z.infer<typeof ejercicioSchema> & {
+  mediaFile?: File | null;
+  mediaType?: 'image' | 'video' | null;
+  videoDuration?: number | null;
+};
 
 export default function TrainerRoutines() {
   const { user } = useAuth();
@@ -108,12 +113,45 @@ export default function TrainerRoutines() {
 
   // Mutations
   const createEjercicioMutation = useMutation({
-    mutationFn: async (data: EjercicioForm) => {
+    mutationFn: async (data: any) => {
       console.log("🚀 Creating exercise with data:", data);
+      
+      let exerciseData = { ...data };
+      
+      // Upload media file if present
+      if (data.mediaFile && data.mediaFile instanceof File) {
+        const formData = new FormData();
+        formData.append('file', data.mediaFile);
+        formData.append('type', 'exercise-media');
+        
+        const uploadResponse = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        
+        if (!uploadResponse.ok) {
+          throw new Error("Error al subir archivo multimedia");
+        }
+        
+        const uploadResult = await uploadResponse.json();
+        
+        // Set the appropriate URL based on media type
+        if (data.mediaType === 'image') {
+          exerciseData.imagenUrl = uploadResult.url;
+        } else if (data.mediaType === 'video') {
+          exerciseData.videoUrl = uploadResult.url;
+        }
+      }
+      
+      // Remove media-related fields that aren't needed in the API
+      delete exerciseData.mediaFile;
+      delete exerciseData.mediaType;
+      delete exerciseData.videoDuration;
+      
       const response = await fetch("/api/ejercicios", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(exerciseData),
       });
       if (!response.ok) throw new Error("Error al crear ejercicio");
       return response.json();
@@ -139,12 +177,52 @@ export default function TrainerRoutines() {
   });
 
   const updateEjercicioMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: EjercicioForm }) => {
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
       console.log("🚀 Updating exercise with data:", data);
+      
+      let exerciseData = { ...data };
+      
+      // Upload new media file if present
+      if (data.mediaFile && data.mediaFile instanceof File) {
+        const formData = new FormData();
+        formData.append('file', data.mediaFile);
+        formData.append('type', 'exercise-media');
+        
+        const uploadResponse = await fetch("/api/upload", {
+          method: "POST",
+          body: formData,
+        });
+        
+        if (!uploadResponse.ok) {
+          throw new Error("Error al subir archivo multimedia");
+        }
+        
+        const uploadResult = await uploadResponse.json();
+        
+        // Set the appropriate URL based on media type
+        if (data.mediaType === 'image') {
+          exerciseData.imagenUrl = uploadResult.url;
+          exerciseData.videoUrl = undefined; // Clear video when setting image
+        } else if (data.mediaType === 'video') {
+          exerciseData.videoUrl = uploadResult.url;
+          exerciseData.imagenUrl = undefined; // Clear image when setting video
+        }
+      }
+      // If no new media file but mediaType is null, clear existing media
+      else if (!data.mediaFile && !data.mediaType) {
+        exerciseData.imagenUrl = undefined;
+        exerciseData.videoUrl = undefined;
+      }
+      
+      // Remove media-related fields that aren't needed in the API
+      delete exerciseData.mediaFile;
+      delete exerciseData.mediaType;
+      delete exerciseData.videoDuration;
+      
       const response = await fetch(`/api/ejercicios/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(exerciseData),
       });
       if (!response.ok) throw new Error("Error al actualizar ejercicio");
       return response.json();
