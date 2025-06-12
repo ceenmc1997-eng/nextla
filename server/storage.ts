@@ -1123,12 +1123,31 @@ export class MemStorage implements IStorage {
         throw new Error("El nombre del ejercicio es requerido");
       }
 
+      if (ejercicioData.nombre.trim().length < 3) {
+        throw new Error("El nombre debe tener al menos 3 caracteres");
+      }
+
       if (!ejercicioData.categoria) {
         throw new Error("La categoría del ejercicio es requerida");
       }
 
       if (!ejercicioData.creadoPor) {
         throw new Error("El ID del creador es requerido");
+      }
+
+      if (!ejercicioData.instrucciones || ejercicioData.instrucciones.trim().length < 10) {
+        throw new Error("Las instrucciones deben tener al menos 10 caracteres");
+      }
+
+      // Validar categorías permitidas
+      const categoriasValidas = [
+        "pecho", "espalda", "hombros", "biceps", "triceps", 
+        "antebrazos", "abdomen", "oblicuos", "zona_lumbar", 
+        "gluteos", "cuadriceps", "isquiotibiales", "pantorrillas"
+      ];
+      
+      if (!categoriasValidas.includes(ejercicioData.categoria)) {
+        throw new Error("Categoría no válida");
       }
 
       const id = this.currentEjercicioId++;

@@ -132,22 +132,33 @@ export default function TrainerRoutines() {
   // Queries
   const { data: ejercicios = [], isLoading: ejerciciosLoading } = useQuery({
     queryKey: ["/api/ejercicios"],
-    enabled: !!user
+    enabled: !!user,
+    retry: 1,
+    refetchOnWindowFocus: false
   });
 
   const { data: rutinas = [], isLoading: rutinasLoading } = useQuery({
     queryKey: ["/api/rutinas"],
-    enabled: !!user
+    enabled: !!user,
+    retry: 1,
+    refetchOnWindowFocus: false
   });
 
   const { data: usuarios = [] } = useQuery({
     queryKey: ["/api/usuarios"],
-    enabled: !!user
+    enabled: !!user,
+    retry: 1,
+    refetchOnWindowFocus: false
   });
 
   const { data: asignaciones = [] } = useQuery({
     queryKey: ["/api/rutinas/asignaciones"],
-    enabled: !!user
+    enabled: !!user,
+    retry: 1,
+    refetchOnWindowFocus: false,
+    onError: (error) => {
+      console.warn("Error loading rutinas asignaciones:", error);
+    }
   });
 
   // Forms
@@ -186,6 +197,20 @@ export default function TrainerRoutines() {
   const createEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm) => {
       console.log("Enviando datos del ejercicio:", data);
+      
+      // Validaciones adicionales del lado cliente
+      if (!data.nombre || data.nombre.trim().length < 3) {
+        throw new Error("El nombre debe tener al menos 3 caracteres");
+      }
+      
+      if (!data.categoria) {
+        throw new Error("Debe seleccionar una categoría");
+      }
+      
+      if (!data.instrucciones || data.instrucciones.trim().length < 10) {
+        throw new Error("Las instrucciones deben tener al menos 10 caracteres");
+      }
+      
       const response = await apiRequest("/api/ejercicios", {
         method: "POST",
         body: JSON.stringify(data)

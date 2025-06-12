@@ -51,7 +51,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     fileFilter: (req, file, cb) => {
       const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
       const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/quicktime'];
-      
+
       if (allowedImageTypes.includes(file.mimetype) || allowedVideoTypes.includes(file.mimetype)) {
         cb(null, true);
       } else {
@@ -1410,7 +1410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const ejercicio = await storage.createEjercicio(ejercicioData);
       console.log("Ejercicio creado exitosamente:", ejercicio);
-      
+
       res.status(201).json(ejercicio);
     } catch (error) {
       console.error("Error creando ejercicio:", error);
@@ -1583,17 +1583,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Obtener asignaciones de rutinas
-  app.get("/api/rutinas/asignaciones", requireTrainer, async (req, res) => {
-    try {
-      const asignaciones = await storage.getRutinasAsignaciones();
-      res.json(asignaciones);
-    } catch (error) {
-      console.error("Error al obtener asignaciones de rutinas:", error);
-      res.status(500).json({ message: "Error al obtener asignaciones de rutinas" });
-    }
-  });
-
   // Obtener rutinas de usuario específico
   app.get("/api/rutinas/usuario/:userId", requireAuth, async (req, res) => {
     try {
@@ -1751,7 +1740,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Mover archivo a la carpeta de ejercicios
         const oldPath = req.file.path;
         const newPath = path.join(exercisePath, exerciseFileName);
-        
+
         // Verificar que el archivo original existe antes de moverlo
         if (fs.existsSync(oldPath)) {
           fs.renameSync(oldPath, newPath);
@@ -1774,7 +1763,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error("Error processing uploaded file:", error);
-      
+
       // Limpiar archivo temporal si existe
       if (req.file && fs.existsSync(req.file.path)) {
         try {
@@ -1783,7 +1772,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           console.error("Error cleaning up temporary file:", unlinkError);
         }
       }
-      
+
       res.status(500).json({ 
         message: "Error al procesar el archivo subido",
         error: error instanceof Error ? error.message : "Error desconocido"
