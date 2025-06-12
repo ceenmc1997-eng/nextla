@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -169,7 +168,7 @@ export function ExerciseModal({
   const processFile = (file: File, type: 'image' | 'video') => {
     setMediaFile(file);
     setMediaType(type);
-    
+
     const reader = new FileReader();
     reader.onload = (e) => {
       setMediaPreview(e.target?.result as string);
@@ -289,7 +288,7 @@ export function ExerciseModal({
 
   const renderTabContent = (tabId: string) => {
     const currentTab = tabs.find(tab => tab.id === tabId);
-    
+
     switch (tabId) {
       case "basico":
         return (
@@ -350,19 +349,19 @@ export function ExerciseModal({
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent className="max-h-60 rounded-xl shadow-xl border-gray-200">
-                        <SelectItem value="pecho" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🫸 Pecho</SelectItem>
-                        <SelectItem value="espalda" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🔙 Espalda</SelectItem>
-                        <SelectItem value="hombros" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">💪 Hombros</SelectItem>
-                        <SelectItem value="biceps" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">💪 Bíceps</SelectItem>
-                        <SelectItem value="triceps" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">💪 Tríceps</SelectItem>
-                        <SelectItem value="antebrazos" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🦾 Antebrazos</SelectItem>
-                        <SelectItem value="abdomen" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🏋️ Abdomen</SelectItem>
-                        <SelectItem value="oblicuos" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">📐 Oblicuos</SelectItem>
-                        <SelectItem value="zona_lumbar" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🔙 Zona lumbar</SelectItem>
-                        <SelectItem value="gluteos" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🍑 Glúteos</SelectItem>
-                        <SelectItem value="cuadriceps" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🦵 Cuádriceps</SelectItem>
-                        <SelectItem value="isquiotibiales" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🦵 Isquiotibiales</SelectItem>
-                        <SelectItem value="pantorrillas" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">🦵 Pantorrillas</SelectItem>
+                        <SelectItem value="pecho" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Pecho</SelectItem>
+                        <SelectItem value="espalda" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Espalda</SelectItem>
+                        <SelectItem value="hombros" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Hombros</SelectItem>
+                        <SelectItem value="biceps" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Bíceps</SelectItem>
+                        <SelectItem value="triceps" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Tríceps</SelectItem>
+                        <SelectItem value="antebrazos" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Antebrazos</SelectItem>
+                        <SelectItem value="abdomen" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Abdomen</SelectItem>
+                        <SelectItem value="oblicuos" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Oblicuos</SelectItem>
+                        <SelectItem value="zona_lumbar" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Zona lumbar</SelectItem>
+                        <SelectItem value="gluteos" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Glúteos</SelectItem>
+                        <SelectItem value="cuadriceps" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Cuádriceps</SelectItem>
+                        <SelectItem value="isquiotibiales" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Isquiotibiales</SelectItem>
+                        <SelectItem value="pantorrillas" className="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50">Pantorrillas</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -387,10 +386,10 @@ export function ExerciseModal({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="rounded-xl shadow-xl">
-                          <SelectItem value="fuerza" className="hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50">💪 Fuerza</SelectItem>
-                          <SelectItem value="cardio" className="hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50">❤️ Cardio</SelectItem>
-                          <SelectItem value="flexibilidad" className="hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50">🤸 Flexibilidad</SelectItem>
-                          <SelectItem value="resistencia" className="hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50">⚡ Resistencia</SelectItem>
+                          <SelectItem value="fuerza" className="hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50">Fuerza</SelectItem>
+                          <SelectItem value="cardio" className="hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50">Cardio</SelectItem>
+                          <SelectItem value="flexibilidad" className="hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50">Flexibilidad</SelectItem>
+                          <SelectItem value="resistencia" className="hover:bg-gradient-to-r hover:from-amber-50 hover:to-orange-50">Resistencia</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -414,9 +413,9 @@ export function ExerciseModal({
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="rounded-xl shadow-xl">
-                          <SelectItem value="principiante" className="hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50">🌱 Principiante</SelectItem>
-                          <SelectItem value="intermedio" className="hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50">🔥 Intermedio</SelectItem>
-                          <SelectItem value="avanzado" className="hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50">⚡ Avanzado</SelectItem>
+                          <SelectItem value="principiante" className="hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50">Principiante</SelectItem>
+                          <SelectItem value="intermedio" className="hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50">Intermedio</SelectItem>
+                          <SelectItem value="avanzado" className="hover:bg-gradient-to-r hover:from-emerald-50 hover:to-green-50">Avanzado</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage />
@@ -633,7 +632,7 @@ export function ExerciseModal({
                     </li>
                     <li className="flex items-start gap-2 hover:translate-x-1 transition-transform duration-200">
                       <span className="text-amber-600 font-bold">•</span>
-                      <span>Muestra la técnica correcta y posición</span>
+                      <span>Muestra la técnica y posición correcta</span>
                     </li>
                   </ul>
                 </div>
@@ -677,7 +676,7 @@ export function ExerciseModal({
                       )}
                     </div>
                   )}
-                  
+
                   <Button
                     type="button"
                     variant="destructive"
@@ -734,7 +733,7 @@ export function ExerciseModal({
           {/* Animated background elements */}
           <div className="absolute -top-4 -right-4 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-2xl animate-pulse"></div>
           <div className="absolute -bottom-2 -left-2 w-24 h-24 bg-gradient-to-br from-pink-400/20 to-indigo-400/20 rounded-full blur-xl animate-pulse delay-1000"></div>
-          
+
           <div className="relative z-10 flex items-center gap-4">
             <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300">
               <Sparkles className="w-8 h-8 text-white drop-shadow-lg" />
@@ -761,7 +760,7 @@ export function ExerciseModal({
                       {tabs.map((tab) => {
                         const status = getTabStatus(tab.id);
                         const IconComponent = tab.icon;
-                        
+
                         return (
                           <TabsTrigger
                             key={tab.id}
