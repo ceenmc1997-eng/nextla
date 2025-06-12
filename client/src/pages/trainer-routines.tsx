@@ -551,10 +551,34 @@ export default function TrainerRoutines() {
   };
 
   const onSubmitRutina = (data: RutinaForm) => {
+    // Validar que se hayan seleccionado días de entrenamiento
+    if (selectedTrainingDays.length === 0) {
+      toast({ 
+        title: "Error", 
+        description: "Debes seleccionar al menos un día de entrenamiento",
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    // Validar que se hayan agregado ejercicios
     if (dayExercises.length === 0) {
       toast({ 
         title: "Error", 
         description: "Debes agregar al menos un ejercicio a la rutina",
+        variant: "destructive" 
+      });
+      return;
+    }
+
+    // Validar que los ejercicios correspondan a los días seleccionados
+    const exerciseDays = [...new Set(dayExercises.map(e => e.dia))];
+    const invalidDays = exerciseDays.filter(day => !selectedTrainingDays.includes(day));
+    
+    if (invalidDays.length > 0) {
+      toast({ 
+        title: "Error", 
+        description: "Hay ejercicios asignados a días no seleccionados para entrenamiento",
         variant: "destructive" 
       });
       return;
