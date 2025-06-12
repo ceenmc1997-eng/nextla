@@ -564,30 +564,25 @@ export default function TrainerRoutines() {
     const ejerciciosCompletos: RoutineExercise[] = [];
     
     if (duracion === 15) {
-      // 15 días: 3 semanas laborales (lunes a viernes)
-      console.log("Generando plan de 15 días (3 semanas laborales)");
+      // 15 días: Plan semanal repetido por aproximadamente 2 semanas completas
+      console.log("Generando plan de 15 días (2+ semanas completas)");
       
-      let diaContador = 1;
-      for (let semana = 1; semana <= 3; semana++) {
-        // Para cada semana, solo procesar días hábiles (1-5 = lunes a viernes)
-        for (let diaSemana = 1; diaSemana <= 5; diaSemana++) {
-          const ejerciciosDelDia = ejerciciosBase.filter(e => e.dia === diaSemana);
-          
-          ejerciciosDelDia.forEach(ejercicio => {
-            ejerciciosCompletos.push({
-              ...ejercicio,
-              dia: diaContador
-            });
+      for (let diaActual = 1; diaActual <= 15; diaActual++) {
+        // Calcular el día de la semana (1-7) basado en el día actual
+        const diaSemana = ((diaActual - 1) % 7) + 1;
+        
+        const ejerciciosDelDia = ejerciciosBase.filter(e => e.dia === diaSemana);
+        
+        ejerciciosDelDia.forEach(ejercicio => {
+          ejerciciosCompletos.push({
+            ...ejercicio,
+            dia: diaActual
           });
-          
-          diaContador++;
-          if (diaContador > 15) break;
-        }
-        if (diaContador > 15) break;
+        });
       }
     } else if (duracion === 30) {
-      // 30 días: 4 semanas completas (lunes a domingo)
-      console.log("Generando plan de 30 días (4 semanas completas)");
+      // 30 días: 4 semanas completas más 2 días (lunes a domingo repetido)
+      console.log("Generando plan de 30 días (4+ semanas completas)");
       
       for (let diaActual = 1; diaActual <= 30; diaActual++) {
         // Calcular el día de la semana (1-7) basado en el día actual
@@ -666,8 +661,8 @@ export default function TrainerRoutines() {
     toast({
       title: "✅ Rutina lista para crear",
       description: `Plan de ${data.duracionDias} días con ${ejerciciosCompletos.length} ejercicios distribuidos. ${
-        data.duracionDias === 15 ? 'Plan semanal repetido por 3 semanas laborales.' : 
-        data.duracionDias === 30 ? 'Plan semanal repetido por 4 semanas completas.' : 
+        data.duracionDias === 15 ? 'Plan semanal repetido durante 15 días completos.' : 
+        data.duracionDias === 30 ? 'Plan semanal repetido durante 30 días completos.' : 
         'Plan semanal básico.'
       }`
     });
@@ -1225,13 +1220,15 @@ export default function TrainerRoutines() {
                             </FormLabel>
                             <FormControl>
                               <div className="space-y-3">
-                                <div className="grid grid-cols-5 gap-2">
+                                <div className="grid grid-cols-7 gap-2">
                                   {[
                                     { id: 1, nombre: "Lun", full: "Lunes" },
                                     { id: 2, nombre: "Mar", full: "Martes" },
                                     { id: 3, nombre: "Mié", full: "Miércoles" },
                                     { id: 4, nombre: "Jue", full: "Jueves" },
-                                    { id: 5, nombre: "Vie", full: "Viernes" }
+                                    { id: 5, nombre: "Vie", full: "Viernes" },
+                                    { id: 6, nombre: "Sáb", full: "Sábado" },
+                                    { id: 7, nombre: "Dom", full: "Domingo" }
                                   ].map((dia) => {
                                     const isSelected = selectedTrainingDays.includes(dia.id);
                                     return (
