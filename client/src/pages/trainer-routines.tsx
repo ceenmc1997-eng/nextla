@@ -372,38 +372,10 @@ export default function TrainerRoutines() {
                     ))}
                   </div>
                 </div>
-                
-                <div className="flex items-center justify-between">
-                  <select
-                    value={categoryFilter}
-                    onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="px-4 py-3 bg-white border-0 rounded-2xl shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer"
-                  >
-                    <option value="all">Todas las categorías</option>
-                    <option value="pecho">Pecho</option>
-                    <option value="espalda">Espalda</option>
-                    <option value="hombros">Hombros</option>
-                    <option value="biceps">Bíceps</option>
-                    <option value="triceps">Tríceps</option>
-                    <option value="abdomen">Abdomen</option>
-                    <option value="gluteos">Glúteos</option>
-                    <option value="cuadriceps">Cuádriceps</option>
-                    <option value="isquiotibiales">Isquiotibiales</option>
-                    <option value="pantorrillas">Pantorrillas</option>
-                  </select>
-
-                  <Button 
-                    onClick={handleNewExercise}
-                    className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-2xl px-6 h-12 shadow-lg"
-                  >
-                    <Plus className="w-4 h-4 mr-2" />
-                    Nuevo Ejercicio
-                  </Button>
-                </div>
               </div>
 
               {/* Exercise List */}
-              <div className="space-y-3">
+              <div className="space-y-3 relative">
                 {ejerciciosLoading ? (
                   <div className="text-center py-12">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
@@ -425,60 +397,72 @@ export default function TrainerRoutines() {
                     {!searchTerm && categoryFilter === "all" && (
                       <Button 
                         onClick={handleNewExercise}
-                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-2xl px-6 h-12"
+                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-2xl px-8 h-12 shadow-lg font-semibold"
                       >
-                        <Plus className="w-4 h-4 mr-2" />
+                        <Plus className="w-5 h-5 mr-2" />
                         Crear Ejercicio
                       </Button>
                     )}
                   </div>
                 ) : (
-                  filteredEjercicios.map((ejercicio: any) => (
-                    <div key={ejercicio.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200">
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex-1">
-                          <h3 className="text-lg font-semibold text-gray-900 mb-2">{ejercicio.nombre}</h3>
-                          <div className="flex gap-2 mb-3">
-                            <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full capitalize">
-                              {ejercicio.categoria?.replace('_', ' ')}
-                            </span>
-                            <span className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full capitalize">
-                              {ejercicio.nivelDificultad}
-                            </span>
+                  <>
+                    {filteredEjercicios.map((ejercicio: any) => (
+                      <div key={ejercicio.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200">
+                        <div className="flex items-start justify-between mb-4">
+                          <div className="flex-1">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-2">{ejercicio.nombre}</h3>
+                            <div className="flex gap-2 mb-3">
+                              <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full capitalize">
+                                {ejercicio.categoria?.replace('_', ' ')}
+                              </span>
+                              <span className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full capitalize">
+                                {ejercicio.nivelDificultad}
+                              </span>
+                            </div>
+                            <p className="text-gray-600 text-sm line-clamp-2 mb-4">
+                              {ejercicio.instrucciones}
+                            </p>
                           </div>
-                          <p className="text-gray-600 text-sm line-clamp-2 mb-4">
-                            {ejercicio.instrucciones}
-                          </p>
+                        </div>
+                        
+                        <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                          <div className="text-xs text-gray-500">
+                            Creado el {new Date(ejercicio.createdAt).toLocaleDateString('es-ES')}
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleEditExercise(ejercicio)}
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl"
+                            >
+                              <Edit className="w-4 h-4 mr-1" />
+                              Editar
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleDeleteExercise(ejercicio.id)}
+                              className="text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl"
+                            >
+                              <Trash2 className="w-4 h-4 mr-1" />
+                              Eliminar
+                            </Button>
+                          </div>
                         </div>
                       </div>
-                      
-                      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                        <div className="text-xs text-gray-500">
-                          Creado el {new Date(ejercicio.createdAt).toLocaleDateString('es-ES')}
-                        </div>
-                        <div className="flex gap-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEditExercise(ejercicio)}
-                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl"
-                          >
-                            <Edit className="w-4 h-4 mr-1" />
-                            Editar
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleDeleteExercise(ejercicio.id)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl"
-                          >
-                            <Trash2 className="w-4 h-4 mr-1" />
-                            Eliminar
-                          </Button>
-                        </div>
-                      </div>
+                    ))}
+
+                    {/* Floating Action Button */}
+                    <div className="fixed bottom-24 right-6 z-50">
+                      <Button 
+                        onClick={handleNewExercise}
+                        className="w-14 h-14 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105"
+                      >
+                        <Plus className="w-6 h-6 text-white" />
+                      </Button>
                     </div>
-                  ))
+                  </>
                 )}
               </div>
             </TabsContent>
