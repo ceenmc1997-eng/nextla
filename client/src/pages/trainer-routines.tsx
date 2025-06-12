@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -88,7 +88,7 @@ export default function TrainerRoutines() {
   });
 
   // Force trigger the query if conditions are met
-  React.useEffect(() => {
+  useEffect(() => {
     console.log("🔍 Exercise Query Effect:", {
       user: !!user,
       userRole: user?.rol,
