@@ -2147,7 +2147,8 @@ export default function TrainerRoutines() {
                               const uniqueDays = Array.from(new Set(rutina.ejercicios.map((e: any) => e.dia)));
                               setSelectedTrainingDays(uniqueDays);
                             }
-                            setShowCreateDialog(true);
+                            // Switch to create tab for editing
+                            setActiveTab('create');
                           }}
                         >
                           <Edit className="w-4 h-4 mr-2" />
@@ -3477,8 +3478,8 @@ export default function TrainerRoutines() {
           <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-4xl sm:h-auto sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-2xl m-0" hideCloseButton={true}>
             <ProfessionalRoutineAssignmentModal 
               selectedRoutine={selectedRoutine}
-              usuarios={usuarios || []}
-              asignaciones={asignaciones || []}
+              usuarios={(usuarios as any[]) || []}
+              asignaciones={(asignaciones as any[]) || []}
               selectedUsers={selectedUsers}
               setSelectedUsers={setSelectedUsers}
               onClose={() => {
