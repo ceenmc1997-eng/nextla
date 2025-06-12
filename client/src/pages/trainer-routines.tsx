@@ -87,6 +87,7 @@ interface Routine {
 export default function TrainerRoutines() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const [location] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -156,10 +157,7 @@ export default function TrainerRoutines() {
 
   const updateRoutineMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: RutinaForm & { ejercicios: any[] } }) => {
-      return await apiRequest(`/api/rutinas/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data),
-      });
+      return await apiRequest("PUT", `/api/rutinas/${id}`, data);
     },
     onSuccess: () => {
       toast({
@@ -181,9 +179,7 @@ export default function TrainerRoutines() {
 
   const deleteRoutineMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await apiRequest(`/api/rutinas/${id}`, {
-        method: "DELETE",
-      });
+      return await apiRequest("DELETE", `/api/rutinas/${id}`);
     },
     onSuccess: () => {
       toast({
@@ -291,19 +287,19 @@ export default function TrainerRoutines() {
   };
 
   // Filter functions
-  const filteredRutinas = rutinas?.filter((rutina: Routine) => {
+  const filteredRutinas = Array.isArray(rutinas) ? rutinas.filter((rutina: Routine) => {
     const matchesSearch = rutina.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          rutina.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "all" || rutina.objetivo === selectedCategory;
     return matchesSearch && matchesCategory;
-  });
+  }) : [];
 
-  const filteredEjercicios = ejercicios?.filter((ejercicio: Exercise) => {
+  const filteredEjercicios = Array.isArray(ejercicios) ? ejercicios.filter((ejercicio: Exercise) => {
     const matchesSearch = ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          ejercicio.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "all" || ejercicio.categoria === selectedCategory;
     return matchesSearch && matchesCategory;
-  });
+  }) : [];
 
   if (!user) {
     setLocation("/auth");
@@ -312,11 +308,7 @@ export default function TrainerRoutines() {
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <MobileHeader 
-        title="Rutinas de Entrenamiento" 
-        showBackButton={false}
-        user={user}
-      />
+      <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 py-6 pb-20">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -932,7 +924,7 @@ export default function TrainerRoutines() {
         </Dialog>
       </main>
 
-      <TrainerBottomNavigation />
+      <TrainerBottomNavigation currentPath={location} />
     </div>
   );
 }
