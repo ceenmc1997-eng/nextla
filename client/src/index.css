@@ -1559,252 +1559,175 @@
   }
 }
 
-/* Professional fullscreen modal styles for exercise modal */
-.exercise-modal-fullscreen {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  max-width: 100vw !important;
-  max-height: 100vh !important;
-  max-height: 100dvh !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  border: none !important;
-  display: flex !important;
-  flex-direction: column !important;
-  overflow: hidden !important;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
-  transform: none !important;
-}
-
-.exercise-modal-header {
-  flex-shrink: 0 !important;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%) !important;
-  backdrop-filter: blur(20px) !important;
-  padding: 20px 24px !important;
-  position: relative !important;
-  overflow: hidden !important;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
-}
-
-.exercise-modal-content {
-  flex: 1 !important;
-  overflow-y: auto !important;
+/* Professional modal styles with enhanced mobile support */
+.touch-scroll {
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
-  touch-action: pan-y !important;
-  min-height: 0 !important;
-  background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%) !important;
+  scroll-behavior: smooth !important;
+  transform: translateZ(0) !important; /* Force hardware acceleration */
 }
 
-.exercise-modal-padding {
-  padding: 24px !important;
-  min-height: 100% !important;
+.touch-manipulation {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 
-.exercise-modal-footer {
-  flex-shrink: 0 !important;
-  border-top: 1px solid rgba(226, 232, 240, 0.8) !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%) !important;
-  backdrop-filter: blur(20px) !important;
-  padding: 20px 24px !important;
-  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08) !important;
+/* Safe area utilities */
+.safe-area-top {
+  padding-top: max(env(safe-area-inset-top, 0px), 16px) !important;
 }
 
-.exercise-modal-submit-btn {
-    width: 100% !important;
-    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #6366f1 100%) !important;
-    color: white !important;
-    padding: 16px 24px !important;
-    border-radius: 16px !important;
-    box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3) !important;
-    font-weight: 600 !important;
-    font-size: 18px !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    transform: translateY(0) !important;
-    border: none !important;
-  }
-
-.exercise-modal-submit-btn:hover {
-    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 50%, #4f46e5 100%) !important;
-    box-shadow: 0 12px 40px rgba(59, 130, 246, 0.4) !important;
-    transform: translateY(-2px) scale(1.02) !important;
-  }
-
-.exercise-modal-submit-btn:disabled {
-  opacity: 0.6 !important;
-  cursor: not-allowed !important;
-  transform: none !important;
-  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.2) !important;
+.safe-area-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 16px) !important;
 }
 
-.exercise-modal-tabs-container {
-  width: 100% !important;
-  margin-bottom: 32px !important;
-}
-
-.exercise-modal-tabs-professional {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 12px !important;
-  background: rgba(255, 255, 255, 0.95) !important;
-  backdrop-filter: blur(20px) !important;
-  border-radius: 24px !important;
-  padding: 12px !important;
-  width: 100% !important;
-  border: 1px solid rgba(226, 232, 240, 0.5) !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12) !important;
-  position: relative !important;
-  overflow: hidden !important;
-}
-
-.exercise-modal-tabs-professional::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(147, 51, 234, 0.05) 50%, rgba(236, 72, 153, 0.05) 100%);
-  z-index: 0;
-  opacity: 0.8;
-}
-
-.exercise-modal-tab-professional {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  padding: 16px 12px !important;
-  border-radius: 20px !important;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
-  background: rgba(255, 255, 255, 0.9) !important;
-  border: 2px solid rgba(226, 232, 240, 0.6) !important;
-  cursor: pointer !important;
-  min-height: 100px !important;
-  gap: 8px !important;
-  position: relative !important;
-  overflow: hidden !important;
-  font-family: inherit !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08) !important;
-  color: rgb(75, 85, 99) !important;
-  backdrop-filter: blur(10px) !important;
-}
-
-.exercise-modal-tab-professional::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, transparent 0%, rgba(99, 102, 241, 0.05) 50%, transparent 100%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  z-index: 0;
-}
-
-.exercise-modal-tab-professional:hover::before {
-  opacity: 1;
-}
-
-.exercise-modal-tab-professional:hover:not([data-state="active"]) {
-  transform: translateY(-4px) scale(1.02) !important;
-  box-shadow: 0 8px 32px rgba(99, 102, 241, 0.2) !important;
-  border-color: rgba(99, 102, 241, 0.4) !important;
-}
-
-.exercise-modal-tab-professional[data-state="active"] {
-  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%) !important;
-  color: white !important;
-  box-shadow: 0 12px 40px rgba(99, 102, 241, 0.4) !important;
-  border: 2px solid #3b82f6 !important;
-  transform: translateY(-6px) scale(1.05) !important;
-}
-
-.exercise-modal-tab-professional[data-state="active"] > * {
-  position: relative;
-  z-index: 1;
-}
-
-.exercise-modal-tab-professional[data-status="complete"]:not([data-state="active"]) {
-  border-color: rgba(34, 197, 94, 0.4) !important;
-  background: linear-gradient(135deg, rgba(34, 197, 94, 0.08) 0%, rgba(255, 255, 255, 0.95) 100%) !important;
-}
-
-.exercise-modal-tab-professional[data-status="incomplete"]:not([data-state="active"]) {
-  border-color: rgba(245, 158, 11, 0.4) !important;
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.08) 0%, rgba(255, 255, 255, 0.95) 100%) !important;
-}
-
-.exercise-modal-tab-content {
-  min-height: 400px !important;
-}
-
-/* Responsive adjustments for exercise modal */
+/* Enhanced modal dialog positioning */
 @media (max-width: 768px) {
-  .exercise-modal-header {
-    padding: 16px 20px !important;
-    padding-top: max(16px, env(safe-area-inset-top)) !important;
+  [data-radix-dialog-content] {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important; /* Dynamic viewport height */
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    max-height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: none !important;
+    transform: none !important;
   }
 
-  .exercise-modal-padding {
-    padding: 20px !important;
-  }
-
-  .exercise-modal-footer {
-    padding: 16px 20px !important;
-    padding-bottom: max(16px, env(safe-area-inset-bottom)) !important;
-  }
-
-  .exercise-modal-tabs-professional {
-    gap: 8px !important;
-    padding: 8px !important;
-    border-radius: 20px !important;
-  }
-
-  .exercise-modal-tab-professional {
-    padding: 12px 8px !important;
-    min-height: 85px !important;
-    gap: 6px !important;
-    border-radius: 16px !important;
-  }
-
-  .exercise-modal-tab-professional[data-state="active"] {
-    transform: translateY(-3px) scale(1.02) !important;
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35) !important;
-  }
-
-  .exercise-modal-tab-professional:hover:not([data-state="active"]) {
-    transform: translateY(-2px) scale(1.01) !important;
-  }
-
-  .exercise-modal-submit-btn {
-    font-size: 16px !important;
-    padding: 14px 20px !important;
+  /* Prevent body scroll when modal is open */
+  body:has([data-radix-dialog-content]) {
+    overflow: hidden !important;
+    position: fixed !important;
+    width: 100% !important;
+    height: 100% !important;
+    top: 0 !important;
+    left: 0 !important;
   }
 }
 
-@media (max-width: 640px) {
-  .exercise-modal-tabs-professional {
-    padding: 6px !important;
-    gap: 6px !important;
-  }
-
-  .exercise-modal-tab-professional {
-    padding: 10px 6px !important;
-    min-height: 80px !important;
-    gap: 4px !important;
-    border-radius: 14px !important;
+@media (min-width: 769px) {
+  [data-radix-dialog-content] {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 95vw !important;
+    height: 95vh !important;
+    max-width: 1200px !important;
+    max-height: 90vh !important;
+    border-radius: 24px !important;
+    border: 1px solid rgba(229, 231, 235, 0.3) !important;
   }
 }
+
+/* Enhanced button styling for better touch experience */
+button, .touch-target {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+}
+
+/* Input optimization for mobile */
+@media (max-width: 768px) {
+  input, textarea, select {
+    font-size: 16px !important; /* Prevent zoom on iOS */
+    border-radius: 12px !important;
+    padding: 12px 16px !important;
+  }
+
+  /* Ensure inputs are properly sized for touch */
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  textarea {
+    min-height: 48px !important;
+  }
+}
+
+/* Enhanced form styling */
+.form-section {
+  background: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(10px) !important;
+  border-radius: 16px !important;
+  padding: 20px !important;
+  border: 1px solid rgba(229, 231, 235, 0.3) !important;
+  margin-bottom: 20px !important;
+}
+
+@media (max-width: 768px) {
+  .form-section {
+    padding: 16px !important;
+    border-radius: 12px !important;
+    margin-bottom: 16px !important;
+  }
+}
+
+/* Enhanced gradient backgrounds */
+.gradient-bg-primary {
+  background: linear-gradient(135deg, #f8fafc 0%, rgba(248, 250, 252, 0.8) 50%, rgba(226, 232, 240, 0.3) 100%) !important;
+}
+
+.gradient-bg-card {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.7) 50%, rgba(248, 250, 252, 0.8) 100%) !important;
+  backdrop-filter: blur(20px) !important;
+}
+
+/* Loading animations */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.loading-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.loading-shimmer::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  animation: shimmer 1.5s infinite;
+  content: '';
+}
+
+/* Enhanced focus states */
+input:focus,
+textarea:focus,
+select:focus,
+button:focus {
+  outline: none !important;
+  ring: 2px !important;
+  ring-color: rgba(59, 130, 246, 0.5) !important;
+  ring-offset: 2px !important;
+}
+
+/* Improved hover states for non-touch devices */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-2px) scale(1.02) !important;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15) !important;
+  }
+}
+
+/* Remove all previous exercise modal specific styles that conflict */
 
 /* Enhanced tab styling for exercise modal with professional animations */
 .exercise-modal-tabs {

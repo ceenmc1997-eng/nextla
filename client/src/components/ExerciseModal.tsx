@@ -685,82 +685,89 @@ export function ExerciseModal({
       if (!isOpen) handleClose();
       onOpenChange(isOpen);
     }}>
-      <DialogContent className="exercise-modal-fullscreen">
+      <DialogContent className="w-full h-full max-w-none max-h-none m-0 p-0 border-0 rounded-none md:w-[95vw] md:h-[95vh] md:max-w-6xl md:max-h-[90vh] md:m-auto md:border md:rounded-3xl overflow-hidden flex flex-col bg-gradient-to-br from-slate-50 via-white to-blue-50/30">
         {/* Enhanced Header with professional design */}
-        <DialogHeader className="exercise-modal-header">
+        <div className="flex-shrink-0 relative bg-white/95 backdrop-blur-xl border-b border-gray-200/50 px-4 py-4 md:px-8 md:py-6 safe-area-top">
           {/* Animated background elements */}
-          <div className="absolute -top-6 -right-6 w-40 h-40 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse"></div>
-          <div className="absolute -bottom-4 -left-4 w-32 h-32 bg-gradient-to-br from-pink-400/20 to-indigo-400/20 rounded-full blur-2xl animate-pulse delay-1000"></div>
+          <div className="absolute -top-4 -right-4 w-24 h-24 md:w-32 md:h-32 bg-gradient-to-br from-blue-500/10 to-purple-500/10 rounded-full blur-2xl animate-pulse"></div>
+          <div className="absolute -bottom-2 -left-2 w-20 h-20 md:w-24 md:h-24 bg-gradient-to-br from-indigo-500/10 to-pink-500/10 rounded-full blur-xl animate-pulse delay-1000"></div>
 
           <div className="relative z-10 flex items-center justify-between">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 md:gap-4 flex-1 min-w-0">
               <Button
                 type="button"
                 variant="ghost"
                 size="sm"
                 onClick={handleClose}
-                className="md:hidden h-12 w-12 rounded-full bg-white/80 hover:bg-white shadow-sm hover:shadow-lg hover:scale-110 transition-all duration-200 border border-gray-200/50"
+                className="flex-shrink-0 h-10 w-10 md:h-12 md:w-12 rounded-full bg-gray-100/80 hover:bg-gray-200 shadow-sm hover:shadow-md hover:scale-105 transition-all duration-200 touch-manipulation"
               >
-                <ArrowLeft className="h-6 w-6" />
+                <ArrowLeft className="h-5 w-5 md:h-6 md:w-6" />
               </Button>
-              <div className="w-16 h-16 md:w-20 md:h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-xl hover:scale-110 transition-transform duration-300">
-                <Sparkles className="w-8 h-8 md:w-10 md:h-10 text-white drop-shadow-lg" />
+              
+              <div className="flex-shrink-0 w-12 h-12 md:w-16 md:h-16 bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-2xl md:rounded-3xl flex items-center justify-center shadow-lg">
+                <Sparkles className="w-6 h-6 md:w-8 md:h-8 text-white drop-shadow-sm" />
               </div>
-              <div>
-                <DialogTitle className="text-xl md:text-3xl font-bold text-gray-900 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              
+              <div className="flex-1 min-w-0">
+                <h1 className="text-lg md:text-2xl lg:text-3xl font-bold text-gray-900 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent truncate">
                   {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
-                </DialogTitle>
-                <p className="text-sm md:text-base text-gray-600 mt-1">
+                </h1>
+                <p className="text-xs md:text-sm text-gray-600 mt-0.5 md:mt-1 truncate">
                   Completa la información para crear un ejercicio profesional
                 </p>
               </div>
             </div>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleClose}
-              className="hidden md:flex h-12 w-12 rounded-full bg-white/80 hover:bg-white shadow-sm hover:shadow-lg hover:scale-110 transition-all duration-200 border border-gray-200/50"
-            >
-              <X className="h-6 w-6" />
-            </Button>
           </div>
-        </DialogHeader>
+        </div>
 
-        <div className="exercise-modal-content">
-          <div className="exercise-modal-padding">
+        {/* Main Content Area */}
+        <div className="flex-1 overflow-hidden flex flex-col">
+          <div className="flex-1 overflow-y-auto px-4 py-4 md:px-8 md:py-6 touch-scroll">
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-8">
-                <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
+              <form onSubmit={form.handleSubmit(handleFormSubmit)} className="h-full">
+                <Tabs value={activeTab} onValueChange={handleTabChange} className="h-full flex flex-col">
                   {/* Enhanced Tab Navigation with professional mobile design */}
-                  <div className="exercise-modal-tabs-container">
-                    <TabsList className="exercise-modal-tabs-professional">
+                  <div className="flex-shrink-0 mb-6 md:mb-8">
+                    <TabsList className="w-full h-auto p-2 bg-white/80 backdrop-blur-xl rounded-2xl md:rounded-3xl shadow-lg border border-gray-200/50 grid grid-cols-3 gap-2">
                       {tabs.map((tab) => {
                         const status = getTabStatus(tab.id);
                         const IconComponent = tab.icon;
+                        const isActive = activeTab === tab.id;
 
                         return (
                           <TabsTrigger
                             key={tab.id}
                             value={tab.id}
-                            className="exercise-modal-tab-professional"
-                            data-status={status}
+                            className={`
+                              flex flex-col items-center gap-2 p-3 md:p-4 rounded-xl md:rounded-2xl transition-all duration-300 touch-manipulation min-h-[80px] md:min-h-[100px] border-2 relative overflow-hidden
+                              ${isActive 
+                                ? 'bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 text-white border-transparent shadow-lg scale-[1.02] z-10' 
+                                : 'bg-white/90 text-gray-700 border-gray-200/60 hover:border-blue-300 hover:bg-blue-50/50 hover:scale-[1.01]'
+                              }
+                            `}
                           >
-                            <div className="flex flex-col items-center gap-2 relative z-10">
-                              <div className="relative">
-                                <div className={`w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-r ${tab.gradient} flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-200 ${activeTab === tab.id ? 'scale-110' : 'group-hover:scale-105'}`}>
-                                  <IconComponent className="w-6 h-6 md:w-7 md:h-7 text-white drop-shadow-sm" />
-                                </div>
-                                {status === "complete" && (
-                                  <CheckCircle className="w-5 h-5 absolute -top-1 -right-1 text-green-500 bg-white rounded-full shadow-lg animate-bounce" />
-                                )}
-                                {status === "incomplete" && activeTab !== tab.id && (
-                                  <AlertCircle className="w-5 h-5 absolute -top-1 -right-1 text-amber-500 bg-white rounded-full shadow-lg" />
-                                )}
+                            <div className="relative flex flex-col items-center gap-1.5 md:gap-2">
+                              <div className={`
+                                w-8 h-8 md:w-10 md:h-10 rounded-xl flex items-center justify-center transition-all duration-200
+                                ${isActive ? 'bg-white/20 text-white' : 'text-gray-600'}
+                              `}>
+                                <IconComponent className="w-4 h-4 md:w-5 md:h-5" />
                               </div>
-                              <span className="text-sm md:text-base font-semibold text-center leading-tight">
+                              <span className="text-xs md:text-sm font-semibold text-center leading-tight">
                                 {tab.label}
                               </span>
+                              
+                              {/* Status indicators */}
+                              {status === "complete" && !isActive && (
+                                <div className="absolute -top-1 -right-1 w-4 h-4 md:w-5 md:h-5 bg-green-500 rounded-full flex items-center justify-center">
+                                  <CheckCircle className="w-3 h-3 md:w-4 md:h-4 text-white" />
+                                </div>
+                              )}
+                              {status === "incomplete" && !isActive && (
+                                <div className="absolute -top-1 -right-1 w-4 h-4 md:w-5 md:h-5 bg-amber-500 rounded-full flex items-center justify-center">
+                                  <AlertCircle className="w-3 h-3 md:w-4 md:h-4 text-white" />
+                                </div>
+                              )}
                             </div>
                           </TabsTrigger>
                         );
@@ -768,18 +775,24 @@ export function ExerciseModal({
                     </TabsList>
                   </div>
 
-                  {/* Tab Content with enhanced spacing */}
-                  <div className="exercise-modal-tab-content">
-                    <TabsContent value="basico" className="mt-0">
-                      {renderTabContent("basico")}
+                  {/* Tab Content */}
+                  <div className="flex-1 min-h-0">
+                    <TabsContent value="basico" className="mt-0 h-full">
+                      <div className="h-full overflow-y-auto touch-scroll">
+                        {renderTabContent("basico")}
+                      </div>
                     </TabsContent>
 
-                    <TabsContent value="detalles" className="mt-0">
-                      {renderTabContent("detalles")}
+                    <TabsContent value="detalles" className="mt-0 h-full">
+                      <div className="h-full overflow-y-auto touch-scroll">
+                        {renderTabContent("detalles")}
+                      </div>
                     </TabsContent>
 
-                    <TabsContent value="multimedia" className="mt-0">
-                      {renderTabContent("multimedia")}
+                    <TabsContent value="multimedia" className="mt-0 h-full">
+                      <div className="h-full overflow-y-auto touch-scroll">
+                        {renderTabContent("multimedia")}
+                      </div>
                     </TabsContent>
                   </div>
                 </Tabs>
@@ -789,23 +802,23 @@ export function ExerciseModal({
         </div>
 
         {/* Enhanced Submit Button */}
-        <div className="exercise-modal-footer">
+        <div className="flex-shrink-0 bg-white/95 backdrop-blur-xl border-t border-gray-200/50 px-4 py-4 md:px-8 md:py-6 safe-area-bottom">
           <Button
             type="submit"
             onClick={form.handleSubmit(handleFormSubmit)}
             disabled={isPending || !canSubmit()}
-            className="exercise-modal-submit-btn"
+            className="w-full h-12 md:h-14 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 hover:from-blue-600 hover:via-indigo-600 hover:to-purple-700 text-white rounded-2xl md:rounded-3xl font-semibold text-sm md:text-base transition-all duration-300 hover:scale-[1.02] hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 touch-manipulation shadow-lg"
           >
             {isPending ? (
-              <>
-                <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin mr-3" />
+              <div className="flex items-center justify-center gap-3">
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                 <span className="animate-pulse">Guardando...</span>
-              </>
+              </div>
             ) : (
-              <>
-                <Save className="w-6 h-6 mr-3 drop-shadow-sm" />
-                {editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
-              </>
+              <div className="flex items-center justify-center gap-3">
+                <Save className="w-5 h-5 md:w-6 md:h-6" />
+                <span>{editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}</span>
+              </div>
             )}
           </Button>
         </div>
