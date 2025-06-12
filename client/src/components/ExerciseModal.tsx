@@ -236,6 +236,9 @@ export function ExerciseModal({
       mediaType,
       videoDuration: mediaType === 'video' ? videoDuration : null
     };
+    console.log("ExerciseModal - Enviando datos:", submitData);
+    console.log("ExerciseModal - mediaFile:", mediaFile);
+    console.log("ExerciseModal - mediaType:", mediaType);
     onSubmit(submitData);
   };
 
