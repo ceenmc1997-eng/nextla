@@ -161,6 +161,8 @@ export default function TrainerRoutines() {
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [dayExercises, setDayExercises] = useState<RoutineExercise[]>([]);
   const [showExerciseSelector, setShowExerciseSelector] = useState(false);
+  const [showExerciseConfigDialog, setShowExerciseConfigDialog] = useState(false);
+  const [selectedExerciseForConfig, setSelectedExerciseForConfig] = useState<Exercise | null>(null);
 
   // Estados de asignación
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
@@ -226,6 +228,23 @@ export default function TrainerRoutines() {
       tiempoEstimado: 45,
       equipoNecesario: [],
       notasAdicionales: ""
+    }
+  });
+
+  // Formulario para configurar ejercicio en rutina
+  const exerciseConfigForm = useForm<{
+    series: number;
+    repeticiones: string;
+    peso: string;
+    descanso: number;
+    notas: string;
+  }>({
+    defaultValues: {
+      series: 3,
+      repeticiones: "12",
+      peso: "",
+      descanso: 60,
+      notas: ""
     }
   });
 
@@ -618,19 +637,36 @@ export default function TrainerRoutines() {
   };
 
   const addExerciseToDay = (ejercicio: Exercise) => {
-    const newExercise: RoutineExercise = {
-      ejercicioId: ejercicio.id,
-      dia: selectedDay,
-      orden: dayExercises.filter(e => e.dia === selectedDay).length + 1,
+    setSelectedExerciseForConfig(ejercicio);
+    setShowExerciseSelector(false);
+    setShowExerciseConfigDialog(true);
+    // Reset form with default values
+    exerciseConfigForm.reset({
       series: 3,
       repeticiones: "12",
       peso: "",
       descanso: 60,
-      notas: "",
-      ejercicio: ejercicio
-    };
-    setDayExercises([...dayExercises, newExercise]);
-    setShowExerciseSelector(false);
+      notas: ""
+    });
+  };
+
+  const confirmExerciseConfig = (data: any) => {
+    if (selectedExerciseForConfig) {
+      const newExercise: RoutineExercise = {
+        ejercicioId: selectedExerciseForConfig.id,
+        dia: selectedDay,
+        orden: dayExercises.filter(e => e.dia === selectedDay).length + 1,
+        series: data.series,
+        repeticiones: data.repeticiones,
+        peso: data.peso,
+        descanso: data.descanso,
+        notas: data.notas,
+        ejercicio: selectedExerciseForConfig
+      };
+      setDayExercises([...dayExercises, newExercise]);
+      setShowExerciseConfigDialog(false);
+      setSelectedExerciseForConfig(null);
+    }
   };
 
   const removeExerciseFromDay = (index: number) => {
@@ -2739,6 +2775,137 @@ export default function TrainerRoutines() {
                 </Button>
               </div>
             </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog para configurar ejercicio */}
+        <Dialog open={showExerciseConfigDialog} onOpenChange={setShowExerciseConfigDialog}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle>Configurar Ejercicio</DialogTitle>
+              <p className="text-sm text-gray-600">
+                {selectedExerciseForConfig?.nombre}
+              </p>
+            </DialogHeader>
+            
+            <Form {...exerciseConfigForm}>
+              <form onSubmit={exerciseConfigForm.handleSubmit(confirmExerciseConfig)} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={exerciseConfigForm.control}
+                    name="series"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Series</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="1"
+                            max="10"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={exerciseConfigForm.control}
+                    name="repeticiones"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Repeticiones</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="12 o 8-12"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={exerciseConfigForm.control}
+                    name="peso"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Peso (kg)</FormLabel>
+                        <FormControl>
+                          <Input
+                            placeholder="60 o peso corporal"
+                            {...field}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={exerciseConfigForm.control}
+                    name="descanso"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Descanso (seg)</FormLabel>
+                        <FormControl>
+                          <Input
+                            type="number"
+                            min="15"
+                            max="300"
+                            {...field}
+                            onChange={(e) => field.onChange(parseInt(e.target.value))}
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={exerciseConfigForm.control}
+                  name="notas"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Notas (opcional)</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="Consejos específicos para este ejercicio..."
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <div className="flex gap-3 pt-4">
+                  <Button
+                    type="submit"
+                    className="flex-1 bg-green-600 hover:bg-green-700"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Agregar ejercicio
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setShowExerciseConfigDialog(false);
+                      setSelectedExerciseForConfig(null);
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </form>
+            </Form>
           </DialogContent>
         </Dialog>
       </main>
