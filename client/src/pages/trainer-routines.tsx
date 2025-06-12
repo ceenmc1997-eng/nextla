@@ -9,7 +9,6 @@ import { useToast } from "@/hooks/use-toast";
 
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
-import { ExerciseCreationModal } from "@/components/exercise-creation-modal";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,8 +72,8 @@ const ejercicioSchema = z.object({
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"], {
     errorMap: () => ({ message: "Debe seleccionar un nivel de dificultad válido" })
   }),
-  videoUrl: z.string().optional(),
-  imagenUrl: z.string().optional()
+  videoUrl: z.string().optional().nullable(),
+  imagenUrl: z.string().optional().nullable()
 });
 
 const rutinaSchema = z.object({
@@ -156,7 +155,10 @@ export default function TrainerRoutines() {
     queryKey: ["/api/rutinas/asignaciones"],
     enabled: !!user,
     retry: 1,
-    refetchOnWindowFocus: false
+    refetchOnWindowFocus: false,
+    onError: (error) => {
+      console.warn("Error loading rutinas asignaciones:", error);
+    }
   });
 
   // Forms
@@ -209,8 +211,11 @@ export default function TrainerRoutines() {
         throw new Error("Las instrucciones deben tener al menos 10 caracteres");
       }
 
-      const response = await apiRequest("POST", "/api/ejercicios", data);
-      return response.json();
+      const response = await apiRequest("/api/ejercicios", {
+        method: "POST",
+        body: JSON.stringify(data)
+      });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
@@ -233,8 +238,11 @@ export default function TrainerRoutines() {
   const updateEjercicioMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: EjercicioForm }) => {
       console.log("Actualizando ejercicio:", id, data);
-      const response = await apiRequest("PUT", `/api/ejercicios/${id}`, data);
-      return response.json();
+      const response = await apiRequest(`/api/ejercicios/${id}`, {
+        method: "PUT",
+        body: JSON.stringify(data)
+      });
+      return response;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
@@ -256,7 +264,9 @@ export default function TrainerRoutines() {
 
   const deleteEjercicioMutation = useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest("DELETE", `/api/ejercicios/${id}`);
+      const response = await apiRequest(`/api/ejercicios/${id}`, {
+        method: "DELETE"
+      });
       return response;
     },
     onSuccess: () => {
@@ -1097,9 +1107,9 @@ export default function TrainerRoutines() {
                     // Limpiar datos antes de enviar
                     const cleanData = {
                       ...data,
-                      videoUrl: data.videoUrl || undefined,
-                      imagenUrl: data.imagenUrl || undefined,
-                      descripcion: data.descripcion || undefined
+                      videoUrl: data.videoUrl || null,
+                      imagenUrl: data.imagenUrl || null,
+                      descripcion: data.descripcion || null
                     };
 
                     console.log("Datos limpiados:", cleanData);
@@ -1792,43 +1802,15 @@ export default function TrainerRoutines() {
                         </Button>
 
                         {currentExerciseStep < 4 ? (
-                          <>
-                            <Button 
-                              type="button"
-                              onClick={() => setCurrentExerciseStep(currentExerciseStep + 1)}
-                              className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 px-4 sm:px-6 shadow-lg shadow-blue-600/25"
-                            >
-                              <span className="hidden sm:inline">Continuar</span>
-                              <span className="sm:hidden">Siguiente</span>
-                              <ArrowRight className="w-4 h-4" />
-                            </Button>
-                            
-                            {/* Botón de crear rápido si campos requeridos están completos */}
-                            {ejercicioForm.watch("nombre") && 
-                             ejercicioForm.watch("categoria") && 
-                             ejercicioForm.watch("instrucciones") && 
-                             ejercicioForm.watch("nivelDificultad") && (
-                              <Button 
-                                type="submit" 
-                                disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
-                                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 h-11 px-4 sm:px-6 shadow-lg shadow-green-600/25"
-                              >
-                                {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
-                                  <>
-                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
-                                    <span className="hidden sm:inline">Guardando...</span>
-                                    <span className="sm:hidden">...</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Save className="w-4 h-4 mr-2" />
-                                    <span className="hidden sm:inline">{editingExercise ? "Actualizar" : "Crear"}</span>
-                                    <span className="sm:hidden">{editingExercise ? "Act." : "Crear"}</span>
-                                  </>
-                                )}
-                              </Button>
-                            )}
-                          </>
+                          <Button 
+                            type="button"
+                            onClick={() => setCurrentExerciseStep(currentExerciseStep + 1)}
+                            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 px-4 sm:px-6 shadow-lg shadow-blue-600/25"
+                          >
+                            <span className="hidden sm:inline">Continuar</span>
+                            <span className="sm:hidden">Siguiente</span>
+                            <ArrowRight className="w-4 h-4" />
+                          </Button>
                         ) : (
                           <Button 
                             type="submit" 
