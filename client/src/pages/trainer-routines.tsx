@@ -1907,7 +1907,7 @@ export default function TrainerRoutines() {
           {/* Tab de Ejercicios */}
           <TabsContent value="exercises" className="space-y-6">
             {/* Panel de control moderno y profesional */}
-            <div className="bg-gradient-to-br from-white via-slate-50/90 to-blue-50/80 backdrop-blur-lg border border-slate-200/50 rounded-xl border-2 relative overflow-hidden"></div>
+            <div className="bg-gradient-to-br from-white via-slate-50/90 to-blue-50/80 backdrop-blur-lg border border-slate-200/50 rounded-xl border-2 relative overflow-hidden">
               {/* Efectos de fondo modernos */}
               <div className="absolute inset-0">
                 <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-blue-400/15 via-indigo-400/10 to-transparent rounded-full blur-3xl transform translate-x-8 -translate-y-8"></div>
