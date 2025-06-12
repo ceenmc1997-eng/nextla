@@ -1,4 +1,3 @@
-
 import React, { useState, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -77,7 +76,7 @@ export function ExerciseModal({
       }
 
       const data = await response.json();
-      
+
       if (type === 'image') {
         setValue('imagenUrl', data.url);
       } else {
@@ -166,7 +165,7 @@ export function ExerciseModal({
             >
               <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </button>
-            
+
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
                 <Dumbbell className="w-5 h-5" />
@@ -221,7 +220,7 @@ export function ExerciseModal({
                   </div>
                 </div>
               </TabsTrigger>
-              
+
               <TabsTrigger 
                 value="details" 
                 className="exercise-modal-tab-trigger"
@@ -240,7 +239,7 @@ export function ExerciseModal({
                   </div>
                 </div>
               </TabsTrigger>
-              
+
               <TabsTrigger 
                 value="media" 
                 className="exercise-modal-tab-trigger"
@@ -280,7 +279,7 @@ export function ExerciseModal({
                     <div className="space-y-2">
                       <Label htmlFor="categoria" className="text-sm font-semibold text-gray-700">Categoría *</Label>
                       <Select onValueChange={(value) => setValue('categoria', value)} value={watchedValues.categoria}>
-                        <SelectTrigger className="h-12 border-2 border-gray-200 focus:border-blue-500 rounded-xl">
+                        <SelectTrigger className="h-12 md:h-14 border-2 border-gray-200 focus:border-blue-500 rounded-xl text-base md:text-sm touch-manipulation">
                           <SelectValue placeholder="Selecciona una categoría" />
                         </SelectTrigger>
                         <SelectContent>
@@ -305,7 +304,7 @@ export function ExerciseModal({
                     <div className="space-y-2">
                       <Label htmlFor="tipoEjercicio" className="text-sm font-semibold text-gray-700">Tipo de Ejercicio *</Label>
                       <Select onValueChange={(value) => setValue('tipoEjercicio', value)} value={watchedValues.tipoEjercicio}>
-                        <SelectTrigger className="h-12 border-2 border-gray-200 focus:border-blue-500 rounded-xl">
+                        <SelectTrigger className="h-12 md:h-14 border-2 border-gray-200 focus:border-blue-500 rounded-xl text-base md:text-sm touch-manipulation">
                           <SelectValue placeholder="Selecciona el tipo" />
                         </SelectTrigger>
                         <SelectContent>
@@ -323,7 +322,7 @@ export function ExerciseModal({
                     <div className="space-y-2">
                       <Label htmlFor="nivelDificultad" className="text-sm font-semibold text-gray-700">Nivel de Dificultad *</Label>
                       <Select onValueChange={(value) => setValue('nivelDificultad', value)} value={watchedValues.nivelDificultad}>
-                        <SelectTrigger className="h-12 border-2 border-gray-200 focus:border-blue-500 rounded-xl">
+                        <SelectTrigger className="h-12 md:h-14 border-2 border-gray-200 focus:border-blue-500 rounded-xl text-base md:text-sm touch-manipulation">
                           <SelectValue placeholder="Selecciona la dificultad" />
                         </SelectTrigger>
                         <SelectContent>
@@ -501,7 +500,7 @@ export function ExerciseModal({
                   </div>
 
                   <div className="flex gap-2 flex-shrink-0">
-                    
+
                     {currentStep === 'media' ? (
                       <Button 
                         type="submit" 
