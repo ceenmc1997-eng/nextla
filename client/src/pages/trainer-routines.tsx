@@ -99,11 +99,16 @@ type RutinaEjercicioForm = z.infer<typeof rutinaEjercicioSchema>;
 interface Exercise {
   id: number;
   nombre: string;
+  descripcion?: string;
   categoria: string;
   tipoEjercicio: string;
+  instrucciones?: string;
   nivelDificultad: string;
   videoUrl?: string;
   imagenUrl?: string;
+  creadoPor: number;
+  activo: boolean;
+  createdAt: string;
 }
 
 interface RoutineExercise extends RutinaEjercicioForm {
@@ -476,9 +481,12 @@ export default function TrainerRoutines() {
     return matchesSearch && matchesObjective;
   });
 
-  const filteredEjercicios = (ejercicios as Exercise[]).filter((ejercicio: Exercise) =>
-    ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredEjercicios = (ejercicios as Exercise[]).filter((ejercicio: Exercise) => {
+    const matchesSearch = ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         (ejercicio.descripcion && ejercicio.descripcion.toLowerCase().includes(searchTerm.toLowerCase()));
+    const matchesCategory = categoryFilter === "all" || ejercicio.categoria === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
@@ -1108,6 +1116,325 @@ export default function TrainerRoutines() {
             </Card>
           </TabsContent>
         </Tabs>
+
+        {/* Dialog para crear/editar ejercicio */}
+        <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {editingExercise ? "Editar Ejercicio" : "Crear Nuevo Ejercicio"}
+              </DialogTitle>
+            </DialogHeader>
+            
+            <Form {...ejercicioForm}>
+              <form onSubmit={ejercicioForm.handleSubmit(onSubmitEjercicio)} className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={ejercicioForm.control}
+                    name="nombre"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nombre del ejercicio</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Ej: Press de Banca" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={ejercicioForm.control}
+                    name="categoria"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Categoría</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecciona categoría" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="pecho">Pecho</SelectItem>
+                            <SelectItem value="espalda">Espalda</SelectItem>
+                            <SelectItem value="hombros">Hombros</SelectItem>
+                            <SelectItem value="biceps">Bíceps</SelectItem>
+                            <SelectItem value="triceps">Tríceps</SelectItem>
+                            <SelectItem value="cuadriceps">Cuádriceps</SelectItem>
+                            <SelectItem value="isquiotibiales">Isquiotibiales</SelectItem>
+                            <SelectItem value="gluteos">Glúteos</SelectItem>
+                            <SelectItem value="pantorrillas">Pantorrillas</SelectItem>
+                            <SelectItem value="abdomen">Abdomen</SelectItem>
+                            <SelectItem value="core">Core</SelectItem>
+                            <SelectItem value="cardio">Cardio</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={ejercicioForm.control}
+                    name="tipoEjercicio"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Tipo de ejercicio</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecciona tipo" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="fuerza">Fuerza</SelectItem>
+                            <SelectItem value="cardio">Cardio</SelectItem>
+                            <SelectItem value="flexibilidad">Flexibilidad</SelectItem>
+                            <SelectItem value="resistencia">Resistencia</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={ejercicioForm.control}
+                    name="nivelDificultad"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Nivel de dificultad</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Selecciona nivel" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="principiante">Principiante</SelectItem>
+                            <SelectItem value="intermedio">Intermedio</SelectItem>
+                            <SelectItem value="avanzado">Avanzado</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={ejercicioForm.control}
+                  name="descripcion"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Descripción</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Breve descripción del ejercicio..." 
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={ejercicioForm.control}
+                  name="instrucciones"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Instrucciones de ejecución</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Describe paso a paso cómo realizar el ejercicio..." 
+                          rows={4}
+                          {...field} 
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* Media Upload Section */}
+                <div className="space-y-4">
+                  <Label className="text-sm font-medium">Multimedia (opcional)</Label>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="video-upload" className="text-sm">Video demostrativo</Label>
+                      <Input
+                        id="video-upload"
+                        type="file"
+                        accept="video/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            ejercicioForm.setValue('mediaFile', file);
+                            ejercicioForm.setValue('mediaType', 'video');
+                          }
+                        }}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="image-upload" className="text-sm">Imagen de referencia</Label>
+                      <Input
+                        id="image-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (file) {
+                            ejercicioForm.setValue('mediaFile', file);
+                            ejercicioForm.setValue('mediaType', 'image');
+                          }
+                        }}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 pt-4 border-t">
+                  <Button
+                    type="submit"
+                    disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                    className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                  >
+                    {(createEjercicioMutation.isPending || updateEjercicioMutation.isPending) ? (
+                      <div className="flex items-center gap-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        {editingExercise ? "Actualizando..." : "Creando..."}
+                      </div>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 mr-2" />
+                        {editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => {
+                      setShowExerciseDialog(false);
+                      setEditingExercise(null);
+                      ejercicioForm.reset();
+                    }}
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog para vista detallada del ejercicio */}
+        <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <div className="flex items-center gap-4 mb-4">
+                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg">
+                  {selectedExercise ? getInitial(selectedExercise.nombre) : "?"}
+                </div>
+                <div>
+                  <DialogTitle className="text-2xl font-bold text-gray-900">
+                    {selectedExercise?.nombre}
+                  </DialogTitle>
+                  <div className="flex flex-wrap gap-2 mt-2">
+                    <Badge className={getObjectiveColor(selectedExercise?.categoria || "")}>
+                      {selectedExercise?.categoria}
+                    </Badge>
+                    <Badge className={getDifficultyColor(selectedExercise?.nivelDificultad || "")}>
+                      {selectedExercise?.nivelDificultad}
+                    </Badge>
+                    <Badge variant="outline">
+                      {selectedExercise?.tipoEjercicio}
+                    </Badge>
+                  </div>
+                </div>
+              </div>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              {/* Multimedia Section */}
+              {(selectedExercise?.videoUrl || selectedExercise?.imagenUrl) && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold">Multimedia</h3>
+                  <div className="grid gap-4">
+                    {selectedExercise?.videoUrl && (
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium">Video demostrativo</Label>
+                        <video 
+                          controls 
+                          className="w-full max-w-md rounded-lg shadow-md"
+                          src={selectedExercise.videoUrl}
+                        >
+                          Tu navegador no soporta video.
+                        </video>
+                      </div>
+                    )}
+                    
+                    {selectedExercise?.imagenUrl && (
+                      <div className="space-y-2">
+                        <Label className="text-sm font-medium">Imagen de referencia</Label>
+                        <img 
+                          src={selectedExercise.imagenUrl} 
+                          alt={selectedExercise.nombre}
+                          className="w-full max-w-md rounded-lg shadow-md"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Description */}
+              {selectedExercise?.descripcion && (
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold">Descripción</h3>
+                  <p className="text-gray-700 leading-relaxed">{selectedExercise.descripcion}</p>
+                </div>
+              )}
+
+              {/* Instructions */}
+              {selectedExercise?.instrucciones && (
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold">Instrucciones de ejecución</h3>
+                  <div className="bg-gray-50 p-4 rounded-lg">
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                      {selectedExercise.instrucciones}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Exercise Details */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-600">Fecha de creación</Label>
+                  <p className="text-gray-800">
+                    {selectedExercise?.createdAt 
+                      ? new Date(selectedExercise.createdAt).toLocaleDateString('es-ES', {
+                          year: 'numeric',
+                          month: 'long',
+                          day: 'numeric'
+                        })
+                      : "No disponible"
+                    }
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium text-gray-600">Estado</Label>
+                  <Badge variant={selectedExercise?.activo ? "default" : "secondary"}>
+                    {selectedExercise?.activo ? "Activo" : "Inactivo"}
+                  </Badge>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
         {/* Dialog para selector de ejercicios */}
         <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
