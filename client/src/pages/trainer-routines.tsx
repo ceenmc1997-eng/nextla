@@ -1715,22 +1715,24 @@ export default function TrainerRoutines() {
                     )}
 
                     {/* Navegación entre pasos y botones de acción */}
-                    <div className="flex flex-col sm:flex-row justify-between items-center gap-3 pt-6 border-t border-gray-100">
-                      <div className="flex gap-2">
-                        {currentExerciseStep > 1 && (
+                    <div className="flex justify-between items-center gap-4 pt-6 border-t border-gray-100">
+                      <div className="flex-shrink-0">
+                        {currentExerciseStep > 1 ? (
                           <Button 
                             type="button" 
                             variant="outline"
                             onClick={() => setCurrentExerciseStep(currentExerciseStep - 1)}
-                            className="flex items-center gap-2"
+                            className="flex items-center gap-2 h-11 px-4"
                           >
                             <ArrowLeft className="w-4 h-4" />
-                            Anterior
+                            <span className="hidden sm:inline">Anterior</span>
                           </Button>
+                        ) : (
+                          <div className="w-0"></div>
                         )}
                       </div>
 
-                      <div className="flex gap-3">
+                      <div className="flex gap-2 flex-shrink-0">
                         <Button 
                           type="button" 
                           variant="outline" 
@@ -1740,7 +1742,7 @@ export default function TrainerRoutines() {
                             ejercicioForm.reset();
                             setCurrentExerciseStep(1);
                           }}
-                          className="px-6 h-11 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900"
+                          className="h-11 px-4 sm:px-6 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900"
                         >
                           Cancelar
                         </Button>
@@ -1749,26 +1751,29 @@ export default function TrainerRoutines() {
                           <Button 
                             type="button"
                             onClick={() => setCurrentExerciseStep(currentExerciseStep + 1)}
-                            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 px-6 shadow-lg shadow-blue-600/25"
+                            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 px-4 sm:px-6 shadow-lg shadow-blue-600/25"
                           >
-                            Continuar
+                            <span className="hidden sm:inline">Continuar</span>
+                            <span className="sm:hidden">Siguiente</span>
                             <ArrowRight className="w-4 h-4" />
                           </Button>
                         ) : (
                           <Button 
                             type="submit" 
                             disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
-                            className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 h-11 px-6 shadow-lg shadow-green-600/25"
+                            className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 h-11 px-4 sm:px-6 shadow-lg shadow-green-600/25"
                           >
                             {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
                               <>
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
-                                Guardando...
+                                <span className="hidden sm:inline">Guardando...</span>
+                                <span className="sm:hidden">...</span>
                               </>
                             ) : (
                               <>
                                 <Save className="w-4 h-4 mr-2" />
-                                {editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
+                                <span className="hidden sm:inline">{editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}</span>
+                                <span className="sm:hidden">{editingExercise ? "Actualizar" : "Crear"}</span>
                               </>
                             )}
                           </Button>
