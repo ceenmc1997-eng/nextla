@@ -45,7 +45,10 @@ import {
   User,
   CheckCircle2,
   BarChart,
-  X
+  X,
+  ChevronUp,
+  ChevronDown,
+  GripVertical
 } from "lucide-react";
 
 // Esquemas de validación
@@ -672,6 +675,44 @@ export default function TrainerRoutines() {
   const removeExerciseFromDay = (index: number) => {
     const newExercises = dayExercises.filter((_, i) => i !== index);
     setDayExercises(newExercises);
+  };
+
+  const moveExerciseUp = (index: number) => {
+    if (index > 0) {
+      const newExercises = [...dayExercises];
+      const dayExercisesForDay = newExercises.filter(e => e.dia === selectedDay);
+      const otherExercises = newExercises.filter(e => e.dia !== selectedDay);
+      
+      // Intercambiar posiciones
+      [dayExercisesForDay[index], dayExercisesForDay[index - 1]] = 
+      [dayExercisesForDay[index - 1], dayExercisesForDay[index]];
+      
+      // Actualizar orden
+      dayExercisesForDay.forEach((exercise, i) => {
+        exercise.orden = i + 1;
+      });
+      
+      setDayExercises([...otherExercises, ...dayExercisesForDay]);
+    }
+  };
+
+  const moveExerciseDown = (index: number) => {
+    const dayExercisesForDay = dayExercises.filter(e => e.dia === selectedDay);
+    if (index < dayExercisesForDay.length - 1) {
+      const newExercises = [...dayExercises];
+      const otherExercises = newExercises.filter(e => e.dia !== selectedDay);
+      
+      // Intercambiar posiciones
+      [dayExercisesForDay[index], dayExercisesForDay[index + 1]] = 
+      [dayExercisesForDay[index + 1], dayExercisesForDay[index]];
+      
+      // Actualizar orden
+      dayExercisesForDay.forEach((exercise, i) => {
+        exercise.orden = i + 1;
+      });
+      
+      setDayExercises([...otherExercises, ...dayExercisesForDay]);
+    }
   };
 
   // Función para generar plan completo según duración (igual que en dietas)
@@ -1668,37 +1709,78 @@ export default function TrainerRoutines() {
                           ) : (
                             dayExercises
                               .filter(e => e.dia === selectedDay)
-                              .map((exercise, index) => (
-                                <Card key={index} className="p-4 border-l-4 border-l-green-500">
-                                  <div className="flex items-center justify-between">
-                                    <div className="flex-1">
-                                      <div className="flex items-center gap-2 mb-1">
-                                        <h4 className="font-medium">{exercise.ejercicio?.nombre}</h4>
-                                        <Badge variant="outline" className="text-xs">
-                                          {getDayName(selectedDay)}
-                                        </Badge>
+                              .map((exercise, index) => {
+                                const dayExercisesForDay = dayExercises.filter(e => e.dia === selectedDay);
+                                const isFirst = index === 0;
+                                const isLast = index === dayExercisesForDay.length - 1;
+                                
+                                return (
+                                  <Card key={index} className="p-4 border-l-4 border-l-green-500">
+                                    <div className="flex items-center gap-3">
+                                      {/* Drag handle y número de orden */}
+                                      <div className="flex flex-col items-center gap-1">
+                                        <div className="flex items-center justify-center w-6 h-6 bg-gray-100 rounded-full text-xs font-bold text-gray-600">
+                                          {index + 1}
+                                        </div>
+                                        <GripVertical className="w-4 h-4 text-gray-400" />
                                       </div>
-                                      <p className="text-sm text-gray-600">
-                                        {exercise.series} series x {exercise.repeticiones} repeticiones
-                                        {exercise.peso && ` • ${exercise.peso} kg`}
-                                        {exercise.descanso && ` • ${exercise.descanso}s descanso`}
-                                      </p>
-                                      {exercise.notas && (
-                                        <p className="text-xs text-gray-500 mt-1 italic">{exercise.notas}</p>
-                                      )}
+
+                                      {/* Información del ejercicio */}
+                                      <div className="flex-1">
+                                        <div className="flex items-center gap-2 mb-1">
+                                          <h4 className="font-medium">{exercise.ejercicio?.nombre}</h4>
+                                          <Badge variant="outline" className="text-xs">
+                                            {getDayName(selectedDay)}
+                                          </Badge>
+                                        </div>
+                                        <p className="text-sm text-gray-600">
+                                          {exercise.series} series x {exercise.repeticiones} repeticiones
+                                          {exercise.peso && ` • ${exercise.peso} kg`}
+                                          {exercise.descanso && ` • ${exercise.descanso}s descanso`}
+                                        </p>
+                                        {exercise.notas && (
+                                          <p className="text-xs text-gray-500 mt-1 italic">{exercise.notas}</p>
+                                        )}
+                                      </div>
+
+                                      {/* Botones de reordenamiento */}
+                                      <div className="flex flex-col gap-1">
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() => moveExerciseUp(index)}
+                                          disabled={isFirst}
+                                          className="h-8 w-8 p-0"
+                                        >
+                                          <ChevronUp className="w-4 h-4" />
+                                        </Button>
+                                        <Button
+                                          type="button"
+                                          variant="outline"
+                                          size="sm"
+                                          onClick={() => moveExerciseDown(index)}
+                                          disabled={isLast}
+                                          className="h-8 w-8 p-0"
+                                        >
+                                          <ChevronDown className="w-4 h-4" />
+                                        </Button>
+                                      </div>
+
+                                      {/* Botón eliminar */}
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() => removeExerciseFromDay(index)}
+                                        className="text-red-600 hover:text-red-700 hover:border-red-300 h-8 w-8 p-0"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </Button>
                                     </div>
-                                    <Button
-                                      type="button"
-                                      variant="outline"
-                                      size="sm"
-                                      onClick={() => removeExerciseFromDay(index)}
-                                      className="text-red-600 hover:text-red-700 hover:border-red-300"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </Button>
-                                  </div>
-                                </Card>
-                              ))
+                                  </Card>
+                                );
+                              })
                           )}
                         </div>
                       )}
