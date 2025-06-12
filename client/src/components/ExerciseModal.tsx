@@ -51,8 +51,8 @@ export function ExerciseModal({
   const watchedValues = watch();
 
   // Validation for each step
-  const isBasicValid = watchedValues.nombre && watchedValues.categoria && watchedValues.tipoEjercicio && watchedValues.nivelDificultad;
-  const isDetailsValid = watchedValues.instrucciones;
+  const isBasicValid = !!(watchedValues.nombre?.trim() && watchedValues.categoria && watchedValues.tipoEjercicio && watchedValues.nivelDificultad);
+  const isDetailsValid = !!(watchedValues.instrucciones?.trim());
 
   const handleFileUpload = async (file: File, type: 'image' | 'video') => {
     const formData = new FormData();
@@ -119,7 +119,10 @@ export function ExerciseModal({
     }
   };
 
-  const handleNext = () => {
+  const handleNext = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    console.log('Next clicked - Current step:', currentStep, 'Basic valid:', isBasicValid, 'Details valid:', isDetailsValid);
+    
     if (currentStep === 'basic' && isBasicValid) {
       setCurrentStep('details');
     } else if (currentStep === 'details' && isDetailsValid) {
@@ -127,7 +130,10 @@ export function ExerciseModal({
     }
   };
 
-  const handlePrevious = () => {
+  const handlePrevious = (e?: React.MouseEvent) => {
+    e?.preventDefault();
+    console.log('Previous clicked - Current step:', currentStep);
+    
     if (currentStep === 'details') {
       setCurrentStep('basic');
     } else if (currentStep === 'media') {
@@ -207,7 +213,10 @@ export function ExerciseModal({
                 value="basic" 
                 className="exercise-modal-tab-trigger"
                 data-status={getStepStatus('basic')}
-                onClick={() => setCurrentStep('basic')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setCurrentStep('basic');
+                }}
               >
                 <div className="flex flex-col items-center gap-2">
                   <div className="flex items-center gap-2">
@@ -225,7 +234,12 @@ export function ExerciseModal({
                 value="details" 
                 className="exercise-modal-tab-trigger"
                 data-status={getStepStatus('details')}
-                onClick={() => isBasicValid && setCurrentStep('details')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (isBasicValid) {
+                    setCurrentStep('details');
+                  }
+                }}
                 disabled={!isBasicValid}
               >
                 <div className="flex flex-col items-center gap-2">
@@ -244,7 +258,12 @@ export function ExerciseModal({
                 value="media" 
                 className="exercise-modal-tab-trigger"
                 data-status={getStepStatus('media')}
-                onClick={() => isBasicValid && isDetailsValid && setCurrentStep('media')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  if (isBasicValid && isDetailsValid) {
+                    setCurrentStep('media');
+                  }
+                }}
                 disabled={!isBasicValid || !isDetailsValid}
               >
                 <div className="flex flex-col items-center gap-2">
@@ -261,11 +280,13 @@ export function ExerciseModal({
             </TabsList>
 
             <form onSubmit={handleSubmit(handleFormSubmit)} className="flex-1 flex flex-col min-h-0">
-              <div className="flex-1 overflow-y-auto p-4 md:p-6 touch-scroll exercise-modal-scroll-area"
+              <div className="flex-1 overflow-y-auto p-4 md:p-6"
                    style={{ 
                      WebkitOverflowScrolling: 'touch',
                      overscrollBehavior: 'contain',
-                     touchAction: 'pan-y'
+                     touchAction: 'pan-y',
+                     height: 'calc(100vh - 300px)',
+                     maxHeight: '60vh'
                    }}>
                 {/* Basic Information Tab */}
                 <TabsContent value="basic" className="space-y-6 m-0">
@@ -489,14 +510,17 @@ export function ExerciseModal({
 
               {/* Footer with navigation */}
               <div className="border-t bg-gray-50 p-4 md:p-6 flex-shrink-0">
-                <div className="flex items-center justify-between">
-                  <div>
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex-shrink-0">
                     {currentStep !== 'basic' && (
                       <Button 
                         type="button" 
                         variant="outline" 
-                        onClick={handlePrevious}
-                        className="flex items-center gap-2"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handlePrevious(e);
+                        }}
+                        className="flex items-center gap-2 h-11 px-4 border-2 border-gray-300 hover:border-gray-400 text-gray-700 hover:text-gray-900"
                       >
                         <ChevronLeft className="w-4 h-4" />
                         <span className="hidden sm:inline">Anterior</span>
@@ -504,12 +528,16 @@ export function ExerciseModal({
                     )}
                   </div>
 
-                  <div className="flex gap-2 flex-shrink-0">
+                  <div className="flex gap-3 flex-shrink-0">
                     {currentStep === 'media' ? (
                       <Button 
                         type="submit" 
                         disabled={isPending || !isBasicValid || !isDetailsValid}
-                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 h-11 px-6 shadow-lg"
+                        onClick={(e) => {
+                          console.log('Submit button clicked');
+                          // El form se encargará del submit
+                        }}
                       >
                         {isPending ? (
                           <>
@@ -528,14 +556,19 @@ export function ExerciseModal({
                     ) : (
                       <Button 
                         type="button" 
-                        onClick={handleNext}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          console.log('Next button clicked - Current step:', currentStep);
+                          handleNext(e);
+                        }}
                         disabled={
                           (currentStep === 'basic' && !isBasicValid) ||
                           (currentStep === 'details' && !isDetailsValid)
                         }
-                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                        className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 h-11 px-6 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        Siguiente
+                        <span className="hidden sm:inline">Siguiente</span>
+                        <span className="sm:hidden">Sig.</span>
                         <ChevronRight className="w-4 h-4 ml-2" />
                       </Button>
                     )}

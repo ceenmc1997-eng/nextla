@@ -1677,7 +1677,38 @@
   -webkit-overflow-scrolling: touch !important;
   overscroll-behavior: contain !important;
   scroll-behavior: smooth !important;
-  transform: translateZ(0) !important; /* Force hardware acceleration */
+}
+
+/* Fix for modal scroll and touch interaction */
+.exercise-modal-scroll-area {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scroll-behavior: smooth;
+  position: relative;
+  z-index: 1;
+}
+
+/* Ensure buttons are clickable */
+.exercise-modal-tabs button,
+.exercise-modal-tab-trigger {
+  pointer-events: auto !important;
+  touch-action: manipulation !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+
+/* Modal content scrolling fix */
+[data-radix-dialog-content] {
+  max-height: 100vh !important;
+  overflow: hidden !important;
+}
+
+/* Improve button interaction */
+button[type="button"], button[type="submit"] {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
 }
 
 .touch-manipulation {
