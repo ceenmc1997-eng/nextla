@@ -160,14 +160,12 @@ export function ExerciseModal({
         <div className="relative bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 text-white p-6 md:p-8">
           <div className="absolute inset-0 bg-black/10"></div>
           <div className="relative">
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
               onClick={handleClose}
-              className="absolute right-0 top-0 text-white hover:bg-white/20 rounded-full"
+              className="absolute right-4 top-4 w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0"
             >
-              <X className="h-5 w-5" />
-            </Button>
+              <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+            </button>
             
             <div className="flex items-center gap-3 mb-4">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
@@ -503,14 +501,6 @@ export function ExerciseModal({
                   </div>
 
                   <div className="flex gap-2 flex-shrink-0">
-                    <Button 
-                      type="button" 
-                      variant="outline" 
-                      onClick={handleClose}
-                      disabled={isPending}
-                    >
-                      Cancelar
-                    </Button>
                     
                     {currentStep === 'media' ? (
                       <Button 
