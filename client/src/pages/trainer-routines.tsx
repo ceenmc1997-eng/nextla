@@ -1907,7 +1907,7 @@ export default function TrainerRoutines() {
           {/* Tab de Ejercicios */}
           <TabsContent value="exercises" className="space-y-6">
             {/* Panel de control moderno y profesional */}
-            <div className="bg-gradient-to-br from-white via-slate-50/90 to-blue-50/80 backdrop-blur-lg border border-slate-200/50 rounded-3xl shadow-2xl relative overflow-hidden">
+            <div className="bg-gradient-to-br from-white via-slate-50/90 to-blue-50/80 backdrop-blur-lg border border-slate-200/50 rounded-xl border-2 relative overflow-hidden"></div>
               {/* Efectos de fondo modernos */}
               <div className="absolute inset-0">
                 <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-blue-400/15 via-indigo-400/10 to-transparent rounded-full blur-3xl transform translate-x-8 -translate-y-8"></div>
@@ -1919,7 +1919,7 @@ export default function TrainerRoutines() {
                 {/* Header del panel mejorado */}
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                   <div className="flex items-center gap-3 sm:gap-4">
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-lg shadow-blue-500/25 ring-1 ring-white/20">
+                    <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 rounded-2xl sm:rounded-3xl flex items-center justify-center border border-blue-300/30">
                       <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-white drop-shadow-lg" />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -1989,7 +1989,7 @@ export default function TrainerRoutines() {
                       placeholder="Buscar ejercicios por nombre o descripción..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-12 pr-4 h-12 sm:h-14 bg-white/80 backdrop-blur-sm border-2 border-slate-200/50 focus:border-blue-400 rounded-2xl shadow-sm transition-all duration-300 hover:shadow-md focus:shadow-lg hover:bg-white/90 text-slate-700 placeholder:text-slate-400"
+                      className="w-full pl-12 pr-4 h-12 sm:h-14 bg-white/80 backdrop-blur-sm border-2 border-slate-200/50 focus:border-blue-400 rounded-2xl transition-all duration-300 hover:bg-white/90 text-slate-700 placeholder:text-slate-400"
                     />
                     <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/5 to-indigo-500/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   </div>
@@ -1998,7 +1998,7 @@ export default function TrainerRoutines() {
                   <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                     <div className="flex-1">
                       <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                        <SelectTrigger className="w-full h-12 sm:h-14 bg-white/80 backdrop-blur-sm border-2 border-slate-200/50 hover:border-blue-300 rounded-2xl shadow-sm transition-all duration-300 hover:shadow-md hover:bg-white/90">
+                        <SelectTrigger className="w-full h-12 sm:h-14 bg-white/80 backdrop-blur-sm border-2 border-slate-200/50 hover:border-blue-300 rounded-2xl transition-all duration-300 hover:bg-white/90">
                           <div className="flex items-center gap-3">
                             <Filter className="w-4 h-4 sm:w-5 sm:h-5 text-slate-500" />
                             <SelectValue placeholder="Filtrar por categoría" className="text-slate-700" />
@@ -2111,7 +2111,7 @@ export default function TrainerRoutines() {
                         if (imageInput) imageInput.value = "";
                         setShowExerciseDialog(true);
                       }}
-                      className="h-12 sm:h-14 px-6 sm:px-8 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/30 transition-all duration-300 transform hover:scale-105 active:scale-95 rounded-2xl border-0 font-semibold text-white"
+                      className="h-12 sm:h-14 px-6 sm:px-8 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 active:scale-95 rounded-2xl border-0 font-semibold text-white"
                     >
                       <Plus className="w-5 h-5 mr-2 drop-shadow-sm" />
                       <span className="hidden sm:inline">Nuevo Ejercicio</span>
