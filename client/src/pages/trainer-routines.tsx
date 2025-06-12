@@ -1147,7 +1147,7 @@ export default function TrainerRoutines() {
                           <p className="text-sm text-gray-600">Define la categoría muscular y nivel de dificultad para optimizar la organización</p>
                         </div>
 
-                        <div className="space-y-6">
+                        <div className="grid gap-6">
                           <FormField
                             control={ejercicioForm.control}
                             name="categoria"
@@ -1163,7 +1163,7 @@ export default function TrainerRoutines() {
                                       <SelectValue placeholder="Selecciona el grupo muscular principal" />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent className="max-h-[300px] min-w-[400px] w-full"
+                                  <SelectContent className="max-h-[300px] w-[var(--radix-select-trigger-width)]">
                                     <SelectItem value="pecho" className="h-12 px-3 py-2">
                                       <div className="flex items-center gap-3 w-full">
                                         <div className="w-3 h-3 bg-red-500 rounded-full flex-shrink-0"></div>
@@ -1306,7 +1306,7 @@ export default function TrainerRoutines() {
                                       <SelectValue placeholder="Define el nivel de complejidad del ejercicio" />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent className="min-w-[400px] w-full"
+                                  <SelectContent className="w-[var(--radix-select-trigger-width)]">
                                     <SelectItem value="principiante" className="h-12 px-3 py-2">
                                       <div className="flex items-center gap-3 w-full">
                                         <div className="flex gap-1 flex-shrink-0">
