@@ -394,8 +394,9 @@ export default function TrainerRoutines() {
   };
 
   const handleNewExercise = () => {
-    console.log("Creando nuevo ejercicio");
+    console.log("🆕 CREATING NEW EXERCISE - Opening dialog");
     setEditingExercise(null);
+    setCurrentExerciseStep(1);
 
     // Reset form with default values
     setTimeout(() => {
@@ -409,6 +410,7 @@ export default function TrainerRoutines() {
         videoUrl: "",
         imagenUrl: ""
       });
+      console.log("🆕 FORM RESET - Default values set, step reset to 1");
     }, 100);
 
     setShowExerciseDialog(true);
@@ -1823,18 +1825,20 @@ export default function TrainerRoutines() {
                             <span className="sm:hidden">Siguiente</span>
                             <ArrowRight className="w-4 h-4" />
                           </Button>
-                        ) : (
-                          <Button 
-                            type="submit" 
-                            disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
-                            onClick={() => {
-                              console.log("🎯 SUBMIT BUTTON CLICKED - Step:", currentExerciseStep);
-                              console.log("🎯 SUBMIT BUTTON CLICKED - Form valid:", ejercicioForm.formState.isValid);
-                              console.log("🎯 SUBMIT BUTTON CLICKED - Form values:", ejercicioForm.getValues());
-                              console.log("🎯 SUBMIT BUTTON CLICKED - Form errors:", ejercicioForm.formState.errors);
-                            }}
-                            className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 h-11 px-4 sm:px-6 shadow-lg shadow-green-600/25"
-                          >
+                        ) : null}
+
+                        {/* Always show submit button if we have required fields */}
+                        <Button 
+                          type="submit" 
+                          disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                          onClick={() => {
+                            console.log("🎯 SUBMIT BUTTON CLICKED - Step:", currentExerciseStep);
+                            console.log("🎯 SUBMIT BUTTON CLICKED - Form valid:", ejercicioForm.formState.isValid);
+                            console.log("🎯 SUBMIT BUTTON CLICKED - Form values:", ejercicioForm.getValues());
+                            console.log("🎯 SUBMIT BUTTON CLICKED - Form errors:", ejercicioForm.formState.errors);
+                          }}
+                          className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 h-11 px-4 sm:px-6 shadow-lg shadow-green-600/25"
+                        >
                             {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
                               <>
                                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
