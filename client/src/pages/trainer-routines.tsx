@@ -402,6 +402,25 @@ export default function TrainerRoutines() {
     }
   });
 
+  const deleteRutinaMutation = useMutation({
+    mutationFn: async (rutinaId: number) => {
+      const response = await fetch(`/api/rutinas/${rutinaId}`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+      if (!response.ok) throw new Error("Error al eliminar rutina");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas/asignaciones"] });
+      toast({ title: "Rutina eliminada exitosamente" });
+    },
+    onError: () => {
+      toast({ title: "Error al eliminar rutina", variant: "destructive" });
+    }
+  });
+
   // Funciones auxiliares para ejercicios
   const handleEditExercise = (ejercicio: Exercise) => {
     setEditingExercise(ejercicio);
@@ -812,11 +831,35 @@ export default function TrainerRoutines() {
                           size="sm"
                           onClick={() => {
                             setEditingRoutine(rutina);
-                            // TODO: Implementar edición
+                            rutinaForm.reset({
+                              nombre: rutina.nombre,
+                              descripcion: rutina.descripcion || "",
+                              objetivo: rutina.objetivo as any,
+                              nivelDificultad: rutina.nivelDificultad as any,
+                              duracionDias: (rutina.duracionDias === 15 || rutina.duracionDias === 30) ? rutina.duracionDias : 15,
+                              diasPorSemana: rutina.diasPorSemana,
+                              tiempoEstimado: rutina.tiempoEstimado,
+                              equipoNecesario: rutina.equipoNecesario || [],
+                              notasAdicionales: rutina.notasAdicionales || ""
+                            });
+                            setActiveTab('create');
                           }}
                         >
                           <Edit className="w-4 h-4 mr-2" />
                           Editar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            if (confirm("¿Estás seguro de que quieres eliminar esta rutina?")) {
+                              deleteRutinaMutation.mutate(rutina.id);
+                            }
+                          }}
+                          className="text-red-600 hover:text-red-700"
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          Eliminar
                         </Button>
                       </div>
                     </CardContent>
