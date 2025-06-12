@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { 
   Plus, 
   Search, 
@@ -25,7 +26,12 @@ import {
   Activity,
   Calendar,
   TrendingUp,
-  Filter
+  Filter,
+  Video,
+  Image,
+  Camera,
+  FileText,
+  Info
 } from "lucide-react";
 
 // Esquemas de validación
@@ -60,6 +66,8 @@ export default function TrainerRoutines() {
   // Estados
   const [activeTab, setActiveTab] = useState<'exercises' | 'routines' | 'assignments'>('exercises');
   const [showExerciseDialog, setShowExerciseDialog] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [selectedExercise, setSelectedExercise] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [editingExercise, setEditingExercise] = useState<any>(null);
@@ -305,6 +313,11 @@ export default function TrainerRoutines() {
     setShowExerciseDialog(true);
   };
 
+  const handleViewExercise = (ejercicio: any) => {
+    setSelectedExercise(ejercicio);
+    setShowDetailModal(true);
+  };
+
   const handleDeleteExercise = (id: number) => {
     if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
       deleteEjercicioMutation.mutate(id);
@@ -498,52 +511,90 @@ export default function TrainerRoutines() {
                   </div>
                 ) : (
                   <>
-                    {filteredEjercicios.map((ejercicio: any) => (
-                      <div key={ejercicio.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200">
-                        <div className="flex items-start justify-between mb-4">
-                          <div className="flex-1">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-2">{ejercicio.nombre}</h3>
-                            <div className="flex gap-2 mb-3">
-                              <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full capitalize">
-                                {ejercicio.categoria?.replace('_', ' ')}
-                              </span>
-                              <span className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full capitalize">
-                                {ejercicio.nivelDificultad}
-                              </span>
+                    {filteredEjercicios.map((ejercicio: any) => {
+                      const getInitial = (name: string) => name.charAt(0).toUpperCase();
+                      const getDifficultyColor = (nivel: string) => {
+                        switch(nivel) {
+                          case 'principiante': return 'bg-green-100 text-green-700 border-green-200';
+                          case 'intermedio': return 'bg-amber-100 text-amber-700 border-amber-200';
+                          case 'avanzado': return 'bg-red-100 text-red-700 border-red-200';
+                          default: return 'bg-gray-100 text-gray-700 border-gray-200';
+                        }
+                      };
+
+                      return (
+                        <div key={ejercicio.id} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 hover:border-gray-200">
+                          <div className="flex items-center gap-4">
+                            {/* Avatar-style Initial */}
+                            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
+                              {getInitial(ejercicio.nombre)}
                             </div>
-                            <p className="text-gray-600 text-sm line-clamp-2 mb-4">
-                              {ejercicio.instrucciones}
-                            </p>
+
+                            {/* Exercise Info */}
+                            <div className="flex-1">
+                              <div className="flex items-start justify-between mb-2">
+                                <h3 className="text-lg font-semibold text-gray-900 leading-tight">{ejercicio.nombre}</h3>
+                                {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
+                                  <div className="flex items-center gap-1 text-blue-600">
+                                    {ejercicio.videoUrl && <Video className="w-4 h-4" />}
+                                    {ejercicio.imagenUrl && <Image className="w-4 h-4" />}
+                                  </div>
+                                )}
+                              </div>
+                              
+                              <div className="flex gap-2 mb-2">
+                                <span className="px-3 py-1 bg-blue-50 text-blue-700 text-xs font-medium rounded-full border border-blue-200 capitalize">
+                                  {ejercicio.categoria?.replace('_', ' ')}
+                                </span>
+                                <span className={`px-3 py-1 text-xs font-medium rounded-full border capitalize ${getDifficultyColor(ejercicio.nivelDificultad)}`}>
+                                  {ejercicio.nivelDificultad}
+                                </span>
+                              </div>
+                              
+                              <p className="text-gray-600 text-sm line-clamp-1 mb-3">
+                                {ejercicio.instrucciones}
+                              </p>
+                              
+                              <div className="flex items-center justify-between">
+                                <div className="text-xs text-gray-500">
+                                  {new Date(ejercicio.createdAt).toLocaleDateString('es-ES', { 
+                                    day: 'numeric', 
+                                    month: 'short' 
+                                  })}
+                                </div>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleViewExercise(ejercicio)}
+                                    className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg px-3 py-1 text-xs font-medium"
+                                  >
+                                    Ver
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleEditExercise(ejercicio)}
+                                    className="text-gray-600 hover:text-gray-700 hover:bg-gray-50 rounded-lg px-3 py-1 text-xs font-medium"
+                                  >
+                                    <Edit className="w-3 h-3 mr-1" />
+                                    Editar
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleDeleteExercise(ejercicio.id)}
+                                    className="text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg px-3 py-1 text-xs font-medium"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
                           </div>
                         </div>
-                        
-                        <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                          <div className="text-xs text-gray-500">
-                            Creado el {new Date(ejercicio.createdAt).toLocaleDateString('es-ES')}
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleEditExercise(ejercicio)}
-                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl"
-                            >
-                              <Edit className="w-4 h-4 mr-1" />
-                              Editar
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleDeleteExercise(ejercicio.id)}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl"
-                            >
-                              <Trash2 className="w-4 h-4 mr-1" />
-                              Eliminar
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </>
                 )}
               </div>
@@ -581,6 +632,158 @@ export default function TrainerRoutines() {
             ejercicioForm.reset();
           }}
         />
+
+        {/* Exercise Detail Modal */}
+        {selectedExercise && (
+          <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
+            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+              <DialogHeader className="pb-4 border-b">
+                <div className="flex items-center gap-4">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-white font-bold text-2xl shadow-lg">
+                    {selectedExercise.nombre.charAt(0).toUpperCase()}
+                  </div>
+                  <div>
+                    <DialogTitle className="text-2xl font-bold text-gray-900 mb-1">
+                      {selectedExercise.nombre}
+                    </DialogTitle>
+                    <div className="flex gap-2">
+                      <span className="px-3 py-1 bg-blue-50 text-blue-700 text-sm font-medium rounded-full border border-blue-200 capitalize">
+                        {selectedExercise.categoria?.replace('_', ' ')}
+                      </span>
+                      <span className={`px-3 py-1 text-sm font-medium rounded-full border capitalize ${
+                        selectedExercise.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-700 border-green-200' :
+                        selectedExercise.nivelDificultad === 'intermedio' ? 'bg-amber-100 text-amber-700 border-amber-200' :
+                        'bg-red-100 text-red-700 border-red-200'
+                      }`}>
+                        {selectedExercise.nivelDificultad}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </DialogHeader>
+
+              <div className="py-6 space-y-6">
+                {/* Media Section */}
+                {(selectedExercise.videoUrl || selectedExercise.imagenUrl) && (
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                      <Camera className="w-5 h-5 text-blue-600" />
+                      Multimedia
+                    </h3>
+                    <div className="bg-gray-100 rounded-xl overflow-hidden">
+                      {selectedExercise.videoUrl ? (
+                        <video 
+                          controls 
+                          className="w-full h-64 object-cover"
+                          src={selectedExercise.videoUrl}
+                        >
+                          Tu navegador no soporta el elemento de video.
+                        </video>
+                      ) : selectedExercise.imagenUrl ? (
+                        <img 
+                          src={selectedExercise.imagenUrl} 
+                          alt={selectedExercise.nombre}
+                          className="w-full h-64 object-cover"
+                        />
+                      ) : null}
+                    </div>
+                  </div>
+                )}
+
+                {/* Exercise Type */}
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Activity className="w-5 h-5 text-blue-600" />
+                    Tipo de Ejercicio
+                  </h3>
+                  <div className="bg-gray-50 rounded-xl p-4">
+                    <span className="px-4 py-2 bg-white text-gray-700 font-medium rounded-lg border capitalize">
+                      {selectedExercise.tipoEjercicio}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Instructions */}
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <FileText className="w-5 h-5 text-blue-600" />
+                    Instrucciones
+                  </h3>
+                  <div className="bg-gray-50 rounded-xl p-4">
+                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
+                      {selectedExercise.instrucciones}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Description */}
+                {selectedExercise.descripcion && (
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                      <Info className="w-5 h-5 text-blue-600" />
+                      Descripción Adicional
+                    </h3>
+                    <div className="bg-gray-50 rounded-xl p-4">
+                      <p className="text-gray-700 leading-relaxed">
+                        {selectedExercise.descripcion}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* Creation Info */}
+                <div className="space-y-3">
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                    <Calendar className="w-5 h-5 text-blue-600" />
+                    Información
+                  </h3>
+                  <div className="bg-gray-50 rounded-xl p-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      <div>
+                        <span className="font-medium text-gray-600">Creado el:</span>
+                        <div className="text-gray-900">
+                          {new Date(selectedExercise.createdAt).toLocaleDateString('es-ES', { 
+                            year: 'numeric',
+                            month: 'long', 
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </div>
+                      </div>
+                      <div>
+                        <span className="font-medium text-gray-600">Estado:</span>
+                        <div className="text-green-600 font-medium">
+                          {selectedExercise.activo ? 'Activo' : 'Inactivo'}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-4 border-t">
+                <Button
+                  onClick={() => {
+                    setShowDetailModal(false);
+                    handleEditExercise(selectedExercise);
+                  }}
+                  className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 rounded-xl"
+                >
+                  <Edit className="w-4 h-4 mr-2" />
+                  Editar Ejercicio
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => setShowDetailModal(false)}
+                  className="px-6 py-3 rounded-xl"
+                >
+                  Cerrar
+                </Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+        )}
       </main>
 
       <TrainerBottomNavigation currentPath="/trainer-routines" />
