@@ -197,20 +197,20 @@ export default function TrainerRoutines() {
   const createEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm) => {
       console.log("Enviando datos del ejercicio:", data);
-      
+
       // Validaciones adicionales del lado cliente
       if (!data.nombre || data.nombre.trim().length < 3) {
         throw new Error("El nombre debe tener al menos 3 caracteres");
       }
-      
+
       if (!data.categoria) {
         throw new Error("Debe seleccionar una categoría");
       }
-      
+
       if (!data.instrucciones || data.instrucciones.trim().length < 10) {
         throw new Error("Las instrucciones deben tener al menos 10 caracteres");
       }
-      
+
       const response = await apiRequest("/api/ejercicios", {
         method: "POST",
         body: JSON.stringify(data)
@@ -1103,7 +1103,7 @@ export default function TrainerRoutines() {
                 <Form {...ejercicioForm}>
                   <form onSubmit={ejercicioForm.handleSubmit((data) => {
                     console.log("Datos del formulario:", data);
-                    
+
                     // Limpiar datos antes de enviar
                     const cleanData = {
                       ...data,
@@ -1111,9 +1111,9 @@ export default function TrainerRoutines() {
                       imagenUrl: data.imagenUrl || null,
                       descripcion: data.descripcion || null
                     };
-                    
+
                     console.log("Datos limpiados:", cleanData);
-                    
+
                     if (editingExercise) {
                       updateEjercicioMutation.mutate({ id: editingExercise.id, data: cleanData });
                     } else {
@@ -1220,7 +1220,7 @@ export default function TrainerRoutines() {
                                       <SelectValue placeholder="Selecciona el grupo muscular principal" />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent className="max-h-[300px]">
+                                  <SelectContent className="max-h-[300px] w-[var(--radix-select-trigger-width)]">
                                     <SelectItem value="pecho" className="h-12 px-3 py-2">
                                       <div className="flex items-center gap-3 w-full">
                                         <div className="w-3 h-3 bg-red-500 rounded-full flex-shrink-0"></div>
@@ -1441,10 +1441,7 @@ export default function TrainerRoutines() {
                               <FormControl>
                                 <Textarea 
                                   placeholder="Proporciona instrucciones paso a paso:&#10;&#10;1. Posición inicial: Acuéstate en el banco inclinado (30-45°) con una mancuerna en cada mano&#10;2. Posición de manos: Sostén las mancuernas a la altura del pecho con palmas hacia adelante&#10;3. Movimiento: Empuja las mancuernas hacia arriba en línea recta hasta extensión completa&#10;4. Descenso: Baja controladamente hasta sentir estiramiento en el pecho&#10;5. Respiración: Exhala al empujar, inhala al bajar"
-                                  className="border-2 border-gray-200 hover:border-green-300 focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all duration-200 min-h-[16Analysis: The provided code has a syntax error in the SelectContent component within the exercise creation modal. The `min-w-[400px] w-full` styles are incorrect and need to be replaced with `w-[var(--radix-select-trigger-width)]` to ensure proper rendering of the select dropdown.
-
-```typescript
-0px] text-base bg-white resize-none font-mono text-sm"
+                                  className="border-2 border-gray-200 hover:border-green-300 focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all duration-200 min-h-[160px] text-base bg-white resize-none font-mono text-sm"
                                   {...field} 
                                 />
                               </FormControl>
