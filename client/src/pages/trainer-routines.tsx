@@ -206,7 +206,10 @@ export default function TrainerRoutines() {
       instrucciones: "",
       nivelDificultad: "principiante",
       videoUrl: "",
-      imagenUrl: ""
+      imagenUrl: "",
+      mediaFile: null,
+      mediaType: null,
+      videoDuration: null
     }
   });
 
@@ -491,7 +494,10 @@ export default function TrainerRoutines() {
       instrucciones: ejercicio.instrucciones || "",
       nivelDificultad: ejercicio.nivelDificultad as any,
       videoUrl: ejercicio.videoUrl || "",
-      imagenUrl: ejercicio.imagenUrl || ""
+      imagenUrl: ejercicio.imagenUrl || "",
+      mediaFile: null,
+      mediaType: null,
+      videoDuration: null
     });
     setShowExerciseDialog(true);
   };
@@ -501,15 +507,59 @@ export default function TrainerRoutines() {
     setShowDetailModal(true);
   };
 
-  const onSubmitEjercicio = (data: EjercicioForm) => {
+  const onSubmitEjercicio = async (data: EjercicioForm) => {
     console.log("Datos del formulario ejercicio:", data);
     console.log("MediaFile:", data.mediaFile);
     console.log("MediaType:", data.mediaType);
     
-    if (editingExercise) {
-      updateEjercicioMutation.mutate({ ...data, id: editingExercise.id });
-    } else {
-      createEjercicioMutation.mutate(data);
+    try {
+      let mediaUrl = "";
+      
+      // Si hay archivo multimedia, subirlo primero
+      if (data.mediaFile) {
+        console.log("Subiendo archivo multimedia...");
+        const formData = new FormData();
+        formData.append('media', data.mediaFile);
+        
+        const uploadResponse = await fetch('/api/ejercicios/upload', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        if (!uploadResponse.ok) {
+          throw new Error('Error al subir el archivo multimedia');
+        }
+        
+        const uploadResult = await uploadResponse.json();
+        mediaUrl = uploadResult.fileUrl;
+        console.log("Archivo multimedia subido:", mediaUrl);
+      }
+      
+      // Preparar datos del ejercicio
+      const ejercicioData = {
+        ...data,
+        videoUrl: data.mediaType === 'video' ? mediaUrl : (data.videoUrl || ""),
+        imagenUrl: data.mediaType === 'image' ? mediaUrl : (data.imagenUrl || ""),
+        // Eliminar los campos de multimedia que no van al servidor
+        mediaFile: undefined,
+        mediaType: undefined,
+        videoDuration: undefined
+      };
+      
+      console.log("Datos finales del ejercicio:", ejercicioData);
+      
+      if (editingExercise) {
+        updateEjercicioMutation.mutate({ ...ejercicioData, id: editingExercise.id });
+      } else {
+        createEjercicioMutation.mutate(ejercicioData);
+      }
+    } catch (error) {
+      console.error("Error al procesar el ejercicio:", error);
+      toast({
+        title: "Error",
+        description: "Error al procesar el archivo multimedia",
+        variant: "destructive"
+      });
     }
   };
 
