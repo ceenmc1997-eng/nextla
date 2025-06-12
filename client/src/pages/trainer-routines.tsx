@@ -1818,7 +1818,7 @@ export default function TrainerRoutines() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <MobileHeader user={user} />
       
-      <main className="container mx-auto px-4 pt-16 pb-24 max-w-6xl overflow-y-auto" style={{ height: 'calc(100vh - 4rem)' }}>
+      <main className="container mx-auto px-4 pt-16 pb-24 max-w-6xl flex flex-col" style={{ height: 'calc(100vh - 4rem)' }}>
         {/* Header compacto para ejercicios - adaptado a móvil */}
         <div className="mb-4 sm:mb-6 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
           <div className="absolute inset-0">
@@ -1888,7 +1888,7 @@ export default function TrainerRoutines() {
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full flex flex-col flex-1 min-h-0">
           <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm mb-6">
             <TabsTrigger value="exercises" className="flex items-center gap-2">
               <Activity className="w-4 h-4" />
@@ -1905,9 +1905,9 @@ export default function TrainerRoutines() {
           </TabsList>
 
           {/* Tab de Ejercicios */}
-          <TabsContent value="exercises" className="space-y-4">
+          <TabsContent value="exercises" className="space-y-4 flex flex-col h-full">
             {/* Panel de control moderno y profesional */}
-            <div className="bg-gradient-to-br from-white via-slate-50/90 to-blue-50/80 backdrop-blur-lg border border-slate-200/50 rounded-xl border-2 relative overflow-hidden sticky top-0 z-10">
+            <div className="bg-gradient-to-br from-white via-slate-50/90 to-blue-50/80 backdrop-blur-lg border border-slate-200/50 rounded-xl border-2 relative overflow-hidden sticky top-0 z-10 flex-shrink-0">
               {/* Efectos de fondo modernos */}
               <div className="absolute inset-0">
                 <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-blue-400/15 via-indigo-400/10 to-transparent rounded-full blur-3xl transform translate-x-8 -translate-y-8"></div>
@@ -2123,7 +2123,7 @@ export default function TrainerRoutines() {
             </div>
 
             {/* Lista de ejercicios con diseño profesional */}
-            <div className="space-y-4 overflow-y-auto flex-1">
+            <div className="space-y-4 overflow-y-auto flex-1 min-h-0">
               {ejerciciosLoading ? (
                 <div className="flex flex-col items-center justify-center py-16 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl border border-blue-100/50">
                   <div className="relative">
