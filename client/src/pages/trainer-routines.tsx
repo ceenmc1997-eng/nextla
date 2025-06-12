@@ -550,6 +550,64 @@ export default function TrainerRoutines() {
     setDayExercises(newExercises);
   };
 
+  // Función para generar plan completo según duración (igual que en dietas)
+  const generarPlanCompletoEjercicios = (ejerciciosBase: RoutineExercise[], duracion: number) => {
+    console.log("Generando plan completo de ejercicios para", duracion, "días");
+    console.log("Ejercicios base:", ejerciciosBase.length);
+    
+    const ejerciciosCompletos: RoutineExercise[] = [];
+    
+    if (duracion === 15) {
+      // 15 días: 3 semanas laborales (lunes a viernes)
+      console.log("Generando plan de 15 días (3 semanas laborales)");
+      
+      let diaContador = 1;
+      for (let semana = 1; semana <= 3; semana++) {
+        // Para cada semana, solo procesar días hábiles (1-5 = lunes a viernes)
+        for (let diaSemana = 1; diaSemana <= 5; diaSemana++) {
+          const ejerciciosDelDia = ejerciciosBase.filter(e => e.dia === diaSemana);
+          
+          ejerciciosDelDia.forEach(ejercicio => {
+            ejerciciosCompletos.push({
+              ...ejercicio,
+              dia: diaContador
+            });
+          });
+          
+          diaContador++;
+          if (diaContador > 15) break;
+        }
+        if (diaContador > 15) break;
+      }
+    } else if (duracion === 30) {
+      // 30 días: 4 semanas completas (lunes a domingo)
+      console.log("Generando plan de 30 días (4 semanas completas)");
+      
+      for (let diaActual = 1; diaActual <= 30; diaActual++) {
+        // Calcular el día de la semana (1-7) basado en el día actual
+        const diaSemana = ((diaActual - 1) % 7) + 1;
+        
+        const ejerciciosDelDia = ejerciciosBase.filter(e => e.dia === diaSemana);
+        
+        ejerciciosDelDia.forEach(ejercicio => {
+          ejerciciosCompletos.push({
+            ...ejercicio,
+            dia: diaActual
+          });
+        });
+      }
+    } else {
+      // Plan semanal normal (7 días)
+      console.log("Manteniendo plan semanal base");
+      ejerciciosCompletos.push(...ejerciciosBase);
+    }
+
+    console.log("Plan completo generado:", ejerciciosCompletos.length, "ejercicios");
+    console.log("Días únicos en el plan:", Array.from(new Set(ejerciciosCompletos.map(e => e.dia))).length);
+    
+    return ejerciciosCompletos;
+  };
+
   const onSubmitRutina = (data: RutinaForm) => {
     // Validar que se hayan seleccionado días de entrenamiento
     if (selectedTrainingDays.length === 0) {
@@ -572,7 +630,10 @@ export default function TrainerRoutines() {
     }
 
     // Validar que los ejercicios correspondan a los días seleccionados
-    const exerciseDays = [...new Set(dayExercises.map(e => e.dia))];
+    const exerciseDaysSet = new Set<number>();
+    dayExercises.forEach(e => exerciseDaysSet.add(e.dia));
+    const exerciseDays: number[] = [];
+    exerciseDaysSet.forEach(day => exerciseDays.push(day));
     const invalidDays = exerciseDays.filter(day => !selectedTrainingDays.includes(day));
     
     if (invalidDays.length > 0) {
@@ -584,15 +645,33 @@ export default function TrainerRoutines() {
       return;
     }
 
+    // Generar plan completo según duración seleccionada
+    const ejerciciosCompletos = generarPlanCompletoEjercicios(dayExercises, data.duracionDias);
+
+    console.log("Datos finales de la rutina:", {
+      ...data,
+      ejercicios: ejerciciosCompletos
+    });
+
+    // Mostrar toast informativo sobre el plan generado
+    toast({
+      title: "✅ Rutina lista para crear",
+      description: `Plan de ${data.duracionDias} días con ${ejerciciosCompletos.length} ejercicios distribuidos. ${
+        data.duracionDias === 15 ? 'Plan semanal repetido por 3 semanas laborales.' : 
+        data.duracionDias === 30 ? 'Plan semanal repetido por 4 semanas completas.' : 
+        'Plan semanal básico.'
+      }`
+    });
+
     if (editingRoutine) {
       updateRutinaMutation.mutate({
         ...data,
-        ejercicios: dayExercises
+        ejercicios: ejerciciosCompletos
       });
     } else {
       createRutinaMutation.mutate({
         ...data,
-        ejercicios: dayExercises
+        ejercicios: ejerciciosCompletos
       });
     }
   };
@@ -1178,6 +1257,40 @@ export default function TrainerRoutines() {
                           </FormItem>
                         )}
                       />
+
+                      {/* Información sobre la duplicación del plan */}
+                      {selectedTrainingDays.length > 0 && rutinaForm.watch("duracionDias") && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                          <div className="flex items-start gap-3">
+                            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                              <Calendar className="w-4 h-4 text-blue-600" />
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-medium text-blue-900 mb-2">
+                                Cómo funciona tu plan de {rutinaForm.watch("duracionDias")} días
+                              </h4>
+                              <div className="text-sm text-blue-800 space-y-1">
+                                <p>
+                                  • Crea ejercicios para cada día seleccionado ({selectedTrainingDays.map(d => getDayName(d)).join(", ")})
+                                </p>
+                                <p>
+                                  • Tu plan semanal se duplicará automáticamente para completar los {rutinaForm.watch("duracionDias")} días
+                                </p>
+                                {rutinaForm.watch("duracionDias") === 15 && (
+                                  <p className="font-medium">
+                                    → Plan de 15 días: 3 semanas laborales (Lunes a Viernes)
+                                  </p>
+                                )}
+                                {rutinaForm.watch("duracionDias") === 30 && (
+                                  <p className="font-medium">
+                                    → Plan de 30 días: 4 semanas completas con repetición del patrón semanal
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       <FormField
                         control={rutinaForm.control}
