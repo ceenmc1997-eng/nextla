@@ -1054,7 +1054,7 @@ export default function TrainerRoutines() {
               </div>
 
               {/* Formulario */}
-              <div className="flex-1 p-4 sm:p-6 overflow-y-auto">
+              <div className="flex-1 p-4 sm:p-6 overflow-y-auto max-h-full">
                 <Form {...ejercicioForm}>
                   <form onSubmit={ejercicioForm.handleSubmit((data) => {
                     if (editingExercise) {
@@ -1163,7 +1163,7 @@ export default function TrainerRoutines() {
                                       <SelectValue placeholder="Selecciona el grupo muscular principal" />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent className="max-h-[300px] w-[var(--radix-select-trigger-width)]">
+                                  <SelectContent className="max-h-[300px]">
                                     <SelectItem value="pecho" className="h-12 px-3 py-2">
                                       <div className="flex items-center gap-3 w-full">
                                         <div className="w-3 h-3 bg-red-500 rounded-full flex-shrink-0"></div>
@@ -1306,7 +1306,7 @@ export default function TrainerRoutines() {
                                       <SelectValue placeholder="Define el nivel de complejidad del ejercicio" />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent className="w-[var(--radix-select-trigger-width)]">
+                                  <SelectContent>
                                     <SelectItem value="principiante" className="h-12 px-3 py-2">
                                       <div className="flex items-center gap-3 w-full">
                                         <div className="flex gap-1 flex-shrink-0">
@@ -1924,7 +1924,7 @@ export default function TrainerRoutines() {
                         <p className="text-sm text-gray-600">Objetivo principal y nivel de dificultad</p>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-6">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                         <FormField
                           control={rutinaForm.control}
                           name="objetivo"
