@@ -1159,85 +1159,133 @@ export default function TrainerRoutines() {
                                 </FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value}>
                                   <FormControl>
-                                    <SelectTrigger className="h-12 border-2 border-gray-200 hover:border-purple-300 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all duration-200 bg-white">
+                                    <SelectTrigger className="h-14 border-2 border-gray-200 hover:border-purple-300 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/10 transition-all duration-200 bg-white text-left">
                                       <SelectValue placeholder="Selecciona el grupo muscular principal" />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent className="max-h-80">
-                                    <SelectItem value="pecho" className="h-12 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                                        <div>
-                                          <div className="font-medium">Pecho</div>
-                                          <div className="text-xs text-gray-500">Pectorales mayor y menor</div>
+                                  <SelectContent className="max-h-80 w-full">
+                                    <SelectItem value="pecho" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-red-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Pecho</div>
+                                          <div className="text-xs text-gray-600">Pectorales mayor y menor</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="espalda" className="h-12 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
-                                        <div>
-                                          <div className="font-medium">Espalda</div>
-                                          <div className="text-xs text-gray-500">Dorsales, trapecio, romboides</div>
+                                    <SelectItem value="espalda" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-blue-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Espalda</div>
+                                          <div className="text-xs text-gray-600">Dorsales, trapecio, romboides</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="hombros" className="h-12 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
-                                        <div>
-                                          <div className="font-medium">Hombros</div>
-                                          <div className="text-xs text-gray-500">Deltoides anterior, medio, posterior</div>
+                                    <SelectItem value="hombros" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-orange-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Hombros</div>
+                                          <div className="text-xs text-gray-600">Deltoides anterior, medio, posterior</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="brazos" className="h-12 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                                        <div>
-                                          <div className="font-medium">Brazos</div>
-                                          <div className="text-xs text-gray-500">Bíceps, tríceps, antebrazos</div>
+                                    <SelectItem value="biceps" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-green-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Bíceps</div>
+                                          <div className="text-xs text-gray-600">Músculos frontales del brazo</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="piernas" className="h-12 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
-                                        <div>
-                                          <div className="font-medium">Piernas</div>
-                                          <div className="text-xs text-gray-500">Cuádriceps, isquiotibiales, glúteos</div>
+                                    <SelectItem value="triceps" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-teal-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Tríceps</div>
+                                          <div className="text-xs text-gray-600">Músculos posteriores del brazo</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="core" className="h-12 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
-                                        <div>
-                                          <div className="font-medium">Core</div>
-                                          <div className="text-xs text-gray-500">Abdominales, oblicuos, lumbar</div>
+                                    <SelectItem value="antebrazos" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-cyan-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Antebrazos</div>
+                                          <div className="text-xs text-gray-600">Músculos del antebrazo y grip</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="cardio" className="h-12 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 bg-pink-500 rounded-full"></div>
-                                        <div>
-                                          <div className="font-medium">Cardio</div>
-                                          <div className="text-xs text-gray-500">Cardiovascular, resistencia</div>
+                                    <SelectItem value="abdomen" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-yellow-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Abdomen</div>
+                                          <div className="text-xs text-gray-600">Músculos abdominales centrales</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="cuerpo_completo" className="h-12 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="w-3 h-3 bg-indigo-500 rounded-full"></div>
-                                        <div>
-                                          <div className="font-medium">Cuerpo Completo</div>
-                                          <div className="text-xs text-gray-500">Ejercicios compuestos</div>
+                                    <SelectItem value="oblicuos" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-amber-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Oblicuos</div>
+                                          <div className="text-xs text-gray-600">Músculos laterales del core</div>
+                                        </div>
+                                      </div>
+                                    </SelectItem>
+                                    <SelectItem value="zona_lumbar" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-rose-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Zona Lumbar</div>
+                                          <div className="text-xs text-gray-600">Músculos de la espalda baja</div>
+                                        </div>
+                                      </div>
+                                    </SelectItem>
+                                    <SelectItem value="gluteos" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-pink-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Glúteos</div>
+                                          <div className="text-xs text-gray-600">Músculos glúteos mayor, medio, menor</div>
+                                        </div>
+                                      </div>
+                                    </SelectItem>
+                                    <SelectItem value="cuadriceps" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-indigo-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Cuádriceps</div>
+                                          <div className="text-xs text-gray-600">Músculos frontales del muslo</div>
+                                        </div>
+                                      </div>
+                                    </SelectItem>
+                                    <SelectItem value="isquiotibiales" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-purple-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Isquiotibiales</div>
+                                          <div className="text-xs text-gray-600">Músculos posteriores del muslo</div>
+                                        </div>
+                                      </div>
+                                    </SelectItem>
+                                    <SelectItem value="pantorrillas" className="h-14 px-4 py-3 focus:bg-purple-50 cursor-pointer">
+                                      <div className="flex items-center gap-3 w-full">
+                                        <div className="w-4 h-4 bg-emerald-500 rounded-full flex-shrink-0"></div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Pantorrillas</div>
+                                          <div className="text-xs text-gray-600">Músculos gemelos y sóleo</div>
                                         </div>
                                       </div>
                                     </SelectItem>
                                   </SelectContent>
                                 </Select>
+                                <div className="text-xs text-gray-500 mt-2">
+                                  Selecciona la categoría que mejor describe el músculo principal trabajado
+                                </div>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -1254,69 +1302,55 @@ export default function TrainerRoutines() {
                                 </FormLabel>
                                 <Select onValueChange={field.onChange} value={field.value}>
                                   <FormControl>
-                                    <SelectTrigger className="h-12 border-2 border-gray-200 hover:border-indigo-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 bg-white">
+                                    <SelectTrigger className="h-14 border-2 border-gray-200 hover:border-indigo-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 transition-all duration-200 bg-white text-left">
                                       <SelectValue placeholder="Define el nivel de complejidad del ejercicio" />
                                     </SelectTrigger>
                                   </FormControl>
-                                  <SelectContent>
-                                    <SelectItem value="principiante" className="h-11 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="flex">
-                                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                          <div className="w-2 h-2 bg-gray-300 rounded-full ml-1"></div>
-                                          <div className="w-2 h-2 bg-gray-300 rounded-full ml-1"></div>
-                                          <div className="w-2 h-2 bg-gray-300 rounded-full ml-1"></div>
+                                  <SelectContent className="w-full">
+                                    <SelectItem value="principiante" className="h-14 px-4 py-3 focus:bg-indigo-50 cursor-pointer">
+                                      <div className="flex items-center gap-4 w-full">
+                                        <div className="flex gap-1">
+                                          <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                          <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
+                                          <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
                                         </div>
-                                        <div>
-                                          <div className="font-medium">Principiante</div>
-                                          <div className="text-xs text-gray-500">Movimientos básicos y seguros</div>
-                                        </div>
-                                      </div>
-                                    </SelectItem>
-                                    <SelectItem value="intermedio" className="h-11 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="flex">
-                                          <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                                          <div className="w-2 h-2 bg-yellow-500 rounded-full ml-1"></div>
-                                          <div className="w-2 h-2 bg-gray-300 rounded-full ml-1"></div>
-                                          <div className="w-2 h-2 bg-gray-300 rounded-full ml-1"></div>
-                                        </div>
-                                        <div>
-                                          <div className="font-medium">Intermedio</div>
-                                          <div className="text-xs text-gray-500">Requiere técnica desarrollada</div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Principiante</div>
+                                          <div className="text-xs text-gray-600">Movimientos básicos y seguros para empezar</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="avanzado" className="h-11 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="flex">
-                                          <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                                          <div className="w-2 h-2 bg-orange-500 rounded-full ml-1"></div>
-                                          <div className="w-2 h-2 bg-orange-500 rounded-full ml-1"></div>
-                                          <div className="w-2 h-2 bg-gray-300 rounded-full ml-1"></div>
+                                    <SelectItem value="intermedio" className="h-14 px-4 py-3 focus:bg-indigo-50 cursor-pointer">
+                                      <div className="flex items-center gap-4 w-full">
+                                        <div className="flex gap-1">
+                                          <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                          <div className="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                          <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
                                         </div>
-                                        <div>
-                                          <div className="font-medium">Avanzado</div>
-                                          <div className="text-xs text-gray-500">Técnica compleja y experiencia</div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Intermedio</div>
+                                          <div className="text-xs text-gray-600">Requiere técnica desarrollada y experiencia</div>
                                         </div>
                                       </div>
                                     </SelectItem>
-                                    <SelectItem value="experto" className="h-11 px-4">
-                                      <div className="flex items-center gap-3">
-                                        <div className="flex">
-                                          <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                                          <div className="w-2 h-2 bg-red-500 rounded-full ml-1"></div>
-                                          <div className="w-2 h-2 bg-red-500 rounded-full ml-1"></div>
-                                          <div className="w-2 h-2 bg-red-500 rounded-full ml-1"></div>
+                                    <SelectItem value="avanzado" className="h-14 px-4 py-3 focus:bg-indigo-50 cursor-pointer">
+                                      <div className="flex items-center gap-4 w-full">
+                                        <div className="flex gap-1">
+                                          <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                                          <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                                          <div className="w-3 h-3 bg-red-500 rounded-full"></div>
                                         </div>
-                                        <div>
-                                          <div className="font-medium">Experto</div>
-                                          <div className="text-xs text-gray-500">Máximo nivel de dificultad</div>
+                                        <div className="flex-1 text-left">
+                                          <div className="font-semibold text-gray-900">Avanzado</div>
+                                          <div className="text-xs text-gray-600">Alta complejidad técnica y fuerza requerida</div>
                                         </div>
                                       </div>
                                     </SelectItem>
                                   </SelectContent>
                                 </Select>
+                                <div className="text-xs text-gray-500 mt-2">
+                                  El nivel determina quién puede realizar este ejercicio de forma segura
+                                </div>
                                 <FormMessage />
                               </FormItem>
                             )}
