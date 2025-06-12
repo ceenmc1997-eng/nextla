@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -56,6 +56,35 @@ export function ExerciseModal({
     { id: "detalles", label: "Instrucciones\ny Detalles", icon: FileText },
     { id: "multimedia", label: "Fotos y\nVideos", icon: Camera }
   ];
+
+  // Load existing media when editing an exercise
+  useEffect(() => {
+    if (editingExercise && open) {
+      // Load existing image
+      if (editingExercise.imagenUrl) {
+        setMediaPreview(editingExercise.imagenUrl);
+        setMediaType('image');
+        setMediaFile(null); // No file object for existing media
+      }
+      // Load existing video
+      else if (editingExercise.videoUrl) {
+        setMediaPreview(editingExercise.videoUrl);
+        setMediaType('video');
+        setMediaFile(null); // No file object for existing media
+      }
+      // No existing media
+      else {
+        setMediaPreview(null);
+        setMediaType(null);
+        setMediaFile(null);
+      }
+    } else if (!editingExercise) {
+      // Reset media state for new exercise
+      setMediaPreview(null);
+      setMediaType(null);
+      setMediaFile(null);
+    }
+  }, [editingExercise, open]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -556,11 +585,15 @@ export function ExerciseModal({
                   <div className="flex items-center justify-center gap-2">
                     <CheckCircle className="w-5 h-5 text-green-600" />
                     <p className="text-sm text-green-700 font-medium">
-                      {mediaType === 'image' ? 'Imagen' : 'Video'} cargado correctamente
+                      {mediaType === 'image' ? 'Imagen' : 'Video'} {mediaFile ? 'cargado correctamente' : 'existente'}
                     </p>
                   </div>
                   <p className="text-xs text-green-600">
-                    {mediaFile?.name} • {((mediaFile?.size || 0) / 1024 / 1024).toFixed(1)} MB
+                    {mediaFile ? (
+                      `${mediaFile.name} • ${(mediaFile.size / 1024 / 1024).toFixed(1)} MB`
+                    ) : (
+                      `Archivo ${mediaType === 'image' ? 'de imagen' : 'de video'} existente`
+                    )}
                   </p>
                   <Button
                     type="button"
@@ -569,7 +602,7 @@ export function ExerciseModal({
                     onClick={removeMedia}
                     className="text-green-700 border-green-300 hover:bg-green-100"
                   >
-                    Cambiar archivo
+                    {mediaFile ? 'Cambiar archivo' : 'Cambiar multimedia'}
                   </Button>
                 </div>
               </div>
