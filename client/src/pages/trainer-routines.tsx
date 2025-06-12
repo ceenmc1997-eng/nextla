@@ -44,6 +44,7 @@ import {
   ChevronRight,
   User,
   CheckCircle2,
+  CheckCircle,
   BarChart,
   X,
   ChevronUp,
@@ -135,6 +136,576 @@ interface Routine {
   activa: boolean;
   createdAt: string;
   ejercicios?: RoutineExercise[];
+}
+
+// Componente profesional para asignación de rutinas
+function ProfessionalRoutineAssignmentModal({ 
+  selectedRoutine, 
+  usuarios, 
+  asignaciones,
+  selectedUsers, 
+  setSelectedUsers, 
+  onClose, 
+  onAssign,
+  onUnassign 
+}: {
+  selectedRoutine: any;
+  usuarios: any[];
+  asignaciones: any[];
+  selectedUsers: number[];
+  setSelectedUsers: (users: number[]) => void;
+  onClose: () => void;
+  onAssign: (userIds: number[]) => Promise<void>;
+  onUnassign: (userIds: number[]) => Promise<void>;
+}) {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
+  const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'beginner' | 'advanced'>('all');
+  const { toast } = useToast();
+
+  // Obtener usuarios ya asignados a esta rutina
+  const usuariosAsignados = asignaciones
+    .filter((a: any) => a.rutinaId === selectedRoutine?.id && a.activa)
+    .map((a: any) => a.usuarioId);
+
+  // Función para calcular compatibilidad
+  const calcularCompatibilidad = (usuario: any) => {
+    let score = 0;
+    const rutinaDificultad = selectedRoutine?.nivelDificultad;
+    const rutinaObjetivo = selectedRoutine?.objetivo;
+    
+    // Compatibilidad por objetivo
+    if ((usuario.objetivo === 'perder_peso' && rutinaObjetivo === 'perdida_peso') ||
+        (usuario.objetivo === 'ganar_masa' && rutinaObjetivo === 'hipertrofia') ||
+        (usuario.objetivo === 'fuerza' && rutinaObjetivo === 'fuerza') ||
+        (usuario.objetivo === 'mantenimiento' && rutinaObjetivo === 'general')) {
+      score += 3;
+    } else {
+      score += 1;
+    }
+    
+    // Compatibilidad por nivel de experiencia
+    if ((usuario.experiencia === 'principiante' && rutinaDificultad === 'principiante') ||
+        (usuario.experiencia === 'intermedio' && rutinaDificultad === 'intermedio') ||
+        (usuario.experiencia === 'avanzado' && rutinaDificultad === 'avanzado')) {
+      score += 2;
+    } else {
+      score += 1;
+    }
+    
+    return Math.min(score, 5);
+  };
+
+  // Filtrar usuarios disponibles (no asignados)
+  const usuariosDisponibles = usuarios.filter((u: any) => {
+    if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
+    
+    const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                         u.email.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    if (!matchesSearch) return false;
+    
+    switch (filterBy) {
+      case 'compatible':
+        return calcularCompatibilidad(u) >= 4;
+      case 'beginner':
+        return u.experiencia === 'principiante' || u.experiencia === 'novato';
+      case 'advanced':
+        return u.experiencia === 'avanzado' || u.experiencia === 'experto';
+      default:
+        return true;
+    }
+  });
+
+  // Usuarios actualmente asignados con filtro
+  const usuariosConRutina = usuarios.filter((u: any) => 
+    usuariosAsignados.includes(u.id) &&
+    (u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
+     u.email.toLowerCase().includes(searchTerm.toLowerCase()))
+  );
+
+  const handleAssign = async () => {
+    if (selectedUsers.length === 0) {
+      toast({
+        title: "Selección requerida",
+        description: "Por favor selecciona al menos un usuario",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      await onAssign(selectedUsers);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleUnassign = async () => {
+    if (selectedUsers.length === 0) {
+      toast({
+        title: "Selección requerida", 
+        description: "Por favor selecciona al menos un usuario",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setIsProcessing(true);
+    try {
+      await onUnassign(selectedUsers);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const getObjectiveIcon = (objetivo: string) => {
+    switch (objetivo) {
+      case 'perdida_peso': return '🔥';
+      case 'hipertrofia': return '💪';
+      case 'fuerza': return '⚡';
+      case 'resistencia': return '🏃';
+      default: return '🎯';
+    }
+  };
+
+  const getActivityColor = (nivel: string) => {
+    switch (nivel) {
+      case 'bajo': return 'bg-gray-100 text-gray-700';
+      case 'medio': return 'bg-blue-100 text-blue-700';
+      case 'alto': return 'bg-green-100 text-green-700';
+      case 'muy_activo': return 'bg-purple-100 text-purple-700';
+      default: return 'bg-gray-100 text-gray-500';
+    }
+  };
+
+  return (
+    <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-blue-50 overflow-hidden">
+      {/* Header */}
+      <div className="bg-gradient-to-br from-green-600 via-blue-700 to-teal-800 p-3 pt-6 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+        <div className="absolute inset-0">
+          <div className="absolute top-0 right-0 w-16 h-16 sm:w-32 sm:h-32 bg-gradient-to-br from-white/15 to-transparent rounded-full blur-2xl sm:blur-3xl transform translate-x-4 sm:translate-x-8 -translate-y-4 sm:-translate-y-8"></div>
+          <div className="absolute bottom-0 left-0 w-12 h-12 sm:w-24 sm:h-24 bg-gradient-to-tr from-cyan-400/20 to-transparent rounded-full blur-xl sm:blur-2xl transform -translate-x-2 sm:-translate-x-4 translate-y-2 sm:translate-y-4"></div>
+        </div>
+
+        <div className="relative z-10">
+          <div className="flex items-start justify-between mb-3 sm:mb-6">
+            <div className="flex items-start gap-2 sm:gap-4 flex-1 min-w-0">
+              <div className="w-8 h-8 sm:w-16 sm:h-16 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-3xl flex items-center justify-center flex-shrink-0 shadow-lg border border-white/20">
+                <Dumbbell className="h-4 w-4 sm:h-8 sm:w-8 text-white drop-shadow-lg" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-lg sm:text-2xl font-bold mb-1 sm:mb-3 leading-tight bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
+                  Gestión de Asignaciones
+                </h3>
+                <div className="bg-gradient-to-r from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl p-2 sm:p-3 border border-white/20">
+                  <p className="text-white/95 text-xs sm:text-sm font-medium leading-tight mb-1 truncate">
+                    "{selectedRoutine?.nombre}"
+                  </p>
+                  <p className="text-white/80 text-xs leading-relaxed line-clamp-1 sm:line-clamp-2">
+                    {selectedRoutine?.descripcion || "Rutina de entrenamiento personalizada"}
+                  </p>
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-white/15 to-white/5 backdrop-blur hover:from-white/25 hover:to-white/10 rounded-lg sm:rounded-2xl flex items-center justify-center transition-all duration-300 flex-shrink-0 border border-white/20 shadow-lg hover:scale-105"
+            >
+              <X className="w-4 h-4 sm:w-6 sm:h-6 text-white drop-shadow" />
+            </button>
+          </div>
+
+          {/* Estadísticas */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-6 h-6 sm:w-10 sm:h-10 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                <Target className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
+              </div>
+              <div className="text-lg sm:text-2xl font-bold text-white mb-0 sm:mb-1">{selectedRoutine?.tiempoEstimado}</div>
+              <div className="text-white/80 text-xs font-medium">min/día</div>
+            </div>
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-6 h-6 sm:w-10 sm:h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                <Calendar className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
+              </div>
+              <div className="text-lg sm:text-2xl font-bold text-white mb-0 sm:mb-1">{selectedRoutine?.duracionDias || 7}</div>
+              <div className="text-white/80 text-xs font-medium">Días totales</div>
+            </div>
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-6 h-6 sm:w-10 sm:h-10 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                <CheckCircle className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
+              </div>
+              <div className="text-lg sm:text-2xl font-bold text-white mb-0 sm:mb-1">{usuariosAsignados.length}</div>
+              <div className="text-white/80 text-xs font-medium">Asignados</div>
+            </div>
+            <div className="bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl p-2 sm:p-4 text-center border border-white/20 shadow-lg">
+              <div className="w-6 h-6 sm:w-10 sm:h-10 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg sm:rounded-xl flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                <Users className="h-3 w-3 sm:h-5 sm:w-5 text-white" />
+              </div>
+              <div className="text-lg sm:text-2xl font-bold text-white mb-0 sm:mb-1">{usuariosDisponibles.length}</div>
+              <div className="text-white/80 text-xs font-medium">Disponibles</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Navegación por pestañas */}
+      <div className="bg-white border-b border-gray-100 px-3 sm:px-6 shadow-sm flex-shrink-0">
+        <div className="flex relative">
+          <div 
+            className={`absolute bottom-0 h-1 bg-gradient-to-r from-green-500 to-blue-500 transition-all duration-300 ease-out rounded-full ${
+              activeTab === 'assign' ? 'left-0 w-1/2' : 'left-1/2 w-1/2'
+            }`}
+          />
+          
+          <button
+            onClick={() => {
+              setActiveTab('assign');
+              setSelectedUsers([]);
+              setSearchTerm('');
+              setFilterBy('all');
+            }}
+            className={`flex-1 py-3 sm:py-5 px-2 sm:px-6 text-xs sm:text-sm font-semibold transition-all duration-300 relative overflow-hidden group touch-manipulation ${
+              activeTab === 'assign'
+                ? 'text-green-600 bg-gradient-to-b from-green-50 to-white'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
+            }`}
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-3 relative z-10">
+              <div className={`w-6 h-6 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-300 ${
+                activeTab === 'assign'
+                  ? 'bg-gradient-to-br from-green-500 to-blue-500 text-white shadow-lg scale-110'
+                  : 'bg-gray-100 text-gray-500 group-hover:bg-green-100 group-hover:text-green-600'
+              }`}>
+                <Plus className="h-3 w-3 sm:h-5 sm:w-5" />
+              </div>
+              <div className="text-center sm:text-left">
+                <div className="font-bold text-xs sm:text-sm">Asignar</div>
+                <div className={`text-xs mt-0.5 ${
+                  activeTab === 'assign' ? 'text-green-500' : 'text-gray-400'
+                }`}>
+                  {usuariosDisponibles.length} disponibles
+                </div>
+              </div>
+            </div>
+          </button>
+          
+          <button
+            onClick={() => {
+              setActiveTab('manage');
+              setSelectedUsers([]);
+              setSearchTerm('');
+              setFilterBy('all');
+            }}
+            className={`flex-1 py-3 sm:py-5 px-2 sm:px-6 text-xs sm:text-sm font-semibold transition-all duration-300 relative overflow-hidden group touch-manipulation ${
+              activeTab === 'manage'
+                ? 'text-purple-600 bg-gradient-to-b from-purple-50 to-white'
+                : 'text-gray-600 hover:text-gray-800 hover:bg-gray-50'
+            }`}
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-3 relative z-10">
+              <div className={`w-6 h-6 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-300 ${
+                activeTab === 'manage'
+                  ? 'bg-gradient-to-br from-purple-500 to-pink-500 text-white shadow-lg scale-110'
+                  : 'bg-gray-100 text-gray-500 group-hover:bg-purple-100 group-hover:text-purple-600'
+              }`}>
+                <Users className="h-3 w-3 sm:h-5 sm:w-5" />
+              </div>
+              <div className="text-center sm:text-left">
+                <div className="font-bold text-xs sm:text-sm">Gestionar</div>
+                <div className={`text-xs mt-0.5 ${
+                  activeTab === 'manage' ? 'text-purple-500' : 'text-gray-400'
+                }`}>
+                  {usuariosConRutina.length} asignados
+                </div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      {/* Contenido principal */}
+      <div className="flex-1 overflow-hidden">
+        <div className="h-full p-3 sm:p-6">
+          {/* Barra de búsqueda y filtros */}
+          <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6">
+            <div className="flex-1 relative">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+              <Input
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Buscar por nombre o email..."
+                className="pl-10 h-10 sm:h-12 border-2 border-gray-200 focus:border-blue-400 rounded-xl"
+              />
+            </div>
+            
+            <Select value={filterBy} onValueChange={(value: any) => setFilterBy(value)}>
+              <SelectTrigger className="w-full sm:w-48 h-10 sm:h-12 border-2 border-gray-200 rounded-xl">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todos los usuarios</SelectItem>
+                <SelectItem value="compatible">Compatibles</SelectItem>
+                <SelectItem value="beginner">Principiantes</SelectItem>
+                <SelectItem value="advanced">Avanzados</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Lista de usuarios */}
+          <div className="flex-1 overflow-y-auto">
+            {activeTab === 'assign' ? (
+              <div className="space-y-3">
+                {usuariosDisponibles.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Users className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-500 mb-2">
+                      {searchTerm ? 'No se encontraron usuarios' : 'No hay usuarios disponibles'}
+                    </h3>
+                    <p className="text-gray-400">
+                      {searchTerm ? 'Prueba con otros términos de búsqueda' : 'Todos los usuarios ya tienen esta rutina asignada'}
+                    </p>
+                  </div>
+                ) : (
+                  usuariosDisponibles.map((usuario: any) => {
+                    const compatibility = calcularCompatibilidad(usuario);
+                    const isSelected = selectedUsers.includes(usuario.id);
+                    
+                    return (
+                      <div
+                        key={usuario.id}
+                        onClick={() => {
+                          if (isSelected) {
+                            setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
+                          } else {
+                            setSelectedUsers([...selectedUsers, usuario.id]);
+                          }
+                        }}
+                        className={`bg-white rounded-xl border-2 p-4 cursor-pointer transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1 ${
+                          isSelected
+                            ? 'border-green-400 bg-gradient-to-r from-green-50 to-blue-50 shadow-md'
+                            : 'border-gray-200 hover:border-green-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
+                            isSelected
+                              ? 'bg-green-500 border-green-500'
+                              : 'border-gray-300 hover:border-green-400'
+                          }`} />
+                          
+                          <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg ${
+                            isSelected
+                              ? 'bg-gradient-to-br from-green-500 to-blue-500'
+                              : 'bg-gradient-to-br from-gray-400 to-gray-600'
+                          }`}>
+                            {usuario.nombre.charAt(0).toUpperCase()}
+                          </div>
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between mb-2">
+                              <div>
+                                <h4 className="font-semibold text-gray-900 truncate">{usuario.nombre}</h4>
+                                <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
+                              </div>
+                              
+                              <div className="flex items-center gap-1">
+                                {Array.from({ length: 5 }, (_, i) => (
+                                  <div
+                                    key={i}
+                                    className={`w-2 h-2 rounded-full ${
+                                      i < compatibility ? 'bg-green-400' : 'bg-gray-200'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                            
+                            <div className="flex flex-wrap gap-2">
+                              <Badge variant="outline" className="text-xs">
+                                {getObjectiveIcon(usuario.objetivo)} {usuario.objetivo}
+                              </Badge>
+                              <Badge variant="outline" className="text-xs">
+                                {usuario.experiencia}
+                              </Badge>
+                              <Badge variant="outline" className={`text-xs ${getActivityColor(usuario.nivelActividad)}`}>
+                                {usuario.nivelActividad}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {usuariosConRutina.length === 0 ? (
+                  <div className="text-center py-12">
+                    <CheckCircle className="h-12 w-12 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-500 mb-2">
+                      No hay usuarios asignados
+                    </h3>
+                    <p className="text-gray-400">
+                      Esta rutina aún no ha sido asignada a ningún usuario
+                    </p>
+                  </div>
+                ) : (
+                  usuariosConRutina.map((usuario: any) => {
+                    const isSelected = selectedUsers.includes(usuario.id);
+                    
+                    return (
+                      <div
+                        key={usuario.id}
+                        onClick={() => {
+                          if (isSelected) {
+                            setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
+                          } else {
+                            setSelectedUsers([...selectedUsers, usuario.id]);
+                          }
+                        }}
+                        className={`bg-white rounded-xl border-2 p-4 cursor-pointer transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1 ${
+                          isSelected
+                            ? 'border-red-400 bg-gradient-to-r from-red-50 to-pink-50 shadow-md'
+                            : 'border-gray-200 hover:border-red-300'
+                        }`}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
+                            isSelected
+                              ? 'bg-red-500 border-red-500'
+                              : 'border-gray-300 hover:border-red-400'
+                          }`} />
+                          
+                          <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg ${
+                            isSelected
+                              ? 'bg-gradient-to-br from-red-500 to-pink-500'
+                              : 'bg-gradient-to-br from-green-500 to-blue-500'
+                          }`}>
+                            {usuario.nombre.charAt(0).toUpperCase()}
+                          </div>
+                          
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between mb-2">
+                              <div>
+                                <h4 className="font-semibold text-gray-900 truncate">{usuario.nombre}</h4>
+                                <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
+                              </div>
+                              
+                              <Badge className="bg-green-100 text-green-700">
+                                Asignado
+                              </Badge>
+                            </div>
+                            
+                            <div className="flex flex-wrap gap-2">
+                              <Badge variant="outline" className="text-xs">
+                                {getObjectiveIcon(usuario.objetivo)} {usuario.objetivo}
+                              </Badge>
+                              <Badge variant="outline" className="text-xs">
+                                {usuario.experiencia}
+                              </Badge>
+                              <Badge variant="outline" className={`text-xs ${getActivityColor(usuario.nivelActividad)}`}>
+                                {usuario.nivelActividad}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer con botones de acción */}
+      <div className="bg-white border-t border-gray-100 p-3 sm:p-6 flex-shrink-0">
+        {selectedUsers.length > 0 && (
+          <div className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-xl p-3 sm:p-4 mb-4 border border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-lg flex items-center justify-center">
+                  <CheckCircle className="h-4 w-4 text-white" />
+                </div>
+                <div>
+                  <p className="font-semibold text-gray-900">
+                    {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''} seleccionado{selectedUsers.length !== 1 ? 's' : ''}
+                  </p>
+                  <p className="text-sm text-gray-600">
+                    {activeTab === 'assign' ? 'Listos para asignar' : 'Listos para desasignar'}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setSelectedUsers([])}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button
+            variant="outline"
+            className="flex-1 h-12 border-2"
+            onClick={onClose}
+          >
+            Cancelar
+          </Button>
+          
+          {activeTab === 'assign' ? (
+            <Button
+              onClick={handleAssign}
+              disabled={selectedUsers.length === 0 || isProcessing}
+              className="flex-1 h-12 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+            >
+              {isProcessing ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Asignando...
+                </div>
+              ) : (
+                <>
+                  <Plus className="w-4 h-4 mr-2" />
+                  Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
+                </>
+              )}
+            </Button>
+          ) : (
+            <Button
+              onClick={handleUnassign}
+              disabled={selectedUsers.length === 0 || isProcessing}
+              className="flex-1 h-12 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700"
+            >
+              {isProcessing ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Desasignando...
+                </div>
+              ) : (
+                <>
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Desasignar de {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
+                </>
+              )}
+            </Button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 }
 
 // Componente para vista de calendario semanal
@@ -826,6 +1397,40 @@ export default function TrainerRoutines() {
     },
     onError: () => {
       toast({ title: "Error al asignar rutina", variant: "destructive" });
+    }
+  });
+
+  const unassignRutinaMutation = useMutation({
+    mutationFn: async (userIds: number[]) => {
+      if (!selectedRoutine) throw new Error("No hay rutina seleccionada");
+      
+      const promises = userIds.map(usuarioId =>
+        fetch("/api/rutinas/desasignar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            usuarioId,
+            rutinaId: selectedRoutine.id
+          }),
+          credentials: "include"
+        }).then(res => {
+          if (!res.ok) throw new Error("Error al desasignar rutina");
+          return res.json();
+        })
+      );
+      return Promise.all(promises);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas/asignaciones"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+      toast({ 
+        title: "Rutina desasignada exitosamente", 
+        description: `Rutina desasignada de ${variables.length} usuario(s)`
+      });
+      setSelectedUsers([]);
+    },
+    onError: () => {
+      toast({ title: "Error al desasignar rutina", variant: "destructive" });
     }
   });
 
@@ -2867,92 +3472,32 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
 
-        {/* Dialog para asignar rutina */}
+        {/* Dialog profesional para asignación de rutinas */}
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Asignar Rutina: {selectedRoutine?.nombre}</DialogTitle>
-            </DialogHeader>
-            
-            <div className="space-y-4">
-              <p className="text-gray-600">Selecciona los usuarios a los que deseas asignar esta rutina:</p>
-              
-              <div className="grid gap-3 max-h-96 overflow-y-auto">
-                {usuariosLoading ? (
-                  <div className="text-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                    <p className="text-gray-600 mt-2">Cargando usuarios...</p>
-                  </div>
-                ) : (usuarios as any[]).filter((u: any) => u.rol === "usuario").length === 0 ? (
-                  <div className="text-center py-8">
-                    <User className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                    <p className="text-gray-600">No hay usuarios disponibles</p>
-                  </div>
-                ) : (
-                  (usuarios as any[])
-                    .filter((u: any) => u.rol === "usuario")
-                    .map((usuario: any) => (
-                      <Card key={usuario.id} className="p-4">
-                        <div className="flex items-center gap-4">
-                          <Checkbox
-                            checked={selectedUsers.includes(usuario.id)}
-                            onCheckedChange={(checked) => {
-                              if (checked) {
-                                setSelectedUsers([...selectedUsers, usuario.id]);
-                              } else {
-                                setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
-                              }
-                            }}
-                          />
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center text-white font-bold">
-                            {usuario.nombre.charAt(0).toUpperCase()}
-                          </div>
-                          <div className="flex-1">
-                            <h3 className="font-medium">{usuario.nombre}</h3>
-                            <p className="text-sm text-gray-600">{usuario.email}</p>
-                          </div>
-                        </div>
-                      </Card>
-                    ))
-                )}
-              </div>
-
-              <div className="flex gap-3 pt-4 border-t">
-                <Button
-                  onClick={() => {
-                    if (selectedRoutine && selectedUsers.length > 0) {
-                      assignRutinaMutation.mutate({
-                        rutinaId: selectedRoutine.id,
-                        usuarioIds: selectedUsers
-                      });
-                    }
-                  }}
-                  disabled={selectedUsers.length === 0 || assignRutinaMutation.isPending}
-                  className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
-                >
-                  {assignRutinaMutation.isPending ? (
-                    <div className="flex items-center gap-2">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                      Asignando...
-                    </div>
-                  ) : (
-                    <>
-                      <CheckCircle2 className="w-4 h-4 mr-2" />
-                      Asignar a {selectedUsers.length} usuarios
-                    </>
-                  )}
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    setShowAssignDialog(false);
-                    setSelectedUsers([]);
-                  }}
-                >
-                  Cancelar
-                </Button>
-              </div>
-            </div>
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-4xl sm:h-auto sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-2xl m-0" hideCloseButton={true}>
+            <ProfessionalRoutineAssignmentModal 
+              selectedRoutine={selectedRoutine}
+              usuarios={usuarios || []}
+              asignaciones={asignaciones || []}
+              selectedUsers={selectedUsers}
+              setSelectedUsers={setSelectedUsers}
+              onClose={() => {
+                setShowAssignDialog(false);
+                setSelectedUsers([]);
+                setSelectedRoutine(null);
+              }}
+              onAssign={async (userIds) => {
+                if (!selectedRoutine) return;
+                
+                await assignRutinaMutation.mutateAsync({
+                  rutinaId: selectedRoutine.id,
+                  usuarioIds: userIds
+                });
+              }}
+              onUnassign={async (userIds) => {
+                await unassignRutinaMutation.mutateAsync(userIds);
+              }}
+            />
           </DialogContent>
         </Dialog>
 
