@@ -2027,6 +2027,7 @@ export default function TrainerRoutines() {
                                   return;
                                 } else {
                                   console.log("Video válido, configurando en formulario:", file);
+                                  console.log("Duración del video:", video.duration);
                                   ejercicioForm.setValue('mediaFile', file);
                                   ejercicioForm.setValue('mediaType', 'video');
                                   ejercicioForm.setValue('videoDuration', video.duration);
