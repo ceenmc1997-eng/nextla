@@ -277,9 +277,9 @@ export default function TrainerRoutines() {
       
       <main className="container mx-auto px-4 py-6 pb-20">
         <div className="max-w-7xl mx-auto">
-          {/* Professional Header */}
-          <div className="mb-6">
-            <div className="flex items-center justify-between mb-6">
+          {/* Simple Header */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
                   E
@@ -297,42 +297,6 @@ export default function TrainerRoutines() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
               </Button>
-            </div>
-
-            {/* Main Stats Card */}
-            <div className="bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 rounded-3xl p-6 text-white mb-6">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                  <Dumbbell className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h2 className="text-xl font-bold">Gestión de Entrenamientos</h2>
-                  <p className="text-blue-100">Ejercicios, rutinas y asignaciones</p>
-                </div>
-              </div>
-
-              {/* Stats Grid */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
-                  <div className="text-3xl font-bold mb-1">{Array.isArray(ejercicios) ? ejercicios.length : 0}</div>
-                  <div className="text-blue-100 text-sm">Ejercicios</div>
-                </div>
-
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
-                  <div className="text-3xl font-bold mb-1">0</div>
-                  <div className="text-blue-100 text-sm">Rutinas</div>
-                </div>
-
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
-                  <div className="text-3xl font-bold mb-1">0</div>
-                  <div className="text-blue-100 text-sm">Asignadas</div>
-                </div>
-
-                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
-                  <div className="text-3xl font-bold mb-1">0</div>
-                  <div className="text-blue-100 text-sm">Usuarios</div>
-                </div>
-              </div>
             </div>
           </div>
 
