@@ -726,53 +726,129 @@ export function ExerciseModal({
             <Form {...form}>
               <form onSubmit={form.handleSubmit(handleFormSubmit)} className="h-full">
                 <Tabs value={activeTab} onValueChange={handleTabChange} className="h-full flex flex-col">
-                  {/* Enhanced Tab Navigation with professional mobile design */}
+                  {/* Enhanced Professional Tab Navigation with gym app styling */}
                   <div className="flex-shrink-0 mb-6 md:mb-8">
-                    <TabsList className="w-full h-auto p-2 bg-white/80 backdrop-blur-xl rounded-2xl md:rounded-3xl shadow-lg border border-gray-200/50 grid grid-cols-3 gap-2">
-                      {tabs.map((tab) => {
-                        const status = getTabStatus(tab.id);
-                        const IconComponent = tab.icon;
-                        const isActive = activeTab === tab.id;
+                    <div className="relative">
+                      {/* Background glow effect */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-indigo-600/20 rounded-3xl blur-xl opacity-60"></div>
+                      
+                      <TabsList className="relative w-full h-auto p-3 md:p-4 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 backdrop-blur-2xl rounded-2xl md:rounded-3xl shadow-2xl border border-gray-700/30 grid grid-cols-3 gap-3 md:gap-4">
+                        {tabs.map((tab, index) => {
+                          const status = getTabStatus(tab.id);
+                          const IconComponent = tab.icon;
+                          const isActive = activeTab === tab.id;
+                          const isCompleted = status === "complete";
 
-                        return (
-                          <TabsTrigger
-                            key={tab.id}
-                            value={tab.id}
-                            className={`
-                              flex flex-col items-center gap-2 p-3 md:p-4 rounded-xl md:rounded-2xl transition-all duration-300 touch-manipulation min-h-[80px] md:min-h-[100px] border-2 relative overflow-hidden
-                              ${isActive 
-                                ? 'bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 text-white border-transparent shadow-lg scale-[1.02] z-10' 
-                                : 'bg-white/90 text-gray-700 border-gray-200/60 hover:border-blue-300 hover:bg-blue-50/50 hover:scale-[1.01]'
-                              }
-                            `}
-                          >
-                            <div className="relative flex flex-col items-center gap-1.5 md:gap-2">
-                              <div className={`
-                                w-8 h-8 md:w-10 md:h-10 rounded-xl flex items-center justify-center transition-all duration-200
-                                ${isActive ? 'bg-white/20 text-white' : 'text-gray-600'}
-                              `}>
-                                <IconComponent className="w-4 h-4 md:w-5 md:h-5" />
+                          return (
+                            <TabsTrigger
+                              key={tab.id}
+                              value={tab.id}
+                              className={`
+                                relative flex flex-col items-center gap-3 md:gap-4 p-4 md:p-6 rounded-xl md:rounded-2xl transition-all duration-500 touch-manipulation min-h-[100px] md:min-h-[120px] border-2 overflow-hidden group
+                                ${isActive 
+                                  ? 'bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 text-white border-transparent shadow-2xl scale-[1.03] z-20 transform' 
+                                  : isCompleted
+                                    ? 'bg-gradient-to-br from-emerald-500/10 to-green-500/10 text-gray-100 border-emerald-500/30 hover:border-emerald-400/50 hover:bg-emerald-500/20 hover:scale-[1.02]'
+                                    : 'bg-gradient-to-br from-gray-800/50 to-gray-700/50 text-gray-300 border-gray-600/40 hover:border-blue-400/50 hover:bg-blue-500/10 hover:text-white hover:scale-[1.02]'
+                                }
+                              `}
+                            >
+                              {/* Animated background gradient for active state */}
+                              {isActive && (
+                                <>
+                                  <div className="absolute inset-0 bg-gradient-to-br from-blue-400 via-indigo-500 to-purple-500 opacity-90 animate-pulse"></div>
+                                  <div className="absolute inset-0 bg-gradient-to-br from-transparent via-white/10 to-transparent animate-[shimmer_2s_infinite]"></div>
+                                </>
+                              )}
+
+                              {/* Content container */}
+                              <div className="relative z-10 flex flex-col items-center gap-2 md:gap-3">
+                                {/* Icon container with enhanced styling */}
+                                <div className={`
+                                  relative w-12 h-12 md:w-14 md:h-14 rounded-2xl flex items-center justify-center transition-all duration-300 shadow-lg
+                                  ${isActive 
+                                    ? 'bg-white/20 text-white backdrop-blur-sm border border-white/30' 
+                                    : isCompleted
+                                      ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                      : 'bg-gray-700/50 text-gray-400 border border-gray-600/30 group-hover:bg-blue-500/20 group-hover:text-blue-400 group-hover:border-blue-500/30'
+                                  }
+                                `}>
+                                  <IconComponent className="w-6 h-6 md:w-7 md:h-7 transition-transform duration-300 group-hover:scale-110" />
+                                  
+                                  {/* Active state inner glow */}
+                                  {isActive && (
+                                    <div className="absolute inset-0 bg-white/10 rounded-2xl animate-pulse"></div>
+                                  )}
+                                </div>
+
+                                {/* Step number badge */}
+                                <div className={`
+                                  absolute -top-2 -left-2 w-6 h-6 md:w-7 md:h-7 rounded-full flex items-center justify-center text-xs md:text-sm font-bold transition-all duration-300
+                                  ${isActive 
+                                    ? 'bg-white text-blue-600 shadow-lg scale-110' 
+                                    : isCompleted
+                                      ? 'bg-emerald-500 text-white shadow-lg'
+                                      : 'bg-gray-600 text-gray-300 group-hover:bg-blue-500 group-hover:text-white'
+                                  }
+                                `}>
+                                  {isCompleted && !isActive ? (
+                                    <CheckCircle className="w-3 h-3 md:w-4 md:h-4" />
+                                  ) : (
+                                    <span>{index + 1}</span>
+                                  )}
+                                </div>
+
+                                {/* Label */}
+                                <span className={`
+                                  text-xs md:text-sm font-bold text-center leading-tight transition-all duration-300 tracking-wide
+                                  ${isActive 
+                                    ? 'text-white drop-shadow-sm' 
+                                    : isCompleted
+                                      ? 'text-emerald-400'
+                                      : 'text-gray-300 group-hover:text-white'
+                                  }
+                                `}>
+                                  {tab.label}
+                                </span>
+
+                                {/* Progress indicator line */}
+                                {index < tabs.length - 1 && (
+                                  <div className="absolute -right-4 md:-right-6 top-1/2 transform -translate-y-1/2 w-3 md:w-5 h-0.5 bg-gradient-to-r from-current to-transparent opacity-30"></div>
+                                )}
                               </div>
-                              <span className="text-xs md:text-sm font-semibold text-center leading-tight">
-                                {tab.label}
-                              </span>
-                              
-                              {/* Status indicators */}
+
+                              {/* Status indicators with enhanced styling */}
                               {status === "complete" && !isActive && (
-                                <div className="absolute -top-1 -right-1 w-4 h-4 md:w-5 md:h-5 bg-green-500 rounded-full flex items-center justify-center">
+                                <div className="absolute top-2 right-2 w-5 h-5 md:w-6 md:h-6 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center shadow-lg animate-bounce">
                                   <CheckCircle className="w-3 h-3 md:w-4 md:h-4 text-white" />
                                 </div>
                               )}
+                              
                               {status === "incomplete" && !isActive && (
-                                <div className="absolute -top-1 -right-1 w-4 h-4 md:w-5 md:h-5 bg-amber-500 rounded-full flex items-center justify-center">
+                                <div className="absolute top-2 right-2 w-5 h-5 md:w-6 md:h-6 bg-gradient-to-br from-amber-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg animate-pulse">
                                   <AlertCircle className="w-3 h-3 md:w-4 md:h-4 text-white" />
                                 </div>
                               )}
-                            </div>
-                          </TabsTrigger>
-                        );
-                      })}
-                    </TabsList>
+
+                              {/* Hover glow effect */}
+                              <div className="absolute inset-0 rounded-xl md:rounded-2xl bg-gradient-to-br from-blue-500/0 to-purple-500/0 group-hover:from-blue-500/10 group-hover:to-purple-500/10 transition-all duration-300 pointer-events-none"></div>
+                            </TabsTrigger>
+                          );
+                        })}
+                      </TabsList>
+
+                      {/* Progress bar at bottom */}
+                      <div className="absolute -bottom-2 left-3 right-3 h-1 bg-gray-700/50 rounded-full overflow-hidden">
+                        <div 
+                          className="h-full bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 rounded-full transition-all duration-500 shadow-lg"
+                          style={{
+                            width: `${((tabs.findIndex(tab => tab.id === activeTab) + 1) / tabs.length) * 100}%`
+                          }}
+                        >
+                          <div className="absolute inset-0 bg-white/20 animate-pulse rounded-full"></div>
+                        </div>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Tab Content */}

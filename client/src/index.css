@@ -1850,6 +1850,15 @@ button:focus {
   }
 }
 
+@keyframes shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 .exercise-modal-tab-trigger:hover:not([data-state="active"]) {
   background: rgba(249, 250, 251, 1) !important;
   color: rgb(75, 85, 99) !important;
