@@ -9,6 +9,11 @@ import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
 import { z } from "zod";
+import { fileURLToPath } from 'url';
+
+// For ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar autenticación
@@ -129,6 +134,144 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     next();
   };
+
+  // Configuración de multer para ejercicios
+  const exerciseStorage = multer.diskStorage({
+    destination: function (req, file, cb) {
+      const uploadPath = path.join(__dirname, '../uploads/exercises');
+      cb(null, uploadPath);
+    },
+    filename: function (req, file, cb) {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const extension = path.extname(file.originalname);
+      cb(null, `exercise-${uniqueSuffix}${extension}`);
+    }
+  });
+
+  const exerciseUpload = multer({ 
+    storage: exerciseStorage,
+    limits: {
+      fileSize: 100 * 1024 * 1024 // 100MB
+    },
+    fileFilter: (req, file, cb) => {
+      const allowedTypes = [
+        // Imágenes
+        'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic',
+        // Videos
+        'video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/quicktime',
+        'video/3gpp', 'video/3gpp2', 'video/x-msvideo', 'video/m4v'
+      ];
+
+      // También verificar por extensión
+      const extension = file.originalname.toLowerCase().split('.').pop();
+      const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'mp4', 'mov', 'avi', 'webm', '3gp', 'm4v'];
+
+      if (allowedTypes.includes(file.mimetype) || allowedExtensions.includes(extension || '')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Solo se permiten imágenes y videos'), false);
+      }
+    }
+  });
+
+  const storageMulter = multer.diskStorage({
+    destination: function (req, file, cb) {
+      const uploadPath = path.join(__dirname, '../uploads/chat');
+      cb(null, uploadPath);
+    },
+    filename: function (req, file, cb) {
+      // Generar nombre único con timestamp y número aleatorio
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const extension = path.extname(file.originalname);
+      cb(null, `chat-${uniqueSuffix}${extension}`);
+    }
+  });
+
+  const uploadMulter = multer({ 
+    storage: storageMulter,
+    limits: {
+      fileSize: 100 * 1024 * 1024 // 100MB
+    },
+    fileFilter: (req, file, cb) => {
+      // Permitir más tipos de archivo para compatibilidad móvil
+      const allowedTypes = [
+        // Imágenes
+        'image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/heic', 'image/heif',
+        // Videos
+        'video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/quicktime',
+        'video/3gpp', 'video/3gpp2', 'video/x-msvideo', 'video/m4v', 'video/mp4v-es',
+        // Audio
+        'audio/mpeg', 'audio/wav', 'audio/m4a', 'audio/webm', 'audio/ogg', 'audio/mp3',
+        // Documentos
+        'application/pdf', 'text/plain', 
+        'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+        'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      ];
+
+      // También verificar por extensión para archivos móviles
+      const extension = file.originalname.toLowerCase().split('.').pop();
+      const allowedExtensions = [
+        'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic', 'heif',
+        'mp4', 'mov', 'avi', 'webm', '3gp', 'm4v',
+        'mp3', 'wav', 'm4a', 'ogg',
+        'pdf', 'txt', 'doc', 'docx', 'xls', 'xlsx'
+      ];
+
+      if (allowedTypes.includes(file.mimetype) || allowedExtensions.includes(extension || '')) {
+        cb(null, true);
+      } else {
+        cb(new Error('Tipo de archivo no permitido'), false);
+      }
+    }
+  });
+
+  // File upload endpoint
+  app.post("/api/chat/upload", uploadMulter.single('file'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: "No se recibió ningún archivo" });
+      }
+
+      // Obtener la URL completa del archivo
+      const fileUrl = `/uploads/chat/${req.file.filename}`;
+
+      console.log("Archivo subido:", {
+        filename: req.file.filename,
+        originalname: req.file.originalname,
+        size: req.file.size,
+        mimetype: req.file.mimetype,
+        path: req.file.path,
+        url: fileUrl
+      });
+
+      // Determinar el tipo basado en el mimetype y extensión
+      let tipo = "documento";
+      const extension = req.file.originalname.toLowerCase().split('.').pop();
+
+      if (req.file.mimetype.startsWith("image/") || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'].includes(extension || '')) {
+        tipo = "imagen";
+      } else if (req.file.mimetype.startsWith("video/") || ['mp4', 'mov', 'avi', 'webm', '3gp', 'm4v'].includes(extension || '')) {
+        tipo = "video";
+      } else if (req.file.mimetype.startsWith("audio/") || ['mp3', 'wav', 'm4a', 'webm', 'ogg'].includes(extension || '')) {
+        tipo = "audio";
+      }
+
+      res.json({
+        url: fileUrl,
+        nombre: req.file.originalname,
+        tamaño: req.file.size,
+        tipo: tipo,
+        message: "Archivo subido exitosamente"
+      });
+
+    } catch (error) {
+      console.error("Error al subir archivo:", error);
+      res.status(500).json({ 
+        error: "Error interno del servidor",
+        details: error instanceof Error ? error.message : "Error desconocido"
+      });
+    }
+  });
 
 
 
@@ -604,1163 +747,4 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       res.status(201).json(nuevoMensaje);
-    } catch (error) {
-      console.error("Error iniciando conversación:", error);
-      res.status(500).json({ message: "Error al iniciar conversación" });
-    }
-  });
-
-  // Ruta para subir archivos al chat
-  app.post("/api/chat/upload", requireAuth, (req, res) => {
-    chatUpload.single('file')(req, res, (err) => {
-      if (err) {
-        console.error("Error en upload de archivo:", err.message);
-        return res.status(400).json({ 
-          message: err.message || "Error al subir archivo",
-          details: err.toString()
-        });
-      }
-
-      if (!req.file) {
-        return res.status(400).json({ message: "No se proporcionó archivo" });
-      }
-
-      console.log("Archivo subido exitosamente:", {
-        filename: req.file.filename,
-        originalname: req.file.originalname,
-        mimetype: req.file.mimetype,
-        size: req.file.size
-      });
-
-      const processAudioConversion = async () => {
-        let finalFileName = req.file!.filename;
-        let finalFilePath = `/uploads/chat/${req.file!.filename}`;
-        let tipo = 'archivo';
-
-        if (req.file!.mimetype.startsWith('image/')) {
-          tipo = 'imagen';
-        } else if (req.file!.mimetype.startsWith('video/')) {
-          tipo = 'video';
-        } else if (req.file!.mimetype.startsWith('audio/') || req.file!.originalname.includes('grabacion-')) {
-          tipo = 'audio';
-
-          // Convertir WebM a MP3 para mejor compatibilidad móvil
-          if (req.file!.mimetype === 'audio/webm' || req.file!.originalname.includes('.webm')) {
-            console.log("🔄 Convirtiendo archivo WebM a MP3 para compatibilidad móvil...");
-
-            try {
-              const inputPath = path.join(chatDir, req.file!.filename);
-              const mp3FileName = req.file!.filename.replace(/\.(webm|wav|ogg)$/i, '.mp3');
-              const outputPath = path.join(chatDir, mp3FileName);
-
-              await new Promise<void>((resolve, reject) => {
-                ffmpeg(inputPath)
-                  .toFormat('mp3')
-                  .audioBitrate(128)
-                  .audioCodec('libmp3lame')
-                  .on('end', () => {
-                    console.log("✅ Conversión a MP3 completada");
-                    // Eliminar archivo WebM original
-                    try {
-                      fs.unlinkSync(inputPath);
-                    } catch (unlinkError) {
-                      console.log("Archivo original ya eliminado o no encontrado");
-                    }
-                    resolve();
-                  })
-                  .on('error', (error) => {
-                    console.error("❌ Error en conversión a MP3:", error);
-                    reject(error);
-                  })
-                  .save(outputPath);
-              });
-
-              finalFileName = mp3FileName;
-              finalFilePath = `/uploads/chat/${mp3FileName}`;
-
-            } catch (conversionError) {
-              console.error("Error convirtiendo a MP3:", conversionError);
-              // Si falla la conversión, mantener el archivo original
-            }
-          }
-        } else if (req.file!.mimetype === 'application/pdf' || 
-                   req.file!.mimetype === 'text/plain' || 
-                   req.file!.mimetype === 'application/msword' || 
-                   req.file!.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' ||
-                   req.file!.mimetype === 'application/vnd.ms-excel' ||
-                   req.file!.mimetype === 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') {
-          tipo = 'documento';
-        }
-
-        // Detectar audio por extensión si el MIME type no es claro
-        const audioExtensions = /\.(mp3|wav|m4a|webm|ogg|aac|opus)$/i;
-        if (audioExtensions.test(req.file!.originalname)) {
-          tipo = 'audio';
-        }
-
-        const response = { 
-          url: finalFilePath,
-          tipo: tipo,
-          nombre: req.file!.originalname,
-          tamaño: req.file!.size
-        };
-
-        console.log("Enviando respuesta de upload:", response);
-        res.json(response);
-      };
-
-      processAudioConversion().catch(error => {
-        console.error("Error procesando archivo:", error);
-        res.status(500).json({ 
-          message: "Error al procesar archivo",
-          error: error instanceof Error ? error.message : String(error)
-        });
-      });
-    });
-  });
-
-  // Crear mensaje
-  app.post("/api/mensajes", requireAuth, async (req: any, res) => {
-    try {
-      const { conversacionId, destinatarioId, mensaje, tipo = "texto", archivoUrl, nombreArchivo, tamañoArchivo } = req.body;
-      const userId = req.user.id;
-
-      console.log("Creating message:", { conversacionId, destinatarioId, mensaje, tipo, userId });
-
-      if (!userId || !conversacionId || !destinatarioId) {
-        return res.status(400).json({ error: "Datos requeridos faltantes" });
-      }
-
-      if (!mensaje && !archivoUrl) {
-        return res.status(400).json({ error: "El mensaje debe contener texto o archivo" });
-      }
-
-      const nuevoMensaje = await storage.createMensaje({
-        conversacionId,
-        remitenteId: userId,
-        destinatarioId,
-        mensaje: mensaje || null,
-        tipo,
-        archivoUrl: archivoUrl || null,
-        nombreArchivo: nombreArchivo || null,
-        tamañoArchivo: tamañoArchivo || null
-      });
-
-      console.log("Message created:", nuevoMensaje);
-
-      // Crear notificación según el tipo de usuario
-      const remitente = await storage.getUser(userId);
-      const destinatario = await storage.getUser(destinatarioId);
-
-      if (remitente && destinatario) {
-        if (remitente.rol === "entrenador") {
-          // Entrenador enviando mensaje a usuario
-          await storage.createNotificacion({
-            usuarioId: destinatarioId,
-            tipo: "mensaje_entrenador",
-            titulo: "Nuevo mensaje de tu entrenador",
-            mensaje: `${remitente.nombre} te ha enviado un nuevo mensaje`,
-            leida: false,
-            accionUrl: `/coach?conversation=${conversacionId}`
-          });
-        } else if (destinatario.rol === "entrenador") {
-          // Usuario enviando mensaje a entrenador
-          await storage.createNotificacion({
-            usuarioId: destinatarioId,
-            tipo: "mensaje_usuario",
-            titulo: "Nuevo mensaje de cliente",
-            mensaje: `${remitente.nombre} te ha enviado un nuevo mensaje`,
-            leida: false,
-            accionUrl: `/coach?conversation=${conversacionId}`
-          });
-        }
-      }
-
-      // Notificar via WebSocket al destinatario
-      if (clients.has(destinatarioId)) {
-        const clientWs = clients.get(destinatarioId);
-        if (destinatarioWs && destinatarioWs.readyState === WebSocket.OPEN) {
-          console.log(`Enviando notificación WebSocket al destinatario ${destinatarioId}`);
-          clientWs.send(JSON.stringify({
-            type: "new_message",
-            mensaje: nuevoMensaje,
-            conversacion: conversacionId
-          }));
-        }
-      } else {
-        console.log(`Destinatario ${destinatarioId} no está conectado via WebSocket`);
-      }
-
-      // Notificar via WebSocket al remitente para confirmar
-      if (clients.has(userId)) {
-        const clientWs = clients.get(userId);
-        if (clientWs && clientWs.readyState === WebSocket.OPEN) {
-          clientWs.send(JSON.stringify({
-            type: "message_sent",
-            mensaje: nuevoMensaje
-          }));
-        }
-      }
-
-      res.status(201).json(nuevoMensaje);
-    } catch (error) {
-      console.error("Error creating message:", error);
-      res.status(500).json({ error: "Error interno del servidor" });
-    }
-  });
-
-  // Ruta para marcar mensajes como leídos
-  app.put("/api/mensajes/:conversacionId/leer", requireAuth, async (req, res) => {
-    try {
-      const conversacionId = req.params.conversacionId;
-      await storage.marcarMensajesComoLeidos(conversacionId, req.user.id);
-      res.json({ message: "Mensajes marcados como leídos" });
-    } catch (error) {
-      res.status(500).json({ message: "Error al marcar mensajes como leídos" });
-    }
-  });
-
-  // Ruta para completar registro extendido
-  app.put("/api/user/complete-registration", requireAuth, async (req, res) => {
-    try {
-      const userData = {
-        ...req.body,
-        registroCompleto: true
-      };
-      const updatedUser = await storage.updateUser(req.user.id, userData);
-      res.json(updatedUser);
-    } catch (error) {
-      res.status(500).json({ message: "Error al completar registro" });
-    }
-  });
-
-  // Ruta para obtener usuarios (solo entrenadores)
-  app.get("/api/usuarios", requireTrainer, async (req, res) => {
-    try {
-      const usuarios = await storage.getUsuarios();
-      res.json(usuarios);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener usuarios" });
-    }
-  });
-
-  // Endpoint para obtener estadísticas del entrenador
-  app.get("/api/trainer/stats", requireAuth, async (req, res) => {
-    try {
-      if (req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-
-      // Usar funciones existentes en lugar de las que no existen
-      const usuarios = await storage.getUsuarios();
-      const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
-
-      // Contar rutinas y dietas
-      let rutinasCount = 0;
-      let dietasCount = 0;
-
-      try {
-        const rutinas = await storage.getRutinas();
-        rutinasCount = rutinas.length;
-      } catch (error) {
-        console.log("No se pudieron obtener rutinas:", error);
-      }
-
-      // Contar mensajes no leídos totales
-      let mensajesNoLeidos = 0;
-      try {
-        const unreadCounts = await storage.getMensajesNoLeidosTodos(req.user.id);
-        mensajesNoLeidos = unreadCounts.reduce((total, user) => total + user.unreadCount, 0);
-      } catch (error) {
-        console.log("No se pudieron obtener mensajes no leídos:", error);
-      }
-
-      const stats = {
-        rutinasCreadas: rutinasCount,
-        dietasCreadas: dietasCount,
-        mensajesHoy: mensajesNoLeidos,
-        clientesActivos: usuarios.filter(u => u.registroCompleto && u.rol === 'usuario').length
-      };
-
-      res.json(stats);
-    } catch (error) {
-      console.error("Error getting trainer stats:", error);
-      res.status(500).json({ message: "Error al obtener estadísticas del entrenador" });
-    }
-  });
-
-  // Ruta para obtener estadísticas del dashboard
-  app.get("/api/dashboard/stats/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      if (req.user.id !== userId && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-      const stats = await storage.getDashboardStats(userId);
-      res.json(stats);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener estadísticas" });
-    }
-  });
-
-  // Ruta para obtener estadísticas del dashboard sin parámetro (usa el usuario autenticado)
-  app.get("/api/dashboard/stats", requireAuth, async (req, res) => {
-    try {
-      const stats = await storage.getDashboardStats(req.user.id);
-      res.json(stats);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener estadísticas" });
-    }
-  });
-
-  // Ruta para obtener sesiones de login de la semana
-  app.get("/api/sesiones/semana/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      if (req.user.id !== userId && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-      const sesiones = await storage.getSesionesUsuarioSemana(userId);
-      res.json(sesiones);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener sesiones" });
-    }
-  });
-
-  // Ruta para obtener eventos del calendario
-  app.get("/api/calendario/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      if (req.user.id !== userId && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-      const { fecha } = req.query;
-      const eventos = await storage.getEventosCalendario(userId, fecha as string);
-      res.json(eventos);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener eventos del calendario" });
-    }
-  });
-
-  // Ruta para obtener eventos del calendario sin parámetro (usa el usuario autenticado)
-  app.get("/api/calendario", requireAuth, async (req, res) => {
-    try {
-      const { fecha } = req.query;
-      const eventos = await storage.getEventosCalendario(req.user.id, fecha as string);
-      res.json(eventos);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener eventos del calendario" });
-    }
-  });
-
-  // Routine functionality removed - nutrition-only focus
-
-  // Authentication route modification to track session and active days
-  app.post("/api/auth/login", async (req: any, res) => {
-    const { email, password } = req.body;
-
-    try {
-      const user = await storage.authenticateUser(email, password);
-      if (!user) {
-        return res.status(401).json({ message: "Credenciales inválidas" });
-      }
-
-      req.login(user, async (err: any) => {
-        if (err) {
-          console.error("Login error:", err);
-          return res.status(500).json({ message: "Error al iniciar sesión" });
-        }
-
-        // Crear notificación de login
-        await storage.createNotificacion({
-          usuarioId: user.id,
-          tipo: "login",
-          titulo: "¡Bienvenido de vuelta!",
-          mensaje: "Has iniciado sesión exitosamente en tu cuenta",
-          leida: false
-        });
-
-        // Registrar sesión de usuario
-        await storage.registrarSesionUsuario(user.id);
-
-        // Programar marcar día activo después de 1 minuto
-        setTimeout(async () => {
-          try {
-            await storage.marcarDiaActivo(user.id);
-            console.log(`Día marcado como activo para usuario ${user.id}`);
-          } catch (error) {
-            console.error(`Error marcando día activo para usuario ${user.id}:`, error);
-          }
-        }, 60000); // 60 segundos
-
-        console.log(`Authentication successful for user: ${email}`);
-        res.json({ id: user.id, email: user.email, nombre: user.nombre, rol: user.rol, planMembresia: user.planMembresia, registroCompleto: user.registroCompleto });
-      });
-    } catch (error) {
-      console.error("Authentication error:", error);
-      res.status(500).json({ message: "Error al autenticar usuario" });
-    }
-  });
-
-  const httpServer = createServer(app);
-
-  // Configurar WebSocket para chat en tiempo real
-  const wss = new WebSocketServer({ server: httpServer, path: "/ws" });
-
-  const clients = new Map<number, WebSocket>();
-  const userStatus = new Map<number, { online: boolean; lastSeen: Date }>();
-
-  wss.on("connection", (ws, req) => {
-    let userId: number | null = null;
-
-    ws.on("message", async (data) => {
-      try {
-        const message = JSON.parse(data.toString());
-
-        if (message.type === "authenticate") {
-          userId = message.userId;
-          clients.set(userId, ws);
-          userStatus.set(userId, { online: true, lastSeen: new Date() });
-          console.log(`Usuario ${userId} conectado al chat`);
-
-          // Notificar a otros usuarios que este usuario está online
-          broadcastUserStatus(userId, true);
-        }
-
-        if (message.type === "chat_message" && userId) {
-          // Solo notificar sobre mensaje existente, no crear uno nuevo
-          const destinatarioWs = clients.get(message.destinatarioId);
-          if (destinatarioWs && destinatarioWs.readyState === WebSocket.OPEN) {
-            destinatarioWs.send(JSON.stringify({
-              type: "new_message",
-              mensaje: message.mensaje
-            }));
-          }
-
-          // Confirmar recepción al remitente
-          if (ws.readyState === WebSocket.OPEN) {
-            ws.send(JSON.stringify({
-              type: "message_received",
-              conversacionId: message.conversacionId
-            }));
-          }
-        }
-      } catch (error) {
-        console.error("Error procesando mensaje WebSocket:", error);
-      }
-    });
-
-    ws.on("close", () => {
-      if (userId) {
-        clients.delete(userId);
-        userStatus.set(userId, { online: false, lastSeen: new Date() });
-        console.log(`Usuario ${userId} desconectado del chat`);
-
-        // Notificar a otros usuarios que este usuario está offline
-        broadcastUserStatus(userId, false);
-      }
-    });
-  });
-
-  // Función para notificar cambios de estado de usuario
-  function broadcastUserStatus(userId: number, online: boolean) {
-    const statusMessage = {
-      type: "user_status_change",
-      userId: userId,
-      online: online,
-      lastSeen: userStatus.get(userId)?.lastSeen
-    };
-
-    clients.forEach((ws, clientUserId) => {
-      if (clientUserId !== userId && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify(statusMessage));
-      }
-    });
-  }
-
-  // Ruta para obtener estado de usuario
-  app.get("/api/user/status/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      const status = userStatus.get(userId) || { online: false, lastSeen: null };
-      res.json(status);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener estado del usuario" });
-    }
-  });
-
-  // Rutas de notificaciones
-  app.get("/api/notificaciones", requireAuth, async (req, res) => {
-    try {
-      if (!req.user) {
-        return res.status(401).json({ message: "Usuario no autenticado" });
-      }
-      const notificaciones = await storage.getNotificaciones(req.user.id);
-      res.json(notificaciones);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener notificaciones" });
-    }
-  });
-
-  app.post("/api/notificaciones", requireAuth, async (req, res) => {
-    try {
-      if (!req.user) {
-        return res.status(401).json({ message: "Usuario no autenticado" });
-      }
-      const notificacion = await storage.createNotificacion(req.body);
-      res.json(notificacion);
-    } catch (error) {
-      res.status(500).json({ message: "Error al crear notificación" });
-    }
-  });
-
-  app.patch("/api/notificaciones/:id/leida", requireAuth, async (req, res) => {
-    try {
-      if (!req.user) {
-        return res.status(401).json({ message: "Usuario no autenticado" });
-      }
-      const id = parseInt(req.params.id);
-      await storage.marcarNotificacionLeida(id, req.user.id);
-      res.json({ message: "Notificación marcada como leída" });
-    } catch (error) {
-      res.status(500).json({ message: "Error al marcar notificación como leída" });
-    }
-  });
-
-  app.delete("/api/notificaciones/:id", requireAuth, async (req, res) => {
-    try {
-      if (!req.user) {
-        return res.status(401).json({ message: "Usuario no autenticado" });
-      }
-      const id = parseInt(req.params.id);
-      await storage.eliminarNotificacion(id, req.user.id);
-      res.json({ message: "Notificación eliminada" });
-    } catch (error) {
-      res.status(500).json({ message: "Error al eliminar notificación" });
-    }
-  });
-
-  app.get("/api/notificaciones/count", requireAuth, async (req, res) => {
-    try {
-      if (!req.user) {
-        return res.status(401).json({ message: "Usuario no autenticado" });
-      }
-      const count = await storage.contarNotificacionesNoLeidas(req.user.id);
-      res.json({ count });
-    } catch (error) {
-      res.status(500).json({ message: "Error al contar notificaciones no leídas" });
-    }
-  });
-
-  // Ruta para obtener mensajes de una conversación
-  app.get("/api/mensajes/:conversacionId", requireAuth, async (req, res) => {
-    try {
-      const { conversacionId } = req.params;
-      const mensajes = await storage.getMensajes(conversacionId);
-      res.json(mensajes);
-    } catch (error) {
-      console.error("Error obteniendo mensajes:", error);
-      res.status(500).json({ message: "Error al obtener mensajes" });
-    }
-  });
-
-  // Ruta para obtener mensajes usando query parameter
-  app.get("/api/mensajes", requireAuth, async (req, res) => {
-    try {
-      const { conversacionId } = req.query;
-      if (!conversacionId) {
-        return res.status(400).json({ message: "conversacionId es requerido" });
-      }
-      const mensajes = await storage.getMensajes(conversacionId as string);
-      res.json(mensajes);
-    } catch (error) {
-      console.error("Error obteniendo mensajes:", error);
-      res.status(500).json({ message: "Error al obtener mensajes" });
-    }
-  });
-
-  // Ruta para obtener conversaciones del entrenador
-  app.get("/api/conversaciones", requireTrainer, async (req, res) => {
-    try {
-      const conversaciones = await storage.getConversacionesEntrenador(req.user.id);
-      res.json(conversaciones);
-    } catch (error) {
-      console.error("Error obteniendo conversaciones:", error);
-      res.status(500).json({ message: "Error al obtener conversaciones" });
-    }
-  });
-
-  // Ruta para obtener el conteo de mensajes no leídos de un usuario
-  app.get("/api/mensajes/no-leidos/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-
-      if (req.user.id !== userId && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "No autorizado" });
-      }
-
-      const count = await storage.getMensajesNoLeidosCount(userId);
-      res.json({ count });
-    } catch (error) {
-      console.error("Error obteniendo conteo de mensajes no leídos:", error);
-      res.status(500).json({ message: "Error al obtener conteo" });
-    }
-  });
-
-  // Ruta para obtener mensajes no leídos de todos los usuarios (solo entrenadores)
-  app.get("/api/mensajes/no-leidos-todos", requireTrainer, async (req, res) => {
-    try {
-      const unreadCounts = await storage.getMensajesNoLeidosTodos(req.user.id);
-      res.json(unreadCounts);
-    } catch (error) {
-      console.error("Error obteniendo conteos de mensajes no leídos:", error);
-      res.status(500).json({ message: "Error al obtener conteos" });
-    }
-  });
-
-  // Crear nuevo progreso
-  app.post("/api/progreso", requireAuth, async (req, res) => {
-    try {
-      console.log("Datos recibidos para progreso:", req.body);
-      console.log("Usuario ID:", req.user.id);
-
-      const progresoData = insertProgresoSchema.parse({
-        ...req.body,
-        usuarioId: req.user.id
-      });
-
-      console.log("Datos validados:", progresoData);
-
-      const progreso = await storage.createProgreso(progresoData);
-
-      // Crear notificación de progreso
-      await storage.createNotificacion({
-        usuarioId: req.user!.id,
-        tipo: "progreso",
-        titulo: "Progreso registrado",
-        mensaje: `Has registrado un nuevo progreso con peso ${progresoData.peso}kg. ¡Excelente trabajo!`,
-        leida: false
-      });
-
-      // Notificar via WebSocket a TODOS los clientes conectados sobre la actualización de progreso
-      const progressUpdateMessage = {
-        type: "progress_updated",
-        userId: req.user.id,
-        data: progreso,
-        timestamp: new Date().toISOString()
-      };
-
-      console.log("Enviando notificación WebSocket de progreso actualizado:", progressUpdateMessage);
-
-      // Notificar a todos los usuarios conectados (especialmente entrenadores)
-      clients.forEach((ws, clientUserId) => {
-        if (ws.readyState === WebSocket.OPEN) {
-          try {
-            ws.send(JSON.stringify(progressUpdateMessage));
-            console.log(`Notificación de progreso enviada al usuario ${clientUserId}`);
-          } catch (error) {
-            console.error(`Error enviando notificación WebSocket al usuario ${clientUserId}:`, error);
-          }
-        }
-      });
-
-      res.status(201).json(progreso);
-    } catch (error) {
-      console.error("Error al crear progreso:", error);
-      if (error instanceof z.ZodError) {
-        console.log("Errores de validación Zod:", error.errors);
-        res.status(400).json({ message: "Datos inválidos", errors: error.errors });
-      } else {
-        res.status(500).json({ message: "Error al registrar progreso" });
-      }
-    }
-  });
-
-
-
-  // Obtener dietas asignadas a un usuario específico
-  app.get("/api/dietas/usuario/:usuarioId", requireAuth, async (req, res) => {
-    try {
-      const { usuarioId } = req.params;
-
-      const dietasAsignadas = await storage.getDietasAsignadasUsuario(parseInt(usuarioId));
-
-      res.json(dietasAsignadas);
-    } catch (error) {
-      console.error("Error al obtener dietas del usuario:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
-    }
-  });
-
-  // Desactivar una dieta asignada
-  app.put("/api/dietas/desactivar/:asignacionId", requireAuth, async (req, res) => {
-    try {
-      const { asignacionId } = req.params;
-
-      await storage.desactivarDietaAsignada(parseInt(asignacionId));
-
-      res.json({ message: "Dieta desactivada exitosamente" });
-    } catch (error) {
-      console.error("Error al desactivar dieta:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
-    }
-  });
-
-  // Activar una dieta asignada
-  app.put("/api/dietas/activar/:asignacionId", requireAuth, async (req, res) => {
-    try {
-      const { asignacionId } = req.params;
-
-      await storage.activarDietaAsignada(parseInt(asignacionId));
-
-      res.json({ message: "Dieta activada exitosamente" });
-    } catch (error) {
-      console.error("Error al activar dieta:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
-    }
-  });
-
-  // Eliminar una dieta asignada
-  app.delete("/api/dietas/asignacion/:asignacionId", requireAuth, async (req, res) => {
-    try {
-      const { asignacionId } = req.params;
-
-      await storage.eliminarDietaAsignada(parseInt(asignacionId));
-
-      res.json({ message: "Asignación de dieta eliminada exitosamente" });
-    } catch (error) {
-      console.error("Error al eliminar asignación de dieta:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
-    }
-  });
-
-  // Eliminar una dieta
-  app.delete("/api/dietas/:dietaId", requireTrainer, async (req, res) => {
-    try {
-      const { dietaId } = req.params;
-      const dietaIdNumber = parseInt(dietaId);
-
-      console.log(`Entrenador ${req.user.id} solicitando eliminación de dieta ${dietaIdNumber}`);
-
-      // Verificar que la dieta existe
-      const dietaExistente = await storage.getDieta(dietaIdNumber);
-      if (!dietaExistente) {
-        return res.status(404).json({ message: "Dieta no encontrada" });
-      }
-
-      // Eliminar la dieta (esto automáticamente eliminará las asignaciones)
-      await storage.eliminarDieta(dietaIdNumber);
-
-      console.log(`Dieta ${dietaIdNumber} eliminada exitosamente por entrenador ${req.user.id}`);
-      res.json({ message: "Dieta eliminada exitosamente" });
-    } catch (error) {
-      console.error("Error al eliminar dieta:", error);
-      res.status(500).json({ 
-        message: "Error interno del servidor",
-        error: error instanceof Error ? error.message : String(error)
-      });
-    }
-  });
-
-  // === RUTAS PARA EJERCICIOS ===
-
-  // Obtener todos los ejercicios
-  app.get("/api/ejercicios", requireTrainer, async (req, res) => {
-    try {
-      const ejercicios = await storage.getEjercicios();
-      res.json(ejercicios);
-    } catch (error) {
-      console.error("Error al obtener ejercicios:", error);
-      res.status(500).json({ message: "Error al obtener ejercicios" });
-    }
-  });
-
-  // Crear nuevo ejercicio
-  app.post("/api/ejercicios", requireTrainer, async (req, res) => {
-    try {
-      console.log("Datos recibidos para crear ejercicio:", req.body);
-
-      const ejercicioData = {
-        ...req.body,
-        creadoPor: req.user.id
-      };
-
-      const ejercicio = await storage.createEjercicio(ejercicioData);
-      res.status(201).json(ejercicio);
-    } catch (error) {
-      console.error("Error creando ejercicio:", error);
-      res.status(500).json({ message: "Error al crear ejercicio" });
-    }
-  });
-
-  // Obtener ejercicio específico
-  app.get("/api/ejercicios/:id", requireAuth, async (req, res) => {
-    try {
-      const ejercicioId = parseInt(req.params.id);
-      const ejercicio = await storage.getEjercicio(ejercicioId);
-
-      if (!ejercicio) {
-        return res.status(404).json({ message: "Ejercicio no encontrado" });
-      }
-
-      res.json(ejercicio);
-    } catch (error) {
-      console.error("Error al obtener ejercicio:", error);
-      res.status(500).json({ message: "Error al obtener ejercicio" });
-    }
-  });
-
-  // Actualizar ejercicio
-  app.put("/api/ejercicios/:id", requireTrainer, async (req, res) => {
-    try {
-      const ejercicioId = parseInt(req.params.id);
-      const ejercicio = await storage.updateEjercicio(ejercicioId, req.body);
-      res.json(ejercicio);
-    } catch (error) {
-      console.error("Error al actualizar ejercicio:", error);
-      res.status(500).json({ message: "Error al actualizar ejercicio" });
-    }
-  });
-
-  // Eliminar ejercicio
-  app.delete("/api/ejercicios/:id", requireTrainer, async (req, res) => {
-    try {
-      const ejercicioId = parseInt(req.params.id);
-      await storage.deleteEjercicio(ejercicioId);
-      res.json({ message: "Ejercicio eliminado exitosamente" });
-    } catch (error) {
-      console.error("Error al eliminar ejercicio:", error);
-      res.status(500).json({ message: "Error al eliminar ejercicio" });
-    }
-  });
-
-  // === RUTAS PARA RUTINAS ===
-
-  // Obtener todas las rutinas
-  app.get("/api/rutinas", requireTrainer, async (req, res) => {
-    try {
-      const rutinas = await storage.getRutinas();
-      res.json(rutinas);
-    } catch (error) {
-      console.error("Error al obtener rutinas:", error);
-      res.status(500).json({ message: "Error al obtener rutinas" });
-    }
-  });
-
-  // Crear nueva rutina
-  app.post("/api/rutinas", requireTrainer, async (req, res) => {
-    try {
-      console.log("Datos recibidos para crear rutina:", req.body);
-
-      const rutinaData = {
-        ...req.body,
-        creadoPor: req.user.id
-      };
-
-      const rutina = await storage.createRutina(rutinaData);
-      res.status(201).json(rutina);
-    } catch (error) {
-      console.error("Error creando rutina:", error);
-      res.status(500).json({ message: "Error al crear rutina" });
-    }
-  });
-
-  // Obtener rutina específica
-  app.get("/api/rutinas/:id", requireAuth, async (req, res) => {
-    try {
-      const rutinaId = parseInt(req.params.id);
-      const rutina = await storage.getRutina(rutinaId);
-
-      if (!rutina) {
-        return res.status(404).json({ message: "Rutina no encontrada" });
-      }
-
-      res.json(rutina);
-    } catch (error) {
-      console.error("Error al obtener rutina:", error);
-      res.status(500).json({ message: "Error al obtener rutina" });
-    }
-  });
-
-  // Actualizar rutina
-  app.put("/api/rutinas/:id", requireTrainer, async (req, res) => {
-    try {
-      const rutinaId = parseInt(req.params.id);
-      const rutina = await storage.updateRutina(rutinaId, req.body);
-      res.json(rutina);
-    } catch (error) {
-      console.error("Error al actualizar rutina:", error);
-      res.status(500).json({ message: "Error al actualizar rutina" });
-    }
-  });
-
-  // Eliminar rutina
-  app.delete("/api/rutinas/:id", requireTrainer, async (req, res) => {
-    try {
-      const rutinaId = parseInt(req.params.id);
-      await storage.deleteRutina(rutinaId);
-      res.json({ message: "Rutina eliminada exitosamente" });
-    } catch (error) {
-      console.error("Error al eliminar rutina:", error);
-      res.status(500).json({ message: "Error al eliminar rutina" });
-    }
-  });
-
-  // === RUTAS PARA ASIGNACIÓN DE RUTINAS ===
-
-  // Asignar rutina a usuario
-  app.post("/api/rutinas/asignar", requireTrainer, async (req, res) => {
-    try {
-      const { usuarioId, rutinaId, fechaInicio, fechaFin } = req.body;
-
-      // Validaciones
-      if (!usuarioId || !rutinaId) {
-        return res.status(400).json({ message: "usuarioId y rutinaId son requeridos" });
-      }
-
-      // Verificar que la rutina existe
-      const rutina = await storage.getRutina(rutinaId);
-      if (!rutina) {
-        return res.status(404).json({ message: "Rutina no encontrada" });
-      }
-
-      // Verificar que el usuario existe
-      const usuario = await storage.getUser(usuarioId);
-      if (!usuario) {
-        return res.status(404).json({ message: "Usuario no encontrado" });
-      }
-
-      const asignacion = await storage.asignarRutina({
-        usuarioId,
-        rutinaId,
-        entrenadorId: req.user.id,
-        fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
-        fechaFin: fechaFin ? new Date(fechaFin) : undefined
-      });
-
-      // Crear notificación
-      await storage.createNotificacion({
-        usuarioId: usuarioId,
-        tipo: "rutina_asignada",
-        titulo: "Nueva rutina asignada",
-        mensaje: `Tu entrenador te ha asignado la rutina "${rutina.nombre}"`,
-        leida: false
-      });
-
-      res.status(201).json(asignacion);
-    } catch (error) {
-      console.error("Error assigning rutina:", error);
-      res.status(500).json({ message: "Error al asignar rutina" });
-    }
-  });
-
-  // Obtener asignaciones de rutinas
-  app.get("/api/rutinas/asignaciones", requireTrainer, async (req, res) => {
-    try {
-      const asignaciones = await storage.getRutinasAsignaciones();
-      res.json(asignaciones);
-    } catch (error) {
-      console.error("Error al obtener asignaciones de rutinas:", error);
-      res.status(500).json({ message: "Error al obtener asignaciones de rutinas" });
-    }
-  });
-
-  // Obtener rutinas de usuario específico
-  app.get("/api/rutinas/usuario/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      if (req.user.id !== userId && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-      const rutinas = await storage.getRutinasUsuario(userId);
-      res.json(rutinas);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener rutinas del usuario" });
-    }
-  });
-
-  // Obtener rutinas del usuario autenticado
-  app.get("/api/rutinas/usuario", requireAuth, async (req, res) => {
-    try {
-      const rutinas = await storage.getRutinasUsuario(req.user.id);
-      res.json(rutinas);
-    } catch (error) {
-      console.error("Error obteniendo rutinas del usuario:", error);
-      res.status(500).json({ message: "Error al obtener rutinas del usuario" });
-    }
-  });
-
-  // Desasignar rutina
-  app.post("/api/rutinas/desasignar", requireTrainer, async (req, res) => {
-    try {
-      const { usuarioId, rutinaId } = req.body;
-      const result = await storage.desasignarRutina(usuarioId, rutinaId);
-
-      // Crear notificación
-      await storage.createNotificacion({
-        usuarioId: usuarioId,
-        tipo: "rutina_removida",
-        titulo: "Rutina actualizada",
-        mensaje: "Tu entrenador ha actualizado tu plan de entrenamiento",
-        leida: false
-      });
-
-      res.json({ message: "Rutina desasignada exitosamente", result });
-    } catch (error) {
-      console.error("Error unassigning rutina:", error);
-      res.status(500).json({ message: "Error al desasignar rutina" });
-    }
-  });
-
-  // Editar una dieta
-  app.put("/api/dietas/:dietaId", requireTrainer, async (req, res) => {
-    try {
-      console.log("Actualizando dieta con ID:", req.params.dietaId);
-      console.log("Datos recibidos:", req.body);
-      console.log("Usuario que actualiza:", req.user.id);
-
-      const { dietaId } = req.params;
-      const { nombre, descripcion, objetivoCaloriasdiarias, duracionDias, notasAdicionales, comidas } = req.body;
-
-      console.log("=== DATOS ESPECÍFICOS RECIBIDOS ===");
-      console.log("Nombre:", nombre);
-      console.log("Descripción:", descripcion);
-      console.log("Notas adicionales:", notasAdicionales);
-      console.log("Objetivo calórico:", objetivoCaloriasdiarias);
-      console.log("Duración días:", duracionDias);
-
-      // Validar que el usuario esté autenticado
-      if (!req.user || !req.user.id) {
-        return res.status(401).json({ message: "Usuario no autenticado" });
-      }
-
-      // Validar datos básicos antes del procesamiento
-      if (!nombre || nombre.trim() === "") {
-        return res.status(400).json({ message: "El nombre de la dieta es requerido" });
-      }
-
-      if (!objetivoCaloriasdiarias || objetivoCaloriasdiarias <= 0) {
-        return res.status(400).json({ message: "El objetivo calórico debe ser mayor a 0" });
-      }
-
-      // Procesar las comidas - pueden venir como array o string
-      let comidasParsed = comidas;
-      if (typeof comidas === 'string') {
-        try {
-          comidasParsed = JSON.parse(comidas);
-        } catch (parseError) {
-          console.error("Error parseando comidas:", parseError);
-          return res.status(400).json({ message: "Formato de comidas inválido" });
-        }
-      }
-
-      // Validar que comidas sea un array
-      if (!Array.isArray(comidasParsed)) {
-        return res.status(400).json({ message: "Las comidas deben ser un array" });
-      }
-
-      // Validar que haya al menos una comida
-      if (comidasParsed.length === 0) {
-        return res.status(400).json({ message: "Debe incluir al menos una comida en el plan" });
-      }
-
-      const updateData = {
-        nombre: nombre.trim(),
-        descripcion: descripcion?.trim() || "",
-        objetivoCaloriasdiarias: parseInt(objetivoCaloriasdiarias),
-        duracionDias: duracionDias ? parseInt(duracionDias) : undefined,
-        notasAdicionales: notasAdicionales !== undefined ? (notasAdicionales ? notasAdicionales.trim() : null) : undefined,
-        comidas: comidasParsed
-      };
-
-      console.log("=== NOTAS ADICIONALES EN UPDATE ===");
-      console.log("Notas recibidas:", notasAdicionales);
-      console.log("Notas procesadas:", updateData.notasAdicionales);
-
-      console.log("=== DATOS PREPARADOS PARA ACTUALIZACIÓN ===");
-      console.log("Update data:", updateData);
-
-      const updatedDieta = await storage.actualizarDieta(parseInt(dietaId), updateData);
-
-      console.log("Dieta actualizada exitosamente:", updatedDieta);
-
-      res.json({ 
-        message: "Dieta actualizada exitosamente",
-        dieta: updatedDieta 
-      });
-    } catch (error) {
-      console.error("Error al actualizar dieta:", error);
-      if (error instanceof Error) {
-        res.status(500).json({ message: error.message });
-      } else {
-        res.status(500).json({ message: "Error interno del servidor" });
-      }
-    }
-  });
-
-  // Upload endpoint
-  app.post("/api/upload", requireAuth, upload.single("file"), (req, res) => {
-    if (!req.file) {
-      return res.status(400).json({ message: "No se recibió ningún archivo" });
-    }
-
-    try {
-      const uploadType = req.body.type || 'chat';
-      let fileUrl: string;
-
-      if (uploadType === 'exercise-media') {
-        // Para archivos de ejercicios, usar una carpeta específica
-        const fileExtension = req.file.originalname.split('.').pop()?.toLowerCase() || '';
-        const exerciseFileName = `exercise-${Date.now()}-${Math.floor(Math.random() * 1000000)}.${fileExtension}`;
-        const exercisePath = path.join(process.cwd(), 'uploads', 'exercises');
-
-        // Crear directorio si no existe
-        if (!fs.existsSync(exercisePath)) {
-          fs.mkdirSync(exercisePath, { recursive: true });
-        }
-
-        // Mover archivo a la carpeta de ejercicios
-        const oldPath = req.file.path;
-        const newPath = path.join(exercisePath, exerciseFileName);
-        
-        // Verificar que el archivo original existe antes de moverlo
-        if (fs.existsSync(oldPath)) {
-          fs.renameSync(oldPath, newPath);
-          fileUrl = `/uploads/exercises/${exerciseFileName}`;
-        } else {
-          throw new Error('El archivo temporal no fue encontrado');
-        }
-      } else {
-        fileUrl = `/uploads/categories/${req.file.filename}`;
-      }
-
-      console.log(`Archivo subido exitosamente: ${req.file.originalname} -> ${fileUrl} (tipo: ${uploadType})`);
-
-      res.json({ 
-        url: fileUrl,
-        filename: req.file.filename,
-        originalName: req.file.originalname,
-        size: req.file.size,
-        type: req.file.mimetype
-      });
-    } catch (error) {
-      console.error("Error processing uploaded file:", error);
-      
-      // Limpiar archivo temporal si existe
-      if (req.file && fs.existsSync(req.file.path)) {
-        try {
-          fs.unlinkSync(req.file.path);
-        } catch (unlinkError) {
-          console.error("Error cleaning up temporary file:", unlinkError);
-        }
-      }
-      
-      res.status(500).json({ 
-        message: "Error al procesar el archivo subido",
-        error: error instanceof Error ? error.message : "Error desconocido"
-      });
-    }
-  });
-
-  return httpServer;
-}
+    } catch (error)
