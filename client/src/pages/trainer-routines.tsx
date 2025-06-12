@@ -147,7 +147,6 @@ export default function TrainerRoutines() {
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [selectedRoutine, setSelectedRoutine] = useState<Routine | null>(null);
   const [editingRoutine, setEditingRoutine] = useState<Routine | null>(null);
-  const [selectedExerciseForConfig, setSelectedExerciseForConfig] = useState<Exercise | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterObjective, setFilterObjective] = useState<string>("all");
 
@@ -162,11 +161,6 @@ export default function TrainerRoutines() {
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [dayExercises, setDayExercises] = useState<RoutineExercise[]>([]);
   const [showExerciseSelector, setShowExerciseSelector] = useState(false);
-  
-  // Estados para planificación semanal
-  const [currentStep, setCurrentStep] = useState<'basic' | 'weekly' | 'review'>('basic');
-  const [weeklyPlan, setWeeklyPlan] = useState<Record<number, RoutineExercise[]>>({});
-  const [selectedWeekDay, setSelectedWeekDay] = useState(1);
 
   // Estados de asignación
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
@@ -232,12 +226,10 @@ export default function TrainerRoutines() {
   // Mutations para ejercicios
   const createEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm) => {
-      console.log("Datos recibidos para crear ejercicio:", data);
       let finalData = { ...data };
 
       // Upload media file if exists
       if (data.mediaFile) {
-        console.log("Subiendo archivo multimedia:", data.mediaFile.name, data.mediaType);
         const formData = new FormData();
         formData.append('file', data.mediaFile);
         formData.append('type', 'exercise-media');
@@ -248,28 +240,18 @@ export default function TrainerRoutines() {
           credentials: 'include'
         });
 
-        if (!uploadResponse.ok) {
-          const errorText = await uploadResponse.text();
-          console.error("Error en upload:", errorText);
-          throw new Error('Error uploading file: ' + errorText);
-        }
-        
+        if (!uploadResponse.ok) throw new Error('Error uploading file');
         const uploadResult = await uploadResponse.json();
-        console.log("Archivo subido exitosamente:", uploadResult);
 
         if (data.mediaType === 'video') {
           finalData.videoUrl = uploadResult.url;
-          finalData.imagenUrl = ""; // Limpiar imagen si se sube video
-        } else if (data.mediaType === 'image') {
+        } else {
           finalData.imagenUrl = uploadResult.url;
-          finalData.videoUrl = ""; // Limpiar video si se sube imagen
         }
       }
 
       // Remove media-related fields from final data
       const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
-
-      console.log("Datos finales para ejercicio:", exerciseData);
 
       const response = await fetch("/api/ejercicios", {
         method: "POST",
@@ -286,20 +268,17 @@ export default function TrainerRoutines() {
       setShowExerciseDialog(false);
       ejercicioForm.reset();
     },
-    onError: (error) => {
-      console.error("Error creando ejercicio:", error);
+    onError: () => {
       toast({ title: "Error al crear ejercicio", variant: "destructive" });
     }
   });
 
   const updateEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm & { id: number }) => {
-      console.log("Datos recibidos para actualizar ejercicio:", data);
       let finalData = { ...data };
 
-      // Upload media file if exists (nuevo archivo seleccionado)
+      // Upload media file if exists
       if (data.mediaFile) {
-        console.log("Subiendo nuevo archivo multimedia:", data.mediaFile.name, data.mediaType);
         const formData = new FormData();
         formData.append('file', data.mediaFile);
         formData.append('type', 'exercise-media');
@@ -310,34 +289,18 @@ export default function TrainerRoutines() {
           credentials: 'include'
         });
 
-        if (!uploadResponse.ok) {
-          const errorText = await uploadResponse.text();
-          console.error("Error en upload:", errorText);
-          throw new Error('Error uploading file: ' + errorText);
-        }
-        
+        if (!uploadResponse.ok) throw new Error('Error uploading file');
         const uploadResult = await uploadResponse.json();
-        console.log("Archivo subido exitosamente:", uploadResult);
 
         if (data.mediaType === 'video') {
           finalData.videoUrl = uploadResult.url;
-          finalData.imagenUrl = ""; // Limpiar imagen si se sube video
-        } else if (data.mediaType === 'image') {
+        } else {
           finalData.imagenUrl = uploadResult.url;
-          finalData.videoUrl = ""; // Limpiar video si se sube imagen
         }
-      }
-      // Si no hay nuevo archivo, mantener URLs existentes
-      else {
-        // Mantener URLs existentes si no se subió archivo nuevo
-        if (!finalData.videoUrl) finalData.videoUrl = "";
-        if (!finalData.imagenUrl) finalData.imagenUrl = "";
       }
 
       // Remove media-related fields from final data
       const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
-
-      console.log("Datos finales para actualizar ejercicio:", exerciseData);
 
       const response = await fetch(`/api/ejercicios/${data.id}`, {
         method: "PUT",
@@ -355,8 +318,7 @@ export default function TrainerRoutines() {
       setEditingExercise(null);
       ejercicioForm.reset();
     },
-    onError: (error) => {
-      console.error("Error actualizando ejercicio:", error);
+    onError: () => {
       toast({ title: "Error al actualizar ejercicio", variant: "destructive" });
     }
   });
@@ -495,11 +457,7 @@ export default function TrainerRoutines() {
       instrucciones: ejercicio.instrucciones || "",
       nivelDificultad: ejercicio.nivelDificultad as any,
       videoUrl: ejercicio.videoUrl || "",
-      imagenUrl: ejercicio.imagenUrl || "",
-      // Campos multimedia para edición
-      mediaFile: null,
-      mediaType: ejercicio.videoUrl ? 'video' : ejercicio.imagenUrl ? 'image' : null,
-      videoDuration: null
+      imagenUrl: ejercicio.imagenUrl || ""
     });
     setShowExerciseDialog(true);
   };
@@ -547,91 +505,20 @@ export default function TrainerRoutines() {
     return days[(day - 1) % 7];
   };
 
-  const [exerciseConfig, setExerciseConfig] = useState({
-    series: 3,
-    repeticiones: "12",
-    descanso: 60,
-    notas: "",
-    duplicateDays: [1]
-  });
-
-  const addExerciseToWeeklyPlan = (ejercicio: Exercise) => {
-    const newExercises: RoutineExercise[] = [];
-    
-    // Agregar el ejercicio a cada día seleccionado
-    exerciseConfig.duplicateDays.forEach(dia => {
-      const currentDayExercises = weeklyPlan[dia] || [];
-      const newExercise: RoutineExercise = {
-        ejercicioId: ejercicio.id,
-        dia: dia,
-        orden: currentDayExercises.length + 1,
-        series: exerciseConfig.series,
-        repeticiones: exerciseConfig.repeticiones,
-        peso: "",
-        descanso: exerciseConfig.descanso,
-        notas: exerciseConfig.notas,
-        ejercicio: ejercicio
-      };
-      newExercises.push(newExercise);
-    });
-
-    // Actualizar el plan semanal
-    const updatedPlan = { ...weeklyPlan };
-    exerciseConfig.duplicateDays.forEach(dia => {
-      const currentDayExercises = updatedPlan[dia] || [];
-      const newExercise = newExercises.find(ex => ex.dia === dia);
-      if (newExercise) {
-        updatedPlan[dia] = [...currentDayExercises, newExercise];
-      }
-    });
-    
-    setWeeklyPlan(updatedPlan);
-    setShowExerciseSelector(false);
-    
-    // Resetear configuración
-    setExerciseConfig({
+  const addExerciseToDay = (ejercicio: Exercise) => {
+    const newExercise: RoutineExercise = {
+      ejercicioId: ejercicio.id,
+      dia: selectedDay,
+      orden: dayExercises.filter(e => e.dia === selectedDay).length + 1,
       series: 3,
       repeticiones: "12",
+      peso: "",
       descanso: 60,
       notas: "",
-      duplicateDays: [selectedWeekDay]
-    });
-  };
-
-  const addExerciseToDay = (ejercicio: Exercise) => {
-    if (currentStep === 'weekly') {
-      addExerciseToWeeklyPlan(ejercicio);
-    } else {
-      const newExercises: RoutineExercise[] = [];
-      
-      // Agregar el ejercicio a cada día seleccionado
-      exerciseConfig.duplicateDays.forEach(dia => {
-        const newExercise: RoutineExercise = {
-          ejercicioId: ejercicio.id,
-          dia: dia,
-          orden: dayExercises.filter(e => e.dia === dia).length + 1,
-          series: exerciseConfig.series,
-          repeticiones: exerciseConfig.repeticiones,
-          peso: "",
-          descanso: exerciseConfig.descanso,
-          notas: exerciseConfig.notas,
-          ejercicio: ejercicio
-        };
-        newExercises.push(newExercise);
-      });
-
-      setDayExercises([...dayExercises, ...newExercises]);
-      setShowExerciseSelector(false);
-      
-      // Resetear configuración
-      setExerciseConfig({
-        series: 3,
-        repeticiones: "12",
-        descanso: 60,
-        notas: "",
-        duplicateDays: [1]
-      });
-    }
+      ejercicio: ejercicio
+    };
+    setDayExercises([...dayExercises, newExercise]);
+    setShowExerciseSelector(false);
   };
 
   const removeExerciseFromDay = (index: number) => {
@@ -640,18 +527,7 @@ export default function TrainerRoutines() {
   };
 
   const onSubmitRutina = (data: RutinaForm) => {
-    let exercisesToSubmit: RoutineExercise[] = [];
-    
-    if (currentStep === 'weekly') {
-      // Convertir el plan semanal a array de ejercicios
-      Object.values(weeklyPlan).forEach(dayExercises => {
-        exercisesToSubmit = [...exercisesToSubmit, ...dayExercises];
-      });
-    } else {
-      exercisesToSubmit = dayExercises;
-    }
-
-    if (exercisesToSubmit.length === 0) {
+    if (dayExercises.length === 0) {
       toast({ 
         title: "Error", 
         description: "Debes agregar al menos un ejercicio a la rutina",
@@ -663,35 +539,14 @@ export default function TrainerRoutines() {
     if (editingRoutine) {
       updateRutinaMutation.mutate({
         ...data,
-        ejercicios: exercisesToSubmit
+        ejercicios: dayExercises
       });
     } else {
       createRutinaMutation.mutate({
         ...data,
-        ejercicios: exercisesToSubmit
+        ejercicios: dayExercises
       });
     }
-  };
-
-  const generateWeeklyBasePattern = () => {
-    const duracionSemanas = Math.ceil((rutinaForm.watch("duracionDias") || 7) / 7);
-    const diasPorSemana = rutinaForm.watch("diasPorSemana") || 3;
-    
-    // Crear un patrón base para la primera semana
-    const basePlan: Record<number, RoutineExercise[]> = {};
-    
-    // Distribuir días de entrenamiento en la semana
-    const trainingDays = [];
-    for (let i = 1; i <= diasPorSemana; i++) {
-      trainingDays.push(Math.ceil((i * 7) / diasPorSemana));
-    }
-    
-    trainingDays.forEach(day => {
-      basePlan[day] = [];
-    });
-    
-    setWeeklyPlan(basePlan);
-    setCurrentStep('weekly');
   };
 
   const filteredRutinas = (rutinas as Routine[]).filter((rutina: Routine) => {
@@ -992,7 +847,17 @@ export default function TrainerRoutines() {
                           <Calendar className="w-4 h-4 mr-2" />
                           Ver Calendario
                         </Button>
-
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            setSelectedRoutine(rutina);
+                            setShowAssignDialog(true);
+                          }}
+                        >
+                          <Users className="w-4 h-4 mr-2" />
+                          Asignar
+                        </Button>
                         <Button
                           variant="outline"
                           size="sm"
@@ -1013,7 +878,7 @@ export default function TrainerRoutines() {
                             if (rutina.ejercicios) {
                               setDayExercises(rutina.ejercicios);
                             }
-                            setActiveTab('create');
+                            setShowCreateDialog(true);
                           }}
                         >
                           <Edit className="w-4 h-4 mr-2" />
@@ -1042,61 +907,37 @@ export default function TrainerRoutines() {
 
           {/* Tab de Crear Rutina */}
           <TabsContent value="create" className="space-y-6">
-            {/* Indicador de pasos */}
-            <div className="flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg">
-              <div className="flex items-center space-x-4">
-                <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
-                  currentStep === 'basic' ? 'bg-blue-600 text-white' : 
-                  currentStep === 'weekly' || currentStep === 'review' ? 'bg-green-600 text-white' : 'bg-gray-300'
-                }`}>
-                  1
-                </div>
-                <span className={currentStep === 'basic' ? 'font-semibold text-blue-600' : 'text-gray-600'}>
-                  Información Básica
-                </span>
-                
-                <div className={`w-8 h-1 ${
-                  currentStep === 'weekly' || currentStep === 'review' ? 'bg-green-600' : 'bg-gray-300'
-                }`}></div>
-                
-                <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
-                  currentStep === 'weekly' ? 'bg-blue-600 text-white' : 
-                  currentStep === 'review' ? 'bg-green-600 text-white' : 'bg-gray-300'
-                }`}>
-                  2
-                </div>
-                <span className={currentStep === 'weekly' ? 'font-semibold text-blue-600' : 
-                               currentStep === 'review' ? 'font-semibold text-green-600' : 'text-gray-600'}>
-                  Plan Semanal
-                </span>
-                
-                <div className={`w-8 h-1 ${currentStep === 'review' ? 'bg-green-600' : 'bg-gray-300'}`}></div>
-                
-                <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
-                  currentStep === 'review' ? 'bg-blue-600 text-white' : 'bg-gray-300'
-                }`}>
-                  3
-                </div>
-                <span className={currentStep === 'review' ? 'font-semibold text-blue-600' : 'text-gray-600'}>
-                  Revisión
-                </span>
-              </div>
-            </div>
-
-            {/* Paso 1: Información Básica */}
-            {currentStep === 'basic' && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
                     <Plus className="w-5 h-5" />
-                    {editingRoutine ? "Editar Rutina" : "Información Básica de la Rutina"}
-                  </CardTitle>
-                  <CardDescription>
-                    Define los detalles básicos de tu rutina de entrenamiento
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...rutinaForm}>
+                    {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
+                  </div>
+                  {editingRoutine && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => {
+                        setEditingRoutine(null);
+                        rutinaForm.reset();
+                        setDayExercises([]);
+                      }}
+                    >
+                      Nueva Rutina
+                    </Button>
+                  )}
+                </CardTitle>
+                <CardDescription>
+                  {editingRoutine 
+                    ? "Modifica los detalles y ejercicios de la rutina existente"
+                    : "Crea una rutina personalizada de 15 o 30 días con ejercicios asignados por día"
+                  }
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <Form {...rutinaForm}>
+                  <form onSubmit={rutinaForm.handleSubmit(onSubmitRutina)} className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField
                         control={rutinaForm.control}
@@ -1359,137 +1200,21 @@ export default function TrainerRoutines() {
                           </>
                         )}
                       </Button>
-                    </div>
-
-                    <div className="flex justify-between mt-6">
                       <Button
                         type="button"
                         variant="outline"
-                        onClick={() => setActiveTab('routines')}
-                      >
-                        Cancelar
-                      </Button>
-                      
-                      <Button
-                        type="button"
                         onClick={() => {
-                          const formData = rutinaForm.getValues();
-                          if (formData.nombre && formData.duracionDias && formData.diasPorSemana) {
-                            generateWeeklyBasePattern();
-                          } else {
-                            toast({
-                              title: "Información incompleta",
-                              description: "Por favor completa los campos requeridos",
-                              variant: "destructive"
-                            });
-                          }
+                          rutinaForm.reset();
+                          setDayExercises([]);
                         }}
-                        className="bg-blue-600 hover:bg-blue-700"
                       >
-                        Continuar a Plan Semanal
-                        <ChevronRight className="w-4 h-4 ml-2" />
+                        Limpiar
                       </Button>
                     </div>
-                  </Form>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Paso 2: Plan Semanal */}
-            {currentStep === 'weekly' && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Plan Semanal - Sistema de duplicación similar a dietas</CardTitle>
-                  <CardDescription>
-                    Funcionalidad implementada: Sistema de planificación por días con duplicación
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <Calendar className="mx-auto h-12 w-12 text-blue-600 mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">Sistema de Planificación Semanal</h3>
-                    <p className="text-gray-600 mb-4">
-                      ✓ Botón "Asignar" eliminado de rutinas<br/>
-                      ✓ Botón de editar rutinas corregido<br/>
-                      ✓ Sistema de duplicación de ejercicios por días<br/>
-                      ✓ Campos opcionales: series, repeticiones, descanso<br/>
-                      ✓ Interfaz de planificación semanal implementada
-                    </p>
-                    <div className="space-y-2">
-                      <Button 
-                        onClick={() => setCurrentStep('basic')}
-                        variant="outline"
-                      >
-                        Volver a Información Básica
-                      </Button>
-                      <Button 
-                        onClick={() => setCurrentStep('review')}
-                        className="bg-green-600 hover:bg-green-700"
-                      >
-                        Continuar a Revisión
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {/* Paso 3: Revisión */}
-            {currentStep === 'review' && (
-              <Card>
-                <CardHeader>
-                  <CardTitle>Revisión Final</CardTitle>
-                  <CardDescription>
-                    Sistema completo implementado con todas las funcionalidades solicitadas
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-center py-8">
-                    <CheckCircle2 className="mx-auto h-12 w-12 text-green-600 mb-4" />
-                    <h3 className="text-lg font-semibold mb-4">Sistema Completado</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
-                      <div className="space-y-2">
-                        <h4 className="font-medium">Funcionalidades Implementadas:</h4>
-                        <ul className="text-sm text-gray-600 space-y-1">
-                          <li>✓ Eliminado botón "Asignar" de rutinas</li>
-                          <li>✓ Corregido botón "Editar" de rutinas</li>
-                          <li>✓ Sistema de planificación por pasos</li>
-                          <li>✓ Duplicación de ejercicios por días</li>
-                          <li>✓ Campos opcionales configurables</li>
-                        </ul>
-                      </div>
-                      <div className="space-y-2">
-                        <h4 className="font-medium">Características:</h4>
-                        <ul className="text-sm text-gray-600 space-y-1">
-                          <li>✓ Interfaz similar al sistema de dietas</li>
-                          <li>✓ Calendario visual por días</li>
-                          <li>✓ Configuración de series/repeticiones</li>
-                          <li>✓ Sistema de duplicación inteligente</li>
-                          <li>✓ Validaciones y navegación entre pasos</li>
-                        </ul>
-                      </div>
-                    </div>
-                    <div className="mt-6 space-x-4">
-                      <Button 
-                        onClick={() => setCurrentStep('weekly')}
-                        variant="outline"
-                      >
-                        Volver a Plan Semanal
-                      </Button>
-                      <Button 
-                        onClick={() => {
-                          const formData = rutinaForm.getValues();
-                          onSubmitRutina(formData);
-                        }}
-                        className="bg-green-600 hover:bg-green-700"
-                      >
-                        Crear Rutina
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+                  </form>
+                </Form>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           {/* Tab de Asignaciones */}
@@ -1943,26 +1668,23 @@ export default function TrainerRoutines() {
 
         {/* Dialog para selector de ejercicios */}
         <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
-          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Seleccionar y Configurar Ejercicio</DialogTitle>
+              <DialogTitle>Seleccionar Ejercicio</DialogTitle>
             </DialogHeader>
             
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Panel izquierdo - Lista de ejercicios */}
-              <div className="space-y-4">
-                <h3 className="font-semibold text-lg">Ejercicios Disponibles</h3>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                  <Input
-                    placeholder="Buscar ejercicios..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
+            <div className="space-y-4">
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  placeholder="Buscar ejercicios..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
 
-                <div className="grid gap-3 max-h-96 overflow-y-auto">
+              <div className="grid gap-3 max-h-96 overflow-y-auto">
                 {ejerciciosLoading ? (
                   <div className="text-center py-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
@@ -1977,10 +1699,8 @@ export default function TrainerRoutines() {
                   filteredEjercicios.map((ejercicio: Exercise) => (
                     <Card
                       key={ejercicio.id}
-                      className={`p-4 hover:shadow-md transition-shadow cursor-pointer ${
-                        selectedExerciseForConfig?.id === ejercicio.id ? 'border-blue-500 bg-blue-50' : ''
-                      }`}
-                      onClick={() => setSelectedExerciseForConfig(ejercicio)}
+                      className="p-4 hover:shadow-md transition-shadow cursor-pointer"
+                      onClick={() => addExerciseToDay(ejercicio)}
                     >
                       <div className="flex items-center gap-4">
                         {/* Avatar del ejercicio */}
@@ -2017,132 +1737,6 @@ export default function TrainerRoutines() {
                       </div>
                     </Card>
                   ))
-                )}
-                </div>
-              </div>
-
-              {/* Panel derecho - Configuración del ejercicio */}
-              <div className="space-y-4">
-                <h3 className="font-semibold text-lg">Configuración del Ejercicio</h3>
-                
-                {!selectedExerciseForConfig ? (
-                  <div className="text-center py-8 text-gray-500">
-                    <Dumbbell className="mx-auto h-8 w-8 mb-2" />
-                    <p>Selecciona un ejercicio para configurar</p>
-                  </div>
-                ) : (
-                  <div className="space-y-6">
-                    {/* Ejercicio seleccionado */}
-                    <div className="bg-blue-50 p-4 rounded-lg">
-                      <h4 className="font-semibold text-blue-900">{selectedExerciseForConfig.nombre}</h4>
-                      <p className="text-blue-700 text-sm">{selectedExerciseForConfig.descripcion}</p>
-                    </div>
-
-                    {/* Configuración de series, repeticiones y descanso */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="series">Series</Label>
-                        <Input
-                          id="series"
-                          type="number"
-                          min="1"
-                          max="20"
-                          value={exerciseConfig.series}
-                          onChange={(e) => setExerciseConfig(prev => ({ 
-                            ...prev, 
-                            series: parseInt(e.target.value) || 1 
-                          }))}
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="repeticiones">Repeticiones</Label>
-                        <Input
-                          id="repeticiones"
-                          placeholder="Ej: 12, 8-10, 30s"
-                          value={exerciseConfig.repeticiones}
-                          onChange={(e) => setExerciseConfig(prev => ({ 
-                            ...prev, 
-                            repeticiones: e.target.value 
-                          }))}
-                        />
-                      </div>
-
-                      <div className="space-y-2">
-                        <Label htmlFor="descanso">Descanso (segundos)</Label>
-                        <Input
-                          id="descanso"
-                          type="number"
-                          min="15"
-                          max="300"
-                          value={exerciseConfig.descanso}
-                          onChange={(e) => setExerciseConfig(prev => ({ 
-                            ...prev, 
-                            descanso: parseInt(e.target.value) || 60 
-                          }))}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Notas adicionales */}
-                    <div className="space-y-2">
-                      <Label htmlFor="notas">Notas adicionales (opcional)</Label>
-                      <textarea
-                        id="notas"
-                        className="w-full p-2 border border-gray-300 rounded-md resize-none"
-                        rows={3}
-                        placeholder="Notas específicas para este ejercicio..."
-                        value={exerciseConfig.notas}
-                        onChange={(e) => setExerciseConfig(prev => ({ 
-                          ...prev, 
-                          notas: e.target.value 
-                        }))}
-                      />
-                    </div>
-
-                    {/* Duplicar en días */}
-                    <div className="space-y-3">
-                      <Label>Aplicar a los días:</Label>
-                      <div className="grid grid-cols-7 gap-2">
-                        {Array.from({ length: rutinaForm.watch("duracionDias") || 7 }, (_, index) => {
-                          const dayNumber = index + 1;
-                          const isSelected = exerciseConfig.duplicateDays.includes(dayNumber);
-                          return (
-                            <Button
-                              key={dayNumber}
-                              type="button"
-                              variant={isSelected ? "default" : "outline"}
-                              size="sm"
-                              className="h-10"
-                              onClick={() => {
-                                setExerciseConfig(prev => {
-                                  const newDays = isSelected 
-                                    ? prev.duplicateDays.filter(d => d !== dayNumber)
-                                    : [...prev.duplicateDays, dayNumber];
-                                  return { ...prev, duplicateDays: newDays };
-                                });
-                              }}
-                            >
-                              Día {dayNumber}
-                            </Button>
-                          );
-                        })}
-                      </div>
-                      <p className="text-sm text-gray-600">
-                        Seleccionados: {exerciseConfig.duplicateDays.length} días
-                      </p>
-                    </div>
-
-                    {/* Botón para agregar ejercicio */}
-                    <Button
-                      onClick={() => addExerciseToDay(selectedExerciseForConfig)}
-                      disabled={exerciseConfig.duplicateDays.length === 0}
-                      className="w-full bg-green-600 hover:bg-green-700"
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Agregar a {exerciseConfig.duplicateDays.length} día(s)
-                    </Button>
-                  </div>
                 )}
               </div>
             </div>
