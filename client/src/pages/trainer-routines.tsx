@@ -72,8 +72,8 @@ const ejercicioSchema = z.object({
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"], {
     errorMap: () => ({ message: "Debe seleccionar un nivel de dificultad válido" })
   }),
-  videoUrl: z.string().url("URL inválida").optional().or(z.literal("")),
-  imagenUrl: z.string().url("URL inválida").optional().or(z.literal(""))
+  videoUrl: z.string().optional().nullable(),
+  imagenUrl: z.string().optional().nullable()
 });
 
 const rutinaSchema = z.object({
@@ -185,6 +185,7 @@ export default function TrainerRoutines() {
   // Mutations
   const createEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm) => {
+      console.log("Enviando datos del ejercicio:", data);
       const response = await apiRequest("/api/ejercicios", {
         method: "POST",
         body: JSON.stringify(data)
@@ -196,12 +197,22 @@ export default function TrainerRoutines() {
       setShowExerciseDialog(false);
       ejercicioForm.reset();
       setEditingExercise(null);
+      setCurrentExerciseStep(1);
       toast({ title: "✅ Ejercicio creado exitosamente" });
+    },
+    onError: (error: any) => {
+      console.error("Error creando ejercicio:", error);
+      toast({ 
+        title: "❌ Error al crear ejercicio", 
+        description: error.message || "No se pudo crear el ejercicio",
+        variant: "destructive" 
+      });
     }
   });
 
   const updateEjercicioMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: EjercicioForm }) => {
+      console.log("Actualizando ejercicio:", id, data);
       const response = await apiRequest(`/api/ejercicios/${id}`, {
         method: "PUT",
         body: JSON.stringify(data)
@@ -213,7 +224,16 @@ export default function TrainerRoutines() {
       setShowExerciseDialog(false);
       ejercicioForm.reset();
       setEditingExercise(null);
+      setCurrentExerciseStep(1);
       toast({ title: "✅ Ejercicio actualizado exitosamente" });
+    },
+    onError: (error: any) => {
+      console.error("Error actualizando ejercicio:", error);
+      toast({ 
+        title: "❌ Error al actualizar ejercicio", 
+        description: error.message || "No se pudo actualizar el ejercicio",
+        variant: "destructive" 
+      });
     }
   });
 
@@ -1057,10 +1077,22 @@ export default function TrainerRoutines() {
               <div className="flex-1 p-4 sm:p-6 overflow-y-auto max-h-full">
                 <Form {...ejercicioForm}>
                   <form onSubmit={ejercicioForm.handleSubmit((data) => {
+                    console.log("Datos del formulario:", data);
+                    
+                    // Limpiar datos antes de enviar
+                    const cleanData = {
+                      ...data,
+                      videoUrl: data.videoUrl || null,
+                      imagenUrl: data.imagenUrl || null,
+                      descripcion: data.descripcion || null
+                    };
+                    
+                    console.log("Datos limpiados:", cleanData);
+                    
                     if (editingExercise) {
-                      updateEjercicioMutation.mutate({ id: editingExercise.id, data });
+                      updateEjercicioMutation.mutate({ id: editingExercise.id, data: cleanData });
                     } else {
-                      createEjercicioMutation.mutate(data);
+                      createEjercicioMutation.mutate(cleanData);
                     }
                   })} className="space-y-6">
 

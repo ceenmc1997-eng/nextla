@@ -1382,17 +1382,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ejercicios", requireTrainer, async (req, res) => {
     try {
       console.log("Datos recibidos para crear ejercicio:", req.body);
+      console.log("Usuario creador:", req.user.id);
 
+      // Validar que el usuario esté autenticado
+      if (!req.user || !req.user.id) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+
+      // Preparar datos del ejercicio
       const ejercicioData = {
-        ...req.body,
-        creadoPor: req.user.id
+        nombre: req.body.nombre,
+        descripcion: req.body.descripcion || null,
+        categoria: req.body.categoria,
+        tipoEjercicio: req.body.tipoEjercicio || "fuerza",
+        instrucciones: req.body.instrucciones,
+        nivelDificultad: req.body.nivelDificultad,
+        videoUrl: req.body.videoUrl || null,
+        imagenUrl: req.body.imagenUrl || null,
+        creadoPor: req.user.id,
+        equipoNecesario: req.body.equipoNecesario || [],
+        musculosPrimarios: req.body.musculosPrimarios || [],
+        musculosSecundarios: req.body.musculosSecundarios || [],
+        activo: true
       };
 
+      console.log("Datos preparados para crear ejercicio:", ejercicioData);
+
       const ejercicio = await storage.createEjercicio(ejercicioData);
+      console.log("Ejercicio creado exitosamente:", ejercicio);
+      
       res.status(201).json(ejercicio);
     } catch (error) {
       console.error("Error creando ejercicio:", error);
-      res.status(500).json({ message: "Error al crear ejercicio" });
+      if (error instanceof Error) {
+        res.status(500).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: "Error al crear ejercicio" });
+      }
     }
   });
 
