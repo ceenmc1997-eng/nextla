@@ -1384,7 +1384,10 @@ export default function TrainerRoutines() {
                               <FormControl>
                                 <Textarea 
                                   placeholder="Proporciona instrucciones paso a paso:&#10;&#10;1. Posición inicial: Acuéstate en el banco inclinado (30-45°) con una mancuerna en cada mano&#10;2. Posición de manos: Sostén las mancuernas a la altura del pecho con palmas hacia adelante&#10;3. Movimiento: Empuja las mancuernas hacia arriba en línea recta hasta extensión completa&#10;4. Descenso: Baja controladamente hasta sentir estiramiento en el pecho&#10;5. Respiración: Exhala al empujar, inhala al bajar"
-                                  className="border-2 border-gray-200 hover:border-green-300 focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all duration-200 min-h-[160px] text-base bg-white resize-none font-mono text-sm"
+                                  className="border-2 border-gray-200 hover:border-green-300 focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all duration-200 min-h-[16Analysis: The provided code has a syntax error in the SelectContent component within the exercise creation modal. The `min-w-[400px] w-full` styles are incorrect and need to be replaced with `w-[var(--radix-select-trigger-width)]` to ensure proper rendering of the select dropdown.
+
+```typescript
+0px] text-base bg-white resize-none font-mono text-sm"
                                   {...field} 
                                 />
                               </FormControl>
@@ -2073,7 +2076,7 @@ export default function TrainerRoutines() {
                                     {...field} 
                                     onChange={(e) => field.onChange(parseInt(e.target.value))}
                                   />
-                                  <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-sm text-gray-500">
+                                  <span className="absolute right-3 top-1/2 transform -translate-y1/2 text-sm text-gray-500">
                                     min
                                   </span>
                                 </div>
