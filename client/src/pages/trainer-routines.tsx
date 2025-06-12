@@ -296,7 +296,27 @@ export default function TrainerRoutines() {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
       toast({ title: "Ejercicio creado exitosamente" });
       setShowExerciseDialog(false);
-      ejercicioForm.reset();
+      // Reset form with default values
+      ejercicioForm.reset({
+        nombre: "",
+        descripcion: "",
+        categoria: "pecho",
+        tipoEjercicio: "fuerza",
+        instrucciones: "",
+        nivelDificultad: "principiante",
+        videoUrl: "",
+        imagenUrl: "",
+        mediaFile: null,
+        mediaType: null,
+        videoDuration: null
+      });
+      setEditingExercise(null);
+      
+      // Clear file inputs
+      const videoInput = document.getElementById('video-upload') as HTMLInputElement;
+      const imageInput = document.getElementById('image-upload') as HTMLInputElement;
+      if (videoInput) videoInput.value = "";
+      if (imageInput) imageInput.value = "";
     },
     onError: () => {
       toast({ title: "Error al crear ejercicio", variant: "destructive" });
@@ -818,7 +838,24 @@ export default function TrainerRoutines() {
               <Button
                 onClick={() => {
                   setEditingExercise(null);
-                  ejercicioForm.reset();
+                  ejercicioForm.reset({
+                    nombre: "",
+                    descripcion: "",
+                    categoria: "pecho",
+                    tipoEjercicio: "fuerza",
+                    instrucciones: "",
+                    nivelDificultad: "principiante",
+                    videoUrl: "",
+                    imagenUrl: "",
+                    mediaFile: null,
+                    mediaType: null,
+                    videoDuration: null
+                  });
+                  // Clear file inputs
+                  const videoInput = document.getElementById('video-upload') as HTMLInputElement;
+                  const imageInput = document.getElementById('image-upload') as HTMLInputElement;
+                  if (videoInput) videoInput.value = "";
+                  if (imageInput) imageInput.value = "";
                   setShowExerciseDialog(true);
                 }}
                 className="bg-blue-600 hover:bg-blue-700"

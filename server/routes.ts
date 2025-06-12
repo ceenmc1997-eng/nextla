@@ -127,7 +127,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     limits: { fileSize: 50 * 1024 * 1024 }, // 50MB para videos de ejercicios
     fileFilter: (req, file, cb) => {
       const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-      const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm'];
+      const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/quicktime', 'video/avi', 'video/webm'];
       
       console.log('Exercise file type received:', file.mimetype, 'Original name:', file.originalname);
       
