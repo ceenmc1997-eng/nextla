@@ -367,19 +367,31 @@ export default function TrainerRoutines() {
 
   const assignRutinaMutation = useMutation({
     mutationFn: async (data: { rutinaId: number; usuarioIds: number[] }) => {
-      const response = await fetch("/api/rutinas/asignar", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-        credentials: "include"
-      });
-      if (!response.ok) throw new Error("Error al asignar rutina");
-      return response.json();
+      // Asignar a múltiples usuarios
+      const promises = data.usuarioIds.map(usuarioId =>
+        fetch("/api/rutinas/asignar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            usuarioId,
+            rutinaId: data.rutinaId,
+            entrenadorId: user.id
+          }),
+          credentials: "include"
+        }).then(res => {
+          if (!res.ok) throw new Error("Error al asignar rutina");
+          return res.json();
+        })
+      );
+      return Promise.all(promises);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/rutinas/asignaciones"] });
       queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
-      toast({ title: "Rutina asignada exitosamente" });
+      toast({ 
+        title: "Rutina asignada exitosamente", 
+        description: `Rutina asignada a ${variables.usuarioIds.length} usuario(s)`
+      });
       setShowAssignDialog(false);
       setShowAssignmentDialog(false);
       setSelectedUsers([]);
@@ -1137,7 +1149,7 @@ export default function TrainerRoutines() {
                   <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
                   <p className="text-gray-600 mt-2">Cargando asignaciones...</p>
                 </div>
-              ) : asignaciones.length === 0 ? (
+              ) : (asignaciones as any[]).length === 0 ? (
                 <Card className="text-center py-12">
                   <CardContent>
                     <User className="mx-auto h-12 w-12 text-gray-400 mb-4" />
@@ -1155,7 +1167,7 @@ export default function TrainerRoutines() {
                   </CardContent>
                 </Card>
               ) : (
-                asignaciones.map((asignacion: any) => (
+                (asignaciones as any[]).map((asignacion: any) => (
                   <Card key={asignacion.id} className="hover:shadow-md transition-shadow">
                     <CardContent className="p-6">
                       <div className="flex items-center gap-4">
