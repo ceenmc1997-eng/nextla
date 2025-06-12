@@ -147,6 +147,7 @@ export default function TrainerRoutines() {
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [selectedRoutine, setSelectedRoutine] = useState<Routine | null>(null);
   const [editingRoutine, setEditingRoutine] = useState<Routine | null>(null);
+  const [selectedExerciseForConfig, setSelectedExerciseForConfig] = useState<Exercise | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterObjective, setFilterObjective] = useState<string>("all");
 
@@ -161,6 +162,11 @@ export default function TrainerRoutines() {
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [dayExercises, setDayExercises] = useState<RoutineExercise[]>([]);
   const [showExerciseSelector, setShowExerciseSelector] = useState(false);
+  
+  // Estados para planificación semanal
+  const [currentStep, setCurrentStep] = useState<'basic' | 'weekly' | 'review'>('basic');
+  const [weeklyPlan, setWeeklyPlan] = useState<Record<number, RoutineExercise[]>>({});
+  const [selectedWeekDay, setSelectedWeekDay] = useState(1);
 
   // Estados de asignación
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
@@ -549,15 +555,16 @@ export default function TrainerRoutines() {
     duplicateDays: [1]
   });
 
-  const addExerciseToDay = (ejercicio: Exercise) => {
+  const addExerciseToWeeklyPlan = (ejercicio: Exercise) => {
     const newExercises: RoutineExercise[] = [];
     
     // Agregar el ejercicio a cada día seleccionado
     exerciseConfig.duplicateDays.forEach(dia => {
+      const currentDayExercises = weeklyPlan[dia] || [];
       const newExercise: RoutineExercise = {
         ejercicioId: ejercicio.id,
         dia: dia,
-        orden: dayExercises.filter(e => e.dia === dia).length + 1,
+        orden: currentDayExercises.length + 1,
         series: exerciseConfig.series,
         repeticiones: exerciseConfig.repeticiones,
         peso: "",
@@ -568,7 +575,17 @@ export default function TrainerRoutines() {
       newExercises.push(newExercise);
     });
 
-    setDayExercises([...dayExercises, ...newExercises]);
+    // Actualizar el plan semanal
+    const updatedPlan = { ...weeklyPlan };
+    exerciseConfig.duplicateDays.forEach(dia => {
+      const currentDayExercises = updatedPlan[dia] || [];
+      const newExercise = newExercises.find(ex => ex.dia === dia);
+      if (newExercise) {
+        updatedPlan[dia] = [...currentDayExercises, newExercise];
+      }
+    });
+    
+    setWeeklyPlan(updatedPlan);
     setShowExerciseSelector(false);
     
     // Resetear configuración
@@ -577,8 +594,44 @@ export default function TrainerRoutines() {
       repeticiones: "12",
       descanso: 60,
       notas: "",
-      duplicateDays: [1]
+      duplicateDays: [selectedWeekDay]
     });
+  };
+
+  const addExerciseToDay = (ejercicio: Exercise) => {
+    if (currentStep === 'weekly') {
+      addExerciseToWeeklyPlan(ejercicio);
+    } else {
+      const newExercises: RoutineExercise[] = [];
+      
+      // Agregar el ejercicio a cada día seleccionado
+      exerciseConfig.duplicateDays.forEach(dia => {
+        const newExercise: RoutineExercise = {
+          ejercicioId: ejercicio.id,
+          dia: dia,
+          orden: dayExercises.filter(e => e.dia === dia).length + 1,
+          series: exerciseConfig.series,
+          repeticiones: exerciseConfig.repeticiones,
+          peso: "",
+          descanso: exerciseConfig.descanso,
+          notas: exerciseConfig.notas,
+          ejercicio: ejercicio
+        };
+        newExercises.push(newExercise);
+      });
+
+      setDayExercises([...dayExercises, ...newExercises]);
+      setShowExerciseSelector(false);
+      
+      // Resetear configuración
+      setExerciseConfig({
+        series: 3,
+        repeticiones: "12",
+        descanso: 60,
+        notas: "",
+        duplicateDays: [1]
+      });
+    }
   };
 
   const removeExerciseFromDay = (index: number) => {
@@ -587,7 +640,18 @@ export default function TrainerRoutines() {
   };
 
   const onSubmitRutina = (data: RutinaForm) => {
-    if (dayExercises.length === 0) {
+    let exercisesToSubmit: RoutineExercise[] = [];
+    
+    if (currentStep === 'weekly') {
+      // Convertir el plan semanal a array de ejercicios
+      Object.values(weeklyPlan).forEach(dayExercises => {
+        exercisesToSubmit = [...exercisesToSubmit, ...dayExercises];
+      });
+    } else {
+      exercisesToSubmit = dayExercises;
+    }
+
+    if (exercisesToSubmit.length === 0) {
       toast({ 
         title: "Error", 
         description: "Debes agregar al menos un ejercicio a la rutina",
@@ -599,14 +663,35 @@ export default function TrainerRoutines() {
     if (editingRoutine) {
       updateRutinaMutation.mutate({
         ...data,
-        ejercicios: dayExercises
+        ejercicios: exercisesToSubmit
       });
     } else {
       createRutinaMutation.mutate({
         ...data,
-        ejercicios: dayExercises
+        ejercicios: exercisesToSubmit
       });
     }
+  };
+
+  const generateWeeklyBasePattern = () => {
+    const duracionSemanas = Math.ceil((rutinaForm.watch("duracionDias") || 7) / 7);
+    const diasPorSemana = rutinaForm.watch("diasPorSemana") || 3;
+    
+    // Crear un patrón base para la primera semana
+    const basePlan: Record<number, RoutineExercise[]> = {};
+    
+    // Distribuir días de entrenamiento en la semana
+    const trainingDays = [];
+    for (let i = 1; i <= diasPorSemana; i++) {
+      trainingDays.push(Math.ceil((i * 7) / diasPorSemana));
+    }
+    
+    trainingDays.forEach(day => {
+      basePlan[day] = [];
+    });
+    
+    setWeeklyPlan(basePlan);
+    setCurrentStep('weekly');
   };
 
   const filteredRutinas = (rutinas as Routine[]).filter((rutina: Routine) => {
@@ -957,37 +1042,63 @@ export default function TrainerRoutines() {
 
           {/* Tab de Crear Rutina */}
           <TabsContent value="create" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+            {/* Indicador de pasos */}
+            <div className="flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg">
+              <div className="flex items-center space-x-4">
+                <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
+                  currentStep === 'basic' ? 'bg-blue-600 text-white' : 
+                  currentStep === 'weekly' || currentStep === 'review' ? 'bg-green-600 text-white' : 'bg-gray-300'
+                }`}>
+                  1
+                </div>
+                <span className={currentStep === 'basic' ? 'font-semibold text-blue-600' : 'text-gray-600'}>
+                  Información Básica
+                </span>
+                
+                <div className={`w-8 h-1 ${
+                  currentStep === 'weekly' || currentStep === 'review' ? 'bg-green-600' : 'bg-gray-300'
+                }`}></div>
+                
+                <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
+                  currentStep === 'weekly' ? 'bg-blue-600 text-white' : 
+                  currentStep === 'review' ? 'bg-green-600 text-white' : 'bg-gray-300'
+                }`}>
+                  2
+                </div>
+                <span className={currentStep === 'weekly' ? 'font-semibold text-blue-600' : 
+                               currentStep === 'review' ? 'font-semibold text-green-600' : 'text-gray-600'}>
+                  Plan Semanal
+                </span>
+                
+                <div className={`w-8 h-1 ${currentStep === 'review' ? 'bg-green-600' : 'bg-gray-300'}`}></div>
+                
+                <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
+                  currentStep === 'review' ? 'bg-blue-600 text-white' : 'bg-gray-300'
+                }`}>
+                  3
+                </div>
+                <span className={currentStep === 'review' ? 'font-semibold text-blue-600' : 'text-gray-600'}>
+                  Revisión
+                </span>
+              </div>
+            </div>
+
+            {/* Paso 1: Información Básica */}
+            {currentStep === 'basic' && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
                     <Plus className="w-5 h-5" />
-                    {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
-                  </div>
-                  {editingRoutine && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        setEditingRoutine(null);
-                        rutinaForm.reset();
-                        setDayExercises([]);
-                      }}
-                    >
-                      Nueva Rutina
-                    </Button>
-                  )}
-                </CardTitle>
-                <CardDescription>
-                  {editingRoutine 
-                    ? "Modifica los detalles y ejercicios de la rutina existente"
-                    : "Crea una rutina personalizada de 15 o 30 días con ejercicios asignados por día"
-                  }
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Form {...rutinaForm}>
-                  <form onSubmit={rutinaForm.handleSubmit(onSubmitRutina)} className="space-y-6">
+                    {editingRoutine ? "Editar Rutina" : "Información Básica de la Rutina"}
+                  </CardTitle>
+                  <CardDescription>
+                    Define los detalles básicos de tu rutina de entrenamiento
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    <Form {...rutinaForm}>
+                      <div className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField
                         control={rutinaForm.control}
