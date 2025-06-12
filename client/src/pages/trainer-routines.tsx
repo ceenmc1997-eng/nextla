@@ -1876,38 +1876,179 @@ export default function TrainerRoutines() {
 
                 {/* Media Upload Section */}
                 <div className="space-y-4">
-                  <Label className="text-sm font-medium">Multimedia (opcional)</Label>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="video-upload" className="text-sm">Video demostrativo</Label>
-                      <Input
-                        id="video-upload"
-                        type="file"
-                        accept="video/*"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            ejercicioForm.setValue('mediaFile', file);
-                            ejercicioForm.setValue('mediaType', 'video');
-                          }
-                        }}
-                      />
+                  <Label className="text-sm font-medium flex items-center gap-2">
+                    <ImageIcon className="w-4 h-4" />
+                    Multimedia (opcional)
+                  </Label>
+                  
+                  {/* Vista previa de archivo actual */}
+                  {(editingExercise?.videoUrl || editingExercise?.imagenUrl) && (
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                          {editingExercise?.videoUrl ? <Video className="w-4 h-4 text-blue-600" /> : <ImageIcon className="w-4 h-4 text-blue-600" />}
+                        </div>
+                        <div>
+                          <h4 className="font-medium text-blue-900">
+                            {editingExercise?.videoUrl ? "Video actual" : "Imagen actual"}
+                          </h4>
+                          <p className="text-sm text-blue-700">
+                            Este ejercicio ya tiene {editingExercise?.videoUrl ? "un video" : "una imagen"} asignado
+                          </p>
+                        </div>
+                      </div>
+                      {editingExercise?.videoUrl && (
+                        <video 
+                          src={editingExercise.videoUrl} 
+                          controls 
+                          className="w-full max-w-sm rounded-lg"
+                          style={{ maxHeight: '200px' }}
+                        />
+                      )}
+                      {editingExercise?.imagenUrl && (
+                        <img 
+                          src={editingExercise.imagenUrl} 
+                          alt="Vista previa" 
+                          className="w-full max-w-sm rounded-lg"
+                          style={{ maxHeight: '200px', objectFit: 'cover' }}
+                        />
+                      )}
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="image-upload" className="text-sm">Imagen de referencia</Label>
-                      <Input
-                        id="image-upload"
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0];
-                          if (file) {
-                            ejercicioForm.setValue('mediaFile', file);
-                            ejercicioForm.setValue('mediaType', 'image');
-                          }
-                        }}
-                      />
+                  )}
+
+                  {/* Selector de tipo de archivo */}
+                  <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                    <div className="text-sm text-gray-700 mb-3">
+                      <strong>Subir nuevo archivo:</strong> Selecciona solo una imagen o un video
                     </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Upload de Video */}
+                      <div className="space-y-2">
+                        <Label htmlFor="video-upload" className="text-sm flex items-center gap-2">
+                          <Video className="w-4 h-4" />
+                          Video demostrativo
+                        </Label>
+                        <Input
+                          id="video-upload"
+                          type="file"
+                          accept="video/mp4,video/mov,video/avi,video/webm"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              // Validar tamaño de archivo (máximo 50MB)
+                              if (file.size > 50 * 1024 * 1024) {
+                                toast({
+                                  title: "Error",
+                                  description: "El video no puede superar los 50MB",
+                                  variant: "destructive"
+                                });
+                                e.target.value = "";
+                                return;
+                              }
+
+                              // Validar duración del video
+                              const video = document.createElement('video');
+                              video.preload = 'metadata';
+                              video.onloadedmetadata = () => {
+                                window.URL.revokeObjectURL(video.src);
+                                if (video.duration > 45) {
+                                  toast({
+                                    title: "Error",
+                                    description: "El video no puede superar los 45 segundos",
+                                    variant: "destructive"
+                                  });
+                                  e.target.value = "";
+                                  return;
+                                } else {
+                                  ejercicioForm.setValue('mediaFile', file);
+                                  ejercicioForm.setValue('mediaType', 'video');
+                                  ejercicioForm.setValue('videoDuration', video.duration);
+                                  
+                                  // Limpiar el input de imagen
+                                  const imageInput = document.getElementById('image-upload') as HTMLInputElement;
+                                  if (imageInput) imageInput.value = "";
+                                  
+                                  toast({
+                                    title: "Video seleccionado",
+                                    description: `Video de ${Math.round(video.duration)}s listo para subir`
+                                  });
+                                }
+                              };
+                              video.src = URL.createObjectURL(file);
+                            }
+                          }}
+                          className="cursor-pointer"
+                        />
+                        <div className="text-xs text-gray-500">
+                          Máximo 45 segundos, 50MB. Formatos: MP4, MOV, AVI, WebM
+                        </div>
+                      </div>
+
+                      {/* Upload de Imagen */}
+                      <div className="space-y-2">
+                        <Label htmlFor="image-upload" className="text-sm flex items-center gap-2">
+                          <ImageIcon className="w-4 h-4" />
+                          Imagen de referencia
+                        </Label>
+                        <Input
+                          id="image-upload"
+                          type="file"
+                          accept="image/jpeg,image/jpg,image/png,image/webp"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              // Validar tamaño de archivo (máximo 10MB)
+                              if (file.size > 10 * 1024 * 1024) {
+                                toast({
+                                  title: "Error",
+                                  description: "La imagen no puede superar los 10MB",
+                                  variant: "destructive"
+                                });
+                                e.target.value = "";
+                                return;
+                              }
+
+                              ejercicioForm.setValue('mediaFile', file);
+                              ejercicioForm.setValue('mediaType', 'image');
+                              
+                              // Limpiar el input de video
+                              const videoInput = document.getElementById('video-upload') as HTMLInputElement;
+                              if (videoInput) videoInput.value = "";
+                              
+                              toast({
+                                title: "Imagen seleccionada",
+                                description: "Imagen lista para subir"
+                              });
+                            }
+                          }}
+                          className="cursor-pointer"
+                        />
+                        <div className="text-xs text-gray-500">
+                          Máximo 10MB. Formatos: JPG, PNG, WebP
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Vista previa del archivo seleccionado */}
+                    {ejercicioForm.watch('mediaFile') && (
+                      <div className="mt-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                        <div className="flex items-center gap-2 text-green-700">
+                          {ejercicioForm.watch('mediaType') === 'video' ? <Video className="w-4 h-4" /> : <ImageIcon className="w-4 h-4" />}
+                          <span className="text-sm font-medium">
+                            {ejercicioForm.watch('mediaType') === 'video' ? 'Video' : 'Imagen'} seleccionado:
+                          </span>
+                          <span className="text-sm">
+                            {ejercicioForm.watch('mediaFile')?.name}
+                          </span>
+                        </div>
+                        {ejercicioForm.watch('videoDuration') && (
+                          <div className="text-xs text-green-600 mt-1">
+                            Duración: {Math.round(ejercicioForm.watch('videoDuration') || 0)} segundos
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 

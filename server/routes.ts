@@ -17,12 +17,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar multer para subida de archivos
   const categoriesDir = path.join(process.cwd(), 'uploads', 'categories');
   const chatDir = path.join(process.cwd(), 'uploads', 'chat');
+  const exercisesDir = path.join(process.cwd(), 'uploads', 'exercises');
 
   if (!fs.existsSync(categoriesDir)) {
     fs.mkdirSync(categoriesDir, { recursive: true });
   }
   if (!fs.existsSync(chatDir)) {
     fs.mkdirSync(chatDir, { recursive: true });
+  }
+  if (!fs.existsSync(exercisesDir)) {
+    fs.mkdirSync(exercisesDir, { recursive: true });
   }
 
   const storageConfig = multer.diskStorage({
@@ -42,6 +46,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     filename: (req, file, cb) => {
       const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
       cb(null, 'chat-' + uniqueSuffix + path.extname(file.originalname));
+    }
+  });
+
+  const exerciseStorageConfig = multer.diskStorage({
+    destination: (req, file, cb) => {
+      cb(null, exercisesDir);
+    },
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+      const extension = path.extname(file.originalname);
+      cb(null, 'exercise-' + uniqueSuffix + extension);
     }
   });
 
@@ -103,6 +118,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         console.error(`Tipo de archivo rechazado: ${file.mimetype}, extensión: ${extension}`);
         cb(new Error(`Tipo de archivo no permitido: ${file.mimetype}. Solo se permiten archivos de imagen, video, audio y documentos (PDF, TXT, DOC, DOCX, XLS, XLSX).`));
+      }
+    }
+  });
+
+  const exerciseUpload = multer({
+    storage: exerciseStorageConfig,
+    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB para videos de ejercicios
+    fileFilter: (req, file, cb) => {
+      const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm'];
+      
+      console.log('Exercise file type received:', file.mimetype, 'Original name:', file.originalname);
+      
+      if (allowedImageTypes.includes(file.mimetype) || allowedVideoTypes.includes(file.mimetype)) {
+        cb(null, true);
+      } else {
+        console.error(`Exercise file type rejected: ${file.mimetype}`);
+        cb(new Error('Solo se permiten imágenes (JPG, PNG, WebP) y videos (MP4, MOV, AVI, WebM) para ejercicios'));
       }
     }
   });
