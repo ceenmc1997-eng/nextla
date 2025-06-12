@@ -451,7 +451,7 @@ export default function TrainerRoutines() {
       }
 
       const data = await response.json();
-
+      
       if (!data.url) {
         throw new Error('El servidor no devolvió una URL válida para el archivo');
       }
@@ -479,10 +479,10 @@ export default function TrainerRoutines() {
 
     } catch (error) {
       console.error('Error uploading file:', error);
-
+      
       // Limpiar el campo si hubo error
       field.onChange('');
-
+      
       toast({
         title: "❌ Error al subir archivo",
         description: error instanceof Error ? error.message : "No se pudo cargar el archivo. Verifica tu conexión e inténtalo de nuevo.",
@@ -910,78 +910,87 @@ export default function TrainerRoutines() {
 
         {/* Dialog para crear/editar ejercicio */}
         <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
-          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:max-w-5xl sm:max-h-[90vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
-            <div className="flex flex-col h-full w-full bg-white">
-              {/* Header limpio y profesional */}
-              <div className="bg-white border-b border-gray-100 p-6 flex-shrink-0">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center">
-                      <Dumbbell className="w-6 h-6 text-purple-600" />
-                    </div>
-                    <div>
-                      <h2 className="text-2xl font-bold text-gray-900 mb-1">
-                        {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
-                      </h2>
-                      <p className="text-gray-600 text-sm">
-                        {editingExercise 
-                          ? "Modifica la información del ejercicio" 
-                          : "Crea un ejercicio personalizado para tus rutinas"
-                        }
-                      </p>
-                    </div>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setShowExerciseDialog(false);
-                      setEditingExercise(null);
-                      ejercicioForm.reset();
-                      setCurrentExerciseStep(1);
-                    }}
-                    className="text-gray-500 hover:text-gray-700 hover:bg-gray-100 w-10 h-10 rounded-xl"
-                  >
-                    <X className="w-5 h-5" />
-                  </Button>
-                </div>
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:max-w-6xl sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
+            <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-gray-100">
+              {/* Header con steps mejorado */}
+              <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-700 p-4 sm:p-6 text-white flex-shrink-0 relative overflow-hidden">
+                {/* Elementos decorativos de fondo */}
+                <div className="absolute top-0 right-0 w-20 h-20 sm:w-32 sm:h-32 bg-white/10 rounded-full transform translate-x-10 sm:translate-x-16 -translate-y-10 sm:-translate-y-16"></div>
+                <div className="absolute bottom-0 left-0 w-16 h-16 sm:w-24 sm:h-24 bg-white/5 rounded-full transform -translate-x-8 sm:-translate-x-12 translate-y-8 sm:translate-y-12"></div>
 
-                {/* Progress Steps minimalista */}
-                <div className="flex items-center justify-center space-x-8">
-                  {[
-                    { step: 1, title: "Información", icon: BookOpen },
-                    { step: 2, title: "Categoría", icon: Target },
-                    { step: 3, title: "Detalles", icon: CheckCircle }
-                  ].map(({ step, title, icon: Icon }) => (
-                    <div key={step} className="flex items-center">
-                      <div className={`flex flex-col items-center text-center ${
-                        currentExerciseStep >= step ? 'text-purple-600' : 'text-gray-400'
-                      }`}>
-                        <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 transition-all duration-300 ${
-                          currentExerciseStep >= step 
-                            ? 'bg-purple-600 text-white shadow-md' 
-                            : 'bg-gray-100 text-gray-400'
-                        }`}>
-                          {currentExerciseStep > step ? (
-                            <CheckCircle className="w-5 h-5" />
-                          ) : (
-                            <Icon className="w-5 h-5" />
-                          )}
-                        </div>
-                        <div className="text-sm font-medium">{title}</div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-4 sm:mb-6">
+                    <div className="flex items-center gap-3 sm:gap-4">
+                      <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                        <Dumbbell className="w-6 h-6 sm:w-8 sm:h-8" />
                       </div>
-                      {step < 3 && (
-                        <div className={`w-16 h-0.5 mx-4 transition-all duration-300 ${
-                          currentExerciseStep > step ? 'bg-purple-600' : 'bg-gray-200'
-                        }`} />
-                      )}
+                      <div>
+                        <h2 className="text-lg sm:text-2xl font-bold mb-1">
+                          {editingExercise ? "Editar Ejercicio" : "Crear Nuevo Ejercicio"}
+                        </h2>
+                        <p className="text-white/90 text-xs sm:text-sm">
+                          {editingExercise 
+                            ? "Modifica la información del ejercicio para optimizarlo" 
+                            : "Construye un ejercicio detallado paso a paso"
+                          }
+                        </p>
+                      </div>
                     </div>
-                  ))}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setShowExerciseDialog(false);
+                        setEditingExercise(null);
+                        ejercicioForm.reset();
+                        setCurrentExerciseStep(1);
+                      }}
+                      className="text-white hover:bg-white/10 w-10 h-10 rounded-xl"
+                    >
+                      <X className="w-5 h-5" />
+                    </Button>
+                  </div>
+
+                  {/* Progress Steps mejorado para móvil */}
+                  <div className="flex items-center justify-center space-x-2 sm:space-x-8">
+                    {[
+                      { step: 1, title: "Información Básica", icon: BookOpen, description: "Nombre y descripción" },
+                      { step: 2, title: "Categorización", icon: Target, description: "Clasificación y multimedia" },
+                      { step: 3, title: "Instrucciones", icon: CheckCircle, description: "Pasos detallados" }
+                    ].map(({ step, title, icon: Icon, description }) => (
+                      <div key={step} className="flex items-center">
+                        <div className={`flex flex-col items-center text-center ${
+                          currentExerciseStep >= step ? 'text-white' : 'text-white/50'
+                        }`}>
+                          <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center mb-1 sm:mb-2 transition-all duration-300 ${
+                            currentExerciseStep >= step 
+                              ? 'bg-white text-blue-600 shadow-lg scale-110' 
+                              : 'bg-white/20 text-white/50'
+                          }`}>
+                            {currentExerciseStep > step ? (
+                              <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
+                            ) : (
+                              <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                            )}
+                          </div>
+                          <div className="hidden sm:block">
+                            <div className="text-sm font-semibold">{title}</div>
+                            <div className="text-xs text-white/70">{description}</div>
+                          </div>
+                        </div>
+                        {step < 3 && (
+                          <div className={`w-4 sm:w-16 h-1 mx-1 sm:mx-4 rounded-full transition-all duration-300 ${
+                            currentExerciseStep > step ? 'bg-white shadow-sm' : 'bg-white/20'
+                          }`} />
+                        )}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Formulario limpio y profesional */}
-              <div className="flex-1 p-8 overflow-y-auto bg-gray-50">
+              {/* Formulario con steps mejorado */}
+              <div className="flex-1 p-4 sm:p-6 overflow-y-auto">
                 <Form {...ejercicioForm}>
                   <form onSubmit={ejercicioForm.handleSubmit((data) => {
                     console.log("Enviando datos del ejercicio:", data);
@@ -990,186 +999,216 @@ export default function TrainerRoutines() {
                     } else {
                       createEjercicioMutation.mutate(data);
                     }
-                  })} className="max-w-3xl mx-auto">
+                  })} className="max-w-4xl mx-auto">
 
                     {/* Step 1: Información Básica */}
                     {currentExerciseStep === 1 && (
-                      <div className="space-y-8 animate-in fade-in-50 duration-500">
-                        <div className="text-center mb-8">
-                          <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <BookOpen className="w-8 h-8 text-purple-600" />
+                      <div className="space-y-6 sm:space-y-8 animate-in fade-in-50 duration-500">
+                        <div className="text-center mb-6 sm:mb-8">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl flex items-center justify-center mx-auto mb-3 sm:mb-4 shadow-lg">
+                            <BookOpen className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                           </div>
-                          <h3 className="text-2xl font-bold text-gray-900 mb-2">Información Básica</h3>
-                          <p className="text-gray-600">Define los datos principales del ejercicio</p>
+                          <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Información Básica</h3>
+                          <p className="text-gray-600 text-sm sm:text-lg">Comencemos con los datos principales del ejercicio</p>
                         </div>
 
-                        <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-
-                        <div className="space-y-8">
-                              <FormField
-                                control={ejercicioForm.control}
-                                name="nombre"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="text-base font-medium text-gray-900 mb-3 block">
-                                      Nombre del Ejercicio *
-                                    </FormLabel>
-                                    <FormControl>
-                                      <div className="relative">
-                                        <Input 
-                                          placeholder="Ej: Press de banca inclinado con mancuernas" 
-                                          className="h-14 text-lg bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl px-4 transition-all duration-200"
-                                          {...field} 
-                                        />
-                                        {field.value && field.value.length > 0 && (
-                                          <CheckCircle className="absolute right-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-green-500" />
-                                        )}
-                                      </div>
-                                    </FormControl>
-                                    <p className="text-sm text-gray-500 mt-2">
-                                      Incluye el grupo muscular principal y el equipo necesario
-                                    </p>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
-
-                              <FormField
-                                control={ejercicioForm.control}
-                                name="descripcion"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="text-base font-medium text-gray-900 mb-3 block">
-                                      Descripción del Ejercicio
-                                    </FormLabel>
-                                    <FormControl>
-                                      <div className="relative">
-                                        <Textarea 
-                                          placeholder="Describe brevemente el ejercicio, sus beneficios principales, músculos trabajados y para qué tipo de objetivo es ideal..."
-                                          className="min-h-[120px] text-base bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl p-4 resize-none transition-all duration-200"
-                                          {...field} 
-                                        />
-                                        <div className="absolute bottom-3 right-3 text-xs text-gray-400">
-                                          {field.value?.length || 0}/500
-                                        </div>
-                                      </div>
-                                    </FormControl>
-                                    <p className="text-sm text-gray-500 mt-2">
-                                      Explica los beneficios y el propósito del ejercicio
-                                    </p>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
+                        {/* Consejos mejorados */}
+                        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 sm:p-6 mb-6 sm:mb-8">
+                          <div className="flex items-start gap-3 sm:gap-4">
+                            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-blue-100 rounded-2xl flex items-center justify-center flex-shrink-0">
+                              <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
+                            </div>
+                            <div>
+                              <h4 className="font-bold text-blue-900 mb-2 sm:mb-3 text-lg">💡 Consejos para crear ejercicios efectivos</h4>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3 text-sm text-blue-700">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                  <span>Nombres descriptivos y específicos</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                  <span>Beneficios claros y medibles</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                  <span>Variaciones para diferentes niveles</span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                                  <span>Precauciones de seguridad</span>
+                                </div>
+                              </div>
                             </div>
                           </div>
+                        </div>
+
+                        <div className="space-y-6 sm:space-y-8">
+                          <FormField
+                            control={ejercicioForm.control}
+                            name="nombre"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 sm:mb-3 block">
+                                  Nombre del Ejercicio *
+                                </FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Input 
+                                      placeholder="Ej: Press de banca inclinado con mancuernas" 
+                                      className="h-12 sm:h-14 text-base sm:text-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 rounded-xl pl-3 sm:pl-4 pr-3 sm:pr-4 transition-all duration-200"
+                                      {...field} 
+                                    />
+                                    <div className="absolute right-3 sm:right-4 top-1/2 transform -translate-y-1/2">
+                                      {field.value && field.value.length > 0 && (
+                                        <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-green-500" />
+                                      )}
+                                    </div>
+                                  </div>
+                                </FormControl>
+                                <div className="text-sm text-gray-500 mt-2">
+                                  Incluye el grupo muscular principal y el equipo necesario
+                                </div>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={ejercicioForm.control}
+                            name="descripcion"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-lg sm:text-xl font-semibold text-gray-900 mb-2 sm:mb-3 block">
+                                  Descripción del Ejercicio
+                                </FormLabel>
+                                <FormControl>
+                                  <div className="relative">
+                                    <Textarea 
+                                      placeholder="Describe brevemente el ejercicio, sus beneficios principales, músculos trabajados y para qué tipo de objetivo es ideal..."
+                                      className="min-h-[100px] sm:min-h-[140px] text-base sm:text-lg border-2 border-gray-200 focus:border-blue-500 focus:ring-blue-500/20 rounded-xl p-3 sm:p-4 resize-none transition-all duration-200"
+                                      {...field} 
+                                    />
+                                    <div className="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 text-xs text-gray-400">
+                                      {field.value?.length || 0}/500
+                                    </div>
+                                  </div>
+                                </FormControl>
+                                <div className="text-sm text-gray-500 mt-2">
+                                  Explica los beneficios y el propósito del ejercicio
+                                </div>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
                         </div>
                       </div>
                     )}
 
                     {/* Step 2: Categorización */}
                     {currentExerciseStep === 2 && (
-                      <div className="space-y-8 animate-in fade-in-50 duration-500">
-                        <div className="text-center mb-8">
-                          <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <Target className="w-8 h-8 text-purple-600" />
+                      <div className="space-y-6 sm:space-y-8 animate-in fade-in-50 duration-500">
+                        <div className="text-center mb-6 sm:mb-8">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-purple-500 to-pink-600 rounded-3xl flex items-center justify-center mx-auto mb-3 sm:mb-4 shadow-lg">
+                            <Target className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                           </div>
-                          <h3 className="text-2xl font-bold text-gray-900 mb-2">Categorización</h3>
-                          <p className="text-gray-600">Clasifica el ejercicio y añade contenido multimedia</p>
+                          <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Categorización</h3>
+                          <p className="text-gray-600 text-sm sm:text-lg">Clasifica el ejercicio y añade contenido multimedia</p>
                         </div>
 
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                          {/* Clasificación */}
-                          <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-                            <h4 className="text-lg font-semibold text-gray-900 mb-6">Clasificación del Ejercicio</h4>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+                          {/* Columna izquierda - Clasificación */}
+                          <div className="space-y-4 sm:space-y-6">
+                            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+                              <h4 className="text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Clasificación del Ejercicio</h4>
 
-                            <div className="space-y-6">
+                              <div className="space-y-4 sm:space-y-6">
                                 <FormField
-                                control={ejercicioForm.control}
-                                name="categoria"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="text-base font-medium text-gray-900 mb-3 block">Grupo Muscular Principal *</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value}>
-                                      <FormControl>
-                                        <SelectTrigger className="h-12 bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl">
-                                          <SelectValue placeholder="Selecciona el grupo muscular" />
-                                        </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent>
-                                        <SelectItem value="pecho">💪 Pecho</SelectItem>
-                                        <SelectItem value="espalda">🔙 Espalda</SelectItem>
-                                        <SelectItem value="hombros">🏋️ Hombros</SelectItem>
-                                        <SelectItem value="biceps">💪 Bíceps</SelectItem>
-                                        <SelectItem value="triceps">💪 Tríceps</SelectItem>
-                                        <SelectItem value="antebrazos">🦾 Antebrazos</SelectItem>
-                                        <SelectItem value="abdomen">🏃 Abdomen</SelectItem>
-                                        <SelectItem value="oblicuos">🔄 Oblicuos</SelectItem>
-                                        <SelectItem value="zona_lumbar">🦴 Zona Lumbar</SelectItem>
-                                        <SelectItem value="gluteos">🍑 Glúteos</SelectItem>
-                                        <SelectItem value="cuadriceps">🦵 Cuádriceps</SelectItem>
-                                        <SelectItem value="isquiotibiales">🦵 Isquiotibiales</SelectItem>
-                                        <SelectItem value="pantorrillas">👣 Pantorrillas</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
+                                  control={ejercicioForm.control}
+                                  name="categoria"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel className="text-base font-medium text-gray-900">Grupo Muscular Principal *</FormLabel>
+                                      <Select onValueChange={field.onChange} value={field.value}>
+                                        <FormControl>
+                                          <SelectTrigger className="h-10 sm:h-12 border-2 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 rounded-xl">
+                                            <SelectValue placeholder="Selecciona el grupo muscular" />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          <SelectItem value="pecho">💪 Pecho</SelectItem>
+                                          <SelectItem value="espalda">🔙 Espalda</SelectItem>
+                                          <SelectItem value="hombros">🏋️ Hombros</SelectItem>
+                                          <SelectItem value="biceps">💪 Bíceps</SelectItem>
+                                          <SelectItem value="triceps">💪 Tríceps</SelectItem>
+                                          <SelectItem value="antebrazos">🦾 Antebrazos</SelectItem>
+                                          <SelectItem value="abdomen">🏃 Abdomen</SelectItem>
+                                          <SelectItem value="oblicuos">🔄 Oblicuos</SelectItem>
+                                          <SelectItem value="zona_lumbar">🦴 Zona Lumbar</SelectItem>
+                                          <SelectItem value="gluteos">🍑 Glúteos</SelectItem>
+                                          <SelectItem value="cuadriceps">🦵 Cuádriceps</SelectItem>
+                                          <SelectItem value="isquiotibiales">🦵 Isquiotibiales</SelectItem>
+                                          <SelectItem value="pantorrillas">👣 Pantorrillas</SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
 
-                              <FormField
-                                control={ejercicioForm.control}
-                                name="tipoEjercicio"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="text-base font-medium text-gray-900 mb-3 block">Tipo de Entrenamiento *</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value}>
-                                      <FormControl>
-                                        <SelectTrigger className="h-12 bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl">
-                                          <SelectValue placeholder="Tipo de entrenamiento" />
-                                        </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent>
-                                        <SelectItem value="fuerza">💪 Fuerza - Desarrollo muscular</SelectItem>
-                                        <SelectItem value="cardio">❤️ Cardio - Resistencia cardiovascular</SelectItem>
-                                        <SelectItem value="flexibilidad">🤸 Flexibilidad - Movilidad articular</SelectItem>
-                                        <SelectItem value="resistencia">🏃 Resistencia - Capacidad aeróbica</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
+                                <FormField
+                                  control={ejercicioForm.control}
+                                  name="tipoEjercicio"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel className="text-base font-medium text-gray-900">Tipo de Entrenamiento *</FormLabel>
+                                      <Select onValueChange={field.onChange} value={field.value}>
+                                        <FormControl>
+                                          <SelectTrigger className="h-10 sm:h-12 border-2 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 rounded-xl">
+                                            <SelectValue placeholder="Tipo de entrenamiento" />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          <SelectItem value="fuerza">💪 Fuerza - Desarrollo muscular</SelectItem>
+                                          <SelectItem value="cardio">❤️ Cardio - Resistencia cardiovascular</SelectItem>
+                                          <SelectItem value="flexibilidad">🤸 Flexibilidad - Movilidad articular</SelectItem>
+                                          <SelectItem value="resistencia">🏃 Resistencia - Capacidad aeróbica</SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
 
-                              <FormField
-                                control={ejercicioForm.control}
-                                name="nivelDificultad"
-                                render={({ field }) => (
-                                  <FormItem>
-                                    <FormLabel className="text-base font-medium text-gray-900 mb-3 block">Nivel de Dificultad *</FormLabel>
-                                    <Select onValueChange={field.onChange} value={field.value}>
-                                      <FormControl>
-                                        <SelectTrigger className="h-12 bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl">
-                                          <SelectValue placeholder="Nivel requerido" />
-                                        </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent>
-                                        <SelectItem value="principiante">🟢 Principiante - 0-6 meses experiencia</SelectItem>
-                                        <SelectItem value="intermedio">🟡 Intermedio - 6-24 meses experiencia</SelectItem>
-                                        <SelectItem value="avanzado">🔴 Avanzado - +24 meses experiencia</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                  </FormItem>
-                                )}
-                              />
+                                <FormField
+                                  control={ejercicioForm.control}
+                                  name="nivelDificultad"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <FormLabel className="text-base font-medium text-gray-900">Nivel de Dificultad *</FormLabel>
+                                      <Select onValueChange={field.onChange} value={field.value}>
+                                        <FormControl>
+                                          <SelectTrigger className="h-10 sm:h-12 border-2 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 rounded-xl">
+                                            <SelectValue placeholder="Nivel requerido" />
+                                          </SelectTrigger>
+                                        </FormControl>
+                                        <SelectContent>
+                                          <SelectItem value="principiante">🟢 Principiante - 0-6 meses experiencia</SelectItem>
+                                          <SelectItem value="intermedio">🟡 Intermedio - 6-24 meses experiencia</SelectItem>
+                                          <SelectItem value="avanzado">🔴 Avanzado - +24 meses experiencia</SelectItem>
+                                        </SelectContent>
+                                      </Select>
+                                      <FormMessage />
+                                    </FormItem>
+                                  )}
+                                />
                               </div>
                             </div>
                           </div>
 
-                          {/* Multimedia */}
-                          <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-                            <h4 className="text-lg font-semibold text-gray-900 mb-6">Contenido Multimedia</h4>
+                          {/* Columna derecha - Multimedia */}
+                          <div className="space-y-4 sm:space-y-6">
+                            <div className="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-gray-100">
+                              <h4 className="text-lg font-semibold text-gray-900 mb-3 sm:mb-4">Contenido Multimedia</h4>
 
                               <FormField
                                 control={ejercicioForm.control}
@@ -1203,7 +1242,7 @@ export default function TrainerRoutines() {
                                                   // Validar tipo de archivo
                                                   const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
                                                   const validVideoTypes = ['video/mp4', 'video/mov', 'video/avi', 'video/webm', 'video/3gp'];
-
+                                                  
                                                   if (!validImageTypes.includes(file.type) && !validVideoTypes.includes(file.type)) {
                                                     toast({
                                                       title: "❌ Tipo de archivo no válido",
@@ -1280,7 +1319,7 @@ export default function TrainerRoutines() {
                                             {/* Vista previa del contenido */}
                                             <div className="bg-gray-50 rounded-2xl p-4 border-2 border-gray-200">
                                               <h5 className="text-sm font-medium text-gray-900 mb-3">Vista Previa</h5>
-
+                                              
                                               {/* Detectar si es video o imagen basado en la URL */}
                                               {field.value.includes('/exercises/') && (
                                                 <div className="relative bg-white rounded-xl overflow-hidden shadow-sm">
@@ -1305,7 +1344,7 @@ export default function TrainerRoutines() {
                                                       }}
                                                     />
                                                   )}
-
+                                                  
                                                   {/* Información del archivo */}
                                                   <div className="absolute bottom-2 left-2 right-2 bg-black/70 text-white text-xs p-2 rounded-lg backdrop-blur-sm">
                                                     <div className="flex items-center justify-between">
@@ -1342,7 +1381,7 @@ export default function TrainerRoutines() {
                                                     // Reset del input file
                                                     const fileInput = document.getElementById('media-upload') as HTMLInputElement;
                                                     if (fileInput) fileInput.value = '';
-
+                                                    
                                                     toast({
                                                       title: "🗑️ Archivo eliminado",
                                                       description: "Puedes subir un nuevo archivo si lo deseas"
@@ -1404,39 +1443,39 @@ export default function TrainerRoutines() {
 
                     {/* Step 3: Instrucciones */}
                     {currentExerciseStep === 3 && (
-                      <div className="space-y-8 animate-in fade-in-50 duration-500">
-                        <div className="text-center mb-8">
-                          <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <CheckCircle className="w-8 h-8 text-purple-600" />
+                      <div className="space-y-6 sm:space-y-8 animate-in fade-in-50 duration-500">
+                        <div className="text-center mb-6 sm:mb-8">
+                          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-green-500 to-emerald-600 rounded-3xl flex items-center justify-center mx-auto mb-3 sm:mb-4 shadow-lg">
+                            <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-white" />
                           </div>
-                          <h3 className="text-2xl font-bold text-gray-900 mb-2">Instrucciones de Ejecución</h3>
-                          <p className="text-gray-600">Proporciona una guía detallada y profesional</p>
+                          <h3 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-2 sm:mb-3">Instrucciones de Ejecución</h3>
+                          <p className="text-gray-600 text-sm sm:text-lg">Proporciona una guía detallada y profesional</p>
                         </div>
 
-                        <div className="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+                        <div className="bg-white rounded-2xl p-4 sm:p-8 shadow-sm border border-gray-100">
                           <FormField
                             control={ejercicioForm.control}
                             name="instrucciones"
                             render={({ field }) => (
                               <FormItem>
-                                <FormLabel className="text-base font-medium text-gray-900 mb-4 block">
+                                <FormLabel className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4 block">
                                   Pasos de Ejecución Detallados
                                 </FormLabel>
                                 <FormControl>
                                   <div className="relative">
                                     <Textarea 
                                       placeholder="1. Posición inicial: Colócate en el banco inclinado a 30-45 grados con los pies firmemente apoyados en el suelo...&#10;&#10;2. Agarre: Toma las mancuernas con un agarre pronado, separadas a la anchura de los hombros...&#10;&#10;3. Ejecución: Baja las mancuernas de forma controlada hasta que sientas un estiramiento en el pecho...&#10;&#10;4. Respiración: Inhala durante la fase excéntrica (bajada), exhala durante la concéntrica (subida)...&#10;&#10;5. Consejos de seguridad: Mantén los omóplatos retraídos y evita arquear excesivamente la espalda..."
-                                      className="min-h-[250px] text-base bg-gray-50 border-gray-200 focus:border-purple-500 focus:ring-purple-500/20 focus:bg-white rounded-xl p-6 resize-none transition-all duration-200"
+                                      className="min-h-[200px] sm:min-h-[280px] text-base sm:text-lg border-2 border-gray-200 focus:border-green-500 focus:ring-green-500/20 rounded-xl p-4 sm:p-6 resize-none transition-all duration-200"
                                       {...field} 
                                     />
-                                    <div className="absolute bottom-4 right-4 text-xs text-gray-400">
+                                    <div className="absolute bottom-3 sm:bottom-4 right-3 sm:right-4 text-xs text-gray-400">
                                       {field.value?.length || 0}/2000 caracteres
                                     </div>
                                   </div>
                                 </FormControl>
-                                <p className="text-sm text-gray-500 mt-3">
+                                <div className="text-sm text-gray-500 mt-2 sm:mt-3">
                                   Describe cada paso de forma clara y secuencial para garantizar una ejecución segura
-                                </p>
+                                </div>
                                 <FormMessage />
                               </FormItem>
                             )}
@@ -1505,8 +1544,8 @@ export default function TrainerRoutines() {
                       </div>
                     )}
 
-                    {/* Navegación limpia */}
-                    <div className="flex justify-between items-center pt-8 mt-8">
+                    {/* Navegación entre steps mejorada */}
+                    <div className="flex justify-between items-center pt-6 sm:pt-8 border-t-2 border-gray-100 mt-8 sm:mt-12">
                       <Button
                         type="button"
                         variant="outline"
@@ -1514,6 +1553,7 @@ export default function TrainerRoutines() {
                           if (currentExerciseStep > 1) {
                             setCurrentExerciseStep(currentExerciseStep - 1);
                           } else {
+                            // Verificar si hay cambios sin guardar
                             const formValues = ejercicioForm.getValues();
                             const hasChanges = formValues.nombre || formValues.descripcion || formValues.instrucciones;
 
@@ -1533,12 +1573,22 @@ export default function TrainerRoutines() {
                             });
                           }
                         }}
-                        className="px-8 py-3 h-12 font-medium border-2 border-gray-200 hover:bg-gray-50 rounded-xl transition-all duration-200"
+                        className="px-6 sm:px-8 py-2 sm:py-3 h-10 sm:h-12 font-medium text-base rounded-xl border-2 hover:bg-gray-50 transition-all duration-200"
                       >
                         {currentExerciseStep === 1 ? "Cancelar" : "← Anterior"}
                       </Button>
 
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 sm:gap-3">
+                        <div className="flex gap-1 sm:gap-2">
+                          {[1, 2, 3].map((step) => (
+                            <div
+                              key={step}
+                              className={`w-2 h-2 sm:w-3 sm:h-3 rounded-full transition-all duration-200 ${
+                                currentExerciseStep >= step ? 'bg-blue-600' : 'bg-gray-300'
+                              }`}
+                            />
+                          ))}
+                        </div>
                         <span className="text-sm font-medium text-gray-600">
                           Paso {currentExerciseStep} de 3
                         </span>
@@ -1548,6 +1598,7 @@ export default function TrainerRoutines() {
                         <Button
                           type="button"
                           onClick={() => {
+                            // Validar paso actual antes de continuar
                             const isValid = currentExerciseStep === 1 
                               ? ejercicioForm.getValues("nombre")?.trim()
                               : currentExerciseStep === 2
@@ -1565,7 +1616,7 @@ export default function TrainerRoutines() {
 
                             setCurrentExerciseStep(currentExerciseStep + 1);
                           }}
-                          className="px-8 py-3 h-12 font-medium bg-purple-600 hover:bg-purple-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-200"
+                          className="px-6 sm:px-8 py-2 sm:py-3 h-10 sm:h-12 font-medium text-base bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200"
                         >
                           Siguiente →
                         </Button>
@@ -1573,17 +1624,17 @@ export default function TrainerRoutines() {
                         <Button 
                           type="submit" 
                           disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
-                          className="px-8 py-3 h-12 font-medium bg-purple-600 hover:bg-purple-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50"
+                          className="px-6 sm:px-8 py-2 sm:py-3 h-10 sm:h-12 font-medium text-base bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50"
                         >
                           {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 sm:gap-3">
                               <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                              <span>Guardando...</span>
+                              <span>Guardando ejercicio...</span>
                             </div>
                           ) : (
-                            <div className="flex items-center gap-2">
-                              <CheckCircle className="w-5 h-5" />
-                              <span>{editingExercise ? "Actualizar" : "Crear Ejercicio"}</span>
+                            <div className="flex items-center gap-2 sm:gap-3">
+                              <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" />
+                              <span>{editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}</span>
                             </div>
                           )}
                         </Button>
