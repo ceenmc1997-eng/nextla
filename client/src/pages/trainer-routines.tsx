@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
+import { ExerciseCreationModal } from "@/components/exercise-creation-modal";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,8 +73,8 @@ const ejercicioSchema = z.object({
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"], {
     errorMap: () => ({ message: "Debe seleccionar un nivel de dificultad válido" })
   }),
-  videoUrl: z.string().optional().or(z.literal("")).nullable(),
-  imagenUrl: z.string().optional().or(z.literal("")).nullable()
+  videoUrl: z.string().optional(),
+  imagenUrl: z.string().optional()
 });
 
 const rutinaSchema = z.object({
@@ -208,19 +209,7 @@ export default function TrainerRoutines() {
         throw new Error("Las instrucciones deben tener al menos 10 caracteres");
       }
 
-      const response = await fetch("/api/ejercicios", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify(data)
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || "Error al crear ejercicio");
-      }
-      
+      const response = await apiRequest("POST", "/api/ejercicios", data);
       return response.json();
     },
     onSuccess: () => {
@@ -244,11 +233,8 @@ export default function TrainerRoutines() {
   const updateEjercicioMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: EjercicioForm }) => {
       console.log("Actualizando ejercicio:", id, data);
-      const response = await apiRequest(`/api/ejercicios/${id}`, {
-        method: "PUT",
-        body: JSON.stringify(data)
-      });
-      return response;
+      const response = await apiRequest("PUT", `/api/ejercicios/${id}`, data);
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
@@ -270,9 +256,7 @@ export default function TrainerRoutines() {
 
   const deleteEjercicioMutation = useMutation({
     mutationFn: async (id: number) => {
-      const response = await apiRequest(`/api/ejercicios/${id}`, {
-        method: "DELETE"
-      });
+      const response = await apiRequest("DELETE", `/api/ejercicios/${id}`);
       return response;
     },
     onSuccess: () => {
@@ -1113,9 +1097,9 @@ export default function TrainerRoutines() {
                     // Limpiar datos antes de enviar
                     const cleanData = {
                       ...data,
-                      videoUrl: data.videoUrl || null,
-                      imagenUrl: data.imagenUrl || null,
-                      descripcion: data.descripcion || null
+                      videoUrl: data.videoUrl || undefined,
+                      imagenUrl: data.imagenUrl || undefined,
+                      descripcion: data.descripcion || undefined
                     };
 
                     console.log("Datos limpiados:", cleanData);
