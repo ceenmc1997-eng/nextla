@@ -762,25 +762,7 @@ export default function TrainerRoutines() {
                 </div>
               </div>
 
-              <div className="flex gap-3 pt-4 border-t">
-                <Button
-                  onClick={() => {
-                    setShowDetailModal(false);
-                    handleEditExercise(selectedExercise);
-                  }}
-                  className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 rounded-xl"
-                >
-                  <Edit className="w-4 h-4 mr-2" />
-                  Editar Ejercicio
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => setShowDetailModal(false)}
-                  className="px-6 py-3 rounded-xl"
-                >
-                  Cerrar
-                </Button>
-              </div>
+
             </DialogContent>
           </Dialog>
         )}
