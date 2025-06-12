@@ -28,24 +28,28 @@ import {
   Calendar,
   Target,
   Clock,
-  Save,
-  X
+  Users,
+  Play,
+  X,
+  CheckCircle,
+  AlertCircle
 } from "lucide-react";
+
+import { apiRequest } from "@/lib/queryClient";
 
 // Schemas
 const rutinaSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
   descripcion: z.string().optional(),
-  objetivo: z.enum(["perdida_peso", "ganancia_muscular", "fuerza", "resistencia", "general"]),
+  objetivo: z.string().min(1, "El objetivo es requerido"),
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"]),
-  tiempoEstimado: z.number().min(15).max(300),
+  tiempoEstimado: z.number().min(1, "El tiempo debe ser mayor a 0"),
 });
 
 const ejercicioRutinaSchema = z.object({
-  ejercicioId: z.number(),
-  series: z.number().min(1),
-  repeticiones: z.string(),
-  descanso: z.number().optional(),
+  series: z.number().min(1, "Las series deben ser al menos 1"),
+  repeticiones: z.string().min(1, "Las repeticiones son requeridas"),
+  descanso: z.number().min(0, "El descanso debe ser positivo"),
   notas: z.string().optional(),
 });
 
@@ -55,15 +59,16 @@ type EjercicioRutinaForm = z.infer<typeof ejercicioRutinaSchema>;
 interface Exercise {
   id: number;
   nombre: string;
-  descripcion?: string;
+  descripcion: string;
   categoria: string;
-  tipoEjercicio: string;
-  nivelDificultad: string;
-  videoUrl?: string;
+  grupoMuscular: string;
+  equipamiento: string;
   imagenUrl?: string;
+  videoUrl?: string;
+  audioUrl?: string;
+  instrucciones: string;
+  nivelDificultad: string;
   creadoPor: number;
-  activo: boolean;
-  createdAt: string;
 }
 
 interface Routine {
@@ -79,7 +84,7 @@ interface Routine {
   ejercicios?: any[];
 }
 
-export default function TrainerRoutinesNew() {
+export default function TrainerRoutines() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -89,6 +94,7 @@ export default function TrainerRoutinesNew() {
   const [activeTab, setActiveTab] = useState("routines");
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showExerciseSelector, setShowExerciseSelector] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [routineExercises, setRoutineExercises] = useState<(EjercicioRutinaForm & { ejercicio: Exercise })[]>([]);
@@ -118,127 +124,212 @@ export default function TrainerRoutinesNew() {
 
   // Queries
   const { data: rutinas, isLoading: rutinasLoading } = useQuery({
-    queryKey: ['/api/rutinas'],
-    enabled: !!user
+    queryKey: ["/api/rutinas"],
   });
 
   const { data: ejercicios, isLoading: ejerciciosLoading } = useQuery({
-    queryKey: ['/api/ejercicios'],
-    enabled: !!user
+    queryKey: ["/api/ejercicios"],
   });
 
   // Mutations
-  const createRutinaMutation = useMutation({
+  const createRoutineMutation = useMutation({
     mutationFn: async (data: RutinaForm & { ejercicios: any[] }) => {
-      const response = await fetch('/api/rutinas', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      return await apiRequest("POST", "/api/rutinas", data);
+    },
+    onSuccess: () => {
+      toast({
+        title: "Rutina creada",
+        description: "La rutina se ha creado exitosamente",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
+      setShowCreateDialog(false);
+      resetForms();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Error al crear la rutina",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateRoutineMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: RutinaForm & { ejercicios: any[] } }) => {
+      return await apiRequest(`/api/rutinas/${id}`, {
+        method: "PUT",
         body: JSON.stringify(data),
       });
-      if (!response.ok) throw new Error('Error al crear rutina');
-      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/rutinas'] });
-      toast({ title: "Rutina creada exitosamente" });
-      resetForm();
-      setActiveTab("routines");
-    },
-    onError: () => {
-      toast({ 
-        title: "Error al crear rutina", 
-        variant: "destructive" 
+      toast({
+        title: "Rutina actualizada",
+        description: "La rutina se ha actualizado exitosamente",
       });
-    }
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
+      setShowCreateDialog(false);
+      resetForms();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Error al actualizar la rutina",
+        variant: "destructive",
+      });
+    },
   });
 
-  const deleteRutinaMutation = useMutation({
+  const deleteRoutineMutation = useMutation({
     mutationFn: async (id: number) => {
-      const response = await fetch(`/api/rutinas/${id}`, {
-        method: 'DELETE',
+      return await apiRequest(`/api/rutinas/${id}`, {
+        method: "DELETE",
       });
-      if (!response.ok) throw new Error('Error al eliminar rutina');
-      return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/rutinas'] });
-      toast({ title: "Rutina eliminada exitosamente" });
-    }
+      toast({
+        title: "Rutina eliminada",
+        description: "La rutina se ha eliminado exitosamente",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Error al eliminar la rutina",
+        variant: "destructive",
+      });
+    },
   });
 
-  // Functions
-  const resetForm = () => {
+  // Handlers
+  const resetForms = () => {
     rutinaForm.reset();
+    exerciseForm.reset();
     setRoutineExercises([]);
+    setSelectedExercise(null);
     setEditingRoutine(null);
   };
 
-  const onSubmitRutina = (data: RutinaForm) => {
-    const rutinaCompleta = {
+  const handleCreateRoutine = () => {
+    setEditingRoutine(null);
+    resetForms();
+    setShowCreateDialog(true);
+  };
+
+  const handleEditRoutine = (routine: Routine) => {
+    setEditingRoutine(routine);
+    rutinaForm.reset({
+      nombre: routine.nombre,
+      descripcion: routine.descripcion || "",
+      objetivo: routine.objetivo,
+      nivelDificultad: routine.nivelDificultad as "principiante" | "intermedio" | "avanzado",
+      tiempoEstimado: routine.tiempoEstimado,
+    });
+    setRoutineExercises(routine.ejercicios || []);
+    setShowCreateDialog(true);
+  };
+
+  const handleAddExercise = (exercise: Exercise) => {
+    setSelectedExercise(exercise);
+    exerciseForm.reset({
+      series: 3,
+      repeticiones: "12",
+      descanso: 60,
+      notas: "",
+    });
+    setShowExerciseSelector(false);
+  };
+
+  const handleConfirmExercise = (data: EjercicioRutinaForm) => {
+    if (selectedExercise) {
+      const newExercise = {
+        ...data,
+        ejercicio: selectedExercise,
+      };
+      setRoutineExercises(prev => [...prev, newExercise]);
+      setSelectedExercise(null);
+      exerciseForm.reset();
+    }
+  };
+
+  const handleRemoveExercise = (index: number) => {
+    setRoutineExercises(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSubmitRoutine = (data: RutinaForm) => {
+    if (routineExercises.length === 0) {
+      toast({
+        title: "Error",
+        description: "Debes agregar al menos un ejercicio a la rutina",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const routineData = {
       ...data,
-      ejercicios: routineExercises.map((ex, index) => ({
-        ejercicioId: ex.ejercicioId,
-        orden: index + 1,
+      ejercicios: routineExercises.map(ex => ({
+        ejercicioId: ex.ejercicio.id,
         series: ex.series,
         repeticiones: ex.repeticiones,
         descanso: ex.descanso,
         notas: ex.notas,
-      }))
+      })),
     };
-    createRutinaMutation.mutate(rutinaCompleta);
+
+    if (editingRoutine) {
+      updateRoutineMutation.mutate({ id: editingRoutine.id, data: routineData });
+    } else {
+      createRoutineMutation.mutate(routineData);
+    }
   };
 
-  const addExerciseToRoutine = (exerciseData: EjercicioRutinaForm) => {
-    if (!selectedExercise) return;
-    
-    const newExercise = {
-      ...exerciseData,
-      ejercicio: selectedExercise
-    };
-    
-    setRoutineExercises(prev => [...prev, newExercise]);
-    setShowExerciseSelector(false);
-    setSelectedExercise(null);
-    exerciseForm.reset();
+  const handleDeleteRoutine = (id: number) => {
+    if (confirm("¿Estás seguro de que quieres eliminar esta rutina?")) {
+      deleteRoutineMutation.mutate(id);
+    }
   };
 
-  const filteredRutinas = (rutinas as Routine[])?.filter((rutina: Routine) => {
-    return rutina.nombre.toLowerCase().includes(searchTerm.toLowerCase());
-  }) || [];
+  // Filter functions
+  const filteredRutinas = rutinas?.filter((rutina: Routine) => {
+    const matchesSearch = rutina.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         rutina.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesCategory = selectedCategory === "all" || rutina.objetivo === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
-  const filteredEjercicios = (ejercicios as Exercise[])?.filter((ejercicio: Exercise) => {
-    const matchesSearch = ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase());
+  const filteredEjercicios = ejercicios?.filter((ejercicio: Exercise) => {
+    const matchesSearch = ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                         ejercicio.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = selectedCategory === "all" || ejercicio.categoria === selectedCategory;
     return matchesSearch && matchesCategory;
-  }) || [];
+  });
 
-  if (!user || user.rol !== 'entrenador') {
-    setLocation('/login');
+  if (!user) {
+    setLocation("/auth");
     return null;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <MobileHeader />
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
+      <MobileHeader 
+        title="Rutinas de Entrenamiento" 
+        showBackButton={false}
+        user={user}
+      />
       
       <main className="container mx-auto px-4 py-6 pb-20">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-6">
-            <h1 className="text-2xl font-bold text-gray-900">Gestión de Rutinas</h1>
-            <p className="text-gray-600">Crea y administra rutinas de entrenamiento para tus clientes</p>
-          </div>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="routines">Mis Rutinas</TabsTrigger>
+            <TabsTrigger value="exercises">Ejercicios</TabsTrigger>
+          </TabsList>
 
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="routines">Mis Rutinas</TabsTrigger>
-              <TabsTrigger value="create">Crear Rutina</TabsTrigger>
-            </TabsList>
-
-            {/* Tab de Rutinas */}
-            <TabsContent value="routines" className="space-y-6">
-              <div className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl shadow-sm">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+          <TabsContent value="routines" className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+              <div className="flex-1 max-w-md">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
                     placeholder="Buscar rutinas..."
                     value={searchTerm}
@@ -246,376 +337,140 @@ export default function TrainerRoutinesNew() {
                     className="pl-10"
                   />
                 </div>
-                <Button 
-                  onClick={() => setActiveTab("create")}
-                  className="bg-green-600 hover:bg-green-700"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Nueva Rutina
-                </Button>
               </div>
+              <Button onClick={handleCreateRoutine} className="gap-2">
+                <Plus className="h-4 w-4" />
+                Nueva Rutina
+              </Button>
+            </div>
 
-              <div className="grid gap-6">
-                {rutinasLoading ? (
-                  <div className="text-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                    <p className="text-gray-600 mt-2">Cargando rutinas...</p>
-                  </div>
-                ) : filteredRutinas.length === 0 ? (
-                  <div className="text-center py-12">
-                    <Dumbbell className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">No hay rutinas</h3>
-                    <p className="text-gray-600 mb-4">Comienza creando tu primera rutina de entrenamiento</p>
-                    <Button onClick={() => setActiveTab("create")}>
-                      <Plus className="w-4 h-4 mr-2" />
-                      Crear Primera Rutina
-                    </Button>
-                  </div>
-                ) : (
-                  filteredRutinas.map((rutina: Routine) => (
-                    <Card key={rutina.id} className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-6">
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-3">
-                              <div className="w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg">
-                                {rutina.nombre.charAt(0).toUpperCase()}
-                              </div>
-                              <div>
-                                <h3 className="text-xl font-semibold text-gray-900">{rutina.nombre}</h3>
-                                <p className="text-gray-600">{rutina.descripcion || "Sin descripción"}</p>
-                              </div>
-                            </div>
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                variant={selectedCategory === "all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("all")}
+              >
+                Todas
+              </Button>
+              <Button
+                variant={selectedCategory === "fuerza" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("fuerza")}
+              >
+                Fuerza
+              </Button>
+              <Button
+                variant={selectedCategory === "cardio" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("cardio")}
+              >
+                Cardio
+              </Button>
+              <Button
+                variant={selectedCategory === "flexibilidad" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("flexibilidad")}
+              >
+                Flexibilidad
+              </Button>
+            </div>
 
-                            <div className="flex flex-wrap gap-2 mb-4">
-                              <Badge variant="outline" className="capitalize">
-                                {rutina.objetivo}
-                              </Badge>
-                              <Badge variant="outline" className="capitalize">
-                                {rutina.nivelDificultad}
-                              </Badge>
-                              <Badge variant="outline">
-                                <Clock className="w-3 h-3 mr-1" />
-                                {rutina.tiempoEstimado} min
-                              </Badge>
-                              <Badge variant="outline">
-                                <Dumbbell className="w-3 h-3 mr-1" />
-                                {rutina.ejercicios?.length || 0} ejercicios
-                              </Badge>
-                            </div>
-                          </div>
-
-                          <div className="flex gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => {
-                                setEditingRoutine(rutina);
-                                rutinaForm.reset({
-                                  nombre: rutina.nombre,
-                                  descripcion: rutina.descripcion || "",
-                                  objetivo: rutina.objetivo as any,
-                                  nivelDificultad: rutina.nivelDificultad as any,
-                                  tiempoEstimado: rutina.tiempoEstimado,
-                                });
-                                setActiveTab("create");
-                              }}
-                            >
-                              <Edit className="w-4 h-4 mr-2" />
-                              Editar
-                            </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => deleteRutinaMutation.mutate(rutina.id)}
-                              className="text-red-600 hover:text-red-700"
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Eliminar
-                            </Button>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))
-                )}
-              </div>
-            </TabsContent>
-
-            {/* Tab de Crear Rutina */}
-            <TabsContent value="create" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Panel izquierdo - Información de la rutina */}
-                <div className="space-y-6">
-                  <Card>
+            {rutinasLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[...Array(6)].map((_, i) => (
+                  <Card key={i} className="animate-pulse">
                     <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <Target className="w-5 h-5" />
-                        {editingRoutine ? "Editar Rutina" : "Nueva Rutina"}
-                      </CardTitle>
-                      <CardDescription>
-                        Define los detalles básicos de la rutina
-                      </CardDescription>
+                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                      <div className="h-3 bg-gray-200 rounded w-1/2"></div>
                     </CardHeader>
                     <CardContent>
-                      <Form {...rutinaForm}>
-                        <form onSubmit={rutinaForm.handleSubmit(onSubmitRutina)} className="space-y-4">
-                          <FormField
-                            control={rutinaForm.control}
-                            name="nombre"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Nombre de la rutina</FormLabel>
-                                <FormControl>
-                                  <Input placeholder="Ej: Rutina de Fuerza Principiante" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <div className="grid grid-cols-2 gap-4">
-                            <FormField
-                              control={rutinaForm.control}
-                              name="objetivo"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Objetivo</FormLabel>
-                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                      <SelectTrigger>
-                                        <SelectValue placeholder="Selecciona objetivo" />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      <SelectItem value="perdida_peso">Pérdida de peso</SelectItem>
-                                      <SelectItem value="ganancia_muscular">Ganancia muscular</SelectItem>
-                                      <SelectItem value="fuerza">Fuerza</SelectItem>
-                                      <SelectItem value="resistencia">Resistencia</SelectItem>
-                                      <SelectItem value="general">General</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-
-                            <FormField
-                              control={rutinaForm.control}
-                              name="nivelDificultad"
-                              render={({ field }) => (
-                                <FormItem>
-                                  <FormLabel>Nivel</FormLabel>
-                                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl>
-                                      <SelectTrigger>
-                                        <SelectValue placeholder="Selecciona nivel" />
-                                      </SelectTrigger>
-                                    </FormControl>
-                                    <SelectContent>
-                                      <SelectItem value="principiante">Principiante</SelectItem>
-                                      <SelectItem value="intermedio">Intermedio</SelectItem>
-                                      <SelectItem value="avanzado">Avanzado</SelectItem>
-                                    </SelectContent>
-                                  </Select>
-                                  <FormMessage />
-                                </FormItem>
-                              )}
-                            />
-                          </div>
-
-                          <FormField
-                            control={rutinaForm.control}
-                            name="tiempoEstimado"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Tiempo estimado (minutos)</FormLabel>
-                                <FormControl>
-                                  <Input 
-                                    type="number" 
-                                    min="15" 
-                                    max="300" 
-                                    placeholder="45"
-                                    {...field}
-                                    onChange={(e) => field.onChange(parseInt(e.target.value))}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <FormField
-                            control={rutinaForm.control}
-                            name="descripcion"
-                            render={({ field }) => (
-                              <FormItem>
-                                <FormLabel>Descripción (opcional)</FormLabel>
-                                <FormControl>
-                                  <Textarea 
-                                    placeholder="Describe la rutina..."
-                                    className="resize-none"
-                                    rows={3}
-                                    {...field}
-                                  />
-                                </FormControl>
-                                <FormMessage />
-                              </FormItem>
-                            )}
-                          />
-
-                          <div className="flex justify-between pt-4">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              onClick={() => {
-                                resetForm();
-                                setActiveTab("routines");
-                              }}
-                            >
-                              Cancelar
-                            </Button>
-                            
-                            {createRutinaMutation.isPending ? (
-                              <Button disabled>
-                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                Creando...
-                              </Button>
-                            ) : (
-                              <Button type="submit" disabled={routineExercises.length === 0}>
-                                <Save className="w-4 h-4 mr-2" />
-                                {editingRoutine ? "Actualizar" : "Crear"} Rutina
-                              </Button>
-                            )}
-                          </div>
-                        </form>
-                      </Form>
+                      <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-2/3"></div>
                     </CardContent>
                   </Card>
-
-                  {/* Lista de ejercicios de la rutina */}
-                  <Card>
-                    <CardHeader>
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <CardTitle className="flex items-center gap-2">
-                            <Dumbbell className="w-5 h-5" />
-                            Ejercicios ({routineExercises.length})
-                          </CardTitle>
-                          <CardDescription>
-                            Agrega ejercicios con series y repeticiones
+                ))}
+              </div>
+            ) : filteredRutinas?.length === 0 ? (
+              <Card className="p-8 text-center">
+                <Dumbbell className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                <h3 className="text-lg font-semibold text-gray-600 mb-2">No hay rutinas</h3>
+                <p className="text-gray-500 mb-4">
+                  {searchTerm ? "No se encontraron rutinas que coincidan con tu búsqueda" : "Aún no has creado ninguna rutina"}
+                </p>
+                <Button onClick={handleCreateRoutine} className="gap-2">
+                  <Plus className="h-4 w-4" />
+                  Crear Primera Rutina
+                </Button>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredRutinas?.map((rutina: Routine) => (
+                  <Card key={rutina.id} className="hover:shadow-md transition-shadow">
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <CardTitle className="text-lg">{rutina.nombre}</CardTitle>
+                          <CardDescription className="mt-1">
+                            {rutina.descripcion}
                           </CardDescription>
                         </div>
+                        <Badge variant={rutina.activa ? "default" : "secondary"}>
+                          {rutina.activa ? "Activa" : "Inactiva"}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid grid-cols-2 gap-4 text-sm">
+                        <div className="flex items-center gap-1">
+                          <Target className="h-4 w-4 text-blue-500" />
+                          <span className="capitalize">{rutina.objetivo}</span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <Clock className="h-4 w-4 text-green-500" />
+                          <span>{rutina.tiempoEstimado} min</span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center gap-1 text-sm">
+                        <Badge variant="outline" className="text-xs">
+                          {rutina.nivelDificultad}
+                        </Badge>
+                        <span className="text-gray-500">
+                          {rutina.ejercicios?.length || 0} ejercicios
+                        </span>
+                      </div>
+
+                      <div className="flex gap-2 pt-2">
                         <Button
-                          onClick={() => setShowExerciseSelector(true)}
+                          variant="outline"
                           size="sm"
+                          onClick={() => handleEditRoutine(rutina)}
+                          className="flex-1 gap-1"
                         >
-                          <Plus className="w-4 h-4 mr-2" />
-                          Agregar
+                          <Edit className="h-3 w-3" />
+                          Editar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleDeleteRoutine(rutina.id)}
+                          className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                        >
+                          <Trash2 className="h-3 w-3" />
                         </Button>
                       </div>
-                    </CardHeader>
-                    <CardContent>
-                      {routineExercises.length === 0 ? (
-                        <div className="text-center py-8 bg-gray-50 rounded-lg">
-                          <Dumbbell className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                          <p className="text-gray-600">No hay ejercicios agregados</p>
-                          <p className="text-sm text-gray-500">Agrega ejercicios para completar la rutina</p>
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          {routineExercises.map((exercise, index) => (
-                            <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                              <div className="flex-1">
-                                <h4 className="font-medium">{exercise.ejercicio.nombre}</h4>
-                                <p className="text-sm text-gray-600">
-                                  {exercise.series} series × {exercise.repeticiones} repeticiones
-                                  {exercise.descanso && ` • ${exercise.descanso}s descanso`}
-                                </p>
-                                {exercise.notas && (
-                                  <p className="text-xs text-gray-500 mt-1">{exercise.notas}</p>
-                                )}
-                              </div>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  setRoutineExercises(prev => prev.filter((_, i) => i !== index));
-                                }}
-                                className="text-red-600 hover:text-red-700"
-                              >
-                                <X className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
                     </CardContent>
                   </Card>
-                </div>
-
-                {/* Panel derecho - Vista previa */}
-                <div>
-                  <Card className="sticky top-4">
-                    <CardHeader>
-                      <CardTitle>Vista Previa</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-4">
-                        <div>
-                          <h3 className="font-semibold text-lg">{rutinaForm.watch("nombre") || "Nueva Rutina"}</h3>
-                          <p className="text-gray-600">{rutinaForm.watch("descripcion") || "Sin descripción"}</p>
-                        </div>
-                        
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="text-center p-3 bg-blue-50 rounded">
-                            <p className="text-2xl font-bold text-blue-600">{routineExercises.length}</p>
-                            <p className="text-sm text-gray-600">Ejercicios</p>
-                          </div>
-                          <div className="text-center p-3 bg-green-50 rounded">
-                            <p className="text-2xl font-bold text-green-600">{rutinaForm.watch("tiempoEstimado") || 0}</p>
-                            <p className="text-sm text-gray-600">Minutos</p>
-                          </div>
-                        </div>
-
-                        {routineExercises.length > 0 && (
-                          <div>
-                            <h4 className="font-medium mb-2">Ejercicios:</h4>
-                            <div className="space-y-1 max-h-40 overflow-y-auto">
-                              {routineExercises.map((exercise, index) => (
-                                <div key={index} className="text-sm p-2 bg-gray-50 rounded">
-                                  <span className="font-medium">{exercise.ejercicio.nombre}</span>
-                                  <span className="text-gray-600 ml-2">
-                                    {exercise.series}×{exercise.repeticiones}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
+                ))}
               </div>
-            </TabsContent>
-          </Tabs>
-        </div>
-      </main>
+            )}
+          </TabsContent>
 
-      {/* Modal de selección de ejercicios */}
-      <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
-        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Agregar Ejercicio a la Rutina</DialogTitle>
-          </DialogHeader>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Lista de ejercicios */}
-            <div className="space-y-4">
-              <div className="flex gap-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+          <TabsContent value="exercises" className="space-y-4">
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
+              <div className="flex-1 max-w-md">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                   <Input
                     placeholder="Buscar ejercicios..."
                     value={searchTerm}
@@ -623,188 +478,459 @@ export default function TrainerRoutinesNew() {
                     className="pl-10"
                   />
                 </div>
-                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger className="w-40">
-                    <SelectValue placeholder="Categoría" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">Todas</SelectItem>
-                    <SelectItem value="pecho">Pecho</SelectItem>
-                    <SelectItem value="espalda">Espalda</SelectItem>
-                    <SelectItem value="piernas">Piernas</SelectItem>
-                    <SelectItem value="hombros">Hombros</SelectItem>
-                    <SelectItem value="brazos">Brazos</SelectItem>
-                    <SelectItem value="core">Core</SelectItem>
-                    <SelectItem value="cardio">Cardio</SelectItem>
-                  </SelectContent>
-                </Select>
+              </div>
+            </div>
+
+            <div className="flex gap-2 flex-wrap">
+              <Button
+                variant={selectedCategory === "all" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("all")}
+              >
+                Todos
+              </Button>
+              <Button
+                variant={selectedCategory === "fuerza" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("fuerza")}
+              >
+                Fuerza
+              </Button>
+              <Button
+                variant={selectedCategory === "cardio" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("cardio")}
+              >
+                Cardio
+              </Button>
+              <Button
+                variant={selectedCategory === "flexibilidad" ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory("flexibilidad")}
+              >
+                Flexibilidad
+              </Button>
+            </div>
+
+            {ejerciciosLoading ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {[...Array(6)].map((_, i) => (
+                  <Card key={i} className="animate-pulse">
+                    <CardHeader>
+                      <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+                      <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-3 bg-gray-200 rounded w-full mb-2"></div>
+                      <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : filteredEjercicios?.length === 0 ? (
+              <Card className="p-8 text-center">
+                <Dumbbell className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+                <h3 className="text-lg font-semibold text-gray-600 mb-2">No hay ejercicios</h3>
+                <p className="text-gray-500">
+                  {searchTerm ? "No se encontraron ejercicios que coincidan con tu búsqueda" : "No hay ejercicios disponibles"}
+                </p>
+              </Card>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredEjercicios?.map((ejercicio: Exercise) => (
+                  <Card key={ejercicio.id} className="hover:shadow-md transition-shadow">
+                    <CardHeader className="pb-3">
+                      <CardTitle className="text-lg">{ejercicio.nombre}</CardTitle>
+                      <CardDescription>{ejercicio.descripcion}</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <Badge variant="outline" className="text-xs">
+                          {ejercicio.categoria}
+                        </Badge>
+                        <Badge variant="outline" className="text-xs">
+                          {ejercicio.grupoMuscular}
+                        </Badge>
+                      </div>
+                      
+                      <div className="text-sm text-gray-600">
+                        <strong>Equipamiento:</strong> {ejercicio.equipamiento}
+                      </div>
+                      
+                      <div className="text-sm text-gray-600">
+                        <strong>Dificultad:</strong> {ejercicio.nivelDificultad}
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </TabsContent>
+        </Tabs>
+
+        {/* Create/Edit Routine Dialog */}
+        <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>
+                {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
+              </DialogTitle>
+            </DialogHeader>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Formulario de Rutina */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Información de la Rutina</h3>
+                <Form {...rutinaForm}>
+                  <form onSubmit={rutinaForm.handleSubmit(handleSubmitRoutine)} className="space-y-4">
+                    <FormField
+                      control={rutinaForm.control}
+                      name="nombre"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nombre de la Rutina</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Ej: Rutina de Fuerza Básica" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={rutinaForm.control}
+                      name="descripcion"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Descripción (Opcional)</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Describe el objetivo y características de la rutina..."
+                              rows={3}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={rutinaForm.control}
+                      name="objetivo"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Objetivo</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona el objetivo" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="fuerza">Fuerza</SelectItem>
+                              <SelectItem value="cardio">Cardio</SelectItem>
+                              <SelectItem value="flexibilidad">Flexibilidad</SelectItem>
+                              <SelectItem value="general">General</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={rutinaForm.control}
+                      name="nivelDificultad"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Nivel de Dificultad</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Selecciona el nivel" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="principiante">Principiante</SelectItem>
+                              <SelectItem value="intermedio">Intermedio</SelectItem>
+                              <SelectItem value="avanzado">Avanzado</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={rutinaForm.control}
+                      name="tiempoEstimado"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Tiempo Estimado (minutos)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              min="1" 
+                              max="180"
+                              {...field}
+                              onChange={(e) => field.onChange(parseInt(e.target.value))}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="flex gap-2">
+                      <Button 
+                        type="submit" 
+                        disabled={createRoutineMutation.isPending || updateRoutineMutation.isPending}
+                        className="flex-1"
+                      >
+                        {createRoutineMutation.isPending || updateRoutineMutation.isPending ? (
+                          "Guardando..."
+                        ) : editingRoutine ? (
+                          "Actualizar Rutina"
+                        ) : (
+                          "Crear Rutina"
+                        )}
+                      </Button>
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        onClick={() => setShowCreateDialog(false)}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
               </div>
 
-              <div className="grid gap-3 max-h-96 overflow-y-auto">
-                {ejerciciosLoading ? (
-                  <div className="text-center py-8">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                    <p className="text-gray-600 mt-2">Cargando ejercicios...</p>
-                  </div>
-                ) : filteredEjercicios.length === 0 ? (
-                  <div className="text-center py-8">
-                    <Dumbbell className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                    <p className="text-gray-600">No hay ejercicios disponibles</p>
-                  </div>
+              {/* Ejercicios */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold">Ejercicios</h3>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setShowExerciseSelector(true)}
+                    className="gap-1"
+                  >
+                    <Plus className="h-3 w-3" />
+                    Agregar
+                  </Button>
+                </div>
+
+                {routineExercises.length === 0 ? (
+                  <Card className="p-6 text-center">
+                    <Dumbbell className="h-8 w-8 mx-auto text-gray-400 mb-2" />
+                    <p className="text-sm text-gray-500">
+                      No hay ejercicios agregados
+                    </p>
+                  </Card>
                 ) : (
-                  filteredEjercicios.map((ejercicio: Exercise) => (
-                    <Card
-                      key={ejercicio.id}
-                      className={`p-3 cursor-pointer transition-all ${
-                        selectedExercise?.id === ejercicio.id ? 'border-blue-500 bg-blue-50' : 'hover:shadow-md'
-                      }`}
-                      onClick={() => setSelectedExercise(ejercicio)}
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
-                          {ejercicio.nombre.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-medium">{ejercicio.nombre}</h3>
-                          <div className="flex gap-2 mt-1">
-                            <Badge variant="outline" className="text-xs">
-                              {ejercicio.categoria}
-                            </Badge>
-                            <Badge variant="outline" className="text-xs">
-                              {ejercicio.nivelDificultad}
-                            </Badge>
+                  <div className="space-y-3 max-h-96 overflow-y-auto">
+                    {routineExercises.map((ex, index) => (
+                      <Card key={index} className="p-4">
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1">
+                            <h4 className="font-medium">{ex.ejercicio.nombre}</h4>
+                            <div className="text-sm text-gray-600 mt-1">
+                              {ex.series} series × {ex.repeticiones} repeticiones
+                            </div>
+                            <div className="text-sm text-gray-600">
+                              Descanso: {ex.descanso}s
+                            </div>
+                            {ex.notas && (
+                              <div className="text-sm text-gray-600 italic mt-1">
+                                "{ex.notas}"
+                              </div>
+                            )}
                           </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleRemoveExercise(index)}
+                            className="text-red-600 hover:text-red-700"
+                          >
+                            <X className="h-4 w-4" />
+                          </Button>
                         </div>
-                      </div>
-                    </Card>
-                  ))
+                      </Card>
+                    ))}
+                  </div>
                 )}
               </div>
             </div>
+          </DialogContent>
+        </Dialog>
 
-            {/* Configuración del ejercicio */}
+        {/* Exercise Selector Dialog */}
+        <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Seleccionar Ejercicio</DialogTitle>
+            </DialogHeader>
+
             <div className="space-y-4">
-              <h3 className="font-semibold">Configuración del Ejercicio</h3>
-              
-              {!selectedExercise ? (
-                <div className="text-center py-8 text-gray-500">
-                  <Dumbbell className="mx-auto h-8 w-8 mb-2" />
-                  <p>Selecciona un ejercicio para configurar</p>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="bg-blue-50 p-4 rounded-lg">
-                    <h4 className="font-semibold">{selectedExercise.nombre}</h4>
-                    <p className="text-sm text-blue-700">{selectedExercise.descripcion}</p>
-                  </div>
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                <Input
+                  placeholder="Buscar ejercicios..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
 
-                  <Form {...exerciseForm}>
-                    <form onSubmit={exerciseForm.handleSubmit(addExerciseToRoutine)} className="space-y-4">
-                      <div className="grid grid-cols-3 gap-4">
-                        <FormField
-                          control={exerciseForm.control}
-                          name="series"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Series</FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="number"
-                                  min="1"
-                                  max="20"
-                                  {...field}
-                                  onChange={(e) => field.onChange(parseInt(e.target.value))}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <FormField
-                          control={exerciseForm.control}
-                          name="repeticiones"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Reps</FormLabel>
-                              <FormControl>
-                                <Input placeholder="12" {...field} />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
-
-                        <FormField
-                          control={exerciseForm.control}
-                          name="descanso"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Descanso (s)</FormLabel>
-                              <FormControl>
-                                <Input
-                                  type="number"
-                                  min="0"
-                                  max="600"
-                                  {...field}
-                                  onChange={(e) => field.onChange(parseInt(e.target.value))}
-                                />
-                              </FormControl>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+              <div className="grid grid-cols-1 gap-3 max-h-96 overflow-y-auto">
+                {filteredEjercicios?.map((ejercicio: Exercise) => (
+                  <Card 
+                    key={ejercicio.id} 
+                    className="p-4 cursor-pointer hover:bg-gray-50 transition-colors"
+                    onClick={() => handleAddExercise(ejercicio)}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <h4 className="font-medium">{ejercicio.nombre}</h4>
+                        <p className="text-sm text-gray-600 mt-1">
+                          {ejercicio.descripcion}
+                        </p>
+                        <div className="flex gap-2 mt-2">
+                          <Badge variant="outline" className="text-xs">
+                            {ejercicio.categoria}
+                          </Badge>
+                          <Badge variant="outline" className="text-xs">
+                            {ejercicio.grupoMuscular}
+                          </Badge>
+                        </div>
                       </div>
-
-                      <FormField
-                        control={exerciseForm.control}
-                        name="notas"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Notas (opcional)</FormLabel>
-                            <FormControl>
-                              <Textarea 
-                                placeholder="Notas específicas para este ejercicio..."
-                                className="resize-none"
-                                rows={3}
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <div className="flex justify-between">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => {
-                            setShowExerciseSelector(false);
-                            setSelectedExercise(null);
-                            exerciseForm.reset();
-                          }}
-                        >
-                          Cancelar
-                        </Button>
-                        <Button 
-                          type="submit"
-                          onClick={() => {
-                            exerciseForm.setValue("ejercicioId", selectedExercise.id);
-                          }}
-                        >
-                          <Plus className="w-4 h-4 mr-2" />
-                          Agregar Ejercicio
-                        </Button>
-                      </div>
-                    </form>
-                  </Form>
-                </div>
-              )}
+                      <Button size="sm" variant="outline">
+                        Agregar
+                      </Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+
+        {/* Exercise Configuration Dialog */}
+        <Dialog open={!!selectedExercise} onOpenChange={() => setSelectedExercise(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Configurar Ejercicio</DialogTitle>
+            </DialogHeader>
+
+            {selectedExercise && (
+              <div className="space-y-4">
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h4 className="font-medium">{selectedExercise.nombre}</h4>
+                  <p className="text-sm text-gray-600 mt-1">
+                    {selectedExercise.descripcion}
+                  </p>
+                </div>
+
+                <Form {...exerciseForm}>
+                  <form onSubmit={exerciseForm.handleSubmit(handleConfirmExercise)} className="space-y-4">
+                    <FormField
+                      control={exerciseForm.control}
+                      name="series"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Series</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              min="1" 
+                              max="10"
+                              {...field}
+                              onChange={(e) => field.onChange(parseInt(e.target.value))}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={exerciseForm.control}
+                      name="repeticiones"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Repeticiones</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Ej: 12, 10-15, 30s"
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={exerciseForm.control}
+                      name="descanso"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Descanso (segundos)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="number" 
+                              min="0" 
+                              max="300"
+                              {...field}
+                              onChange={(e) => field.onChange(parseInt(e.target.value))}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={exerciseForm.control}
+                      name="notas"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Notas (Opcional)</FormLabel>
+                          <FormControl>
+                            <Textarea 
+                              placeholder="Instrucciones específicas o modificaciones..."
+                              rows={2}
+                              {...field}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="flex gap-2">
+                      <Button type="submit" className="flex-1">
+                        Agregar Ejercicio
+                      </Button>
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        onClick={() => setSelectedExercise(null)}
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  </form>
+                </Form>
+              </div>
+            )}
+          </DialogContent>
+        </Dialog>
+      </main>
 
       <TrainerBottomNavigation />
     </div>
