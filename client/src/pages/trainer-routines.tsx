@@ -202,16 +202,16 @@ export default function TrainerRoutines() {
         // Set the appropriate URL based on media type
         if (data.mediaType === 'image') {
           exerciseData.imagenUrl = uploadResult.url;
-          exerciseData.videoUrl = undefined; // Clear video when setting image
+          exerciseData.videoUrl = null; // Clear video when setting image
         } else if (data.mediaType === 'video') {
           exerciseData.videoUrl = uploadResult.url;
-          exerciseData.imagenUrl = undefined; // Clear image when setting video
+          exerciseData.imagenUrl = null; // Clear image when setting video
         }
       }
       // If no new media file but mediaType is null, clear existing media
       else if (!data.mediaFile && !data.mediaType) {
-        exerciseData.imagenUrl = undefined;
-        exerciseData.videoUrl = undefined;
+        exerciseData.imagenUrl = null;
+        exerciseData.videoUrl = null;
       }
       
       // Remove media-related fields that aren't needed in the API
