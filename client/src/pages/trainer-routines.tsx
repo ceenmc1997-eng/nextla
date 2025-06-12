@@ -72,8 +72,8 @@ const ejercicioSchema = z.object({
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"], {
     errorMap: () => ({ message: "Debe seleccionar un nivel de dificultad válido" })
   }),
-  videoUrl: z.string().optional().nullable(),
-  imagenUrl: z.string().optional().nullable()
+  videoUrl: z.string().optional().or(z.literal("")).nullable(),
+  imagenUrl: z.string().optional().or(z.literal("")).nullable()
 });
 
 const rutinaSchema = z.object({
@@ -155,10 +155,7 @@ export default function TrainerRoutines() {
     queryKey: ["/api/rutinas/asignaciones"],
     enabled: !!user,
     retry: 1,
-    refetchOnWindowFocus: false,
-    onError: (error) => {
-      console.warn("Error loading rutinas asignaciones:", error);
-    }
+    refetchOnWindowFocus: false
   });
 
   // Forms
@@ -211,11 +208,20 @@ export default function TrainerRoutines() {
         throw new Error("Las instrucciones deben tener al menos 10 caracteres");
       }
 
-      const response = await apiRequest("/api/ejercicios", {
+      const response = await fetch("/api/ejercicios", {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
         body: JSON.stringify(data)
       });
-      return response;
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Error al crear ejercicio");
+      }
+      
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
@@ -1802,15 +1808,43 @@ export default function TrainerRoutines() {
                         </Button>
 
                         {currentExerciseStep < 4 ? (
-                          <Button 
-                            type="button"
-                            onClick={() => setCurrentExerciseStep(currentExerciseStep + 1)}
-                            className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 px-4 sm:px-6 shadow-lg shadow-blue-600/25"
-                          >
-                            <span className="hidden sm:inline">Continuar</span>
-                            <span className="sm:hidden">Siguiente</span>
-                            <ArrowRight className="w-4 h-4" />
-                          </Button>
+                          <>
+                            <Button 
+                              type="button"
+                              onClick={() => setCurrentExerciseStep(currentExerciseStep + 1)}
+                              className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 px-4 sm:px-6 shadow-lg shadow-blue-600/25"
+                            >
+                              <span className="hidden sm:inline">Continuar</span>
+                              <span className="sm:hidden">Siguiente</span>
+                              <ArrowRight className="w-4 h-4" />
+                            </Button>
+                            
+                            {/* Botón de crear rápido si campos requeridos están completos */}
+                            {ejercicioForm.watch("nombre") && 
+                             ejercicioForm.watch("categoria") && 
+                             ejercicioForm.watch("instrucciones") && 
+                             ejercicioForm.watch("nivelDificultad") && (
+                              <Button 
+                                type="submit" 
+                                disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 h-11 px-4 sm:px-6 shadow-lg shadow-green-600/25"
+                              >
+                                {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
+                                  <>
+                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+                                    <span className="hidden sm:inline">Guardando...</span>
+                                    <span className="sm:hidden">...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Save className="w-4 h-4 mr-2" />
+                                    <span className="hidden sm:inline">{editingExercise ? "Actualizar" : "Crear"}</span>
+                                    <span className="sm:hidden">{editingExercise ? "Act." : "Crear"}</span>
+                                  </>
+                                )}
+                              </Button>
+                            )}
+                          </>
                         ) : (
                           <Button 
                             type="submit" 
