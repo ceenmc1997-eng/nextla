@@ -1385,17 +1385,20 @@ export default function TrainerRoutines() {
           </TabsContent>
         </Tabs>
 
-        {/* Dialog para crear/editar ejercicio */}
-        <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>
-                {editingExercise ? "Editar Ejercicio" : "Crear Nuevo Ejercicio"}
-              </DialogTitle>
-            </DialogHeader>
-            
-            <Form {...ejercicioForm}>
-              <form onSubmit={ejercicioForm.handleSubmit(onSubmitEjercicio)} className="space-y-6">
+        {/* ExerciseModal para crear/editar ejercicio */}
+        <ExerciseModal
+          open={showExerciseDialog}
+          onOpenChange={setShowExerciseDialog}
+          form={ejercicioForm}
+          onSubmit={onSubmitEjercicio}
+          editingExercise={editingExercise}
+          isPending={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+          onClose={() => {
+            setShowExerciseDialog(false);
+            setEditingExercise(null);
+            ejercicioForm.reset();
+          }}
+        />
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField
                     control={ejercicioForm.control}
