@@ -782,6 +782,10 @@ export default function TrainerRoutines() {
       setShowCreateDialog(false);
       rutinaForm.reset();
       setDayExercises([]);
+      setSelectedTrainingDays([]);
+      setEditingRoutine(null);
+      // Redirigir automáticamente a la pestaña de rutinas
+      setActiveTab('routines');
     },
     onError: () => {
       toast({ title: "Error al crear rutina", variant: "destructive" });
