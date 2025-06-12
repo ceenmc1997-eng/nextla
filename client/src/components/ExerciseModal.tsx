@@ -3,13 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Progress } from "@/components/ui/progress";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Save, 
   X, 
-  ChevronLeft, 
-  ChevronRight, 
-  Upload, 
+  Info, 
+  FileText, 
   Camera, 
   Video, 
   Image, 
@@ -17,7 +16,9 @@ import {
   Pause, 
   Trash2,
   FileVideo,
-  FileImage
+  FileImage,
+  CheckCircle,
+  AlertCircle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -41,7 +42,7 @@ export function ExerciseModal({
   onClose 
 }: ExerciseModalProps) {
   const { toast } = useToast();
-  const [currentStep, setCurrentStep] = useState(1);
+  const [activeTab, setActiveTab] = useState("basico");
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [mediaPreview, setMediaPreview] = useState<string | null>(null);
   const [mediaType, setMediaType] = useState<'image' | 'video' | null>(null);
@@ -50,8 +51,11 @@ export function ExerciseModal({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  const totalSteps = 3;
-  const stepTitles = ["Información Básica", "Detalles del Ejercicio", "Multimedia"];
+  const tabs = [
+    { id: "basico", label: "Información\nBásica", icon: Info },
+    { id: "detalles", label: "Instrucciones\ny Detalles", icon: FileText },
+    { id: "multimedia", label: "Fotos y\nVideos", icon: Camera }
+  ];
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -174,30 +178,25 @@ export function ExerciseModal({
     }
   };
 
-  const nextStep = () => {
-    if (currentStep < totalSteps) {
-      setCurrentStep(currentStep + 1);
-    }
-  };
-
-  const prevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
-
-  const canProceed = () => {
+  const getTabStatus = (tabId: string) => {
     const formValues = form.getValues();
-    switch (currentStep) {
-      case 1:
-        return formValues.nombre?.trim() && formValues.categoria;
-      case 2:
-        return formValues.instrucciones?.length >= 10;
-      case 3:
-        return true; // Media is optional
+    switch (tabId) {
+      case "basico":
+        return formValues.nombre?.trim() && formValues.categoria ? "complete" : "incomplete";
+      case "detalles":
+        return formValues.instrucciones?.length >= 10 ? "complete" : "incomplete";
+      case "multimedia":
+        return "optional"; // Media is always optional
       default:
-        return false;
+        return "incomplete";
     }
+  };
+
+  const canSubmit = () => {
+    const formValues = form.getValues();
+    return formValues.nombre?.trim() && 
+           formValues.categoria && 
+           formValues.instrucciones?.length >= 10;
   };
 
   const handleFormSubmit = (data: any) => {
@@ -218,7 +217,7 @@ export function ExerciseModal({
   };
 
   const resetModal = () => {
-    setCurrentStep(1);
+    setActiveTab("basico");
     removeMedia();
     form.reset();
   };
@@ -228,9 +227,9 @@ export function ExerciseModal({
     onClose();
   };
 
-  const renderStepContent = () => {
-    switch (currentStep) {
-      case 1:
+  const renderTabContent = (tabId: string) => {
+    switch (tabId) {
+      case "basico":
         return (
           <div className="space-y-6">
             <FormField
@@ -335,7 +334,7 @@ export function ExerciseModal({
           </div>
         );
 
-      case 2:
+      case "detalles":
         return (
           <div className="space-y-6">
             <FormField
@@ -398,7 +397,7 @@ export function ExerciseModal({
           </div>
         );
 
-      case 3:
+      case "multimedia":
         return (
           <div className="space-y-6">
             <div className="text-center">
@@ -573,66 +572,75 @@ export function ExerciseModal({
           </div>
         </DialogHeader>
 
-        {/* Progress Bar */}
-        <div className="space-y-4 px-6">
-          <div className="flex justify-between items-center">
-            <span className="text-sm font-medium text-gray-700">
-              Paso {currentStep} de {totalSteps}: {stepTitles[currentStep - 1]}
-            </span>
-            <span className="text-sm text-gray-500">
-              {Math.round((currentStep / totalSteps) * 100)}%
-            </span>
-          </div>
-          <Progress value={(currentStep / totalSteps) * 100} className="w-full h-2" />
-        </div>
-
         <div className="px-6 pb-6">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
-              {renderStepContent()}
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+                {/* Professional Tab Navigation */}
+                <div className="diet-modal-tabs">
+                  <TabsList className="diet-modal-tabs-list">
+                    {tabs.map((tab) => {
+                      const status = getTabStatus(tab.id);
+                      const IconComponent = tab.icon;
+                      
+                      return (
+                        <TabsTrigger
+                          key={tab.id}
+                          value={tab.id}
+                          className="diet-modal-tab-trigger"
+                          data-status={status}
+                        >
+                          <div className="diet-modal-tab-icon">
+                            <IconComponent className="w-5 h-5" />
+                            {status === "complete" && (
+                              <CheckCircle className="w-3 h-3 absolute -top-1 -right-1 text-green-500 bg-white rounded-full" />
+                            )}
+                            {status === "incomplete" && activeTab !== tab.id && (
+                              <AlertCircle className="w-3 h-3 absolute -top-1 -right-1 text-amber-500 bg-white rounded-full" />
+                            )}
+                          </div>
+                          <span className="diet-modal-tab-text">
+                            {tab.label}
+                          </span>
+                        </TabsTrigger>
+                      );
+                    })}
+                  </TabsList>
+                </div>
 
-              {/* Navigation buttons */}
-              <div className="flex justify-between pt-6 border-t">
+                {/* Tab Content */}
+                <TabsContent value="basico" className="space-y-6 mt-6">
+                  {renderTabContent("basico")}
+                </TabsContent>
+
+                <TabsContent value="detalles" className="space-y-6 mt-6">
+                  {renderTabContent("detalles")}
+                </TabsContent>
+
+                <TabsContent value="multimedia" className="space-y-6 mt-6">
+                  {renderTabContent("multimedia")}
+                </TabsContent>
+              </Tabs>
+
+              {/* Submit Button */}
+              <div className="flex justify-end pt-6 border-t">
                 <Button
-                  type="button"
-                  variant="outline"
-                  onClick={prevStep}
-                  disabled={currentStep === 1}
-                  className="flex items-center gap-2"
+                  type="submit"
+                  disabled={isPending || !canSubmit()}
+                  className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 px-8 py-3 rounded-xl shadow-lg"
                 >
-                  <ChevronLeft className="w-4 h-4" />
-                  Anterior
+                  {isPending ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      Guardando...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-4 h-4" />
+                      {editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
+                    </>
+                  )}
                 </Button>
-
-                {currentStep === totalSteps ? (
-                  <Button
-                    type="submit"
-                    disabled={isPending}
-                    className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                  >
-                    {isPending ? (
-                      <>
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                        Guardando...
-                      </>
-                    ) : (
-                      <>
-                        <Save className="w-4 h-4" />
-                        {editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
-                      </>
-                    )}
-                  </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    onClick={nextStep}
-                    disabled={!canProceed()}
-                    className="flex items-center gap-2"
-                  >
-                    Siguiente
-                    <ChevronRight className="w-4 h-4" />
-                  </Button>
-                )}
               </div>
             </form>
           </Form>
