@@ -391,19 +391,30 @@ export default function TrainerRoutines() {
                     <p className="mt-4 text-gray-600">Cargando ejercicios...</p>
                   </div>
                 ) : filteredEjercicios.length === 0 ? (
-                  <div className="text-center py-16">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Dumbbell className="w-8 h-8 text-gray-400" />
+                  <div className="text-center py-20">
+                    <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-sm">
+                      <Dumbbell className="w-12 h-12 text-blue-600" />
                     </div>
-                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                      {searchTerm || categoryFilter !== "all" ? "No se encontraron ejercicios" : "No hay ejercicios"}
-                    </h3>
-                    <p className="text-gray-600 mb-6">
+                    <h3 className="text-2xl font-bold text-gray-900 mb-3">
                       {searchTerm || categoryFilter !== "all" 
-                        ? "Intenta con otros términos de búsqueda" 
-                        : "Comienza creando tu primer ejercicio"}
+                        ? "No se encontraron ejercicios" 
+                        : "¡Hora de crear tu primer ejercicio!"}
+                    </h3>
+                    <p className="text-gray-600 mb-8 max-w-lg mx-auto text-lg">
+                      {searchTerm || categoryFilter !== "all" 
+                        ? "Intenta con otros términos de búsqueda o ajusta los filtros para encontrar ejercicios" 
+                        : "Crea ejercicios personalizados con instrucciones detalladas y multimedia para ofrecer la mejor experiencia a tus clientes"}
                     </p>
 
+                    {!searchTerm && categoryFilter === "all" && (
+                      <Button 
+                        onClick={handleNewExercise}
+                        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-10 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 font-semibold text-lg hover:scale-105"
+                      >
+                        <Plus className="w-6 h-6 mr-3" />
+                        Crear Mi Primer Ejercicio
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <>
