@@ -1399,7 +1399,8 @@ export default function TrainerRoutines() {
             ejercicioForm.reset();
           }}
         />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        {/* Dialog para vista detallada del ejercicio */}
                   <FormField
                     control={ejercicioForm.control}
                     name="nombre"
