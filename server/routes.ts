@@ -1537,19 +1537,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // === RUTAS PARA ASIGNACIÓN DE RUTINAS ===
 
-  // Obtener todas las asignaciones de rutinas (solo entrenadores)
-  app.get("/api/rutinas/asignaciones", requireTrainer, async (req, res) => {
-    try {
-      console.log(`Trainer ${req.user.id} requesting routine assignments`);
-      const asignaciones = await storage.getRutinasAsignaciones();
-      console.log(`Found ${Array.isArray(asignaciones) ? asignaciones.length : 0} routine assignments`);
-      res.json(Array.isArray(asignaciones) ? asignaciones : []);
-    } catch (error) {
-      console.error("Error al obtener asignaciones de rutinas:", error);
-      res.status(500).json({ message: "Error al obtener asignaciones de rutinas", error: error instanceof Error ? error.message : String(error) });
-    }
-  });
-
   // Asignar rutina a usuario
   app.post("/api/rutinas/asignar", requireTrainer, async (req, res) => {
     try {
