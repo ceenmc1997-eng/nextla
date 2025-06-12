@@ -72,7 +72,7 @@ const rutinaSchema = z.object({
   duracionDias: z.number().refine((val) => val === 15 || val === 30, {
     message: "La duración debe ser 15 o 30 días"
   }),
-  diasPorSemana: z.number().min(3).max(7),
+  diasPorSemana: z.number().min(1).max(7),
   tiempoEstimado: z.number().min(15).max(120),
   equipoNecesario: z.array(z.string()).default([]),
   notasAdicionales: z.string().optional()
@@ -178,6 +178,14 @@ export default function TrainerRoutines() {
       
       // Actualizar también el valor del formulario
       rutinaForm.setValue("diasPorSemana", updated.length);
+      
+      // Si se deselecciona el día actual, cambiar al primer día disponible
+      if (!updated.includes(selectedDay) && updated.length > 0) {
+        setSelectedDay(updated[0]);
+      } else if (updated.length === 0) {
+        setSelectedDay(1);
+      }
+      
       return updated;
     });
   };
@@ -211,7 +219,7 @@ export default function TrainerRoutines() {
       objetivo: "general",
       nivelDificultad: "principiante",
       duracionDias: 15,
-      diasPorSemana: 3,
+      diasPorSemana: 0,
       tiempoEstimado: 45,
       equipoNecesario: [],
       notasAdicionales: ""
@@ -894,6 +902,11 @@ export default function TrainerRoutines() {
                             if (rutina.ejercicios) {
                               setDayExercises(rutina.ejercicios);
                             }
+                            // Cargar días de entrenamiento seleccionados
+                            if (rutina.ejercicios && rutina.ejercicios.length > 0) {
+                              const uniqueDays = Array.from(new Set(rutina.ejercicios.map((e: any) => e.dia)));
+                              setSelectedTrainingDays(uniqueDays);
+                            }
                             setShowCreateDialog(true);
                           }}
                         >
@@ -938,6 +951,8 @@ export default function TrainerRoutines() {
                         setEditingRoutine(null);
                         rutinaForm.reset();
                         setDayExercises([]);
+                        setSelectedTrainingDays([]);
+                        setSelectedDay(1);
                       }}
                     >
                       Nueva Rutina
