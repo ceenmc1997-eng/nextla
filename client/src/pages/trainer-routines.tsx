@@ -541,20 +541,44 @@ export default function TrainerRoutines() {
     return days[(day - 1) % 7];
   };
 
+  const [exerciseConfig, setExerciseConfig] = useState({
+    series: 3,
+    repeticiones: "12",
+    descanso: 60,
+    notas: "",
+    duplicateDays: [1]
+  });
+
   const addExerciseToDay = (ejercicio: Exercise) => {
-    const newExercise: RoutineExercise = {
-      ejercicioId: ejercicio.id,
-      dia: selectedDay,
-      orden: dayExercises.filter(e => e.dia === selectedDay).length + 1,
+    const newExercises: RoutineExercise[] = [];
+    
+    // Agregar el ejercicio a cada día seleccionado
+    exerciseConfig.duplicateDays.forEach(dia => {
+      const newExercise: RoutineExercise = {
+        ejercicioId: ejercicio.id,
+        dia: dia,
+        orden: dayExercises.filter(e => e.dia === dia).length + 1,
+        series: exerciseConfig.series,
+        repeticiones: exerciseConfig.repeticiones,
+        peso: "",
+        descanso: exerciseConfig.descanso,
+        notas: exerciseConfig.notas,
+        ejercicio: ejercicio
+      };
+      newExercises.push(newExercise);
+    });
+
+    setDayExercises([...dayExercises, ...newExercises]);
+    setShowExerciseSelector(false);
+    
+    // Resetear configuración
+    setExerciseConfig({
       series: 3,
       repeticiones: "12",
-      peso: "",
       descanso: 60,
       notas: "",
-      ejercicio: ejercicio
-    };
-    setDayExercises([...dayExercises, newExercise]);
-    setShowExerciseSelector(false);
+      duplicateDays: [1]
+    });
   };
 
   const removeExerciseFromDay = (index: number) => {
@@ -883,17 +907,7 @@ export default function TrainerRoutines() {
                           <Calendar className="w-4 h-4 mr-2" />
                           Ver Calendario
                         </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedRoutine(rutina);
-                            setShowAssignDialog(true);
-                          }}
-                        >
-                          <Users className="w-4 h-4 mr-2" />
-                          Asignar
-                        </Button>
+
                         <Button
                           variant="outline"
                           size="sm"
@@ -914,7 +928,7 @@ export default function TrainerRoutines() {
                             if (rutina.ejercicios) {
                               setDayExercises(rutina.ejercicios);
                             }
-                            setShowCreateDialog(true);
+                            setActiveTab('create');
                           }}
                         >
                           <Edit className="w-4 h-4 mr-2" />
@@ -1704,23 +1718,26 @@ export default function TrainerRoutines() {
 
         {/* Dialog para selector de ejercicios */}
         <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
-          <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>Seleccionar Ejercicio</DialogTitle>
+              <DialogTitle>Seleccionar y Configurar Ejercicio</DialogTitle>
             </DialogHeader>
             
-            <div className="space-y-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input
-                  placeholder="Buscar ejercicios..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10"
-                />
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Panel izquierdo - Lista de ejercicios */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">Ejercicios Disponibles</h3>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Input
+                    placeholder="Buscar ejercicios..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
 
-              <div className="grid gap-3 max-h-96 overflow-y-auto">
+                <div className="grid gap-3 max-h-96 overflow-y-auto">
                 {ejerciciosLoading ? (
                   <div className="text-center py-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
@@ -1735,8 +1752,10 @@ export default function TrainerRoutines() {
                   filteredEjercicios.map((ejercicio: Exercise) => (
                     <Card
                       key={ejercicio.id}
-                      className="p-4 hover:shadow-md transition-shadow cursor-pointer"
-                      onClick={() => addExerciseToDay(ejercicio)}
+                      className={`p-4 hover:shadow-md transition-shadow cursor-pointer ${
+                        selectedExerciseForConfig?.id === ejercicio.id ? 'border-blue-500 bg-blue-50' : ''
+                      }`}
+                      onClick={() => setSelectedExerciseForConfig(ejercicio)}
                     >
                       <div className="flex items-center gap-4">
                         {/* Avatar del ejercicio */}
@@ -1773,6 +1792,132 @@ export default function TrainerRoutines() {
                       </div>
                     </Card>
                   ))
+                )}
+                </div>
+              </div>
+
+              {/* Panel derecho - Configuración del ejercicio */}
+              <div className="space-y-4">
+                <h3 className="font-semibold text-lg">Configuración del Ejercicio</h3>
+                
+                {!selectedExerciseForConfig ? (
+                  <div className="text-center py-8 text-gray-500">
+                    <Dumbbell className="mx-auto h-8 w-8 mb-2" />
+                    <p>Selecciona un ejercicio para configurar</p>
+                  </div>
+                ) : (
+                  <div className="space-y-6">
+                    {/* Ejercicio seleccionado */}
+                    <div className="bg-blue-50 p-4 rounded-lg">
+                      <h4 className="font-semibold text-blue-900">{selectedExerciseForConfig.nombre}</h4>
+                      <p className="text-blue-700 text-sm">{selectedExerciseForConfig.descripcion}</p>
+                    </div>
+
+                    {/* Configuración de series, repeticiones y descanso */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="series">Series</Label>
+                        <Input
+                          id="series"
+                          type="number"
+                          min="1"
+                          max="20"
+                          value={exerciseConfig.series}
+                          onChange={(e) => setExerciseConfig(prev => ({ 
+                            ...prev, 
+                            series: parseInt(e.target.value) || 1 
+                          }))}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="repeticiones">Repeticiones</Label>
+                        <Input
+                          id="repeticiones"
+                          placeholder="Ej: 12, 8-10, 30s"
+                          value={exerciseConfig.repeticiones}
+                          onChange={(e) => setExerciseConfig(prev => ({ 
+                            ...prev, 
+                            repeticiones: e.target.value 
+                          }))}
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="descanso">Descanso (segundos)</Label>
+                        <Input
+                          id="descanso"
+                          type="number"
+                          min="15"
+                          max="300"
+                          value={exerciseConfig.descanso}
+                          onChange={(e) => setExerciseConfig(prev => ({ 
+                            ...prev, 
+                            descanso: parseInt(e.target.value) || 60 
+                          }))}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Notas adicionales */}
+                    <div className="space-y-2">
+                      <Label htmlFor="notas">Notas adicionales (opcional)</Label>
+                      <textarea
+                        id="notas"
+                        className="w-full p-2 border border-gray-300 rounded-md resize-none"
+                        rows={3}
+                        placeholder="Notas específicas para este ejercicio..."
+                        value={exerciseConfig.notas}
+                        onChange={(e) => setExerciseConfig(prev => ({ 
+                          ...prev, 
+                          notas: e.target.value 
+                        }))}
+                      />
+                    </div>
+
+                    {/* Duplicar en días */}
+                    <div className="space-y-3">
+                      <Label>Aplicar a los días:</Label>
+                      <div className="grid grid-cols-7 gap-2">
+                        {Array.from({ length: rutinaForm.watch("duracionDias") || 7 }, (_, index) => {
+                          const dayNumber = index + 1;
+                          const isSelected = exerciseConfig.duplicateDays.includes(dayNumber);
+                          return (
+                            <Button
+                              key={dayNumber}
+                              type="button"
+                              variant={isSelected ? "default" : "outline"}
+                              size="sm"
+                              className="h-10"
+                              onClick={() => {
+                                setExerciseConfig(prev => {
+                                  const newDays = isSelected 
+                                    ? prev.duplicateDays.filter(d => d !== dayNumber)
+                                    : [...prev.duplicateDays, dayNumber];
+                                  return { ...prev, duplicateDays: newDays };
+                                });
+                              }}
+                            >
+                              Día {dayNumber}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                      <p className="text-sm text-gray-600">
+                        Seleccionados: {exerciseConfig.duplicateDays.length} días
+                      </p>
+                    </div>
+
+                    {/* Botón para agregar ejercicio */}
+                    <Button
+                      onClick={() => addExerciseToDay(selectedExerciseForConfig)}
+                      disabled={exerciseConfig.duplicateDays.length === 0}
+                      className="w-full bg-green-600 hover:bg-green-700"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Agregar a {exerciseConfig.duplicateDays.length} día(s)
+                    </Button>
+                  </div>
                 )}
               </div>
             </div>
