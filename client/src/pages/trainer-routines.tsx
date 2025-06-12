@@ -47,6 +47,21 @@ import {
 } from "lucide-react";
 
 // Esquemas de validación
+const ejercicioSchema = z.object({
+  nombre: z.string().min(1, "El nombre es requerido"),
+  descripcion: z.string().optional(),
+  categoria: z.enum([
+    "pecho", "espalda", "hombros", "biceps", "triceps", "antebrazos",
+    "abdomen", "oblicuos", "zona_lumbar", "gluteos", "cuadriceps", 
+    "isquiotibiales", "pantorrillas", "cardio", "core"
+  ]),
+  tipoEjercicio: z.enum(["fuerza", "cardio", "flexibilidad", "resistencia"]),
+  instrucciones: z.string().min(10, "Las instrucciones deben tener al menos 10 caracteres"),
+  nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"]),
+  videoUrl: z.string().nullable().optional(),
+  imagenUrl: z.string().nullable().optional()
+});
+
 const rutinaSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
   descripcion: z.string().optional(),
@@ -73,6 +88,11 @@ const rutinaEjercicioSchema = z.object({
   tiempoEjecucion: z.number().optional()
 });
 
+type EjercicioForm = z.infer<typeof ejercicioSchema> & {
+  mediaFile?: File | null;
+  mediaType?: 'image' | 'video' | null;
+  videoDuration?: number | null;
+};
 type RutinaForm = z.infer<typeof rutinaSchema>;
 type RutinaEjercicioForm = z.infer<typeof rutinaEjercicioSchema>;
 
@@ -114,7 +134,7 @@ export default function TrainerRoutines() {
   const queryClient = useQueryClient();
 
   // Estados principales
-  const [activeTab, setActiveTab] = useState<'routines' | 'create' | 'assignments'>('routines');
+  const [activeTab, setActiveTab] = useState<'exercises' | 'routines' | 'create' | 'assignments'>('exercises');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showCalendarDialog, setShowCalendarDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
@@ -122,6 +142,13 @@ export default function TrainerRoutines() {
   const [editingRoutine, setEditingRoutine] = useState<Routine | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [filterObjective, setFilterObjective] = useState<string>("all");
+
+  // Estados para ejercicios
+  const [showExerciseDialog, setShowExerciseDialog] = useState(false);
+  const [showDetailModal, setShowDetailModal] = useState(false);
+  const [selectedExercise, setSelectedExercise] = useState<any>(null);
+  const [editingExercise, setEditingExercise] = useState<any>(null);
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
   // Estados del calendario
   const [selectedDay, setSelectedDay] = useState<number>(1);
@@ -135,6 +162,21 @@ export default function TrainerRoutines() {
     setLocation("/auth");
     return null;
   }
+
+  // Form para ejercicios
+  const ejercicioForm = useForm<EjercicioForm>({
+    resolver: zodResolver(ejercicioSchema),
+    defaultValues: {
+      nombre: "",
+      descripcion: "",
+      categoria: "pecho",
+      tipoEjercicio: "fuerza",
+      instrucciones: "",
+      nivelDificultad: "principiante",
+      videoUrl: "",
+      imagenUrl: ""
+    }
+  });
 
   // Form para rutinas
   const rutinaForm = useForm<RutinaForm>({
@@ -168,7 +210,125 @@ export default function TrainerRoutines() {
     enabled: !!user && user.rol === "entrenador"
   });
 
-  // Mutations
+  // Mutations para ejercicios
+  const createEjercicioMutation = useMutation({
+    mutationFn: async (data: EjercicioForm) => {
+      let finalData = { ...data };
+
+      // Upload media file if exists
+      if (data.mediaFile) {
+        const formData = new FormData();
+        formData.append('file', data.mediaFile);
+        formData.append('type', 'exercise-media');
+
+        const uploadResponse = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+          credentials: 'include'
+        });
+
+        if (!uploadResponse.ok) throw new Error('Error uploading file');
+        const uploadResult = await uploadResponse.json();
+
+        if (data.mediaType === 'video') {
+          finalData.videoUrl = uploadResult.url;
+        } else {
+          finalData.imagenUrl = uploadResult.url;
+        }
+      }
+
+      // Remove media-related fields from final data
+      const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
+
+      const response = await fetch("/api/ejercicios", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(exerciseData),
+        credentials: "include"
+      });
+      if (!response.ok) throw new Error("Error al crear ejercicio");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
+      toast({ title: "Ejercicio creado exitosamente" });
+      setShowExerciseDialog(false);
+      ejercicioForm.reset();
+    },
+    onError: () => {
+      toast({ title: "Error al crear ejercicio", variant: "destructive" });
+    }
+  });
+
+  const updateEjercicioMutation = useMutation({
+    mutationFn: async (data: EjercicioForm & { id: number }) => {
+      let finalData = { ...data };
+
+      // Upload media file if exists
+      if (data.mediaFile) {
+        const formData = new FormData();
+        formData.append('file', data.mediaFile);
+        formData.append('type', 'exercise-media');
+
+        const uploadResponse = await fetch('/api/upload', {
+          method: 'POST',
+          body: formData,
+          credentials: 'include'
+        });
+
+        if (!uploadResponse.ok) throw new Error('Error uploading file');
+        const uploadResult = await uploadResponse.json();
+
+        if (data.mediaType === 'video') {
+          finalData.videoUrl = uploadResult.url;
+        } else {
+          finalData.imagenUrl = uploadResult.url;
+        }
+      }
+
+      // Remove media-related fields from final data
+      const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
+
+      const response = await fetch(`/api/ejercicios/${data.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(exerciseData),
+        credentials: "include"
+      });
+      if (!response.ok) throw new Error("Error al actualizar ejercicio");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
+      toast({ title: "Ejercicio actualizado exitosamente" });
+      setShowExerciseDialog(false);
+      setEditingExercise(null);
+      ejercicioForm.reset();
+    },
+    onError: () => {
+      toast({ title: "Error al actualizar ejercicio", variant: "destructive" });
+    }
+  });
+
+  const deleteEjercicioMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/ejercicios/${id}`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+      if (!response.ok) throw new Error("Error al eliminar ejercicio");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
+      toast({ title: "Ejercicio eliminado exitosamente" });
+    },
+    onError: () => {
+      toast({ title: "Error al eliminar ejercicio", variant: "destructive" });
+    }
+  });
+
+  // Mutations para rutinas
   const createRutinaMutation = useMutation({
     mutationFn: async (data: RutinaForm & { ejercicios: RoutineExercise[] }) => {
       const response = await fetch("/api/rutinas", {
@@ -213,7 +373,40 @@ export default function TrainerRoutines() {
     }
   });
 
-  // Funciones auxiliares
+  // Funciones auxiliares para ejercicios
+  const handleEditExercise = (ejercicio: Exercise) => {
+    setEditingExercise(ejercicio);
+    ejercicioForm.reset({
+      nombre: ejercicio.nombre,
+      descripcion: ejercicio.descripcion || "",
+      categoria: ejercicio.categoria as any,
+      tipoEjercicio: ejercicio.tipoEjercicio as any,
+      instrucciones: ejercicio.instrucciones || "",
+      nivelDificultad: ejercicio.nivelDificultad as any,
+      videoUrl: ejercicio.videoUrl || "",
+      imagenUrl: ejercicio.imagenUrl || ""
+    });
+    setShowExerciseDialog(true);
+  };
+
+  const handleViewExercise = (ejercicio: Exercise) => {
+    setSelectedExercise(ejercicio);
+    setShowDetailModal(true);
+  };
+
+  const onSubmitEjercicio = (data: EjercicioForm) => {
+    if (editingExercise) {
+      updateEjercicioMutation.mutate({ ...data, id: editingExercise.id });
+    } else {
+      createEjercicioMutation.mutate(data);
+    }
+  };
+
+  const getInitial = (name: string) => {
+    return name.charAt(0).toUpperCase();
+  };
+
+  // Funciones auxiliares para rutinas
   const getDifficultyColor = (nivel: string) => {
     switch (nivel) {
       case "principiante": return "bg-green-100 text-green-800";
@@ -293,7 +486,11 @@ export default function TrainerRoutines() {
       
       <main className="container mx-auto px-4 pt-20 pb-24 max-w-6xl">
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm">
+          <TabsList className="grid w-full grid-cols-4 bg-white shadow-sm">
+            <TabsTrigger value="exercises" className="flex items-center gap-2">
+              <Activity className="w-4 h-4" />
+              Ejercicios
+            </TabsTrigger>
             <TabsTrigger value="routines" className="flex items-center gap-2">
               <Dumbbell className="w-4 h-4" />
               Rutinas
@@ -307,6 +504,166 @@ export default function TrainerRoutines() {
               Asignaciones
             </TabsTrigger>
           </TabsList>
+
+          {/* Tab de Ejercicios */}
+          <TabsContent value="exercises" className="space-y-6">
+            {/* Búsqueda y filtros para ejercicios */}
+            <div className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl shadow-sm">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  placeholder="Buscar ejercicios..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+                <SelectTrigger className="w-full sm:w-48">
+                  <Filter className="w-4 h-4 mr-2" />
+                  <SelectValue placeholder="Filtrar por categoría" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todas las categorías</SelectItem>
+                  <SelectItem value="pecho">Pecho</SelectItem>
+                  <SelectItem value="espalda">Espalda</SelectItem>
+                  <SelectItem value="hombros">Hombros</SelectItem>
+                  <SelectItem value="biceps">Bíceps</SelectItem>
+                  <SelectItem value="triceps">Tríceps</SelectItem>
+                  <SelectItem value="cuadriceps">Cuádriceps</SelectItem>
+                  <SelectItem value="isquiotibiales">Isquiotibiales</SelectItem>
+                  <SelectItem value="gluteos">Glúteos</SelectItem>
+                  <SelectItem value="pantorrillas">Pantorrillas</SelectItem>
+                  <SelectItem value="abdomen">Abdomen</SelectItem>
+                  <SelectItem value="core">Core</SelectItem>
+                  <SelectItem value="cardio">Cardio</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                onClick={() => {
+                  setEditingExercise(null);
+                  ejercicioForm.reset();
+                  setShowExerciseDialog(true);
+                }}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Nuevo Ejercicio
+              </Button>
+            </div>
+
+            {/* Lista de ejercicios */}
+            <div className="grid gap-4">
+              {ejerciciosLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                  <p className="text-gray-600 mt-2">Cargando ejercicios...</p>
+                </div>
+              ) : filteredEjercicios.length === 0 ? (
+                <Card className="text-center py-12">
+                  <CardContent>
+                    <Activity className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">No hay ejercicios</h3>
+                    <p className="text-gray-600 mb-4">
+                      {searchTerm || categoryFilter !== "all" 
+                        ? "No se encontraron ejercicios con los filtros aplicados"
+                        : "Crea tu primer ejercicio para empezar a construir rutinas"
+                      }
+                    </p>
+                    <Button 
+                      onClick={() => {
+                        setEditingExercise(null);
+                        ejercicioForm.reset();
+                        setShowExerciseDialog(true);
+                      }} 
+                      className="bg-blue-600 hover:bg-blue-700"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Crear Ejercicio
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                filteredEjercicios.map((ejercicio: Exercise) => (
+                  <Card key={ejercicio.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        {/* Avatar del ejercicio */}
+                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg flex-shrink-0">
+                          {getInitial(ejercicio.nombre)}
+                        </div>
+
+                        {/* Información del ejercicio */}
+                        <div className="flex-1">
+                          <div className="flex items-start justify-between mb-2">
+                            <h3 className="text-lg font-semibold text-gray-900 leading-tight">{ejercicio.nombre}</h3>
+                            {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
+                              <div className="flex items-center gap-1 text-blue-600">
+                                {ejercicio.videoUrl && <Video className="w-4 h-4" />}
+                                {ejercicio.imagenUrl && <ImageIcon className="w-4 h-4" />}
+                              </div>
+                            )}
+                          </div>
+                          
+                          <div className="flex flex-wrap gap-2 mb-3">
+                            <Badge variant="outline" className="capitalize">
+                              {ejercicio.categoria}
+                            </Badge>
+                            <Badge variant="outline" className="capitalize">
+                              {ejercicio.tipoEjercicio}
+                            </Badge>
+                            <Badge className={getDifficultyColor(ejercicio.nivelDificultad)}>
+                              {ejercicio.nivelDificultad}
+                            </Badge>
+                          </div>
+
+                          {ejercicio.descripcion && (
+                            <p className="text-gray-600 text-sm mb-3 line-clamp-2">
+                              {ejercicio.descripcion}
+                            </p>
+                          )}
+
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleViewExercise(ejercicio)}
+                              className="flex-1 sm:flex-none"
+                            >
+                              <Info className="w-4 h-4 mr-2" />
+                              Ver
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEditExercise(ejercicio)}
+                              className="flex-1 sm:flex-none"
+                            >
+                              <Edit className="w-4 h-4 mr-2" />
+                              Editar
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                                  deleteEjercicioMutation.mutate(ejercicio.id);
+                                }
+                              }}
+                              className="flex-1 sm:flex-none text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Eliminar
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
 
           {/* Tab de Rutinas */}
           <TabsContent value="routines" className="space-y-6">
