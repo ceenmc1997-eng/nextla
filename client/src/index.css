@@ -1951,6 +1951,62 @@ button:focus {
   position: relative;
   overflow: hidden;
   flex-shrink: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100% !important;
+}
+
+/* Exercise modal specific scroll improvements */
+.exercise-modal-scroll-area {
+  flex: 1 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  scroll-behavior: smooth !important;
+  transform: translateZ(0) !important;
+  will-change: scroll-position !important;
+  min-height: 0 !important;
+  position: relative !important;
+}
+
+/* Ensure exercise modal content has proper padding for scroll */
+.exercise-modal-scroll-area .space-y-6,
+.exercise-modal-scroll-area .space-y-4 {
+  padding-bottom: 2rem !important;
+}
+
+/* Improve modal structure for better scroll on mobile */
+@media (max-width: 768px) {
+  .exercise-modal-tabs {
+    height: calc(100vh - 200px) !important;
+    max-height: calc(100vh - 200px) !important;
+    margin: 12px auto 0 !important;
+  }
+
+  .exercise-modal-scroll-area {
+    height: calc(100vh - 350px) !important;
+    max-height: calc(100vh - 350px) !important;
+    overflow-y: scroll !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    transform: translateZ(0) !important;
+  }
+
+  /* Ensure proper tab content structure */
+  [data-radix-tabs-content] {
+    height: 100% !important;
+    overflow-y: visible !important;
+    padding-bottom: 2rem !important;
+  }
+
+  /* Force scroll on tab content containers */
+  [data-radix-tabs-content] .space-y-6,
+  [data-radix-tabs-content] .space-y-4 {
+    min-height: calc(100vh - 400px) !important;
+    padding-bottom: 3rem !important;
+  }
 }
 
 .exercise-modal-tabs::before {

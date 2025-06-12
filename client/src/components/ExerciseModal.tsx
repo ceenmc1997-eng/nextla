@@ -154,14 +154,14 @@ export function ExerciseModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="fixed inset-0 z-50 bg-white md:max-w-4xl md:h-auto md:max-h-[95vh] md:rounded-2xl md:inset-auto md:top-1/2 md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 overflow-hidden flex flex-col">
+      <DialogContent className="fixed inset-0 z-50 bg-white md:max-w-4xl md:h-auto md:max-h-[95vh] md:rounded-2xl md:inset-auto md:top-1/2 md:left-1/2 md:transform md:-translate-x-1/2 md:-translate-y-1/2 overflow-hidden flex flex-col touch-scroll">
         {/* Header */}
-        <div className="relative bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 text-white p-6 md:p-8">
+        <div className="relative bg-gradient-to-br from-blue-600 via-purple-600 to-pink-500 text-white p-6 md:p-8 flex-shrink-0">
           <div className="absolute inset-0 bg-black/10"></div>
           <div className="relative">
             <button
               onClick={handleClose}
-              className="absolute right-4 top-4 w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0"
+              className="absolute right-0 top-0 w-8 h-8 sm:w-10 sm:h-10 bg-white/20 backdrop-blur-md hover:bg-white/30 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 border border-white/30"
             >
               <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
             </button>
@@ -200,7 +200,7 @@ export function ExerciseModal({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-4 md:px-6 -mt-6 relative z-10">
+        <div className="px-4 md:px-6 -mt-6 relative z-10 flex-shrink-0">
           <Tabs value={currentStep} className="exercise-modal-tabs">
             <TabsList className="exercise-modal-tabs-list">
               <TabsTrigger 
@@ -260,8 +260,13 @@ export function ExerciseModal({
               </TabsTrigger>
             </TabsList>
 
-            <form onSubmit={handleSubmit(handleFormSubmit)} className="flex-1 flex flex-col">
-              <div className="flex-1 overflow-y-auto p-4 md:p-6">
+            <form onSubmit={handleSubmit(handleFormSubmit)} className="flex-1 flex flex-col min-h-0">
+              <div className="flex-1 overflow-y-auto p-4 md:p-6 touch-scroll exercise-modal-scroll-area"
+                   style={{ 
+                     WebkitOverflowScrolling: 'touch',
+                     overscrollBehavior: 'contain',
+                     touchAction: 'pan-y'
+                   }}>
                 {/* Basic Information Tab */}
                 <TabsContent value="basic" className="space-y-6 m-0">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -483,7 +488,7 @@ export function ExerciseModal({
               </div>
 
               {/* Footer with navigation */}
-              <div className="border-t bg-gray-50 p-4 md:p-6">
+              <div className="border-t bg-gray-50 p-4 md:p-6 flex-shrink-0">
                 <div className="flex items-center justify-between">
                   <div>
                     {currentStep !== 'basic' && (
@@ -500,7 +505,6 @@ export function ExerciseModal({
                   </div>
 
                   <div className="flex gap-2 flex-shrink-0">
-
                     {currentStep === 'media' ? (
                       <Button 
                         type="submit" 
