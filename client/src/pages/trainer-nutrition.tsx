@@ -5335,7 +5335,7 @@ ESTILO DE VIDA:
                               Revisa tu plan nutricional antes de crearlo. 
                               {dietForm.watch("duracionDias") === 30 ? 
                                 " Este plan se aplicará durante 4 semanas completas (30 días)." : 
-                                " Este plan se aplicará durante 3 semanas laborales (15 días hábiles)."
+                                " Este plan se aplicará durante 2 semanas completas + 1 día (15 días totales)."
                               }
                             </p>
                           </div>
