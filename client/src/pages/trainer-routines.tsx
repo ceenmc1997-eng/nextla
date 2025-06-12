@@ -1173,7 +1173,7 @@ export default function TrainerRoutines() {
                                   <div className="text-center">
                                     <div className="text-2xl font-bold mb-1">15</div>
                                     <div className="text-sm font-medium">días</div>
-                                    <div className="text-xs mt-1 opacity-75">3 semanas (L-V)</div>
+                                    <div className="text-xs mt-1 opacity-75">2 semanas + 1 día</div>
                                   </div>
                                 </button>
                                 <button
@@ -1284,7 +1284,7 @@ export default function TrainerRoutines() {
                                 </p>
                                 {rutinaForm.watch("duracionDias") === 15 && (
                                   <p className="font-medium">
-                                    → Plan de 15 días: 3 semanas laborales (Lunes a Viernes)
+                                    → Plan de 15 días: 2 semanas completas + 1 día adicional
                                   </p>
                                 )}
                                 {rutinaForm.watch("duracionDias") === 30 && (
