@@ -337,33 +337,33 @@ export default function TrainerRoutines() {
                 </div>
 
                 {/* Category Circles */}
-                <div className="relative">
-                  <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                <div className="relative px-1">
+                  <div className="flex gap-4 overflow-x-auto pb-3 scrollbar-hide">
                     {[
-                      { key: "all", label: "Todas", initial: "T", color: "bg-gray-500" },
-                      { key: "pecho", label: "Pecho", initial: "P", color: "bg-red-500" },
-                      { key: "espalda", label: "Espalda", initial: "E", color: "bg-blue-500" },
-                      { key: "hombros", label: "Hombros", initial: "H", color: "bg-yellow-500" },
-                      { key: "biceps", label: "Bíceps", initial: "B", color: "bg-green-500" },
-                      { key: "triceps", label: "Tríceps", initial: "T", color: "bg-purple-500" },
-                      { key: "abdomen", label: "Abdomen", initial: "A", color: "bg-orange-500" },
-                      { key: "gluteos", label: "Glúteos", initial: "G", color: "bg-pink-500" },
-                      { key: "cuadriceps", label: "Cuádriceps", initial: "C", color: "bg-indigo-500" },
-                      { key: "isquiotibiales", label: "Isquiotibiales", initial: "I", color: "bg-teal-500" },
-                      { key: "pantorrillas", label: "Pantorrillas", initial: "P", color: "bg-cyan-500" }
+                      { key: "all", label: "TODAS", initial: "T", color: "from-slate-500 to-slate-600" },
+                      { key: "pecho", label: "PECHO", initial: "P", color: "from-red-500 to-red-600" },
+                      { key: "espalda", label: "ESPALDA", initial: "E", color: "from-blue-500 to-blue-600" },
+                      { key: "hombros", label: "HOMBROS", initial: "H", color: "from-amber-500 to-amber-600" },
+                      { key: "biceps", label: "BÍCEPS", initial: "B", color: "from-emerald-500 to-emerald-600" },
+                      { key: "triceps", label: "TRÍCEPS", initial: "T", color: "from-purple-500 to-purple-600" },
+                      { key: "abdomen", label: "ABDOMEN", initial: "A", color: "from-orange-500 to-orange-600" },
+                      { key: "gluteos", label: "GLÚTEOS", initial: "G", color: "from-pink-500 to-pink-600" },
+                      { key: "cuadriceps", label: "CUÁDRICEPS", initial: "C", color: "from-indigo-500 to-indigo-600" },
+                      { key: "isquiotibiales", label: "ISQUIOS", initial: "I", color: "from-teal-500 to-teal-600" },
+                      { key: "pantorrillas", label: "PANTORR", initial: "P", color: "from-cyan-500 to-cyan-600" }
                     ].map((category) => (
                       <div key={category.key} className="flex flex-col items-center gap-2 min-w-fit">
                         <button
                           onClick={() => setCategoryFilter(category.key)}
-                          className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg transition-all duration-200 ${
+                          className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-sm transition-all duration-300 shadow-sm bg-gradient-to-br ${
                             categoryFilter === category.key 
-                              ? `${category.color} ring-4 ring-blue-200 scale-110` 
-                              : `${category.color} opacity-70 hover:opacity-100`
+                              ? `${category.color} ring-3 ring-blue-300 ring-offset-2 scale-105 shadow-lg` 
+                              : `${category.color} opacity-80 hover:opacity-100 hover:scale-105 hover:shadow-md`
                           }`}
                         >
                           {category.initial}
                         </button>
-                        <span className={`text-xs font-medium transition-colors ${
+                        <span className={`text-xs font-bold uppercase tracking-wide transition-colors leading-tight text-center ${
                           categoryFilter === category.key ? 'text-blue-600' : 'text-gray-500'
                         }`}>
                           {category.label}
