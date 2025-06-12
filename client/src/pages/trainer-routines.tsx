@@ -1813,7 +1813,10 @@ export default function TrainerRoutines() {
                         {currentExerciseStep < 4 ? (
                           <Button 
                             type="button"
-                            onClick={() => setCurrentExerciseStep(currentExerciseStep + 1)}
+                            onClick={() => {
+                              console.log("🔄 STEP NAVIGATION - Current step:", currentExerciseStep, "-> Next step:", currentExerciseStep + 1);
+                              setCurrentExerciseStep(currentExerciseStep + 1);
+                            }}
                             className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 h-11 px-4 sm:px-6 shadow-lg shadow-blue-600/25"
                           >
                             <span className="hidden sm:inline">Continuar</span>
@@ -1824,6 +1827,12 @@ export default function TrainerRoutines() {
                           <Button 
                             type="submit" 
                             disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                            onClick={() => {
+                              console.log("🎯 SUBMIT BUTTON CLICKED - Step:", currentExerciseStep);
+                              console.log("🎯 SUBMIT BUTTON CLICKED - Form valid:", ejercicioForm.formState.isValid);
+                              console.log("🎯 SUBMIT BUTTON CLICKED - Form values:", ejercicioForm.getValues());
+                              console.log("🎯 SUBMIT BUTTON CLICKED - Form errors:", ejercicioForm.formState.errors);
+                            }}
                             className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 h-11 px-4 sm:px-6 shadow-lg shadow-green-600/25"
                           >
                             {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
