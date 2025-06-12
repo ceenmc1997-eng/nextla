@@ -226,10 +226,12 @@ export default function TrainerRoutines() {
   // Mutations para ejercicios
   const createEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm) => {
+      console.log("Datos recibidos para crear ejercicio:", data);
       let finalData = { ...data };
 
       // Upload media file if exists
       if (data.mediaFile) {
+        console.log("Subiendo archivo multimedia:", data.mediaFile.name, data.mediaType);
         const formData = new FormData();
         formData.append('file', data.mediaFile);
         formData.append('type', 'exercise-media');
@@ -240,18 +242,28 @@ export default function TrainerRoutines() {
           credentials: 'include'
         });
 
-        if (!uploadResponse.ok) throw new Error('Error uploading file');
+        if (!uploadResponse.ok) {
+          const errorText = await uploadResponse.text();
+          console.error("Error en upload:", errorText);
+          throw new Error('Error uploading file: ' + errorText);
+        }
+        
         const uploadResult = await uploadResponse.json();
+        console.log("Archivo subido exitosamente:", uploadResult);
 
         if (data.mediaType === 'video') {
           finalData.videoUrl = uploadResult.url;
-        } else {
+          finalData.imagenUrl = ""; // Limpiar imagen si se sube video
+        } else if (data.mediaType === 'image') {
           finalData.imagenUrl = uploadResult.url;
+          finalData.videoUrl = ""; // Limpiar video si se sube imagen
         }
       }
 
       // Remove media-related fields from final data
       const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
+
+      console.log("Datos finales para ejercicio:", exerciseData);
 
       const response = await fetch("/api/ejercicios", {
         method: "POST",
@@ -268,17 +280,20 @@ export default function TrainerRoutines() {
       setShowExerciseDialog(false);
       ejercicioForm.reset();
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("Error creando ejercicio:", error);
       toast({ title: "Error al crear ejercicio", variant: "destructive" });
     }
   });
 
   const updateEjercicioMutation = useMutation({
     mutationFn: async (data: EjercicioForm & { id: number }) => {
+      console.log("Datos recibidos para actualizar ejercicio:", data);
       let finalData = { ...data };
 
-      // Upload media file if exists
+      // Upload media file if exists (nuevo archivo seleccionado)
       if (data.mediaFile) {
+        console.log("Subiendo nuevo archivo multimedia:", data.mediaFile.name, data.mediaType);
         const formData = new FormData();
         formData.append('file', data.mediaFile);
         formData.append('type', 'exercise-media');
@@ -289,18 +304,34 @@ export default function TrainerRoutines() {
           credentials: 'include'
         });
 
-        if (!uploadResponse.ok) throw new Error('Error uploading file');
+        if (!uploadResponse.ok) {
+          const errorText = await uploadResponse.text();
+          console.error("Error en upload:", errorText);
+          throw new Error('Error uploading file: ' + errorText);
+        }
+        
         const uploadResult = await uploadResponse.json();
+        console.log("Archivo subido exitosamente:", uploadResult);
 
         if (data.mediaType === 'video') {
           finalData.videoUrl = uploadResult.url;
-        } else {
+          finalData.imagenUrl = ""; // Limpiar imagen si se sube video
+        } else if (data.mediaType === 'image') {
           finalData.imagenUrl = uploadResult.url;
+          finalData.videoUrl = ""; // Limpiar video si se sube imagen
         }
+      }
+      // Si no hay nuevo archivo, mantener URLs existentes
+      else {
+        // Mantener URLs existentes si no se subió archivo nuevo
+        if (!finalData.videoUrl) finalData.videoUrl = "";
+        if (!finalData.imagenUrl) finalData.imagenUrl = "";
       }
 
       // Remove media-related fields from final data
       const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
+
+      console.log("Datos finales para actualizar ejercicio:", exerciseData);
 
       const response = await fetch(`/api/ejercicios/${data.id}`, {
         method: "PUT",
@@ -318,7 +349,8 @@ export default function TrainerRoutines() {
       setEditingExercise(null);
       ejercicioForm.reset();
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("Error actualizando ejercicio:", error);
       toast({ title: "Error al actualizar ejercicio", variant: "destructive" });
     }
   });
@@ -457,7 +489,11 @@ export default function TrainerRoutines() {
       instrucciones: ejercicio.instrucciones || "",
       nivelDificultad: ejercicio.nivelDificultad as any,
       videoUrl: ejercicio.videoUrl || "",
-      imagenUrl: ejercicio.imagenUrl || ""
+      imagenUrl: ejercicio.imagenUrl || "",
+      // Campos multimedia para edición
+      mediaFile: null,
+      mediaType: ejercicio.videoUrl ? 'video' : ejercicio.imagenUrl ? 'image' : null,
+      videoDuration: null
     });
     setShowExerciseDialog(true);
   };
