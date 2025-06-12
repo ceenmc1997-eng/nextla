@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
+import { ExerciseModal } from "@/components/ExerciseModal";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -996,10 +997,40 @@ export default function TrainerRoutines() {
         </div>
 
 
-        {/* Dialog para crear/editar ejercicio */}
-        <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
-          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:max-w-5xl sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-2xl m-0">
-            <div className="flex flex-col h-full w-full bg-gradient-to-br from-slate-50 to-blue-50">
+        {/* Dialog para crear/editar ejercicio - NUEVO MODAL FUNCIONAL */}
+        <ExerciseModal
+          open={showExerciseDialog}
+          onOpenChange={setShowExerciseDialog}
+          form={ejercicioForm}
+          onSubmit={(data) => {
+            console.log("🚀 FORM SUBMITTED - Data:", data);
+            
+            const exerciseData = {
+              ...data,
+              descripcion: data.descripcion || undefined,
+              videoUrl: data.videoUrl || undefined,
+              imagenUrl: data.imagenUrl || undefined
+            };
+            
+            if (editingExercise) {
+              console.log("📝 UPDATING EXERCISE - ID:", editingExercise.id);
+              updateEjercicioMutation.mutate({ 
+                id: editingExercise.id, 
+                data: exerciseData 
+              });
+            } else {
+              console.log("🆕 CREATING NEW EXERCISE");
+              createEjercicioMutation.mutate(exerciseData);
+            }
+          }}
+          editingExercise={editingExercise}
+          isPending={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+          onClose={() => {
+            setShowExerciseDialog(false);
+            setEditingExercise(null);
+            ejercicioForm.reset();
+          }}
+        />
               {/* Header profesional */}
               <div className="bg-white border-b-2 border-blue-100 p-6 sm:p-8 relative overflow-hidden flex-shrink-0 shadow-sm">
                 <div className="relative z-10">
@@ -1827,7 +1858,6 @@ export default function TrainerRoutines() {
                           </Button>
                         ) : null}
 
-                        {/* Always show submit button if we have required fields */}
                         <Button 
                           type="submit" 
                           disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
@@ -1839,21 +1869,20 @@ export default function TrainerRoutines() {
                           }}
                           className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 h-11 px-4 sm:px-6 shadow-lg shadow-green-600/25"
                         >
-                            {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
-                              <>
-                                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
-                                <span className="hidden sm:inline">Guardando...</span>
-                                <span className="sm:hidden">...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Save className="w-4 h-4 mr-2" />
-                                <span className="hidden sm:inline">{editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}</span>
-                                <span className="sm:hidden">{editingExercise ? "Actualizar" : "Crear"}</span>
-                              </>
-                            )}
-                          </Button>
-                        )}
+                          {createEjercicioMutation.isPending || updateEjercicioMutation.isPending ? (
+                            <>
+                              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
+                              <span className="hidden sm:inline">Guardando...</span>
+                              <span className="sm:hidden">...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Save className="w-4 h-4 mr-2" />
+                              <span className="hidden sm:inline">{editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}</span>
+                              <span className="sm:hidden">{editingExercise ? "Actualizar" : "Crear"}</span>
+                            </>
+                          )}
+                        </Button>
                       </div>
                     </div>
                   </form>
