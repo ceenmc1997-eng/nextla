@@ -630,11 +630,14 @@ export default function TrainerRoutines() {
     }
 
     // Validar que los ejercicios correspondan a los días seleccionados
-    const exerciseDaysSet = new Set<number>();
-    dayExercises.forEach(e => exerciseDaysSet.add(e.dia));
-    const exerciseDays: number[] = [];
-    exerciseDaysSet.forEach(day => exerciseDays.push(day));
-    const invalidDays = exerciseDays.filter(day => !selectedTrainingDays.includes(day));
+    const allExerciseDays = dayExercises.map(e => e.dia);
+    const uniqueDays: number[] = [];
+    allExerciseDays.forEach(day => {
+      if (!uniqueDays.includes(day)) {
+        uniqueDays.push(day);
+      }
+    });
+    const invalidDays = uniqueDays.filter(day => !selectedTrainingDays.includes(day));
     
     if (invalidDays.length > 0) {
       toast({ 
