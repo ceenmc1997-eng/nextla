@@ -1818,9 +1818,9 @@ export default function TrainerRoutines() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <MobileHeader user={user} />
       
-      <main className="container mx-auto px-4 pt-16 pb-24 max-w-6xl overflow-y-auto" style={{ height: 'calc(100vh - 4rem)' }}>
-        {/* Header compacto para ejercicios - adaptado a móvil */}
-        <div className="mb-4 sm:mb-6 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
+      <div className="flex flex-col h-full" style={{ height: 'calc(100vh - 4rem)' }}>
+        {/* Header fijo compacto para ejercicios - adaptado a móvil */}
+        <div className="flex-shrink-0 mb-4 sm:mb-6 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
           <div className="absolute inset-0">
             <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-4 -translate-y-4"></div>
             <div className="absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-2 translate-y-2"></div>
@@ -1887,6 +1887,13 @@ export default function TrainerRoutines() {
             </div>
           </div>
         </div>
+
+        {/* Contenedor scrolleable principal */}
+        <main className="flex-1 overflow-y-auto px-4 pb-24" style={{ 
+          maxHeight: 'calc(100vh - 12rem)', 
+          WebkitOverflowScrolling: 'touch',
+          overscrollBehavior: 'contain'
+        }}>
 
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
           <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm mb-6">
@@ -3126,6 +3133,8 @@ export default function TrainerRoutines() {
 
 
         </Tabs>
+        </main>
+        </div>
 
         {/* Dialog para crear/editar ejercicio */}
         <Dialog open={showExerciseDialog} onOpenChange={setShowExerciseDialog}>
