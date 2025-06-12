@@ -335,6 +335,43 @@ export default function TrainerRoutines() {
                     className="pl-12 h-12 bg-white border-0 rounded-2xl shadow-sm text-gray-600 placeholder-gray-400"
                   />
                 </div>
+
+                {/* Category Circles */}
+                <div className="relative">
+                  <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                    {[
+                      { key: "all", label: "Todas", initial: "T", color: "bg-gray-500" },
+                      { key: "pecho", label: "Pecho", initial: "P", color: "bg-red-500" },
+                      { key: "espalda", label: "Espalda", initial: "E", color: "bg-blue-500" },
+                      { key: "hombros", label: "Hombros", initial: "H", color: "bg-yellow-500" },
+                      { key: "biceps", label: "Bíceps", initial: "B", color: "bg-green-500" },
+                      { key: "triceps", label: "Tríceps", initial: "T", color: "bg-purple-500" },
+                      { key: "abdomen", label: "Abdomen", initial: "A", color: "bg-orange-500" },
+                      { key: "gluteos", label: "Glúteos", initial: "G", color: "bg-pink-500" },
+                      { key: "cuadriceps", label: "Cuádriceps", initial: "C", color: "bg-indigo-500" },
+                      { key: "isquiotibiales", label: "Isquiotibiales", initial: "I", color: "bg-teal-500" },
+                      { key: "pantorrillas", label: "Pantorrillas", initial: "P", color: "bg-cyan-500" }
+                    ].map((category) => (
+                      <div key={category.key} className="flex flex-col items-center gap-2 min-w-fit">
+                        <button
+                          onClick={() => setCategoryFilter(category.key)}
+                          className={`w-14 h-14 rounded-full flex items-center justify-center text-white font-bold text-lg transition-all duration-200 ${
+                            categoryFilter === category.key 
+                              ? `${category.color} ring-4 ring-blue-200 scale-110` 
+                              : `${category.color} opacity-70 hover:opacity-100`
+                          }`}
+                        >
+                          {category.initial}
+                        </button>
+                        <span className={`text-xs font-medium transition-colors ${
+                          categoryFilter === category.key ? 'text-blue-600' : 'text-gray-500'
+                        }`}>
+                          {category.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
                 
                 <div className="flex items-center justify-between">
                   <select
