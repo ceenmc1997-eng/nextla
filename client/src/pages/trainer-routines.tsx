@@ -1365,38 +1365,151 @@ export default function TrainerRoutines() {
                         </div>
                       ) : (
                         <>
-                          {/* Selector de día de entrenamiento */}
-                          <div className="flex items-center gap-4 bg-gray-50 p-4 rounded-lg">
-                            <Label className="font-medium">Día de entrenamiento:</Label>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              {selectedTrainingDays.map((dayId) => {
+                          {/* Vista de calendario semanal */}
+                          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                            {/* Encabezados de días */}
+                            <div className="grid grid-cols-7 bg-gray-50 border-b">
+                              {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day, index) => (
+                                <div key={day} className="p-3 text-center text-sm font-medium text-gray-700 border-r last:border-r-0">
+                                  {day}
+                                </div>
+                              ))}
+                            </div>
+                            
+                            {/* Días del calendario */}
+                            <div className="grid grid-cols-7">
+                              {[1, 2, 3, 4, 5, 6, 7].map((dayId) => {
                                 const dayName = getDayName(dayId);
-                                const isCurrentDay = selectedDay === dayId;
+                                const isTrainingDay = selectedTrainingDays.includes(dayId);
+                                const isSelectedDay = selectedDay === dayId;
+                                const dayExerciseCount = dayExercises.filter(e => e.dia === dayId).length;
+                                const isWeekend = dayId === 6 || dayId === 7;
+                                
                                 return (
-                                  <Button
+                                  <div
                                     key={dayId}
-                                    type="button"
-                                    variant={isCurrentDay ? "default" : "outline"}
-                                    size="sm"
-                                    onClick={() => setSelectedDay(dayId)}
-                                    className={isCurrentDay ? "bg-blue-600 hover:bg-blue-700" : ""}
+                                    className={`min-h-[140px] border-r border-b last:border-r-0 p-3 cursor-pointer transition-all duration-200 ${
+                                      isTrainingDay 
+                                        ? isSelectedDay 
+                                          ? "bg-blue-100 border-blue-300" 
+                                          : "bg-green-50 hover:bg-green-100" 
+                                        : isWeekend 
+                                          ? "bg-gray-50" 
+                                          : "bg-gray-25 hover:bg-gray-50"
+                                    }`}
+                                    onClick={() => {
+                                      if (isTrainingDay) {
+                                        setSelectedDay(dayId);
+                                      }
+                                    }}
                                   >
-                                    {dayName}
-                                  </Button>
+                                    <div className="flex flex-col h-full">
+                                      {/* Número y nombre del día */}
+                                      <div className="flex items-center justify-between mb-2">
+                                        <div className={`text-sm font-medium ${
+                                          isTrainingDay ? "text-green-700" : "text-gray-500"
+                                        }`}>
+                                          {dayName}
+                                        </div>
+                                        {isTrainingDay && (
+                                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                                            isSelectedDay ? "bg-blue-600 text-white" : "bg-green-600 text-white"
+                                          }`}>
+                                            {dayId}
+                                          </div>
+                                        )}
+                                      </div>
+                                      
+                                      {/* Indicador de ejercicios */}
+                                      {isTrainingDay && (
+                                        <div className="flex-1 flex flex-col justify-center">
+                                          {dayExerciseCount > 0 ? (
+                                            <div className="space-y-1">
+                                              <div className={`text-xs font-medium ${
+                                                isSelectedDay ? "text-blue-700" : "text-green-700"
+                                              }`}>
+                                                {dayExerciseCount} ejercicio{dayExerciseCount !== 1 ? 's' : ''}
+                                              </div>
+                                              <div className="space-y-1">
+                                                {dayExercises
+                                                  .filter(e => e.dia === dayId)
+                                                  .slice(0, 2)
+                                                  .map((exercise, idx) => (
+                                                    <div
+                                                      key={idx}
+                                                      className={`text-xs p-1 rounded truncate ${
+                                                        isSelectedDay 
+                                                          ? "bg-blue-200 text-blue-800" 
+                                                          : "bg-green-200 text-green-800"
+                                                      }`}
+                                                    >
+                                                      {exercise.ejercicio?.nombre || "Ejercicio"}
+                                                    </div>
+                                                  ))
+                                                }
+                                                {dayExerciseCount > 2 && (
+                                                  <div className={`text-xs text-center ${
+                                                    isSelectedDay ? "text-blue-600" : "text-green-600"
+                                                  }`}>
+                                                    +{dayExerciseCount - 2} más
+                                                  </div>
+                                                )}
+                                              </div>
+                                            </div>
+                                          ) : (
+                                            <div className={`text-xs text-center ${
+                                              isSelectedDay ? "text-blue-600" : "text-green-600"
+                                            }`}>
+                                              {isSelectedDay ? "Agregar ejercicios" : "Sin ejercicios"}
+                                            </div>
+                                          )}
+                                        </div>
+                                      )}
+                                      
+                                      {/* Indicador para días no seleccionados */}
+                                      {!isTrainingDay && (
+                                        <div className="flex-1 flex items-center justify-center">
+                                          <div className="text-xs text-gray-400 text-center">
+                                            {isWeekend ? "Descanso" : "No seleccionado"}
+                                          </div>
+                                        </div>
+                                      )}
+                                    </div>
+                                  </div>
                                 );
                               })}
                             </div>
-                            {selectedTrainingDays.includes(selectedDay) && (
+                          </div>
+                          
+                          {/* Leyenda del calendario */}
+                          <div className="flex items-center gap-6 text-sm bg-gray-50 p-3 rounded-lg">
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 bg-green-100 border border-green-300 rounded"></div>
+                              <span className="text-gray-600">Días de entrenamiento</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 bg-blue-100 border border-blue-300 rounded"></div>
+                              <span className="text-gray-600">Día seleccionado</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 bg-gray-50 border border-gray-200 rounded"></div>
+                              <span className="text-gray-600">Días de descanso</span>
+                            </div>
+                          </div>
+
+                          {/* Botón para agregar ejercicios al día seleccionado */}
+                          {selectedTrainingDays.includes(selectedDay) && (
+                            <div className="flex justify-center">
                               <Button
                                 type="button"
                                 onClick={() => setShowExerciseSelector(true)}
                                 className="bg-green-600 hover:bg-green-700"
                               >
                                 <Plus className="w-4 h-4 mr-2" />
-                                Agregar Ejercicio
+                                Agregar Ejercicio a {getDayName(selectedDay)}
                               </Button>
-                            )}
-                          </div>
+                            </div>
+                          )}
                         </>
                       )}
 
