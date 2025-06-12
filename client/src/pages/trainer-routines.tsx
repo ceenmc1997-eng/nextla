@@ -2295,7 +2295,7 @@ export default function TrainerRoutines() {
               
               {/* Chips de objetivos */}
               <div className="overflow-x-auto pb-2">
-                <div className="flex gap-3 min-w-max">
+                <div className="flex gap-2 min-w-max">
                   {[
                     { id: "all", label: "TODOS", color: "bg-gray-500", initial: "T" },
                     { id: "fuerza", label: "FUERZA", color: "bg-blue-500", initial: "F" },
@@ -2309,14 +2309,14 @@ export default function TrainerRoutines() {
                       <button
                         key={objetivo.id}
                         onClick={() => setFilterObjective(objetivo.id)}
-                        className={`flex items-center gap-2 px-3 py-2 rounded-full border-2 transition-all duration-200 hover:scale-105 flex-shrink-0 ${
+                        className={`flex items-center gap-1.5 px-2 py-1.5 rounded-full border-2 transition-all duration-200 hover:scale-105 flex-shrink-0 ${
                           isSelected
                             ? `${objetivo.color} border-gray-300 text-white shadow-lg`
                             : "bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200"
                         }`}
                       >
                         <div
-                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                          className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold ${
                             isSelected
                               ? "bg-white/20 text-white"
                               : `${objetivo.color} text-white`
@@ -2324,7 +2324,7 @@ export default function TrainerRoutines() {
                         >
                           {objetivo.initial}
                         </div>
-                        <span className="text-xs font-bold tracking-wide">
+                        <span className="text-xs font-bold tracking-wide whitespace-nowrap">
                           {objetivo.label}
                         </span>
                       </button>
