@@ -263,89 +263,77 @@ export default function TrainerRoutines() {
     return matchesSearch && matchesCategory;
   }) : [];
 
+  // Get current time for greeting
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Buenos días";
+    if (hour < 18) return "Buenas tardes";
+    return "Buenas noches";
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <div className="min-h-screen bg-gray-50">
       <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 py-6 pb-20">
         <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">
-                  Gestión de Entrenamientos
-                </h1>
-                <p className="text-gray-600">
-                  Administra ejercicios, rutinas y asignaciones para tus clientes
-                </p>
+          {/* Professional Header */}
+          <div className="mb-6">
+            <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold text-lg">
+                  E
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">
+                    Hola, {user?.nombre?.split(' ')[0] || 'Entrenador'}!
+                  </h1>
+                  <p className="text-gray-600">{getGreeting()}</p>
+                </div>
               </div>
               
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button 
-                  onClick={handleNewExercise}
-                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  Nuevo Ejercicio
-                </Button>
+              <Button variant="ghost" size="sm" className="text-gray-500">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+              </Button>
+            </div>
+
+            {/* Main Stats Card */}
+            <div className="bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-700 rounded-3xl p-6 text-white mb-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                  <Dumbbell className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold">Gestión de Entrenamientos</h2>
+                  <p className="text-blue-100">Ejercicios, rutinas y asignaciones</p>
+                </div>
+              </div>
+
+              {/* Stats Grid */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
+                  <div className="text-3xl font-bold mb-1">{Array.isArray(ejercicios) ? ejercicios.length : 0}</div>
+                  <div className="text-blue-100 text-sm">Ejercicios</div>
+                </div>
+
+                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
+                  <div className="text-3xl font-bold mb-1">0</div>
+                  <div className="text-blue-100 text-sm">Rutinas</div>
+                </div>
+
+                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
+                  <div className="text-3xl font-bold mb-1">0</div>
+                  <div className="text-blue-100 text-sm">Asignadas</div>
+                </div>
+
+                <div className="bg-white/10 rounded-xl p-4 backdrop-blur-sm border border-white/20">
+                  <div className="text-3xl font-bold mb-1">0</div>
+                  <div className="text-blue-100 text-sm">Usuarios</div>
+                </div>
               </div>
             </div>
-          </div>
-
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Ejercicios</CardTitle>
-                <Dumbbell className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{Array.isArray(ejercicios) ? ejercicios.length : 0}</div>
-                <p className="text-xs text-muted-foreground">
-                  Total disponibles
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Rutinas</CardTitle>
-                <Activity className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">0</div>
-                <p className="text-xs text-muted-foreground">
-                  Rutinas creadas
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Asignaciones</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">0</div>
-                <p className="text-xs text-muted-foreground">
-                  Rutinas asignadas
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Progreso</CardTitle>
-                <TrendingUp className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">+12%</div>
-                <p className="text-xs text-muted-foreground">
-                  vs mes anterior
-                </p>
-              </CardContent>
-            </Card>
           </div>
 
           {/* Main Content */}
@@ -358,22 +346,22 @@ export default function TrainerRoutines() {
 
             <TabsContent value="exercises" className="space-y-6">
               {/* Filters */}
-              <div className="flex flex-col md:flex-row gap-4">
-                <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <div className="flex flex-col gap-4">
+                <div className="relative">
+                  <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                   <Input
                     placeholder="Buscar ejercicios..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10"
+                    className="pl-12 h-12 bg-white border-0 rounded-2xl shadow-sm text-gray-600 placeholder-gray-400"
                   />
                 </div>
                 
-                <div className="flex gap-2">
+                <div className="flex items-center justify-between">
                   <select
                     value={categoryFilter}
                     onChange={(e) => setCategoryFilter(e.target.value)}
-                    className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="px-4 py-3 bg-white border-0 rounded-2xl shadow-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none cursor-pointer"
                   >
                     <option value="all">Todas las categorías</option>
                     <option value="pecho">Pecho</option>
@@ -387,29 +375,42 @@ export default function TrainerRoutines() {
                     <option value="isquiotibiales">Isquiotibiales</option>
                     <option value="pantorrillas">Pantorrillas</option>
                   </select>
+
+                  <Button 
+                    onClick={handleNewExercise}
+                    className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-2xl px-6 h-12 shadow-lg"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Nuevo Ejercicio
+                  </Button>
                 </div>
               </div>
 
               {/* Exercise List */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="space-y-3">
                 {ejerciciosLoading ? (
-                  <div className="col-span-full text-center py-8">
+                  <div className="text-center py-12">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                    <p className="mt-2 text-gray-600">Cargando ejercicios...</p>
+                    <p className="mt-4 text-gray-600">Cargando ejercicios...</p>
                   </div>
                 ) : filteredEjercicios.length === 0 ? (
-                  <div className="col-span-full text-center py-12">
-                    <Dumbbell className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-gray-900 mb-2">
+                  <div className="text-center py-16">
+                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <Dumbbell className="w-8 h-8 text-gray-400" />
+                    </div>
+                    <h3 className="text-xl font-semibold text-gray-900 mb-2">
                       {searchTerm || categoryFilter !== "all" ? "No se encontraron ejercicios" : "No hay ejercicios"}
                     </h3>
-                    <p className="text-gray-600 mb-4">
+                    <p className="text-gray-600 mb-6">
                       {searchTerm || categoryFilter !== "all" 
                         ? "Intenta con otros términos de búsqueda" 
                         : "Comienza creando tu primer ejercicio"}
                     </p>
                     {!searchTerm && categoryFilter === "all" && (
-                      <Button onClick={handleNewExercise}>
+                      <Button 
+                        onClick={handleNewExercise}
+                        className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 rounded-2xl px-6 h-12"
+                      >
                         <Plus className="w-4 h-4 mr-2" />
                         Crear Ejercicio
                       </Button>
@@ -417,47 +418,50 @@ export default function TrainerRoutines() {
                   </div>
                 ) : (
                   filteredEjercicios.map((ejercicio: any) => (
-                    <Card key={ejercicio.id} className="hover:shadow-md transition-shadow">
-                      <CardHeader>
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <CardTitle className="text-lg mb-2">{ejercicio.nombre}</CardTitle>
-                            <div className="flex gap-2 mb-2">
-                              <Badge variant="secondary" className="capitalize">
-                                {ejercicio.categoria?.replace('_', ' ')}
-                              </Badge>
-                              <Badge variant="outline" className="capitalize">
-                                {ejercicio.nivelDificultad}
-                              </Badge>
-                            </div>
+                    <div key={ejercicio.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-all duration-200">
+                      <div className="flex items-start justify-between mb-4">
+                        <div className="flex-1">
+                          <h3 className="text-lg font-semibold text-gray-900 mb-2">{ejercicio.nombre}</h3>
+                          <div className="flex gap-2 mb-3">
+                            <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs font-medium rounded-full capitalize">
+                              {ejercicio.categoria?.replace('_', ' ')}
+                            </span>
+                            <span className="px-3 py-1 bg-gray-100 text-gray-600 text-xs font-medium rounded-full capitalize">
+                              {ejercicio.nivelDificultad}
+                            </span>
                           </div>
+                          <p className="text-gray-600 text-sm line-clamp-2 mb-4">
+                            {ejercicio.instrucciones}
+                          </p>
                         </div>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-gray-600 text-sm mb-4 line-clamp-2">
-                          {ejercicio.instrucciones}
-                        </p>
+                      </div>
+                      
+                      <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                        <div className="text-xs text-gray-500">
+                          Creado el {new Date(ejercicio.createdAt).toLocaleDateString('es-ES')}
+                        </div>
                         <div className="flex gap-2">
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
                             onClick={() => handleEditExercise(ejercicio)}
+                            className="text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-xl"
                           >
                             <Edit className="w-4 h-4 mr-1" />
                             Editar
                           </Button>
                           <Button
-                            variant="outline"
+                            variant="ghost"
                             size="sm"
                             onClick={() => handleDeleteExercise(ejercicio.id)}
-                            className="text-red-600 hover:text-red-700"
+                            className="text-red-600 hover:text-red-700 hover:bg-red-50 rounded-xl"
                           >
                             <Trash2 className="w-4 h-4 mr-1" />
                             Eliminar
                           </Button>
                         </div>
-                      </CardContent>
-                    </Card>
+                      </div>
+                    </div>
                   ))
                 )}
               </div>
