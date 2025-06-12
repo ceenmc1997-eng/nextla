@@ -508,7 +508,7 @@ export default function TrainerRoutines() {
               Crear
             </TabsTrigger>
             <TabsTrigger value="assignments" className="flex items-center gap-2">
-              <Users className="w-4 h-4" />
+              <User className="w-4 h-4" />
               Asignaciones
             </TabsTrigger>
           </TabsList>
