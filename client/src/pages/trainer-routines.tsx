@@ -502,6 +502,10 @@ export default function TrainerRoutines() {
   };
 
   const onSubmitEjercicio = (data: EjercicioForm) => {
+    console.log("Datos del formulario ejercicio:", data);
+    console.log("MediaFile:", data.mediaFile);
+    console.log("MediaType:", data.mediaType);
+    
     if (editingExercise) {
       updateEjercicioMutation.mutate({ ...data, id: editingExercise.id });
     } else {
@@ -2016,12 +2020,18 @@ export default function TrainerRoutines() {
                                 return;
                               }
 
+                              console.log("Archivo de imagen seleccionado:", file);
                               ejercicioForm.setValue('mediaFile', file);
                               ejercicioForm.setValue('mediaType', 'image');
                               
                               // Limpiar el input de video
                               const videoInput = document.getElementById('video-upload') as HTMLInputElement;
                               if (videoInput) videoInput.value = "";
+                              
+                              console.log("Valores del formulario después de seleccionar imagen:", {
+                                mediaFile: ejercicioForm.getValues('mediaFile'),
+                                mediaType: ejercicioForm.getValues('mediaType')
+                              });
                               
                               toast({
                                 title: "Imagen seleccionada",
