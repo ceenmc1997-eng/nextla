@@ -2282,8 +2282,8 @@ export default function TrainerRoutines() {
           {/* Tab de Rutinas */}
           <TabsContent value="routines" className="space-y-6">
             {/* Búsqueda y filtros */}
-            <div className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl shadow-sm">
-              <div className="relative flex-1">
+            <div className="space-y-4 bg-white p-4 rounded-xl shadow-sm">
+              <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   placeholder="Buscar rutinas..."
@@ -2292,20 +2292,46 @@ export default function TrainerRoutines() {
                   className="pl-10"
                 />
               </div>
-              <Select value={filterObjective} onValueChange={setFilterObjective}>
-                <SelectTrigger className="w-full sm:w-48">
-                  <Filter className="w-4 h-4 mr-2" />
-                  <SelectValue placeholder="Filtrar por objetivo" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">Todos los objetivos</SelectItem>
-                  <SelectItem value="fuerza">Fuerza</SelectItem>
-                  <SelectItem value="hipertrofia">Hipertrofia</SelectItem>
-                  <SelectItem value="resistencia">Resistencia</SelectItem>
-                  <SelectItem value="perdida_peso">Pérdida de peso</SelectItem>
-                  <SelectItem value="general">General</SelectItem>
-                </SelectContent>
-              </Select>
+              
+              {/* Chips de objetivos */}
+              <div className="overflow-x-auto pb-2">
+                <div className="flex gap-3 min-w-max">
+                  {[
+                    { id: "all", label: "TODOS", color: "bg-gray-500", initial: "T" },
+                    { id: "fuerza", label: "FUERZA", color: "bg-blue-500", initial: "F" },
+                    { id: "hipertrofia", label: "HIPERTROFIA", color: "bg-purple-500", initial: "H" },
+                    { id: "resistencia", label: "RESISTENCIA", color: "bg-green-500", initial: "R" },
+                    { id: "perdida_peso", label: "PÉRDIDA PESO", color: "bg-orange-500", initial: "P" },
+                    { id: "general", label: "GENERAL", color: "bg-indigo-500", initial: "G" }
+                  ].map((objetivo) => {
+                    const isSelected = filterObjective === objetivo.id;
+                    return (
+                      <button
+                        key={objetivo.id}
+                        onClick={() => setFilterObjective(objetivo.id)}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-full border-2 transition-all duration-200 hover:scale-105 flex-shrink-0 ${
+                          isSelected
+                            ? `${objetivo.color} border-gray-300 text-white shadow-lg`
+                            : "bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200"
+                        }`}
+                      >
+                        <div
+                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
+                            isSelected
+                              ? "bg-white/20 text-white"
+                              : `${objetivo.color} text-white`
+                          }`}
+                        >
+                          {objetivo.initial}
+                        </div>
+                        <span className="text-xs font-bold tracking-wide">
+                          {objetivo.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
 
             {/* Lista de rutinas */}
