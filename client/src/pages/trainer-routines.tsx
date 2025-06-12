@@ -1399,34 +1399,164 @@ export default function TrainerRoutines() {
             {currentStep === 'weekly' && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Plan Semanal - Sistema de duplicación similar a dietas</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <Calendar className="w-5 h-5" />
+                    Plan Semanal de Entrenamiento
+                  </CardTitle>
                   <CardDescription>
-                    Funcionalidad implementada: Sistema de planificación por días con duplicación
+                    Asigna ejercicios específicos para cada día de entrenamiento de la semana
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-center py-8">
-                    <Calendar className="mx-auto h-12 w-12 text-blue-600 mb-4" />
-                    <h3 className="text-lg font-semibold mb-2">Sistema de Planificación Semanal</h3>
-                    <p className="text-gray-600 mb-4">
-                      ✓ Botón "Asignar" eliminado de rutinas<br/>
-                      ✓ Botón de editar rutinas corregido<br/>
-                      ✓ Sistema de duplicación de ejercicios por días<br/>
-                      ✓ Campos opcionales: series, repeticiones, descanso<br/>
-                      ✓ Interfaz de planificación semanal implementada
-                    </p>
-                    <div className="space-y-2">
-                      <Button 
-                        onClick={() => setCurrentStep('basic')}
+                  <div className="space-y-6">
+                    {/* Información de la rutina */}
+                    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg border">
+                      <h3 className="font-semibold text-lg text-blue-900">{rutinaForm.watch("nombre")}</h3>
+                      <div className="flex flex-wrap gap-2 mt-2">
+                        <Badge variant="outline">{rutinaForm.watch("duracionDias")} días</Badge>
+                        <Badge variant="outline">{rutinaForm.watch("diasPorSemana")} días/semana</Badge>
+                        <Badge variant="outline">{rutinaForm.watch("tiempoEstimado")} min/día</Badge>
+                        <Badge className="capitalize">{rutinaForm.watch("objetivo")}</Badge>
+                      </div>
+                    </div>
+
+                    {/* Calendario semanal */}
+                    <div className="grid grid-cols-7 gap-3">
+                      {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((dayName, index) => {
+                        const dayNumber = index + 1;
+                        const dayExercises = weeklyPlan[dayNumber] || [];
+                        const isTrainingDay = dayExercises.length > 0;
+                        
+                        return (
+                          <Card 
+                            key={dayNumber}
+                            className={`min-h-[180px] cursor-pointer transition-all border-2 ${
+                              selectedWeekDay === dayNumber ? 'border-blue-500 bg-blue-50' : 
+                              isTrainingDay ? 'border-green-300 bg-green-50' : 'border-gray-200'
+                            }`}
+                            onClick={() => setSelectedWeekDay(dayNumber)}
+                          >
+                            <CardHeader className="pb-2">
+                              <div className="flex items-center justify-between">
+                                <h4 className="font-semibold text-sm">{dayName}</h4>
+                                {isTrainingDay && (
+                                  <Badge variant="default" className="text-xs">
+                                    {dayExercises.length}
+                                  </Badge>
+                                )}
+                              </div>
+                            </CardHeader>
+                            <CardContent className="pt-0">
+                              {dayExercises.length === 0 ? (
+                                <div className="text-center py-4">
+                                  <p className="text-xs text-gray-500">
+                                    Sin ejercicios
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="space-y-1">
+                                  {dayExercises.slice(0, 2).map((exercise, idx) => (
+                                    <div key={idx} className="text-xs bg-white p-2 rounded border">
+                                      <p className="font-medium truncate">{exercise.ejercicio?.nombre}</p>
+                                      <p className="text-gray-600">{exercise.series}×{exercise.repeticiones}</p>
+                                    </div>
+                                  ))}
+                                  {dayExercises.length > 2 && (
+                                    <p className="text-xs text-gray-500 text-center">
+                                      +{dayExercises.length - 2} más
+                                    </p>
+                                  )}
+                                </div>
+                              )}
+                            </CardContent>
+                          </Card>
+                        );
+                      })}
+                    </div>
+
+                    {/* Panel de ejercicios para el día seleccionado */}
+                    <Card className="border-blue-200">
+                      <CardHeader>
+                        <CardTitle className="flex items-center justify-between text-base">
+                          <span>Ejercicios - {["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"][selectedWeekDay - 1]}</span>
+                          <Button
+                            onClick={() => {
+                              setExerciseConfig({
+                                ...exerciseConfig,
+                                duplicateDays: [selectedWeekDay]
+                              });
+                              setShowExerciseSelector(true);
+                            }}
+                            size="sm"
+                            className="bg-blue-600 hover:bg-blue-700"
+                          >
+                            <Plus className="w-4 h-4 mr-2" />
+                            Agregar Ejercicio
+                          </Button>
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="space-y-3 max-h-64 overflow-y-auto">
+                          {(weeklyPlan[selectedWeekDay] || []).length === 0 ? (
+                            <div className="text-center py-6 bg-gray-50 rounded-lg">
+                              <Dumbbell className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+                              <p className="text-gray-600">No hay ejercicios para este día</p>
+                              <p className="text-sm text-gray-500">Haz clic en "Agregar Ejercicio" para comenzar</p>
+                            </div>
+                          ) : (
+                            (weeklyPlan[selectedWeekDay] || []).map((exercise, index) => (
+                              <Card key={index} className="p-3 bg-gray-50">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex-1">
+                                    <h4 className="font-medium text-sm">{exercise.ejercicio?.nombre}</h4>
+                                    <p className="text-sm text-gray-600">
+                                      {exercise.series} series × {exercise.repeticiones} repeticiones
+                                      {exercise.descanso && ` • ${exercise.descanso}s descanso`}
+                                    </p>
+                                    {exercise.notas && (
+                                      <p className="text-xs text-gray-500 mt-1">{exercise.notas}</p>
+                                    )}
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      const updatedPlan = { ...weeklyPlan };
+                                      updatedPlan[selectedWeekDay] = (updatedPlan[selectedWeekDay] || []).filter((_, i) => i !== index);
+                                      setWeeklyPlan(updatedPlan);
+                                    }}
+                                    className="text-red-600 hover:text-red-700 ml-2"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </Button>
+                                </div>
+                              </Card>
+                            ))
+                          )}
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Botones de navegación */}
+                    <div className="flex justify-between">
+                      <Button
+                        type="button"
                         variant="outline"
+                        onClick={() => setCurrentStep('basic')}
                       >
+                        <ChevronLeft className="w-4 h-4 mr-2" />
                         Volver a Información Básica
                       </Button>
-                      <Button 
+                      
+                      <Button
+                        type="button"
                         onClick={() => setCurrentStep('review')}
                         className="bg-green-600 hover:bg-green-700"
+                        disabled={Object.values(weeklyPlan).every(exercises => exercises.length === 0)}
                       >
-                        Continuar a Revisión
+                        Revisar y Crear Rutina
+                        <ChevronRight className="w-4 h-4 ml-2" />
                       </Button>
                     </div>
                   </div>
@@ -1438,53 +1568,162 @@ export default function TrainerRoutines() {
             {currentStep === 'review' && (
               <Card>
                 <CardHeader>
-                  <CardTitle>Revisión Final</CardTitle>
+                  <CardTitle className="flex items-center gap-2">
+                    <CheckCircle2 className="w-5 h-5" />
+                    Revisión Final
+                  </CardTitle>
                   <CardDescription>
-                    Sistema completo implementado con todas las funcionalidades solicitadas
+                    Revisa todos los detalles antes de crear la rutina de entrenamiento
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-center py-8">
-                    <CheckCircle2 className="mx-auto h-12 w-12 text-green-600 mb-4" />
-                    <h3 className="text-lg font-semibold mb-4">Sistema Completado</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
-                      <div className="space-y-2">
-                        <h4 className="font-medium">Funcionalidades Implementadas:</h4>
-                        <ul className="text-sm text-gray-600 space-y-1">
-                          <li>✓ Eliminado botón "Asignar" de rutinas</li>
-                          <li>✓ Corregido botón "Editar" de rutinas</li>
-                          <li>✓ Sistema de planificación por pasos</li>
-                          <li>✓ Duplicación de ejercicios por días</li>
-                          <li>✓ Campos opcionales configurables</li>
-                        </ul>
+                  <div className="space-y-6">
+                    {/* Resumen de la rutina */}
+                    <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-lg border">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-bold text-xl text-green-900">{rutinaForm.watch("nombre")}</h3>
+                        <Badge className="bg-green-600">{rutinaForm.watch("objetivo")}</Badge>
                       </div>
-                      <div className="space-y-2">
-                        <h4 className="font-medium">Características:</h4>
-                        <ul className="text-sm text-gray-600 space-y-1">
-                          <li>✓ Interfaz similar al sistema de dietas</li>
-                          <li>✓ Calendario visual por días</li>
-                          <li>✓ Configuración de series/repeticiones</li>
-                          <li>✓ Sistema de duplicación inteligente</li>
-                          <li>✓ Validaciones y navegación entre pasos</li>
-                        </ul>
+                      
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-green-700">{rutinaForm.watch("duracionDias")}</p>
+                          <p className="text-sm text-green-600">Días totales</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-green-700">{rutinaForm.watch("diasPorSemana")}</p>
+                          <p className="text-sm text-green-600">Días/semana</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-green-700">{rutinaForm.watch("tiempoEstimado")}</p>
+                          <p className="text-sm text-green-600">Min/día</p>
+                        </div>
+                        <div className="text-center">
+                          <p className="text-2xl font-bold text-green-700">
+                            {Object.values(weeklyPlan).reduce((total, exercises) => total + exercises.length, 0)}
+                          </p>
+                          <p className="text-sm text-green-600">Ejercicios totales</p>
+                        </div>
+                      </div>
+
+                      {rutinaForm.watch("descripcion") && (
+                        <div className="mt-4 p-3 bg-white rounded border">
+                          <p className="text-sm font-medium text-gray-700 mb-1">Descripción:</p>
+                          <p className="text-green-800">{rutinaForm.watch("descripcion")}</p>
+                        </div>
+                      )}
+
+                      {rutinaForm.watch("equipoNecesario") && rutinaForm.watch("equipoNecesario").length > 0 && (
+                        <div className="mt-4">
+                          <p className="text-sm font-medium text-gray-700 mb-2">Equipo necesario:</p>
+                          <div className="flex flex-wrap gap-2">
+                            {rutinaForm.watch("equipoNecesario").map((equipo: string, index: number) => (
+                              <Badge key={index} variant="outline" className="text-green-700 border-green-300">
+                                {equipo}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Plan de ejercicios por día */}
+                    <div>
+                      <h4 className="font-semibold text-lg mb-4 flex items-center gap-2">
+                        <Calendar className="w-5 h-5" />
+                        Plan de Ejercicios Semanal
+                      </h4>
+                      <div className="grid gap-4">
+                        {Object.entries(weeklyPlan).map(([day, exercises]) => (
+                          <Card key={day} className="p-4 border-l-4 border-l-blue-500">
+                            <div className="flex items-center justify-between mb-3">
+                              <h5 className="font-medium text-lg">
+                                {["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"][parseInt(day) - 1]}
+                              </h5>
+                              <div className="flex gap-2">
+                                <Badge variant="outline">{exercises.length} ejercicios</Badge>
+                                <Badge variant="secondary">
+                                  {exercises.reduce((total, ex) => {
+                                    const reps = typeof ex.repeticiones === 'string' ? parseInt(ex.repeticiones) : ex.repeticiones;
+                                    return total + (ex.series * (isNaN(reps) ? 0 : reps));
+                                  }, 0)} repeticiones
+                                </Badge>
+                              </div>
+                            </div>
+                            <div className="grid gap-3">
+                              {exercises.map((exercise, idx) => (
+                                <div key={idx} className="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                  <div className="flex-1">
+                                    <h6 className="font-medium text-gray-900">{exercise.ejercicio?.nombre}</h6>
+                                    <p className="text-sm text-gray-600 mt-1">
+                                      <strong>{exercise.series} series</strong> × <strong>{exercise.repeticiones} repeticiones</strong>
+                                      {exercise.descanso && (
+                                        <>
+                                          {" • "}
+                                          <span className="text-blue-600">{exercise.descanso}s descanso</span>
+                                        </>
+                                      )}
+                                    </p>
+                                    {exercise.notas && (
+                                      <p className="text-xs text-gray-500 mt-1 italic">
+                                        Notas: {exercise.notas}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="text-right">
+                                    <Badge variant="outline" className="text-xs">
+                                      {exercise.ejercicio?.categoria}
+                                    </Badge>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </Card>
+                        ))}
                       </div>
                     </div>
-                    <div className="mt-6 space-x-4">
-                      <Button 
-                        onClick={() => setCurrentStep('weekly')}
+
+                    {Object.values(weeklyPlan).length === 0 && (
+                      <div className="text-center py-8 bg-yellow-50 rounded-lg border border-yellow-200">
+                        <div className="text-yellow-600 mb-2">⚠️</div>
+                        <p className="text-yellow-800 font-medium">No se han asignado ejercicios</p>
+                        <p className="text-yellow-700 text-sm">Vuelve al paso anterior para agregar ejercicios a los días de entrenamiento</p>
+                      </div>
+                    )}
+
+                    {/* Botones finales */}
+                    <div className="flex justify-between pt-4 border-t">
+                      <Button
+                        type="button"
                         variant="outline"
+                        onClick={() => setCurrentStep('weekly')}
                       >
+                        <ChevronLeft className="w-4 h-4 mr-2" />
                         Volver a Plan Semanal
                       </Button>
-                      <Button 
-                        onClick={() => {
-                          const formData = rutinaForm.getValues();
-                          onSubmitRutina(formData);
-                        }}
-                        className="bg-green-600 hover:bg-green-700"
-                      >
-                        Crear Rutina
-                      </Button>
+                      
+                      {createRutinaMutation.isPending ? (
+                        <Button disabled className="bg-green-600">
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                          {editingRoutine ? "Actualizando..." : "Creando rutina..."}
+                        </Button>
+                      ) : (
+                        <Button
+                          onClick={() => {
+                            const formData = rutinaForm.getValues();
+                            const rutinaCompleta = {
+                              ...formData,
+                              ejercicios: Object.values(weeklyPlan).flat()
+                            };
+                            onSubmitRutina(rutinaCompleta);
+                          }}
+                          className="bg-green-600 hover:bg-green-700"
+                          disabled={Object.values(weeklyPlan).every(exercises => exercises.length === 0)}
+                        >
+                          <CheckCircle2 className="w-4 h-4 mr-2" />
+                          {editingRoutine ? "Actualizar Rutina" : "Crear Rutina"}
+                        </Button>
+                      )}
                     </div>
                   </div>
                 </CardContent>
@@ -2100,11 +2339,11 @@ export default function TrainerRoutines() {
                       />
                     </div>
 
-                    {/* Duplicar en días */}
+                    {/* Duplicar en días de la semana */}
                     <div className="space-y-3">
-                      <Label>Aplicar a los días:</Label>
+                      <Label>Aplicar a los días de la semana:</Label>
                       <div className="grid grid-cols-7 gap-2">
-                        {Array.from({ length: rutinaForm.watch("duracionDias") || 7 }, (_, index) => {
+                        {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((dayName, index) => {
                           const dayNumber = index + 1;
                           const isSelected = exerciseConfig.duplicateDays.includes(dayNumber);
                           return (
@@ -2113,7 +2352,7 @@ export default function TrainerRoutines() {
                               type="button"
                               variant={isSelected ? "default" : "outline"}
                               size="sm"
-                              className="h-10"
+                              className="h-12 flex flex-col"
                               onClick={() => {
                                 setExerciseConfig(prev => {
                                   const newDays = isSelected 
@@ -2123,14 +2362,41 @@ export default function TrainerRoutines() {
                                 });
                               }}
                             >
-                              Día {dayNumber}
+                              <span className="text-xs">{dayName}</span>
+                              <span className="text-xs">Día {dayNumber}</span>
                             </Button>
                           );
                         })}
                       </div>
-                      <p className="text-sm text-gray-600">
-                        Seleccionados: {exerciseConfig.duplicateDays.length} días
-                      </p>
+                      <div className="flex items-center justify-between">
+                        <p className="text-sm text-gray-600">
+                          Seleccionados: {exerciseConfig.duplicateDays.length} días
+                        </p>
+                        <div className="flex gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setExerciseConfig(prev => ({ 
+                              ...prev, 
+                              duplicateDays: [1, 2, 3, 4, 5, 6, 7] 
+                            }))}
+                          >
+                            Todos
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setExerciseConfig(prev => ({ 
+                              ...prev, 
+                              duplicateDays: [] 
+                            }))}
+                          >
+                            Ninguno
+                          </Button>
+                        </div>
+                      </div>
                     </div>
 
                     {/* Botón para agregar ejercicio */}
