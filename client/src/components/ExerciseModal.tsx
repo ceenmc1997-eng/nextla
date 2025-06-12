@@ -126,15 +126,23 @@ export function ExerciseModal({
                   name="instrucciones"
                   render={({ field, fieldState }) => (
                     <FormItem className="md:col-span-2">
-                      <FormLabel>Instrucciones *</FormLabel>
+                      <FormLabel>Instrucciones * (mínimo 10 caracteres)</FormLabel>
                       <FormControl>
                         <textarea
                           {...field}
                           rows={4}
-                          placeholder="Describe cómo realizar el ejercicio..."
+                          placeholder="Describe paso a paso cómo realizar el ejercicio correctamente. Ejemplo: Acuéstate en el banco, toma las mancuernas con agarre firme, baja controladamente..."
                           className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
                         />
                       </FormControl>
+                      <div className="flex justify-between items-center mt-1">
+                        <div className="text-xs text-gray-500">
+                          Incluye posición inicial, técnica de ejecución y respiración
+                        </div>
+                        <div className={`text-xs ${field.value && field.value.length >= 10 ? 'text-green-600' : 'text-gray-400'}`}>
+                          {field.value?.length || 0}/10 mín.
+                        </div>
+                      </div>
                       {fieldState.error && <FormMessage />}
                     </FormItem>
                   )}

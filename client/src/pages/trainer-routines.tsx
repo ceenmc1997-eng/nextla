@@ -38,7 +38,7 @@ const ejercicioSchema = z.object({
     "isquiotibiales", "pantorrillas"
   ]),
   tipoEjercicio: z.enum(["fuerza", "cardio", "flexibilidad", "equilibrio"]),
-  instrucciones: z.string().min(1, "Las instrucciones son requeridas"),
+  instrucciones: z.string().min(10, "Las instrucciones deben tener al menos 10 caracteres"),
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"]),
   videoUrl: z.string().optional(),
   imagenUrl: z.string().optional()
