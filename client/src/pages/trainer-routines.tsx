@@ -43,7 +43,9 @@ import {
   ChevronLeft,
   ChevronRight,
   User,
-  CheckCircle2
+  CheckCircle2,
+  BarChart,
+  X
 } from "lucide-react";
 
 // Esquemas de validación
@@ -162,6 +164,7 @@ export default function TrainerRoutines() {
 
   // Estados de asignación
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
+  const [showAssignmentDialog, setShowAssignmentDialog] = useState(false);
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -1098,22 +1101,131 @@ export default function TrainerRoutines() {
 
           {/* Tab de Asignaciones */}
           <TabsContent value="assignments" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Users className="w-5 h-5" />
-                  Asignaciones de Rutinas
-                </CardTitle>
-                <CardDescription>
-                  Gestiona las rutinas asignadas a tus usuarios
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <p className="text-gray-600">
-                  Aquí se mostrarán las rutinas asignadas a usuarios. Esta funcionalidad estará disponible próximamente.
-                </p>
-              </CardContent>
-            </Card>
+            {/* Búsqueda y filtros para asignaciones */}
+            <div className="flex flex-col sm:flex-row gap-4 bg-white p-4 rounded-xl shadow-sm">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  placeholder="Buscar usuarios..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              <Button
+                onClick={() => setShowAssignmentDialog(true)}
+                className="bg-green-600 hover:bg-green-700"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Nueva Asignación
+              </Button>
+            </div>
+
+            {/* Lista de asignaciones */}
+            <div className="grid gap-4">
+              {asignacionesLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+                  <p className="text-gray-600 mt-2">Cargando asignaciones...</p>
+                </div>
+              ) : asignaciones.length === 0 ? (
+                <Card className="text-center py-12">
+                  <CardContent>
+                    <User className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                    <h3 className="text-lg font-semibold text-gray-900 mb-2">No hay asignaciones</h3>
+                    <p className="text-gray-600 mb-4">
+                      Asigna rutinas a tus usuarios para que puedan seguir sus entrenamientos
+                    </p>
+                    <Button 
+                      onClick={() => setShowAssignmentDialog(true)} 
+                      className="bg-green-600 hover:bg-green-700"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Crear Asignación
+                    </Button>
+                  </CardContent>
+                </Card>
+              ) : (
+                asignaciones.map((asignacion: any) => (
+                  <Card key={asignacion.id} className="hover:shadow-md transition-shadow">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        {/* Avatar del usuario */}
+                        <div className="w-16 h-16 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center text-white font-bold text-xl shadow-lg flex-shrink-0">
+                          {getInitial(asignacion.usuario?.nombre || asignacion.usuario?.email || "U")}
+                        </div>
+
+                        {/* Información de la asignación */}
+                        <div className="flex-1">
+                          <div className="flex items-start justify-between mb-2">
+                            <div>
+                              <h3 className="text-lg font-semibold text-gray-900 leading-tight">
+                                {asignacion.usuario?.nombre || asignacion.usuario?.email}
+                              </h3>
+                              <p className="text-sm text-gray-600">
+                                Rutina: <span className="font-medium">{asignacion.rutina?.nombre}</span>
+                              </p>
+                            </div>
+                            <Badge 
+                              className={asignacion.activo ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-800"}
+                            >
+                              {asignacion.activo ? "Activa" : "Inactiva"}
+                            </Badge>
+                          </div>
+                          
+                          <div className="flex flex-wrap gap-2 mb-3">
+                            <Badge variant="outline">
+                              {asignacion.rutina?.duracionDias} días
+                            </Badge>
+                            <Badge variant="outline" className="capitalize">
+                              {asignacion.rutina?.objetivo}
+                            </Badge>
+                            <Badge className={getDifficultyColor(asignacion.rutina?.nivel || "")}>
+                              {asignacion.rutina?.nivel}
+                            </Badge>
+                          </div>
+
+                          <div className="text-sm text-gray-600 mb-3">
+                            <p>Inicio: {new Date(asignacion.fechaInicio).toLocaleDateString('es-ES')}</p>
+                            {asignacion.fechaFin && (
+                              <p>Fin: {new Date(asignacion.fechaFin).toLocaleDateString('es-ES')}</p>
+                            )}
+                          </div>
+
+                          <div className="flex gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                // Ver progreso del usuario
+                                // TODO: Implementar vista de progreso
+                              }}
+                              className="flex-1 sm:flex-none"
+                            >
+                              <BarChart className="w-4 h-4 mr-2" />
+                              Progreso
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                if (confirm("¿Estás seguro de que quieres desactivar esta asignación?")) {
+                                  // TODO: Implementar desactivar asignación
+                                }
+                              }}
+                              className="flex-1 sm:flex-none text-red-600 hover:text-red-700"
+                            >
+                              <X className="w-4 h-4 mr-2" />
+                              Desactivar
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
           </TabsContent>
         </Tabs>
 
