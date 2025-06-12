@@ -1,8 +1,25 @@
+import { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Save, X } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { 
+  Save, 
+  X, 
+  ChevronLeft, 
+  ChevronRight, 
+  Upload, 
+  Camera, 
+  Video, 
+  Image, 
+  Play, 
+  Pause, 
+  Trash2,
+  FileVideo,
+  FileImage
+} from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface ExerciseModalProps {
   open: boolean;
@@ -23,214 +40,599 @@ export function ExerciseModal({
   isPending,
   onClose 
 }: ExerciseModalProps) {
+  const { toast } = useToast();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [mediaFile, setMediaFile] = useState<File | null>(null);
+  const [mediaPreview, setMediaPreview] = useState<string | null>(null);
+  const [mediaType, setMediaType] = useState<'image' | 'video' | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [videoDuration, setVideoDuration] = useState<number>(0);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  const totalSteps = 3;
+  const stepTitles = ["Información Básica", "Detalles del Ejercicio", "Multimedia"];
+
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    const isImage = file.type.startsWith('image/');
+    const isVideo = file.type.startsWith('video/');
+
+    if (!isImage && !isVideo) {
+      toast({
+        title: "Archivo no válido",
+        description: "Solo se permiten imágenes y videos",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate file size (max 50MB)
+    if (file.size > 50 * 1024 * 1024) {
+      toast({
+        title: "Archivo muy grande",
+        description: "El archivo debe ser menor a 50MB",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate video duration (max 45 seconds)
+    if (isVideo) {
+      const video = document.createElement('video');
+      video.preload = 'metadata';
+      video.onloadedmetadata = () => {
+        setVideoDuration(video.duration);
+        if (video.duration > 45) {
+          toast({
+            title: "Video muy largo",
+            description: "El video debe durar máximo 45 segundos",
+            variant: "destructive"
+          });
+          URL.revokeObjectURL(video.src);
+          return;
+        }
+        processFile(file, 'video');
+      };
+      video.onerror = () => {
+        toast({
+          title: "Error de video",
+          description: "No se pudo procesar el video",
+          variant: "destructive"
+        });
+      };
+      video.src = URL.createObjectURL(file);
+    } else {
+      processFile(file, 'image');
+    }
+  };
+
+  const processFile = (file: File, type: 'image' | 'video') => {
+    setMediaFile(file);
+    setMediaType(type);
+    
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setMediaPreview(e.target?.result as string);
+    };
+    reader.onerror = () => {
+      toast({
+        title: "Error al cargar archivo",
+        description: "No se pudo procesar el archivo seleccionado",
+        variant: "destructive"
+      });
+    };
+    reader.readAsDataURL(file);
+
+    toast({
+      title: "Archivo cargado",
+      description: `${type === 'image' ? 'Imagen' : 'Video'} cargado correctamente`,
+    });
+  };
+
+  const handleCameraCapture = (type: 'photo' | 'video') => {
+    if (fileInputRef.current) {
+      fileInputRef.current.setAttribute('capture', 'environment');
+      fileInputRef.current.setAttribute('accept', type === 'photo' ? 'image/*' : 'video/*');
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleGallerySelect = (type: 'image' | 'video') => {
+    if (fileInputRef.current) {
+      fileInputRef.current.removeAttribute('capture');
+      fileInputRef.current.setAttribute('accept', type === 'image' ? 'image/*' : 'video/*');
+      fileInputRef.current.click();
+    }
+  };
+
+  const removeMedia = () => {
+    if (mediaPreview) {
+      URL.revokeObjectURL(mediaPreview);
+    }
+    setMediaFile(null);
+    setMediaPreview(null);
+    setMediaType(null);
+    setIsPlaying(false);
+    setVideoDuration(0);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const toggleVideoPlay = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+      } else {
+        videoRef.current.play();
+      }
+      setIsPlaying(!isPlaying);
+    }
+  };
+
+  const nextStep = () => {
+    if (currentStep < totalSteps) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const prevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const canProceed = () => {
+    const formValues = form.getValues();
+    switch (currentStep) {
+      case 1:
+        return formValues.nombre?.trim() && formValues.categoria;
+      case 2:
+        return formValues.instrucciones?.length >= 10;
+      case 3:
+        return true; // Media is optional
+      default:
+        return false;
+    }
+  };
+
+  const handleFormSubmit = (data: any) => {
+    // Include media file in submission
+    const submitData = {
+      ...data,
+      mediaFile,
+      mediaType,
+      videoDuration: mediaType === 'video' ? videoDuration : null
+    };
+    onSubmit(submitData);
+  };
+
+  const formatDuration = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const resetModal = () => {
+    setCurrentStep(1);
+    removeMedia();
+    form.reset();
+  };
+
+  const handleClose = () => {
+    resetModal();
+    onClose();
+  };
+
+  const renderStepContent = () => {
+    switch (currentStep) {
+      case 1:
+        return (
+          <div className="space-y-6">
+            <FormField
+              control={form.control}
+              name="nombre"
+              render={({ field, fieldState }) => (
+                <FormItem>
+                  <FormLabel>Nombre del ejercicio *</FormLabel>
+                  <FormControl>
+                    <input
+                      {...field}
+                      placeholder="Ej: Flexiones de pecho"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-base"
+                    />
+                  </FormControl>
+                  {fieldState.error && <FormMessage />}
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="categoria"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Categoría muscular *</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger className="h-12 rounded-xl">
+                        <SelectValue placeholder="Selecciona la categoría" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="pecho">Pecho</SelectItem>
+                      <SelectItem value="espalda">Espalda</SelectItem>
+                      <SelectItem value="hombros">Hombros</SelectItem>
+                      <SelectItem value="biceps">Bíceps</SelectItem>
+                      <SelectItem value="triceps">Tríceps</SelectItem>
+                      <SelectItem value="antebrazos">Antebrazos</SelectItem>
+                      <SelectItem value="abdomen">Abdomen</SelectItem>
+                      <SelectItem value="oblicuos">Oblicuos</SelectItem>
+                      <SelectItem value="zona_lumbar">Zona lumbar</SelectItem>
+                      <SelectItem value="gluteos">Glúteos</SelectItem>
+                      <SelectItem value="cuadriceps">Cuádriceps</SelectItem>
+                      <SelectItem value="isquiotibiales">Isquiotibiales</SelectItem>
+                      <SelectItem value="pantorrillas">Pantorrillas</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="tipoEjercicio"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Tipo de ejercicio</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value || "fuerza"}>
+                      <FormControl>
+                        <SelectTrigger className="h-12 rounded-xl">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="fuerza">Fuerza</SelectItem>
+                        <SelectItem value="cardio">Cardio</SelectItem>
+                        <SelectItem value="flexibilidad">Flexibilidad</SelectItem>
+                        <SelectItem value="resistencia">Resistencia</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="nivelDificultad"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Nivel de dificultad</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value || "principiante"}>
+                      <FormControl>
+                        <SelectTrigger className="h-12 rounded-xl">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="principiante">Principiante</SelectItem>
+                        <SelectItem value="intermedio">Intermedio</SelectItem>
+                        <SelectItem value="avanzado">Avanzado</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+          </div>
+        );
+
+      case 2:
+        return (
+          <div className="space-y-6">
+            <FormField
+              control={form.control}
+              name="instrucciones"
+              render={({ field, fieldState }) => (
+                <FormItem>
+                  <FormLabel>Instrucciones detalladas *</FormLabel>
+                  <FormControl>
+                    <textarea
+                      {...field}
+                      rows={6}
+                      placeholder="Describe paso a paso cómo realizar el ejercicio correctamente. Incluye posición inicial, técnica de ejecución, respiración y errores comunes a evitar."
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-base"
+                    />
+                  </FormControl>
+                  <div className="flex justify-between items-center mt-2">
+                    <div className="text-xs text-gray-500">
+                      Incluye posición inicial, técnica de ejecución y respiración
+                    </div>
+                    <div className={`text-sm font-medium ${field.value?.length >= 10 ? 'text-green-600' : 'text-red-500'}`}>
+                      {field.value?.length || 0}/10 mín.
+                    </div>
+                  </div>
+                  {fieldState.error && <FormMessage />}
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="descripcion"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Descripción adicional (opcional)</FormLabel>
+                  <FormControl>
+                    <textarea
+                      {...field}
+                      value={field.value || ''}
+                      rows={3}
+                      placeholder="Beneficios del ejercicio, músculos trabajados, consejos adicionales..."
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-base"
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="bg-blue-50 rounded-xl p-4 border border-blue-200">
+              <h4 className="font-semibold text-blue-900 mb-2">Consejos para buenas instrucciones:</h4>
+              <ul className="text-sm text-blue-800 space-y-1">
+                <li>• Describe la posición inicial del cuerpo</li>
+                <li>• Explica el movimiento paso a paso</li>
+                <li>• Menciona la respiración correcta</li>
+                <li>• Incluye errores comunes a evitar</li>
+                <li>• Indica las repeticiones y series recomendadas</li>
+              </ul>
+            </div>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="space-y-6">
+            <div className="text-center">
+              <h3 className="text-lg font-semibold mb-2">Agregar multimedia (opcional)</h3>
+              <p className="text-sm text-gray-600 mb-6">
+                Sube una imagen o video demostrativo del ejercicio para ayudar a tus clientes
+              </p>
+            </div>
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              onChange={handleFileSelect}
+              className="hidden"
+            />
+
+            {!mediaPreview ? (
+              <div className="space-y-6">
+                {/* Upload options */}
+                <div className="grid grid-cols-2 gap-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleGallerySelect('image')}
+                    className="h-20 flex-col space-y-2 border-dashed border-2 hover:border-blue-400 hover:bg-blue-50"
+                  >
+                    <FileImage className="w-8 h-8 text-gray-400" />
+                    <span className="text-sm font-medium">Subir Imagen</span>
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleGallerySelect('video')}
+                    className="h-20 flex-col space-y-2 border-dashed border-2 hover:border-blue-400 hover:bg-blue-50"
+                  >
+                    <FileVideo className="w-8 h-8 text-gray-400" />
+                    <span className="text-sm font-medium">Subir Video</span>
+                  </Button>
+                </div>
+
+                {/* Camera options */}
+                <div className="grid grid-cols-2 gap-4">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleCameraCapture('photo')}
+                    className="h-20 flex-col space-y-2 border-dashed border-2 hover:border-green-400 hover:bg-green-50"
+                  >
+                    <Camera className="w-8 h-8 text-gray-400" />
+                    <span className="text-sm font-medium">Tomar Foto</span>
+                  </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleCameraCapture('video')}
+                    className="h-20 flex-col space-y-2 border-dashed border-2 hover:border-green-400 hover:bg-green-50"
+                  >
+                    <Video className="w-8 h-8 text-gray-400" />
+                    <span className="text-sm font-medium">Grabar Video</span>
+                  </Button>
+                </div>
+
+                <div className="bg-amber-50 rounded-xl p-4 border border-amber-200">
+                  <h4 className="font-semibold text-amber-900 mb-2">Requisitos de archivos:</h4>
+                  <ul className="text-sm text-amber-800 space-y-1">
+                    <li>• Videos: máximo 45 segundos de duración</li>
+                    <li>• Tamaño máximo: 50MB por archivo</li>
+                    <li>• Formatos soportados: JPG, PNG, MP4, MOV, AVI</li>
+                    <li>• Recomendación: muestra la técnica correcta del ejercicio</li>
+                  </ul>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="relative bg-gray-100 rounded-xl overflow-hidden">
+                  {mediaType === 'image' ? (
+                    <img
+                      src={mediaPreview}
+                      alt="Vista previa"
+                      className="w-full h-64 object-cover"
+                    />
+                  ) : (
+                    <div className="relative">
+                      <video
+                        ref={videoRef}
+                        src={mediaPreview}
+                        className="w-full h-64 object-cover"
+                        onEnded={() => setIsPlaying(false)}
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="lg"
+                        onClick={toggleVideoPlay}
+                        className="absolute inset-0 bg-black/20 hover:bg-black/30 text-white"
+                      >
+                        {isPlaying ? (
+                          <Pause className="w-12 h-12" />
+                        ) : (
+                          <Play className="w-12 h-12" />
+                        )}
+                      </Button>
+                      {videoDuration > 0 && (
+                        <div className="absolute bottom-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                          {formatDuration(videoDuration)}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    onClick={removeMedia}
+                    className="absolute top-3 right-3"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </Button>
+                </div>
+
+                <div className="text-center space-y-2">
+                  <p className="text-sm text-green-600 font-medium">
+                    {mediaType === 'image' ? 'Imagen' : 'Video'} cargado correctamente
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {mediaFile?.name} ({(mediaFile?.size || 0 / 1024 / 1024).toFixed(1)} MB)
+                  </p>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={removeMedia}
+                  >
+                    Cambiar archivo
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+
+      default:
+        return null;
+    }
+  };
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <div className="p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">
+    <Dialog open={open} onOpenChange={(isOpen) => {
+      if (!isOpen) handleClose();
+      onOpenChange(isOpen);
+    }}>
+      <DialogContent className="max-w-3xl max-h-[95vh] overflow-y-auto">
+        <DialogHeader>
+          <div className="flex items-center justify-between">
+            <DialogTitle className="text-2xl font-bold">
               {editingExercise ? "Editar Ejercicio" : "Nuevo Ejercicio"}
-            </h2>
+            </DialogTitle>
             <Button
               type="button"
               variant="ghost"
               size="sm"
-              onClick={onClose}
+              onClick={handleClose}
+              className="h-8 w-8 p-0"
             >
-              <X className="w-4 h-4" />
+              <X className="h-4 h-4" />
             </Button>
           </div>
+        </DialogHeader>
 
+        {/* Progress Bar */}
+        <div className="space-y-4 px-6">
+          <div className="flex justify-between items-center">
+            <span className="text-sm font-medium text-gray-700">
+              Paso {currentStep} de {totalSteps}: {stepTitles[currentStep - 1]}
+            </span>
+            <span className="text-sm text-gray-500">
+              {Math.round((currentStep / totalSteps) * 100)}%
+            </span>
+          </div>
+          <Progress value={(currentStep / totalSteps) * 100} className="w-full h-2" />
+        </div>
+
+        <div className="px-6 pb-6">
           <Form {...form}>
-            <form 
-              onSubmit={form.handleSubmit(onSubmit)}
-              className="space-y-6"
-            >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormField
-                  control={form.control}
-                  name="nombre"
-                  render={({ field, fieldState }) => (
-                    <FormItem className="md:col-span-2">
-                      <FormLabel>Nombre del ejercicio *</FormLabel>
-                      <FormControl>
-                        <input
-                          {...field}
-                          placeholder="Ej: Press de banca"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </FormControl>
-                      {fieldState.error && <FormMessage />}
-                    </FormItem>
-                  )}
-                />
+            <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-6">
+              {renderStepContent()}
 
-                <FormField
-                  control={form.control}
-                  name="categoria"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Categoría</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecciona categoría" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="pecho">Pecho</SelectItem>
-                          <SelectItem value="espalda">Espalda</SelectItem>
-                          <SelectItem value="hombros">Hombros</SelectItem>
-                          <SelectItem value="biceps">Bíceps</SelectItem>
-                          <SelectItem value="triceps">Tríceps</SelectItem>
-                          <SelectItem value="antebrazos">Antebrazos</SelectItem>
-                          <SelectItem value="abdomen">Abdomen</SelectItem>
-                          <SelectItem value="oblicuos">Oblicuos</SelectItem>
-                          <SelectItem value="zona_lumbar">Zona lumbar</SelectItem>
-                          <SelectItem value="gluteos">Glúteos</SelectItem>
-                          <SelectItem value="cuadriceps">Cuádriceps</SelectItem>
-                          <SelectItem value="isquiotibiales">Isquiotibiales</SelectItem>
-                          <SelectItem value="pantorrillas">Pantorrillas</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="nivelDificultad"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Nivel de dificultad</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Nivel" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="principiante">Principiante</SelectItem>
-                          <SelectItem value="intermedio">Intermedio</SelectItem>
-                          <SelectItem value="avanzado">Avanzado</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="instrucciones"
-                  render={({ field, fieldState }) => (
-                    <FormItem className="md:col-span-2">
-                      <FormLabel>Instrucciones * (mínimo 10 caracteres)</FormLabel>
-                      <FormControl>
-                        <textarea
-                          {...field}
-                          rows={4}
-                          placeholder="Describe paso a paso cómo realizar el ejercicio correctamente. Ejemplo: Acuéstate en el banco, toma las mancuernas con agarre firme, baja controladamente..."
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                        />
-                      </FormControl>
-                      <div className="flex justify-between items-center mt-1">
-                        <div className="text-xs text-gray-500">
-                          Incluye posición inicial, técnica de ejecución y respiración
-                        </div>
-                        <div className={`text-xs ${field.value && field.value.length >= 10 ? 'text-green-600' : 'text-gray-400'}`}>
-                          {field.value?.length || 0}/10 mín.
-                        </div>
-                      </div>
-                      {fieldState.error && <FormMessage />}
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="descripcion"
-                  render={({ field }) => (
-                    <FormItem className="md:col-span-2">
-                      <FormLabel>Descripción adicional</FormLabel>
-                      <FormControl>
-                        <textarea
-                          {...field}
-                          value={field.value || ''}
-                          rows={3}
-                          placeholder="Información adicional, beneficios..."
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="videoUrl"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>URL del video (opcional)</FormLabel>
-                      <FormControl>
-                        <input
-                          {...field}
-                          value={field.value || ''}
-                          placeholder="https://youtube.com/..."
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="imagenUrl"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>URL de imagen (opcional)</FormLabel>
-                      <FormControl>
-                        <input
-                          {...field}
-                          value={field.value || ''}
-                          placeholder="https://ejemplo.com/imagen.jpg"
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="flex justify-end gap-3 pt-6 border-t">
+              {/* Navigation buttons */}
+              <div className="flex justify-between pt-6 border-t">
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={onClose}
+                  onClick={prevStep}
+                  disabled={currentStep === 1}
+                  className="flex items-center gap-2"
                 >
-                  Cancelar
+                  <ChevronLeft className="w-4 h-4" />
+                  Anterior
                 </Button>
-                <Button 
-                  type="submit" 
-                  disabled={isPending}
-                >
-                  {isPending ? (
-                    <>
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin mr-2"></div>
-                      Guardando...
-                    </>
-                  ) : (
-                    <>
-                      <Save className="w-4 h-4 mr-2" />
-                      {editingExercise ? "Actualizar" : "Crear Ejercicio"}
-                    </>
-                  )}
-                </Button>
+
+                {currentStep === totalSteps ? (
+                  <Button
+                    type="submit"
+                    disabled={isPending}
+                    className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                  >
+                    {isPending ? (
+                      <>
+                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        Guardando...
+                      </>
+                    ) : (
+                      <>
+                        <Save className="w-4 h-4" />
+                        {editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}
+                      </>
+                    )}
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    onClick={nextStep}
+                    disabled={!canProceed()}
+                    className="flex items-center gap-2"
+                  >
+                    Siguiente
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                )}
               </div>
             </form>
           </Form>
