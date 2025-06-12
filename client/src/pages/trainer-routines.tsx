@@ -276,20 +276,20 @@ export default function TrainerRoutines() {
     });
   };
 
-  const filteredRutinas = rutinas.filter((rutina: Routine) => {
+  const filteredRutinas = (rutinas as Routine[]).filter((rutina: Routine) => {
     const matchesSearch = rutina.nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          rutina.descripcion?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesObjective = filterObjective === "all" || rutina.objetivo === filterObjective;
     return matchesSearch && matchesObjective;
   });
 
-  const filteredEjercicios = ejercicios.filter((ejercicio: Exercise) =>
+  const filteredEjercicios = (ejercicios as Exercise[]).filter((ejercicio: Exercise) =>
     ejercicio.nombre.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <MobileHeader title="Rutinas de Entrenamiento" />
+      <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 pt-20 pb-24 max-w-6xl">
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
@@ -829,6 +829,127 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
 
+        {/* Dialog para calendario de rutina */}
+        <Dialog open={showCalendarDialog} onOpenChange={setShowCalendarDialog}>
+          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Calendario: {selectedRoutine?.nombre}</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              {/* Información de la rutina */}
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-lg">
+                <div className="flex flex-wrap gap-2 mb-3">
+                  <Badge className={getObjectiveColor(selectedRoutine?.objetivo || "")}>
+                    <Target className="w-3 h-3 mr-1" />
+                    {selectedRoutine?.objetivo}
+                  </Badge>
+                  <Badge className={getDifficultyColor(selectedRoutine?.nivelDificultad || "")}>
+                    <TrendingUp className="w-3 h-3 mr-1" />
+                    {selectedRoutine?.nivelDificultad}
+                  </Badge>
+                  <Badge variant="outline">
+                    <Calendar className="w-3 h-3 mr-1" />
+                    {selectedRoutine?.duracionDias} días
+                  </Badge>
+                  <Badge variant="outline">
+                    <Clock className="w-3 h-3 mr-1" />
+                    {selectedRoutine?.tiempoEstimado} min/día
+                  </Badge>
+                </div>
+                <p className="text-gray-700">{selectedRoutine?.descripcion}</p>
+              </div>
+
+              {/* Calendario visual */}
+              <div className="grid grid-cols-7 gap-2">
+                {/* Cabecera de días */}
+                {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day) => (
+                  <div key={day} className="text-center font-semibold text-gray-600 p-2">
+                    {day}
+                  </div>
+                ))}
+                
+                {/* Días del calendario */}
+                {Array.from({ length: selectedRoutine?.duracionDias || 0 }, (_, index) => {
+                  const dayNumber = index + 1;
+                  const dayExercisesList = selectedRoutine?.ejercicios?.filter(e => e.dia === dayNumber) || [];
+                  const hasExercises = dayExercisesList.length > 0;
+                  
+                  return (
+                    <Card 
+                      key={dayNumber} 
+                      className={`p-3 min-h-[120px] ${hasExercises ? 'border-blue-300 bg-blue-50' : 'border-gray-200'} cursor-pointer hover:shadow-md transition-shadow`}
+                      onClick={() => {
+                        setSelectedDay(dayNumber);
+                        // Mostrar ejercicios del día seleccionado en una vista expandida
+                      }}
+                    >
+                      <div className="text-center mb-2">
+                        <Badge variant={hasExercises ? "default" : "outline"} className="text-xs">
+                          Día {dayNumber}
+                        </Badge>
+                      </div>
+                      
+                      <div className="space-y-1">
+                        {dayExercisesList.slice(0, 2).map((exercise, idx) => (
+                          <div key={idx} className="text-xs p-1 bg-white rounded border text-center">
+                            <div className="font-medium truncate">
+                              {exercise.ejercicio?.nombre || `Ejercicio ${exercise.ejercicioId}`}
+                            </div>
+                            <div className="text-gray-500">
+                              {exercise.series}x{exercise.repeticiones}
+                            </div>
+                          </div>
+                        ))}
+                        
+                        {dayExercisesList.length > 2 && (
+                          <div className="text-xs text-center text-gray-500">
+                            +{dayExercisesList.length - 2} más
+                          </div>
+                        )}
+                        
+                        {!hasExercises && (
+                          <div className="text-xs text-center text-gray-400 mt-4">
+                            Día de descanso
+                          </div>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
+              </div>
+
+              {/* Información adicional */}
+              {selectedRoutine?.notasAdicionales && (
+                <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
+                  <h4 className="font-semibold text-yellow-800 mb-2 flex items-center gap-2">
+                    <Info className="w-4 h-4" />
+                    Notas adicionales
+                  </h4>
+                  <p className="text-yellow-700">{selectedRoutine.notasAdicionales}</p>
+                </div>
+              )}
+
+              {/* Equipo necesario */}
+              {selectedRoutine?.equipoNecesario && selectedRoutine.equipoNecesario.length > 0 && (
+                <div className="bg-gray-50 p-4 rounded-lg">
+                  <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
+                    <Dumbbell className="w-4 h-4" />
+                    Equipo necesario
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedRoutine.equipoNecesario.map((equipo, index) => (
+                      <Badge key={index} variant="outline" className="capitalize">
+                        {equipo}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
         {/* Dialog para asignar rutina */}
         <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
           <DialogContent className="max-w-2xl">
@@ -845,13 +966,13 @@ export default function TrainerRoutines() {
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
                     <p className="text-gray-600 mt-2">Cargando usuarios...</p>
                   </div>
-                ) : usuarios.filter((u: any) => u.rol === "usuario").length === 0 ? (
+                ) : (usuarios as any[]).filter((u: any) => u.rol === "usuario").length === 0 ? (
                   <div className="text-center py-8">
                     <User className="mx-auto h-8 w-8 text-gray-400 mb-2" />
                     <p className="text-gray-600">No hay usuarios disponibles</p>
                   </div>
                 ) : (
-                  usuarios
+                  (usuarios as any[])
                     .filter((u: any) => u.rol === "usuario")
                     .map((usuario: any) => (
                       <Card key={usuario.id} className="p-4">
@@ -919,7 +1040,7 @@ export default function TrainerRoutines() {
         </Dialog>
       </main>
 
-      <TrainerBottomNavigation />
+      <TrainerBottomNavigation currentPath="/trainer/routines" />
     </div>
   );
 }
