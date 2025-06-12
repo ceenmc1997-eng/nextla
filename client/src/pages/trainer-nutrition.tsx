@@ -3969,7 +3969,7 @@ export default function TrainerNutrition() {
                               </div>
                               <div className="nutrition-metric-mobile">
                                 <div className="nutrition-metric-value">
-                                  {is30Days ? "4 sem" : is15Days ? "3 sem" : "1 sem"}
+                                  {is30Days ? "4 sem" : is15Days ? "2 sem" : "1 sem"}
                                 </div>
                                 <div className="nutrition-metric-label">duración</div>
                               </div>
@@ -4030,7 +4030,7 @@ export default function TrainerNutrition() {
                               </div>
                               {dieta.duracionDias && dieta.duracionDias > 7 && (
                                 <div className={`nutrition-badge-mobile ${is15Days ? 'nutrition-badge-15' : 'nutrition-badge-30'}`}>
-                                  {is30Days ? "4 semanas completas" : "3 semanas laborales"}
+                                  {is30Days ? "4 semanas completas" : "2 semanas + 1 día"}
                                 </div>
                               )}
                             </div>
@@ -4258,7 +4258,7 @@ export default function TrainerNutrition() {
                                         <div className="text-center">
                                           <div className="text-2xl font-bold mb-1">15</div>
                                           <div className="text-sm font-medium">días</div>
-                                          <div className="text-xs mt-1 opacity-75">3 semanas (L-V)</div>
+                                          <div className="text-xs mt-1 opacity-75">2 semanas + 1 día</div>
                                         </div>
                                       </button>
                                       <button
@@ -4298,7 +4298,7 @@ export default function TrainerNutrition() {
                                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
                                       <div className="font-medium text-blue-900 mb-1">¿Cómo funciona?</div>
                                       <ul className="text-xs text-blue-800 space-y-1">
-                                        <li>• <span className="font-medium">15 días:</span> Tu plan semanal se duplica automáticamente por 3 semanas (solo días hábiles)</li>
+                                        <li>• <span className="font-medium">15 días:</span> Tu plan semanal se duplica automáticamente por 2 semanas completas + 1 día</li>
                                         <li>• <span className="font-medium">30 días:</span> Tu plan semanal se repite 4 semanas completas (todos los días)</li>
                                         <li>• <span className="font-medium">Sin fechas específicas:</span> El plan se puede reutilizar en cualquier mes</li>
                                       </ul>
