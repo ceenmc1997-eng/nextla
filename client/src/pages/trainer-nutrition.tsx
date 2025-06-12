@@ -2594,26 +2594,21 @@ export default function TrainerNutrition() {
     const comidasBase = Array.from(planSemanalBase.values());
 
     if (duracion === 15) {
-      // 15 días: 3 semanas de días hábiles (lunes a viernes)
-      console.log("Generando plan de 15 días (3 semanas, L-V)");
+      // 15 días: Exactamente 2 semanas completas (14 días) + 1 día adicional
+      console.log("Generando plan de 15 días (2 semanas completas + 1 día)");
       
-      let diaContador = 1;
-      for (let semana = 1; semana <= 3; semana++) {
-        // Para cada semana, solo procesar días hábiles (1-5 = lunes a viernes)
-        for (let diaSemana = 1; diaSemana <= 5; diaSemana++) {
-          const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
-          
-          comidasDelDia.forEach(comida => {
-            comidasCompletas.push({
-              ...comida,
-              dia: diaContador
-            });
+      for (let diaActual = 1; diaActual <= 15; diaActual++) {
+        // Calcular el día de la semana (1-7) basado en el día actual
+        const diaSemana = ((diaActual - 1) % 7) + 1;
+        
+        const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
+        
+        comidasDelDia.forEach(comida => {
+          comidasCompletas.push({
+            ...comida,
+            dia: diaActual
           });
-          
-          diaContador++;
-          if (diaContador > 15) break;
-        }
-        if (diaContador > 15) break;
+        });
       }
     } else if (duracion === 30) {
       // 30 días: 4 semanas completas (lunes a domingo)

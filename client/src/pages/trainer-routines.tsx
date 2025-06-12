@@ -564,8 +564,8 @@ export default function TrainerRoutines() {
     const ejerciciosCompletos: RoutineExercise[] = [];
     
     if (duracion === 15) {
-      // 15 días: Plan semanal repetido por aproximadamente 2 semanas completas
-      console.log("Generando plan de 15 días (2+ semanas completas)");
+      // 15 días: Exactamente 2 semanas completas (14 días) + 1 día adicional
+      console.log("Generando plan de 15 días (2 semanas completas + 1 día)");
       
       for (let diaActual = 1; diaActual <= 15; diaActual++) {
         // Calcular el día de la semana (1-7) basado en el día actual
@@ -661,8 +661,8 @@ export default function TrainerRoutines() {
     toast({
       title: "✅ Rutina lista para crear",
       description: `Plan de ${data.duracionDias} días con ${ejerciciosCompletos.length} ejercicios distribuidos. ${
-        data.duracionDias === 15 ? 'Plan semanal repetido durante 15 días completos.' : 
-        data.duracionDias === 30 ? 'Plan semanal repetido durante 30 días completos.' : 
+        data.duracionDias === 15 ? 'Plan semanal repetido por 2 semanas completas + 1 día.' : 
+        data.duracionDias === 30 ? 'Plan semanal repetido por 4 semanas completas + 2 días.' : 
         'Plan semanal básico.'
       }`
     });
