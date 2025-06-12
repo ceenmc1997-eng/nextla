@@ -80,11 +80,30 @@ export default function TrainerRoutines() {
   });
 
   // Queries
-  const { data: ejercicios = [], isLoading: ejerciciosLoading } = useQuery({
+  const { data: ejercicios = [], isLoading: ejerciciosLoading, error: ejerciciosError } = useQuery({
     queryKey: ["/api/ejercicios"],
-    enabled: !!user,
+    enabled: !!user && user.rol === "entrenador",
     retry: 1,
     refetchOnWindowFocus: false
+  });
+
+  // Force trigger the query if conditions are met
+  React.useEffect(() => {
+    console.log("🔍 Exercise Query Effect:", {
+      user: !!user,
+      userRole: user?.rol,
+      enabled: !!user && user.rol === "entrenador"
+    });
+  }, [user]);
+
+  // Debug logging
+  console.log("🔍 Exercise Query Debug:", {
+    user: !!user,
+    userRole: user?.rol,
+    ejercicios,
+    ejerciciosLoading,
+    ejerciciosError,
+    ejerciciosLength: Array.isArray(ejercicios) ? ejercicios.length : 0
   });
 
   // Mutations
@@ -237,16 +256,16 @@ export default function TrainerRoutines() {
   };
 
   // Filtrar ejercicios
-  const filteredEjercicios = (ejercicios || []).filter((ejercicio: any) => {
+  const filteredEjercicios = Array.isArray(ejercicios) ? ejercicios.filter((ejercicio: any) => {
     const matchesSearch = ejercicio.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          ejercicio.instrucciones?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCategory = categoryFilter === "all" || ejercicio.categoria === categoryFilter;
     return matchesSearch && matchesCategory;
-  });
+  }) : [];
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
-      <MobileHeader />
+      <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 py-6 pb-20">
         <div className="max-w-7xl mx-auto">
@@ -282,7 +301,7 @@ export default function TrainerRoutines() {
                 <Dumbbell className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{ejercicios.length}</div>
+                <div className="text-2xl font-bold">{Array.isArray(ejercicios) ? ejercicios.length : 0}</div>
                 <p className="text-xs text-muted-foreground">
                   Total disponibles
                 </p>
@@ -478,7 +497,7 @@ export default function TrainerRoutines() {
         />
       </main>
 
-      <TrainerBottomNavigation />
+      <TrainerBottomNavigation currentPath="/trainer-routines" />
     </div>
   );
 }
