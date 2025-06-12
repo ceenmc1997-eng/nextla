@@ -1453,6 +1453,10 @@ export default function TrainerRoutines() {
       rutinaForm.reset();
       setDayExercises([]);
       setEditingRoutine(null);
+      setSelectedTrainingDays([]);
+      setSelectedDay(1);
+      // Redirect to routines tab after successful edit
+      setActiveTab('routines');
     },
     onError: () => {
       toast({ title: "Error al actualizar rutina", variant: "destructive" });
