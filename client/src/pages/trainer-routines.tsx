@@ -28,7 +28,7 @@ import {
   TrendingUp,
   Filter,
   Video,
-  Image,
+  ImageIcon,
   Camera,
   FileText,
   Info
@@ -537,7 +537,7 @@ export default function TrainerRoutines() {
                                 {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
                                   <div className="flex items-center gap-1 text-blue-600">
                                     {ejercicio.videoUrl && <Video className="w-4 h-4" />}
-                                    {ejercicio.imagenUrl && <Image className="w-4 h-4" />}
+                                    {ejercicio.imagenUrl && <ImageIcon className="w-4 h-4" />}
                                   </div>
                                 )}
                               </div>
