@@ -408,36 +408,36 @@ export function ExerciseModal({
                   <SelectValue placeholder="Selecciona el grupo muscular principal" />
                 </SelectTrigger>
               </FormControl>
-              <SelectContent className="max-h-80 rounded-2xl border-3 shadow-2xl bg-white">
-                <div className="p-3 space-y-2">
+              <SelectContent className="max-h-80 rounded-xl border-2 shadow-xl bg-white">
+                <div className="p-2 space-y-1">
                   {[
-                    { value: "pecho", label: "Pecho", emoji: "💪", desc: "Pectorales mayor y menor" },
-                    { value: "espalda", label: "Espalda", emoji: "🔄", desc: "Dorsales, romboides, trapecio" },
-                    { value: "hombros", label: "Hombros", emoji: "🤲", desc: "Deltoides anterior, medio, posterior" },
-                    { value: "biceps", label: "Bíceps", emoji: "💪", desc: "Bíceps braquial" },
-                    { value: "triceps", label: "Tríceps", emoji: "🤜", desc: "Tríceps braquial" },
-                    { value: "antebrazos", label: "Antebrazos", emoji: "🦾", desc: "Flexores y extensores" },
-                    { value: "abdomen", label: "Abdomen", emoji: "⚡", desc: "Recto abdominal" },
-                    { value: "oblicuos", label: "Oblicuos", emoji: "↗️", desc: "Oblicuos internos y externos" },
-                    { value: "zona_lumbar", label: "Zona lumbar", emoji: "🔙", desc: "Erectores espinales" },
-                    { value: "gluteos", label: "Glúteos", emoji: "🍑", desc: "Glúteo mayor, medio, menor" },
-                    { value: "cuadriceps", label: "Cuádriceps", emoji: "🦵", desc: "Vasto lateral, medial, intermedio" },
-                    { value: "isquiotibiales", label: "Isquiotibiales", emoji: "🔗", desc: "Bíceps femoral, semitendinoso" },
-                    { value: "pantorrillas", label: "Pantorrillas", emoji: "🦵", desc: "Gastrocnemio y sóleo" },
-                    { value: "cardio", label: "Cardio", emoji: "❤️", desc: "Ejercicio cardiovascular" },
-                    { value: "core", label: "Core", emoji: "⚡", desc: "Músculos estabilizadores" }
+                    { value: "pecho", label: "Pecho", desc: "Pectorales mayor y menor" },
+                    { value: "espalda", label: "Espalda", desc: "Dorsales, romboides, trapecio" },
+                    { value: "hombros", label: "Hombros", desc: "Deltoides anterior, medio, posterior" },
+                    { value: "biceps", label: "Bíceps", desc: "Bíceps braquial" },
+                    { value: "triceps", label: "Tríceps", desc: "Tríceps braquial" },
+                    { value: "antebrazos", label: "Antebrazos", desc: "Flexores y extensores" },
+                    { value: "abdomen", label: "Abdomen", desc: "Recto abdominal" },
+                    { value: "oblicuos", label: "Oblicuos", desc: "Oblicuos internos y externos" },
+                    { value: "zona_lumbar", label: "Zona lumbar", desc: "Erectores espinales" },
+                    { value: "gluteos", label: "Glúteos", desc: "Glúteo mayor, medio, menor" },
+                    { value: "cuadriceps", label: "Cuádriceps", desc: "Vasto lateral, medial, intermedio" },
+                    { value: "isquiotibiales", label: "Isquiotibiales", desc: "Bíceps femoral, semitendinoso" },
+                    { value: "pantorrillas", label: "Pantorrillas", desc: "Gastrocnemio y sóleo" },
+                    { value: "cardio", label: "Cardio", desc: "Ejercicio cardiovascular" },
+                    { value: "core", label: "Core", desc: "Músculos estabilizadores" }
                   ].map((category) => (
                     <SelectItem 
                       key={category.value} 
                       value={category.value}
-                      className="h-16 rounded-xl hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 cursor-pointer transition-all duration-300 border border-transparent hover:border-purple-200"
+                      className="h-12 rounded-lg hover:bg-purple-50 cursor-pointer transition-all duration-200 border border-transparent hover:border-purple-200"
                     >
-                      <div className="flex items-center gap-4 p-2">
-                        <div className="w-10 h-10 bg-gradient-to-br from-purple-100 to-blue-100 rounded-xl flex items-center justify-center">
-                          <span className="text-xl">{category.emoji}</span>
+                      <div className="flex items-center gap-3 p-1">
+                        <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                          <div className="w-2 h-2 bg-white rounded-full"></div>
                         </div>
                         <div className="flex-1">
-                          <div className="font-bold text-gray-900">{category.label}</div>
+                          <div className="font-semibold text-gray-900 text-sm">{category.label}</div>
                           <div className="text-xs text-gray-500 leading-tight">{category.desc}</div>
                         </div>
                       </div>
@@ -856,93 +856,65 @@ export function ExerciseModal({
       onOpenChange(isOpen);
     }}>
       <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-gradient-to-br from-slate-50 to-blue-50 overflow-hidden flex flex-col">
-        {/* Header profesional con gradiente optimizado para móvil */}
-        <DialogHeader className="flex-shrink-0 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white relative overflow-hidden safe-area-top">
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20"></div>
-          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-8 -translate-y-8"></div>
-          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-6 translate-y-6"></div>
+        {/* Header profesional mejorado */}
+        <DialogHeader className="flex-shrink-0 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 text-white relative overflow-hidden">
+          <div className="absolute inset-0 bg-black/10"></div>
+          <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-white/5 to-transparent rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-cyan-300/10 to-transparent rounded-full blur-2xl"></div>
           
-          <div className="relative z-10 p-4 sm:p-6 pb-6">
-            {/* Header móvil optimizado */}
-            <div className="flex flex-col space-y-4 sm:flex-row sm:items-center sm:justify-between sm:space-y-0">
-              {/* Fila superior: botón cerrar y título */}
-              <div className="flex items-center justify-between w-full sm:flex-1">
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={handleClose}
-                    className="w-10 h-10 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 touch-manipulation"
-                  >
-                    <ArrowLeft className="w-5 h-5 text-white" />
-                  </button>
-                  <div className="flex-1 min-w-0">
-                    <DialogTitle className="text-lg sm:text-xl font-bold truncate">
-                      {editingExercise ? "Editar Ejercicio" : "Crear Ejercicio"}
-                    </DialogTitle>
-                    <p className="text-white/80 text-xs sm:text-sm mt-1 truncate">
-                      {editingExercise ? "Actualiza la información" : "Diseña un nuevo ejercicio"}
-                    </p>
-                  </div>
-                </div>
-                
-                {/* Botón crear solo en desktop */}
-                <div className="hidden sm:block">
-                  <Button
-                    type="submit"
-                    onClick={form.handleSubmit(handleFormSubmit)}
-                    disabled={isPending || !canSubmit()}
-                    className="h-10 px-6 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-bold transition-all duration-300 disabled:opacity-50 hover:scale-105 shadow-lg"
-                  >
-                    {isPending ? (
-                      <div className="flex items-center gap-2">
-                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                        Guardando...
-                      </div>
-                    ) : (
-                      <>
-                        <Save className="w-4 h-4 mr-2" />
-                        {editingExercise ? "Actualizar" : "Crear"}
-                      </>
-                    )}
-                  </Button>
+          <div className="relative z-10 px-4 py-6 safe-area-top">
+            {/* Header principal */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <button
+                  onClick={handleClose}
+                  className="w-10 h-10 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 touch-manipulation backdrop-blur-sm"
+                >
+                  <ArrowLeft className="w-5 h-5 text-white" />
+                </button>
+                <div className="flex-1 min-w-0">
+                  <DialogTitle className="text-xl font-bold text-white truncate">
+                    {editingExercise ? "Editar Ejercicio" : "Crear Ejercicio"}
+                  </DialogTitle>
+                  <p className="text-white/80 text-sm mt-1 truncate">
+                    {editingExercise ? "Actualiza la información del ejercicio" : "Diseña un nuevo ejercicio profesional"}
+                  </p>
                 </div>
               </div>
               
-              {/* Botón crear en móvil - fila separada */}
-              <div className="block sm:hidden w-full">
-                <Button
-                  type="submit"
-                  onClick={form.handleSubmit(handleFormSubmit)}
-                  disabled={isPending || !canSubmit()}
-                  className="w-full h-12 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-bold transition-all duration-300 disabled:opacity-50 shadow-lg touch-manipulation"
-                >
-                  {isPending ? (
-                    <div className="flex items-center justify-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      <span>Guardando...</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-center gap-2">
-                      <Save className="w-5 h-5" />
-                      <span>{editingExercise ? "Actualizar Ejercicio" : "Crear Ejercicio"}</span>
-                    </div>
-                  )}
-                </Button>
-              </div>
+              <button
+                type="submit"
+                onClick={form.handleSubmit(handleFormSubmit)}
+                disabled={isPending || !canSubmit()}
+                className="ml-3 h-10 px-4 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 hover:scale-105 shadow-lg backdrop-blur-sm touch-manipulation"
+              >
+                {isPending ? (
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    <span className="hidden sm:inline">Guardando...</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <Save className="w-4 h-4" />
+                    <span className="hidden sm:inline">{editingExercise ? "Actualizar" : "Crear"}</span>
+                  </div>
+                )}
+              </button>
             </div>
 
-            {/* Progress bar profesional */}
-            <div className="space-y-3">
+            {/* Progress bar mejorado */}
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-white/90 text-sm font-medium">
-                  Progreso del ejercicio
+                  Progreso
                 </span>
-                <span className="text-white font-bold">
+                <span className="text-white font-bold text-sm">
                   {getCompletionPercentage()}%
                 </span>
               </div>
-              <div className="w-full bg-white/20 rounded-full h-2">
+              <div className="w-full bg-white/20 rounded-full h-2 backdrop-blur-sm">
                 <div 
-                  className="bg-gradient-to-r from-green-400 to-emerald-500 h-2 rounded-full transition-all duration-500 ease-out"
+                  className="bg-gradient-to-r from-green-400 to-emerald-500 h-2 rounded-full transition-all duration-700 ease-out shadow-lg"
                   style={{ width: `${getCompletionPercentage()}%` }}
                 />
               </div>
@@ -956,8 +928,8 @@ export function ExerciseModal({
             <Form {...form}>
               <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 sm:space-y-6">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                  {/* Tab Navigation Profesional más compacto */}
-                  <TabsList className="grid grid-cols-3 gap-1 p-1 h-auto bg-white/80 backdrop-blur-sm rounded-lg mb-4 shadow-md border border-white/30">
+                  {/* Tab Navigation mejorado para móviles */}
+                  <TabsList className="grid grid-cols-3 gap-2 p-1 h-auto bg-white/90 backdrop-blur-sm rounded-xl mb-6 shadow-lg border border-white/50">
                     {tabs.map((tab) => {
                       const status = getTabStatus(tab.id);
                       const IconComponent = tab.icon;
@@ -967,34 +939,34 @@ export function ExerciseModal({
                         <TabsTrigger
                           key={tab.id}
                           value={tab.id}
-                          className={`relative min-h-[50px] rounded-md transition-all duration-300 shadow-sm touch-manipulation ${
+                          className={`relative min-h-[60px] sm:min-h-[50px] rounded-lg transition-all duration-300 shadow-sm touch-manipulation border-0 ${
                             isActive 
-                              ? `bg-gradient-to-br ${tab.color} text-white shadow-lg transform scale-105` 
+                              ? `bg-gradient-to-br ${tab.color} text-white shadow-lg scale-105` 
                               : 'bg-white hover:bg-gray-50 text-gray-700 shadow-sm hover:shadow-md'
                           }`}
                         >
-                          <div className="flex flex-col items-center gap-1 p-2">
+                          <div className="flex flex-col items-center gap-1.5 p-2">
                             <div className="relative">
-                              <div className={`w-5 h-5 rounded-md flex items-center justify-center shadow-md ${
+                              <div className={`w-6 h-6 sm:w-5 sm:h-5 rounded-lg flex items-center justify-center shadow-md ${
                                 isActive ? 'bg-white/20' : `bg-gradient-to-br ${tab.color}`
                               }`}>
-                                <IconComponent className={`w-3 h-3 ${
+                                <IconComponent className={`w-3.5 h-3.5 sm:w-3 sm:h-3 ${
                                   isActive ? 'text-white' : 'text-white'
                                 }`} />
                               </div>
                               {status === "complete" && (
-                                <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center shadow-md">
+                                <div className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-3 sm:h-3 bg-green-500 rounded-full flex items-center justify-center shadow-md">
                                   <CheckCircle className="w-2 h-2 text-white" />
                                 </div>
                               )}
                               {status === "incomplete" && !isActive && (
-                                <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-amber-500 rounded-full flex items-center justify-center shadow-md">
+                                <div className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-3 sm:h-3 bg-amber-500 rounded-full flex items-center justify-center shadow-md">
                                   <AlertCircle className="w-2 h-2 text-white" />
                                 </div>
                               )}
                             </div>
                             <div className="text-center">
-                              <div className="text-xs font-bold leading-tight">
+                              <div className="text-xs sm:text-xs font-bold leading-tight">
                                 {tab.shortLabel}
                               </div>
                             </div>
@@ -1024,46 +996,46 @@ export function ExerciseModal({
           </div>
         </div>
 
-        {/* Footer más compacto */}
-        <div className="flex-shrink-0 bg-white/80 backdrop-blur-sm border-t border-gray-200/50 p-2 safe-area-bottom">
-          <div className="grid grid-cols-3 gap-1 mb-2">
+        {/* Footer mejorado */}
+        <div className="flex-shrink-0 bg-white/90 backdrop-blur-sm border-t border-gray-200/50 p-3 safe-area-bottom">
+          <div className="grid grid-cols-3 gap-2 mb-3">
             {tabs.map((tab, index) => {
               const status = getTabStatus(tab.id);
               const IconComponent = tab.icon;
               return (
                 <div
                   key={tab.id}
-                  className={`text-center p-1.5 rounded-md ${tab.bgColor} ${tab.borderColor} border`}
+                  className={`text-center p-2 rounded-lg ${tab.bgColor} ${tab.borderColor} border shadow-sm`}
                 >
-                  <div className={`w-5 h-5 bg-gradient-to-br ${tab.color} rounded-md flex items-center justify-center mx-auto mb-1 shadow-sm`}>
-                    <IconComponent className="w-2.5 h-2.5 text-white" />
+                  <div className={`w-6 h-6 bg-gradient-to-br ${tab.color} rounded-lg flex items-center justify-center mx-auto mb-1.5 shadow-sm`}>
+                    <IconComponent className="w-3 h-3 text-white" />
                   </div>
-                  <div className="text-xs font-bold text-gray-800 leading-tight">{tab.shortLabel}</div>
-                  <div className={`text-xs leading-tight ${
+                  <div className="text-xs font-bold text-gray-800 leading-tight mb-1">{tab.shortLabel}</div>
+                  <div className={`text-xs leading-tight font-medium ${
                     status === "complete" ? "text-green-600" : 
                     status === "incomplete" ? "text-amber-600" : "text-gray-500"
                   }`}>
-                    {status === "complete" ? "✓" : 
-                     status === "incomplete" ? "!" : "○"}
+                    {status === "complete" ? "✓ Completo" : 
+                     status === "incomplete" ? "! Pendiente" : "○ Opcional"}
                   </div>
                 </div>
               );
             })}
           </div>
           
-          <div className="text-center">
+          <div className="text-center bg-gray-50 rounded-lg p-2">
             <p className="text-xs text-gray-600 mb-1 leading-tight">
-              {tabs.filter(tab => getTabStatus(tab.id) === "complete").length} de {tabs.filter(tab => getTabStatus(tab.id) !== "optional").length} completadas
+              {tabs.filter(tab => getTabStatus(tab.id) === "complete").length} de {tabs.filter(tab => getTabStatus(tab.id) !== "optional").length} secciones completadas
             </p>
             {canSubmit() ? (
-              <div className="flex items-center justify-center gap-1 text-green-600">
-                <CheckCircle className="w-3 h-3" />
-                <span className="text-xs font-bold">Listo</span>
+              <div className="flex items-center justify-center gap-1.5 text-green-600">
+                <CheckCircle className="w-4 h-4" />
+                <span className="text-xs font-bold">Listo para crear</span>
               </div>
             ) : (
-              <div className="flex items-center justify-center gap-1 text-amber-600">
-                <AlertCircle className="w-3 h-3" />
-                <span className="text-xs font-bold">Pendiente</span>
+              <div className="flex items-center justify-center gap-1.5 text-amber-600">
+                <AlertCircle className="w-4 h-4" />
+                <span className="text-xs font-bold">Completar información requerida</span>
               </div>
             )}
           </div>
