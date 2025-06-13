@@ -389,25 +389,24 @@ export function ExerciseModal({
               </FormControl>
               <SelectContent className="max-h-80 rounded-xl">
                 {[
-                  { value: "pecho", label: "Pecho", emoji: "💪" },
-                  { value: "espalda", label: "Espalda", emoji: "🔄" },
-                  { value: "hombros", label: "Hombros", emoji: "🤲" },
-                  { value: "biceps", label: "Bíceps", emoji: "💪" },
-                  { value: "triceps", label: "Tríceps", emoji: "🤜" },
-                  { value: "antebrazos", label: "Antebrazos", emoji: "🦾" },
-                  { value: "abdomen", label: "Abdomen", emoji: "⚡" },
-                  { value: "oblicuos", label: "Oblicuos", emoji: "↗️" },
-                  { value: "zona_lumbar", label: "Zona Lumbar", emoji: "🔙" },
-                  { value: "gluteos", label: "Glúteos", emoji: "🍑" },
-                  { value: "cuadriceps", label: "Cuádriceps", emoji: "🦵" },
-                  { value: "isquiotibiales", label: "Isquiotibiales", emoji: "🔗" },
-                  { value: "pantorrillas", label: "Pantorrillas", emoji: "🦵" },
-                  { value: "cardio", label: "Cardio", emoji: "❤️" },
-                  { value: "core", label: "Core", emoji: "⚡" }
+                  { value: "pecho", label: "Pecho" },
+                  { value: "espalda", label: "Espalda" },
+                  { value: "hombros", label: "Hombros" },
+                  { value: "biceps", label: "Bíceps" },
+                  { value: "triceps", label: "Tríceps" },
+                  { value: "antebrazos", label: "Antebrazos" },
+                  { value: "abdomen", label: "Abdomen" },
+                  { value: "oblicuos", label: "Oblicuos" },
+                  { value: "zona_lumbar", label: "Zona Lumbar" },
+                  { value: "gluteos", label: "Glúteos" },
+                  { value: "cuadriceps", label: "Cuádriceps" },
+                  { value: "isquiotibiales", label: "Isquiotibiales" },
+                  { value: "pantorrillas", label: "Pantorrillas" },
+                  { value: "cardio", label: "Cardio" },
+                  { value: "core", label: "Core" }
                 ].map((category) => (
                   <SelectItem key={category.value} value={category.value} className="h-12">
                     <div className="flex items-center gap-3">
-                      <span className="text-lg">{category.emoji}</span>
                       <span className="font-medium">{category.label}</span>
                     </div>
                   </SelectItem>
