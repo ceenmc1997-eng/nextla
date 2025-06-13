@@ -3670,106 +3670,218 @@ export default function TrainerRoutines() {
 
         
 
-        {/* Dialog para vista detallada del ejercicio */}
+        {/* Dialog profesional para vista detallada del ejercicio */}
         <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
-          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-            <DialogHeader>
-              <div className="flex items-center gap-4 mb-4">
-                <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-xl shadow-lg">
-                  {selectedExercise ? getInitial(selectedExercise.nombre) : "?"}
+          <DialogContent className="w-full max-w-[95vw] sm:max-w-3xl max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-2xl" hideCloseButton={true}>
+            {/* Header profesional con gradiente */}
+            <div className="bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 text-white relative overflow-hidden">
+              <div className="absolute inset-0">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-3xl transform translate-x-8 -translate-y-8"></div>
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-2xl transform -translate-x-4 translate-y-4"></div>
+              </div>
+
+              <div className="relative z-10 p-4 sm:p-6">
+                {/* Botón cerrar */}
+                <div className="flex justify-end mb-4">
+                  <button
+                    onClick={() => setShowDetailModal(false)}
+                    className="w-10 h-10 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 backdrop-blur-sm"
+                  >
+                    <X className="w-5 h-5 text-white" />
+                  </button>
                 </div>
-                <div>
-                  <DialogTitle className="text-2xl font-bold text-gray-900">
-                    {selectedExercise?.nombre}
-                  </DialogTitle>
-                  <div className="flex flex-wrap gap-2 mt-2">
-                    <Badge className={getObjectiveColor(selectedExercise?.categoria || "")}>
-                      {selectedExercise?.categoria}
-                    </Badge>
-                    <Badge className={getDifficultyColor(selectedExercise?.nivelDificultad || "")}>
-                      {selectedExercise?.nivelDificultad}
-                    </Badge>
-                    <Badge variant="outline">
-                      {selectedExercise?.tipoEjercicio}
-                    </Badge>
+
+                {/* Header del ejercicio */}
+                <div className="flex items-start gap-4 mb-6">
+                  <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-3xl flex items-center justify-center text-white font-bold text-xl sm:text-2xl shadow-2xl border border-white/20">
+                    {selectedExercise ? getInitial(selectedExercise.nombre) : "?"}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h2 className="text-xl sm:text-2xl font-bold text-white mb-3 leading-tight">
+                      {selectedExercise?.nombre}
+                    </h2>
+                    <div className="flex flex-wrap gap-2">
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/20 backdrop-blur-sm text-white rounded-full text-xs font-semibold border border-white/30">
+                        <div className="w-2 h-2 rounded-full bg-white/80"></div>
+                        {selectedExercise?.categoria}
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/20 backdrop-blur-sm text-white rounded-full text-xs font-semibold border border-white/30">
+                        <div className="w-2 h-2 rounded-full bg-white/80"></div>
+                        {selectedExercise?.nivelDificultad}
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/20 backdrop-blur-sm text-white rounded-full text-xs font-semibold border border-white/30">
+                        <div className="w-2 h-2 rounded-full bg-white/80"></div>
+                        {selectedExercise?.tipoEjercicio}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </DialogHeader>
-            
-            <div className="space-y-6">
-              {/* Multimedia Section */}
-              {(selectedExercise?.videoUrl || selectedExercise?.imagenUrl) && (
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold">Multimedia</h3>
-                  <div className="grid gap-4">
+
+                {/* Indicadores de multimedia */}
+                {(selectedExercise?.videoUrl || selectedExercise?.imagenUrl) && (
+                  <div className="flex items-center gap-4 text-white/90">
                     {selectedExercise?.videoUrl && (
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium">Video demostrativo</Label>
-                        <video 
-                          controls 
-                          className="w-full max-w-md rounded-lg shadow-md"
-                          src={selectedExercise.videoUrl}
-                        >
-                          Tu navegador no soporta video.
-                        </video>
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                          <Video className="w-4 h-4" />
+                        </div>
+                        <span className="text-sm font-medium">Video incluido</span>
+                      </div>
+                    )}
+                    {selectedExercise?.imagenUrl && (
+                      <div className="flex items-center gap-2">
+                        <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                          <ImageIcon className="w-4 h-4" />
+                        </div>
+                        <span className="text-sm font-medium">Imagen incluida</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Contenido principal con scroll */}
+            <div className="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 to-white">
+              <div className="p-4 sm:p-6 space-y-6">
+                {/* Multimedia Section mejorada */}
+                {(selectedExercise?.videoUrl || selectedExercise?.imagenUrl) && (
+                  <div className="space-y-4">
+                    {selectedExercise?.videoUrl && (
+                      <div className="bg-white rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-purple-50 to-indigo-50 px-4 py-3 border-b border-gray-200/50">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center">
+                              <Video className="w-4 h-4 text-white" />
+                            </div>
+                            <h3 className="font-bold text-gray-900">Video demostrativo</h3>
+                          </div>
+                        </div>
+                        <div className="p-4">
+                          <div className="relative bg-black rounded-xl overflow-hidden shadow-lg">
+                            <video 
+                              className="w-full h-auto max-h-64 sm:max-h-80 object-cover"
+                              src={selectedExercise.videoUrl}
+                              controls
+                              preload="metadata"
+                              poster=""
+                            >
+                              Tu navegador no soporta video.
+                            </video>
+                          </div>
+                        </div>
                       </div>
                     )}
                     
                     {selectedExercise?.imagenUrl && (
-                      <div className="space-y-2">
-                        <Label className="text-sm font-medium">Imagen de referencia</Label>
-                        <img 
-                          src={selectedExercise.imagenUrl} 
-                          alt={selectedExercise.nombre}
-                          className="w-full max-w-md rounded-lg shadow-md"
-                        />
+                      <div className="bg-white rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-green-50 to-emerald-50 px-4 py-3 border-b border-gray-200/50">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center">
+                              <ImageIcon className="w-4 h-4 text-white" />
+                            </div>
+                            <h3 className="font-bold text-gray-900">Imagen de referencia</h3>
+                          </div>
+                        </div>
+                        <div className="p-4">
+                          <div className="relative rounded-xl overflow-hidden shadow-lg">
+                            <img 
+                              src={selectedExercise.imagenUrl} 
+                              alt={selectedExercise.nombre}
+                              className="w-full h-auto max-h-64 sm:max-h-80 object-cover"
+                            />
+                          </div>
+                        </div>
                       </div>
                     )}
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Description */}
-              {selectedExercise?.descripcion && (
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold">Descripción</h3>
-                  <p className="text-gray-700 leading-relaxed">{selectedExercise.descripcion}</p>
-                </div>
-              )}
-
-              {/* Instructions */}
-              {selectedExercise?.instrucciones && (
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold">Instrucciones de ejecución</h3>
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <p className="text-gray-700 leading-relaxed whitespace-pre-line">
-                      {selectedExercise.instrucciones}
-                    </p>
+                {/* Descripción mejorada */}
+                {selectedExercise?.descripcion && (
+                  <div className="bg-white rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                    <div className="bg-gradient-to-r from-blue-50 to-cyan-50 px-4 py-3 border-b border-gray-200/50">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center">
+                          <Info className="w-4 h-4 text-white" />
+                        </div>
+                        <h3 className="font-bold text-gray-900">Descripción</h3>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <p className="text-gray-700 leading-relaxed">{selectedExercise.descripcion}</p>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* Exercise Details */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-600">Fecha de creación</Label>
-                  <p className="text-gray-800">
-                    {selectedExercise?.createdAt 
-                      ? new Date(selectedExercise.createdAt).toLocaleDateString('es-ES', {
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric'
-                        })
-                      : "No disponible"
-                    }
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-sm font-medium text-gray-600">Estado</Label>
-                  <Badge variant={selectedExercise?.activo ? "default" : "secondary"}>
-                    {selectedExercise?.activo ? "Activo" : "Inactivo"}
-                  </Badge>
+                {/* Instrucciones mejoradas */}
+                {selectedExercise?.instrucciones && (
+                  <div className="bg-white rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                    <div className="bg-gradient-to-r from-orange-50 to-amber-50 px-4 py-3 border-b border-gray-200/50">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-amber-600 rounded-xl flex items-center justify-center">
+                          <FileText className="w-4 h-4 text-white" />
+                        </div>
+                        <h3 className="font-bold text-gray-900">Instrucciones de ejecución</h3>
+                      </div>
+                    </div>
+                    <div className="p-4">
+                      <div className="bg-gradient-to-br from-orange-50/50 to-amber-50/50 rounded-xl p-4 border border-orange-200/30">
+                        <p className="text-gray-700 leading-relaxed whitespace-pre-line text-sm sm:text-base">
+                          {selectedExercise.instrucciones}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Detalles del ejercicio mejorados */}
+                <div className="bg-white rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                  <div className="bg-gradient-to-r from-gray-50 to-slate-50 px-4 py-3 border-b border-gray-200/50">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 bg-gradient-to-br from-gray-500 to-slate-600 rounded-xl flex items-center justify-center">
+                        <Calendar className="w-4 h-4 text-white" />
+                      </div>
+                      <h3 className="font-bold text-gray-900">Información adicional</h3>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200/50">
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="w-6 h-6 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <Calendar className="w-3 h-3 text-white" />
+                          </div>
+                          <span className="text-sm font-semibold text-blue-800">Fecha de creación</span>
+                        </div>
+                        <p className="text-blue-700 font-medium">
+                          {selectedExercise?.createdAt 
+                            ? new Date(selectedExercise.createdAt).toLocaleDateString('es-ES', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                              })
+                            : "No disponible"
+                          }
+                        </p>
+                      </div>
+                      
+                      <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200/50">
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center">
+                            <CheckCircle className="w-3 h-3 text-white" />
+                          </div>
+                          <span className="text-sm font-semibold text-green-800">Estado</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className={`w-3 h-3 rounded-full ${selectedExercise?.activo ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                          <span className={`font-medium text-sm ${selectedExercise?.activo ? 'text-green-700' : 'text-gray-600'}`}>
+                            {selectedExercise?.activo ? "Activo" : "Inactivo"}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
