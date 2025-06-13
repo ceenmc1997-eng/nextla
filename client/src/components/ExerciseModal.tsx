@@ -863,48 +863,39 @@ export function ExerciseModal({
           <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-cyan-300/10 to-transparent rounded-full blur-2xl"></div>
           
           <div className="relative z-10 px-4 py-6 safe-area-top">
-            {/* Header principal */}
-            <div className="flex items-start justify-between mb-4">
-              {/* Lado izquierdo: Botón cerrar y título */}
-              <div className="flex items-center gap-4 flex-1 min-w-0">
-                <button
-                  onClick={handleClose}
-                  className="w-12 h-12 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 touch-manipulation backdrop-blur-sm shadow-lg flex-shrink-0"
-                >
-                  <ArrowLeft className="w-5 h-5 text-white" />
-                </button>
-                <div className="flex-1 min-w-0">
-                  <DialogTitle className="text-xl sm:text-2xl font-bold text-white truncate leading-tight">
-                    {editingExercise ? "Editar Ejercicio" : "Crear Ejercicio"}
-                  </DialogTitle>
-                  <p className="text-white/80 text-sm mt-1 truncate leading-relaxed">
-                    {editingExercise ? "Actualiza la información del ejercicio" : "Diseña un nuevo ejercicio profesional"}
-                  </p>
-                </div>
+            {/* Header principal con mejor distribución */}
+            <div className="flex items-center justify-between mb-4 gap-4">
+              {/* Botón cerrar - izquierda */}
+              <button
+                onClick={handleClose}
+                className="w-10 h-10 sm:w-12 sm:h-12 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 touch-manipulation backdrop-blur-sm shadow-lg flex-shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+              </button>
+              
+              {/* Título centrado */}
+              <div className="flex-1 text-center min-w-0 px-2">
+                <DialogTitle className="text-lg sm:text-xl font-bold text-white truncate">
+                  {editingExercise ? "Editar Ejercicio" : "Crear Ejercicio"}
+                </DialogTitle>
+                <p className="text-white/80 text-xs sm:text-sm truncate">
+                  {editingExercise ? "Actualiza la información" : "Diseña un nuevo ejercicio"}
+                </p>
               </div>
               
-              {/* Lado derecho: Botón guardar */}
-              <div className="flex-shrink-0 ml-4">
-                <button
-                  type="submit"
-                  onClick={form.handleSubmit(handleFormSubmit)}
-                  disabled={isPending || !canSubmit()}
-                  className="h-12 px-6 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 hover:scale-105 shadow-lg backdrop-blur-sm touch-manipulation min-w-[100px] flex items-center justify-center"
-                >
-                  {isPending ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                      <span className="hidden sm:inline text-sm">Guardando...</span>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-2">
-                      <Save className="w-4 h-4" />
-                      <span className="hidden sm:inline text-sm font-medium">{editingExercise ? "Actualizar" : "Crear"}</span>
-                      <span className="sm:hidden text-sm font-medium">💾</span>
-                    </div>
-                  )}
-                </button>
-              </div>
+              {/* Botón guardar - derecha */}
+              <button
+                type="submit"
+                onClick={form.handleSubmit(handleFormSubmit)}
+                disabled={isPending || !canSubmit()}
+                className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 hover:scale-105 shadow-lg backdrop-blur-sm touch-manipulation flex items-center justify-center flex-shrink-0"
+              >
+                {isPending ? (
+                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                ) : (
+                  <Save className="w-4 h-4 sm:w-5 sm:h-5" />
+                )}
+              </button>
             </div>
 
             {/* Progress bar mejorado */}
