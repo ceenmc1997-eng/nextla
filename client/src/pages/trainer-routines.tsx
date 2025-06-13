@@ -1990,9 +1990,63 @@ export default function TrainerRoutines() {
                   </div>
                 </div>
 
-                {/* Controles de búsqueda y filtros mejorados */}
+                {/* Filtros de categorías en horizontal con círculos y avatares */}
+                <div className="mb-6">
+                  <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <Filter className="w-4 h-4" />
+                    Filtrar por categoría
+                  </h4>
+                  <div className="overflow-x-auto pb-2">
+                    <div className="flex gap-3 min-w-max px-1">
+                      {[
+                        { id: "all", label: "TODAS", color: "bg-slate-500", initial: "T", gradient: "from-slate-400 to-slate-600" },
+                        { id: "pecho", label: "PECHO", color: "bg-red-500", initial: "P", gradient: "from-red-400 to-red-600" },
+                        { id: "espalda", label: "ESPALDA", color: "bg-green-500", initial: "E", gradient: "from-green-400 to-green-600" },
+                        { id: "hombros", label: "HOMBROS", color: "bg-yellow-500", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
+                        { id: "biceps", label: "BÍCEPS", color: "bg-blue-500", initial: "B", gradient: "from-blue-400 to-blue-600" },
+                        { id: "triceps", label: "TRÍCEPS", color: "bg-purple-500", initial: "T", gradient: "from-purple-400 to-purple-600" },
+                        { id: "cuadriceps", label: "CUÁDRICEPS", color: "bg-orange-500", initial: "C", gradient: "from-orange-400 to-orange-600" },
+                        { id: "isquiotibiales", label: "ISQUIOS", color: "bg-pink-500", initial: "I", gradient: "from-pink-400 to-pink-600" },
+                        { id: "gluteos", label: "GLÚTEOS", color: "bg-teal-500", initial: "G", gradient: "from-teal-400 to-teal-600" },
+                        { id: "pantorrillas", label: "PANTORRILLAS", color: "bg-indigo-500", initial: "P", gradient: "from-indigo-400 to-indigo-600" },
+                        { id: "abdomen", label: "ABDOMEN", color: "bg-emerald-500", initial: "A", gradient: "from-emerald-400 to-emerald-600" },
+                        { id: "core", label: "CORE", color: "bg-cyan-500", initial: "C", gradient: "from-cyan-400 to-cyan-600" },
+                        { id: "cardio", label: "CARDIO", color: "bg-rose-500", initial: "C", gradient: "from-rose-400 to-rose-600" }
+                      ].map((categoria) => {
+                        const isSelected = categoryFilter === categoria.id;
+                        return (
+                          <button
+                            key={categoria.id}
+                            onClick={() => setCategoryFilter(categoria.id)}
+                            className={`flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all duration-300 hover:scale-105 active:scale-95 flex-shrink-0 min-w-[85px] ${
+                              isSelected
+                                ? `bg-gradient-to-br ${categoria.gradient} border-white/30 text-white shadow-xl transform scale-105`
+                                : "bg-white/60 border-slate-200/50 text-slate-700 hover:bg-white/80 hover:border-slate-300/60 shadow-sm hover:shadow-md"
+                            }`}
+                          >
+                            <div
+                              className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold transition-all duration-300 ${
+                                isSelected
+                                  ? "bg-white/25 text-white shadow-lg backdrop-blur-sm"
+                                  : `bg-gradient-to-br ${categoria.gradient} text-white shadow-md`
+                              }`}
+                            >
+                              {categoria.initial}
+                            </div>
+                            <span className={`text-xs font-bold tracking-wider text-center leading-tight ${
+                              isSelected ? "text-white" : "text-slate-600"
+                            }`}>
+                              {categoria.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Barra de búsqueda principal */}
                 <div className="space-y-4">
-                  {/* Barra de búsqueda principal */}
                   <div className="relative group">
                     <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                       <Search className="h-5 w-5 text-slate-400 transition-colors group-focus-within:text-blue-500" />
@@ -2006,100 +2060,8 @@ export default function TrainerRoutines() {
                     <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/5 to-indigo-500/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
                   </div>
                   
-                  {/* Controles secundarios */}
-                  <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                    <div className="flex-1">
-                      <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                        <SelectTrigger className="w-full h-12 sm:h-14 bg-white/80 backdrop-blur-sm border-2 border-slate-200/50 hover:border-blue-300 rounded-2xl transition-all duration-300 hover:bg-white/90">
-                          <div className="flex items-center gap-3">
-                            <Filter className="w-4 h-4 sm:w-5 sm:h-5 text-slate-500" />
-                            <SelectValue placeholder="Filtrar por categoría" className="text-slate-700" />
-                          </div>
-                        </SelectTrigger>
-                        <SelectContent className="bg-white/95 backdrop-blur-xl border border-slate-200/60 rounded-2xl shadow-2xl min-w-[280px]">
-                          <SelectItem value="all" className="hover:bg-blue-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-slate-400 to-slate-500 shadow-sm"></div>
-                              <span className="font-medium">Todas las categorías</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="pecho" className="hover:bg-red-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-red-400 to-red-500 shadow-sm"></div>
-                              <span className="font-medium">Pecho</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="espalda" className="hover:bg-green-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-green-400 to-green-500 shadow-sm"></div>
-                              <span className="font-medium">Espalda</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="hombros" className="hover:bg-yellow-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-yellow-400 to-yellow-500 shadow-sm"></div>
-                              <span className="font-medium">Hombros</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="biceps" className="hover:bg-blue-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-blue-400 to-blue-500 shadow-sm"></div>
-                              <span className="font-medium">Bíceps</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="triceps" className="hover:bg-purple-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-purple-400 to-purple-500 shadow-sm"></div>
-                              <span className="font-medium">Tríceps</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="cuadriceps" className="hover:bg-orange-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-orange-400 to-orange-500 shadow-sm"></div>
-                              <span className="font-medium">Cuádriceps</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="isquiotibiales" className="hover:bg-pink-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-pink-400 to-pink-500 shadow-sm"></div>
-                              <span className="font-medium">Isquiotibiales</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="gluteos" className="hover:bg-teal-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-teal-400 to-teal-500 shadow-sm"></div>
-                              <span className="font-medium">Glúteos</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="pantorrillas" className="hover:bg-indigo-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-indigo-400 to-indigo-500 shadow-sm"></div>
-                              <span className="font-medium">Pantorrillas</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="abdomen" className="hover:bg-emerald-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 shadow-sm"></div>
-                              <span className="font-medium">Abdomen</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="core" className="hover:bg-cyan-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-cyan-400 to-cyan-500 shadow-sm"></div>
-                              <span className="font-medium">Core</span>
-                            </div>
-                          </SelectItem>
-                          <SelectItem value="cardio" className="hover:bg-rose-50/80 rounded-xl m-1 transition-colors">
-                            <div className="flex items-center gap-3 py-1">
-                              <div className="w-3 h-3 rounded-full bg-gradient-to-r from-rose-400 to-rose-500 shadow-sm"></div>
-                              <span className="font-medium">Cardio</span>
-                            </div>
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    
-                    {/* Botón de nuevo ejercicio mejorado */}
+                  {/* Botón de nuevo ejercicio */}
+                  <div className="flex justify-center">
                     <Button
                       onClick={() => {
                         setEditingExercise(null);
@@ -2123,7 +2085,7 @@ export default function TrainerRoutines() {
                         if (imageInput) imageInput.value = "";
                         setShowExerciseDialog(true);
                       }}
-                      className="h-12 sm:h-14 px-6 sm:px-8 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 active:scale-95 rounded-2xl border-0 font-semibold text-white"
+                      className="h-12 sm:h-14 px-8 sm:px-10 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 active:scale-95 rounded-2xl border-0 font-semibold text-white shadow-lg hover:shadow-xl"
                     >
                       <Plus className="w-5 h-5 mr-2 drop-shadow-sm" />
                       <span className="hidden sm:inline">Nuevo Ejercicio</span>
