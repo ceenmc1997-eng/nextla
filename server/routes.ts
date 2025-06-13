@@ -1434,7 +1434,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("- Mimetype:", req.file.mimetype);
       
       res.json({
-        fileUrl: fileUrl,
+        url: fileUrl, // Cambiar 'fileUrl' por 'url' para que coincida con el frontend
         filename: req.file.filename,
         originalName: req.file.originalname,
         mimetype: req.file.mimetype,

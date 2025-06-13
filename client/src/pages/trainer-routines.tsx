@@ -2816,8 +2816,21 @@ export default function TrainerRoutines() {
                               onChange={(e) => {
                                 const file = e.target.files?.[0];
                                 if (file) {
+                                  // Validar tamaño del archivo (10MB max)
+                                  if (file.size > 10 * 1024 * 1024) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: "La imagen no puede superar los 10MB",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                  
                                   ejercicioForm.setValue('mediaFile', file);
                                   ejercicioForm.setValue('mediaType', 'image');
+                                  // Limpiar video URL si existía
+                                  ejercicioForm.setValue('videoUrl', '');
                                   
                                   const reader = new FileReader();
                                   reader.onload = (e) => {
@@ -2836,12 +2849,25 @@ export default function TrainerRoutines() {
                             </label>
                           </div>
                           {ejercicioForm.watch('imagenUrl') && ejercicioForm.watch('mediaType') === 'image' && (
-                            <div className="mt-3">
+                            <div className="mt-3 relative">
                               <img 
                                 src={ejercicioForm.watch('imagenUrl')} 
                                 alt="Preview" 
                                 className="w-full h-32 object-cover rounded-lg border"
                               />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  ejercicioForm.setValue('imagenUrl', '');
+                                  ejercicioForm.setValue('mediaFile', null);
+                                  ejercicioForm.setValue('mediaType', null);
+                                  const input = document.getElementById('image-upload') as HTMLInputElement;
+                                  if (input) input.value = "";
+                                }}
+                                className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
                             </div>
                           )}
                         </div>
@@ -2857,8 +2883,21 @@ export default function TrainerRoutines() {
                               onChange={(e) => {
                                 const file = e.target.files?.[0];
                                 if (file) {
+                                  // Validar tamaño del archivo (50MB max)
+                                  if (file.size > 50 * 1024 * 1024) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: "El video no puede superar los 50MB",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                  
                                   ejercicioForm.setValue('mediaFile', file);
                                   ejercicioForm.setValue('mediaType', 'video');
+                                  // Limpiar imagen URL si existía
+                                  ejercicioForm.setValue('imagenUrl', '');
                                   
                                   const reader = new FileReader();
                                   reader.onload = (e) => {
@@ -2877,12 +2916,25 @@ export default function TrainerRoutines() {
                             </label>
                           </div>
                           {ejercicioForm.watch('videoUrl') && ejercicioForm.watch('mediaType') === 'video' && (
-                            <div className="mt-3">
+                            <div className="mt-3 relative">
                               <video 
                                 src={ejercicioForm.watch('videoUrl')} 
                                 controls 
                                 className="w-full h-32 object-cover rounded-lg border"
                               />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  ejercicioForm.setValue('videoUrl', '');
+                                  ejercicioForm.setValue('mediaFile', null);
+                                  ejercicioForm.setValue('mediaType', null);
+                                  const input = document.getElementById('video-upload') as HTMLInputElement;
+                                  if (input) input.value = "";
+                                }}
+                                className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                              >
+                                <X className="w-4 h-4" />
+                              </button>
                             </div>
                           )}
                         </div>
@@ -2922,7 +2974,7 @@ export default function TrainerRoutines() {
                         variant="outline"
                         disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
                         onClick={() => {
-                          console.log("Limpiando formulario de ejercicio...");
+                          console.log("Cancelando/Limpiando formulario de ejercicio...");
                           ejercicioForm.reset({
                             nombre: "",
                             descripcion: "",
@@ -2942,6 +2994,12 @@ export default function TrainerRoutines() {
                           const imageInput = document.getElementById('image-upload') as HTMLInputElement;
                           if (videoInput) videoInput.value = "";
                           if (imageInput) imageInput.value = "";
+                          
+                          // Si estamos editando, cancelar y volver a la lista
+                          // Si estamos creando, solo limpiar pero quedarse en crear
+                          if (editingExercise) {
+                            setActiveTab('exercises');
+                          }
                         }}
                         className="h-12 sm:h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 rounded-xl font-semibold"
                       >
