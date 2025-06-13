@@ -1125,6 +1125,68 @@
       overflow: hidden !important;
     }
 
+    /* Safe area support for mobile devices */
+    .pt-safe {
+      padding-top: max(env(safe-area-inset-top, 0px), 1.5rem) !important;
+    }
+
+    .pb-safe {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 1rem) !important;
+    }
+
+    /* Better touch targets for mobile */
+    .touch-manipulation {
+      touch-action: manipulation !important;
+      -webkit-tap-highlight-color: transparent !important;
+      min-height: 44px !important;
+      min-width: 44px !important;
+    }
+
+    /* Optimize text sizing for mobile readability */
+    .text-lg {
+      font-size: 1rem !important;
+      line-height: 1.25rem !important;
+    }
+
+    .text-xl {
+      font-size: 1.125rem !important;
+      line-height: 1.5rem !important;
+    }
+
+    .text-2xl {
+      font-size: 1.25rem !important;
+      line-height: 1.75rem !important;
+    }
+
+    /* Compact spacing for mobile */
+    .space-y-6 > * + * {
+      margin-top: 1rem !important;
+    }
+
+    .space-y-4 > * + * {
+      margin-top: 0.75rem !important;
+    }
+
+    .space-y-3 > * + * {
+      margin-top: 0.5rem !important;
+    }
+
+    /* Better video controls for mobile */
+    video {
+      width: 100% !important;
+      height: auto !important;
+      max-height: 200px !important;
+      object-fit: contain !important;
+    }
+
+    /* Better image sizing for mobile */
+    img {
+      width: 100% !important;
+      height: auto !important;
+      max-height: 200px !important;
+      object-fit: contain !important;
+    }
+
     /* Mejorar scroll específico para modal de asignación */
     .assignment-modal-content {
       height: 100vh !important;
