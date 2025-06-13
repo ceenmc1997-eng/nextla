@@ -1406,31 +1406,6 @@
     flex-direction: column !important;
   }
 
-  /* Mejorar pestañas de ejercicios */
-  [data-radix-tabs-list] {
-    display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    width: 100% !important;
-    margin: 0 auto !important;
-    padding: 4px !important;
-    gap: 2px !important;
-  }
-
-  [data-radix-tabs-trigger] {
-    width: 100% !important;
-    min-width: 0 !important;
-    flex: 1 !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: center !important;
-    padding: 8px 4px !important;
-    margin: 0 !important;
-    border-radius: 12px !important;
-    overflow: hidden !important;
-  }
-}
-
   /* Safe area para dispositivos con notch */
   .safe-area-top {
     padding-top: max(env(safe-area-inset-top), 1rem) !important;

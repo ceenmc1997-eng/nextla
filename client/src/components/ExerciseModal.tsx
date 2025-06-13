@@ -1,3 +1,4 @@
+
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -184,7 +185,7 @@ export function ExerciseModal({
   const processFile = (file: File, type: 'image' | 'video') => {
     setIsUploading(true);
     setUploadProgress(0);
-
+    
     // Simulate upload progress
     const progressInterval = setInterval(() => {
       setUploadProgress(prev => {
@@ -205,7 +206,7 @@ export function ExerciseModal({
       setUploadProgress(100);
       setIsUploading(false);
       clearInterval(progressInterval);
-
+      
       toast({
         title: "✅ Archivo cargado",
         description: `${type === 'image' ? 'Imagen' : 'Video'} listo para guardar`,
@@ -429,11 +430,11 @@ export function ExerciseModal({
                     <SelectItem 
                       key={category.value} 
                       value={category.value}
-                      className="h-12 rounded-lg hover:bg-purple-50 cursor-pointer transition-all duration-200 border border-transparent hover:border-purple-200 px-2"
+                      className="h-12 rounded-lg hover:bg-purple-50 cursor-pointer transition-all duration-200 border border-transparent hover:border-purple-200"
                     >
-                      <div className="flex items-center gap-2 p-1">
-                        <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
+                      <div className="flex items-center gap-3 p-1">
+                        <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                          <div className="w-2 h-2 bg-white rounded-full"></div>
                         </div>
                         <div className="flex-1">
                           <div className="font-semibold text-gray-900 text-sm">{category.label}</div>
@@ -714,7 +715,7 @@ export function ExerciseModal({
           </div>
 
           {/* Progress bar durante subida */}
-          {isUploading && (```python
+          {isUploading && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-medium text-gray-700">Subiendo archivo...</span>
@@ -860,39 +861,43 @@ export function ExerciseModal({
           <div className="absolute inset-0 bg-black/10"></div>
           <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-white/5 to-transparent rounded-full blur-3xl"></div>
           <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-cyan-300/10 to-transparent rounded-full blur-2xl"></div>
-
+          
           <div className="relative z-10 px-4 py-6 safe-area-top">
-            {/* Header principal con mejor distribución */}
-            <div className="flex items-center justify-between mb-4 gap-4">
-              {/* Botón cerrar - izquierda */}
-              <button
-                onClick={handleClose}
-                className="w-10 h-10 sm:w-12 sm:h-12 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 touch-manipulation backdrop-blur-sm shadow-lg flex-shrink-0"
-              >
-                <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-              </button>
-
-              {/* Título centrado */}
-              <div className="flex-1 text-center min-w-0 px-2">
-                <DialogTitle className="text-lg sm:text-xl font-bold text-white truncate">
-                  {editingExercise ? "Editar Ejercicio" : "Crear Ejercicio"}
-                </DialogTitle>
-                <p className="text-white/80 text-xs sm:text-sm truncate">
-                  {editingExercise ? "Actualiza la información" : "Diseña un nuevo ejercicio"}
-                </p>
+            {/* Header principal */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <button
+                  onClick={handleClose}
+                  className="w-10 h-10 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 touch-manipulation backdrop-blur-sm"
+                >
+                  <ArrowLeft className="w-5 h-5 text-white" />
+                </button>
+                <div className="flex-1 min-w-0">
+                  <DialogTitle className="text-xl font-bold text-white truncate">
+                    {editingExercise ? "Editar Ejercicio" : "Crear Ejercicio"}
+                  </DialogTitle>
+                  <p className="text-white/80 text-sm mt-1 truncate">
+                    {editingExercise ? "Actualiza la información del ejercicio" : "Diseña un nuevo ejercicio profesional"}
+                  </p>
+                </div>
               </div>
-
-              {/* Botón guardar - derecha */}
+              
               <button
                 type="submit"
                 onClick={form.handleSubmit(handleFormSubmit)}
                 disabled={isPending || !canSubmit()}
-                className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 hover:scale-105 shadow-lg backdrop-blur-sm touch-manipulation flex items-center justify-center flex-shrink-0"
+                className="ml-3 h-10 px-4 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 hover:scale-105 shadow-lg backdrop-blur-sm touch-manipulation"
               >
                 {isPending ? (
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    <span className="hidden sm:inline">Guardando...</span>
+                  </div>
                 ) : (
-                  <Save className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <div className="flex items-center gap-2">
+                    <Save className="w-4 h-4" />
+                    <span className="hidden sm:inline">{editingExercise ? "Actualizar" : "Crear"}</span>
+                  </div>
                 )}
               </button>
             </div>
@@ -924,7 +929,7 @@ export function ExerciseModal({
               <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 sm:space-y-6">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                   {/* Tab Navigation mejorado para móviles */}
-                  <TabsList className="grid grid-cols-3 gap-1 p-1 h-auto bg-white/95 backdrop-blur-sm rounded-2xl mb-6 shadow-xl border border-white/50 max-w-full mx-auto">
+                  <TabsList className="grid grid-cols-3 gap-2 p-1 h-auto bg-white/90 backdrop-blur-sm rounded-xl mb-6 shadow-lg border border-white/50">
                     {tabs.map((tab) => {
                       const status = getTabStatus(tab.id);
                       const IconComponent = tab.icon;
@@ -934,36 +939,34 @@ export function ExerciseModal({
                         <TabsTrigger
                           key={tab.id}
                           value={tab.id}
-                          className={`relative min-h-[70px] sm:min-h-[60px] rounded-xl transition-all duration-300 shadow-sm touch-manipulation border-0 flex-1 ${
+                          className={`relative min-h-[60px] sm:min-h-[50px] rounded-lg transition-all duration-300 shadow-sm touch-manipulation border-0 ${
                             isActive 
-                              ? `bg-gradient-to-br ${tab.color} text-white shadow-xl scale-[1.02]` 
-                              : 'bg-white hover:bg-gray-50 text-gray-700 shadow-md hover:shadow-lg hover:scale-[1.01]'
+                              ? `bg-gradient-to-br ${tab.color} text-white shadow-lg scale-105` 
+                              : 'bg-white hover:bg-gray-50 text-gray-700 shadow-sm hover:shadow-md'
                           }`}
                         >
-                          <div className="flex flex-col items-center justify-center gap-2 p-2 w-full h-full">
-                            <div className="relative flex-shrink-0">
-                              <div className={`w-7 h-7 sm:w-6 sm:h-6 rounded-xl flex items-center justify-center shadow-lg ${
-                                isActive ? 'bg-white/25 backdrop-blur-sm' : `bg-gradient-to-br ${tab.color}`
+                          <div className="flex flex-col items-center gap-1.5 p-2">
+                            <div className="relative">
+                              <div className={`w-6 h-6 sm:w-5 sm:h-5 rounded-lg flex items-center justify-center shadow-md ${
+                                isActive ? 'bg-white/20' : `bg-gradient-to-br ${tab.color}`
                               }`}>
-                                <IconComponent className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
-                                  isActive ? 'text-white drop-shadow-sm' : 'text-white'
+                                <IconComponent className={`w-3.5 h-3.5 sm:w-3 sm:h-3 ${
+                                  isActive ? 'text-white' : 'text-white'
                                 }`} />
                               </div>
                               {status === "complete" && (
-                                <div className="absolute -top-1 -right-1 w-4 h-4 sm:w-3.5 sm:h-3.5 bg-green-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
-                                  <CheckCircle className="w-2.5 h-2.5 sm:w-2 sm:h-2 text-white" />
+                                <div className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-3 sm:h-3 bg-green-500 rounded-full flex items-center justify-center shadow-md">
+                                  <CheckCircle className="w-2 h-2 text-white" />
                                 </div>
                               )}
                               {status === "incomplete" && !isActive && (
-                                <div className="absolute -top-1 -right-1 w-4 h-4 sm:w-3.5 sm:h-3.5 bg-amber-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
-                                  <AlertCircle className="w-2.5 h-2.5 sm:w-2 sm:h-2 text-white" />
+                                <div className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-3 sm:h-3 bg-amber-500 rounded-full flex items-center justify-center shadow-md">
+                                  <AlertCircle className="w-2 h-2 text-white" />
                                 </div>
                               )}
                             </div>
-                            <div className="text-center w-full">
-                              <div className={`text-xs sm:text-xs font-bold leading-tight px-1 ${
-                                isActive ? 'text-white drop-shadow-sm' : 'text-gray-800'
-                              }`}>
+                            <div className="text-center">
+                              <div className="text-xs sm:text-xs font-bold leading-tight">
                                 {tab.shortLabel}
                               </div>
                             </div>
@@ -1019,7 +1022,7 @@ export function ExerciseModal({
               );
             })}
           </div>
-
+          
           <div className="text-center bg-gray-50 rounded-lg p-2">
             <p className="text-xs text-gray-600 mb-1 leading-tight">
               {tabs.filter(tab => getTabStatus(tab.id) === "complete").length} de {tabs.filter(tab => getTabStatus(tab.id) !== "optional").length} secciones completadas
