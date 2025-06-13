@@ -1888,19 +1888,31 @@ export default function TrainerRoutines() {
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm">
-            <TabsTrigger value="exercises" className="flex items-center gap-2">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full trainer-tabs">
+          <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm border border-gray-200 rounded-xl p-1 h-14">
+            <TabsTrigger 
+              value="exercises" 
+              className="flex items-center justify-center gap-2 h-12 rounded-lg data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-200 font-medium"
+            >
               <Activity className="w-4 h-4" />
-              Ejercicios
+              <span className="hidden sm:inline">Ejercicios</span>
+              <span className="sm:hidden">Ejercicios</span>
             </TabsTrigger>
-            <TabsTrigger value="routines" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="routines" 
+              className="flex items-center justify-center gap-2 h-12 rounded-lg data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-200 font-medium"
+            >
               <Dumbbell className="w-4 h-4" />
-              Rutinas
+              <span className="hidden sm:inline">Rutinas</span>
+              <span className="sm:hidden">Rutinas</span>
             </TabsTrigger>
-            <TabsTrigger value="create" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="create" 
+              className="flex items-center justify-center gap-2 h-12 rounded-lg data-[state=active]:bg-blue-600 data-[state=active]:text-white data-[state=active]:shadow-lg transition-all duration-200 font-medium"
+            >
               <Plus className="w-4 h-4" />
-              Crear
+              <span className="hidden sm:inline">Crear</span>
+              <span className="sm:hidden">Crear</span>
             </TabsTrigger>
           </TabsList>
 

@@ -936,6 +936,24 @@
   100% { background-position: -200% 0; }
 }
 
+/* Estilos para tabs de trainer routines */
+.trainer-tabs [data-state="active"] {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: white !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+.trainer-tabs [data-state="inactive"] {
+  color: #6b7280 !important;
+  background: transparent !important;
+}
+
+.trainer-tabs [data-state="inactive"]:hover {
+  background: #f3f4f6 !important;
+  color: #374151 !important;
+}
+
 /* Responsive utilities adicionales */
 @media (max-width: 640px) {
   .mobile-padding {
@@ -949,6 +967,26 @@
 
   .mobile-spacing {
     margin-bottom: 16px;
+  }
+
+  /* Ajustes específicos para tabs en móvil */
+  .trainer-tabs {
+    margin-bottom: 1rem;
+  }
+
+  .trainer-tabs .grid-cols-3 {
+    gap: 4px !important;
+  }
+
+  .trainer-tabs [role="tab"] {
+    min-height: 48px !important;
+    font-size: 14px !important;
+    padding: 8px 12px !important;
+  }
+
+  .trainer-tabs [role="tab"] svg {
+    width: 16px !important;
+    height: 16px !important;
   }
 }
 
