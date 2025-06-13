@@ -929,7 +929,7 @@ export function ExerciseModal({
               <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 sm:space-y-6">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
                   {/* Tab Navigation mejorado para móviles */}
-                  <TabsList className="grid grid-cols-3 gap-2 p-1 h-auto bg-white/90 backdrop-blur-sm rounded-xl mb-6 shadow-lg border border-white/50">
+                  <TabsList className="grid grid-cols-3 gap-1 p-1 h-auto bg-white/95 backdrop-blur-sm rounded-2xl mb-6 shadow-xl border border-white/50 max-w-full mx-auto">
                     {tabs.map((tab) => {
                       const status = getTabStatus(tab.id);
                       const IconComponent = tab.icon;
@@ -939,34 +939,36 @@ export function ExerciseModal({
                         <TabsTrigger
                           key={tab.id}
                           value={tab.id}
-                          className={`relative min-h-[60px] sm:min-h-[50px] rounded-lg transition-all duration-300 shadow-sm touch-manipulation border-0 ${
+                          className={`relative min-h-[70px] sm:min-h-[60px] rounded-xl transition-all duration-300 shadow-sm touch-manipulation border-0 flex-1 ${
                             isActive 
-                              ? `bg-gradient-to-br ${tab.color} text-white shadow-lg scale-105` 
-                              : 'bg-white hover:bg-gray-50 text-gray-700 shadow-sm hover:shadow-md'
+                              ? `bg-gradient-to-br ${tab.color} text-white shadow-xl scale-[1.02]` 
+                              : 'bg-white hover:bg-gray-50 text-gray-700 shadow-md hover:shadow-lg hover:scale-[1.01]'
                           }`}
                         >
-                          <div className="flex flex-col items-center gap-1.5 p-2">
-                            <div className="relative">
-                              <div className={`w-6 h-6 sm:w-5 sm:h-5 rounded-lg flex items-center justify-center shadow-md ${
-                                isActive ? 'bg-white/20' : `bg-gradient-to-br ${tab.color}`
+                          <div className="flex flex-col items-center justify-center gap-2 p-2 w-full h-full">
+                            <div className="relative flex-shrink-0">
+                              <div className={`w-7 h-7 sm:w-6 sm:h-6 rounded-xl flex items-center justify-center shadow-lg ${
+                                isActive ? 'bg-white/25 backdrop-blur-sm' : `bg-gradient-to-br ${tab.color}`
                               }`}>
-                                <IconComponent className={`w-3.5 h-3.5 sm:w-3 sm:h-3 ${
-                                  isActive ? 'text-white' : 'text-white'
+                                <IconComponent className={`w-4 h-4 sm:w-3.5 sm:h-3.5 ${
+                                  isActive ? 'text-white drop-shadow-sm' : 'text-white'
                                 }`} />
                               </div>
                               {status === "complete" && (
-                                <div className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-3 sm:h-3 bg-green-500 rounded-full flex items-center justify-center shadow-md">
-                                  <CheckCircle className="w-2 h-2 text-white" />
+                                <div className="absolute -top-1 -right-1 w-4 h-4 sm:w-3.5 sm:h-3.5 bg-green-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                                  <CheckCircle className="w-2.5 h-2.5 sm:w-2 sm:h-2 text-white" />
                                 </div>
                               )}
                               {status === "incomplete" && !isActive && (
-                                <div className="absolute -top-1 -right-1 w-3.5 h-3.5 sm:w-3 sm:h-3 bg-amber-500 rounded-full flex items-center justify-center shadow-md">
-                                  <AlertCircle className="w-2 h-2 text-white" />
+                                <div className="absolute -top-1 -right-1 w-4 h-4 sm:w-3.5 sm:h-3.5 bg-amber-500 rounded-full flex items-center justify-center shadow-lg border-2 border-white">
+                                  <AlertCircle className="w-2.5 h-2.5 sm:w-2 sm:h-2 text-white" />
                                 </div>
                               )}
                             </div>
-                            <div className="text-center">
-                              <div className="text-xs sm:text-xs font-bold leading-tight">
+                            <div className="text-center w-full">
+                              <div className={`text-xs sm:text-xs font-bold leading-tight px-1 ${
+                                isActive ? 'text-white drop-shadow-sm' : 'text-gray-800'
+                              }`}>
                                 {tab.shortLabel}
                               </div>
                             </div>
