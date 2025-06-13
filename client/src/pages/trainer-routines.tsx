@@ -2303,7 +2303,7 @@ export default function TrainerRoutines() {
                           <div className="flex items-start justify-between mb-3">
                             <div className="flex items-start gap-3 flex-1 min-w-0">
                               <div className="relative flex-shrink-0">
-                                <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                                <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
                                   {getInitial(ejercicio.nombre)}
                                 </div>
                                 {/* Indicador de multimedia */}
@@ -2380,22 +2380,22 @@ export default function TrainerRoutines() {
                           </div>
                         </div>
 
-                        {/* Botones de acción modernos */}
-                        <div className="flex gap-1.5">
+                        {/* Botones de acción compactos - solo iconos */}
+                        <div className="flex gap-2 justify-end">
                           <button
                             onClick={() => handleViewExercise(ejercicio)}
-                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs font-semibold"
+                            className="w-8 h-8 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-full shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-110 active:scale-95 flex items-center justify-center"
+                            title="Ver ejercicio"
                           >
-                            <Info className="w-3.5 h-3.5" />
-                            <span>Ver</span>
+                            <Info className="w-4 h-4" />
                           </button>
                           
                           <button
                             onClick={() => handleEditExercise(ejercicio)}
-                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs font-semibold"
+                            className="w-8 h-8 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-full shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-110 active:scale-95 flex items-center justify-center"
+                            title="Editar ejercicio"
                           >
-                            <Edit className="w-3.5 h-3.5" />
-                            <span>Editar</span>
+                            <Edit className="w-4 h-4" />
                           </button>
                           
                           <button
@@ -2404,10 +2404,10 @@ export default function TrainerRoutines() {
                                 deleteEjercicioMutation.mutate(ejercicio.id);
                               }
                             }}
-                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs font-semibold"
+                            className="w-8 h-8 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-full shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-110 active:scale-95 flex items-center justify-center"
+                            title="Eliminar ejercicio"
                           >
-                            <Trash2 className="w-3.5 h-3.5" />
-                            <span>Eliminar</span>
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
