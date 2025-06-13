@@ -70,6 +70,7 @@ export function ExerciseModal({
   const [videoDuration, setVideoDuration] = useState<number>(0);
   const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadedFileUrl, setUploadedFileUrl] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -110,24 +111,61 @@ export function ExerciseModal({
       if (editingExercise.imagenUrl) {
         setMediaPreview(editingExercise.imagenUrl);
         setMediaType('image');
+        setUploadedFileUrl(editingExercise.imagenUrl);
         setMediaFile(null);
       } else if (editingExercise.videoUrl) {
         setMediaPreview(editingExercise.videoUrl);
         setMediaType('video');
+        setUploadedFileUrl(editingExercise.videoUrl);
         setMediaFile(null);
       } else {
         setMediaPreview(null);
         setMediaType(null);
+        setUploadedFileUrl(null);
         setMediaFile(null);
       }
     } else if (!editingExercise) {
       setMediaPreview(null);
       setMediaType(null);
+      setUploadedFileUrl(null);
       setMediaFile(null);
     }
   }, [editingExercise, open]);
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const uploadFileToServer = async (file: File): Promise<string> => {
+    try {
+      const formData = new FormData();
+      formData.append('media', file);
+
+      console.log("Subiendo archivo al servidor:", file.name, file.type, file.size);
+
+      const response = await fetch('/api/ejercicios/upload', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Error en respuesta del servidor:", errorText);
+        throw new Error(`Error al subir archivo: ${response.status} ${response.statusText}`);
+      }
+
+      const result = await response.json();
+      console.log("Archivo subido exitosamente:", result);
+      
+      if (!result.fileUrl) {
+        throw new Error("No se recibió URL del archivo subido");
+      }
+
+      return result.fileUrl;
+    } catch (error) {
+      console.error("Error subiendo archivo:", error);
+      throw error;
+    }
+  };
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -155,7 +193,7 @@ export function ExerciseModal({
     if (isVideo) {
       const video = document.createElement('video');
       video.preload = 'metadata';
-      video.onloadedmetadata = () => {
+      video.onloadedmetadata = async () => {
         setVideoDuration(video.duration);
         if (video.duration > 45) {
           toast({
@@ -166,7 +204,7 @@ export function ExerciseModal({
           URL.revokeObjectURL(video.src);
           return;
         }
-        processFile(file, 'video');
+        await processFile(file, 'video');
       };
       video.onerror = () => {
         toast({
@@ -177,51 +215,60 @@ export function ExerciseModal({
       };
       video.src = URL.createObjectURL(file);
     } else {
-      processFile(file, 'image');
+      await processFile(file, 'image');
     }
   };
 
-  const processFile = (file: File, type: 'image' | 'video') => {
+  const processFile = async (file: File, type: 'image' | 'video') => {
     setIsUploading(true);
-    setUploadProgress(0);
+    setUploadProgress(10);
     
-    // Simulate upload progress
-    const progressInterval = setInterval(() => {
-      setUploadProgress(prev => {
-        if (prev >= 90) {
-          clearInterval(progressInterval);
-          return 90;
-        }
-        return prev + 10;
-      });
-    }, 100);
+    try {
+      // Mostrar preview local inmediatamente
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setMediaPreview(e.target?.result as string);
+        setUploadProgress(30);
+      };
+      reader.readAsDataURL(file);
 
-    setMediaFile(file);
-    setMediaType(type);
-
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      setMediaPreview(e.target?.result as string);
+      // Subir archivo al servidor
+      setUploadProgress(50);
+      const fileUrl = await uploadFileToServer(file);
+      
+      // Guardar referencia al archivo y URL
+      setMediaFile(file);
+      setMediaType(type);
+      setUploadedFileUrl(fileUrl);
       setUploadProgress(100);
       setIsUploading(false);
-      clearInterval(progressInterval);
       
       toast({
         title: "✅ Archivo cargado",
-        description: `${type === 'image' ? 'Imagen' : 'Video'} listo para guardar`,
+        description: `${type === 'image' ? 'Imagen' : 'Video'} subido correctamente`,
       });
-    };
-    reader.onerror = () => {
+
+      console.log("Archivo procesado exitosamente:", {
+        file: file.name,
+        type,
+        url: fileUrl
+      });
+
+    } catch (error) {
+      console.error("Error procesando archivo:", error);
       setIsUploading(false);
       setUploadProgress(0);
-      clearInterval(progressInterval);
+      setMediaFile(null);
+      setMediaPreview(null);
+      setMediaType(null);
+      setUploadedFileUrl(null);
+      
       toast({
-        title: "❌ Error al cargar archivo",
-        description: "No se pudo procesar el archivo seleccionado",
+        title: "❌ Error al subir archivo",
+        description: error instanceof Error ? error.message : "No se pudo procesar el archivo",
         variant: "destructive"
       });
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const handleGallerySelect = (type: 'image' | 'video') => {
@@ -239,6 +286,7 @@ export function ExerciseModal({
     setMediaFile(null);
     setMediaPreview(null);
     setMediaType(null);
+    setUploadedFileUrl(null);
     setIsPlaying(false);
     setVideoDuration(0);
     setUploadProgress(0);
@@ -288,14 +336,39 @@ export function ExerciseModal({
            formValues.instrucciones?.length >= 10;
   };
 
-  const handleFormSubmit = (data: any) => {
-    const submitData = {
-      ...data,
-      mediaFile,
-      mediaType,
-      videoDuration: mediaType === 'video' ? videoDuration : null
-    };
-    onSubmit(submitData);
+  const handleFormSubmit = async (data: any) => {
+    try {
+      console.log("🚀 SUBMITTING EXERCISE DATA:", {
+        formData: data,
+        mediaFile: mediaFile?.name,
+        mediaType,
+        uploadedFileUrl,
+        editingExercise: editingExercise?.id
+      });
+
+      // Preparar datos para enviar
+      const submitData = {
+        ...data,
+        // Usar la URL subida o las URLs existentes
+        videoUrl: mediaType === 'video' ? uploadedFileUrl : (editingExercise?.videoUrl || null),
+        imagenUrl: mediaType === 'image' ? uploadedFileUrl : (editingExercise?.imagenUrl || null),
+        // Limpiar URLs si se cambió el tipo de media
+        ...(mediaType === 'video' && { imagenUrl: null }),
+        ...(mediaType === 'image' && { videoUrl: null })
+      };
+
+      console.log("📤 FINAL SUBMIT DATA:", submitData);
+      
+      await onSubmit(submitData);
+      
+    } catch (error) {
+      console.error("Error en handleFormSubmit:", error);
+      toast({
+        title: "❌ Error",
+        description: "Error al guardar el ejercicio",
+        variant: "destructive"
+      });
+    }
   };
 
   const formatDuration = (seconds: number) => {
@@ -668,6 +741,7 @@ export function ExerciseModal({
               type="button"
               variant="outline"
               onClick={() => handleGallerySelect('image')}
+              disabled={isUploading}
               className="h-24 flex-col space-y-3 border-2 border-dashed border-blue-300 hover:border-blue-500 hover:bg-blue-50 bg-white shadow-lg rounded-xl"
             >
               <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md">
@@ -683,6 +757,7 @@ export function ExerciseModal({
               type="button"
               variant="outline"
               onClick={() => handleGallerySelect('video')}
+              disabled={isUploading}
               className="h-24 flex-col space-y-3 border-2 border-dashed border-purple-300 hover:border-purple-500 hover:bg-purple-50 bg-white shadow-lg rounded-xl"
             >
               <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-md">
@@ -798,6 +873,9 @@ export function ExerciseModal({
                 <p className="text-green-700 text-sm mt-1">
                   {mediaFile ? `${mediaFile.name} (${(mediaFile.size / 1024 / 1024).toFixed(1)} MB)` : 'Archivo existente'}
                 </p>
+                {uploadedFileUrl && (
+                  <p className="text-green-600 text-xs mt-1">URL: {uploadedFileUrl}</p>
+                )}
               </div>
             </div>
           </div>
@@ -808,6 +886,7 @@ export function ExerciseModal({
               type="button"
               variant="outline"
               onClick={() => handleGallerySelect('image')}
+              disabled={isUploading}
               className="flex-1 h-12 rounded-xl"
             >
               <FileImage className="w-4 h-4 mr-2" />
@@ -817,6 +896,7 @@ export function ExerciseModal({
               type="button"
               variant="outline"
               onClick={() => handleGallerySelect('video')}
+              disabled={isUploading}
               className="flex-1 h-12 rounded-xl"
             >
               <FileVideo className="w-4 h-4 mr-2" />
@@ -919,7 +999,7 @@ export function ExerciseModal({
               </div>
               Contenido Visual
             </h4>
-            {mediaPreview ? (
+            {mediaPreview || uploadedFileUrl ? (
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
                   <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
@@ -936,6 +1016,9 @@ export function ExerciseModal({
                     <p className="text-sm text-gray-600">
                       {mediaFile ? `${mediaFile.name} (${(mediaFile.size / 1024 / 1024).toFixed(1)} MB)` : 'Archivo existente'}
                     </p>
+                    {uploadedFileUrl && (
+                      <p className="text-xs text-gray-500">Subido correctamente</p>
+                    )}
                   </div>
                 </div>
                 <div className="w-full h-32 bg-gray-100 rounded-lg overflow-hidden">
@@ -1166,13 +1249,13 @@ export function ExerciseModal({
               <Button
                 type="submit"
                 onClick={form.handleSubmit(handleFormSubmit)}
-                disabled={isPending || !canSubmit()}
-                className="flex-1 h-12 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-xl"
+                disabled={isPending || !canSubmit() || isUploading}
+                className="flex-1 h-12 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 rounded-xl disabled:opacity-50"
               >
-                {isPending ? (
+                {isPending || isUploading ? (
                   <div className="flex items-center gap-2">
                     <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    {editingExercise ? 'Actualizando...' : 'Creando...'}
+                    {isUploading ? 'Subiendo...' : (editingExercise ? 'Actualizando...' : 'Creando...')}
                   </div>
                 ) : (
                   <div className="flex items-center gap-2">
