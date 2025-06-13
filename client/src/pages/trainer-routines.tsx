@@ -1815,7 +1815,7 @@ export default function TrainerRoutines() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
       <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 pt-20 pb-24 max-w-6xl">
@@ -2294,19 +2294,19 @@ export default function TrainerRoutines() {
           {/* Tab de Rutinas */}
           <TabsContent value="routines" className="space-y-6">
             {/* Búsqueda y filtros */}
-            <div className="space-y-4 bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+            <div className="space-y-4 bg-white p-4 rounded-xl shadow-sm">
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                 <Input
                   placeholder="Buscar rutinas..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 bg-white border-gray-200"
+                  className="pl-10"
                 />
               </div>
               
               {/* Chips de objetivos */}
-              <div className="overflow-x-auto pb-2 scrollbar-hide">
+              <div className="overflow-x-auto pb-2">
                 <div className="flex gap-3 min-w-max">
                   {[
                     { id: "all", label: "TODOS", color: "bg-gray-500", initial: "T" },
@@ -2324,7 +2324,7 @@ export default function TrainerRoutines() {
                         className={`flex items-center gap-2 px-3 py-2 rounded-full border-2 transition-all duration-200 hover:scale-105 flex-shrink-0 ${
                           isSelected
                             ? `${objetivo.color} border-gray-300 text-white shadow-lg`
-                            : "bg-white border-gray-200 text-gray-700 hover:bg-gray-50"
+                            : "bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200"
                         }`}
                       >
                         <div
@@ -2347,17 +2347,15 @@ export default function TrainerRoutines() {
             </div>
 
             {/* Lista de rutinas */}
-            <div className="space-y-4">
+            <div className="grid gap-4">
               {rutinasLoading ? (
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-                  <div className="text-center py-12">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                    <p className="text-gray-600 mt-2">Cargando rutinas...</p>
-                  </div>
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                  <p className="text-gray-600 mt-2">Cargando rutinas...</p>
                 </div>
               ) : filteredRutinas.length === 0 ? (
-                <div className="bg-white rounded-xl border border-gray-200 shadow-sm">
-                  <div className="text-center py-12 px-8">
+                <Card className="text-center py-12">
+                  <CardContent>
                     <Dumbbell className="mx-auto h-12 w-12 text-gray-400 mb-4" />
                     <h3 className="text-lg font-semibold text-gray-900 mb-2">No hay rutinas</h3>
                     <p className="text-gray-600 mb-4">
@@ -2370,12 +2368,12 @@ export default function TrainerRoutines() {
                       <Plus className="w-4 h-4 mr-2" />
                       Crear Rutina
                     </Button>
-                  </div>
-                </div>
+                  </CardContent>
+                </Card>
               ) : (
                 filteredRutinas.map((rutina: Routine) => (
-                  <Card key={rutina.id} className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-                    <CardHeader className="bg-white">
+                  <Card key={rutina.id} className="hover:shadow-md transition-shadow">
+                    <CardHeader>
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
                           <CardTitle className="text-xl font-bold text-gray-900 mb-2">
@@ -2405,7 +2403,7 @@ export default function TrainerRoutines() {
                         </div>
                       </div>
                     </CardHeader>
-                    <CardContent className="bg-white">
+                    <CardContent>
                       {/* Usuarios asignados */}
                       {(() => {
                         const usuariosAsignados = (asignaciones as any[])
@@ -2456,7 +2454,7 @@ export default function TrainerRoutines() {
                         return null;
                       })()}
 
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex gap-2">
                         <Button
                           variant="outline"
                           size="sm"
@@ -2464,7 +2462,6 @@ export default function TrainerRoutines() {
                             setSelectedRoutine(rutina);
                             setShowCalendarDialog(true);
                           }}
-                          className="bg-white hover:bg-gray-50"
                         >
                           <Calendar className="w-4 h-4 mr-2" />
                           Ver Calendario
@@ -2476,7 +2473,6 @@ export default function TrainerRoutines() {
                             setSelectedRoutine(rutina);
                             setShowAssignDialog(true);
                           }}
-                          className="bg-white hover:bg-gray-50"
                         >
                           <Users className="w-4 h-4 mr-2" />
                           Asignar
@@ -2509,7 +2505,6 @@ export default function TrainerRoutines() {
                             // Switch to create tab for editing
                             setActiveTab('create');
                           }}
-                          className="bg-white hover:bg-gray-50"
                         >
                           <Edit className="w-4 h-4 mr-2" />
                           Editar
@@ -2522,7 +2517,7 @@ export default function TrainerRoutines() {
                               deleteRutinaMutation.mutate(rutina.id);
                             }
                           }}
-                          className="bg-white hover:bg-red-50 text-red-600 hover:text-red-700 border-red-200"
+                          className="text-red-600 hover:text-red-700"
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
                           Eliminar

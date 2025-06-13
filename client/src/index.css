@@ -167,9 +167,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-white text-foreground;
-    background: white !important;
-    background-color: white !important;
+    @apply bg-background text-foreground;
   }
 }
 
@@ -214,7 +212,7 @@
 
 /* Estilos específicos para asignación de dietas */
 .diet-assignment-container {
-  @apply bg-white;
+  @apply bg-gradient-to-br from-gray-50 to-blue-50;
 }
 
 .user-card-active {
@@ -1027,20 +1025,6 @@
       display: flex !important;
       flex-direction: column !important;
       overflow: hidden !important;
-      background: white !important;
-      background-color: white !important;
-    }
-
-    /* Forzar fondo blanco en todos los elementos principales */
-    body, html, #root, main, .container {
-      background: white !important;
-      background-color: white !important;
-    }
-
-    /* Asegurar fondo blanco en toda la app */
-    html, body, #root {
-      background: white !important;
-      background-color: white !important;
     }
 
     /* Mejorar scroll específico para modal de asignación */
@@ -1256,7 +1240,6 @@
 .modal-details-container {
   max-height: 90vh;
   overflow-y: auto;
-  background: white;
 }
 
 /* Clases para truncado de texto */
@@ -1287,7 +1270,6 @@
   overflow-y: auto;
   margin: 0;
   border-radius: 12px 12px 0 0;
-  background: white;
 }
 
 .mobile-modal-content .space-y-4 > * + * {
@@ -1446,31 +1428,13 @@
 /* Enhanced tab styling for diet modal with proper selection indication */
 .diet-modal-tabs {
   width: 100%;
-  background: white;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
   border-radius: 16px;
   padding: 8px;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   border: 1px solid rgba(255, 255, 255, 0.2);
   margin: 0 auto;
-}
-
-/* Eliminar cualquier fondo azul residual */
-* {
-  background-image: none !important;
-}
-
-/* Asegurar que no hay gradientes azules no deseados */
-.bg-gradient-to-br.from-slate-50.to-blue-50,
-.bg-gradient-to-br.from-gray-50.to-blue-50 {
-  background: white !important;
-  background-image: none !important;
-}
-
-/* Forzar fondo blanco en contenedores principales */
-.main, .container, main, [data-radix-dialog-content] {
-  background: white !important;
-  background-color: white !important;
-  background-image: none !important;
 }
 
 /* Exercise Modal Mobile Optimizations */
