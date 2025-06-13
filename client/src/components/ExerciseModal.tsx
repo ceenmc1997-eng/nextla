@@ -430,11 +430,11 @@ export function ExerciseModal({
                     <SelectItem 
                       key={category.value} 
                       value={category.value}
-                      className="h-12 rounded-lg hover:bg-purple-50 cursor-pointer transition-all duration-200 border border-transparent hover:border-purple-200"
+                      className="h-12 rounded-lg hover:bg-purple-50 cursor-pointer transition-all duration-200 border border-transparent hover:border-purple-200 px-2"
                     >
-                      <div className="flex items-center gap-3 p-1">
-                        <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
-                          <div className="w-2 h-2 bg-white rounded-full"></div>
+                      <div className="flex items-center gap-2 p-1"></div>
+                        <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
                         </div>
                         <div className="flex-1">
                           <div className="font-semibold text-gray-900 text-sm">{category.label}</div>
