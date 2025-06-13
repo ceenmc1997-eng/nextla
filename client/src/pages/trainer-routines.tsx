@@ -1944,35 +1944,59 @@ export default function TrainerRoutines() {
                 </div>
               </div>
               
-              {/* Botón Nuevo Ejercicio en el header - Solo mostrar en tabs que no sean de creación */}
+              {/* Botón Crear en el header - Solo mostrar en tabs que no sean de creación */}
               {activeTab !== 'create' && activeTab !== 'create-exercise' && (
                 <Button
                   onClick={() => {
-                    setEditingExercise(null);
-                    ejercicioForm.reset({
-                      nombre: "",
-                      descripcion: "",
-                      categoria: "pecho",
-                      tipoEjercicio: "fuerza",
-                      instrucciones: "",
-                      nivelDificultad: "principiante",
-                      videoUrl: "",
-                      imagenUrl: "",
-                      mediaFile: null,
-                      mediaType: null,
-                      videoDuration: null
-                    });
-                    // Clear file inputs
-                    const videoInput = document.getElementById('video-upload') as HTMLInputElement;
-                    const imageInput = document.getElementById('image-upload') as HTMLInputElement;
-                    if (videoInput) videoInput.value = "";
-                    if (imageInput) imageInput.value = "";
-                    setActiveTab('create-exercise');
+                    // Limpiar estados según la pestaña activa
+                    if (activeTab === 'exercises') {
+                      // Si estamos en ejercicios, crear ejercicio
+                      setEditingExercise(null);
+                      ejercicioForm.reset({
+                        nombre: "",
+                        descripcion: "",
+                        categoria: "pecho",
+                        tipoEjercicio: "fuerza",
+                        instrucciones: "",
+                        nivelDificultad: "principiante",
+                        videoUrl: "",
+                        imagenUrl: "",
+                        mediaFile: null,
+                        mediaType: null,
+                        videoDuration: null
+                      });
+                      // Clear file inputs
+                      const videoInput = document.getElementById('video-upload') as HTMLInputElement;
+                      const imageInput = document.getElementById('image-upload') as HTMLInputElement;
+                      if (videoInput) videoInput.value = "";
+                      if (imageInput) imageInput.value = "";
+                      setActiveTab('create-exercise');
+                    } else {
+                      // Para rutinas y otras pestañas, crear rutina
+                      setEditingRoutine(null);
+                      rutinaForm.reset({
+                        nombre: "",
+                        descripcion: "",
+                        objetivo: "general",
+                        nivelDificultad: "principiante",
+                        duracionDias: 15,
+                        diasPorSemana: 0,
+                        tiempoEstimado: 45,
+                        equipoNecesario: [],
+                        notasAdicionales: ""
+                      });
+                      setDayExercises([]);
+                      setSelectedTrainingDays([]);
+                      setSelectedDay(1);
+                      setActiveTab('create');
+                    }
                   }}
                   className="h-10 px-4 bg-gradient-to-r from-white/20 to-white/10 hover:from-white/30 hover:to-white/20 backdrop-blur-sm rounded-xl border border-white/20 font-semibold text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 active:scale-95"
                 >
                   <Plus className="w-4 h-4 mr-2 drop-shadow-sm" />
-                  <span className="hidden sm:inline">Nuevo</span>
+                  <span className="hidden sm:inline">
+                    {activeTab === 'exercises' ? 'Ejercicio' : 'Rutina'}
+                  </span>
                   <span className="sm:hidden">+</span>
                 </Button>
               )}
