@@ -2698,12 +2698,12 @@ export default function TrainerRoutines() {
                         name="duracionDias"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-4">
+                            <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
                               <Calendar className="h-5 w-5 text-blue-500" />
                               Duración del Plan
                             </FormLabel>
                             <FormControl>
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <div className="grid grid-cols-2 gap-3">
                                 <button
                                   type="button"
                                   onClick={async () => {
@@ -2718,16 +2718,16 @@ export default function TrainerRoutines() {
                                       await rutinaForm.trigger("duracionDias");
                                     }, 100);
                                   }}
-                                  className={`p-6 rounded-2xl border-2 transition-all duration-300 ${
+                                  className={`p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 ${
                                     field.value === 15
                                       ? "border-blue-500 bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 shadow-lg scale-105"
                                       : "border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-md"
                                   }`}
                                 >
                                   <div className="text-center">
-                                    <div className="text-4xl font-bold mb-2">15</div>
-                                    <div className="text-lg font-semibold mb-1">días</div>
-                                    <div className="text-sm opacity-75">2 semanas + 1 día</div>
+                                    <div className="text-2xl sm:text-3xl font-bold mb-1">15</div>
+                                    <div className="text-sm sm:text-base font-semibold mb-1">días</div>
+                                    <div className="text-xs sm:text-sm opacity-75">2 semanas + 1</div>
                                   </div>
                                 </button>
                                 <button
@@ -2744,16 +2744,16 @@ export default function TrainerRoutines() {
                                       await rutinaForm.trigger("duracionDias");
                                     }, 100);
                                   }}
-                                  className={`p-6 rounded-2xl border-2 transition-all duration-300 ${
+                                  className={`p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 ${
                                     field.value === 30
                                       ? "border-blue-500 bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 shadow-lg scale-105"
                                       : "border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-md"
                                   }`}
                                 >
                                   <div className="text-center">
-                                    <div className="text-4xl font-bold mb-2">30</div>
-                                    <div className="text-lg font-semibold mb-1">días</div>
-                                    <div className="text-sm opacity-75">4 semanas completas</div>
+                                    <div className="text-2xl sm:text-3xl font-bold mb-1">30</div>
+                                    <div className="text-sm sm:text-base font-semibold mb-1">días</div>
+                                    <div className="text-xs sm:text-sm opacity-75">4 semanas</div>
                                   </div>
                                 </button>
                               </div>
@@ -2915,19 +2915,19 @@ export default function TrainerRoutines() {
                         </div>
                       ) : (
                         <>
-                          {/* Vista de calendario semanal mejorada */}
-                          <div className="bg-white border-2 border-gray-200 rounded-2xl overflow-hidden shadow-sm">
+                          {/* Vista de calendario semanal mejorada para móviles */}
+                          <div className="bg-white border-2 border-gray-200 rounded-xl overflow-hidden shadow-sm">
                             {/* Encabezados de días */}
                             <div className="grid grid-cols-7 bg-gradient-to-r from-gray-50 to-blue-50 border-b-2">
                               {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day, index) => (
-                                <div key={day} className="p-3 sm:p-4 text-center text-sm font-bold text-gray-700 border-r last:border-r-0">
+                                <div key={day} className="p-2 sm:p-3 text-center text-xs sm:text-sm font-bold text-gray-700 border-r last:border-r-0">
                                   {day}
                                 </div>
                               ))}
                             </div>
                             
-                            {/* Días del calendario */}
-                            <div className="grid grid-cols-7">
+                            {/* Días del calendario - Cuadrados responsivos */}
+                            <div className="grid grid-cols-7 gap-0">
                               {[1, 2, 3, 4, 5, 6, 7].map((dayId) => {
                                 const dayName = getDayName(dayId);
                                 const isTrainingDay = selectedTrainingDays.includes(dayId);
@@ -2938,7 +2938,7 @@ export default function TrainerRoutines() {
                                 return (
                                   <div
                                     key={dayId}
-                                    className={`min-h-[160px] border-r border-b last:border-r-0 p-3 cursor-pointer transition-all duration-300 ${
+                                    className={`aspect-square border-r border-b last:border-r-0 p-1 sm:p-2 cursor-pointer transition-all duration-300 ${
                                       isTrainingDay 
                                         ? isSelectedDay 
                                           ? "bg-gradient-to-br from-blue-100 to-indigo-100 border-blue-300 shadow-lg" 
@@ -2953,16 +2953,16 @@ export default function TrainerRoutines() {
                                       }
                                     }}
                                   >
-                                    <div className="flex flex-col h-full">
-                                      {/* Número y nombre del día */}
-                                      <div className="flex items-center justify-between mb-3">
-                                        <div className={`text-sm font-bold ${
+                                    <div className="flex flex-col h-full justify-between">
+                                      {/* Header del día */}
+                                      <div className="flex items-center justify-between mb-1">
+                                        <div className={`text-xs sm:text-sm font-bold truncate ${
                                           isTrainingDay ? "text-green-700" : "text-gray-500"
                                         }`}>
                                           {dayName}
                                         </div>
                                         {isTrainingDay && (
-                                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                                          <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold ${
                                             isSelectedDay 
                                               ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg" 
                                               : "bg-gradient-to-br from-green-600 to-emerald-600 text-white"
@@ -2972,58 +2972,44 @@ export default function TrainerRoutines() {
                                         )}
                                       </div>
                                       
-                                      {/* Indicador de ejercicios */}
-                                      {isTrainingDay && (
-                                        <div className="flex-1 flex flex-col justify-center">
-                                          {dayExerciseCount > 0 ? (
-                                            <div className="space-y-2">
-                                              <div className={`text-sm font-bold text-center ${
+                                      {/* Contenido central */}
+                                      <div className="flex-1 flex flex-col justify-center">
+                                        {isTrainingDay ? (
+                                          dayExerciseCount > 0 ? (
+                                            <div className="text-center">
+                                              <div className={`text-xs sm:text-sm font-bold ${
                                                 isSelectedDay ? "text-blue-700" : "text-green-700"
                                               }`}>
-                                                {dayExerciseCount} ejercicio{dayExerciseCount !== 1 ? 's' : ''}
+                                                {dayExerciseCount}
                                               </div>
-                                              <div className="space-y-1">
-                                                {dayExercises
-                                                  .filter(e => e.dia === dayId)
-                                                  .slice(0, 2)
-                                                  .map((exercise, idx) => (
-                                                    <div
-                                                      key={idx}
-                                                      className={`text-xs p-2 rounded-lg truncate font-medium ${
-                                                        isSelectedDay 
-                                                          ? "bg-blue-200 text-blue-800" 
-                                                          : "bg-green-200 text-green-800"
-                                                      }`}
-                                                    >
-                                                      {exercise.ejercicio?.nombre || "Ejercicio"}
-                                                    </div>
-                                                  ))
-                                                }
-                                                {dayExerciseCount > 2 && (
-                                                  <div className={`text-xs text-center font-bold ${
-                                                    isSelectedDay ? "text-blue-600" : "text-green-600"
-                                                  }`}>
-                                                    +{dayExerciseCount - 2} más
-                                                  </div>
-                                                )}
+                                              <div className={`text-xs ${
+                                                isSelectedDay ? "text-blue-600" : "text-green-600"
+                                              }`}>
+                                                ej.
                                               </div>
                                             </div>
                                           ) : (
-                                            <div className={`text-sm text-center font-medium ${
+                                            <div className={`text-xs text-center font-medium ${
                                               isSelectedDay ? "text-blue-600" : "text-green-600"
                                             }`}>
-                                              {isSelectedDay ? "👆 Agregar ejercicios" : "Sin ejercicios"}
+                                              {isSelectedDay ? "+" : "0"}
                                             </div>
-                                          )}
-                                        </div>
-                                      )}
-                                      
-                                      {/* Indicador para días no seleccionados */}
-                                      {!isTrainingDay && (
-                                        <div className="flex-1 flex items-center justify-center">
-                                          <div className="text-sm text-gray-400 text-center font-medium">
-                                            {isWeekend ? "🛌 Descanso" : "No seleccionado"}
+                                          )
+                                        ) : (
+                                          <div className="text-xs text-gray-400 text-center font-medium">
+                                            {isWeekend ? "💤" : "-"}
                                           </div>
+                                        )}
+                                      </div>
+                                      
+                                      {/* Footer con indicador visual */}
+                                      {isTrainingDay && dayExerciseCount > 0 && (
+                                        <div className="mt-1">
+                                          <div className={`h-1 rounded-full ${
+                                            isSelectedDay 
+                                              ? "bg-gradient-to-r from-blue-400 to-indigo-500" 
+                                              : "bg-gradient-to-r from-green-400 to-emerald-500"
+                                          }`}></div>
                                         </div>
                                       )}
                                     </div>
