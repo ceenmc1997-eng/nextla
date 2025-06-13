@@ -418,20 +418,20 @@ export function ExerciseModal({
         )}
       />
 
-      {/* Tipo y Dificultad en grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Tipo y Dificultad más compactos para móvil */}
+      <div className="space-y-4">
         <FormField
           control={form.control}
           name="tipoEjercicio"
           render={({ field }) => (
-            <FormItem className="space-y-3">
-              <FormLabel className="flex items-center gap-3 text-gray-900 font-medium">
-                <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
-                  <Activity className="w-3 h-3 text-white" />
+            <FormItem className="space-y-2">
+              <FormLabel className="flex items-center gap-2 text-gray-900 font-medium text-sm">
+                <div className="w-5 h-5 bg-gradient-to-br from-green-500 to-emerald-500 rounded-md flex items-center justify-center">
+                  <Activity className="w-2.5 h-2.5 text-white" />
                 </div>
                 Tipo de Ejercicio
               </FormLabel>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-2">
                 {[
                   { value: "fuerza", label: "Fuerza", emoji: "💪" },
                   { value: "cardio", label: "Cardio", emoji: "❤️" },
@@ -442,15 +442,15 @@ export function ExerciseModal({
                     key={type.value}
                     type="button"
                     onClick={() => field.onChange(type.value)}
-                    className={`p-4 rounded-xl border-2 transition-all duration-300 ${
+                    className={`p-2.5 rounded-lg border-2 transition-all duration-200 text-xs ${
                       field.value === type.value
-                        ? "bg-gradient-to-br from-green-500 to-emerald-500 text-white border-transparent shadow-lg scale-105"
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-md"
+                        ? "bg-gradient-to-br from-green-500 to-emerald-500 text-white border-transparent shadow-md"
+                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-sm"
                     }`}
                   >
-                    <div className="text-center space-y-2">
-                      <div className="text-2xl">{type.emoji}</div>
-                      <div className="font-bold text-sm">{type.label}</div>
+                    <div className="text-center space-y-1">
+                      <div className="text-lg">{type.emoji}</div>
+                      <div className="font-semibold leading-tight">{type.label}</div>
                     </div>
                   </button>
                 ))}
@@ -463,14 +463,14 @@ export function ExerciseModal({
           control={form.control}
           name="nivelDificultad"
           render={({ field }) => (
-            <FormItem className="space-y-3">
-              <FormLabel className="flex items-center gap-3 text-gray-900 font-medium">
-                <div className="w-6 h-6 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
-                  <TrendingUp className="w-3 h-3 text-white" />
+            <FormItem className="space-y-2">
+              <FormLabel className="flex items-center gap-2 text-gray-900 font-medium text-sm">
+                <div className="w-5 h-5 bg-gradient-to-br from-orange-500 to-red-500 rounded-md flex items-center justify-center">
+                  <TrendingUp className="w-2.5 h-2.5 text-white" />
                 </div>
                 Nivel de Dificultad
               </FormLabel>
-              <div className="space-y-3">
+              <div className="space-y-2">
                 {[
                   { value: "principiante", label: "Principiante", emoji: "🌱", color: "from-green-500 to-emerald-500" },
                   { value: "intermedio", label: "Intermedio", emoji: "🔥", color: "from-orange-500 to-yellow-500" },
@@ -480,15 +480,15 @@ export function ExerciseModal({
                     key={level.value}
                     type="button"
                     onClick={() => field.onChange(level.value)}
-                    className={`w-full p-3 rounded-xl border-2 transition-all duration-300 ${
+                    className={`w-full p-2.5 rounded-lg border-2 transition-all duration-200 text-sm ${
                       field.value === level.value
-                        ? `bg-gradient-to-r ${level.color} text-white border-transparent shadow-lg`
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-md"
+                        ? `bg-gradient-to-r ${level.color} text-white border-transparent shadow-md`
+                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-sm"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="text-xl">{level.emoji}</span>
-                      <span className="font-bold">{level.label}</span>
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-base">{level.emoji}</span>
+                      <span className="font-semibold">{level.label}</span>
                     </div>
                   </button>
                 ))}
