@@ -1905,31 +1905,31 @@ export default function TrainerRoutines() {
       <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 pt-20 pb-24 max-w-6xl">
-        {/* Header compacto para ejercicios - adaptado a móvil - Solo mostrar en tabs que no sean "create" */}
-        {activeTab !== 'create' && (
-          <div className="mb-1 sm:mb-3 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
-            <div className="absolute inset-0">
-              <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-4 -translate-y-4"></div>
-              <div className="absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-2 translate-y-2"></div>
-            </div>
+        {/* Header compacto para ejercicios - adaptado a móvil */}
+        <div className="mb-1 sm:mb-3 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
+          <div className="absolute inset-0">
+            <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-4 -translate-y-4"></div>
+            <div className="absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-2 translate-y-2"></div>
+          </div>
 
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-md border border-white/20">
-                    <Dumbbell className="h-5 w-5 text-white drop-shadow" />
-                  </div>
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-bold leading-tight">
-                      Biblioteca de Ejercicios
-                    </h2>
-                    <p className="text-white/80 text-sm">
-                      Gestiona ejercicios y rutinas
-                    </p>
-                  </div>
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-md border border-white/20">
+                  <Dumbbell className="h-5 w-5 text-white drop-shadow" />
                 </div>
-                
-                {/* Botón Nuevo Ejercicio en el header */}
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold leading-tight">
+                    Biblioteca de Ejercicios
+                  </h2>
+                  <p className="text-white/80 text-sm">
+                    Gestiona ejercicios y rutinas
+                  </p>
+                </div>
+              </div>
+              
+              {/* Botón Nuevo Ejercicio en el header - Solo mostrar en tabs que no sean "create" */}
+              {activeTab !== 'create' && (
                 <Button
                   onClick={() => {
                     setEditingExercise(null);
@@ -1959,53 +1959,53 @@ export default function TrainerRoutines() {
                   <span className="hidden sm:inline">Nuevo</span>
                   <span className="sm:hidden">+</span>
                 </Button>
-              </div>
+              )}
+            </div>
 
-              {/* Estadísticas compactas */}
-              <div className="grid grid-cols-4 gap-2">
-                <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                  <div className="w-6 h-6 bg-gradient-to-br from-emerald-400 to-green-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                    <Activity className="h-3 w-3 text-white" />
-                  </div>
-                  <div className="text-lg font-bold text-white">
-                    {ejerciciosLoading ? "..." : ejercicios.length}
-                  </div>
-                  <div className="text-white/70 text-xs font-medium">Ejercicios</div>
+            {/* Estadísticas compactas */}
+            <div className="grid grid-cols-4 gap-2">
+              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
+                <div className="w-6 h-6 bg-gradient-to-br from-emerald-400 to-green-500 rounded-md flex items-center justify-center mx-auto mb-1">
+                  <Activity className="h-3 w-3 text-white" />
                 </div>
-                
-                <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                  <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                    <Target className="h-3 w-3 text-white" />
-                  </div>
-                  <div className="text-lg font-bold text-white">
-                    {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
-                  </div>
-                  <div className="text-white/70 text-xs font-medium">Categorías</div>
+                <div className="text-lg font-bold text-white">
+                  {ejerciciosLoading ? "..." : ejercicios.length}
                 </div>
-                
-                <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                  <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-pink-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                    <BarChart className="h-3 w-3 text-white" />
-                  </div>
-                  <div className="text-lg font-bold text-white">
-                    {rutinasLoading ? "..." : rutinas.length}
-                  </div>
-                  <div className="text-white/70 text-xs font-medium">Rutinas</div>
+                <div className="text-white/70 text-xs font-medium">Ejercicios</div>
+              </div>
+              
+              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
+                <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-md flex items-center justify-center mx-auto mb-1">
+                  <Target className="h-3 w-3 text-white" />
                 </div>
-                
-                <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                  <div className="w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                    <Users className="h-3 w-3 text-white" />
-                  </div>
-                  <div className="text-lg font-bold text-white">
-                    {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
-                  </div>
-                  <div className="text-white/70 text-xs font-medium">Usuarios</div>
+                <div className="text-lg font-bold text-white">
+                  {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
                 </div>
+                <div className="text-white/70 text-xs font-medium">Categorías</div>
+              </div>
+              
+              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
+                <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-pink-500 rounded-md flex items-center justify-center mx-auto mb-1">
+                  <BarChart className="h-3 w-3 text-white" />
+                </div>
+                <div className="text-lg font-bold text-white">
+                  {rutinasLoading ? "..." : rutinas.length}
+                </div>
+                <div className="text-white/70 text-xs font-medium">Rutinas</div>
+              </div>
+              
+              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
+                <div className="w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-md flex items-center justify-center mx-auto mb-1">
+                  <Users className="h-3 w-3 text-white" />
+                </div>
+                <div className="text-lg font-bold text-white">
+                  {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
+                </div>
+                <div className="text-white/70 text-xs font-medium">Usuarios</div>
               </div>
             </div>
           </div>
-        )}
+        </div>
 
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full trainer-tabs">
           <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm border border-gray-200 rounded-xl p-1 h-14">
@@ -2576,86 +2576,6 @@ export default function TrainerRoutines() {
 
           {/* Tab de Crear Rutina */}
           <TabsContent value="create" className="space-y-0">
-            {/* Header profesional con gradiente */}
-            <div className="mb-6 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-2xl p-4 sm:p-6 text-white shadow-xl relative overflow-hidden">
-              <div className="absolute inset-0">
-                <div className="absolute top-0 right-0 w-20 h-20 sm:w-32 sm:h-32 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-8 -translate-y-8"></div>
-                <div className="absolute bottom-0 left-0 w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-4 translate-y-4"></div>
-              </div>
-
-              <div className="relative z-10">
-                <div className="flex items-start justify-between mb-4">
-                  <div className="flex items-center gap-3 sm:gap-4">
-                    <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg border border-white/20">
-                      <Plus className="h-6 w-6 sm:h-8 sm:w-8 text-white drop-shadow-lg" />
-                    </div>
-                    <div>
-                      <h3 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2 leading-tight">
-                        {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
-                      </h3>
-                      <p className="text-white/90 text-sm leading-relaxed">
-                        {editingRoutine 
-                          ? "Modifica los detalles y ejercicios de la rutina existente"
-                          : "Crea una rutina personalizada de 15 o 30 días con ejercicios asignados por día"
-                        }
-                      </p>
-                    </div>
-                  </div>
-                  
-                  {editingRoutine && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => {
-                        setEditingRoutine(null);
-                        rutinaForm.reset();
-                        setDayExercises([]);
-                        setSelectedTrainingDays([]);
-                        setSelectedDay(1);
-                      }}
-                      className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:border-white/30 backdrop-blur-sm"
-                    >
-                      Nueva Rutina
-                    </Button>
-                  )}
-                </div>
-
-                {/* Características destacadas */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
-                    <div className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-green-500 rounded-lg flex items-center justify-center mx-auto mb-2">
-                      <Calendar className="h-4 w-4 text-white" />
-                    </div>
-                    <div className="text-sm font-medium text-white/90">Planificación</div>
-                    <div className="text-white/70 text-xs">Hasta 30 días</div>
-                  </div>
-                  
-                  <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
-                    <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-lg flex items-center justify-center mx-auto mb-2">
-                      <Dumbbell className="h-4 w-4 text-white" />
-                    </div>
-                    <div className="text-sm font-medium text-white/90">Ejercicios</div>
-                    <div className="text-white/70 text-xs">Configurables</div>
-                  </div>
-                  
-                  <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
-                    <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg flex items-center justify-center mx-auto mb-2">
-                      <Target className="h-4 w-4 text-white" />
-                    </div>
-                    <div className="text-sm font-medium text-white/90">Objetivos</div>
-                    <div className="text-white/70 text-xs">Personalizados</div>
-                  </div>
-                  
-                  <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
-                    <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg flex items-center justify-center mx-auto mb-2">
-                      <Clock className="h-4 w-4 text-white" />
-                    </div>
-                    <div className="text-sm font-medium text-white/90">Tiempo</div>
-                    <div className="text-white/70 text-xs">Optimizado</div>
-                  </div>
-                </div>
-              </div>
-            </div>
 
             {/* Formulario principal */}
             <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden">
