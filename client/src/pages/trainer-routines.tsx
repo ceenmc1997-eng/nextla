@@ -2353,19 +2353,6 @@ export default function TrainerRoutines() {
 
                       {/* Contenido del ejercicio */}
                       <div className="p-4">
-                        {/* Instrucciones breves si existen */}
-                        {ejercicio.instrucciones && (
-                          <div className="mb-4 p-3 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg border border-gray-200">
-                            <div className="flex items-center gap-2 mb-2">
-                              <FileText className="w-4 h-4 text-blue-600" />
-                              <span className="font-semibold text-gray-900 text-sm">Instrucciones</span>
-                            </div>
-                            <p className="text-gray-700 text-sm leading-relaxed line-clamp-2">
-                              {ejercicio.instrucciones}
-                            </p>
-                          </div>
-                        )}
-
                         {/* Estadísticas compactas */}
                         <div className="grid grid-cols-3 gap-2 mb-4">
                           <div className="text-center p-2 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
@@ -2393,41 +2380,35 @@ export default function TrainerRoutines() {
                           </div>
                         </div>
 
-                        {/* Botones de acción compactos */}
-                        <div className="flex gap-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
+                        {/* Botones de acción modernos */}
+                        <div className="flex gap-1.5">
+                          <button
                             onClick={() => handleViewExercise(ejercicio)}
-                            className="flex-1 flex items-center justify-center gap-1 px-2 py-2 bg-white hover:bg-blue-50 border border-blue-200 hover:border-blue-400 text-blue-700 hover:text-blue-800 rounded-lg text-xs font-medium transition-all duration-300"
+                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs font-semibold"
                           >
-                            <Info className="w-3 h-3" />
+                            <Info className="w-3.5 h-3.5" />
                             <span>Ver</span>
-                          </Button>
+                          </button>
                           
-                          <Button
-                            variant="outline"
-                            size="sm"
+                          <button
                             onClick={() => handleEditExercise(ejercicio)}
-                            className="flex-1 flex items-center justify-center gap-1 px-2 py-2 bg-white hover:bg-amber-50 border border-amber-200 hover:border-amber-400 text-amber-700 hover:text-amber-800 rounded-lg text-xs font-medium transition-all duration-300"
+                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs font-semibold"
                           >
-                            <Edit className="w-3 h-3" />
+                            <Edit className="w-3.5 h-3.5" />
                             <span>Editar</span>
-                          </Button>
+                          </button>
                           
-                          <Button
-                            variant="outline"
-                            size="sm"
+                          <button
                             onClick={() => {
                               if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
                                 deleteEjercicioMutation.mutate(ejercicio.id);
                               }
                             }}
-                            className="flex-1 flex items-center justify-center gap-1 px-2 py-2 bg-white hover:bg-red-50 border border-red-200 hover:border-red-400 text-red-700 hover:text-red-800 rounded-lg text-xs font-medium transition-all duration-300"
+                            className="flex-1 flex items-center justify-center gap-1.5 px-3 py-2.5 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-xl shadow-md hover:shadow-lg transition-all duration-300 transform hover:scale-105 active:scale-95 text-xs font-semibold"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash2 className="w-3.5 h-3.5" />
                             <span>Eliminar</span>
-                          </Button>
+                          </button>
                         </div>
                       </div>
                     </div>
