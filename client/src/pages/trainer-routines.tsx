@@ -3793,144 +3793,178 @@ export default function TrainerRoutines() {
 
               {/* Contenido principal con scroll - Optimizado para móviles */}
               <div className="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 to-white pb-safe">
-                <div className="p-3 sm:p-6 space-y-4 sm:space-y-6">
-                  {/* Multimedia Section - Optimizada para móviles */}
-                  {(selectedExercise?.videoUrl || selectedExercise?.imagenUrl) && (
-                    <div className="space-y-3 sm:space-y-4">
-                      {selectedExercise?.videoUrl && (
-                        <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
-                          <div className="bg-gradient-to-r from-purple-50 to-indigo-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
-                            <div className="flex items-center gap-2 sm:gap-3">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center">
-                                <Video className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                <div className="grid lg:grid-cols-4 gap-4 sm:gap-6 p-3 sm:p-6">
+                  {/* Contenido principal - Multimedia e información */}
+                  <div className="lg:col-span-3 space-y-4 sm:space-y-6">
+                    {/* Multimedia Section - Optimizada para móviles */}
+                    {(selectedExercise?.videoUrl || selectedExercise?.imagenUrl) && (
+                      <div className="space-y-3 sm:space-y-4">
+                        {selectedExercise?.videoUrl && (
+                          <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                            <div className="bg-gradient-to-r from-purple-50 to-indigo-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                              <div className="flex items-center gap-2 sm:gap-3">
+                                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                                  <Video className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                                </div>
+                                <h3 className="font-bold text-gray-900 text-sm sm:text-base">Video demostrativo</h3>
                               </div>
-                              <h3 className="font-bold text-gray-900 text-sm sm:text-base">Video demostrativo</h3>
                             </div>
-                          </div>
-                          <div className="p-3 sm:p-4">
-                            <div className="relative bg-black rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
-                              <video 
-                                className="w-full h-auto max-h-48 sm:max-h-80 object-cover"
-                                src={selectedExercise.videoUrl}
-                                controls
-                                preload="metadata"
-                                poster=""
-                                playsInline
-                              >
-                                Tu navegador no soporta video.
-                              </video>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                      
-                      {selectedExercise?.imagenUrl && (
-                        <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
-                          <div className="bg-gradient-to-r from-green-50 to-emerald-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
-                            <div className="flex items-center gap-2 sm:gap-3">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg sm:rounded-xl flex items-center justify-center">
-                                <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                            <div className="p-3 sm:p-4">
+                              <div className="relative bg-black rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
+                                <video 
+                                  className="w-full h-auto max-h-48 sm:max-h-80 object-cover"
+                                  src={selectedExercise.videoUrl}
+                                  controls
+                                  preload="metadata"
+                                  poster=""
+                                  playsInline
+                                >
+                                  Tu navegador no soporta video.
+                                </video>
                               </div>
-                              <h3 className="font-bold text-gray-900 text-sm sm:text-base">Imagen de referencia</h3>
                             </div>
                           </div>
-                          <div className="p-3 sm:p-4">
-                            <div className="relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
-                              <img 
-                                src={selectedExercise.imagenUrl} 
-                                alt={selectedExercise.nombre}
-                                className="w-full h-auto max-h-48 sm:max-h-80 object-cover"
-                              />
+                        )}
+                        
+                        {selectedExercise?.imagenUrl && (
+                          <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                            <div className="bg-gradient-to-r from-green-50 to-emerald-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                              <div className="flex items-center gap-2 sm:gap-3">
+                                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                                  <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                                </div>
+                                <h3 className="font-bold text-gray-900 text-sm sm:text-base">Imagen de referencia</h3>
+                              </div>
+                            </div>
+                            <div className="p-3 sm:p-4">
+                              <div className="relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
+                                <img 
+                                  src={selectedExercise.imagenUrl} 
+                                  alt={selectedExercise.nombre}
+                                  className="w-full h-auto max-h-48 sm:max-h-80 object-cover"
+                                />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                        )}
+                      </div>
+                    )}
 
-                  {/* Descripción - Optimizada para móviles */}
-                  {selectedExercise?.descripcion && (
-                    <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
-                      <div className="bg-gradient-to-r from-blue-50 to-cyan-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
-                        <div className="flex items-center gap-2 sm:gap-3">
-                          <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-lg sm:rounded-xl flex items-center justify-center">
-                            <Info className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                    {/* Descripción - Optimizada para móviles */}
+                    {selectedExercise?.descripcion && (
+                      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-blue-50 to-cyan-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                              <Info className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                            </div>
+                            <h3 className="font-bold text-gray-900 text-sm sm:text-base">Descripción</h3>
                           </div>
-                          <h3 className="font-bold text-gray-900 text-sm sm:text-base">Descripción</h3>
+                        </div>
+                        <div className="p-3 sm:p-4">
+                          <p className="text-gray-700 leading-relaxed text-sm sm:text-base">{selectedExercise.descripcion}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Detalles del ejercicio - Optimizados para móviles */}
+                    <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                      <div className="bg-gradient-to-r from-gray-50 to-slate-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-gray-500 to-slate-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                          </div>
+                          <h3 className="font-bold text-gray-900 text-sm sm:text-base">Información adicional</h3>
                         </div>
                       </div>
                       <div className="p-3 sm:p-4">
-                        <p className="text-gray-700 leading-relaxed text-sm sm:text-base">{selectedExercise.descripcion}</p>
+                        <div className="grid grid-cols-1 gap-3 sm:gap-4">
+                          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-blue-200/50">
+                            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+                              <div className="w-5 h-5 sm:w-6 sm:h-6 bg-blue-500 rounded-lg flex items-center justify-center">
+                                <Calendar className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                              </div>
+                              <span className="text-xs sm:text-sm font-semibold text-blue-800">Fecha de creación</span>
+                            </div>
+                            <p className="text-blue-700 font-medium text-sm sm:text-base">
+                              {selectedExercise?.createdAt 
+                                ? new Date(selectedExercise.createdAt).toLocaleDateString('es-ES', {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric'
+                                  })
+                                : "No disponible"
+                              }
+                            </p>
+                          </div>
+                          
+                          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-green-200/50">
+                            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+                              <div className="w-5 h-5 sm:w-6 sm:h-6 bg-green-500 rounded-lg flex items-center justify-center">
+                                <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                              </div>
+                              <span className="text-xs sm:text-sm font-semibold text-green-800">Estado</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full ${selectedExercise?.activo ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                              <span className={`font-medium text-sm sm:text-base ${selectedExercise?.activo ? 'text-green-700' : 'text-gray-600'}`}>
+                                {selectedExercise?.activo ? "Activo" : "Inactivo"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  )}
+                  </div>
 
-                  {/* Instrucciones - Optimizadas para móviles */}
-                  {selectedExercise?.instrucciones && (
-                    <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                  {/* Panel lateral con botones de acción - Ordenados y compactos */}
+                  <div className="lg:col-span-1">
+                    <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden sticky top-6">
                       <div className="bg-gradient-to-r from-orange-50 to-amber-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
                         <div className="flex items-center gap-2 sm:gap-3">
                           <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-orange-500 to-amber-600 rounded-lg sm:rounded-xl flex items-center justify-center">
                             <FileText className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
                           </div>
-                          <h3 className="font-bold text-gray-900 text-sm sm:text-base">Instrucciones de ejecución</h3>
+                          <h3 className="font-bold text-gray-900 text-sm sm:text-base">Acciones</h3>
                         </div>
                       </div>
-                      <div className="p-3 sm:p-4">
-                        <div className="bg-gradient-to-br from-orange-50/50 to-amber-50/50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-orange-200/30">
-                          <p className="text-gray-700 leading-relaxed whitespace-pre-line text-sm sm:text-base">
-                            {selectedExercise.instrucciones}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Detalles del ejercicio - Optimizados para móviles */}
-                  <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
-                    <div className="bg-gradient-to-r from-gray-50 to-slate-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
-                      <div className="flex items-center gap-2 sm:gap-3">
-                        <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-gray-500 to-slate-600 rounded-lg sm:rounded-xl flex items-center justify-center">
-                          <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                        </div>
-                        <h3 className="font-bold text-gray-900 text-sm sm:text-base">Información adicional</h3>
-                      </div>
-                    </div>
-                    <div className="p-3 sm:p-4">
-                      <div className="grid grid-cols-1 gap-3 sm:gap-4">
-                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-blue-200/50">
-                          <div className="flex items-center gap-2 sm:gap-3 mb-2">
-                            <div className="w-5 h-5 sm:w-6 sm:h-6 bg-blue-500 rounded-lg flex items-center justify-center">
-                              <Calendar className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
-                            </div>
-                            <span className="text-xs sm:text-sm font-semibold text-blue-800">Fecha de creación</span>
-                          </div>
-                          <p className="text-blue-700 font-medium text-sm sm:text-base">
-                            {selectedExercise?.createdAt 
-                              ? new Date(selectedExercise.createdAt).toLocaleDateString('es-ES', {
-                                  year: 'numeric',
-                                  month: 'long',
-                                  day: 'numeric'
-                                })
-                              : "No disponible"
-                            }
-                          </p>
-                        </div>
+                      <div className="p-3 sm:p-4 space-y-3">
+                        {/* Botones de acción compactos */}
+                        <Button
+                          onClick={() => handleEditExercise(selectedExercise)}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-400 text-amber-700 hover:text-amber-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105"
+                        >
+                          <Edit className="w-4 h-4" />
+                          <span className="font-medium text-sm">Editar Ejercicio</span>
+                        </Button>
                         
-                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-green-200/50">
-                          <div className="flex items-center gap-2 sm:gap-3 mb-2">
-                            <div className="w-5 h-5 sm:w-6 sm:h-6 bg-green-500 rounded-lg flex items-center justify-center">
-                              <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                        <Button
+                          onClick={() => {
+                            if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                              deleteEjercicioMutation.mutate(selectedExercise.id);
+                              setShowDetailModal(false);
+                            }
+                          }}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-red-50 border-2 border-red-200 hover:border-red-400 text-red-700 hover:text-red-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          <span className="font-medium text-sm">Eliminar</span>
+                        </Button>
+
+                        {/* Instrucciones en el panel lateral */}
+                        {selectedExercise?.instrucciones && (
+                          <div className="mt-4 pt-4 border-t border-gray-200">
+                            <h4 className="font-semibold text-gray-900 text-sm mb-2 flex items-center gap-2">
+                              <FileText className="w-4 h-4 text-orange-600" />
+                              Instrucciones
+                            </h4>
+                            <div className="bg-gradient-to-br from-orange-50/50 to-amber-50/50 rounded-lg p-3 border border-orange-200/30 max-h-64 overflow-y-auto">
+                              <p className="text-gray-700 leading-relaxed whitespace-pre-line text-xs">
+                                {selectedExercise.instrucciones}
+                              </p>
                             </div>
-                            <span className="text-xs sm:text-sm font-semibold text-green-800">Estado</span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <div className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full ${selectedExercise?.activo ? 'bg-green-500' : 'bg-gray-400'}`}></div>
-                            <span className={`font-medium text-sm sm:text-base ${selectedExercise?.activo ? 'text-green-700' : 'text-gray-600'}`}>
-                              {selectedExercise?.activo ? "Activo" : "Inactivo"}
-                            </span>
-                          </div>
-                        </div>
+                        )}
                       </div>
                     </div>
                   </div>
