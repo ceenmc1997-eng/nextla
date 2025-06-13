@@ -105,32 +105,46 @@ export function ExerciseModal({
     }
   ];
 
-  // Load existing media when editing an exercise
+  // Efecto para resetear el modal cuando se abre/cierra
   useEffect(() => {
-    if (editingExercise && open) {
-      if (editingExercise.imagenUrl) {
-        setMediaPreview(editingExercise.imagenUrl);
-        setMediaType('image');
-        setUploadedFileUrl(editingExercise.imagenUrl);
-        setMediaFile(null);
-      } else if (editingExercise.videoUrl) {
-        setMediaPreview(editingExercise.videoUrl);
-        setMediaType('video');
-        setUploadedFileUrl(editingExercise.videoUrl);
-        setMediaFile(null);
-      } else {
-        setMediaPreview(null);
-        setMediaType(null);
-        setUploadedFileUrl(null);
-        setMediaFile(null);
+    if (open) {
+      // Si estamos editando, cargar datos existentes
+      if (editingExercise) {
+        if (editingExercise.imagenUrl) {
+          setMediaPreview(editingExercise.imagenUrl);
+          setMediaType('image');
+          setUploadedFileUrl(editingExercise.imagenUrl);
+          setMediaFile(null);
+        } else if (editingExercise.videoUrl) {
+          setMediaPreview(editingExercise.videoUrl);
+          setMediaType('video');
+          setUploadedFileUrl(editingExercise.videoUrl);
+          setMediaFile(null);
+        }
       }
-    } else if (!editingExercise) {
-      setMediaPreview(null);
-      setMediaType(null);
-      setUploadedFileUrl(null);
-      setMediaFile(null);
+    } else {
+      // Resetear completamente cuando se cierra el modal
+      resetModalState();
     }
-  }, [editingExercise, open]);
+  }, [open, editingExercise]);
+
+  // Función centralizada para resetear el estado del modal
+  const resetModalState = () => {
+    setActiveTab("informacion");
+    setMediaFile(null);
+    setMediaPreview(null);
+    setMediaType(null);
+    setUploadedFileUrl(null);
+    setIsPlaying(false);
+    setVideoDuration(0);
+    setUploadProgress(0);
+    setIsUploading(false);
+    
+    // Limpiar input de archivos
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
 
   const uploadFileToServer = async (file: File): Promise<string> => {
     try {
@@ -377,14 +391,8 @@ export function ExerciseModal({
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const resetModal = () => {
-    setActiveTab("informacion");
-    removeMedia();
-    form.reset();
-  };
-
   const handleClose = () => {
-    resetModal();
+    resetModalState();
     onClose();
   };
 

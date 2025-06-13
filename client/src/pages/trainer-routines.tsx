@@ -1236,10 +1236,18 @@ export default function TrainerRoutines() {
       return response.json();
     },
     onSuccess: () => {
+      console.log("Ejercicio creado exitosamente, reseteando estados...");
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
-      toast({ title: "Ejercicio creado exitosamente" });
+      toast({ 
+        title: "✅ Ejercicio creado exitosamente",
+        description: "El ejercicio se ha guardado en tu biblioteca"
+      });
+      
+      // Cerrar modal y resetear estados
       setShowExerciseDialog(false);
-      // Reset form with default values
+      setEditingExercise(null);
+      
+      // Reset completo del formulario
       ejercicioForm.reset({
         nombre: "",
         descripcion: "",
@@ -1253,7 +1261,9 @@ export default function TrainerRoutines() {
         mediaType: null,
         videoDuration: null
       });
-      setEditingExercise(null);
+      
+      // Limpiar errores del formulario
+      ejercicioForm.clearErrors();
       
       // Clear file inputs
       const videoInput = document.getElementById('video-upload') as HTMLInputElement;
@@ -1261,8 +1271,13 @@ export default function TrainerRoutines() {
       if (videoInput) videoInput.value = "";
       if (imageInput) imageInput.value = "";
     },
-    onError: () => {
-      toast({ title: "Error al crear ejercicio", variant: "destructive" });
+    onError: (error) => {
+      console.error("Error al crear ejercicio:", error);
+      toast({ 
+        title: "❌ Error al crear ejercicio",
+        description: "No se pudo guardar el ejercicio. Inténtalo de nuevo.",
+        variant: "destructive" 
+      });
     }
   });
 
@@ -1308,14 +1323,42 @@ export default function TrainerRoutines() {
       return response.json();
     },
     onSuccess: () => {
+      console.log("Ejercicio actualizado exitosamente, reseteando estados...");
       queryClient.invalidateQueries({ queryKey: ["/api/ejercicios"] });
-      toast({ title: "Ejercicio actualizado exitosamente" });
+      toast({ 
+        title: "✅ Ejercicio actualizado exitosamente",
+        description: "Los cambios se han guardado correctamente"
+      });
+      
+      // Cerrar modal y resetear estados
       setShowExerciseDialog(false);
       setEditingExercise(null);
-      ejercicioForm.reset();
+      
+      // Reset completo del formulario
+      ejercicioForm.reset({
+        nombre: "",
+        descripcion: "",
+        categoria: "pecho",
+        tipoEjercicio: "fuerza",
+        instrucciones: "",
+        nivelDificultad: "principiante",
+        videoUrl: "",
+        imagenUrl: "",
+        mediaFile: null,
+        mediaType: null,
+        videoDuration: null
+      });
+      
+      // Limpiar errores del formulario
+      ejercicioForm.clearErrors();
     },
-    onError: () => {
-      toast({ title: "Error al actualizar ejercicio", variant: "destructive" });
+    onError: (error) => {
+      console.error("Error al actualizar ejercicio:", error);
+      toast({ 
+        title: "❌ Error al actualizar ejercicio",
+        description: "No se pudieron guardar los cambios. Inténtalo de nuevo.",
+        variant: "destructive" 
+      });
     }
   });
 
@@ -3169,8 +3212,11 @@ export default function TrainerRoutines() {
           editingExercise={editingExercise}
           isPending={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
           onClose={() => {
+            console.log("Cerrando modal de ejercicio y reseteando estados...");
             setShowExerciseDialog(false);
             setEditingExercise(null);
+            
+            // Reset completo del formulario
             ejercicioForm.reset({
               nombre: "",
               descripcion: "",
@@ -3184,7 +3230,11 @@ export default function TrainerRoutines() {
               mediaType: null,
               videoDuration: null
             });
-            // Clear file inputs
+            
+            // Forzar limpieza de errores del formulario
+            ejercicioForm.clearErrors();
+            
+            // Clear file inputs if they exist
             const videoInput = document.getElementById('video-upload') as HTMLInputElement;
             const imageInput = document.getElementById('image-upload') as HTMLInputElement;
             if (videoInput) videoInput.value = "";
