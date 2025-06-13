@@ -167,7 +167,8 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-white text-foreground;
+    background: white !important;
   }
 }
 
@@ -1025,6 +1026,7 @@
       display: flex !important;
       flex-direction: column !important;
       overflow: hidden !important;
+      background: white !important;
     }
 
     /* Mejorar scroll específico para modal de asignación */
@@ -1240,6 +1242,7 @@
 .modal-details-container {
   max-height: 90vh;
   overflow-y: auto;
+  background: white;
 }
 
 /* Clases para truncado de texto */
@@ -1270,6 +1273,7 @@
   overflow-y: auto;
   margin: 0;
   border-radius: 12px 12px 0 0;
+  background: white;
 }
 
 .mobile-modal-content .space-y-4 > * + * {
