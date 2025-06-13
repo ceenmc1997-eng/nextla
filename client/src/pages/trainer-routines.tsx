@@ -1905,7 +1905,7 @@ export default function TrainerRoutines() {
       <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 pt-20 pb-24 max-w-6xl">
-        {/* Header compacto para ejercicios - adaptado a móvil */}
+        {/* Header dinámico según la pestaña activa */}
         <div className="mb-1 sm:mb-3 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
           <div className="absolute inset-0">
             <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-4 -translate-y-4"></div>
@@ -1916,14 +1916,18 @@ export default function TrainerRoutines() {
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-md border border-white/20">
-                  <Dumbbell className="h-5 w-5 text-white drop-shadow" />
+                  {activeTab === 'create' ? (
+                    <Plus className="h-5 w-5 text-white drop-shadow" />
+                  ) : (
+                    <Dumbbell className="h-5 w-5 text-white drop-shadow" />
+                  )}
                 </div>
                 <div>
                   <h2 className="text-lg sm:text-xl font-bold leading-tight">
-                    Biblioteca de Ejercicios
+                    {activeTab === 'create' ? 'Crear Nueva Rutina' : 'Biblioteca de Ejercicios'}
                   </h2>
                   <p className="text-white/80 text-sm">
-                    Gestiona ejercicios y rutinas
+                    {activeTab === 'create' ? 'Diseña rutinas personalizadas' : 'Gestiona ejercicios y rutinas'}
                   </p>
                 </div>
               </div>
