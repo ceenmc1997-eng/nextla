@@ -333,23 +333,23 @@ export function ExerciseModal({
   };
 
   const renderBasicTab = () => (
-    <div className="space-y-4 sm:space-y-8 px-1">
-      {/* Hero Section optimizado para móvil */}
-      <div className="text-center space-y-3 sm:space-y-4 py-4 sm:py-6">
+    <div className="space-y-3 px-1">
+      {/* Hero Section más compacto */}
+      <div className="text-center space-y-2 py-3">
         <div className="relative inline-flex">
-          <div className="w-16 h-16 sm:w-20 sm:h-20 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-2xl sm:rounded-3xl flex items-center justify-center shadow-2xl">
-            <Dumbbell className="w-8 h-8 sm:w-10 sm:h-10 text-white drop-shadow-lg" />
+          <div className="w-12 h-12 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
+            <Dumbbell className="w-6 h-6 text-white drop-shadow-lg" />
           </div>
-          <div className="absolute -top-1 -right-1 sm:-top-2 sm:-right-2 w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
-            <Sparkles className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+          <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-md">
+            <Sparkles className="w-2.5 h-2.5 text-white" />
           </div>
         </div>
         <div>
-          <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-2">
+          <h3 className="text-lg font-bold text-gray-900 mb-1">
             {editingExercise ? "Actualizar Ejercicio" : "Nuevo Ejercicio"}
           </h3>
-          <p className="text-gray-600 text-sm leading-relaxed max-w-sm mx-auto px-4 sm:px-0">
-            Completa la información básica para crear un ejercicio profesional
+          <p className="text-gray-600 text-xs leading-relaxed max-w-xs mx-auto">
+            Completa la información básica
           </p>
         </div>
       </div>
@@ -359,10 +359,10 @@ export function ExerciseModal({
         control={form.control}
         name="nombre"
         render={({ field, fieldState }) => (
-          <FormItem className="space-y-3 sm:space-y-4">
-            <FormLabel className="text-base sm:text-lg font-bold text-gray-800 flex items-center gap-2 sm:gap-3 flex-wrap">
-              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg">
-                <Target className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+          <FormItem className="space-y-2">
+            <FormLabel className="text-base font-bold text-gray-800 flex items-center gap-2 flex-wrap">
+              <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                <Target className="w-3 h-3 text-white" />
               </div>
               <span>Nombre del ejercicio</span>
               <Badge variant="destructive" className="text-xs">Requerido</Badge>
@@ -451,44 +451,41 @@ export function ExerciseModal({
         )}
       />
 
-      {/* Tipo y Dificultad en grid */}
-      <div className="grid grid-cols-1 gap-6">
+      {/* Tipo y Dificultad más compactos */}
+      <div className="space-y-4">
         <FormField
           control={form.control}
           name="tipoEjercicio"
           render={({ field }) => (
-            <FormItem className="space-y-4">
-              <FormLabel className="text-lg font-bold text-gray-800 flex items-center gap-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg">
-                  <Activity className="w-4 h-4 text-white" />
+            <FormItem className="space-y-3">
+              <FormLabel className="text-base font-bold text-gray-800 flex items-center gap-2">
+                <div className="w-6 h-6 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-lg flex items-center justify-center shadow-md">
+                  <Activity className="w-3 h-3 text-white" />
                 </div>
                 Tipo de ejercicio
               </FormLabel>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-4 gap-2">
                 {[
-                  { value: "fuerza", label: "Fuerza", emoji: "💪", desc: "Desarrollo muscular", color: "from-red-500 to-pink-600" },
-                  { value: "cardio", label: "Cardio", emoji: "❤️", desc: "Resistencia cardiovascular", color: "from-orange-500 to-red-600" },
-                  { value: "flexibilidad", label: "Flexibilidad", emoji: "🤸", desc: "Movilidad y estiramiento", color: "from-green-500 to-emerald-600" },
-                  { value: "resistencia", label: "Resistencia", emoji: "⚡", desc: "Resistencia muscular", color: "from-blue-500 to-cyan-600" }
+                  { value: "fuerza", label: "Fuerza", emoji: "💪", color: "from-red-500 to-pink-600" },
+                  { value: "cardio", label: "Cardio", emoji: "❤️", color: "from-orange-500 to-red-600" },
+                  { value: "flexibilidad", label: "Flexibilidad", emoji: "🤸", color: "from-green-500 to-emerald-600" },
+                  { value: "resistencia", label: "Resistencia", emoji: "⚡", color: "from-blue-500 to-cyan-600" }
                 ].map((type) => (
                   <button
                     key={type.value}
                     type="button"
                     onClick={() => field.onChange(type.value)}
-                    className={`p-4 rounded-2xl border-3 transition-all duration-300 ${
+                    className={`p-2 rounded-xl border-2 transition-all duration-300 ${
                       field.value === type.value
-                        ? `bg-gradient-to-br ${type.color} text-white border-transparent shadow-xl scale-105`
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-lg"
+                        ? `bg-gradient-to-br ${type.color} text-white border-transparent shadow-lg scale-105`
+                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-md"
                     }`}
                   >
-                    <div className="text-center space-y-2">
-                      <div className={`text-2xl ${field.value === type.value ? 'filter drop-shadow-lg' : ''}`}>
+                    <div className="text-center space-y-1">
+                      <div className={`text-lg ${field.value === type.value ? 'filter drop-shadow-lg' : ''}`}>
                         {type.emoji}
                       </div>
-                      <div className="font-bold text-sm">{type.label}</div>
-                      <div className={`text-xs ${field.value === type.value ? 'text-white/80' : 'text-gray-500'}`}>
-                        {type.desc}
-                      </div>
+                      <div className="font-bold text-xs leading-tight">{type.label}</div>
                     </div>
                   </button>
                 ))}
@@ -501,37 +498,34 @@ export function ExerciseModal({
           control={form.control}
           name="nivelDificultad"
           render={({ field }) => (
-            <FormItem className="space-y-4">
-              <FormLabel className="text-lg font-bold text-gray-800 flex items-center gap-3">
-                <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-                  <TrendingUp className="w-4 h-4 text-white" />
+            <FormItem className="space-y-3">
+              <FormLabel className="text-base font-bold text-gray-800 flex items-center gap-2">
+                <div className="w-6 h-6 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center shadow-md">
+                  <TrendingUp className="w-3 h-3 text-white" />
                 </div>
                 Nivel de dificultad
               </FormLabel>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2">
                 {[
-                  { value: "principiante", label: "Principiante", emoji: "🌱", desc: "Fácil", color: "from-green-500 to-emerald-600" },
-                  { value: "intermedio", label: "Intermedio", emoji: "🔥", desc: "Moderado", color: "from-amber-500 to-orange-600" },
-                  { value: "avanzado", label: "Avanzado", emoji: "⚡", desc: "Difícil", color: "from-red-500 to-rose-600" }
+                  { value: "principiante", label: "Principiante", emoji: "🌱", color: "from-green-500 to-emerald-600" },
+                  { value: "intermedio", label: "Intermedio", emoji: "🔥", color: "from-amber-500 to-orange-600" },
+                  { value: "avanzado", label: "Avanzado", emoji: "⚡", color: "from-red-500 to-rose-600" }
                 ].map((level) => (
                   <button
                     key={level.value}
                     type="button"
                     onClick={() => field.onChange(level.value)}
-                    className={`p-4 rounded-2xl border-3 transition-all duration-300 ${
+                    className={`p-2 rounded-xl border-2 transition-all duration-300 ${
                       field.value === level.value
-                        ? `bg-gradient-to-br ${level.color} text-white border-transparent shadow-xl scale-105`
-                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-lg"
+                        ? `bg-gradient-to-br ${level.color} text-white border-transparent shadow-lg scale-105`
+                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:shadow-md"
                     }`}
                   >
-                    <div className="text-center space-y-2">
-                      <div className={`text-xl ${field.value === level.value ? 'filter drop-shadow-lg' : ''}`}>
+                    <div className="text-center space-y-1">
+                      <div className={`text-lg ${field.value === level.value ? 'filter drop-shadow-lg' : ''}`}>
                         {level.emoji}
                       </div>
-                      <div className="font-bold text-xs">{level.label}</div>
-                      <div className={`text-xs ${field.value === level.value ? 'text-white/80' : 'text-gray-500'}`}>
-                        {level.desc}
-                      </div>
+                      <div className="font-bold text-xs leading-tight">{level.label}</div>
                     </div>
                   </button>
                 ))}
@@ -962,8 +956,8 @@ export function ExerciseModal({
             <Form {...form}>
               <form onSubmit={form.handleSubmit(handleFormSubmit)} className="space-y-4 sm:space-y-6">
                 <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-                  {/* Tab Navigation Profesional optimizado para móvil */}
-                  <TabsList className="grid grid-cols-3 gap-1 sm:gap-2 p-1 sm:p-2 h-auto bg-white/70 backdrop-blur-sm rounded-xl sm:rounded-2xl mb-4 sm:mb-8 shadow-lg border border-white/50">
+                  {/* Tab Navigation Profesional más compacto */}
+                  <TabsList className="grid grid-cols-3 gap-1 p-1 h-auto bg-white/80 backdrop-blur-sm rounded-lg mb-4 shadow-md border border-white/30">
                     {tabs.map((tab) => {
                       const status = getTabStatus(tab.id);
                       const IconComponent = tab.icon;
@@ -973,40 +967,35 @@ export function ExerciseModal({
                         <TabsTrigger
                           key={tab.id}
                           value={tab.id}
-                          className={`relative min-h-[70px] sm:min-h-[80px] rounded-lg sm:rounded-xl transition-all duration-300 shadow-sm touch-manipulation ${
+                          className={`relative min-h-[50px] rounded-md transition-all duration-300 shadow-sm touch-manipulation ${
                             isActive 
-                              ? `bg-gradient-to-br ${tab.color} text-white shadow-xl transform scale-105` 
+                              ? `bg-gradient-to-br ${tab.color} text-white shadow-lg transform scale-105` 
                               : 'bg-white hover:bg-gray-50 text-gray-700 shadow-sm hover:shadow-md'
                           }`}
                         >
-                          <div className="flex flex-col items-center gap-1 sm:gap-2 p-2 sm:p-3">
+                          <div className="flex flex-col items-center gap-1 p-2">
                             <div className="relative">
-                              <div className={`w-6 h-6 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl flex items-center justify-center shadow-lg ${
+                              <div className={`w-5 h-5 rounded-md flex items-center justify-center shadow-md ${
                                 isActive ? 'bg-white/20' : `bg-gradient-to-br ${tab.color}`
                               }`}>
-                                <IconComponent className={`w-3 h-3 sm:w-4 sm:h-4 ${
+                                <IconComponent className={`w-3 h-3 ${
                                   isActive ? 'text-white' : 'text-white'
                                 }`} />
                               </div>
                               {status === "complete" && (
-                                <div className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-4 h-4 sm:w-5 sm:h-5 bg-green-500 rounded-full flex items-center justify-center shadow-lg">
-                                  <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                                <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center shadow-md">
+                                  <CheckCircle className="w-2 h-2 text-white" />
                                 </div>
                               )}
                               {status === "incomplete" && !isActive && (
-                                <div className="absolute -top-0.5 -right-0.5 sm:-top-1 sm:-right-1 w-4 h-4 sm:w-5 sm:h-5 bg-amber-500 rounded-full flex items-center justify-center shadow-lg">
-                                  <AlertCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                                <div className="absolute -top-0.5 -right-0.5 w-3 h-3 bg-amber-500 rounded-full flex items-center justify-center shadow-md">
+                                  <AlertCircle className="w-2 h-2 text-white" />
                                 </div>
                               )}
                             </div>
                             <div className="text-center">
                               <div className="text-xs font-bold leading-tight">
                                 {tab.shortLabel}
-                              </div>
-                              <div className={`text-xs mt-0.5 sm:mt-1 leading-tight hidden sm:block ${
-                                isActive ? 'text-white/80' : 'text-gray-500'
-                              }`}>
-                                {tab.description}
                               </div>
                             </div>
                           </div>
@@ -1035,22 +1024,22 @@ export function ExerciseModal({
           </div>
         </div>
 
-        {/* Footer con estadísticas optimizado para móvil */}
-        <div className="flex-shrink-0 bg-white/80 backdrop-blur-sm border-t border-gray-200/50 p-3 sm:p-4 safe-area-bottom">
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-3 sm:mb-4">
+        {/* Footer más compacto */}
+        <div className="flex-shrink-0 bg-white/80 backdrop-blur-sm border-t border-gray-200/50 p-2 safe-area-bottom">
+          <div className="grid grid-cols-3 gap-1 mb-2">
             {tabs.map((tab, index) => {
               const status = getTabStatus(tab.id);
               const IconComponent = tab.icon;
               return (
                 <div
                   key={tab.id}
-                  className={`text-center p-2 sm:p-3 rounded-lg sm:rounded-xl ${tab.bgColor} ${tab.borderColor} border-2`}
+                  className={`text-center p-1.5 rounded-md ${tab.bgColor} ${tab.borderColor} border`}
                 >
-                  <div className={`w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br ${tab.color} rounded-md sm:rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md`}>
-                    <IconComponent className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                  <div className={`w-5 h-5 bg-gradient-to-br ${tab.color} rounded-md flex items-center justify-center mx-auto mb-1 shadow-sm`}>
+                    <IconComponent className="w-2.5 h-2.5 text-white" />
                   </div>
                   <div className="text-xs font-bold text-gray-800 leading-tight">{tab.shortLabel}</div>
-                  <div className={`text-xs mt-0.5 sm:mt-1 leading-tight ${
+                  <div className={`text-xs leading-tight ${
                     status === "complete" ? "text-green-600" : 
                     status === "incomplete" ? "text-amber-600" : "text-gray-500"
                   }`}>
@@ -1063,18 +1052,18 @@ export function ExerciseModal({
           </div>
           
           <div className="text-center">
-            <p className="text-xs text-gray-600 mb-2 leading-tight">
-              {tabs.filter(tab => getTabStatus(tab.id) === "complete").length} de {tabs.filter(tab => getTabStatus(tab.id) !== "optional").length} secciones completadas
+            <p className="text-xs text-gray-600 mb-1 leading-tight">
+              {tabs.filter(tab => getTabStatus(tab.id) === "complete").length} de {tabs.filter(tab => getTabStatus(tab.id) !== "optional").length} completadas
             </p>
             {canSubmit() ? (
-              <div className="flex items-center justify-center gap-2 text-green-600">
-                <CheckCircle className="w-4 h-4" />
-                <span className="text-sm font-bold">Listo para crear</span>
+              <div className="flex items-center justify-center gap-1 text-green-600">
+                <CheckCircle className="w-3 h-3" />
+                <span className="text-xs font-bold">Listo</span>
               </div>
             ) : (
-              <div className="flex items-center justify-center gap-2 text-amber-600">
-                <AlertCircle className="w-4 h-4" />
-                <span className="text-sm font-bold">Campos pendientes</span>
+              <div className="flex items-center justify-center gap-1 text-amber-600">
+                <AlertCircle className="w-3 h-3" />
+                <span className="text-xs font-bold">Pendiente</span>
               </div>
             )}
           </div>
