@@ -432,7 +432,7 @@ export function ExerciseModal({
                       value={category.value}
                       className="h-12 rounded-lg hover:bg-purple-50 cursor-pointer transition-all duration-200 border border-transparent hover:border-purple-200 px-2"
                     >
-                      <div className="flex items-center gap-2 p-1"></div>
+                      <div className="flex items-center gap-2 p-1">
                         <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center flex-shrink-0">
                           <div className="w-1.5 h-1.5 bg-white rounded-full"></div>
                         </div>
@@ -864,42 +864,47 @@ export function ExerciseModal({
           
           <div className="relative z-10 px-4 py-6 safe-area-top">
             {/* Header principal */}
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center gap-3 flex-1 min-w-0">
+            <div className="flex items-start justify-between mb-4">
+              {/* Lado izquierdo: Botón cerrar y título */}
+              <div className="flex items-center gap-4 flex-1 min-w-0">
                 <button
                   onClick={handleClose}
-                  className="w-10 h-10 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 touch-manipulation backdrop-blur-sm"
+                  className="w-12 h-12 bg-white/15 hover:bg-white/25 rounded-xl flex items-center justify-center transition-all duration-300 hover:scale-110 touch-manipulation backdrop-blur-sm shadow-lg flex-shrink-0"
                 >
                   <ArrowLeft className="w-5 h-5 text-white" />
                 </button>
                 <div className="flex-1 min-w-0">
-                  <DialogTitle className="text-xl font-bold text-white truncate">
+                  <DialogTitle className="text-xl sm:text-2xl font-bold text-white truncate leading-tight">
                     {editingExercise ? "Editar Ejercicio" : "Crear Ejercicio"}
                   </DialogTitle>
-                  <p className="text-white/80 text-sm mt-1 truncate">
+                  <p className="text-white/80 text-sm mt-1 truncate leading-relaxed">
                     {editingExercise ? "Actualiza la información del ejercicio" : "Diseña un nuevo ejercicio profesional"}
                   </p>
                 </div>
               </div>
               
-              <button
-                type="submit"
-                onClick={form.handleSubmit(handleFormSubmit)}
-                disabled={isPending || !canSubmit()}
-                className="ml-3 h-10 px-4 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 hover:scale-105 shadow-lg backdrop-blur-sm touch-manipulation"
-              >
-                {isPending ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                    <span className="hidden sm:inline">Guardando...</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Save className="w-4 h-4" />
-                    <span className="hidden sm:inline">{editingExercise ? "Actualizar" : "Crear"}</span>
-                  </div>
-                )}
-              </button>
+              {/* Lado derecho: Botón guardar */}
+              <div className="flex-shrink-0 ml-4">
+                <button
+                  type="submit"
+                  onClick={form.handleSubmit(handleFormSubmit)}
+                  disabled={isPending || !canSubmit()}
+                  className="h-12 px-6 bg-white/20 hover:bg-white/30 disabled:bg-white/10 text-white rounded-xl font-semibold transition-all duration-300 disabled:opacity-50 hover:scale-105 shadow-lg backdrop-blur-sm touch-manipulation min-w-[100px] flex items-center justify-center"
+                >
+                  {isPending ? (
+                    <div className="flex items-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                      <span className="hidden sm:inline text-sm">Guardando...</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <Save className="w-4 h-4" />
+                      <span className="hidden sm:inline text-sm font-medium">{editingExercise ? "Actualizar" : "Crear"}</span>
+                      <span className="sm:hidden text-sm font-medium">💾</span>
+                    </div>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Progress bar mejorado */}
