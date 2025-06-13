@@ -1519,54 +1519,10 @@ export default function TrainerRoutines() {
     console.log("MediaType:", data.mediaType);
     console.log("Todos los valores del formulario:", ejercicioForm.getValues());
     
-    try {
-      let mediaUrl = "";
-      
-      // Si hay archivo multimedia, subirlo primero
-      if (data.mediaFile) {
-        console.log("Subiendo archivo multimedia...");
-        const formData = new FormData();
-        formData.append('media', data.mediaFile);
-        
-        const uploadResponse = await fetch('/api/ejercicios/upload', {
-          method: 'POST',
-          body: formData,
-        });
-        
-        if (!uploadResponse.ok) {
-          throw new Error('Error al subir el archivo multimedia');
-        }
-        
-        const uploadResult = await uploadResponse.json();
-        mediaUrl = uploadResult.fileUrl;
-        console.log("Archivo multimedia subido:", mediaUrl);
-      }
-      
-      // Preparar datos del ejercicio
-      const ejercicioData = {
-        ...data,
-        videoUrl: data.mediaType === 'video' ? mediaUrl : (data.videoUrl || ""),
-        imagenUrl: data.mediaType === 'image' ? mediaUrl : (data.imagenUrl || ""),
-        // Eliminar los campos de multimedia que no van al servidor
-        mediaFile: undefined,
-        mediaType: undefined,
-        videoDuration: undefined
-      };
-      
-      console.log("Datos finales del ejercicio:", ejercicioData);
-      
-      if (editingExercise) {
-        updateEjercicioMutation.mutate({ ...ejercicioData, id: editingExercise.id });
-      } else {
-        createEjercicioMutation.mutate(ejercicioData);
-      }
-    } catch (error) {
-      console.error("Error al procesar el ejercicio:", error);
-      toast({
-        title: "Error",
-        description: "Error al procesar el archivo multimedia",
-        variant: "destructive"
-      });
+    if (editingExercise) {
+      updateEjercicioMutation.mutate({ ...data, id: editingExercise.id });
+    } else {
+      createEjercicioMutation.mutate(data);
     }
   };
 
