@@ -2021,22 +2021,22 @@ export default function TrainerRoutines() {
                   </div>
                 </div>
 
-                {/* Filtros de categorías compactos para móvil */}
+                {/* Filtros de categorías compactos con texto a la derecha */}
                 <div className="mb-4">
                   <div className="overflow-x-auto pb-2">
-                    <div className="flex gap-2 min-w-max px-1">
+                    <div className="flex gap-1.5 min-w-max px-1">
                       {[
                         { id: "all", label: "TODO", initial: "T", gradient: "from-slate-400 to-slate-600" },
                         { id: "pecho", label: "PECHO", initial: "P", gradient: "from-red-400 to-red-600" },
                         { id: "espalda", label: "ESPALDA", initial: "E", gradient: "from-green-400 to-green-600" },
-                        { id: "hombros", label: "HOMBRO", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
+                        { id: "hombros", label: "HOMBROS", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
                         { id: "biceps", label: "BÍCEPS", initial: "B", gradient: "from-blue-400 to-blue-600" },
                         { id: "triceps", label: "TRÍCEPS", initial: "T", gradient: "from-purple-400 to-purple-600" },
                         { id: "cuadriceps", label: "CUÁDRI", initial: "C", gradient: "from-orange-400 to-orange-600" },
                         { id: "isquiotibiales", label: "ISQUIO", initial: "I", gradient: "from-pink-400 to-pink-600" },
-                        { id: "gluteos", label: "GLÚTEO", initial: "G", gradient: "from-teal-400 to-teal-600" },
-                        { id: "pantorrillas", label: "PANTO", initial: "P", gradient: "from-indigo-400 to-indigo-600" },
-                        { id: "abdomen", label: "ABDO", initial: "A", gradient: "from-emerald-400 to-emerald-600" },
+                        { id: "gluteos", label: "GLÚTEOS", initial: "G", gradient: "from-teal-400 to-teal-600" },
+                        { id: "pantorrillas", label: "PANTORR", initial: "P", gradient: "from-indigo-400 to-indigo-600" },
+                        { id: "abdomen", label: "ABDOMEN", initial: "A", gradient: "from-emerald-400 to-emerald-600" },
                         { id: "core", label: "CORE", initial: "C", gradient: "from-cyan-400 to-cyan-600" },
                         { id: "cardio", label: "CARDIO", initial: "C", gradient: "from-rose-400 to-rose-600" }
                       ].map((categoria) => {
@@ -2045,14 +2045,14 @@ export default function TrainerRoutines() {
                           <button
                             key={categoria.id}
                             onClick={() => setCategoryFilter(categoria.id)}
-                            className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-[56px] ${
+                            className={`flex items-center gap-2 py-1.5 px-2.5 rounded-lg border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 ${
                               isSelected
                                 ? `bg-gradient-to-br ${categoria.gradient} border-white/30 text-white shadow-lg transform scale-105`
                                 : "bg-white/60 border-slate-200/50 text-slate-700 hover:bg-white/80 hover:border-slate-300/60 shadow-sm"
                             }`}
                           >
                             <div
-                              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-200 ${
+                              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 flex-shrink-0 ${
                                 isSelected
                                   ? "bg-white/25 text-white shadow-md"
                                   : `bg-gradient-to-br ${categoria.gradient} text-white shadow-sm`
@@ -2060,8 +2060,8 @@ export default function TrainerRoutines() {
                             >
                               {categoria.initial}
                             </div>
-                            <span className={`text-xs font-semibold text-center leading-tight ${
-                              isSelected ? "text-white" : "text-slate-600"
+                            <span className={`text-xs font-bold leading-tight ${
+                              isSelected ? "text-white" : "text-slate-700"
                             }`}>
                               {categoria.label}
                             </span>
