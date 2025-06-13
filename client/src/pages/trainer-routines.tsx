@@ -1905,105 +1905,107 @@ export default function TrainerRoutines() {
       <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 pt-20 pb-24 max-w-6xl">
-        {/* Header compacto para ejercicios - adaptado a móvil */}
-        <div className="mb-1 sm:mb-3 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
-          <div className="absolute inset-0">
-            <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-4 -translate-y-4"></div>
-            <div className="absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-2 translate-y-2"></div>
-          </div>
-
-          <div className="relative z-10">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-md border border-white/20">
-                  <Dumbbell className="h-5 w-5 text-white drop-shadow" />
-                </div>
-                <div>
-                  <h2 className="text-lg sm:text-xl font-bold leading-tight">
-                    Biblioteca de Ejercicios
-                  </h2>
-                  <p className="text-white/80 text-sm">
-                    Gestiona ejercicios y rutinas
-                  </p>
-                </div>
-              </div>
-              
-              {/* Botón Nuevo Ejercicio en el header */}
-              <Button
-                onClick={() => {
-                  setEditingExercise(null);
-                  ejercicioForm.reset({
-                    nombre: "",
-                    descripcion: "",
-                    categoria: "pecho",
-                    tipoEjercicio: "fuerza",
-                    instrucciones: "",
-                    nivelDificultad: "principiante",
-                    videoUrl: "",
-                    imagenUrl: "",
-                    mediaFile: null,
-                    mediaType: null,
-                    videoDuration: null
-                  });
-                  // Clear file inputs
-                  const videoInput = document.getElementById('video-upload') as HTMLInputElement;
-                  const imageInput = document.getElementById('image-upload') as HTMLInputElement;
-                  if (videoInput) videoInput.value = "";
-                  if (imageInput) imageInput.value = "";
-                  setShowExerciseDialog(true);
-                }}
-                className="h-10 px-4 bg-gradient-to-r from-white/20 to-white/10 hover:from-white/30 hover:to-white/20 backdrop-blur-sm rounded-xl border border-white/20 font-semibold text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 active:scale-95"
-              >
-                <Plus className="w-4 h-4 mr-2 drop-shadow-sm" />
-                <span className="hidden sm:inline">Nuevo</span>
-                <span className="sm:hidden">+</span>
-              </Button>
+        {/* Header compacto para ejercicios - adaptado a móvil - Solo mostrar en tabs que no sean "create" */}
+        {activeTab !== 'create' && (
+          <div className="mb-1 sm:mb-3 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
+            <div className="absolute inset-0">
+              <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-4 -translate-y-4"></div>
+              <div className="absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-2 translate-y-2"></div>
             </div>
 
-            {/* Estadísticas compactas */}
-            <div className="grid grid-cols-4 gap-2">
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                <div className="w-6 h-6 bg-gradient-to-br from-emerald-400 to-green-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                  <Activity className="h-3 w-3 text-white" />
+            <div className="relative z-10">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-md border border-white/20">
+                    <Dumbbell className="h-5 w-5 text-white drop-shadow" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-bold leading-tight">
+                      Biblioteca de Ejercicios
+                    </h2>
+                    <p className="text-white/80 text-sm">
+                      Gestiona ejercicios y rutinas
+                    </p>
+                  </div>
                 </div>
-                <div className="text-lg font-bold text-white">
-                  {ejerciciosLoading ? "..." : ejercicios.length}
-                </div>
-                <div className="text-white/70 text-xs font-medium">Ejercicios</div>
+                
+                {/* Botón Nuevo Ejercicio en el header */}
+                <Button
+                  onClick={() => {
+                    setEditingExercise(null);
+                    ejercicioForm.reset({
+                      nombre: "",
+                      descripcion: "",
+                      categoria: "pecho",
+                      tipoEjercicio: "fuerza",
+                      instrucciones: "",
+                      nivelDificultad: "principiante",
+                      videoUrl: "",
+                      imagenUrl: "",
+                      mediaFile: null,
+                      mediaType: null,
+                      videoDuration: null
+                    });
+                    // Clear file inputs
+                    const videoInput = document.getElementById('video-upload') as HTMLInputElement;
+                    const imageInput = document.getElementById('image-upload') as HTMLInputElement;
+                    if (videoInput) videoInput.value = "";
+                    if (imageInput) imageInput.value = "";
+                    setShowExerciseDialog(true);
+                  }}
+                  className="h-10 px-4 bg-gradient-to-r from-white/20 to-white/10 hover:from-white/30 hover:to-white/20 backdrop-blur-sm rounded-xl border border-white/20 font-semibold text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 active:scale-95"
+                >
+                  <Plus className="w-4 h-4 mr-2 drop-shadow-sm" />
+                  <span className="hidden sm:inline">Nuevo</span>
+                  <span className="sm:hidden">+</span>
+                </Button>
               </div>
-              
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                  <Target className="h-3 w-3 text-white" />
+
+              {/* Estadísticas compactas */}
+              <div className="grid grid-cols-4 gap-2">
+                <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
+                  <div className="w-6 h-6 bg-gradient-to-br from-emerald-400 to-green-500 rounded-md flex items-center justify-center mx-auto mb-1">
+                    <Activity className="h-3 w-3 text-white" />
+                  </div>
+                  <div className="text-lg font-bold text-white">
+                    {ejerciciosLoading ? "..." : ejercicios.length}
+                  </div>
+                  <div className="text-white/70 text-xs font-medium">Ejercicios</div>
                 </div>
-                <div className="text-lg font-bold text-white">
-                  {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
+                
+                <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
+                  <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-md flex items-center justify-center mx-auto mb-1">
+                    <Target className="h-3 w-3 text-white" />
+                  </div>
+                  <div className="text-lg font-bold text-white">
+                    {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
+                  </div>
+                  <div className="text-white/70 text-xs font-medium">Categorías</div>
                 </div>
-                <div className="text-white/70 text-xs font-medium">Categorías</div>
-              </div>
-              
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-pink-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                  <BarChart className="h-3 w-3 text-white" />
+                
+                <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
+                  <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-pink-500 rounded-md flex items-center justify-center mx-auto mb-1">
+                    <BarChart className="h-3 w-3 text-white" />
+                  </div>
+                  <div className="text-lg font-bold text-white">
+                    {rutinasLoading ? "..." : rutinas.length}
+                  </div>
+                  <div className="text-white/70 text-xs font-medium">Rutinas</div>
                 </div>
-                <div className="text-lg font-bold text-white">
-                  {rutinasLoading ? "..." : rutinas.length}
+                
+                <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
+                  <div className="w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-md flex items-center justify-center mx-auto mb-1">
+                    <Users className="h-3 w-3 text-white" />
+                  </div>
+                  <div className="text-lg font-bold text-white">
+                    {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
+                  </div>
+                  <div className="text-white/70 text-xs font-medium">Usuarios</div>
                 </div>
-                <div className="text-white/70 text-xs font-medium">Rutinas</div>
-              </div>
-              
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                <div className="w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                  <Users className="h-3 w-3 text-white" />
-                </div>
-                <div className="text-lg font-bold text-white">
-                  {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
-                </div>
-                <div className="text-white/70 text-xs font-medium">Usuarios</div>
               </div>
             </div>
           </div>
-        </div>
+        )}
 
         <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as any)} className="w-full trainer-tabs">
           <TabsList className="grid w-full grid-cols-3 bg-white shadow-sm border border-gray-200 rounded-xl p-1 h-14">
