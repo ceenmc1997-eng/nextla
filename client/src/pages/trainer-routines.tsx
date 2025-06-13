@@ -1340,27 +1340,65 @@ export default function TrainerRoutines() {
   // Mutations para rutinas
   const createRutinaMutation = useMutation({
     mutationFn: async (data: RutinaForm & { ejercicios: RoutineExercise[] }) => {
+      console.log("=== ENVIANDO DATOS AL SERVIDOR ===");
+      console.log("Datos completos a enviar:", data);
+      
       const response = await fetch("/api/rutinas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
         credentials: "include"
       });
-      if (!response.ok) throw new Error("Error al crear rutina");
-      return response.json();
+      
+      console.log("Respuesta del servidor:", response.status, response.statusText);
+      
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error("Error del servidor:", errorData);
+        throw new Error("Error al crear rutina");
+      }
+      
+      const result = await response.json();
+      console.log("Rutina creada exitosamente:", result);
+      return result;
     },
     onSuccess: () => {
+      console.log("=== RUTINA CREADA CON ÉXITO ===");
       queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
-      toast({ title: "Rutina creada exitosamente" });
-      rutinaForm.reset();
+      toast({ 
+        title: "¡Rutina creada exitosamente!", 
+        description: "La rutina se ha guardado correctamente y está disponible para asignar.",
+        duration: 5000
+      });
+      
+      // Limpiar formulario y estados
+      rutinaForm.reset({
+        nombre: "",
+        descripcion: "",
+        objetivo: "general",
+        nivelDificultad: "principiante",
+        duracionDias: 15,
+        diasPorSemana: 0,
+        tiempoEstimado: 45,
+        equipoNecesario: [],
+        notasAdicionales: ""
+      });
       setDayExercises([]);
       setSelectedTrainingDays([]);
+      setSelectedDay(1);
       setEditingRoutine(null);
+      
       // Redirigir automáticamente a la pestaña de rutinas
       setActiveTab('routines');
     },
-    onError: () => {
-      toast({ title: "Error al crear rutina", variant: "destructive" });
+    onError: (error) => {
+      console.error("=== ERROR AL CREAR RUTINA ===", error);
+      toast({ 
+        title: "Error al crear rutina", 
+        description: "Hubo un problema al guardar la rutina. Por favor, inténtalo de nuevo.",
+        variant: "destructive",
+        duration: 5000
+      });
     }
   });
 
@@ -1438,28 +1476,67 @@ export default function TrainerRoutines() {
   const updateRutinaMutation = useMutation({
     mutationFn: async (data: RutinaForm & { ejercicios: RoutineExercise[] }) => {
       if (!editingRoutine) throw new Error("No hay rutina para editar");
+      
+      console.log("=== ACTUALIZANDO RUTINA ===");
+      console.log("ID de rutina:", editingRoutine.id);
+      console.log("Datos a actualizar:", data);
+      
       const response = await fetch(`/api/rutinas/${editingRoutine.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
         credentials: "include"
       });
-      if (!response.ok) throw new Error("Error al actualizar rutina");
-      return response.json();
+      
+      console.log("Respuesta del servidor:", response.status, response.statusText);
+      
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error("Error del servidor:", errorData);
+        throw new Error("Error al actualizar rutina");
+      }
+      
+      const result = await response.json();
+      console.log("Rutina actualizada exitosamente:", result);
+      return result;
     },
     onSuccess: () => {
+      console.log("=== RUTINA ACTUALIZADA CON ÉXITO ===");
       queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
-      toast({ title: "Rutina actualizada exitosamente" });
-      rutinaForm.reset();
+      toast({ 
+        title: "¡Rutina actualizada exitosamente!", 
+        description: "Los cambios se han guardado correctamente.",
+        duration: 5000
+      });
+      
+      // Limpiar formulario y estados
+      rutinaForm.reset({
+        nombre: "",
+        descripcion: "",
+        objetivo: "general",
+        nivelDificultad: "principiante",
+        duracionDias: 15,
+        diasPorSemana: 0,
+        tiempoEstimado: 45,
+        equipoNecesario: [],
+        notasAdicionales: ""
+      });
       setDayExercises([]);
       setEditingRoutine(null);
       setSelectedTrainingDays([]);
       setSelectedDay(1);
+      
       // Redirect to routines tab after successful edit
       setActiveTab('routines');
     },
-    onError: () => {
-      toast({ title: "Error al actualizar rutina", variant: "destructive" });
+    onError: (error) => {
+      console.error("=== ERROR AL ACTUALIZAR RUTINA ===", error);
+      toast({ 
+        title: "Error al actualizar rutina", 
+        description: "Hubo un problema al guardar los cambios. Por favor, inténtalo de nuevo.",
+        variant: "destructive",
+        duration: 5000
+      });
     }
   });
 
@@ -1686,6 +1763,12 @@ export default function TrainerRoutines() {
   };
 
   const onSubmitRutina = (data: RutinaForm) => {
+    console.log("=== INICIO SUBMIT RUTINA ===");
+    console.log("Datos del formulario:", data);
+    console.log("Días seleccionados:", selectedTrainingDays);
+    console.log("Ejercicios del día:", dayExercises);
+    console.log("Editando rutina:", !!editingRoutine);
+
     // Validar que se hayan seleccionado días de entrenamiento
     if (selectedTrainingDays.length === 0) {
       toast({ 
@@ -1717,6 +1800,7 @@ export default function TrainerRoutines() {
     const invalidDays = uniqueDays.filter(day => !selectedTrainingDays.includes(day));
     
     if (invalidDays.length > 0) {
+      console.log("Días inválidos encontrados:", invalidDays);
       toast({ 
         title: "Error", 
         description: "Hay ejercicios asignados a días no seleccionados para entrenamiento",
@@ -1728,6 +1812,7 @@ export default function TrainerRoutines() {
     // Generar plan completo según duración seleccionada
     const ejerciciosCompletos = generarPlanCompletoEjercicios(dayExercises, data.duracionDias);
 
+    console.log("Ejercicios completos generados:", ejerciciosCompletos.length);
     console.log("Datos finales de la rutina:", {
       ...data,
       ejercicios: ejerciciosCompletos
@@ -1744,11 +1829,13 @@ export default function TrainerRoutines() {
     });
 
     if (editingRoutine) {
+      console.log("Actualizando rutina existente:", editingRoutine.id);
       updateRutinaMutation.mutate({
         ...data,
         ejercicios: ejerciciosCompletos
       });
     } else {
+      console.log("Creando nueva rutina");
       createRutinaMutation.mutate({
         ...data,
         ejercicios: ejerciciosCompletos
@@ -3014,32 +3101,54 @@ export default function TrainerRoutines() {
                     <div className="flex gap-3 pt-4 border-t">
                       <Button
                         type="submit"
-                        disabled={createRutinaMutation.isPending}
-                        className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
+                        className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        {createRutinaMutation.isPending ? (
+                        {(createRutinaMutation.isPending || updateRutinaMutation.isPending) ? (
                           <div className="flex items-center gap-2">
                             <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                            Creando...
+                            {editingRoutine ? "Actualizando..." : "Creando rutina..."}
                           </div>
                         ) : (
                           <>
-                            <Plus className="w-4 h-4 mr-2" />
-                            Crear Rutina
+                            {editingRoutine ? (
+                              <>
+                                <Edit className="w-4 h-4 mr-2" />
+                                Actualizar Rutina
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="w-4 h-4 mr-2" />
+                                Crear Rutina
+                              </>
+                            )}
                           </>
                         )}
                       </Button>
                       <Button
                         type="button"
                         variant="outline"
+                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
                         onClick={() => {
-                          rutinaForm.reset();
+                          console.log("Limpiando formulario...");
+                          rutinaForm.reset({
+                            nombre: "",
+                            descripcion: "",
+                            objetivo: "general",
+                            nivelDificultad: "principiante",
+                            duracionDias: 15,
+                            diasPorSemana: 0,
+                            tiempoEstimado: 45,
+                            equipoNecesario: [],
+                            notasAdicionales: ""
+                          });
                           setDayExercises([]);
                           setSelectedTrainingDays([]);
                           setSelectedDay(1);
+                          setEditingRoutine(null);
                         }}
                       >
-                        Limpiar
+                        {editingRoutine ? "Cancelar" : "Limpiar"}
                       </Button>
                     </div>
                   </form>
