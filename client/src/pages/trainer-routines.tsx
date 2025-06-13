@@ -1815,7 +1815,7 @@ export default function TrainerRoutines() {
   });
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-white">
       <MobileHeader user={user} />
       
       <main className="container mx-auto px-4 pt-20 pb-24 max-w-6xl">
