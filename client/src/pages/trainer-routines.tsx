@@ -2024,7 +2024,7 @@ export default function TrainerRoutines() {
                 {/* Filtros de categorías compactos con texto a la derecha */}
                 <div className="mb-4">
                   <div className="overflow-x-auto pb-2">
-                    <div className="flex gap-1.5 min-w-max px-1">
+                    <div className="flex gap-1 min-w-max px-1">
                       {[
                         { id: "all", label: "TODO", initial: "T", gradient: "from-slate-400 to-slate-600" },
                         { id: "pecho", label: "PECHO", initial: "P", gradient: "from-red-400 to-red-600" },
@@ -2045,14 +2045,14 @@ export default function TrainerRoutines() {
                           <button
                             key={categoria.id}
                             onClick={() => setCategoryFilter(categoria.id)}
-                            className={`flex items-center gap-2 py-1.5 px-2.5 rounded-lg border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 ${
+                            className={`flex items-center gap-1.5 py-1 px-2 rounded-md border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 ${
                               isSelected
                                 ? `bg-gradient-to-br ${categoria.gradient} border-white/30 text-white shadow-lg transform scale-105`
                                 : "bg-white/60 border-slate-200/50 text-slate-700 hover:bg-white/80 hover:border-slate-300/60 shadow-sm"
                             }`}
                           >
                             <div
-                              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 flex-shrink-0 ${
+                              className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 flex-shrink-0 ${
                                 isSelected
                                   ? "bg-white/25 text-white shadow-md"
                                   : `bg-gradient-to-br ${categoria.gradient} text-white shadow-sm`
