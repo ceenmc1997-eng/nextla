@@ -2573,14 +2573,33 @@ export default function TrainerRoutines() {
           </TabsContent>
 
           {/* Tab de Crear Rutina */}
-          <TabsContent value="create" className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Plus className="w-5 h-5" />
-                    {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
+          <TabsContent value="create" className="space-y-0">
+            {/* Header profesional con gradiente */}
+            <div className="mb-6 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-2xl p-4 sm:p-6 text-white shadow-xl relative overflow-hidden">
+              <div className="absolute inset-0">
+                <div className="absolute top-0 right-0 w-20 h-20 sm:w-32 sm:h-32 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-8 -translate-y-8"></div>
+                <div className="absolute bottom-0 left-0 w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-4 translate-y-4"></div>
+              </div>
+
+              <div className="relative z-10">
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-white/20 to-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg border border-white/20">
+                      <Plus className="h-6 w-6 sm:h-8 sm:w-8 text-white drop-shadow-lg" />
+                    </div>
+                    <div>
+                      <h3 className="text-xl sm:text-2xl font-bold mb-1 sm:mb-2 leading-tight">
+                        {editingRoutine ? "Editar Rutina" : "Crear Nueva Rutina"}
+                      </h3>
+                      <p className="text-white/90 text-sm leading-relaxed">
+                        {editingRoutine 
+                          ? "Modifica los detalles y ejercicios de la rutina existente"
+                          : "Crea una rutina personalizada de 15 o 30 días con ejercicios asignados por día"
+                        }
+                      </p>
+                    </div>
                   </div>
+                  
                   {editingRoutine && (
                     <Button
                       type="button"
@@ -2592,95 +2611,173 @@ export default function TrainerRoutines() {
                         setSelectedTrainingDays([]);
                         setSelectedDay(1);
                       }}
+                      className="bg-white/10 border-white/20 text-white hover:bg-white/20 hover:border-white/30 backdrop-blur-sm"
                     >
                       Nueva Rutina
                     </Button>
                   )}
-                </CardTitle>
-                <CardDescription>
-                  {editingRoutine 
-                    ? "Modifica los detalles y ejercicios de la rutina existente"
-                    : "Crea una rutina personalizada de 15 o 30 días con ejercicios asignados por día"
-                  }
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
+                </div>
+
+                {/* Características destacadas */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
+                    <div className="w-8 h-8 bg-gradient-to-br from-emerald-400 to-green-500 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Calendar className="h-4 w-4 text-white" />
+                    </div>
+                    <div className="text-sm font-medium text-white/90">Planificación</div>
+                    <div className="text-white/70 text-xs">Hasta 30 días</div>
+                  </div>
+                  
+                  <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
+                    <div className="w-8 h-8 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Dumbbell className="h-4 w-4 text-white" />
+                    </div>
+                    <div className="text-sm font-medium text-white/90">Ejercicios</div>
+                    <div className="text-white/70 text-xs">Configurables</div>
+                  </div>
+                  
+                  <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
+                    <div className="w-8 h-8 bg-gradient-to-br from-purple-400 to-pink-500 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Target className="h-4 w-4 text-white" />
+                    </div>
+                    <div className="text-sm font-medium text-white/90">Objetivos</div>
+                    <div className="text-white/70 text-xs">Personalizados</div>
+                  </div>
+                  
+                  <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-xl p-3 text-center border border-white/10">
+                    <div className="w-8 h-8 bg-gradient-to-br from-orange-400 to-red-500 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Clock className="h-4 w-4 text-white" />
+                    </div>
+                    <div className="text-sm font-medium text-white/90">Tiempo</div>
+                    <div className="text-white/70 text-xs">Optimizado</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Formulario principal */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden">
+              <div className="p-4 sm:p-6">
                 <Form {...rutinaForm}>
-                  <form onSubmit={rutinaForm.handleSubmit(onSubmitRutina)} className="space-y-6">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormField
-                        control={rutinaForm.control}
-                        name="nombre"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nombre de la rutina</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Ej: Rutina de Fuerza Principiante" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                  <form onSubmit={rutinaForm.handleSubmit(onSubmitRutina)} className="space-y-6 sm:space-y-8">
+                    {/* Información básica */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Información Básica</h4>
+                        <p className="text-sm text-gray-600">Define los detalles principales de tu rutina</p>
+                      </div>
 
-                      <FormField
-                        control={rutinaForm.control}
-                        name="objetivo"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Objetivo</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <div className="space-y-4">
+                        <FormField
+                          control={rutinaForm.control}
+                          name="nombre"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Nombre de la rutina</FormLabel>
                               <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Selecciona un objetivo" />
-                                </SelectTrigger>
+                                <Input 
+                                  placeholder="Ej: Rutina de Fuerza Principiante" 
+                                  {...field} 
+                                  className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                                />
                               </FormControl>
-                              <SelectContent>
-                                <SelectItem value="fuerza">Fuerza</SelectItem>
-                                <SelectItem value="hipertrofia">Hipertrofia</SelectItem>
-                                <SelectItem value="resistencia">Resistencia</SelectItem>
-                                <SelectItem value="perdida_peso">Pérdida de peso</SelectItem>
-                                <SelectItem value="general">General</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
-                      <FormField
-                        control={rutinaForm.control}
-                        name="nivelDificultad"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nivel de dificultad</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <FormField
+                            control={rutinaForm.control}
+                            name="objetivo"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-gray-700 font-medium">Objetivo</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400">
+                                      <SelectValue placeholder="Selecciona un objetivo" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="fuerza">Fuerza</SelectItem>
+                                    <SelectItem value="hipertrofia">Hipertrofia</SelectItem>
+                                    <SelectItem value="resistencia">Resistencia</SelectItem>
+                                    <SelectItem value="perdida_peso">Pérdida de peso</SelectItem>
+                                    <SelectItem value="general">General</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={rutinaForm.control}
+                            name="nivelDificultad"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-gray-700 font-medium">Nivel de dificultad</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400">
+                                      <SelectValue placeholder="Selecciona nivel" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="principiante">Principiante</SelectItem>
+                                    <SelectItem value="intermedio">Intermedio</SelectItem>
+                                    <SelectItem value="avanzado">Avanzado</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <FormField
+                          control={rutinaForm.control}
+                          name="tiempoEstimado"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Tiempo estimado por sesión (minutos)</FormLabel>
                               <FormControl>
-                                <SelectTrigger>
-                                  <SelectValue placeholder="Selecciona nivel" />
-                                </SelectTrigger>
+                                <Input 
+                                  type="number" 
+                                  min="15" 
+                                  max="120" 
+                                  placeholder="45" 
+                                  {...field}
+                                  onChange={(e) => field.onChange(Number(e.target.value))}
+                                  className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                                />
                               </FormControl>
-                              <SelectContent>
-                                <SelectItem value="principiante">Principiante</SelectItem>
-                                <SelectItem value="intermedio">Intermedio</SelectItem>
-                                <SelectItem value="avanzado">Avanzado</SelectItem>
-                              </SelectContent>
-                            </Select>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Configuración del plan */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Configuración del Plan</h4>
+                        <p className="text-sm text-gray-600">Establece la duración y días de entrenamiento</p>
+                      </div>
 
                       <FormField
                         control={rutinaForm.control}
                         name="duracionDias"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                              <Calendar className="h-4 w-4 text-blue-500" />
+                            <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-4">
+                              <Calendar className="h-5 w-5 text-blue-500" />
                               Duración del Plan
                             </FormLabel>
                             <FormControl>
-                              <div className="grid grid-cols-2 gap-3">
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <button
                                   type="button"
                                   onClick={async () => {
@@ -2695,16 +2792,16 @@ export default function TrainerRoutines() {
                                       await rutinaForm.trigger("duracionDias");
                                     }, 100);
                                   }}
-                                  className={`p-4 rounded-lg border-2 transition-all duration-200 ${
+                                  className={`p-6 rounded-2xl border-2 transition-all duration-300 ${
                                     field.value === 15
-                                      ? "border-blue-500 bg-blue-50 text-blue-700"
-                                      : "border-gray-200 bg-white text-gray-700 hover:border-blue-300"
+                                      ? "border-blue-500 bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 shadow-lg scale-105"
+                                      : "border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-md"
                                   }`}
                                 >
                                   <div className="text-center">
-                                    <div className="text-2xl font-bold mb-1">15</div>
-                                    <div className="text-sm font-medium">días</div>
-                                    <div className="text-xs mt-1 opacity-75">2 semanas + 1 día</div>
+                                    <div className="text-4xl font-bold mb-2">15</div>
+                                    <div className="text-lg font-semibold mb-1">días</div>
+                                    <div className="text-sm opacity-75">2 semanas + 1 día</div>
                                   </div>
                                 </button>
                                 <button
@@ -2721,16 +2818,16 @@ export default function TrainerRoutines() {
                                       await rutinaForm.trigger("duracionDias");
                                     }, 100);
                                   }}
-                                  className={`p-4 rounded-lg border-2 transition-all duration-200 ${
+                                  className={`p-6 rounded-2xl border-2 transition-all duration-300 ${
                                     field.value === 30
-                                      ? "border-blue-500 bg-blue-50 text-blue-700"
-                                      : "border-gray-200 bg-white text-gray-700 hover:border-blue-300"
+                                      ? "border-blue-500 bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 shadow-lg scale-105"
+                                      : "border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-md"
                                   }`}
                                 >
                                   <div className="text-center">
-                                    <div className="text-2xl font-bold mb-1">30</div>
-                                    <div className="text-sm font-medium">días</div>
-                                    <div className="text-xs mt-1 opacity-75">4 semanas completas</div>
+                                    <div className="text-4xl font-bold mb-2">30</div>
+                                    <div className="text-lg font-semibold mb-1">días</div>
+                                    <div className="text-sm opacity-75">4 semanas completas</div>
                                   </div>
                                 </button>
                               </div>
@@ -2745,12 +2842,12 @@ export default function TrainerRoutines() {
                         name="diasPorSemana"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
-                              <Calendar className="h-4 w-4 text-green-500" />
+                            <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-4">
+                              <Calendar className="h-5 w-5 text-green-500" />
                               Días de Entrenamiento
                             </FormLabel>
                             <FormControl>
-                              <div className="space-y-3">
+                              <div className="space-y-4">
                                 <div className="grid grid-cols-7 gap-2">
                                   {[
                                     { id: 1, nombre: "Lun", full: "Lunes" },
@@ -2767,25 +2864,25 @@ export default function TrainerRoutines() {
                                         key={dia.id}
                                         type="button"
                                         onClick={() => toggleTrainingDay(dia.id)}
-                                        className={`p-3 rounded-lg border-2 transition-all duration-200 text-center ${
+                                        className={`p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 text-center ${
                                           isSelected
-                                            ? "border-green-500 bg-green-50 text-green-700"
-                                            : "border-gray-200 bg-white text-gray-700 hover:border-green-300"
+                                            ? "border-green-500 bg-gradient-to-br from-green-50 to-emerald-50 text-green-700 shadow-lg scale-105"
+                                            : "border-gray-200 bg-white text-gray-700 hover:border-green-300 hover:shadow-md"
                                         }`}
                                       >
                                         <div className="text-sm font-bold">{dia.nombre}</div>
-                                        <div className="text-xs mt-1 opacity-75">{dia.full}</div>
+                                        <div className="text-xs mt-1 opacity-75 hidden sm:block">{dia.full}</div>
                                       </button>
                                     );
                                   })}
                                 </div>
-                                <div className="text-sm text-gray-600">
+                                <div className="text-center p-3 bg-gray-50 rounded-xl">
                                   {selectedTrainingDays.length > 0 ? (
                                     <span className="font-medium text-green-700">
-                                      {selectedTrainingDays.length} días seleccionados
+                                      ✓ {selectedTrainingDays.length} días seleccionados para entrenamiento
                                     </span>
                                   ) : (
-                                    "Selecciona los días de entrenamiento"
+                                    <span className="text-gray-600">Selecciona los días de entrenamiento</span>
                                   )}
                                 </div>
                               </div>
@@ -2797,16 +2894,16 @@ export default function TrainerRoutines() {
 
                       {/* Información sobre la duplicación del plan */}
                       {selectedTrainingDays.length > 0 && rutinaForm.watch("duracionDias") && (
-                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                          <div className="flex items-start gap-3">
-                            <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                              <Calendar className="w-4 h-4 text-blue-600" />
+                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 sm:p-6">
+                          <div className="flex items-start gap-4">
+                            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                              <Calendar className="w-5 h-5 text-white" />
                             </div>
                             <div className="flex-1">
-                              <h4 className="font-medium text-blue-900 mb-2">
+                              <h4 className="font-bold text-blue-900 mb-2">
                                 Cómo funciona tu plan de {rutinaForm.watch("duracionDias")} días
                               </h4>
-                              <div className="text-sm text-blue-800 space-y-1">
+                              <div className="text-sm text-blue-800 space-y-2">
                                 <p>
                                   • Crea ejercicios para cada día seleccionado ({selectedTrainingDays.map(d => getDayName(d)).join(", ")})
                                 </p>
@@ -2814,12 +2911,12 @@ export default function TrainerRoutines() {
                                   • Tu plan semanal se duplicará automáticamente para completar los {rutinaForm.watch("duracionDias")} días
                                 </p>
                                 {rutinaForm.watch("duracionDias") === 15 && (
-                                  <p className="font-medium">
+                                  <p className="font-semibold bg-blue-100 rounded-lg p-2">
                                     → Plan de 15 días: 2 semanas completas + 1 día adicional
                                   </p>
                                 )}
                                 {rutinaForm.watch("duracionDias") === 30 && (
-                                  <p className="font-medium">
+                                  <p className="font-semibold bg-blue-100 rounded-lg p-2">
                                     → Plan de 30 días: 4 semanas completas con repetición del patrón semanal
                                   </p>
                                 )}
@@ -2828,21 +2925,44 @@ export default function TrainerRoutines() {
                           </div>
                         </div>
                       )}
+                    </div>
+
+                    {/* Descripción y notas */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Descripción y Notas</h4>
+                        <p className="text-sm text-gray-600">Agrega información adicional sobre la rutina</p>
+                      </div>
 
                       <FormField
                         control={rutinaForm.control}
-                        name="tiempoEstimado"
+                        name="descripcion"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Tiempo estimado (minutos)</FormLabel>
+                            <FormLabel className="text-gray-700 font-medium">Descripción</FormLabel>
                             <FormControl>
-                              <Input 
-                                type="number" 
-                                min="15" 
-                                max="120" 
-                                placeholder="45" 
+                              <Textarea 
+                                placeholder="Describe los objetivos y características de esta rutina..." 
+                                {...field} 
+                                className="min-h-24 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={rutinaForm.control}
+                        name="notasAdicionales"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-medium">Notas adicionales</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Notas sobre calentamiento, enfriamiento, consejos..." 
                                 {...field}
-                                onChange={(e) => field.onChange(Number(e.target.value))}
+                                className="min-h-24 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
                               />
                             </FormControl>
                             <FormMessage />
@@ -2851,60 +2971,30 @@ export default function TrainerRoutines() {
                       />
                     </div>
 
-                    <FormField
-                      control={rutinaForm.control}
-                      name="descripcion"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Descripción</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Describe los objetivos y características de esta rutina..." 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={rutinaForm.control}
-                      name="notasAdicionales"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Notas adicionales</FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Notas sobre calentamiento, enfriamiento, consejos..." 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
                     {/* Calendario de ejercicios */}
-                    <div className="space-y-4">
-                      <h3 className="text-lg font-semibold flex items-center gap-2">
-                        <Calendar className="w-5 h-5" />
-                        Ejercicios por día
-                      </h3>
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                          <Dumbbell className="w-5 h-5 text-purple-500" />
+                          Ejercicios por día
+                        </h4>
+                        <p className="text-sm text-gray-600">Configura los ejercicios para cada día de entrenamiento</p>
+                      </div>
                       
                       {selectedTrainingDays.length === 0 ? (
-                        <div className="text-center py-8 bg-gray-50 rounded-lg">
-                          <Calendar className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                          <p className="text-gray-600">Primero selecciona los días de entrenamiento arriba</p>
+                        <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-2xl border border-gray-200">
+                          <Calendar className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                          <h4 className="text-lg font-semibold text-gray-900 mb-2">Selecciona días de entrenamiento</h4>
+                          <p className="text-gray-600">Primero selecciona los días de entrenamiento arriba para poder agregar ejercicios</p>
                         </div>
                       ) : (
                         <>
-                          {/* Vista de calendario semanal */}
-                          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+                          {/* Vista de calendario semanal mejorada */}
+                          <div className="bg-white border-2 border-gray-200 rounded-2xl overflow-hidden shadow-sm">
                             {/* Encabezados de días */}
-                            <div className="grid grid-cols-7 bg-gray-50 border-b">
+                            <div className="grid grid-cols-7 bg-gradient-to-r from-gray-50 to-blue-50 border-b-2">
                               {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day, index) => (
-                                <div key={day} className="p-3 text-center text-sm font-medium text-gray-700 border-r last:border-r-0">
+                                <div key={day} className="p-3 sm:p-4 text-center text-sm font-bold text-gray-700 border-r last:border-r-0">
                                   {day}
                                 </div>
                               ))}
@@ -2922,14 +3012,14 @@ export default function TrainerRoutines() {
                                 return (
                                   <div
                                     key={dayId}
-                                    className={`min-h-[140px] border-r border-b last:border-r-0 p-3 cursor-pointer transition-all duration-200 ${
+                                    className={`min-h-[160px] border-r border-b last:border-r-0 p-3 cursor-pointer transition-all duration-300 ${
                                       isTrainingDay 
                                         ? isSelectedDay 
-                                          ? "bg-blue-100 border-blue-300" 
-                                          : "bg-green-50 hover:bg-green-100" 
+                                          ? "bg-gradient-to-br from-blue-100 to-indigo-100 border-blue-300 shadow-lg" 
+                                          : "bg-gradient-to-br from-green-50 to-emerald-50 hover:from-green-100 hover:to-emerald-100" 
                                         : isWeekend 
                                           ? "bg-gray-50" 
-                                          : "bg-gray-25 hover:bg-gray-50"
+                                          : "bg-white hover:bg-gray-50"
                                     }`}
                                     onClick={() => {
                                       if (isTrainingDay) {
@@ -2939,15 +3029,17 @@ export default function TrainerRoutines() {
                                   >
                                     <div className="flex flex-col h-full">
                                       {/* Número y nombre del día */}
-                                      <div className="flex items-center justify-between mb-2">
-                                        <div className={`text-sm font-medium ${
+                                      <div className="flex items-center justify-between mb-3">
+                                        <div className={`text-sm font-bold ${
                                           isTrainingDay ? "text-green-700" : "text-gray-500"
                                         }`}>
                                           {dayName}
                                         </div>
                                         {isTrainingDay && (
-                                          <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                                            isSelectedDay ? "bg-blue-600 text-white" : "bg-green-600 text-white"
+                                          <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                                            isSelectedDay 
+                                              ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg" 
+                                              : "bg-gradient-to-br from-green-600 to-emerald-600 text-white"
                                           }`}>
                                             {dayId}
                                           </div>
@@ -2958,8 +3050,8 @@ export default function TrainerRoutines() {
                                       {isTrainingDay && (
                                         <div className="flex-1 flex flex-col justify-center">
                                           {dayExerciseCount > 0 ? (
-                                            <div className="space-y-1">
-                                              <div className={`text-xs font-medium ${
+                                            <div className="space-y-2">
+                                              <div className={`text-sm font-bold text-center ${
                                                 isSelectedDay ? "text-blue-700" : "text-green-700"
                                               }`}>
                                                 {dayExerciseCount} ejercicio{dayExerciseCount !== 1 ? 's' : ''}
@@ -2971,7 +3063,7 @@ export default function TrainerRoutines() {
                                                   .map((exercise, idx) => (
                                                     <div
                                                       key={idx}
-                                                      className={`text-xs p-1 rounded truncate ${
+                                                      className={`text-xs p-2 rounded-lg truncate font-medium ${
                                                         isSelectedDay 
                                                           ? "bg-blue-200 text-blue-800" 
                                                           : "bg-green-200 text-green-800"
@@ -2982,7 +3074,7 @@ export default function TrainerRoutines() {
                                                   ))
                                                 }
                                                 {dayExerciseCount > 2 && (
-                                                  <div className={`text-xs text-center ${
+                                                  <div className={`text-xs text-center font-bold ${
                                                     isSelectedDay ? "text-blue-600" : "text-green-600"
                                                   }`}>
                                                     +{dayExerciseCount - 2} más
@@ -2991,10 +3083,10 @@ export default function TrainerRoutines() {
                                               </div>
                                             </div>
                                           ) : (
-                                            <div className={`text-xs text-center ${
+                                            <div className={`text-sm text-center font-medium ${
                                               isSelectedDay ? "text-blue-600" : "text-green-600"
                                             }`}>
-                                              {isSelectedDay ? "Agregar ejercicios" : "Sin ejercicios"}
+                                              {isSelectedDay ? "👆 Agregar ejercicios" : "Sin ejercicios"}
                                             </div>
                                           )}
                                         </div>
@@ -3003,8 +3095,8 @@ export default function TrainerRoutines() {
                                       {/* Indicador para días no seleccionados */}
                                       {!isTrainingDay && (
                                         <div className="flex-1 flex items-center justify-center">
-                                          <div className="text-xs text-gray-400 text-center">
-                                            {isWeekend ? "Descanso" : "No seleccionado"}
+                                          <div className="text-sm text-gray-400 text-center font-medium">
+                                            {isWeekend ? "🛌 Descanso" : "No seleccionado"}
                                           </div>
                                         </div>
                                       )}
@@ -3015,19 +3107,19 @@ export default function TrainerRoutines() {
                             </div>
                           </div>
                           
-                          {/* Leyenda del calendario */}
-                          <div className="flex items-center gap-6 text-sm bg-gray-50 p-3 rounded-lg">
+                          {/* Leyenda del calendario mejorada */}
+                          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm bg-gradient-to-r from-gray-50 to-blue-50 p-4 rounded-xl border border-gray-200">
                             <div className="flex items-center gap-2">
-                              <div className="w-4 h-4 bg-green-100 border border-green-300 rounded"></div>
-                              <span className="text-gray-600">Días de entrenamiento</span>
+                              <div className="w-4 h-4 bg-gradient-to-br from-green-100 to-emerald-100 border-2 border-green-300 rounded"></div>
+                              <span className="text-gray-700 font-medium">Días de entrenamiento</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <div className="w-4 h-4 bg-blue-100 border border-blue-300 rounded"></div>
-                              <span className="text-gray-600">Día seleccionado</span>
+                              <div className="w-4 h-4 bg-gradient-to-br from-blue-100 to-indigo-100 border-2 border-blue-300 rounded"></div>
+                              <span className="text-gray-700 font-medium">Día seleccionado</span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <div className="w-4 h-4 bg-gray-50 border border-gray-200 rounded"></div>
-                              <span className="text-gray-600">Días de descanso</span>
+                              <div className="w-4 h-4 bg-gray-50 border-2 border-gray-200 rounded"></div>
+                              <span className="text-gray-700 font-medium">Días de descanso</span>
                             </div>
                           </div>
 
@@ -3037,9 +3129,9 @@ export default function TrainerRoutines() {
                               <Button
                                 type="button"
                                 onClick={() => setShowExerciseSelector(true)}
-                                className="bg-green-600 hover:bg-green-700"
+                                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 px-6 py-3 rounded-xl"
                               >
-                                <Plus className="w-4 h-4 mr-2" />
+                                <Plus className="w-5 h-5 mr-2" />
                                 Agregar Ejercicio a {getDayName(selectedDay)}
                               </Button>
                             </div>
@@ -3047,121 +3139,147 @@ export default function TrainerRoutines() {
                         </>
                       )}
 
-                      {/* Lista de ejercicios del día */}
+                      {/* Lista de ejercicios del día mejorada */}
                       {selectedTrainingDays.length > 0 && (
-                        <div className="space-y-3">
+                        <div className="space-y-4">
                           {!selectedTrainingDays.includes(selectedDay) ? (
-                            <div className="text-center py-6 bg-yellow-50 rounded-lg border border-yellow-200">
-                              <Calendar className="mx-auto h-6 w-6 text-yellow-500 mb-2" />
-                              <p className="text-yellow-700 text-sm">Selecciona un día de entrenamiento arriba</p>
+                            <div className="text-center py-8 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl border border-yellow-200">
+                              <Calendar className="mx-auto h-8 w-8 text-yellow-500 mb-3" />
+                              <h4 className="font-semibold text-yellow-800 mb-1">Selecciona un día de entrenamiento</h4>
+                              <p className="text-yellow-700 text-sm">Haz clic en uno de los días marcados en verde arriba</p>
                             </div>
                           ) : dayExercises.filter(e => e.dia === selectedDay).length === 0 ? (
-                            <div className="text-center py-8 bg-gray-50 rounded-lg">
-                              <Dumbbell className="mx-auto h-8 w-8 text-gray-400 mb-2" />
-                              <p className="text-gray-600">No hay ejercicios para {getDayName(selectedDay)}</p>
-                              <p className="text-sm text-gray-500 mt-1">Haz clic en "Agregar Ejercicio" para comenzar</p>
+                            <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-blue-50 rounded-2xl border border-gray-200">
+                              <Dumbbell className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                              <h4 className="text-lg font-semibold text-gray-900 mb-2">No hay ejercicios para {getDayName(selectedDay)}</h4>
+                              <p className="text-gray-600 mb-4">Comienza agregando ejercicios para este día</p>
+                              <Button
+                                type="button"
+                                onClick={() => setShowExerciseSelector(true)}
+                                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                              >
+                                <Plus className="w-4 h-4 mr-2" />
+                                Agregar Primer Ejercicio
+                              </Button>
                             </div>
                           ) : (
-                            dayExercises
-                              .filter(e => e.dia === selectedDay)
-                              .map((exercise, index) => {
-                                const dayExercisesForDay = dayExercises.filter(e => e.dia === selectedDay);
-                                const isFirst = index === 0;
-                                const isLast = index === dayExercisesForDay.length - 1;
-                                
-                                return (
-                                  <Card key={index} className="p-4 border-l-4 border-l-green-500">
-                                    <div className="flex items-center gap-3">
-                                      {/* Drag handle y número de orden */}
-                                      <div className="flex flex-col items-center gap-1">
-                                        <div className="flex items-center justify-center w-6 h-6 bg-gray-100 rounded-full text-xs font-bold text-gray-600">
-                                          {index + 1}
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+                                <h5 className="font-bold text-blue-900">Ejercicios para {getDayName(selectedDay)}</h5>
+                                <Badge className="bg-blue-600 text-white">
+                                  {dayExercises.filter(e => e.dia === selectedDay).length} ejercicios
+                                </Badge>
+                              </div>
+                              
+                              {dayExercises
+                                .filter(e => e.dia === selectedDay)
+                                .map((exercise, index) => {
+                                  const dayExercisesForDay = dayExercises.filter(e => e.dia === selectedDay);
+                                  const isFirst = index === 0;
+                                  const isLast = index === dayExercisesForDay.length - 1;
+                                  
+                                  return (
+                                    <Card key={index} className="border-l-4 border-l-green-500 shadow-md hover:shadow-lg transition-shadow duration-300">
+                                      <CardContent className="p-4">
+                                        <div className="flex items-center gap-4">
+                                          {/* Drag handle y número de orden */}
+                                          <div className="flex flex-col items-center gap-2">
+                                            <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full text-white text-sm font-bold shadow-md">
+                                              {index + 1}
+                                            </div>
+                                            <GripVertical className="w-4 h-4 text-gray-400" />
+                                          </div>
+
+                                          {/* Información del ejercicio */}
+                                          <div className="flex-1">
+                                            <div className="flex items-center gap-2 mb-2">
+                                              <h4 className="font-bold text-gray-900">{exercise.ejercicio?.nombre}</h4>
+                                              <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-300">
+                                                {getDayName(selectedDay)}
+                                              </Badge>
+                                            </div>
+                                            <div className="text-sm text-gray-600 space-y-1">
+                                              <div className="font-medium">
+                                                📊 {exercise.series} series × {exercise.repeticiones} repeticiones
+                                                {exercise.peso && ` • 🏋️ ${exercise.peso} kg`}
+                                                {exercise.descanso && ` • ⏱️ ${exercise.descanso}s descanso`}
+                                              </div>
+                                              {exercise.notas && (
+                                                <div className="text-xs text-gray-500 italic bg-gray-50 p-2 rounded-lg">
+                                                  💡 {exercise.notas}
+                                                </div>
+                                              )}
+                                            </div>
+                                          </div>
+
+                                          {/* Botones de reordenamiento */}
+                                          <div className="flex flex-col gap-1">
+                                            <Button
+                                              type="button"
+                                              variant="outline"
+                                              size="sm"
+                                              onClick={() => moveExerciseUp(index)}
+                                              disabled={isFirst}
+                                              className="h-8 w-8 p-0 border-gray-300 hover:border-blue-400"
+                                            >
+                                              <ChevronUp className="w-4 h-4" />
+                                            </Button>
+                                            <Button
+                                              type="button"
+                                              variant="outline"
+                                              size="sm"
+                                              onClick={() => moveExerciseDown(index)}
+                                              disabled={isLast}
+                                              className="h-8 w-8 p-0 border-gray-300 hover:border-blue-400"
+                                            >
+                                              <ChevronDown className="w-4 h-4" />
+                                            </Button>
+                                          </div>
+
+                                          {/* Botón eliminar */}
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => removeExerciseFromDay(index)}
+                                            className="text-red-600 hover:text-red-700 hover:border-red-300 hover:bg-red-50 h-8 w-8 p-0"
+                                          >
+                                            <Trash2 className="w-4 h-4" />
+                                          </Button>
                                         </div>
-                                        <GripVertical className="w-4 h-4 text-gray-400" />
-                                      </div>
-
-                                      {/* Información del ejercicio */}
-                                      <div className="flex-1">
-                                        <div className="flex items-center gap-2 mb-1">
-                                          <h4 className="font-medium">{exercise.ejercicio?.nombre}</h4>
-                                          <Badge variant="outline" className="text-xs">
-                                            {getDayName(selectedDay)}
-                                          </Badge>
-                                        </div>
-                                        <p className="text-sm text-gray-600">
-                                          {exercise.series} series x {exercise.repeticiones} repeticiones
-                                          {exercise.peso && ` • ${exercise.peso} kg`}
-                                          {exercise.descanso && ` • ${exercise.descanso}s descanso`}
-                                        </p>
-                                        {exercise.notas && (
-                                          <p className="text-xs text-gray-500 mt-1 italic">{exercise.notas}</p>
-                                        )}
-                                      </div>
-
-                                      {/* Botones de reordenamiento */}
-                                      <div className="flex flex-col gap-1">
-                                        <Button
-                                          type="button"
-                                          variant="outline"
-                                          size="sm"
-                                          onClick={() => moveExerciseUp(index)}
-                                          disabled={isFirst}
-                                          className="h-8 w-8 p-0"
-                                        >
-                                          <ChevronUp className="w-4 h-4" />
-                                        </Button>
-                                        <Button
-                                          type="button"
-                                          variant="outline"
-                                          size="sm"
-                                          onClick={() => moveExerciseDown(index)}
-                                          disabled={isLast}
-                                          className="h-8 w-8 p-0"
-                                        >
-                                          <ChevronDown className="w-4 h-4" />
-                                        </Button>
-                                      </div>
-
-                                      {/* Botón eliminar */}
-                                      <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => removeExerciseFromDay(index)}
-                                        className="text-red-600 hover:text-red-700 hover:border-red-300 h-8 w-8 p-0"
-                                      >
-                                        <Trash2 className="w-4 h-4" />
-                                      </Button>
-                                    </div>
-                                  </Card>
-                                );
-                              })
+                                      </CardContent>
+                                    </Card>
+                                  );
+                                })
+                              }
+                            </div>
                           )}
                         </div>
                       )}
                     </div>
 
-                    <div className="flex gap-3 pt-4 border-t">
+                    {/* Botones de acción mejorados */}
+                    <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200">
                       <Button
                         type="submit"
                         disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
-                        className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 h-12 sm:h-14 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 rounded-xl font-semibold text-lg"
                       >
                         {(createRutinaMutation.isPending || updateRutinaMutation.isPending) ? (
-                          <div className="flex items-center gap-2">
-                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                            {editingRoutine ? "Actualizando..." : "Creando rutina..."}
+                          <div className="flex items-center gap-3">
+                            <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
+                            {editingRoutine ? "Actualizando rutina..." : "Creando rutina..."}
                           </div>
                         ) : (
                           <>
                             {editingRoutine ? (
                               <>
-                                <Edit className="w-4 h-4 mr-2" />
+                                <Edit className="w-5 h-5 mr-2" />
                                 Actualizar Rutina
                               </>
                             ) : (
                               <>
-                                <Plus className="w-4 h-4 mr-2" />
+                                <Plus className="w-5 h-5 mr-2" />
                                 Crear Rutina
                               </>
                             )}
@@ -3190,14 +3308,15 @@ export default function TrainerRoutines() {
                           setSelectedDay(1);
                           setEditingRoutine(null);
                         }}
+                        className="h-12 sm:h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 rounded-xl font-semibold"
                       >
                         {editingRoutine ? "Cancelar" : "Limpiar"}
                       </Button>
                     </div>
                   </form>
                 </Form>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </TabsContent>
 
 
