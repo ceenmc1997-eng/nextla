@@ -1841,37 +1841,6 @@ export default function TrainerRoutines() {
                   </p>
                 </div>
               </div>
-              
-              {/* Botón Nuevo Ejercicio en el header */}
-              <Button
-                onClick={() => {
-                  setEditingExercise(null);
-                  ejercicioForm.reset({
-                    nombre: "",
-                    descripcion: "",
-                    categoria: "pecho",
-                    tipoEjercicio: "fuerza",
-                    instrucciones: "",
-                    nivelDificultad: "principiante",
-                    videoUrl: "",
-                    imagenUrl: "",
-                    mediaFile: null,
-                    mediaType: null,
-                    videoDuration: null
-                  });
-                  // Clear file inputs
-                  const videoInput = document.getElementById('video-upload') as HTMLInputElement;
-                  const imageInput = document.getElementById('image-upload') as HTMLInputElement;
-                  if (videoInput) videoInput.value = "";
-                  if (imageInput) imageInput.value = "";
-                  setShowExerciseDialog(true);
-                }}
-                className="h-10 px-4 bg-gradient-to-r from-white/20 to-white/10 hover:from-white/30 hover:to-white/20 backdrop-blur-sm rounded-xl border border-white/20 font-semibold text-white shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 active:scale-95"
-              >
-                <Plus className="w-4 h-4 mr-2 drop-shadow-sm" />
-                <span className="hidden sm:inline">Nuevo</span>
-                <span className="sm:hidden">+</span>
-              </Button>
             </div>
 
             {/* Estadísticas compactas */}
@@ -2021,46 +1990,50 @@ export default function TrainerRoutines() {
                   </div>
                 </div>
 
-                {/* Filtros de categorías compactos para móvil */}
-                <div className="mb-4">
+                {/* Filtros de categorías en horizontal con círculos y avatares */}
+                <div className="mb-6">
+                  <h4 className="text-sm font-semibold text-slate-700 mb-3 flex items-center gap-2">
+                    <Filter className="w-4 h-4" />
+                    Filtrar por categoría
+                  </h4>
                   <div className="overflow-x-auto pb-2">
-                    <div className="flex gap-2 min-w-max px-1">
+                    <div className="flex gap-3 min-w-max px-1">
                       {[
-                        { id: "all", label: "TODO", initial: "T", gradient: "from-slate-400 to-slate-600" },
-                        { id: "pecho", label: "PECHO", initial: "P", gradient: "from-red-400 to-red-600" },
-                        { id: "espalda", label: "ESPALDA", initial: "E", gradient: "from-green-400 to-green-600" },
-                        { id: "hombros", label: "HOMBRO", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
-                        { id: "biceps", label: "BÍCEPS", initial: "B", gradient: "from-blue-400 to-blue-600" },
-                        { id: "triceps", label: "TRÍCEPS", initial: "T", gradient: "from-purple-400 to-purple-600" },
-                        { id: "cuadriceps", label: "CUÁDRI", initial: "C", gradient: "from-orange-400 to-orange-600" },
-                        { id: "isquiotibiales", label: "ISQUIO", initial: "I", gradient: "from-pink-400 to-pink-600" },
-                        { id: "gluteos", label: "GLÚTEO", initial: "G", gradient: "from-teal-400 to-teal-600" },
-                        { id: "pantorrillas", label: "PANTO", initial: "P", gradient: "from-indigo-400 to-indigo-600" },
-                        { id: "abdomen", label: "ABDO", initial: "A", gradient: "from-emerald-400 to-emerald-600" },
-                        { id: "core", label: "CORE", initial: "C", gradient: "from-cyan-400 to-cyan-600" },
-                        { id: "cardio", label: "CARDIO", initial: "C", gradient: "from-rose-400 to-rose-600" }
+                        { id: "all", label: "TODAS", color: "bg-slate-500", initial: "T", gradient: "from-slate-400 to-slate-600" },
+                        { id: "pecho", label: "PECHO", color: "bg-red-500", initial: "P", gradient: "from-red-400 to-red-600" },
+                        { id: "espalda", label: "ESPALDA", color: "bg-green-500", initial: "E", gradient: "from-green-400 to-green-600" },
+                        { id: "hombros", label: "HOMBROS", color: "bg-yellow-500", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
+                        { id: "biceps", label: "BÍCEPS", color: "bg-blue-500", initial: "B", gradient: "from-blue-400 to-blue-600" },
+                        { id: "triceps", label: "TRÍCEPS", color: "bg-purple-500", initial: "T", gradient: "from-purple-400 to-purple-600" },
+                        { id: "cuadriceps", label: "CUÁDRICEPS", color: "bg-orange-500", initial: "C", gradient: "from-orange-400 to-orange-600" },
+                        { id: "isquiotibiales", label: "ISQUIOS", color: "bg-pink-500", initial: "I", gradient: "from-pink-400 to-pink-600" },
+                        { id: "gluteos", label: "GLÚTEOS", color: "bg-teal-500", initial: "G", gradient: "from-teal-400 to-teal-600" },
+                        { id: "pantorrillas", label: "PANTORRILLAS", color: "bg-indigo-500", initial: "P", gradient: "from-indigo-400 to-indigo-600" },
+                        { id: "abdomen", label: "ABDOMEN", color: "bg-emerald-500", initial: "A", gradient: "from-emerald-400 to-emerald-600" },
+                        { id: "core", label: "CORE", color: "bg-cyan-500", initial: "C", gradient: "from-cyan-400 to-cyan-600" },
+                        { id: "cardio", label: "CARDIO", color: "bg-rose-500", initial: "C", gradient: "from-rose-400 to-rose-600" }
                       ].map((categoria) => {
                         const isSelected = categoryFilter === categoria.id;
                         return (
                           <button
                             key={categoria.id}
                             onClick={() => setCategoryFilter(categoria.id)}
-                            className={`flex flex-col items-center gap-1 p-2 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-[56px] ${
+                            className={`flex flex-col items-center gap-2 p-3 rounded-2xl border-2 transition-all duration-300 hover:scale-105 active:scale-95 flex-shrink-0 min-w-[85px] ${
                               isSelected
-                                ? `bg-gradient-to-br ${categoria.gradient} border-white/30 text-white shadow-lg transform scale-105`
-                                : "bg-white/60 border-slate-200/50 text-slate-700 hover:bg-white/80 hover:border-slate-300/60 shadow-sm"
+                                ? `bg-gradient-to-br ${categoria.gradient} border-white/30 text-white shadow-xl transform scale-105`
+                                : "bg-white/60 border-slate-200/50 text-slate-700 hover:bg-white/80 hover:border-slate-300/60 shadow-sm hover:shadow-md"
                             }`}
                           >
                             <div
-                              className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold transition-all duration-200 ${
+                              className={`w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold transition-all duration-300 ${
                                 isSelected
-                                  ? "bg-white/25 text-white shadow-md"
-                                  : `bg-gradient-to-br ${categoria.gradient} text-white shadow-sm`
+                                  ? "bg-white/25 text-white shadow-lg backdrop-blur-sm"
+                                  : `bg-gradient-to-br ${categoria.gradient} text-white shadow-md`
                               }`}
                             >
                               {categoria.initial}
                             </div>
-                            <span className={`text-xs font-semibold text-center leading-tight ${
+                            <span className={`text-xs font-bold tracking-wider text-center leading-tight ${
                               isSelected ? "text-white" : "text-slate-600"
                             }`}>
                               {categoria.label}
@@ -2085,6 +2058,39 @@ export default function TrainerRoutines() {
                       className="w-full pl-12 pr-4 h-12 sm:h-14 bg-white/80 backdrop-blur-sm border-2 border-slate-200/50 focus:border-blue-400 rounded-2xl transition-all duration-300 hover:bg-white/90 text-slate-700 placeholder:text-slate-400"
                     />
                     <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-blue-500/5 to-indigo-500/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                  </div>
+                  
+                  {/* Botón de nuevo ejercicio */}
+                  <div className="flex justify-center">
+                    <Button
+                      onClick={() => {
+                        setEditingExercise(null);
+                        ejercicioForm.reset({
+                          nombre: "",
+                          descripcion: "",
+                          categoria: "pecho",
+                          tipoEjercicio: "fuerza",
+                          instrucciones: "",
+                          nivelDificultad: "principiante",
+                          videoUrl: "",
+                          imagenUrl: "",
+                          mediaFile: null,
+                          mediaType: null,
+                          videoDuration: null
+                        });
+                        // Clear file inputs
+                        const videoInput = document.getElementById('video-upload') as HTMLInputElement;
+                        const imageInput = document.getElementById('image-upload') as HTMLInputElement;
+                        if (videoInput) videoInput.value = "";
+                        if (imageInput) imageInput.value = "";
+                        setShowExerciseDialog(true);
+                      }}
+                      className="h-12 sm:h-14 px-8 sm:px-10 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 transition-all duration-300 transform hover:scale-105 active:scale-95 rounded-2xl border-0 font-semibold text-white shadow-lg hover:shadow-xl"
+                    >
+                      <Plus className="w-5 h-5 mr-2 drop-shadow-sm" />
+                      <span className="hidden sm:inline">Nuevo Ejercicio</span>
+                      <span className="sm:hidden">Nuevo</span>
+                    </Button>
                   </div>
                 </div>
               </div>
