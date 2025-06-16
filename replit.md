@@ -1,0 +1,134 @@
+# NextLevel Fitness Management Application
+
+## Overview
+
+This is a full-stack fitness management application built with Express.js and React that connects personal trainers with their clients. The system provides comprehensive workout and nutrition management, real-time communication, and progress tracking capabilities.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **UI Library**: Radix UI components with Tailwind CSS styling
+- **State Management**: TanStack Query for server state, React hooks for local state
+- **Routing**: Wouter for client-side routing
+- **Build Tool**: Vite for development and production builds
+- **Mobile-First**: Responsive design optimized for mobile devices
+
+### Backend Architecture
+- **Framework**: Express.js with TypeScript
+- **Database**: PostgreSQL with Drizzle ORM
+- **Authentication**: Passport.js with local strategy using session-based authentication
+- **Real-time Communication**: WebSocket server for instant messaging and live updates
+- **File Upload**: Multer for handling file uploads (images, videos, audio)
+- **Session Storage**: Connect-pg-simple for PostgreSQL session storage
+
+### Data Storage Solutions
+- **Primary Database**: PostgreSQL for all application data
+- **Session Storage**: PostgreSQL-backed session store
+- **File Storage**: Local filesystem for uploaded media files
+- **Database Schema**: Comprehensive schema covering users, workouts, nutrition, messaging, and progress tracking
+
+## Key Components
+
+### User Management
+- **Role-based Access Control**: Supports "usuario" (client) and "entrenador" (trainer) roles
+- **Extended Registration**: Multi-step onboarding for collecting fitness goals and preferences
+- **Authentication**: Secure password hashing with scrypt and session management
+
+### Workout Management
+- **Exercise Library**: Comprehensive exercise database with video/image support
+- **Routine Creation**: Trainers can create custom workout routines with day-by-day programming
+- **Assignment System**: Trainers assign routines to specific clients with duration controls
+- **Progress Tracking**: Real-time workout completion and performance monitoring
+
+### Nutrition Management
+- **Diet Planning**: Trainers create detailed meal plans with macro tracking
+- **Meal Assignment**: Day-by-day meal planning with calorie and nutrient targets
+- **Completion Tracking**: Clients can mark meals as completed with notes
+
+### Communication System
+- **Real-time Chat**: WebSocket-powered messaging between trainers and clients
+- **Media Support**: Text, images, videos, and audio message support
+- **Notification System**: Real-time notifications for assignments and messages
+- **Status Tracking**: Online/offline status and last seen timestamps
+
+### Progress Monitoring
+- **Body Metrics**: Weight, body fat percentage, muscle mass tracking
+- **Measurement Tracking**: Body measurements with visual progress charts
+- **Dashboard Analytics**: Comprehensive progress visualization with Chart.js
+- **Real-time Updates**: Live progress updates via WebSocket
+
+## Data Flow
+
+### Authentication Flow
+1. User login/registration through Passport.js local strategy
+2. Session creation and storage in PostgreSQL
+3. Role-based redirection to appropriate dashboard
+4. Extended registration for new users
+
+### Workout Assignment Flow
+1. Trainer creates exercises in the exercise library
+2. Trainer builds routines by combining exercises with sets/reps
+3. Trainer assigns routine to specific client with duration
+4. Client receives real-time notification
+5. Client completes workouts and tracks progress
+
+### Communication Flow
+1. WebSocket connection established on user login
+2. Messages sent through WebSocket for real-time delivery
+3. Message persistence in PostgreSQL database
+4. Notification system alerts users of new messages
+5. File uploads handled through Multer middleware
+
+## External Dependencies
+
+### Frontend Dependencies
+- **React Ecosystem**: React, React DOM, React Router (Wouter)
+- **UI Components**: Radix UI primitives, Tailwind CSS
+- **State Management**: TanStack Query, React Hook Form
+- **Charts**: Chart.js with React wrapper
+- **Date Handling**: date-fns for date formatting and manipulation
+- **Form Validation**: Zod with React Hook Form resolvers
+
+### Backend Dependencies
+- **Database**: Drizzle ORM, @neondatabase/serverless for PostgreSQL
+- **Authentication**: Passport.js with local strategy
+- **Session Management**: express-session with connect-pg-simple
+- **File Processing**: Multer for uploads, fluent-ffmpeg for media processing
+- **WebSocket**: ws library for real-time communication
+- **Validation**: Zod for schema validation
+
+### Development Dependencies
+- **Build Tools**: Vite, esbuild for production builds
+- **TypeScript**: Full TypeScript support across the stack
+- **Development**: tsx for TypeScript execution in development
+
+## Deployment Strategy
+
+### Development Environment
+- **Command**: `npm run dev` runs the development server with hot reloading
+- **Database**: Local SQLite file for development (database.db)
+- **Port**: Application runs on port 5000
+- **WebSocket**: Same port for WebSocket connections
+
+### Production Environment
+- **Build Process**: Vite builds frontend, esbuild bundles backend
+- **Database**: PostgreSQL connection via DATABASE_URL environment variable
+- **Session Security**: Configurable session secret via SESSION_SECRET
+- **File Storage**: Structured upload directories for different media types
+
+### Replit Configuration
+- **Modules**: nodejs-20, web, postgresql-16
+- **Deployment**: Autoscale deployment target
+- **Build Command**: `npm run build`
+- **Start Command**: `npm run start`
+- **Port Mapping**: Internal port 5000 mapped to external port 80
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## Changelog
+
+Changelog:
+- June 16, 2025. Initial setup
