@@ -46,7 +46,10 @@ import {
   Check,
   ChevronRight,
   Activity,
-  TrendingUp
+  TrendingUp,
+  Play,
+  Square,
+  Calculator
 } from "lucide-react";
 
 // Schema para comidas individuales
