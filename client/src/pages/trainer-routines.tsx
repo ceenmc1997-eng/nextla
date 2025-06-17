@@ -2360,20 +2360,22 @@ export default function TrainerRoutines() {
                                 const totalRutinas = (rutinas as Routine[]).length;
                                 const popularidad = totalRutinas > 0 ? Math.round((rutinasConEjercicio / totalRutinas) * 100) : 0;
                                 
-                                // Contar cuántas veces aparece el ejercicio en total
+                                // Contar cuántas veces aparece el ejercicio en total (uso en entrenamientos)
                                 const vecesUsado = ejerciciosEnRutinas.reduce((acc, rutina) => {
                                   return acc + (rutina.ejercicios?.filter((e: any) => e.ejercicioId === ejercicio.id).length || 0);
                                 }, 0);
                                 
-                                // Calcular tiempo estimado promedio (3 min por serie + descanso)
-                                const tiempoPromedio = ejerciciosEnRutinas.length > 0 ? 
-                                  ejerciciosEnRutinas.reduce((acc, rutina) => {
-                                    const ejerciciosDelEjercicio = rutina.ejercicios?.filter((e: any) => e.ejercicioId === ejercicio.id) || [];
-                                    const tiempoRutina = ejerciciosDelEjercicio.reduce((sum: number, e: any) => {
-                                      return sum + ((e.series || 3) * 3 + ((e.descanso || 60) / 60));
-                                    }, 0);
-                                    return acc + tiempoRutina;
-                                  }, 0) / ejerciciosEnRutinas.length : 0;
+                                // Calcular nivel de dificultad numérico
+                                const getDifficultyLevel = (nivel: string) => {
+                                  switch (nivel) {
+                                    case 'principiante': return 1;
+                                    case 'intermedio': return 2;
+                                    case 'avanzado': return 3;
+                                    default: return 1;
+                                  }
+                                };
+
+                                const dificultadNumerica = getDifficultyLevel(ejercicio.nivelDificultad);
 
                                 return (
                                   <>
@@ -2386,24 +2388,24 @@ export default function TrainerRoutines() {
                                     </div>
                                     <div className="text-center">
                                       <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
+                                        <Activity className="w-3 h-3 text-white" />
+                                      </div>
+                                      <div className="text-sm font-bold text-gray-800">{vecesUsado}</div>
+                                      <div className="text-xs text-gray-600 font-medium">Uso</div>
+                                    </div>
+                                    <div className="text-center">
+                                      <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
+                                        <Target className="w-3 h-3 text-white" />
+                                      </div>
+                                      <div className="text-sm font-bold text-gray-800">{dificultadNumerica}/3</div>
+                                      <div className="text-xs text-gray-600 font-medium">Dificultad</div>
+                                    </div>
+                                    <div className="text-center">
+                                      <div className="w-6 h-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
                                         <TrendingUp className="w-3 h-3 text-white" />
                                       </div>
                                       <div className="text-sm font-bold text-gray-800">{popularidad}%</div>
                                       <div className="text-xs text-gray-600 font-medium">Popular</div>
-                                    </div>
-                                    <div className="text-center">
-                                      <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
-                                        <BarChart className="w-3 h-3 text-white" />
-                                      </div>
-                                      <div className="text-sm font-bold text-gray-800">{vecesUsado}</div>
-                                      <div className="text-xs text-gray-600 font-medium">Veces</div>
-                                    </div>
-                                    <div className="text-center">
-                                      <div className="w-6 h-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
-                                        <Clock className="w-3 h-3 text-white" />
-                                      </div>
-                                      <div className="text-sm font-bold text-gray-800">{Math.round(tiempoPromedio)}</div>
-                                      <div className="text-xs text-gray-600 font-medium">Dificultad</div>
                                     </div>
                                   </>
                                 );
