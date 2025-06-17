@@ -22,10 +22,6 @@
   padding-bottom: env(safe-area-inset-bottom);
 }
 
-.safe-area-padding-bottom {
-  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-}
-
 /* Fix for modal positioning on mobile */
 @media (max-width: 640px) {
   [data-radix-popper-content-wrapper] {

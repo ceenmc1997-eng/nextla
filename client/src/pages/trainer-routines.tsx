@@ -3545,3 +3545,2548 @@ export default function TrainerRoutines() {
     </div>
   );
 }
+                                <Users className="w-3 h-3" />
+                                <span className="text-xs font-bold">{usuariosAsignados.length}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Content Card */}
+                        <div className="p-4 space-y-4">
+                          {/* Métricas optimizadas para móvil */}
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className={`p-3 rounded-xl border text-center ${objectiveStyle.badgeColor} shadow-sm`}>
+                              <div className="text-xs font-medium opacity-80 mb-1">Objetivo</div>
+                              <div className="text-sm font-bold leading-tight">{rutina.objetivo.replace('_', ' ').toUpperCase()}</div>
+                            </div>
+                            <div className={`p-3 rounded-xl border text-center shadow-sm ${
+                              rutina.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-700 border-green-200' :
+                              rutina.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
+                              'bg-red-100 text-red-700 border-red-200'
+                            }`}>
+                              <div className="text-xs font-medium opacity-80 mb-1">Nivel</div>
+                              <div className="text-sm font-bold leading-tight">{rutina.nivelDificultad.toUpperCase()}</div>
+                            </div>
+                            <div className="p-3 rounded-xl border text-center bg-gray-100 text-gray-700 border-gray-200 shadow-sm">
+                              <div className="text-xs font-medium opacity-80 mb-1">Duración</div>
+                              <div className="text-sm font-bold leading-tight">{rutina.duracionDias} DÍAS</div>
+                            </div>
+                            <div className="p-3 rounded-xl border text-center bg-gray-100 text-gray-700 border-gray-200 shadow-sm">
+                              <div className="text-xs font-medium opacity-80 mb-1">Tiempo</div>
+                              <div className="text-sm font-bold leading-tight">{rutina.tiempoEstimado} MIN</div>
+                            </div>
+                          </div>
+
+                          {/* Usuarios asignados en diseño compacto */}
+                          {usuariosAsignados.length > 0 && (
+                            <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-3 border border-green-200">
+                              <div className="flex items-center justify-between mb-2">
+                                <span className="text-sm font-bold text-green-800">
+                                  {usuariosAsignados.length} usuario{usuariosAsignados.length !== 1 ? 's' : ''} entrenando
+                                </span>
+                                <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                                  <Users className="w-3 h-3 text-white" />
+                                </div>
+                              </div>
+                              <div className="flex flex-wrap gap-1">
+                                {usuariosAsignados.slice(0, 3).map((usuario: any) => (
+                                  <div
+                                    key={usuario.id}
+                                    className="flex items-center gap-1 bg-white rounded-full px-2 py-1 border border-green-200 text-xs"
+                                    title={`${usuario.nombre} - ${usuario.email}`}
+                                  >
+                                    <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                      {usuario.nombre.charAt(0).toUpperCase()}
+                                    </div>
+                                    <span className="font-medium text-green-700 truncate max-w-16">
+                                      {usuario.nombre.split(' ')[0]}
+                                    </span>
+                                  </div>
+                                ))}
+                                {usuariosAsignados.length > 3 && (
+                                  <div className="flex items-center justify-center w-6 h-6 bg-green-100 rounded-full border border-green-200">
+                                    <span className="text-xs font-bold text-green-600">+{usuariosAsignados.length - 3}</span>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Botones de acción optimizados para móvil */}
+                          <div className="flex gap-2 flex-wrap">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedRoutine(rutina);
+                                setShowCalendarDialog(true);
+                              }}
+                              className="flex-1 sm:flex-none bg-white border border-gray-300 hover:border-blue-400 hover:bg-blue-50 transition-all duration-200 text-xs font-semibold"
+                            >
+                              <Calendar className="w-3 h-3 mr-1" />
+                              Calendario
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setSelectedRoutine(rutina);
+                                setShowAssignDialog(true);
+                              }}
+                              className="flex-1 sm:flex-none bg-white border border-gray-300 hover:border-green-400 hover:bg-green-50 transition-all duration-200 text-xs font-semibold"
+                            >
+                              <Users className="w-3 h-3 mr-1" />
+                              Asignar
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setEditingRoutine(rutina);
+                                rutinaForm.reset({
+                                  nombre: rutina.nombre,
+                                  descripcion: rutina.descripcion || "",
+                                  objetivo: rutina.objetivo as any,
+                                  nivelDificultad: rutina.nivelDificultad as any,
+                                  duracionDias: (rutina.duracionDias === 15 || rutina.duracionDias === 30) ? rutina.duracionDias : 15,
+                                  diasPorSemana: rutina.diasPorSemana,
+                                  tiempoEstimado: rutina.tiempoEstimado,
+                                  equipoNecesario: rutina.equipoNecesario || [],
+                                  notasAdicionales: rutina.notasAdicionales || ""
+                                });
+                                if (rutina.ejercicios) {
+                                  setDayExercises(rutina.ejercicios);
+                                }
+                                if (rutina.ejercicios && rutina.ejercicios.length > 0) {
+                                  const uniqueDays = Array.from(new Set(rutina.ejercicios.map((e: any) => e.dia)));
+                                  setSelectedTrainingDays(uniqueDays);
+                                }
+                                setActiveTab('create');
+                              }}
+                              className="flex-1 sm:flex-none bg-white border border-gray-300 hover:border-purple-400 hover:bg-purple-50 transition-all duration-200 text-xs font-semibold"
+                            >
+                              <Edit className="w-3 h-3 mr-1" />
+                              Editar
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                if (confirm("¿Estás seguro de que quieres eliminar esta rutina?")) {
+                                  deleteRutinaMutation.mutate(rutina.id);
+                                }
+                              }}
+                              className="bg-white border border-gray-300 hover:border-red-400 hover:bg-red-50 transition-all duration-200 text-xs font-semibold text-red-600 hover:text-red-700"
+                            >
+                              <Trash2 className="w-3 h-3 mr-1" />
+                              Eliminar
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </TabsContent>
+
+          {/* Tab de Crear Ejercicio */}
+          <TabsContent value="create-exercise" className="space-y-0">
+            {/* Formulario de creación de ejercicio */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden">
+              <div className="p-4 sm:p-6">
+                <Form {...ejercicioForm}>
+                  <form onSubmit={ejercicioForm.handleSubmit(onSubmitEjercicio)} className="space-y-6 sm:space-y-8">
+                    {/* Información básica del ejercicio */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Información Básica</h4>
+                        <p className="text-sm text-gray-600">Define los detalles principales del ejercicio</p>
+                      </div>
+
+                      <div className="space-y-4">
+                        <FormField
+                          control={ejercicioForm.control}
+                          name="nombre"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Nombre del ejercicio</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="Ej: Press de banca con barra" 
+                                  {...field} 
+                                  className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <FormField
+                            control={ejercicioForm.control}
+                            name="categoria"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-gray-700 font-medium">Categoría</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400">
+                                      <SelectValue placeholder="Selecciona categoría" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="pecho">Pecho</SelectItem>
+                                    <SelectItem value="espalda">Espalda</SelectItem>
+                                    <SelectItem value="hombros">Hombros</SelectItem>
+                                    <SelectItem value="biceps">Bíceps</SelectItem>
+                                    <SelectItem value="triceps">Tríceps</SelectItem>
+                                    <SelectItem value="antebrazos">Antebrazos</SelectItem>
+                                    <SelectItem value="abdomen">Abdomen</SelectItem>
+                                    <SelectItem value="oblicuos">Oblicuos</SelectItem>
+                                    <SelectItem value="zona_lumbar">Zona Lumbar</SelectItem>
+                                    <SelectItem value="gluteos">Glúteos</SelectItem>
+                                    <SelectItem value="cuadriceps">Cuádriceps</SelectItem>
+                                    <SelectItem value="isquiotibiales">Isquiotibiales</SelectItem>
+                                    <SelectItem value="pantorrillas">Pantorrillas</SelectItem>
+                                    <SelectItem value="cardio">Cardio</SelectItem>
+                                    <SelectItem value="core">Core</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={ejercicioForm.control}
+                            name="tipoEjercicio"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-gray-700 font-medium">Tipo de ejercicio</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400">
+                                      <SelectValue placeholder="Selecciona tipo" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="fuerza">Fuerza</SelectItem>
+                                    <SelectItem value="cardio">Cardio</SelectItem>
+                                    <SelectItem value="flexibilidad">Flexibilidad</SelectItem>
+                                    <SelectItem value="resistencia">Resistencia</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <FormField
+                          control={ejercicioForm.control}
+                          name="nivelDificultad"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Nivel de dificultad</FormLabel>
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400">
+                                    <SelectValue placeholder="Selecciona nivel" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  <SelectItem value="principiante">Principiante</SelectItem>
+                                  <SelectItem value="intermedio">Intermedio</SelectItem>
+                                  <SelectItem value="avanzado">Avanzado</SelectItem>
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={ejercicioForm.control}
+                          name="descripcion"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Descripción</FormLabel>
+                              <FormControl>
+                                <Textarea 
+                                  placeholder="Breve descripción del ejercicio..." 
+                                  {...field} 
+                                  className="min-h-24 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Instrucciones detalladas */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Instrucciones de Ejecución</h4>
+                        <p className="text-sm text-gray-600">Describe paso a paso cómo realizar el ejercicio</p>
+                      </div>
+
+                      <FormField
+                        control={ejercicioForm.control}
+                        name="instrucciones"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-medium">Instrucciones paso a paso</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="1. Posición inicial...&#10;2. Ejecución del movimiento...&#10;3. Consejos importantes..." 
+                                {...field} 
+                                className="min-h-32 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    {/* Multimedia unificada */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Contenido Multimedia</h4>
+                        <p className="text-sm text-gray-600">Agrega imágenes o videos demostrativos (opcional)</p>
+                        
+                        {/* Alerta sobre duración de videos */}
+                        <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                          <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
+                              <span className="text-white text-xs font-bold">!</span>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-amber-800">
+                                ⚠️ Los videos deben durar máximo 40 segundos
+                              </p>
+                              <p className="text-xs text-amber-700 mt-1">
+                                Videos más largos pueden afectar el rendimiento de la aplicación
+                              </p>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        {/* Mostrar multimedia existente al editar */}
+                        {editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl) && !ejercicioForm.watch('mediaFile') && (
+                          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200">
+                            <div className="flex items-center gap-3 mb-3">
+                              <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                {editingExercise.videoUrl ? <Video className="w-4 h-4 text-white" /> : <ImageIcon className="w-4 h-4 text-white" />}
+                              </div>
+                              <h5 className="font-semibold text-blue-900">
+                                {editingExercise.videoUrl ? 'Video actual' : 'Imagen actual'}
+                              </h5>
+                            </div>
+                            
+                            <div className="relative bg-white rounded-lg overflow-hidden">
+                              {editingExercise.videoUrl ? (
+                                <video 
+                                  src={editingExercise.videoUrl} 
+                                  controls 
+                                  className="w-full h-48 object-cover"
+                                />
+                              ) : (
+                                <img 
+                                  src={editingExercise.imagenUrl} 
+                                  alt="Imagen actual" 
+                                  className="w-full h-48 object-cover"
+                                />
+                              )}
+                            </div>
+                            
+                            <p className="text-xs text-blue-700 mt-2">
+                              Subir un nuevo archivo reemplazará el contenido actual
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Área de subida unificada */}
+                        <div className="space-y-3">
+                          <Label className="text-gray-700 font-medium">Archivo multimedia</Label>
+                          
+                          {!ejercicioForm.watch('mediaFile') && !(editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl)) ? (
+                            <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 bg-gradient-to-br from-gray-50 to-blue-50/30">
+                              {/* Inputs ocultos */}
+                              <input
+                                id="image-upload"
+                                type="file"
+                                accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+
+                                  const isImage = file.type.startsWith('image/');
+
+                                  if (!isImage) {
+                                    toast({
+                                      title: "Archivo no válido",
+                                      description: "Solo se permiten imágenes",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  // Validar tamaño
+                                  const maxSize = 10 * 1024 * 1024;
+                                  if (file.size > maxSize) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: "La imagen no puede superar 10MB",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                  
+                                  ejercicioForm.setValue('mediaFile', file);
+                                  ejercicioForm.setValue('mediaType', 'image');
+                                  
+                                  const reader = new FileReader();
+                                  reader.onload = (e) => {
+                                    const preview = e.target?.result as string;
+                                    ejercicioForm.setValue('imagenUrl', preview);
+                                    ejercicioForm.setValue('videoUrl', '');
+                                  };
+                                  reader.readAsDataURL(file);
+                                }}
+                                className="hidden"
+                              />
+                              
+                              <input
+                                id="video-upload"
+                                type="file"
+                                accept="video/*,video/mp4,video/mov,video/avi,video/quicktime"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+
+                                  const isVideo = file.type.startsWith('video/');
+
+                                  if (!isVideo) {
+                                    toast({
+                                      title: "Archivo no válido",
+                                      description: "Solo se permiten videos",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  // Validar tamaño
+                                  const maxSize = 50 * 1024 * 1024;
+                                  if (file.size > maxSize) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: "El video no puede superar 50MB",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  // Validar duración del video
+                                  const videoElement = document.createElement('video');
+                                  videoElement.preload = 'metadata';
+                                  
+                                  videoElement.onloadedmetadata = () => {
+                                    URL.revokeObjectURL(videoElement.src);
+                                    
+                                    if (videoElement.duration > 40) {
+                                      toast({
+                                        title: "Video muy largo",
+                                        description: "El video no puede durar más de 40 segundos",
+                                        variant: "destructive"
+                                      });
+                                      e.target.value = "";
+                                      return;
+                                    }
+                                    
+                                    // Si pasa la validación, procesar el archivo
+                                    ejercicioForm.setValue('mediaFile', file);
+                                    ejercicioForm.setValue('mediaType', 'video');
+                                    ejercicioForm.setValue('videoDuration', videoElement.duration);
+                                    
+                                    const reader = new FileReader();
+                                    reader.onload = (e) => {
+                                      const preview = e.target?.result as string;
+                                      ejercicioForm.setValue('videoUrl', preview);
+                                      ejercicioForm.setValue('imagenUrl', '');
+                                    };
+                                    reader.readAsDataURL(file);
+                                  };
+                                  
+                                  videoElement.onerror = () => {
+                                    URL.revokeObjectURL(videoElement.src);
+                                    toast({
+                                      title: "Error al cargar video",
+                                      description: "No se pudo procesar el archivo de video",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                  };
+                                  
+                                  videoElement.src = URL.createObjectURL(file);
+                                }}
+                                className="hidden"
+                              />
+
+                              <div className="text-center mb-6">
+                                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                                  <Camera className="w-8 h-8 text-white" />
+                                </div>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-2">Agregar contenido multimedia</h3>
+                                <p className="text-gray-600 text-sm">Selecciona el tipo de archivo que deseas agregar</p>
+                              </div>
+                              
+                              {/* Botones separados para imagen y video */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const input = document.getElementById("image-upload") as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  className="flex flex-col items-center gap-2 p-4 rounded-xl bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 hover:border-blue-300 transition-all duration-200 group"
+                                >
+                                  <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center group-hover:bg-blue-600 transition-colors">
+                                    <ImageIcon className="w-6 h-6 text-white" />
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-semibold text-blue-900 text-sm">Imagen</div>
+                                    <div className="text-blue-700 text-xs">JPG, PNG, WEBP</div>
+                                    <div className="text-blue-600 text-xs">Hasta 10MB</div>
+                                  </div>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const input = document.getElementById("video-upload") as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  className="flex flex-col items-center gap-2 p-4 rounded-xl bg-purple-50 hover:bg-purple-100 border-2 border-purple-200 hover:border-purple-300 transition-all duration-200 group"
+                                >
+                                  <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center group-hover:bg-purple-600 transition-colors">
+                                    <Video className="w-6 h-6 text-white" />
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-semibold text-purple-900 text-sm">Video</div>
+                                    <div className="text-purple-700 text-xs">MP4, MOV, AVI</div>
+                                    <div className="text-purple-600 text-xs">Hasta 50MB</div>
+                                    <div className="text-purple-600 text-xs font-medium">⚠️ Máximo 40 segundos</div>
+                                  </div>
+                                </button>
+                              </div>
+                              
+                              <div className="text-center mt-4">
+                                <p className="text-xs text-gray-500">
+                                  Galería, cámara o archivos del dispositivo
+                                </p>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 bg-gray-50">
+                              {/* Inputs ocultos para cambio */}
+                              <input
+                                id="image-upload-change"
+                                type="file"
+                                accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+
+                                  const isImage = file.type.startsWith('image/');
+
+                                  if (!isImage) {
+                                    toast({
+                                      title: "Archivo no válido",
+                                      description: "Solo se permiten imágenes",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  const maxSize = 10 * 1024 * 1024;
+                                  if (file.size > maxSize) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: "La imagen no puede superar 10MB",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                  
+                                  ejercicioForm.setValue('mediaFile', file);
+                                  ejercicioForm.setValue('mediaType', 'image');
+                                  
+                                  const reader = new FileReader();
+                                  reader.onload = (e) => {
+                                    const preview = e.target?.result as string;
+                                    ejercicioForm.setValue('imagenUrl', preview);
+                                    ejercicioForm.setValue('videoUrl', '');
+                                  };
+                                  reader.readAsDataURL(file);
+                                }}
+                                className="hidden"
+                              />
+                              
+                              <input
+                                id="video-upload-change"
+                                type="file"
+                                accept="video/*,video/mp4,video/mov,video/avi,video/quicktime"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+
+                                  const isVideo = file.type.startsWith('video/');
+
+                                  if (!isVideo) {
+                                    toast({
+                                      title: "Archivo no válido",
+                                      description: "Solo se permiten videos",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  const maxSize = 50 * 1024 * 1024;
+                                  if (file.size > maxSize) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: "El video no puede superar 50MB",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  // Validar duración del video
+                                  const videoElement = document.createElement('video');
+                                  videoElement.preload = 'metadata';
+                                  
+                                  videoElement.onloadedmetadata = () => {
+                                    URL.revokeObjectURL(videoElement.src);
+                                    
+                                    if (videoElement.duration > 40) {
+                                      toast({
+                                        title: "Video muy largo",
+                                        description: "El video no puede durar más de 40 segundos",
+                                        variant: "destructive"
+                                      });
+                                      e.target.value = "";
+                                      return;
+                                    }
+                                    
+                                    // Si pasa la validación, procesar el archivo
+                                    ejercicioForm.setValue('mediaFile', file);
+                                    ejercicioForm.setValue('mediaType', 'video');
+                                    ejercicioForm.setValue('videoDuration', videoElement.duration);
+                                    
+                                    const reader = new FileReader();
+                                    reader.onload = (e) => {
+                                      const preview = e.target?.result as string;
+                                      ejercicioForm.setValue('videoUrl', preview);
+                                      ejercicioForm.setValue('imagenUrl', '');
+                                    };
+                                    reader.readAsDataURL(file);
+                                  };
+                                  
+                                  videoElement.onerror = () => {
+                                    URL.revokeObjectURL(videoElement.src);
+                                    toast({
+                                      title: "Error al cargar video",
+                                      description: "No se pudo procesar el archivo de video",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                  };
+                                  
+                                  videoElement.src = URL.createObjectURL(file);
+                                }}
+                                className="hidden"
+                              />
+
+                              <div className="text-center mb-4">
+                                <div className="flex items-center justify-center gap-2 text-gray-700 mb-2">
+                                  <Camera className="w-5 h-5" />
+                                  <span className="font-medium">Cambiar archivo multimedia</span>
+                                </div>
+                                <p className="text-gray-600 text-sm">Selecciona un nuevo tipo de archivo</p>
+                              </div>
+                              
+                              {/* Botones separados para cambiar imagen y video */}
+                              <div className="grid grid-cols-2 gap-3">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const input = document.getElementById("image-upload-change") as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  className="flex flex-col items-center gap-2 p-3 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 hover:border-blue-300 transition-all duration-200 group"
+                                >
+                                  <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center group-hover:bg-blue-600 transition-colors">
+                                    <ImageIcon className="w-4 h-4 text-white" />
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-medium text-blue-900 text-xs">Imagen</div>
+                                  </div>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const input = document.getElementById("video-upload-change") as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  className="flex flex-col items-center gap-2 p-3 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 hover:border-purple-300 transition-all duration-200 group"
+                                >
+                                  <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center group-hover:bg-purple-600 transition-colors">
+                                    <Video className="w-4 h-4 text-white" />
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-medium text-purple-900 text-xs">Video</div>
+                                    <div className="text-purple-600 text-xs font-medium">⚠️ Máx. 40 seg</div>
+                                  </div>
+                                </button>
+                              </div>
+                              
+
+                            </div>
+                          )}
+
+                          {/* Vista previa del archivo nuevo */}
+                          {ejercicioForm.watch('mediaFile') && (
+                            <div className="relative bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                              <div className="bg-gradient-to-r from-green-50 to-emerald-50 px-4 py-3 border-b border-gray-200">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                      {ejercicioForm.watch('mediaType') === 'video' ? 
+                                        <Video className="w-4 h-4 text-white" /> : 
+                                        <ImageIcon className="w-4 h-4 text-white" />
+                                      }
+                                    </div>
+                                    <div>
+                                      <h5 className="font-semibold text-green-900">
+                                        {ejercicioForm.watch('mediaType') === 'video' ? 'Video seleccionado' : 'Imagen seleccionada'}
+                                      </h5>
+                                      <p className="text-xs text-green-700">
+                                        {ejercicioForm.watch('mediaFile')?.name} ({(ejercicioForm.watch('mediaFile')?.size / 1024 / 1024).toFixed(1)} MB)
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      ejercicioForm.setValue('mediaFile', null);
+                                      ejercicioForm.setValue('mediaType', null);
+                                      ejercicioForm.setValue('videoUrl', editingExercise?.videoUrl || '');
+                                      ejercicioForm.setValue('imagenUrl', editingExercise?.imagenUrl || '');
+                                      const input1 = document.getElementById('media-upload') as HTMLInputElement;
+                                      const input2 = document.getElementById('media-upload-change') as HTMLInputElement;
+                                      if (input1) input1.value = "";
+                                      if (input2) input2.value = "";
+                                    }}
+                                    className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                              
+                              <div className="p-4">
+                                {ejercicioForm.watch('mediaType') === 'video' ? (
+                                  <video 
+                                    src={ejercicioForm.watch('videoUrl')} 
+                                    controls 
+                                    className="w-full h-48 object-cover rounded-lg"
+                                  />
+                                ) : (
+                                  <img 
+                                    src={ejercicioForm.watch('imagenUrl')} 
+                                    alt="Vista previa" 
+                                    className="w-full h-48 object-cover rounded-lg"
+                                  />
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                        
+
+                      </div>
+                    </div>
+
+                    {/* Botones de acción profesionales */}
+                    <div className="pt-6 border-t border-gray-100">
+                      <div className="grid grid-cols-2 gap-4">
+                        <button
+                          type="button"
+                          disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                          onClick={() => {
+                            console.log("Cancelando/Limpiando formulario de ejercicio...");
+                            ejercicioForm.reset({
+                              nombre: "",
+                              descripcion: "",
+                              categoria: "pecho",
+                              tipoEjercicio: "fuerza",
+                              instrucciones: "",
+                              nivelDificultad: "principiante",
+                              videoUrl: "",
+                              imagenUrl: "",
+                              mediaFile: null,
+                              mediaType: null,
+                              videoDuration: null
+                            });
+                            setEditingExercise(null);
+                            // Clear file inputs
+                            const mediaInput = document.getElementById('media-upload') as HTMLInputElement;
+                            const mediaInputChange = document.getElementById('media-upload-change') as HTMLInputElement;
+                            if (mediaInput) mediaInput.value = "";
+                            if (mediaInputChange) mediaInputChange.value = "";
+                            
+                            // Si estamos editando, cancelar y volver a la lista
+                            // Si estamos creando, solo limpiar pero quedarse en crear
+                            if (editingExercise) {
+                              setActiveTab('exercises');
+                            }
+                          }}
+                          className="flex flex-col items-center gap-3 p-4 rounded-xl bg-gray-50 hover:bg-gray-100 border-2 border-gray-200 hover:border-gray-300 transition-all duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <div className="w-12 h-12 bg-gray-500 rounded-lg flex items-center justify-center group-hover:bg-gray-600 transition-colors">
+                            <X className="w-6 h-6 text-white" />
+                          </div>
+                          <div className="text-center">
+                            <div className="font-semibold text-gray-900 text-sm">{editingExercise ? "Cancelar" : "Limpiar"}</div>
+                            <div className="text-gray-600 text-xs">{editingExercise ? "Volver a la lista" : "Borrar campos"}</div>
+                          </div>
+                        </button>
+
+                        <button
+                          type="submit"
+                          disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                          className="flex flex-col items-center gap-3 p-4 rounded-xl bg-green-50 hover:bg-green-100 border-2 border-green-200 hover:border-green-300 transition-all duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center group-hover:bg-green-600 transition-colors">
+                            {(createEjercicioMutation.isPending || updateEjercicioMutation.isPending) ? (
+                              <div className="animate-spin rounded-full h-6 w-6 border-2 border-white/30 border-t-white"></div>
+                            ) : editingExercise ? (
+                              <Edit className="w-6 h-6 text-white" />
+                            ) : (
+                              <Plus className="w-6 h-6 text-white" />
+                            )}
+                          </div>
+                          <div className="text-center">
+                            <div className="font-semibold text-green-900 text-sm">
+                              {(createEjercicioMutation.isPending || updateEjercicioMutation.isPending) 
+                                ? (editingExercise ? "Actualizando..." : "Creando...")
+                                : (editingExercise ? "Actualizar" : "Crear")
+                              }
+                            </div>
+                            <div className="text-green-700 text-xs">
+                              {editingExercise ? "Guardar cambios" : "Nuevo ejercicio"}
+                            </div>
+                          </div>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+                </Form>
+              </div>
+            </div>
+          </TabsContent>
+
+          {/* Tab de Crear Rutina */}
+          <TabsContent value="create" className="space-y-0">
+
+            {/* Formulario principal */}
+            <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 overflow-hidden">
+              <div className="p-4 sm:p-6">
+                <Form {...rutinaForm}>
+                  <form onSubmit={rutinaForm.handleSubmit(onSubmitRutina)} className="space-y-6 sm:space-y-8">
+                    {/* Información básica */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Información Básica</h4>
+                        <p className="text-sm text-gray-600">Define los detalles principales de tu rutina</p>
+                      </div>
+
+                      <div className="space-y-4">
+                        <FormField
+                          control={rutinaForm.control}
+                          name="nombre"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Nombre de la rutina</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  placeholder="Ej: Rutina de Fuerza Principiante" 
+                                  {...field} 
+                                  className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <FormField
+                            control={rutinaForm.control}
+                            name="objetivo"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-gray-700 font-medium">Objetivo</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400">
+                                      <SelectValue placeholder="Selecciona un objetivo" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="fuerza">Fuerza</SelectItem>
+                                    <SelectItem value="hipertrofia">Hipertrofia</SelectItem>
+                                    <SelectItem value="resistencia">Resistencia</SelectItem>
+                                    <SelectItem value="perdida_peso">Pérdida de peso</SelectItem>
+                                    <SelectItem value="general">General</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={rutinaForm.control}
+                            name="nivelDificultad"
+                            render={({ field }) => (
+                              <FormItem>
+                                <FormLabel className="text-gray-700 font-medium">Nivel de dificultad</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <FormControl>
+                                    <SelectTrigger className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400">
+                                      <SelectValue placeholder="Selecciona nivel" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    <SelectItem value="principiante">Principiante</SelectItem>
+                                    <SelectItem value="intermedio">Intermedio</SelectItem>
+                                    <SelectItem value="avanzado">Avanzado</SelectItem>
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </div>
+
+                        <FormField
+                          control={rutinaForm.control}
+                          name="tiempoEstimado"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-gray-700 font-medium">Tiempo estimado por sesión (minutos)</FormLabel>
+                              <FormControl>
+                                <Input 
+                                  type="number" 
+                                  min="15" 
+                                  max="120" 
+                                  placeholder="45" 
+                                  {...field}
+                                  onChange={(e) => field.onChange(Number(e.target.value))}
+                                  className="h-12 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Configuración del plan */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Configuración del Plan</h4>
+                        <p className="text-sm text-gray-600">Establece la duración y días de entrenamiento</p>
+                      </div>
+
+                      <FormField
+                        control={rutinaForm.control}
+                        name="duracionDias"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-3">
+                              <Calendar className="h-5 w-5 text-blue-500" />
+                              Duración del Plan
+                            </FormLabel>
+                            <FormControl>
+                              <div className="grid grid-cols-2 gap-3">
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    field.onChange(15);
+                                    rutinaForm.setValue("duracionDias", 15, { 
+                                      shouldValidate: true, 
+                                      shouldDirty: true,
+                                      shouldTouch: true 
+                                    });
+                                    rutinaForm.clearErrors("duracionDias");
+                                    setTimeout(async () => {
+                                      await rutinaForm.trigger("duracionDias");
+                                    }, 100);
+                                  }}
+                                  className={`p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 ${
+                                    field.value === 15
+                                      ? "border-blue-500 bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 shadow-lg scale-105"
+                                      : "border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-md"
+                                  }`}
+                                >
+                                  <div className="text-center">
+                                    <div className="text-2xl sm:text-3xl font-bold mb-1">15</div>
+                                    <div className="text-sm sm:text-base font-semibold mb-1">días</div>
+                                    <div className="text-xs sm:text-sm opacity-75">2 semanas + 1</div>
+                                  </div>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    field.onChange(30);
+                                    rutinaForm.setValue("duracionDias", 30, { 
+                                      shouldValidate: true, 
+                                      shouldDirty: true,
+                                      shouldTouch: true 
+                                    });
+                                    rutinaForm.clearErrors("duracionDias");
+                                    setTimeout(async () => {
+                                      await rutinaForm.trigger("duracionDias");
+                                    }, 100);
+                                  }}
+                                  className={`p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 ${
+                                    field.value === 30
+                                      ? "border-blue-500 bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 shadow-lg scale-105"
+                                      : "border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-md"
+                                  }`}
+                                >
+                                  <div className="text-center">
+                                    <div className="text-2xl sm:text-3xl font-bold mb-1">30</div>
+                                    <div className="text-sm sm:text-base font-semibold mb-1">días</div>
+                                    <div className="text-xs sm:text-sm opacity-75">4 semanas</div>
+                                  </div>
+                                </button>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={rutinaForm.control}
+                        name="diasPorSemana"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="flex items-center gap-2 text-gray-700 font-medium mb-4">
+                              <Calendar className="h-5 w-5 text-green-500" />
+                              Días de Entrenamiento
+                            </FormLabel>
+                            <FormControl>
+                              <div className="space-y-4">
+                                <div className="grid grid-cols-7 gap-2">
+                                  {[
+                                    { id: 1, nombre: "Lun", full: "Lunes" },
+                                    { id: 2, nombre: "Mar", full: "Martes" },
+                                    { id: 3, nombre: "Mié", full: "Miércoles" },
+                                    { id: 4, nombre: "Jue", full: "Jueves" },
+                                    { id: 5, nombre: "Vie", full: "Viernes" },
+                                    { id: 6, nombre: "Sáb", full: "Sábado" },
+                                    { id: 7, nombre: "Dom", full: "Domingo" }
+                                  ].map((dia) => {
+                                    const isSelected = selectedTrainingDays.includes(dia.id);
+                                    return (
+                                      <button
+                                        key={dia.id}
+                                        type="button"
+                                        onClick={() => toggleTrainingDay(dia.id)}
+                                        className={`p-3 sm:p-4 rounded-xl border-2 transition-all duration-300 text-center ${
+                                          isSelected
+                                            ? "border-green-500 bg-gradient-to-br from-green-50 to-emerald-50 text-green-700 shadow-lg scale-105"
+                                            : "border-gray-200 bg-white text-gray-700 hover:border-green-300 hover:shadow-md"
+                                        }`}
+                                      >
+                                        <div className="text-sm font-bold">{dia.nombre}</div>
+                                        <div className="text-xs mt-1 opacity-75 hidden sm:block">{dia.full}</div>
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                                <div className="text-center p-3 bg-gray-50 rounded-xl">
+                                  {selectedTrainingDays.length > 0 ? (
+                                    <span className="font-medium text-green-700">
+                                      ✓ {selectedTrainingDays.length} días seleccionados para entrenamiento
+                                    </span>
+                                  ) : (
+                                    <span className="text-gray-600">Selecciona los días de entrenamiento</span>
+                                  )}
+                                </div>
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {/* Información sobre la duplicación del plan */}
+                      {selectedTrainingDays.length > 0 && rutinaForm.watch("duracionDias") && (
+                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-4 sm:p-6">
+                          <div className="flex items-start gap-4">
+                            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                              <Calendar className="w-5 h-5 text-white" />
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-bold text-blue-900 mb-2">
+                                Cómo funciona tu plan de {rutinaForm.watch("duracionDias")} días
+                              </h4>
+                              <div className="text-sm text-blue-800 space-y-2">
+                                <p>
+                                  • Crea ejercicios para cada día seleccionado ({selectedTrainingDays.map(d => getDayName(d)).join(", ")})
+                                </p>
+                                <p>
+                                  • Tu plan semanal se duplicará automáticamente para completar los {rutinaForm.watch("duracionDias")} días
+                                </p>
+                                {rutinaForm.watch("duracionDias") === 15 && (
+                                  <p className="font-semibold bg-blue-100 rounded-lg p-2">
+                                    → Plan de 15 días: 2 semanas completas + 1 día adicional
+                                  </p>
+                                )}
+                                {rutinaForm.watch("duracionDias") === 30 && (
+                                  <p className="font-semibold bg-blue-100 rounded-lg p-2">
+                                    → Plan de 30 días: 4 semanas completas con repetición del patrón semanal
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Descripción y notas */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1">Descripción y Notas</h4>
+                        <p className="text-sm text-gray-600">Agrega información adicional sobre la rutina</p>
+                      </div>
+
+                      <FormField
+                        control={rutinaForm.control}
+                        name="descripcion"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-medium">Descripción</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Describe los objetivos y características de esta rutina..." 
+                                {...field} 
+                                className="min-h-24 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={rutinaForm.control}
+                        name="notasAdicionales"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-gray-700 font-medium">Notas adicionales</FormLabel>
+                            <FormControl>
+                              <Textarea 
+                                placeholder="Notas sobre calentamiento, enfriamiento, consejos..." 
+                                {...field}
+                                className="min-h-24 rounded-xl border-2 border-gray-200 focus:border-blue-400 transition-colors"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    {/* Calendario de ejercicios */}
+                    <div className="space-y-6">
+                      <div className="border-b border-gray-100 pb-4">
+                        <h4 className="text-lg font-semibold text-gray-900 mb-1 flex items-center gap-2">
+                          <Dumbbell className="w-5 h-5 text-purple-500" />
+                          Ejercicios por día
+                        </h4>
+                        <p className="text-sm text-gray-600">Configura los ejercicios para cada día de entrenamiento</p>
+                      </div>
+                      
+                      {selectedTrainingDays.length === 0 ? (
+                        <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-blue-50/30 rounded-2xl border border-gray-200">
+                          <Calendar className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                          <h4 className="text-lg font-semibold text-gray-900 mb-2">Selecciona días de entrenamiento</h4>
+                          <p className="text-gray-600">Primero selecciona los días de entrenamiento arriba para poder agregar ejercicios</p>
+                        </div>
+                      ) : (
+                        <>
+                          {/* Vista de calendario optimizada para móviles */}
+                          <div className="bg-white border-2 border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                            {/* Encabezados de días */}
+                            <div className="grid grid-cols-7 bg-gradient-to-r from-gray-50 to-blue-50 border-b-2">
+                              {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day, index) => (
+                                <div key={day} className="p-1.5 sm:p-3 text-center text-xs sm:text-sm font-bold text-gray-700 border-r last:border-r-0 min-h-8">
+                                  {day}
+                                </div>
+                              ))}
+                            </div>
+                            
+                            {/* Días del calendario - Optimizado para móviles */}
+                            <div className="grid grid-cols-7 gap-0.5 sm:gap-2 p-1 sm:p-2">
+                              {[1, 2, 3, 4, 5, 6, 7].map((dayId) => {
+                                const dayName = getDayName(dayId);
+                                const isTrainingDay = selectedTrainingDays.includes(dayId);
+                                const isSelectedDay = selectedDay === dayId;
+                                const dayExerciseCount = dayExercises.filter(e => e.dia === dayId).length;
+                                
+                                return (
+                                  <button
+                                    key={dayId}
+                                    className={`h-16 sm:h-24 p-1 sm:p-2 rounded-md sm:rounded-lg border transition-all duration-200 text-center hover:shadow-md flex flex-col justify-between relative overflow-hidden ${
+                                      !isTrainingDay 
+                                        ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-50'
+                                        : isSelectedDay 
+                                          ? 'border-blue-500 bg-blue-100 shadow-lg ring-1 ring-blue-200' 
+                                          : 'border-green-400 bg-green-50 hover:border-green-500 hover:bg-green-100'
+                                    }`}
+                                    onClick={() => {
+                                      if (isTrainingDay) {
+                                        setSelectedDay(dayId);
+                                      }
+                                    }}
+                                    disabled={!isTrainingDay}
+                                  >
+                                    {/* Número del día y nombre */}
+                                    <div className="flex flex-col items-center">
+                                      <span className={`text-xs sm:text-sm font-bold leading-none ${
+                                        isSelectedDay 
+                                          ? 'text-blue-700' 
+                                          : isTrainingDay 
+                                            ? 'text-green-700' 
+                                            : 'text-gray-500'
+                                      }`}>
+                                        {dayId}
+                                      </span>
+                                      <span className="text-xs text-gray-500 font-medium hidden sm:block">
+                                        {dayName.slice(0, 3)}
+                                      </span>
+                                    </div>
+                                    
+                                    {/* Estado del entrenamiento - Compacto para móvil */}
+                                    <div className="flex-1 flex flex-col justify-center min-h-0">
+                                      {isTrainingDay ? (
+                                        dayExerciseCount > 0 ? (
+                                          <div className="text-center">
+                                            <div className="text-xs font-bold text-gray-800 leading-tight">
+                                              {dayExerciseCount}
+                                            </div>
+                                            <div className="text-xs text-gray-600 leading-tight hidden sm:block">
+                                              ejercicio{dayExerciseCount !== 1 ? 's' : ''}
+                                            </div>
+                                            {/* Indicador visual simple */}
+                                            <div className="w-2 h-2 sm:w-full sm:h-1 bg-green-500 rounded-full sm:rounded mx-auto mt-1" />
+                                          </div>
+                                        ) : (
+                                          <div className="text-center">
+                                            <div className="text-xs text-gray-600 leading-tight">
+                                              <span className="hidden sm:inline">Sin</span>
+                                            </div>
+                                            <div className="text-xs text-gray-500 leading-tight hidden sm:block">
+                                              ejercicios
+                                            </div>
+                                            {/* Indicador simple para móvil */}
+                                            <div className="w-2 h-2 sm:w-full sm:h-1 bg-gray-300 rounded-full sm:rounded mx-auto mt-1" />
+                                          </div>
+                                        )
+                                      ) : (
+                                        <div className="text-center">
+                                          <div className="text-xs text-gray-400 leading-tight">
+                                            <span className="hidden sm:inline">Descanso</span>
+                                          </div>
+                                          <div className="w-2 h-2 sm:w-full sm:h-1 bg-gray-200 rounded-full sm:rounded mx-auto mt-1" />
+                                        </div>
+                                      )}
+                                    </div>
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                          
+                          {/* Leyenda del calendario mejorada */}
+                          <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-sm bg-gradient-to-r from-gray-50 to-blue-50 p-4 rounded-xl border border-gray-200">
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 bg-gradient-to-br from-green-100 to-emerald-100 border-2 border-green-300 rounded"></div>
+                              <span className="text-gray-700 font-medium">Días de entrenamiento</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 bg-gradient-to-br from-blue-100 to-indigo-100 border-2 border-blue-300 rounded"></div>
+                              <span className="text-gray-700 font-medium">Día seleccionado</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-4 h-4 bg-gray-50 border-2 border-gray-200 rounded"></div>
+                              <span className="text-gray-700 font-medium">Días de descanso</span>
+                            </div>
+                          </div>
+
+                          {/* Botón para agregar ejercicios al día seleccionado */}
+                          {selectedTrainingDays.includes(selectedDay) && (
+                            <div className="flex justify-center">
+                              <Button
+                                type="button"
+                                onClick={() => setShowExerciseSelector(true)}
+                                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 px-6 py-3 rounded-xl"
+                              >
+                                <Plus className="w-5 h-5 mr-2" />
+                                Agregar Ejercicio a {getDayName(selectedDay)}
+                              </Button>
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {/* Lista de ejercicios del día mejorada */}
+                      {selectedTrainingDays.length > 0 && (
+                        <div className="space-y-4">
+                          {!selectedTrainingDays.includes(selectedDay) ? (
+                            <div className="text-center py-8 bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl border border-yellow-200">
+                              <Calendar className="mx-auto h-8 w-8 text-yellow-500 mb-3" />
+                              <h4 className="font-semibold text-yellow-800 mb-1">Selecciona un día de entrenamiento</h4>
+                              <p className="text-yellow-700 text-sm">Haz clic en uno de los días marcados en verde arriba</p>
+                            </div>
+                          ) : dayExercises.filter(e => e.dia === selectedDay).length === 0 ? (
+                            <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-blue-50 rounded-2xl border border-gray-200">
+                              <Dumbbell className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                              <h4 className="text-lg font-semibold text-gray-900 mb-2">No hay ejercicios para {getDayName(selectedDay)}</h4>
+                              <p className="text-gray-600 mb-4">Comienza agregando ejercicios para este día</p>
+                              <Button
+                                type="button"
+                                onClick={() => setShowExerciseSelector(true)}
+                                className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
+                              >
+                                <Plus className="w-4 h-4 mr-2" />
+                                Agregar Primer Ejercicio
+                              </Button>
+                            </div>
+                          ) : (
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+                                <h5 className="font-bold text-blue-900">Ejercicios para {getDayName(selectedDay)}</h5>
+                                <Badge className="bg-blue-600 text-white">
+                                  {dayExercises.filter(e => e.dia === selectedDay).length} ejercicios
+                                </Badge>
+                              </div>
+                              
+                              {dayExercises
+                                .filter(e => e.dia === selectedDay)
+                                .map((exercise, index) => {
+                                  const dayExercisesForDay = dayExercises.filter(e => e.dia === selectedDay);
+                                  const isFirst = index === 0;
+                                  const isLast = index === dayExercisesForDay.length - 1;
+                                  
+                                  return (
+                                    <Card key={index} className="border-l-4 border-l-green-500 shadow-md hover:shadow-lg transition-shadow duration-300">
+                                      <CardContent className="p-4">
+                                        <div className="flex items-center gap-4">
+                                          {/* Drag handle y número de orden */}
+                                          <div className="flex flex-col items-center gap-2">
+                                            <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full text-white text-sm font-bold shadow-md">
+                                              {index + 1}
+                                            </div>
+                                            <GripVertical className="w-4 h-4 text-gray-400" />
+                                          </div>
+
+                                          {/* Información del ejercicio */}
+                                          <div className="flex-1">
+                                            <div className="flex items-center gap-2 mb-2">
+                                              <h4 className="font-bold text-gray-900">{exercise.ejercicio?.nombre}</h4>
+                                              <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-300">
+                                                {getDayName(selectedDay)}
+                                              </Badge>
+                                            </div>
+                                            <div className="text-sm text-gray-600 space-y-1">
+                                              <div className="font-medium">
+                                                📊 {exercise.series} series × {exercise.repeticiones} repeticiones
+                                                {exercise.peso && ` • 🏋️ ${exercise.peso} kg`}
+                                                {exercise.descanso && ` • ⏱️ ${exercise.descanso}s descanso`}
+                                              </div>
+                                              {exercise.notas && (
+                                                <div className="text-xs text-gray-500 italic bg-gray-50 p-2 rounded-lg">
+                                                  💡 {exercise.notas}
+                                                </div>
+                                              )}
+                                            </div>
+                                          </div>
+
+                                          {/* Botones de reordenamiento */}
+                                          <div className="flex flex-col gap-1">
+                                            <Button
+                                              type="button"
+                                              variant="outline"
+                                              size="sm"
+                                              onClick={() => moveExerciseUp(index)}
+                                              disabled={isFirst}
+                                              className="h-8 w-8 p-0 border-gray-300 hover:border-blue-400"
+                                            >
+                                              <ChevronUp className="w-4 h-4" />
+                                            </Button>
+                                            <Button
+                                              type="button"
+                                              variant="outline"
+                                              size="sm"
+                                              onClick={() => moveExerciseDown(index)}
+                                              disabled={isLast}
+                                              className="h-8 w-8 p-0 border-gray-300 hover:border-blue-400"
+                                            >
+                                              <ChevronDown className="w-4 h-4" />
+                                            </Button>
+                                          </div>
+
+                                          {/* Botón eliminar */}
+                                          <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => removeExerciseFromDay(index)}
+                                            className="text-red-600 hover:text-red-700 hover:border-red-300 hover:bg-red-50 h-8 w-8 p-0"
+                                          >
+                                            <Trash2 className="w-4 h-4" />
+                                          </Button>
+                                        </div>
+                                      </CardContent>
+                                    </Card>
+                                  );
+                                })
+                              }
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Botones de acción con diseño cuadrado profesional */}
+                    <div className="grid grid-cols-2 gap-4 pt-6 border-t border-gray-200">
+                      {/* Botón Limpiar */}
+                      <button
+                        type="button"
+                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
+                        onClick={() => {
+                          console.log("Limpiando formulario...");
+                          rutinaForm.reset({
+                            nombre: "",
+                            descripcion: "",
+                            objetivo: "general",
+                            nivelDificultad: "principiante",
+                            duracionDias: 15,
+                            diasPorSemana: 0,
+                            tiempoEstimado: 45,
+                            equipoNecesario: [],
+                            notasAdicionales: ""
+                          });
+                          setDayExercises([]);
+                          setSelectedTrainingDays([]);
+                          setSelectedDay(1);
+                          setEditingRoutine(null);
+                        }}
+                        className="h-24 bg-white border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 rounded-2xl transition-all duration-200 flex flex-col items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        <div className="w-10 h-10 bg-gray-500 rounded-2xl flex items-center justify-center">
+                          <X className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="text-center">
+                          <div className="font-semibold text-gray-900 text-sm">
+                            {editingRoutine ? "Cancelar" : "Limpiar"}
+                          </div>
+                          <div className="text-gray-500 text-xs">
+                            {editingRoutine ? "Cancelar edición" : "Borrar campos"}
+                          </div>
+                        </div>
+                      </button>
+
+                      {/* Botón Crear/Actualizar */}
+                      <button
+                        type="submit"
+                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
+                        className="h-24 bg-green-50 border-2 border-green-200 hover:border-green-300 hover:bg-green-100 rounded-2xl transition-all duration-200 flex flex-col items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {(createRutinaMutation.isPending || updateRutinaMutation.isPending) ? (
+                          <div className="flex flex-col items-center gap-2">
+                            <div className="w-10 h-10 bg-green-500 rounded-2xl flex items-center justify-center">
+                              <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
+                            </div>
+                            <div className="text-center">
+                              <div className="font-semibold text-green-700 text-sm">
+                                {editingRoutine ? "Actualizando..." : "Creando..."}
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="w-10 h-10 bg-green-500 rounded-2xl flex items-center justify-center">
+                              {editingRoutine ? (
+                                <Edit className="w-5 h-5 text-white" />
+                              ) : (
+                                <Plus className="w-5 h-5 text-white" />
+                              )}
+                            </div>
+                            <div className="text-center">
+                              <div className="font-semibold text-green-700 text-sm">
+                                {editingRoutine ? "Actualizar" : "Crear"}
+                              </div>
+                              <div className="text-green-600 text-xs">
+                                {editingRoutine ? "Guardar cambios" : "Nueva rutina"}
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </form>
+                </Form>
+              </div>
+            </div>
+          </TabsContent>
+
+
+        </Tabs>
+
+        
+
+        {/* Dialog profesional para vista detallada del ejercicio - Optimizado para móviles */}
+        <Dialog open={showDetailModal} onOpenChange={setShowDetailModal}>
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-4xl sm:max-h-[90vh] sm:w-auto sm:h-auto overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-2xl m-0 sm:m-auto" hideCloseButton={true}>
+            <div className="flex flex-col h-full sm:h-auto sm:max-h-[90vh]">
+              {/* Header profesional con gradiente - Optimizado para móviles */}
+              <div className="bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 text-white relative overflow-hidden flex-shrink-0">
+                {/* Safe area para dispositivos con notch */}
+                <div className="pt-safe sm:pt-0">
+                  <div className="absolute inset-0">
+                    <div className="absolute top-0 right-0 w-24 h-24 sm:w-32 sm:h-32 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl sm:blur-3xl transform translate-x-6 sm:translate-x-8 -translate-y-6 sm:-translate-y-8"></div>
+                    <div className="absolute bottom-0 left-0 w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl sm:blur-2xl transform -translate-x-3 sm:-translate-x-4 translate-y-3 sm:translate-y-4"></div>
+                  </div>
+
+                  <div className="relative z-10 p-4 sm:p-6">
+                    {/* Botón cerrar - Mejor posicionado para móvil */}
+                    <div className="flex justify-between items-center mb-4 sm:mb-4">
+                      <div className="w-10 h-10 sm:hidden"></div> {/* Spacer para centrar en móvil */}
+                      <h1 className="text-lg sm:text-xl font-bold text-white text-center sm:hidden">Vista Previa</h1>
+                      <button
+                        onClick={() => setShowDetailModal(false)}
+                        className="w-10 h-10 sm:w-12 sm:h-12 bg-white/15 hover:bg-white/25 rounded-xl sm:rounded-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 backdrop-blur-sm border border-white/20 touch-manipulation"
+                      >
+                        <X className="w-5 h-5 sm:w-6 sm:h-6 text-white drop-shadow-sm" />
+                      </button>
+                    </div>
+
+                    {/* Header del ejercicio - Responsivo */}
+                    <div className="flex items-start gap-3 sm:gap-4 mb-4 sm:mb-6">
+                      <div className="w-14 h-14 sm:w-20 sm:h-20 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-2xl sm:rounded-3xl flex items-center justify-center text-white font-bold text-lg sm:text-2xl shadow-2xl border border-white/20 flex-shrink-0">
+                        {selectedExercise ? getInitial(selectedExercise.nombre) : "?"}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h2 className="text-lg sm:text-2xl font-bold text-white mb-2 sm:mb-3 leading-tight">
+                          {selectedExercise?.nombre}
+                        </h2>
+                        <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                          <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/20 backdrop-blur-sm text-white rounded-full text-xs font-semibold border border-white/30">
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white/80"></div>
+                            <span className="truncate">{selectedExercise?.categoria}</span>
+                          </div>
+                          <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/20 backdrop-blur-sm text-white rounded-full text-xs font-semibold border border-white/30">
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white/80"></div>
+                            <span className="truncate">{selectedExercise?.nivelDificultad}</span>
+                          </div>
+                          <div className="inline-flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 bg-white/20 backdrop-blur-sm text-white rounded-full text-xs font-semibold border border-white/30">
+                            <div className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-white/80"></div>
+                            <span className="truncate">{selectedExercise?.tipoEjercicio}</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Indicadores de multimedia - Compactos para móvil */}
+                    {(selectedExercise?.videoUrl || selectedExercise?.imagenUrl) && (
+                      <div className="flex items-center gap-3 sm:gap-4 text-white/90">
+                        {selectedExercise?.videoUrl && (
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                              <Video className="w-3 h-3 sm:w-4 sm:h-4" />
+                            </div>
+                            <span className="text-xs sm:text-sm font-medium">Video</span>
+                          </div>
+                        )}
+                        {selectedExercise?.imagenUrl && (
+                          <div className="flex items-center gap-1.5 sm:gap-2">
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                              <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4" />
+                            </div>
+                            <span className="text-xs sm:text-sm font-medium">Imagen</span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Contenido principal con scroll - Optimizado para móviles */}
+              <div className="flex-1 overflow-y-auto bg-gradient-to-br from-gray-50 to-white pb-safe">
+                <div className="grid lg:grid-cols-4 gap-4 sm:gap-6 p-3 sm:p-6">
+                  {/* Contenido principal - Multimedia e información */}
+                  <div className="lg:col-span-3 space-y-4 sm:space-y-6">
+                    {/* Multimedia Section - Optimizada para móviles */}
+                    {(selectedExercise?.videoUrl || selectedExercise?.imagenUrl) && (
+                      <div className="space-y-3 sm:space-y-4">
+                        {selectedExercise?.videoUrl && (
+                          <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                            <div className="bg-gradient-to-r from-purple-50 to-indigo-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                              <div className="flex items-center gap-2 sm:gap-3">
+                                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                                  <Video className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                                </div>
+                                <h3 className="font-bold text-gray-900 text-sm sm:text-base">Video demostrativo</h3>
+                              </div>
+                            </div>
+                            <div className="p-3 sm:p-4">
+                              <div className="relative bg-black rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
+                                <video 
+                                  className="w-full h-auto max-h-48 sm:max-h-80 object-cover"
+                                  src={selectedExercise.videoUrl}
+                                  controls
+                                  preload="metadata"
+                                  poster=""
+                                  playsInline
+                                >
+                                  Tu navegador no soporta video.
+                                </video>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        
+                        {selectedExercise?.imagenUrl && (
+                          <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                            <div className="bg-gradient-to-r from-green-50 to-emerald-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                              <div className="flex items-center gap-2 sm:gap-3">
+                                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                                  <ImageIcon className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                                </div>
+                                <h3 className="font-bold text-gray-900 text-sm sm:text-base">Imagen de referencia</h3>
+                              </div>
+                            </div>
+                            <div className="p-3 sm:p-4">
+                              <div className="relative rounded-lg sm:rounded-xl overflow-hidden shadow-lg">
+                                <img 
+                                  src={selectedExercise.imagenUrl} 
+                                  alt={selectedExercise.nombre}
+                                  className="w-full h-auto max-h-48 sm:max-h-80 object-cover"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Descripción - Optimizada para móviles */}
+                    {selectedExercise?.descripcion && (
+                      <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                        <div className="bg-gradient-to-r from-blue-50 to-cyan-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                          <div className="flex items-center gap-2 sm:gap-3">
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                              <Info className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                            </div>
+                            <h3 className="font-bold text-gray-900 text-sm sm:text-base">Descripción</h3>
+                          </div>
+                        </div>
+                        <div className="p-3 sm:p-4">
+                          <p className="text-gray-700 leading-relaxed text-sm sm:text-base">{selectedExercise.descripcion}</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Detalles del ejercicio - Optimizados para móviles */}
+                    <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden">
+                      <div className="bg-gradient-to-r from-gray-50 to-slate-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-gray-500 to-slate-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                            <Calendar className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                          </div>
+                          <h3 className="font-bold text-gray-900 text-sm sm:text-base">Información adicional</h3>
+                        </div>
+                      </div>
+                      <div className="p-3 sm:p-4">
+                        <div className="grid grid-cols-1 gap-3 sm:gap-4">
+                          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-blue-200/50">
+                            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+                              <div className="w-5 h-5 sm:w-6 sm:h-6 bg-blue-500 rounded-lg flex items-center justify-center">
+                                <Calendar className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                              </div>
+                              <span className="text-xs sm:text-sm font-semibold text-blue-800">Fecha de creación</span>
+                            </div>
+                            <p className="text-blue-700 font-medium text-sm sm:text-base">
+                              {selectedExercise?.createdAt 
+                                ? new Date(selectedExercise.createdAt).toLocaleDateString('es-ES', {
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric'
+                                  })
+                                : "No disponible"
+                              }
+                            </p>
+                          </div>
+                          
+                          <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg sm:rounded-xl p-3 sm:p-4 border border-green-200/50">
+                            <div className="flex items-center gap-2 sm:gap-3 mb-2">
+                              <div className="w-5 h-5 sm:w-6 sm:h-6 bg-green-500 rounded-lg flex items-center justify-center">
+                                <CheckCircle className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-white" />
+                              </div>
+                              <span className="text-xs sm:text-sm font-semibold text-green-800">Estado</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <div className={`w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full ${selectedExercise?.activo ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                              <span className={`font-medium text-sm sm:text-base ${selectedExercise?.activo ? 'text-green-700' : 'text-gray-600'}`}>
+                                {selectedExercise?.activo ? "Activo" : "Inactivo"}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Panel lateral con botones de acción - Ordenados y compactos */}
+                  <div className="lg:col-span-1">
+                    <div className="bg-white rounded-xl sm:rounded-2xl border border-gray-200/50 shadow-lg overflow-hidden sticky top-6">
+                      <div className="bg-gradient-to-r from-orange-50 to-amber-50 px-3 sm:px-4 py-2 sm:py-3 border-b border-gray-200/50">
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-orange-500 to-amber-600 rounded-lg sm:rounded-xl flex items-center justify-center">
+                            <FileText className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                          </div>
+                          <h3 className="font-bold text-gray-900 text-sm sm:text-base">Acciones</h3>
+                        </div>
+                      </div>
+                      <div className="p-3 sm:p-4 space-y-3">
+                        {/* Botones de acción compactos */}
+                        <Button
+                          onClick={() => handleEditExercise(selectedExercise)}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-amber-50 border-2 border-amber-200 hover:border-amber-400 text-amber-700 hover:text-amber-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105"
+                        >
+                          <Edit className="w-4 h-4" />
+                          <span className="font-medium text-sm">Editar Ejercicio</span>
+                        </Button>
+                        
+                        <Button
+                          onClick={() => {
+                            if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                              deleteEjercicioMutation.mutate(selectedExercise.id);
+                              setShowDetailModal(false);
+                            }
+                          }}
+                          className="w-full flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-red-50 border-2 border-red-200 hover:border-red-400 text-red-700 hover:text-red-800 rounded-lg shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-105"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                          <span className="font-medium text-sm">Eliminar</span>
+                        </Button>
+
+                        {/* Instrucciones en el panel lateral */}
+                        {selectedExercise?.instrucciones && (
+                          <div className="mt-4 pt-4 border-t border-gray-200">
+                            <h4 className="font-semibold text-gray-900 text-sm mb-2 flex items-center gap-2">
+                              <FileText className="w-4 h-4 text-orange-600" />
+                              Instrucciones
+                            </h4>
+                            <div className="bg-gradient-to-br from-orange-50/50 to-amber-50/50 rounded-lg p-3 border border-orange-200/30 max-h-64 overflow-y-auto">
+                              <p className="text-gray-700 leading-relaxed whitespace-pre-line text-xs">
+                                {selectedExercise.instrucciones}
+                              </p>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal profesional de selección de ejercicios */}
+        <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-6xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-white border-0 shadow-2xl sm:rounded-2xl overflow-hidden fixed inset-0 sm:relative sm:inset-auto">
+            {/* Header profesional */}
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 border-b">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                    <Dumbbell className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <DialogTitle className="text-xl font-bold text-white">
+                      Seleccionar Ejercicio
+                    </DialogTitle>
+                    <p className="text-blue-100 text-sm">
+                      Elige un ejercicio para {getDayName(selectedDay)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Contenido principal */}
+            <div className="flex-1 flex flex-col overflow-hidden">
+              {/* Barra de búsqueda y filtros */}
+              <div className="p-6 bg-gray-50 border-b space-y-4">
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Input
+                    placeholder="Buscar ejercicios..."
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-10 pr-4 h-12 bg-white border-gray-200 rounded-xl shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  />
+                </div>
+
+                {/* Filtros de categorías con scroll horizontal optimizado */}
+                <div className="relative">
+                  {/* Indicador de scroll izquierdo */}
+                  <div className="absolute left-0 top-0 bottom-0 w-4 bg-gradient-to-r from-gray-50 to-transparent z-10 pointer-events-none"></div>
+                  
+                  {/* Indicador de scroll derecho */}
+                  <div className="absolute right-0 top-0 bottom-0 w-4 bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none"></div>
+                  
+                  {/* Contenedor de scroll horizontal */}
+                  <div className="overflow-x-auto scrollbar-hide pb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <div className="flex gap-2 min-w-max px-4">
+                      <button
+                        onClick={() => setCategoryFilter("all")}
+                        className={`flex items-center gap-2 py-2 px-3 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-fit ${
+                          categoryFilter === "all"
+                            ? "bg-gradient-to-br from-blue-500 to-indigo-600 border-white/30 text-white shadow-lg transform scale-105"
+                            : "bg-white/80 border-gray-200/60 text-gray-700 hover:bg-white hover:border-gray-300/80 shadow-sm hover:shadow-md"
+                        }`}
+                      >
+                        <div
+                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 flex-shrink-0 ${
+                            categoryFilter === "all"
+                              ? "bg-white/25 text-white shadow-md"
+                              : "bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm"
+                          }`}
+                        >
+                          T
+                        </div>
+                        <span className={`text-xs font-bold leading-tight whitespace-nowrap ${
+                          categoryFilter === "all" ? "text-white" : "text-gray-700"
+                        }`}>
+                          TODOS
+                        </span>
+                      </button>
+                      {[
+                        { id: "pecho", label: "PECHO", initial: "P", gradient: "from-red-400 to-red-600" },
+                        { id: "espalda", label: "ESPALDA", initial: "E", gradient: "from-green-400 to-green-600" },
+                        { id: "hombros", label: "HOMBROS", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
+                        { id: "biceps", label: "BÍCEPS", initial: "B", gradient: "from-blue-400 to-blue-600" },
+                        { id: "triceps", label: "TRÍCEPS", initial: "T", gradient: "from-purple-400 to-purple-600" },
+                        { id: "cuadriceps", label: "CUÁDRI", initial: "C", gradient: "from-orange-400 to-orange-600" },
+                        { id: "gluteos", label: "GLÚTEOS", initial: "G", gradient: "from-teal-400 to-teal-600" },
+                        { id: "cardio", label: "CARDIO", initial: "C", gradient: "from-rose-400 to-rose-600" }
+                      ].map((categoria) => {
+                        const isSelected = categoryFilter === categoria.id;
+                        return (
+                          <button
+                            key={categoria.id}
+                            onClick={() => setCategoryFilter(categoria.id)}
+                            className={`flex items-center gap-2 py-2 px-3 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-fit ${
+                              isSelected
+                                ? `bg-gradient-to-br ${categoria.gradient} border-white/30 text-white shadow-lg transform scale-105`
+                                : "bg-white/80 border-gray-200/60 text-gray-700 hover:bg-white hover:border-gray-300/80 shadow-sm hover:shadow-md"
+                            }`}
+                          >
+                            <div
+                              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 flex-shrink-0 ${
+                                isSelected
+                                  ? "bg-white/25 text-white shadow-md"
+                                  : `bg-gradient-to-br ${categoria.gradient} text-white shadow-sm`
+                              }`}
+                            >
+                              {categoria.initial}
+                            </div>
+                            <span className={`text-xs font-bold leading-tight whitespace-nowrap ${
+                              isSelected ? "text-white" : "text-gray-700"
+                            }`}>
+                              {categoria.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Indicador visual de scroll */}
+                <div className="text-center mt-2">
+                  <p className="text-xs text-gray-500 flex items-center justify-center gap-1">
+                    <ChevronLeft className="w-3 h-3" />
+                    <span>Desliza para ver más categorías</span>
+                    <ChevronRight className="w-3 h-3" />
+                  </p>
+                </div>
+              </div>
+
+              {/* Lista de ejercicios */}
+              <div className="flex-1 overflow-y-auto p-6">
+                {ejerciciosLoading ? (
+                  <div className="flex items-center justify-center h-64">
+                    <div className="text-center">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                      <p className="text-gray-600">Cargando ejercicios...</p>
+                    </div>
+                  </div>
+                ) : filteredEjercicios.length === 0 ? (
+                  <div className="flex items-center justify-center h-64">
+                    <div className="text-center">
+                      <Dumbbell className="mx-auto h-12 w-12 text-gray-400 mb-4" />
+                      <h3 className="text-lg font-medium text-gray-900 mb-2">No hay ejercicios</h3>
+                      <p className="text-gray-500">
+                        {searchTerm ? "No se encontraron ejercicios con ese término" : "Crea tu primer ejercicio para comenzar"}
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="grid gap-4">
+                    {filteredEjercicios.map((ejercicio: Exercise) => (
+                      <Card
+                        key={ejercicio.id}
+                        className="p-4 hover:shadow-md transition-shadow cursor-pointer border border-gray-200 rounded-xl"
+                        onClick={() => addExerciseToDay(ejercicio)}
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-sm">
+                            {ejercicio.nombre.charAt(0).toUpperCase()}
+                          </div>
+                          
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between mb-2">
+                              <h3 className="text-lg font-semibold text-gray-900">
+                                {ejercicio.nombre}
+                              </h3>
+                              {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
+                                <div className="flex items-center gap-1">
+                                  {ejercicio.videoUrl && <Video className="w-4 h-4 text-blue-600" />}
+                                  {ejercicio.imagenUrl && <ImageIcon className="w-4 h-4 text-green-600" />}
+                                </div>
+                              )}
+                            </div>
+                            
+                            {ejercicio.descripcion && (
+                              <p className="text-gray-600 text-sm mb-3 line-clamp-2">
+                                {ejercicio.descripcion}
+                              </p>
+                            )}
+                            
+                            <div className="flex flex-wrap gap-2">
+                              <Badge variant="secondary" className="capitalize">
+                                {ejercicio.categoria}
+                              </Badge>
+                              <Badge variant="outline" className="capitalize">
+                                {ejercicio.tipoEjercicio}
+                              </Badge>
+                              <Badge className={getDifficultyColor(ejercicio.nivelDificultad)}>
+                                {ejercicio.nivelDificultad}
+                              </Badge>
+                            </div>
+                          </div>
+                        </div>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Footer con botones de acción */}
+              <div className="p-6 bg-gray-50 border-t">
+                <div className="flex gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowExerciseSelector(false)}
+                    className="flex-1"
+                  >
+                    Cancelar
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog para calendario de rutina */}
+        <Dialog open={showCalendarDialog} onOpenChange={setShowCalendarDialog}>
+          <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Vista Semanal: {selectedRoutine?.nombre}</DialogTitle>
+            </DialogHeader>
+            
+            {selectedRoutine && <RoutineCalendarView selectedRoutine={selectedRoutine} />}
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog profesional para asignación de rutinas */}
+        <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-4xl sm:h-auto sm:max-h-[95vh] overflow-hidden p-0 gap-0 border-0 shadow-2xl rounded-none sm:rounded-2xl m-0" hideCloseButton={true}>
+            <ProfessionalRoutineAssignmentModal 
+              selectedRoutine={selectedRoutine}
+              usuarios={(usuarios as any[]) || []}
+              asignaciones={(asignaciones as any[]) || []}
+              selectedUsers={selectedUsers}
+              setSelectedUsers={setSelectedUsers}
+              onClose={() => {
+                setShowAssignDialog(false);
+                setSelectedUsers([]);
+                setSelectedRoutine(null);
+              }}
+              onAssign={async (userIds) => {
+                if (!selectedRoutine) return;
+                
+                await assignRutinaMutation.mutateAsync({
+                  rutinaId: selectedRoutine.id,
+                  usuarioIds: userIds
+                });
+              }}
+              onUnassign={async (userIds) => {
+                await unassignRutinaMutation.mutateAsync(userIds);
+              }}
+            />
+          </DialogContent>
+        </Dialog>
+
+        {/* Dialog para crear nueva asignación */}
+        <Dialog open={showAssignmentDialog} onOpenChange={setShowAssignmentDialog}>
+          <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Nueva Asignación de Rutina</DialogTitle>
+            </DialogHeader>
+            
+            <div className="space-y-6">
+              {/* Seleccionar rutina */}
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-gray-900">1. Selecciona una rutina</h3>
+                <div className="grid gap-3 max-h-64 overflow-y-auto">
+                  {rutinasLoading ? (
+                    <div className="text-center py-8">
+                      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
+                      <p className="text-gray-600 mt-2">Cargando rutinas...</p>
+                    </div>
+                  ) : (rutinas as Routine[]).length === 0 ? (
+                    <div className="text-center py-8">
+                      <Dumbbell className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+                      <p className="text-gray-600">No hay rutinas disponibles</p>
+                    </div>
+                  ) : (
+                    (rutinas as Routine[]).map((rutina: Routine) => {
+                      const is15Days = rutina.duracionDias === 15;
+                      const is30Days = rutina.duracionDias === 30;
+                      
+                      return (
+                        <Card 
+                          key={rutina.id} 
+                          className={`routine-card-mobile overflow-hidden border shadow-sm hover:shadow-md transition-all duration-200 bg-white cursor-pointer ${
+                            selectedRoutine?.id === rutina.id ? 'ring-2 ring-blue-500' : ''
+                          }`}
+                          onClick={() => setSelectedRoutine(rutina)}
+                        >
+                          {/* Header con gradiente diferenciado según duración */}
+                          <div className={`${is15Days ? 'routine-card-header-15' : is30Days ? 'routine-card-header-30' : 'bg-gradient-to-r from-purple-500 to-teal-400'} p-4 text-white`}>
+                            <div className="flex items-center justify-between">
+                              <div className="flex-1">
+                                <h3 className="font-bold text-lg mb-1 leading-tight">{rutina.nombre}</h3>
+                                <div className="flex items-center gap-2 text-white/90 text-sm">
+                                  <Activity className="w-4 h-4" />
+                                  <span>{is30Days ? "Programa Mensual Completo" : is15Days ? "Programa Quincenal" : "Programa Personalizado"}</span>
+                                </div>
+                              </div>
+                              <div className="flex flex-col items-center">
+                                <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                                  <span className="text-2xl font-bold text-white">{rutina.duracionDias}</span>
+                                </div>
+                                <div className="text-white/80 text-xs mt-1">días</div>
+                              </div>
+                            </div>
+
+                            {/* Grid de estadísticas */}
+                            <div className="grid grid-cols-4 gap-2 mt-4">
+                              <div className="bg-white/10 rounded-xl p-2 text-center backdrop-blur-sm">
+                                <div className="text-lg font-bold text-white">{rutina.tiempoEstimado || 45}</div>
+                                <div className="text-white/80 text-xs">min/día</div>
+                              </div>
+                              <div className="bg-white/10 rounded-xl p-2 text-center backdrop-blur-sm">
+                                <div className="text-lg font-bold text-white">{rutina.diasPorSemana || 0}</div>
+                                <div className="text-white/80 text-xs">días/sem</div>
+                              </div>
+                              <div className="bg-white/10 rounded-xl p-2 text-center backdrop-blur-sm">
+                                <div className="text-lg font-bold text-white capitalize">{rutina.objetivo?.charAt(0)}</div>
+                                <div className="text-white/80 text-xs">objetivo</div>
+                              </div>
+                              <div className="bg-white/10 rounded-xl p-2 text-center backdrop-blur-sm">
+                                <div className="text-lg font-bold text-white capitalize">{rutina.nivelDificultad?.charAt(0)}</div>
+                                <div className="text-white/80 text-xs">nivel</div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Contenido principal */}
+                          <div className="p-4">
+                            <p className="text-gray-600 text-sm leading-relaxed mb-4 line-clamp-2">
+                              {rutina.descripcion || "Rutina de entrenamiento personalizada"}
+                            </p>
+
+                            {/* Badges informativos */}
+                            <div className="flex flex-wrap gap-2 mb-4">
+                              <Badge className={`text-xs ${getObjectiveColor(rutina.objetivo)} border-0`}>
+                                {rutina.objetivo}
+                              </Badge>
+                              <Badge className={`text-xs ${getDifficultyColor(rutina.nivelDificultad)} border-0`}>
+                                {rutina.nivelDificultad}
+                              </Badge>
+                              {rutina.equipoNecesario && rutina.equipoNecesario.length > 0 && (
+                                <Badge variant="outline" className="text-xs">
+                                  <Dumbbell className="w-3 h-3 mr-1" />
+                                  Equipo req.
+                                </Badge>
+                              )}
+                            </div>
+
+                            {/* Botones de acción */}
+                            <div className="grid grid-cols-4 gap-2">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  // Implementar vista calendario
+                                }}
+                                className="flex flex-col items-center gap-1 p-2 rounded-lg border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all duration-200"
+                              >
+                                <Calendar className="w-4 h-4 text-gray-600" />
+                                <span className="text-xs font-medium text-gray-700">Calendario</span>
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedRoutine(rutina);
+                                  setShowAssignmentDialog(true);
+                                }}
+                                className="flex flex-col items-center gap-1 p-2 rounded-lg border-2 border-gray-200 hover:border-green-300 hover:bg-green-50 transition-all duration-200"
+                              >
+                                <Users className="w-4 h-4 text-gray-600" />
+                                <span className="text-xs font-medium text-gray-700">Asignar</span>
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  editRutina(rutina);
+                                }}
+                                className="flex flex-col items-center gap-1 p-2 rounded-lg border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all duration-200"
+                              >
+                                <Edit className="w-4 h-4 text-gray-600" />
+                                <span className="text-xs font-medium text-gray-700">Editar</span>
+                              </button>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (confirm("¿Estás seguro de que quieres eliminar esta rutina?")) {
+                                    deleteRutinaMutation.mutate(rutina.id);
+                                  }
+                                }}
+                                className="flex flex-col items-center gap-1 p-2 rounded-lg border-2 border-red-200 hover:border-red-300 hover:bg-red-50 transition-all duration-200"
+                              >
+                                <Trash2 className="w-4 h-4 text-red-600" />
+                                <span className="text-xs font-medium text-red-700">Eliminar</span>
+                              </button>
+                            </div>
+                          </div>
+                        </Card>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+
+              {/* Seleccionar usuarios */}
+              {selectedRoutine && (
+                <div className="space-y-4">
+                  <h3 className="text-lg font-semibold text-gray-900">2. Selecciona usuarios</h3>
+                  <div className="grid gap-3 max-h-64 overflow-y-auto">
+                    {usuariosLoading ? (
+                      <div className="text-center py-8">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+                        <p className="text-gray-600 mt-2">Cargando usuarios...</p>
+                      </div>
+                    ) : (usuarios as any[]).filter((u: any) => u.rol === "usuario").length === 0 ? (
+                      <div className="text-center py-8">
+                        <User className="mx-auto h-8 w-8 text-gray-400 mb-2" />
+                        <p className="text-gray-600">No hay usuarios disponibles</p>
+                      </div>
+                    ) : (
+                      (usuarios as any[])
+                        .filter((u: any) => u.rol === "usuario")
+                        .map((usuario: any) => (
+                          <Card key={usuario.id} className="p-4">
+                            <div className="flex items-center gap-4">
+                              <Checkbox
+                                checked={selectedUsers.includes(usuario.id)}
+                                onCheckedChange={(checked) => {
+                                  if (checked) {
+                                    setSelectedUsers([...selectedUsers, usuario.id]);
+                                  } else {
+                                    setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
+                                  }
+                                }}
+                              />
+                              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center text-white font-bold">
+                                {usuario.nombre.charAt(0).toUpperCase()}
+                              </div>
+                              <div className="flex-1">
+                                <h4 className="font-medium">{usuario.nombre}</h4>
+                                <p className="text-sm text-gray-600">{usuario.email}</p>
+                              </div>
+                            </div>
+                          </Card>
+                        ))
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Botones de acción */}
+              <div className="flex gap-3 pt-4 border-t">
+                <Button
+                  onClick={() => {
+                    if (selectedRoutine && selectedUsers.length > 0) {
+                      assignRutinaMutation.mutate({
+                        rutinaId: selectedRoutine.id,
+                        usuarioIds: selectedUsers
+                      });
+                    }
+                  }}
+                  disabled={!selectedRoutine || selectedUsers.length === 0 || assignRutinaMutation.isPending}
+                  className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700"
+                >
+                  {assignRutinaMutation.isPending ? (
+                    <div className="flex items-center gap-2">
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                      Asignando...
+                    </div>
+                  ) : (
+                    <>
+                      <CheckCircle2 className="w-4 h-4 mr-2" />
+                      Asignar rutina a {selectedUsers.length} usuarios
+                    </>
+                  )}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowAssignmentDialog(false);
+                    setSelectedUsers([]);
+                    setSelectedRoutine(null);
+                  }}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal profesional de configuración de ejercicio */}
+        <Dialog open={showExerciseConfigDialog} onOpenChange={setShowExerciseConfigDialog}>
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-3xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-white border-0 shadow-2xl sm:rounded-2xl overflow-hidden fixed inset-0 sm:relative sm:inset-auto">
+            {/* Header profesional */}
+            <div className="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-5 border-b">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-4">
+                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                    <Target className="w-6 h-6 text-white" />
+                  </div>
+                  <div>
+                    <DialogTitle className="text-xl font-bold text-white">
+                      Configurar Ejercicio
+                    </DialogTitle>
+                    <div className="flex items-center gap-2">
+                      <p className="text-green-100 font-medium">
+                        {selectedExerciseForConfig?.nombre}
+                      </p>
+                      <span className="text-green-200">•</span>
+                      <p className="text-green-200 text-sm">
+                        {getDayName(selectedDay)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Contenido principal */}
+            <div className="flex-1 flex flex-col overflow-hidden">
+              <Form {...exerciseConfigForm}>
+                <form onSubmit={exerciseConfigForm.handleSubmit(confirmExerciseConfig)} className="flex-1 flex flex-col">
+                  {/* Contenido del formulario */}
+                  <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                    {/* Información del ejercicio */}
+                    {selectedExerciseForConfig && (
+                      <div className="bg-gray-50 rounded-xl p-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold">
+                            {selectedExerciseForConfig.nombre.charAt(0).toUpperCase()}
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900">{selectedExerciseForConfig.nombre}</h3>
+                            <p className="text-sm text-gray-600 capitalize">
+                              {selectedExerciseForConfig.categoria} • {selectedExerciseForConfig.tipoEjercicio}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Configuración principal */}
+                    <div className="space-y-4">
+                      <h3 className="text-lg font-semibold text-gray-900">Configuración del Ejercicio</h3>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={exerciseConfigForm.control}
+                          name="series"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-gray-700">Series</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  max="10"
+                                  {...field}
+                                  onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                  className="h-12 bg-white border-gray-200 rounded-xl"
+                                  placeholder="3"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={exerciseConfigForm.control}
+                          name="repeticiones"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-gray-700">Repeticiones</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  className="h-12 bg-white border-gray-200 rounded-xl"
+                                  placeholder="12, 10-15, MAX"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <FormField
+                          control={exerciseConfigForm.control}
+                          name="peso"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-gray-700">Peso/Resistencia</FormLabel>
+                              <FormControl>
+                                <Input
+                                  {...field}
+                                  className="h-12 bg-white border-gray-200 rounded-xl"
+                                  placeholder="60kg, corporal"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={exerciseConfigForm.control}
+                          name="descanso"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-gray-700">Descanso (segundos)</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  min="15"
+                                  max="300"
+                                  {...field}
+                                  onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                  className="h-12 bg-white border-gray-200 rounded-xl"
+                                  placeholder="60"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      <FormField
+                        control={exerciseConfigForm.control}
+                        name="notas"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="text-sm font-medium text-gray-700">Notas e Instrucciones</FormLabel>
+                            <FormControl>
+                              <Textarea
+                                {...field}
+                                className="bg-white border-gray-200 rounded-xl resize-none"
+                                rows={4}
+                                placeholder="Instrucciones especiales, técnica, progresiones..."
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Footer con botones de acción */}
+                  <div className="p-6 bg-gray-50 border-t">
+                    <div className="flex gap-3">
+                      <Button
+                        type="submit"
+                        className="flex-1 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white"
+                      >
+                        <CheckCircle2 className="w-4 h-4 mr-2" />
+                        Confirmar Configuración
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => {
+                          setShowExerciseConfigDialog(false);
+                          setSelectedExerciseForConfig(null);
+                        }}
+                        className="flex-1"
+                      >
+                        Cancelar
+                      </Button>
+                    </div>
+                  </div>
+                </form>
+              </Form>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal de opciones de ejercicio - Pantalla completa para móvil */}
+        <Dialog open={showExerciseActionsModal} onOpenChange={setShowExerciseActionsModal}>
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:w-[95vw] sm:max-w-sm sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-black/95 backdrop-blur-md sm:rounded-2xl shadow-2xl border-0 sm:border border-gray-800 fixed inset-0 sm:relative sm:inset-auto overflow-hidden">
+            {/* Header optimizado para móvil con espacio superior */}
+            <div className="pt-safe-area-inset-top px-4 py-6 sm:py-3 border-b border-gray-800">
+              <div className="flex items-center justify-between">
+                <h3 className="text-white font-semibold text-lg sm:text-base">
+                  Opciones
+                </h3>
+                <button
+                  onClick={() => setShowExerciseActionsModal(false)}
+                  className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center text-gray-400 hover:text-white transition-colors rounded-full hover:bg-gray-800"
+                >
+                  <X className="w-5 h-5 sm:w-4 sm:h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Contenido centrado verticalmente en móvil */}
+            <div className="flex-1 flex items-center justify-center p-6 sm:p-4">
+              <div className="w-full max-w-md">
+                <div className="flex flex-col sm:flex-row gap-4 sm:gap-3">
+                  {/* Editar - Botón optimizado para pantalla completa */}
+                  <button
+                    onClick={() => {
+                      setShowExerciseActionsModal(false);
+                      handleEditExercise(selectedExercise);
+                    }}
+                    className="flex flex-col items-center gap-4 sm:gap-2 p-8 sm:p-3 rounded-2xl sm:rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/50 hover:border-blue-500 transition-all duration-200 group active:scale-95 touch-manipulation"
+                  >
+                    <div className="w-16 h-16 sm:w-10 sm:h-10 bg-blue-600 rounded-2xl sm:rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors shadow-lg">
+                      <Edit className="w-8 h-8 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <div className="text-center">
+                      <div className="font-semibold text-white text-lg sm:text-sm">Editar</div>
+                      <div className="text-gray-400 text-sm sm:text-xs mt-1">Modificar ejercicio</div>
+                    </div>
+                  </button>
+
+                  {/* Eliminar - Botón optimizado para pantalla completa */}
+                  <button
+                    onClick={() => {
+                      setShowExerciseActionsModal(false);
+                      if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                        deleteEjercicioMutation.mutate(selectedExercise.id);
+                      }
+                    }}
+                    className="flex flex-col items-center gap-4 sm:gap-2 p-8 sm:p-3 rounded-2xl sm:rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-500 transition-all duration-200 group active:scale-95 touch-manipulation"
+                  >
+                    <div className="w-16 h-16 sm:w-10 sm:h-10 bg-red-600 rounded-2xl sm:rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors shadow-lg">
+                      <Trash2 className="w-8 h-8 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <div className="text-center">
+                      <div className="font-semibold text-white text-lg sm:text-sm">Eliminar</div>
+                      <div className="text-gray-400 text-sm sm:text-xs mt-1">Eliminar permanentemente</div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Área inferior para gestos de cierre en móvil */}
+            <div className="sm:hidden h-16 flex items-center justify-center">
+              <div className="w-12 h-1 bg-gray-600 rounded-full"></div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </main>
+
+      <TrainerBottomNavigation currentPath="/trainer/routines" />
+    </div>
+  );
+}
