@@ -2449,154 +2449,208 @@ export default function TrainerRoutines() {
               </div>
             </div>
 
-            {/* Lista de rutinas */}
-            <div className="grid gap-4">
+            {/* Lista de rutinas con diseño profesional */}
+            <div className="space-y-4">
               {rutinasLoading ? (
-                <div className="text-center py-8">
-                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto"></div>
-                  <p className="text-gray-600 mt-2">Cargando rutinas...</p>
+                <div className="flex flex-col items-center justify-center py-16 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl border border-blue-100/50">
+                  <div className="relative">
+                    <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-200"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent absolute top-0 left-0 animate-pulse"></div>
+                  </div>
+                  <p className="text-gray-600 mt-4 font-medium">Cargando rutinas...</p>
+                  <p className="text-gray-400 text-sm mt-1">Preparando tus entrenamientos</p>
                 </div>
               ) : filteredRutinas.length === 0 ? (
-                <Card className="text-center py-12">
-                  <CardContent>
-                    <Dumbbell className="mx-auto h-12 w-12 text-gray-400 mb-4" />
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">No hay rutinas</h3>
-                    <p className="text-gray-600 mb-4">
+                <div className="bg-gradient-to-br from-white via-gray-50 to-blue-50/30 rounded-2xl border border-gray-200/50 shadow-lg">
+                  <div className="text-center py-16 px-8">
+                    <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-blue-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                      <Dumbbell className="h-10 w-10 text-blue-500" />
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">
                       {searchTerm || filterObjective !== "all" 
-                        ? "No se encontraron rutinas con los filtros aplicados"
-                        : "Crea tu primera rutina de entrenamiento"
+                        ? "No se encontraron rutinas" 
+                        : "Tu biblioteca de rutinas está vacía"
+                      }
+                    </h3>
+                    <p className="text-gray-600 mb-6 max-w-md mx-auto leading-relaxed">
+                      {searchTerm || filterObjective !== "all" 
+                        ? "Prueba ajustando los filtros de búsqueda para encontrar lo que necesitas"
+                        : "Comienza creando tu primera rutina personalizada para tus clientes"
                       }
                     </p>
-                    <Button onClick={() => setActiveTab('create')} className="bg-blue-600 hover:bg-blue-700">
-                      <Plus className="w-4 h-4 mr-2" />
-                      Crear Rutina
+                    <Button 
+                      onClick={() => setActiveTab('create')} 
+                      className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 px-8 py-3 rounded-xl"
+                    >
+                      <Plus className="w-5 h-5 mr-2" />
+                      Crear Primera Rutina
                     </Button>
-                  </CardContent>
-                </Card>
+                  </div>
+                </div>
               ) : (
-                filteredRutinas.map((rutina: Routine) => (
-                  <Card key={rutina.id} className="hover:shadow-md transition-shadow">
-                    <CardHeader>
-                      <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <CardTitle className="text-xl font-bold text-gray-900 mb-2">
-                            {rutina.nombre}
-                          </CardTitle>
-                          <CardDescription className="text-gray-600 mb-3">
-                            {rutina.descripcion}
-                          </CardDescription>
-                          <div className="flex flex-wrap gap-2 mb-3">
-                            <Badge className={getObjectiveColor(rutina.objetivo)}>
-                              <Target className="w-3 h-3 mr-1" />
-                              {rutina.objetivo.charAt(0).toUpperCase() + rutina.objetivo.slice(1)}
-                            </Badge>
-                            <Badge className={getDifficultyColor(rutina.nivelDificultad)}>
-                              <TrendingUp className="w-3 h-3 mr-1" />
-                              {rutina.nivelDificultad.charAt(0).toUpperCase() + rutina.nivelDificultad.slice(1)}
-                            </Badge>
-                            <Badge variant="outline">
-                              <Calendar className="w-3 h-3 mr-1" />
-                              {rutina.duracionDias} días
-                            </Badge>
-                            <Badge variant="outline">
-                              <Clock className="w-3 h-3 mr-1" />
-                              {rutina.tiempoEstimado} min
-                            </Badge>
-                          </div>
-                        </div>
-                      </div>
-                    </CardHeader>
-                    <CardContent>
-                      {/* Usuarios asignados */}
-                      {(() => {
-                        const usuariosAsignados = (asignaciones as any[])
-                          .filter((a: any) => a.rutinaId === rutina.id && a.activa)
-                          .map((a: any) => {
-                            const usuario = (usuarios as any[]).find((u: any) => u.id === a.usuarioId);
-                            return usuario;
-                          })
-                          .filter(Boolean);
+                <div className="space-y-4">
+                  {filteredRutinas.map((rutina: Routine, index: number) => {
+                    const getObjectiveStyle = (objetivo: string) => {
+                      const styles: { [key: string]: { bg: string, border: string, icon: string } } = {
+                        'fuerza': { bg: 'bg-gradient-to-br from-blue-500 to-indigo-600', border: 'border-blue-300', icon: '💪' },
+                        'hipertrofia': { bg: 'bg-gradient-to-br from-purple-500 to-violet-600', border: 'border-purple-300', icon: '🏗️' },
+                        'resistencia': { bg: 'bg-gradient-to-br from-green-500 to-emerald-600', border: 'border-green-300', icon: '🏃' },
+                        'perdida_peso': { bg: 'bg-gradient-to-br from-orange-500 to-red-600', border: 'border-orange-300', icon: '🔥' },
+                        'general': { bg: 'bg-gradient-to-br from-indigo-500 to-blue-600', border: 'border-indigo-300', icon: '⚡' }
+                      };
+                      return styles[objetivo] || { bg: 'bg-gradient-to-br from-gray-500 to-slate-600', border: 'border-gray-300', icon: '🎯' };
+                    };
 
-                        if (usuariosAsignados.length > 0) {
-                          return (
-                            <div className="mb-4 p-3 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border border-green-200">
-                              <div className="flex items-center gap-2 mb-2">
-                                <div className="w-6 h-6 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
-                                  <Users className="w-3 h-3 text-white" />
+                    const objectiveStyle = getObjectiveStyle(rutina.objetivo);
+                    
+                    // Calcular usuarios asignados
+                    const usuariosAsignados = (asignaciones as any[])
+                      .filter((a: any) => a.rutinaId === rutina.id && a.activa)
+                      .map((a: any) => {
+                        const usuario = (usuarios as any[]).find((u: any) => u.id === a.usuarioId);
+                        return usuario;
+                      })
+                      .filter(Boolean);
+
+                    return (
+                      <div
+                        key={rutina.id}
+                        className="group bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 hover:scale-[1.01]"
+                        style={{
+                          animationDelay: `${index * 50}ms`,
+                          animation: 'fadeInUp 0.4s ease-out forwards'
+                        }}
+                      >
+                        <div className="p-6">
+                          <div className="flex items-start gap-4">
+                            {/* Avatar circular con icono del objetivo */}
+                            <div className={`w-16 h-16 ${objectiveStyle.bg} rounded-2xl flex items-center justify-center shadow-lg ${objectiveStyle.border} border-2 flex-shrink-0`}>
+                              <span className="text-2xl drop-shadow-sm">{objectiveStyle.icon}</span>
+                            </div>
+                            
+                            {/* Información principal */}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-start justify-between mb-3">
+                                <div className="flex-1">
+                                  <h3 className="text-xl font-bold text-gray-900 mb-2 leading-tight">
+                                    {rutina.nombre}
+                                  </h3>
+                                  <p className="text-gray-600 text-sm leading-relaxed line-clamp-2">
+                                    {rutina.descripcion}
+                                  </p>
                                 </div>
-                                <span className="text-sm font-medium text-green-800">
-                                  {usuariosAsignados.length} usuario{usuariosAsignados.length !== 1 ? 's' : ''} asignado{usuariosAsignados.length !== 1 ? 's' : ''}
+                              </div>
+                              
+                              {/* Badges informativos */}
+                              <div className="flex items-center gap-2 flex-wrap mb-4">
+                                <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold border-2 ${
+                                  rutina.objetivo === 'fuerza' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                                  rutina.objetivo === 'hipertrofia' ? 'bg-purple-50 text-purple-700 border-purple-200' :
+                                  rutina.objetivo === 'resistencia' ? 'bg-green-50 text-green-700 border-green-200' :
+                                  rutina.objetivo === 'perdida_peso' ? 'bg-orange-50 text-orange-700 border-orange-200' :
+                                  'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                }`}>
+                                  <Target className="w-3 h-3 mr-1" />
+                                  {rutina.objetivo.replace('_', ' ').toUpperCase()}
+                                </span>
+                                <span className={`inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold border-2 ${
+                                  rutina.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700 border-green-200' :
+                                  rutina.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' :
+                                  'bg-red-50 text-red-700 border-red-200'
+                                }`}>
+                                  <TrendingUp className="w-3 h-3 mr-1" />
+                                  {rutina.nivelDificultad.toUpperCase()}
+                                </span>
+                                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-gray-50 text-gray-700 border-2 border-gray-200">
+                                  <Calendar className="w-3 h-3 mr-1" />
+                                  {rutina.duracionDias} DÍAS
+                                </span>
+                                <span className="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-gray-50 text-gray-700 border-2 border-gray-200">
+                                  <Clock className="w-3 h-3 mr-1" />
+                                  {rutina.tiempoEstimado} MIN
                                 </span>
                               </div>
-                              <div className="flex flex-wrap gap-1">
-                                {usuariosAsignados.slice(0, 3).map((usuario: any) => (
-                                  <div
-                                    key={usuario.id}
-                                    className="flex items-center gap-1 bg-white rounded-full px-2 py-1 border border-green-300"
-                                    title={`${usuario.nombre} - ${usuario.email}`}
-                                  >
-                                    <div className="w-5 h-5 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                                      {usuario.nombre.charAt(0).toUpperCase()}
-                                    </div>
-                                    <span className="text-xs font-medium text-green-700 truncate max-w-20">
-                                      {usuario.nombre.split(' ')[0]}
-                                    </span>
-                                  </div>
-                                ))}
-                                {usuariosAsignados.length > 3 && (
-                                  <div className="flex items-center justify-center w-6 h-6 bg-green-100 rounded-full border border-green-300">
-                                    <span className="text-xs font-bold text-green-600">
-                                      +{usuariosAsignados.length - 3}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        }
-                        return null;
-                      })()}
 
-                      <div className="flex gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedRoutine(rutina);
-                            setShowCalendarDialog(true);
-                          }}
-                        >
-                          <Calendar className="w-4 h-4 mr-2" />
-                          Ver Calendario
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedRoutine(rutina);
-                            setShowAssignDialog(true);
-                          }}
-                        >
-                          <Users className="w-4 h-4 mr-2" />
-                          Asignar
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setEditingRoutine(rutina);
-                            rutinaForm.reset({
-                              nombre: rutina.nombre,
-                              descripcion: rutina.descripcion || "",
-                              objetivo: rutina.objetivo as any,
-                              nivelDificultad: rutina.nivelDificultad as any,
-                              duracionDias: (rutina.duracionDias === 15 || rutina.duracionDias === 30) ? rutina.duracionDias : 15,
-                              diasPorSemana: rutina.diasPorSemana,
-                              tiempoEstimado: rutina.tiempoEstimado,
-                              equipoNecesario: rutina.equipoNecesario || [],
-                              notasAdicionales: rutina.notasAdicionales || ""
-                            });
-                            // Cargar ejercicios existentes de la rutina
+                              {/* Usuarios asignados */}
+                              {usuariosAsignados.length > 0 && (
+                                <div className="mb-4 p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border-2 border-green-200/50">
+                                  <div className="flex items-center gap-2 mb-3">
+                                    <div className="w-7 h-7 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-sm">
+                                      <Users className="w-4 h-4 text-white" />
+                                    </div>
+                                    <span className="text-sm font-bold text-green-800">
+                                      {usuariosAsignados.length} usuario{usuariosAsignados.length !== 1 ? 's' : ''} entrenando
+                                    </span>
+                                  </div>
+                                  <div className="flex flex-wrap gap-2">
+                                    {usuariosAsignados.slice(0, 3).map((usuario: any) => (
+                                      <div
+                                        key={usuario.id}
+                                        className="flex items-center gap-2 bg-white rounded-full px-3 py-1.5 border-2 border-green-200 shadow-sm"
+                                        title={`${usuario.nombre} - ${usuario.email}`}
+                                      >
+                                        <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-xs font-bold shadow-sm">
+                                          {usuario.nombre.charAt(0).toUpperCase()}
+                                        </div>
+                                        <span className="text-xs font-bold text-green-700 truncate max-w-24">
+                                          {usuario.nombre.split(' ')[0]}
+                                        </span>
+                                      </div>
+                                    ))}
+                                    {usuariosAsignados.length > 3 && (
+                                      <div className="flex items-center justify-center w-8 h-8 bg-green-100 rounded-full border-2 border-green-200 shadow-sm">
+                                        <span className="text-xs font-bold text-green-600">
+                                          +{usuariosAsignados.length - 3}
+                                        </span>
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Botones de acción */}
+                              <div className="flex gap-2 flex-wrap">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedRoutine(rutina);
+                                    setShowCalendarDialog(true);
+                                  }}
+                                  className="bg-white border-2 border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all duration-200 font-semibold"
+                                >
+                                  <Calendar className="w-4 h-4 mr-2" />
+                                  Ver Calendario
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedRoutine(rutina);
+                                    setShowAssignDialog(true);
+                                  }}
+                                  className="bg-white border-2 border-gray-200 hover:border-green-300 hover:bg-green-50 transition-all duration-200 font-semibold"
+                                >
+                                  <Users className="w-4 h-4 mr-2" />
+                                  Asignar
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setEditingRoutine(rutina);
+                                    rutinaForm.reset({
+                                      nombre: rutina.nombre,
+                                      descripcion: rutina.descripcion || "",
+                                      objetivo: rutina.objetivo as any,
+                                      nivelDificultad: rutina.nivelDificultad as any,
+                                      duracionDias: (rutina.duracionDias === 15 || rutina.duracionDias === 30) ? rutina.duracionDias : 15,
+                                      diasPorSemana: rutina.diasPorSemana,
+                                      tiempoEstimado: rutina.tiempoEstimado,
+                                      equipoNecesario: rutina.equipoNecesario || [],
+                                      notasAdicionales: rutina.notasAdicionales || ""
+                                    });
+                                    // Cargar ejercicios existentes de la rutina
                             if (rutina.ejercicios) {
                               setDayExercises(rutina.ejercicios);
                             }
@@ -2620,18 +2674,22 @@ export default function TrainerRoutines() {
                               deleteRutinaMutation.mutate(rutina.id);
                             }
                           }}
-                          className="text-red-600 hover:text-red-700"
+                          className="bg-white border-2 border-gray-200 hover:border-red-300 hover:bg-red-50 transition-all duration-200 font-semibold text-red-600 hover:text-red-700"
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
                           Eliminar
                         </Button>
                       </div>
-                    </CardContent>
-                  </Card>
-                ))
-              )}
-            </div>
-          </TabsContent>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </TabsContent>
 
           {/* Tab de Crear Ejercicio */}
           <TabsContent value="create-exercise" className="space-y-0">
