@@ -2864,7 +2864,13 @@ export default function TrainerRoutines() {
                           <Label className="text-gray-700 font-medium">Archivo multimedia</Label>
                           
                           {!ejercicioForm.watch('mediaFile') && !(editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl)) ? (
-                            <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors bg-gradient-to-br from-gray-50 to-blue-50/30">
+                            <div 
+                              className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors bg-gradient-to-br from-gray-50 to-blue-50/30 cursor-pointer"
+                              onClick={() => {
+                                const input = document.getElementById("media-upload") as HTMLInputElement;
+                                if (input) input.click();
+                              }}
+                            >
                               <input
                                 id="media-upload"
                                 type="file"
@@ -2916,33 +2922,37 @@ export default function TrainerRoutines() {
                                 }}
                                 className="hidden"
                               />
-                              <label htmlFor="media-upload" className="cursor-pointer block">
-                                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                                  <Camera className="w-8 h-8 text-white" />
+                              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                                <Camera className="w-8 h-8 text-white" />
+                              </div>
+                              <h3 className="text-lg font-semibold text-gray-900 mb-2">Agregar contenido multimedia</h3>
+                              <p className="text-gray-600 mb-4">Haz clic para seleccionar una imagen o video demostrativo</p>
+                              
+                              <div className="flex items-center justify-center gap-6 mb-4">
+                                <div className="flex items-center gap-2 text-blue-600">
+                                  <ImageIcon className="w-5 h-5" />
+                                  <span className="text-sm font-medium">Imagen</span>
                                 </div>
-                                <h3 className="text-lg font-semibold text-gray-900 mb-2">Agregar contenido multimedia</h3>
-                                <p className="text-gray-600 mb-4">Selecciona una imagen o video demostrativo</p>
-                                
-                                <div className="flex items-center justify-center gap-6 mb-4">
-                                  <div className="flex items-center gap-2 text-blue-600">
-                                    <ImageIcon className="w-5 h-5" />
-                                    <span className="text-sm font-medium">Imagen</span>
-                                  </div>
-                                  <div className="w-px h-6 bg-gray-300"></div>
-                                  <div className="flex items-center gap-2 text-purple-600">
-                                    <Video className="w-5 h-5" />
-                                    <span className="text-sm font-medium">Video</span>
-                                  </div>
+                                <div className="w-px h-6 bg-gray-300"></div>
+                                <div className="flex items-center gap-2 text-purple-600">
+                                  <Video className="w-5 h-5" />
+                                  <span className="text-sm font-medium">Video</span>
                                 </div>
-                                
-                                <div className="text-xs text-gray-500 space-y-1">
-                                  <p>• Imágenes: JPG, PNG hasta 10MB</p>
-                                  <p>• Videos: MP4, MOV hasta 50MB</p>
-                                </div>
-                              </label>
+                              </div>
+                              
+                              <div className="text-xs text-gray-500 space-y-1">
+                                <p>• Imágenes: JPG, PNG hasta 10MB</p>
+                                <p>• Videos: MP4, MOV hasta 50MB</p>
+                              </div>
                             </div>
                           ) : (
-                            <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center bg-gray-50">
+                            <div 
+                              className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
+                              onClick={() => {
+                                const input = document.getElementById("media-upload-change") as HTMLInputElement;
+                                if (input) input.click();
+                              }}
+                            >
                               <div className="flex items-center justify-center gap-2 text-gray-600 mb-2">
                                 <Camera className="w-5 h-5" />
                                 <span className="font-medium">Cambiar archivo multimedia</span>
@@ -2997,9 +3007,9 @@ export default function TrainerRoutines() {
                                 }}
                                 className="hidden"
                               />
-                              <label htmlFor="media-upload-change" className="cursor-pointer text-blue-600 hover:text-blue-700 text-sm font-medium">
-                                Seleccionar nuevo archivo
-                              </label>
+                              <span className="text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                Haz clic para seleccionar nuevo archivo
+                              </span>
                             </div>
                           )}
 
