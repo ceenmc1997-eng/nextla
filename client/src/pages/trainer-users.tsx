@@ -93,21 +93,31 @@ export default function TrainerUsersPage() {
   });
 
   // Obtener rutinas asignadas del usuario seleccionado
-  const { data: userRoutines = [] } = useQuery({
+  const { data: userRoutines = [], refetch: refetchUserRoutines } = useQuery({
     queryKey: ["/api/rutinas/usuario", selectedUserProfile?.id],
     enabled: !!selectedUserProfile?.id,
+    refetchInterval: 5000, // Refrescar cada 5 segundos
+    refetchOnWindowFocus: true,
+    staleTime: 0, // Considerar datos como obsoletos inmediatamente
     queryFn: async () => {
+      console.log("Fetching routines for user:", selectedUserProfile?.id);
       const response = await apiRequest(`/api/rutinas/usuario/${selectedUserProfile?.id}`);
+      console.log("User routines received:", response);
       return response;
     }
   });
 
   // Obtener dietas asignadas del usuario seleccionado
-  const { data: userDiets = [] } = useQuery({
+  const { data: userDiets = [], refetch: refetchUserDiets } = useQuery({
     queryKey: ["/api/dietas/usuario", selectedUserProfile?.id],
     enabled: !!selectedUserProfile?.id,
+    refetchInterval: 5000, // Refrescar cada 5 segundos
+    refetchOnWindowFocus: true,
+    staleTime: 0, // Considerar datos como obsoletos inmediatamente
     queryFn: async () => {
+      console.log("Fetching diets for user:", selectedUserProfile?.id);
       const response = await apiRequest(`/api/dietas/usuario/${selectedUserProfile?.id}`);
+      console.log("User diets received:", response);
       return response;
     }
   });
@@ -155,6 +165,13 @@ export default function TrainerUsersPage() {
       });
       setSelectedUsers([]);
       setShowAssignDialog(false);
+      
+      // Invalidar queries para actualizar datos en tiempo real
+      usuarioIds.forEach(usuarioId => {
+        queryClient.invalidateQueries({
+          queryKey: ["/api/rutinas/usuario", usuarioId]
+        });
+      });
     },
     onError: () => {
       toast({
@@ -186,6 +203,13 @@ export default function TrainerUsersPage() {
       });
       setSelectedUsers([]);
       setShowAssignDialog(false);
+      
+      // Invalidar queries para actualizar datos en tiempo real
+      usuarioIds.forEach(usuarioId => {
+        queryClient.invalidateQueries({
+          queryKey: ["/api/dietas/usuario", usuarioId]
+        });
+      });
     },
     onError: () => {
       toast({
@@ -224,10 +248,16 @@ export default function TrainerUsersPage() {
     setSelectedUserProfile(usuario);
     setShowProfileModal(true);
 
-    // Refrescar datos del progreso cuando se abra el modal
+    // Refrescar datos del progreso, rutinas y dietas cuando se abra el modal
     setTimeout(() => {
       queryClient.invalidateQueries({
         queryKey: ["/api/progreso", usuario.id]
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/rutinas/usuario", usuario.id]
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/dietas/usuario", usuario.id]
       });
     }, 100);
   };
@@ -382,6 +412,13 @@ export default function TrainerUsersPage() {
           setSelectedUserProfile(null);
           setLocation(`/coach?cliente=${selectedUserProfile?.id}`);
         }}
+        onRefreshData={() => {
+          if (selectedUserProfile?.id) {
+            refetchProgress();
+            refetchUserRoutines();
+            refetchUserDiets();
+          }
+        }}
       />
 
       <TrainerBottomNavigation currentPath="/trainer/users" />
@@ -514,9 +551,10 @@ interface UserProfileModalProps {
   userRoutines: any[];
   userDiets: any[];
   onChat: () => void;
+  onRefreshData?: () => void;
 }
 
-function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, userDiets, onChat }: UserProfileModalProps) {
+function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, userDiets, onChat, onRefreshData }: UserProfileModalProps) {
   if (!user) return null;
 
   // Calcular estadísticas del progreso igual que en trainer-progress.tsx

@@ -14,14 +14,14 @@ import { z } from "zod";
 async function checkExpiredAssignments() {
   try {
     const now = new Date();
-    
+
     // Verificar rutinas expiradas
     const rutinasAsignadas = await storage.getRutinasAsignaciones();
     for (const asignacion of rutinasAsignadas) {
       if (asignacion.activa && asignacion.fechaFin && new Date(asignacion.fechaFin) <= now) {
         console.log(`Desactivando rutina expirada: ${asignacion.id}`);
         await storage.desactivarRutinaAsignada(asignacion.id);
-        
+
         // Crear notificación para el usuario
         await storage.createNotificacion({
           usuarioId: asignacion.usuarioId,
@@ -32,14 +32,14 @@ async function checkExpiredAssignments() {
         });
       }
     }
-    
+
     // Verificar dietas expiradas
     const dietasAsignadas = await storage.getDietasAsignaciones();
     for (const asignacion of dietasAsignadas) {
       if (asignacion.activa && asignacion.fechaFin && new Date(asignacion.fechaFin) <= now) {
         console.log(`Desactivando dieta expirada: ${asignacion.id}`);
         await storage.desactivarDietaAsignada(asignacion.id);
-        
+
         // Crear notificación para el usuario
         await storage.createNotificacion({
           usuarioId: asignacion.usuarioId,
@@ -58,10 +58,10 @@ async function checkExpiredAssignments() {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar autenticación
   setupAuth(app);
-  
+
   // Verificar asignaciones expiradas cada hora
   setInterval(checkExpiredAssignments, 60 * 60 * 1000); // 1 hora
-  
+
   // Verificar inmediatamente al iniciar
   checkExpiredAssignments();
 
@@ -179,9 +179,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     fileFilter: (req, file, cb) => {
       const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
       const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/quicktime', 'video/avi', 'video/webm'];
-      
+
       console.log('Exercise file type received:', file.mimetype, 'Original name:', file.originalname);
-      
+
       if (allowedImageTypes.includes(file.mimetype) || allowedVideoTypes.includes(file.mimetype)) {
         cb(null, true);
       } else {
@@ -365,7 +365,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Soporte para ambos formatos: múltiples usuarios y usuario único
       const userIds = usuarioIds || [req.body.usuarioId];
-      
+
       // Validaciones
       if (!userIds || !Array.isArray(userIds) || userIds.length === 0 || !dietaId) {
         return res.status(400).json({ message: "usuarioIds (array) o usuarioId y dietaId son requeridos" });
@@ -1484,7 +1484,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Headers:", req.headers);
       console.log("Body:", req.body);
       console.log("File:", req.file);
-      
+
       if (!req.file) {
         console.log("ERROR: No file provided in request");
         return res.status(400).json({ message: "No se ha proporcionado ningún archivo" });
@@ -1492,13 +1492,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const baseUrl = `${req.protocol}://${req.get('host')}`;
       const fileUrl = `${baseUrl}/uploads/exercises/${req.file.filename}`;
-      
+
       console.log("Exercise file uploaded successfully:");
       console.log("- File URL:", fileUrl);
       console.log("- Original name:", req.file.originalname);
       console.log("- Size:", req.file.size);
       console.log("- Mimetype:", req.file.mimetype);
-      
+
       res.json({
         url: fileUrl, // Cambiar 'fileUrl' por 'url' para que coincida con el frontend
         filename: req.file.filename,
