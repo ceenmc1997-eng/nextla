@@ -2347,69 +2347,77 @@ export default function TrainerRoutines() {
 
                         {/* Contenido inferior */}
                         <div className="p-3">
-                          {/* Estadísticas de uso del ejercicio compactas */}
+                          {/* Estadísticas de uso del ejercicio encerradas en cuadro compacto */}
                           <div className="mb-3">
-                            <div className="grid grid-cols-4 gap-1.5">
-                              {(() => {
-                                // Calcular estadísticas reales del ejercicio
-                                const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
-                                  rutina.ejercicios && rutina.ejercicios.some((e: any) => e.ejercicioId === ejercicio.id)
-                                );
-                                
-                                const rutinasConEjercicio = ejerciciosEnRutinas.length;
-                                const totalRutinas = (rutinas as Routine[]).length;
-                                const popularidad = totalRutinas > 0 ? Math.round((rutinasConEjercicio / totalRutinas) * 100) : 0;
-                                
-                                // Contar cuántas veces aparece el ejercicio en total (uso en entrenamientos)
-                                const vecesUsado = ejerciciosEnRutinas.reduce((acc, rutina) => {
-                                  return acc + (rutina.ejercicios?.filter((e: any) => e.ejercicioId === ejercicio.id).length || 0);
-                                }, 0);
-                                
-                                // Calcular nivel de dificultad numérico
-                                const getDifficultyLevel = (nivel: string) => {
-                                  switch (nivel) {
-                                    case 'principiante': return 1;
-                                    case 'intermedio': return 2;
-                                    case 'avanzado': return 3;
-                                    default: return 1;
-                                  }
-                                };
+                            <div className={`bg-gradient-to-br ${getExerciseHeaderGradient(index)} rounded-lg p-2 shadow-sm border border-white/20 relative overflow-hidden`}>
+                              {/* Efectos de fondo sutiles */}
+                              <div className="absolute inset-0">
+                                <div className="absolute top-0 right-0 w-8 h-8 bg-white/10 rounded-full blur-xl transform translate-x-2 -translate-y-2"></div>
+                                <div className="absolute bottom-0 left-0 w-6 h-6 bg-white/5 rounded-full blur-lg transform -translate-x-1 translate-y-1"></div>
+                              </div>
+                              
+                              <div className="relative z-10 grid grid-cols-4 gap-1">
+                                {(() => {
+                                  // Calcular estadísticas reales del ejercicio
+                                  const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
+                                    rutina.ejercicios && rutina.ejercicios.some((e: any) => e.ejercicioId === ejercicio.id)
+                                  );
+                                  
+                                  const rutinasConEjercicio = ejerciciosEnRutinas.length;
+                                  const totalRutinas = (rutinas as Routine[]).length;
+                                  const popularidad = totalRutinas > 0 ? Math.round((rutinasConEjercicio / totalRutinas) * 100) : 0;
+                                  
+                                  // Contar cuántas veces aparece el ejercicio en total (uso en entrenamientos)
+                                  const vecesUsado = ejerciciosEnRutinas.reduce((acc, rutina) => {
+                                    return acc + (rutina.ejercicios?.filter((e: any) => e.ejercicioId === ejercicio.id).length || 0);
+                                  }, 0);
+                                  
+                                  // Calcular nivel de dificultad numérico
+                                  const getDifficultyLevel = (nivel: string) => {
+                                    switch (nivel) {
+                                      case 'principiante': return 1;
+                                      case 'intermedio': return 2;
+                                      case 'avanzado': return 3;
+                                      default: return 1;
+                                    }
+                                  };
 
-                                const dificultadNumerica = getDifficultyLevel(ejercicio.nivelDificultad);
+                                  const dificultadNumerica = getDifficultyLevel(ejercicio.nivelDificultad);
 
-                                return (
-                                  <>
-                                    <div className="text-center">
-                                      <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
-                                        <Dumbbell className="w-3 h-3 text-white" />
+                                  return (
+                                    <>
+                                      <div className="text-center">
+                                        <div className="w-5 h-5 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center mx-auto mb-1 shadow-md border border-white/30">
+                                          <Dumbbell className="w-2.5 h-2.5 text-white" />
+                                        </div>
+                                        <div className="text-sm font-bold text-white drop-shadow-sm">{rutinasConEjercicio}</div>
+                                        <div className="text-xs text-white/90 font-medium">Rutinas</div>
                                       </div>
-                                      <div className="text-sm font-bold text-gray-800">{rutinasConEjercicio}</div>
-                                      <div className="text-xs text-gray-600 font-medium">Rutinas</div>
-                                    </div>
-                                    <div className="text-center">
-                                      <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
-                                        <Activity className="w-3 h-3 text-white" />
+                                      <div className="text-center">
+                                        <div className="w-5 h-5 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center mx-auto mb-1 shadow-md border border-white/30">
+                                          <Activity className="w-2.5 h-2.5 text-white" />
+                                        </div>
+                                        <div className="text-sm font-bold text-white drop-shadow-sm">{vecesUsado}</div>
+                                        <div className="text-xs text-white/90 font-medium">Uso</div>
                                       </div>
-                                      <div className="text-sm font-bold text-gray-800">{vecesUsado}</div>
-                                      <div className="text-xs text-gray-600 font-medium">Uso</div>
-                                    </div>
-                                    <div className="text-center">
-                                      <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
-                                        <Target className="w-3 h-3 text-white" />
+                                      <div className="text-center">
+                                        <div className="w-5 h-5 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center mx-auto mb-1 shadow-md border border-white/30">
+                                          <Target className="w-2.5 h-2.5 text-white" />
+                                        </div>
+                                        <div className="text-sm font-bold text-white drop-shadow-sm">{dificultadNumerica}/3</div>
+                                        <div className="text-xs text-white/90 font-medium">Dificultad</div>
                                       </div>
-                                      <div className="text-sm font-bold text-gray-800">{dificultadNumerica}/3</div>
-                                      <div className="text-xs text-gray-600 font-medium">Dificultad</div>
-                                    </div>
-                                    <div className="text-center">
-                                      <div className="w-6 h-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
-                                        <TrendingUp className="w-3 h-3 text-white" />
+                                      <div className="text-center">
+                                        <div className="w-5 h-5 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center mx-auto mb-1 shadow-md border border-white/30">
+                                          <TrendingUp className="w-2.5 h-2.5 text-white" />
+                                        </div>
+                                        <div className="text-sm font-bold text-white drop-shadow-sm">{popularidad}%</div>
+                                        <div className="text-xs text-white/90 font-medium">Popular</div>
                                       </div>
-                                      <div className="text-sm font-bold text-gray-800">{popularidad}%</div>
-                                      <div className="text-xs text-gray-600 font-medium">Popular</div>
-                                    </div>
-                                  </>
-                                );
-                              })()}
+                                    </>
+                                  );
+                                })()}
+                              </div>
                             </div>
                           </div>
 
