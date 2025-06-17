@@ -286,27 +286,27 @@ function ProfessionalRoutineAssignmentModal({
   return (
     <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-blue-50 overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-br from-green-600 via-blue-700 to-teal-800 p-3 pt-6 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+      <div className="bg-gradient-to-br from-green-600 via-blue-700 to-teal-800 p-3 pt-4 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-16 h-16 sm:w-32 sm:h-32 bg-gradient-to-br from-white/15 to-transparent rounded-full blur-2xl sm:blur-3xl transform translate-x-4 sm:translate-x-8 -translate-y-4 sm:-translate-y-8"></div>
           <div className="absolute bottom-0 left-0 w-12 h-12 sm:w-24 sm:h-24 bg-gradient-to-tr from-cyan-400/20 to-transparent rounded-full blur-xl sm:blur-2xl transform -translate-x-2 sm:-translate-x-4 translate-y-2 sm:translate-y-4"></div>
         </div>
 
         <div className="relative z-10">
-          <div className="flex items-start justify-between mb-3 sm:mb-6">
+          <div className="flex items-start justify-between mb-2 sm:mb-4">
             <div className="flex items-start gap-2 sm:gap-4 flex-1 min-w-0">
-              <div className="w-8 h-8 sm:w-16 sm:h-16 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-3xl flex items-center justify-center flex-shrink-0 shadow-lg border border-white/20">
-                <Dumbbell className="h-4 w-4 sm:h-8 sm:w-8 text-white drop-shadow-lg" />
+              <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg border border-white/20">
+                <Dumbbell className="h-4 w-4 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-lg sm:text-2xl font-bold mb-1 sm:mb-3 leading-tight bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent">
+                <h3 className="text-base sm:text-xl font-bold mb-1 sm:mb-2 leading-tight text-white">
                   Gestión de Asignaciones
                 </h3>
-                <div className="bg-gradient-to-r from-white/20 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-xl p-2 sm:p-3 border border-white/20">
-                  <p className="text-white/95 text-xs sm:text-sm font-medium leading-tight mb-1 truncate">
+                <div className="bg-gradient-to-r from-white/20 to-white/10 backdrop-blur-sm rounded-lg p-2 border border-white/20">
+                  <p className="text-white/95 text-xs sm:text-sm font-medium leading-tight mb-0.5 truncate">
                     "{selectedRoutine?.nombre}"
                   </p>
-                  <p className="text-white/80 text-xs leading-relaxed line-clamp-1 sm:line-clamp-2">
+                  <p className="text-white/80 text-xs leading-tight line-clamp-1">
                     {selectedRoutine?.descripcion || "Rutina de entrenamiento personalizada"}
                   </p>
                 </div>
@@ -314,9 +314,9 @@ function ProfessionalRoutineAssignmentModal({
             </div>
             <button
               onClick={onClose}
-              className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-white/15 to-white/5 backdrop-blur hover:from-white/25 hover:to-white/10 rounded-lg sm:rounded-2xl flex items-center justify-center transition-all duration-300 flex-shrink-0 border border-white/20 shadow-lg hover:scale-105"
+              className="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-white/15 to-white/5 backdrop-blur hover:from-white/25 hover:to-white/10 rounded-lg flex items-center justify-center transition-all duration-300 flex-shrink-0 border border-white/20 shadow-lg hover:scale-105"
             >
-              <X className="w-4 h-4 sm:w-6 sm:h-6 text-white drop-shadow" />
+              <X className="w-4 h-4 sm:w-5 sm:h-5 text-white drop-shadow" />
             </button>
           </div>
 
