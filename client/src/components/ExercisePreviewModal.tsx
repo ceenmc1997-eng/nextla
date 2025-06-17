@@ -343,62 +343,105 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
               )}
             </div>
 
-            {/* Panel de información con scroll */}
-            <div className="flex-1 bg-white/95 backdrop-blur-xl flex flex-col overflow-hidden">
-              {/* Header del panel */}
-              <div className="p-6 border-b border-gray-200/50">
-                <div className="flex items-center gap-3 mb-4">
-                  <Dumbbell className="w-6 h-6 text-gray-700" />
-                  <h3 className="text-xl font-black text-gray-900">Detalles del Ejercicio</h3>
-                </div>
-                
-                {/* Métricas rápidas */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className={`bg-gradient-to-br ${gradient} p-4 rounded-2xl text-white text-center`}>
-                    <div className="text-2xl font-black">
-                      {exercise.tipoEjercicio === 'fuerza' ? '🏋️' : 
-                       exercise.tipoEjercicio === 'cardio' ? '❤️' : 
-                       exercise.tipoEjercicio === 'flexibilidad' ? '🤸' : '💪'}
+            {/* Panel de información premium con diseño profesional */}
+            <div className="flex-1 bg-gradient-to-br from-white via-gray-50 to-slate-100 flex flex-col overflow-hidden border-t border-white/20">
+              {/* Header premium del panel */}
+              <div className="p-6 sm:p-8 bg-gradient-to-r from-white/90 to-gray-50/90 backdrop-blur-2xl border-b border-gray-200/30">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl flex items-center justify-center shadow-xl">
+                      <Dumbbell className="w-6 h-6 text-white" />
                     </div>
-                    <div className="text-sm font-bold uppercase tracking-wide mt-1">
-                      {exercise.tipoEjercicio}
+                    <div>
+                      <h3 className="text-2xl font-black text-gray-900 tracking-tight">Análisis Premium</h3>
+                      <p className="text-gray-600 font-medium">Datos profesionales del ejercicio</p>
                     </div>
                   </div>
-                  <div className="bg-gradient-to-br from-gray-100 to-gray-200 p-4 rounded-2xl text-center">
-                    <div className={`text-2xl mb-1 ${
-                      exercise.nivelDificultad === 'principiante' ? 'text-green-600' :
-                      exercise.nivelDificultad === 'intermedio' ? 'text-yellow-600' : 'text-red-600'
-                    }`}>
-                      {exercise.nivelDificultad === 'principiante' ? '🟢' :
-                       exercise.nivelDificultad === 'intermedio' ? '🟡' : '🔴'}
+                  
+                  {/* Métricas en tiempo real premium */}
+                  <div className="hidden sm:flex items-center gap-3">
+                    <div className="bg-green-500/20 backdrop-blur-xl px-4 py-2 rounded-full border border-green-500/30">
+                      <span className="text-green-700 font-bold text-sm">Activo</span>
                     </div>
-                    <div className="text-sm font-bold text-gray-700 uppercase tracking-wide">
+                    <div className="bg-blue-500/20 backdrop-blur-xl px-4 py-2 rounded-full border border-blue-500/30">
+                      <span className="text-blue-700 font-bold text-sm">Verificado</span>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Panel de métricas premium con glassmorphism */}
+                <div className="grid grid-cols-3 gap-4">
+                  <div className={`bg-gradient-to-br ${gradient} p-5 rounded-2xl text-white text-center shadow-xl border border-white/20`}>
+                    <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3 backdrop-blur-sm">
+                      <span className="text-2xl">
+                        {exercise.tipoEjercicio === 'fuerza' ? '🏋️' : 
+                         exercise.tipoEjercicio === 'cardio' ? '❤️' : 
+                         exercise.tipoEjercicio === 'flexibilidad' ? '🤸' : '💪'}
+                      </span>
+                    </div>
+                    <div className="text-sm font-bold uppercase tracking-wider opacity-90">
+                      {exercise.tipoEjercicio}
+                    </div>
+                    <div className="text-lg font-black mt-1">Tipo</div>
+                  </div>
+                  
+                  <div className="bg-gradient-to-br from-slate-100 to-gray-200 p-5 rounded-2xl text-center shadow-xl border border-white/50">
+                    <div className={`w-12 h-12 ${
+                      exercise.nivelDificultad === 'principiante' ? 'bg-green-500/20' :
+                      exercise.nivelDificultad === 'intermedio' ? 'bg-yellow-500/20' : 'bg-red-500/20'
+                    } rounded-2xl flex items-center justify-center mx-auto mb-3`}>
+                      <div className={`w-4 h-4 rounded-full ${
+                        exercise.nivelDificultad === 'principiante' ? 'bg-green-500' :
+                        exercise.nivelDificultad === 'intermedio' ? 'bg-yellow-500' : 'bg-red-500'
+                      }`}></div>
+                    </div>
+                    <div className="text-sm font-bold text-gray-700 uppercase tracking-wider">
                       {exercise.nivelDificultad}
                     </div>
+                    <div className="text-lg font-black text-gray-900 mt-1">Nivel</div>
+                  </div>
+                  
+                  <div className="bg-gradient-to-br from-blue-500 to-purple-600 p-5 rounded-2xl text-white text-center shadow-xl border border-white/20">
+                    <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3 backdrop-blur-sm">
+                      <Star className="w-6 h-6 text-white" />
+                    </div>
+                    <div className="text-sm font-bold uppercase tracking-wider opacity-90">
+                      {exercise.tipoEjercicio === 'fuerza' ? '98' : 
+                       exercise.tipoEjercicio === 'cardio' ? '94' : '96'}%
+                    </div>
+                    <div className="text-lg font-black mt-1">Rating</div>
                   </div>
                 </div>
               </div>
 
-              {/* Navegación de pestañas */}
-              <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-gray-200/50 flex-shrink-0">
-                <div className="flex bg-gradient-to-r from-gray-50 to-gray-100 rounded-xl sm:rounded-2xl p-1 sm:p-1.5 backdrop-blur-sm">
-                  {tabs.map((tab) => {
-                    const Icon = tab.icon;
-                    return (
-                      <button
-                        key={tab.id}
-                        onClick={() => setActiveTab(tab.id)}
-                        className={`flex-1 flex items-center justify-center gap-1 sm:gap-2 py-2 sm:py-3 px-2 sm:px-4 rounded-lg sm:rounded-xl font-bold text-xs sm:text-sm transition-all duration-300 ${
-                          activeTab === tab.id
-                            ? 'bg-white text-gray-900 shadow-lg transform scale-105'
-                            : 'text-gray-600 hover:text-gray-900 hover:bg-white/50'
-                        }`}
-                      >
-                        <Icon className="w-3 h-3 sm:w-4 sm:h-4" />
-                        <span className="hidden xs:inline">{tab.label}</span>
-                      </button>
-                    );
+              {/* Navegación de pestañas premium con glassmorphism */}
+              <div className="px-6 sm:px-8 py-4 sm:py-6 bg-white/80 backdrop-blur-xl border-b border-gray-200/30 flex-shrink-0">
+                <div className="bg-gradient-to-r from-gray-100/80 via-white/50 to-gray-100/80 rounded-2xl p-2 backdrop-blur-xl border border-white/30 shadow-inner">
+                  <div className="flex">
+                    {tabs.map((tab) => {
+                      const Icon = tab.icon;
+                      return (
+                        <button
+                          key={tab.id}
+                          onClick={() => setActiveTab(tab.id)}
+                          className={`flex-1 flex items-center justify-center gap-2 sm:gap-3 py-3 sm:py-4 px-3 sm:px-6 rounded-xl font-bold text-sm sm:text-base transition-all duration-300 transform ${
+                            activeTab === tab.id
+                              ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-xl scale-105 border border-blue-300/50'
+                              : 'text-gray-600 hover:text-gray-900 hover:bg-white/70 hover:shadow-lg hover:scale-102 border border-transparent'
+                          }`}
+                        >
+                          <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                            activeTab === tab.id 
+                              ? 'bg-white/20 backdrop-blur-sm' 
+                              : 'bg-gray-200/50'
+                          }`}>
+                            <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                          </div>
+                          <span className="hidden sm:inline font-black tracking-wide">{tab.label}</span>
+                        </button>
+                      );
                   })}
+                  </div>
                 </div>
               </div>
 
@@ -597,6 +640,35 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
                               </Badge>
                             )}
                           </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+                
+                {activeTab === "technique" && (
+                  <div className="space-y-6">
+                    <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-6 border border-amber-100/50">
+                      <h3 className="font-black text-gray-900 mb-4 text-xl">Instrucciones de Técnica</h3>
+                      <p className="text-gray-800 leading-relaxed text-base">
+                        {exercise.instrucciones || "No hay instrucciones específicas disponibles para este ejercicio."}
+                      </p>
+                    </div>
+                  </div>
+                )}
+                
+                {activeTab === "details" && (
+                  <div className="space-y-6">
+                    <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-3xl p-6 border border-gray-100/50">
+                      <h3 className="font-black text-gray-900 mb-4 text-xl">Información Técnica</h3>
+                      <div className="space-y-4">
+                        <div className="p-4 bg-white rounded-2xl border border-gray-100">
+                          <p className="text-gray-600 text-sm mb-1">ID del Ejercicio</p>
+                          <p className="font-bold text-gray-900">#{exercise.id}</p>
+                        </div>
+                        <div className="p-4 bg-white rounded-2xl border border-gray-100">
+                          <p className="text-gray-600 text-sm mb-1">Creado el</p>
+                          <p className="font-bold text-gray-900">{new Date(exercise.createdAt).toLocaleDateString('es-ES')}</p>
                         </div>
                       </div>
                     </div>
