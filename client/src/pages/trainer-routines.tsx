@@ -869,12 +869,12 @@ function RoutineCalendarView({ selectedRoutine }: { selectedRoutine: any }) {
               </div>
             </div>
 
-            <div className="p-4">
+            <div className="p-3 sm:p-4">
               {/* Headers de días de la semana */}
-              <div className="grid grid-cols-7 gap-1 mb-2">
+              <div className="grid grid-cols-7 gap-2 mb-3 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-2">
                 {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dayName, index) => (
-                  <div key={dayName} className={`text-center py-2 text-xs font-medium ${
-                    index >= 5 ? 'text-orange-600' : 'text-gray-600'
+                  <div key={dayName} className={`text-center py-2 text-xs sm:text-sm font-semibold ${
+                    index >= 5 ? 'text-orange-600' : 'text-gray-700'
                   }`}>
                     {dayName}
                   </div>
@@ -882,7 +882,7 @@ function RoutineCalendarView({ selectedRoutine }: { selectedRoutine: any }) {
               </div>
               
               {/* Grid del calendario */}
-              <div className="grid grid-cols-7 gap-1">
+              <div className="grid grid-cols-7 gap-2 bg-white rounded-lg p-1 shadow-sm border border-gray-100">
                 {calendarDays.map((day, index) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasExercises = day.ejercicios.length > 0;
@@ -893,60 +893,71 @@ function RoutineCalendarView({ selectedRoutine }: { selectedRoutine: any }) {
                       key={`${day.dayNumber || 'empty'}-${index}`}
                       onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
                       disabled={!day.isWithinPlan}
-                      className={`relative w-full h-24 p-2 rounded border transition-all duration-200 text-left hover:shadow-sm flex flex-col ${
+                      className={`relative w-full aspect-square p-1.5 sm:p-2 rounded-lg border-2 transition-all duration-300 text-left hover:shadow-md flex flex-col overflow-hidden ${
                         !day.isWithinPlan 
-                          ? 'border-gray-100 bg-gray-50 cursor-not-allowed opacity-50'
+                          ? 'border-gray-100 bg-gray-50/50 cursor-not-allowed opacity-40'
                           : isSelected 
-                            ? 'border-purple-500 bg-gradient-to-b from-purple-100 to-purple-200 shadow-md scale-105' 
+                            ? 'border-purple-500 bg-gradient-to-br from-purple-100 via-purple-50 to-white shadow-lg transform scale-105 ring-2 ring-purple-200' 
                             : hasExercises 
-                              ? 'border-green-400 bg-gradient-to-b from-green-50 to-green-100 hover:border-green-500' 
-                              : 'border-gray-200 bg-white hover:border-gray-300'
+                              ? 'border-green-400 bg-gradient-to-br from-green-50 via-white to-green-50 hover:border-green-500 hover:shadow-md hover:scale-102' 
+                              : isWeekend
+                                ? 'border-orange-200 bg-gradient-to-br from-orange-50 to-white hover:border-orange-300'
+                                : 'border-gray-200 bg-gradient-to-br from-white to-gray-50 hover:border-gray-300 hover:shadow-sm'
                       }`}
                     >
-                      {/* Número del día y fecha */}
+                      {/* Contenido del día */}
                       {day.isWithinPlan ? (
                         <>
-                          <div className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold mb-1 flex-shrink-0 ${
-                            isSelected 
-                              ? 'bg-purple-600 text-white' 
-                              : hasExercises 
-                                ? 'bg-green-500 text-white' 
-                                : 'bg-gray-400 text-white'
-                          }`}>
-                            {day.dayNumber}
+                          {/* Header con número de día y fecha */}
+                          <div className="flex items-center justify-between mb-1">
+                            <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
+                              isSelected 
+                                ? 'bg-purple-600 text-white' 
+                                : hasExercises 
+                                  ? 'bg-green-500 text-white' 
+                                  : 'bg-gray-400 text-white'
+                            }`}>
+                              {day.dayNumber}
+                            </div>
+                            <div className="text-xs text-gray-500 font-medium leading-tight">
+                              {day.date.getDate()}
+                            </div>
                           </div>
                           
-                          {/* Fecha */}
-                          <div className="text-xs text-gray-600 font-medium leading-none mb-1">
-                            {day.date.getDate()} {day.date.toLocaleDateString('es-ES', { month: 'short' }).slice(0, 3)}
-                          </div>
-                          
-                          {/* Indicador visual de ejercicios */}
-                          <div className="flex-1 flex flex-col justify-center">
+                          {/* Contenido principal */}
+                          <div className="flex-1 flex flex-col justify-center min-h-0">
                             {hasExercises ? (
-                              <div className="space-y-1">
-                                <div className="text-center">
-                                  <div className="text-xs font-bold text-gray-700">
-                                    {day.totalEjercicios} ej
-                                  </div>
-                                  <div className="text-xs text-gray-500">
-                                    {Math.round(day.tiempoEstimado)}min
-                                  </div>
+                              <div className="text-center space-y-0.5">
+                                <div className="text-xs font-bold text-gray-700 leading-tight">
+                                  {day.totalEjercicios} ejerc{day.totalEjercicios !== 1 ? 's' : ''}
+                                </div>
+                                <div className="text-xs text-gray-500 leading-tight">
+                                  {Math.round(day.tiempoEstimado)} min
+                                </div>
+                                {/* Indicador visual de intensidad */}
+                                <div className="flex justify-center mt-1">
+                                  <div className={`w-full h-1 rounded-full ${
+                                    day.tiempoEstimado > 60 ? 'bg-red-400' :
+                                    day.tiempoEstimado > 30 ? 'bg-yellow-400' : 'bg-green-400'
+                                  }`} />
                                 </div>
                               </div>
                             ) : (
                               <div className="text-center">
-                                <div className="text-xs text-gray-400">
+                                <div className="text-xs text-gray-400 leading-tight">
                                   Descanso
                                 </div>
+                                <div className="w-full h-1 bg-gray-200 rounded-full mt-1" />
                               </div>
                             )}
                           </div>
                         </>
                       ) : (
                         /* Día fuera del plan */
-                        <div className="text-center text-xs text-gray-300">
-                          {day.date.getDate()}
+                        <div className="flex items-center justify-center h-full">
+                          <div className="text-center text-xs text-gray-300 font-medium">
+                            {day.date.getDate()}
+                          </div>
                         </div>
                       )}
                     </button>
