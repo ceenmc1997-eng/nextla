@@ -2331,29 +2331,29 @@ export default function TrainerRoutines() {
                         }}
                       >
                         {/* Card con diseño moderno similar a la imagen */}
-                        <div className="p-5 bg-white relative">
+                        <div className="p-3 bg-white relative">
                           <div className="flex items-center">
                             {/* Icono del ejercicio cuadrado */}
-                            <div className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg`}>
-                              <Activity className="w-8 h-8 text-white" />
+                            <div className={`w-12 h-12 bg-gradient-to-br ${gradient} rounded-lg flex items-center justify-center flex-shrink-0 shadow-md`}>
+                              <Activity className="w-6 h-6 text-white" />
                             </div>
                             
                             {/* Información del ejercicio a la derecha del icono */}
-                            <div className="flex-1 ml-4 min-w-0">
-                              <h3 className="text-base font-bold text-gray-900 mb-2 leading-tight truncate">
+                            <div className="flex-1 ml-3 min-w-0">
+                              <h3 className="text-sm font-bold text-gray-900 mb-1 leading-tight truncate">
                                 {ejercicio.nombre}
                               </h3>
                               
                               {/* Categoría y dificultad como badges pequeños rectangulares */}
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-xs text-gray-700 uppercase font-bold bg-gray-100 px-2 py-1 rounded border border-gray-200">
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs text-gray-600 uppercase font-bold bg-gray-50 px-1.5 py-0.5 rounded text-xs border border-gray-200" style={{fontSize: '8px'}}>
                                   {ejercicio.categoria.replace('_', ' ')}
                                 </span>
-                                <div className={`text-xs font-bold px-2 py-1 rounded uppercase border ${
-                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-800 border-green-200' :
-                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : 
-                                  'bg-red-100 text-red-800 border-red-200'
-                                }`}>
+                                <div className={`text-xs font-bold px-1.5 py-0.5 rounded uppercase border ${
+                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700 border-green-200' :
+                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 
+                                  'bg-red-50 text-red-700 border-red-200'
+                                }`} style={{fontSize: '8px'}}>
                                   {ejercicio.nivelDificultad}
                                 </div>
                               </div>
@@ -2361,18 +2361,18 @@ export default function TrainerRoutines() {
                           </div>
 
                           {/* Separador */}
-                          <div className="border-t border-gray-100 my-4"></div>
+                          <div className="border-t border-gray-100 my-2"></div>
 
                           {/* Botones de acción */}
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center justify-between gap-1">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleViewExercise(ejercicio);
                               }}
-                              className="flex items-center gap-2 px-3 py-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-200 text-sm font-medium"
+                              className="flex items-center gap-1.5 px-2 py-1.5 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-md transition-all duration-200 text-xs font-medium"
                             >
-                              <Info className="w-4 h-4" />
+                              <Info className="w-3.5 h-3.5" />
                               <span>Ver</span>
                             </button>
                             
@@ -2381,9 +2381,9 @@ export default function TrainerRoutines() {
                                 e.stopPropagation();
                                 handleEditExercise(ejercicio);
                               }}
-                              className="flex items-center gap-2 px-3 py-2 text-amber-600 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-all duration-200 text-sm font-medium"
+                              className="flex items-center gap-1.5 px-2 py-1.5 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-md transition-all duration-200 text-xs font-medium"
                             >
-                              <Edit className="w-4 h-4" />
+                              <Edit className="w-3.5 h-3.5" />
                               <span>Editar</span>
                             </button>
                             
@@ -2394,9 +2394,9 @@ export default function TrainerRoutines() {
                                   deleteEjercicioMutation.mutate(ejercicio.id);
                                 }
                               }}
-                              className="flex items-center gap-2 px-3 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-all duration-200 text-sm font-medium"
+                              className="flex items-center gap-1.5 px-2 py-1.5 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-md transition-all duration-200 text-xs font-medium"
                             >
-                              <Trash2 className="w-4 h-4" />
+                              <Trash2 className="w-3.5 h-3.5" />
                               <span>Eliminar</span>
                             </button>
                           </div>
