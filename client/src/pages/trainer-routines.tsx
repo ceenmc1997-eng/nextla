@@ -2846,8 +2846,6 @@ export default function TrainerRoutines() {
                           <Label className="text-gray-700 font-medium">Archivo multimedia</Label>
                           
                           {!ejercicioForm.watch('mediaFile') && !(editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl)) ? (
-                            <>
-                              {/* Área principal de subida */}
                             <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 bg-gradient-to-br from-gray-50 to-blue-50/30">
                               {/* Inputs ocultos */}
                               <input
@@ -2993,35 +2991,6 @@ export default function TrainerRoutines() {
                                 <p className="text-xs text-gray-500">
                                   Galería, cámara o archivos del dispositivo
                                 </p>
-                              </div>
-                            </div>
-                            
-                            {/* Botones de respaldo debajo del área principal */}
-                            <div className="mt-4 space-y-2">
-                              <p className="text-sm text-gray-600 text-center font-medium">¿Problemas para subir archivos? Usa estos botones:</p>
-                              <div className="flex gap-3">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const input = document.getElementById("image-upload") as HTMLInputElement;
-                                    if (input) input.click();
-                                  }}
-                                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors"
-                                >
-                                  <ImageIcon className="w-4 h-4" />
-                                  Cargar Imagen
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    const input = document.getElementById("video-upload") as HTMLInputElement;
-                                    if (input) input.click();
-                                  }}
-                                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium transition-colors"
-                                >
-                                  <Video className="w-4 h-4" />
-                                  Cargar Video
-                                </button>
                               </div>
                             </div>
                           ) : (
@@ -3249,6 +3218,8 @@ export default function TrainerRoutines() {
                             </div>
                           )}
                         </div>
+                        
+
                       </div>
                     </div>
 
