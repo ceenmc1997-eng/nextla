@@ -184,7 +184,7 @@ export function ExerciseModal({
 
     // Tipos de archivo permitidos
     const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
-    const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/webm', 'video/quicktime', 'video/avi'];
+    const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/webm', 'video/quicktime', 'video/avi', 'video/x-msvideo'];
     
     const isImage = allowedImageTypes.includes(file.type);
     const isVideo = allowedVideoTypes.includes(file.type);
@@ -192,7 +192,7 @@ export function ExerciseModal({
     if (!isImage && !isVideo) {
       toast({
         title: "❌ Archivo no válido",
-        description: "Solo se permiten imágenes (JPG, PNG, WebP, GIF) y videos (MP4, MOV, WebM)",
+        description: "Solo se permiten imágenes (JPG, PNG, WebP, GIF) y videos (MP4, MOV, WebM, AVI)",
         variant: "destructive"
       });
       return;
@@ -291,11 +291,8 @@ export function ExerciseModal({
   const handleGallerySelect = (type?: 'image' | 'video') => {
     if (fileInputRef.current) {
       fileInputRef.current.removeAttribute('capture');
-      if (type) {
-        fileInputRef.current.setAttribute('accept', type === 'image' ? 'image/jpeg,image/jpg,image/png,image/webp,image/gif' : 'video/mp4,video/mov,video/webm,video/quicktime,video/avi');
-      } else {
-        fileInputRef.current.setAttribute('accept', 'image/jpeg,image/jpg,image/png,image/webp,image/gif,video/mp4,video/mov,video/webm,video/quicktime,video/avi');
-      }
+      // Siempre permitir tanto imágenes como videos
+      fileInputRef.current.setAttribute('accept', 'image/jpeg,image/jpg,image/png,image/webp,image/gif,video/mp4,video/mov,video/webm,video/quicktime,video/avi,video/x-msvideo');
       fileInputRef.current.click();
     }
   };
@@ -724,6 +721,7 @@ export function ExerciseModal({
       <input
         ref={fileInputRef}
         type="file"
+        accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,video/mp4,video/mov,video/webm,video/quicktime,video/avi,video/x-msvideo"
         onChange={handleFileSelect}
         className="hidden"
       />
@@ -753,13 +751,7 @@ export function ExerciseModal({
               {/* Área unificada de subida */}
               <div 
                 className="border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl p-8 text-center bg-white shadow-lg transition-all duration-300 cursor-pointer group"
-                onClick={() => {
-                  if (fileInputRef.current) {
-                    fileInputRef.current.setAttribute('accept', 'image/jpeg,image/jpg,image/png,image/webp,image/gif,video/mp4,video/mov,video/webm,video/quicktime,video/avi');
-                    fileInputRef.current.removeAttribute('capture');
-                    fileInputRef.current.click();
-                  }
-                }}
+                onClick={() => handleGallerySelect()}
               >
                 <div className="space-y-4">
                   <div className="w-16 h-16 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto shadow-lg group-hover:scale-110 transition-transform">
@@ -785,7 +777,7 @@ export function ExerciseModal({
 
                   <div className="text-xs text-gray-500 space-y-1">
                     <p>• Imágenes: JPG, PNG, WebP, GIF hasta 50MB</p>
-                    <p>• Videos: MP4, MOV, WebM hasta 40 segundos</p>
+                    <p>• Videos: MP4, MOV, WebM, AVI hasta 40 segundos</p>
                   </div>
                 </div>
               </div>
