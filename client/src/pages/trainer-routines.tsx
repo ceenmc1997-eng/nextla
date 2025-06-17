@@ -4680,7 +4680,7 @@ export default function TrainerRoutines() {
               <Form {...exerciseConfigForm}>
                 <form onSubmit={exerciseConfigForm.handleSubmit(confirmExerciseConfig)} className="space-y-4 sm:space-y-6">
                   {/* Sección principal - Series y Repeticiones */}
-                  <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 border border-white/50 shadow-sm">
+                  <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/50 shadow-sm">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
                         <BarChart className="w-4 h-4 text-white" />
@@ -4748,7 +4748,7 @@ export default function TrainerRoutines() {
                   </div>
 
                   {/* Sección secundaria - Peso y Descanso */}
-                  <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 border border-white/50 shadow-sm">
+                  <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/50 shadow-sm">
                     <div className="flex items-center gap-3 mb-4">
                       <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center">
                         <Clock className="w-4 h-4 text-white" />
@@ -4756,7 +4756,7 @@ export default function TrainerRoutines() {
                       <h3 className="text-lg font-semibold text-gray-900">Detalles Adicionales</h3>
                     </div>
                     
-                    <div className="grid grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                       <FormField
                         control={exerciseConfigForm.control}
                         name="peso"
@@ -4816,7 +4816,7 @@ export default function TrainerRoutines() {
                   </div>
 
                   {/* Sección de notas */}
-                  <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 border border-white/50 shadow-sm">
+                  <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-4 sm:p-6 border border-white/50 shadow-sm">
                     <FormField
                       control={exerciseConfigForm.control}
                       name="notas"
