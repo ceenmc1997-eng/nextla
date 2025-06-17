@@ -246,9 +246,9 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
               </div>
             </div>
 
-            <div className="p-3 sm:p-4">
+            <div className="p-2 sm:p-3 md:p-4">
               {/* Headers de días de la semana */}
-              <div className="grid grid-cols-7 gap-2 mb-3 bg-gradient-to-r from-gray-50 to-green-50 rounded-lg p-2">
+              <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2 sm:mb-3 bg-gradient-to-r from-gray-50 to-green-50 rounded-lg p-1.5 sm:p-2">
                 {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dayName, index) => (
                   <div key={dayName} className={`text-center py-2 text-xs sm:text-sm font-semibold ${
                     index >= 5 ? 'text-orange-600' : 'text-gray-700'
@@ -258,8 +258,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                 ))}
               </div>
               
-              {/* Grid del calendario - Profesional y legible */}
-              <div className="grid grid-cols-7 gap-1 sm:gap-2">
+              {/* Grid del calendario - Optimizado para móviles */}
+              <div className="grid grid-cols-7 gap-0.5 sm:gap-1 md:gap-2">
                 {calendarDays.map((day, index) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasComidas = day.comidas.length > 0;
@@ -273,7 +273,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                       key={`${day.dayNumber || 'empty'}-${index}`}
                       onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
                       disabled={!day.isWithinPlan}
-                      className={`relative h-20 sm:h-24 p-2 rounded-lg border transition-all duration-200 text-left hover:shadow-md flex flex-col justify-between ${
+                      className={`relative h-16 sm:h-20 md:h-24 p-1 sm:p-2 rounded-lg border transition-all duration-200 text-left hover:shadow-md flex flex-col justify-between ${
                         !day.isWithinPlan 
                           ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-50'
                           : isSelected 
@@ -287,8 +287,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                       {day.isWithinPlan ? (
                         <>
                           {/* Número del día */}
-                          <div className="flex items-center justify-between">
-                            <span className={`text-sm font-bold ${
+                          <div className="flex items-center justify-between mb-1">
+                            <span className={`text-xs sm:text-sm font-bold ${
                               isSelected 
                                 ? 'text-purple-700' 
                                 : hasComidas 
@@ -303,17 +303,17 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                           </div>
                           
                           {/* Información del plan */}
-                          <div className="flex-1 flex flex-col justify-center min-h-0 py-1">
+                          <div className="flex-1 flex flex-col justify-center min-h-0">
                             {hasComidas ? (
-                              <div className="text-center">
-                                <div className="text-xs font-bold text-gray-800 mb-1">
+                              <div className="text-center space-y-1">
+                                <div className="text-xs font-bold text-gray-800 leading-tight">
                                   {day.comidas.length} comida{day.comidas.length !== 1 ? 's' : ''}
                                 </div>
-                                <div className="text-xs text-gray-600 mb-1">
+                                <div className="text-xs text-gray-600 leading-tight">
                                   {Math.round(day.totalCalorias)} cal
                                 </div>
                                 {/* Barra de progreso */}
-                                <div className="w-full bg-gray-200 rounded-full h-1">
+                                <div className="w-full bg-gray-200 rounded-full h-1 mt-1">
                                   <div 
                                     className={`h-1 rounded-full ${
                                       completionPercentage >= 90 && completionPercentage <= 110 
@@ -327,8 +327,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                                 </div>
                               </div>
                             ) : (
-                              <div className="text-center">
-                                <div className="text-xs text-gray-400 mb-1">
+                              <div className="text-center space-y-1">
+                                <div className="text-xs text-gray-400 leading-tight">
                                   Sin plan
                                 </div>
                                 <div className="w-full bg-gray-200 rounded-full h-1" />
