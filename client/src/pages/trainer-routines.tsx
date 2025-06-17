@@ -3129,34 +3129,7 @@ export default function TrainerRoutines() {
                                 </button>
                               </div>
                               
-                              {/* Botones de respaldo para cambio de archivo */}
-                              <div className="mt-4 pt-3 border-t border-gray-200">
-                                <p className="text-xs text-gray-600 text-center mb-2">O usa estos botones:</p>
-                                <div className="flex gap-2">
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const input = document.getElementById("image-upload-change") as HTMLInputElement;
-                                      if (input) input.click();
-                                    }}
-                                    className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm font-medium transition-colors"
-                                  >
-                                    <ImageIcon className="w-3 h-3" />
-                                    Imagen
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      const input = document.getElementById("video-upload-change") as HTMLInputElement;
-                                      if (input) input.click();
-                                    }}
-                                    className="flex-1 flex items-center justify-center gap-1 py-2 px-3 bg-purple-600 hover:bg-purple-700 text-white rounded-md text-sm font-medium transition-colors"
-                                  >
-                                    <Video className="w-3 h-3" />
-                                    Video
-                                  </button>
-                                </div>
-                              </div>
+
                             </div>
                           )}
 
