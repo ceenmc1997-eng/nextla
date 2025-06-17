@@ -4089,12 +4089,12 @@ export default function TrainerRoutines() {
                       )}
                     </div>
 
-                    {/* Botones de acción mejorados */}
-                    <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200">
+                    {/* Botones de acción con diseño cuadrado */}
+                    <div className="flex flex-col gap-3 pt-6 border-t border-gray-200">
                       <Button
                         type="submit"
                         disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
-                        className="flex-1 h-12 sm:h-14 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 rounded-xl font-semibold text-lg"
+                        className="w-full h-14 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] rounded-2xl font-semibold text-base"
                       >
                         {(createRutinaMutation.isPending || updateRutinaMutation.isPending) ? (
                           <div className="flex items-center gap-3">
@@ -4139,7 +4139,7 @@ export default function TrainerRoutines() {
                           setSelectedDay(1);
                           setEditingRoutine(null);
                         }}
-                        className="h-12 sm:h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 rounded-xl font-semibold"
+                        className="w-full h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 rounded-2xl font-semibold text-base transition-all duration-300 transform hover:scale-[1.02]"
                       >
                         {editingRoutine ? "Cancelar" : "Limpiar"}
                       </Button>
