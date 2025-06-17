@@ -658,30 +658,24 @@ function ProfessionalRoutineAssignmentModal({
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row gap-3">
-          <Button
-            variant="outline"
-            className="flex-1 h-12 border-2"
-            onClick={onClose}
-          >
-            Cancelar
-          </Button>
-          
+        <div className="flex flex-col gap-3 pt-4 border-t border-gray-200">
           {activeTab === 'assign' ? (
             <Button
               onClick={handleAssign}
               disabled={selectedUsers.length === 0 || isProcessing}
-              className="flex-1 h-12 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+              className="w-full h-14 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
             >
               {isProcessing ? (
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Asignando...
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="text-base">Asignando rutina...</span>
                 </div>
               ) : (
                 <>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
+                  <Plus className="w-5 h-5 mr-3" />
+                  <span className="text-base">
+                    Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
+                  </span>
                 </>
               )}
             </Button>
@@ -689,21 +683,31 @@ function ProfessionalRoutineAssignmentModal({
             <Button
               onClick={handleUnassign}
               disabled={selectedUsers.length === 0 || isProcessing}
-              className="flex-1 h-12 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700"
+              className="w-full h-14 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
             >
               {isProcessing ? (
-                <div className="flex items-center gap-2">
-                  <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Desasignando...
+                <div className="flex items-center gap-3">
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <span className="text-base">Desasignando rutina...</span>
                 </div>
               ) : (
                 <>
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Desasignar de {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
+                  <Trash2 className="w-5 h-5 mr-3" />
+                  <span className="text-base">
+                    Desasignar de {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
+                  </span>
                 </>
               )}
             </Button>
           )}
+          
+          <Button
+            variant="outline"
+            className="w-full h-12 border-2 border-gray-300 hover:border-gray-400 text-gray-700 font-medium rounded-xl transition-colors duration-200"
+            onClick={onClose}
+          >
+            Cancelar
+          </Button>
         </div>
       </div>
     </div>
@@ -2647,27 +2651,27 @@ export default function TrainerRoutines() {
 
                         {/* Content Card */}
                         <div className="p-4 space-y-4">
-                          {/* Métricas en grid compacto */}
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <div className={`p-2 rounded-lg border text-center ${objectiveStyle.badgeColor}`}>
-                              <div className="text-xs font-medium opacity-80">Objetivo</div>
-                              <div className="text-xs font-bold">{rutina.objetivo.replace('_', ' ').toUpperCase()}</div>
+                          {/* Métricas optimizadas para móvil */}
+                          <div className="grid grid-cols-2 gap-3">
+                            <div className={`p-3 rounded-xl border text-center ${objectiveStyle.badgeColor} shadow-sm`}>
+                              <div className="text-xs font-medium opacity-80 mb-1">Objetivo</div>
+                              <div className="text-sm font-bold leading-tight">{rutina.objetivo.replace('_', ' ').toUpperCase()}</div>
                             </div>
-                            <div className={`p-2 rounded-lg border text-center ${
+                            <div className={`p-3 rounded-xl border text-center shadow-sm ${
                               rutina.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-700 border-green-200' :
                               rutina.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
                               'bg-red-100 text-red-700 border-red-200'
                             }`}>
-                              <div className="text-xs font-medium opacity-80">Nivel</div>
-                              <div className="text-xs font-bold">{rutina.nivelDificultad.toUpperCase()}</div>
+                              <div className="text-xs font-medium opacity-80 mb-1">Nivel</div>
+                              <div className="text-sm font-bold leading-tight">{rutina.nivelDificultad.toUpperCase()}</div>
                             </div>
-                            <div className="p-2 rounded-lg border text-center bg-gray-100 text-gray-700 border-gray-200">
-                              <div className="text-xs font-medium opacity-80">Duración</div>
-                              <div className="text-xs font-bold">{rutina.duracionDias} DÍAS</div>
+                            <div className="p-3 rounded-xl border text-center bg-gray-100 text-gray-700 border-gray-200 shadow-sm">
+                              <div className="text-xs font-medium opacity-80 mb-1">Duración</div>
+                              <div className="text-sm font-bold leading-tight">{rutina.duracionDias} DÍAS</div>
                             </div>
-                            <div className="p-2 rounded-lg border text-center bg-gray-100 text-gray-700 border-gray-200">
-                              <div className="text-xs font-medium opacity-80">Tiempo</div>
-                              <div className="text-xs font-bold">{rutina.tiempoEstimado} MIN</div>
+                            <div className="p-3 rounded-xl border text-center bg-gray-100 text-gray-700 border-gray-200 shadow-sm">
+                              <div className="text-xs font-medium opacity-80 mb-1">Tiempo</div>
+                              <div className="text-sm font-bold leading-tight">{rutina.tiempoEstimado} MIN</div>
                             </div>
                           </div>
 
@@ -5008,37 +5012,37 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
 
-        {/* Modal de opciones de ejercicio - Pequeño y centrado como alert */}
+        {/* Modal de opciones de ejercicio - Optimizado para móvil */}
         <Dialog open={showExerciseActionsModal} onOpenChange={setShowExerciseActionsModal}>
-          <DialogContent className="w-80 max-w-80 p-0 gap-0 bg-black/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-800 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] fixed left-[50%] top-[50%] z-50 translate-x-[-50%] translate-y-[-50%]">
-            {/* Header minimalista */}
-            <div className="px-5 py-4 border-b border-gray-800">
+          <DialogContent className="w-[95vw] max-w-sm mx-auto p-0 gap-0 bg-black/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-800">
+            {/* Header optimizado para móvil */}
+            <div className="px-4 py-3 border-b border-gray-800">
               <div className="flex items-center justify-between">
-                <h3 className="text-white font-semibold text-lg">
+                <h3 className="text-white font-semibold text-base">
                   Opciones
                 </h3>
                 <button
                   onClick={() => setShowExerciseActionsModal(false)}
-                  className="w-6 h-6 text-gray-400 hover:text-white transition-colors"
+                  className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white transition-colors rounded-full hover:bg-gray-800"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Opciones del modal con botones lado a lado */}
-            <div className="p-5">
-              <div className="flex gap-4">
-                {/* Editar */}
+            {/* Opciones del modal con botones optimizados para móvil */}
+            <div className="p-4">
+              <div className="flex gap-3">
+                {/* Editar - Botón más compacto */}
                 <button
                   onClick={() => {
                     setShowExerciseActionsModal(false);
                     handleEditExercise(selectedExercise);
                   }}
-                  className="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/50 hover:border-blue-500 transition-all duration-200 group"
+                  className="flex-1 flex flex-col items-center gap-2 p-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/50 hover:border-blue-500 transition-all duration-200 group active:scale-95"
                 >
-                  <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors">
-                    <Edit className="w-6 h-6 text-white" />
+                  <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors">
+                    <Edit className="w-5 h-5 text-white" />
                   </div>
                   <div className="text-center">
                     <div className="font-semibold text-white text-sm">Editar</div>
@@ -5046,7 +5050,7 @@ export default function TrainerRoutines() {
                   </div>
                 </button>
 
-                {/* Eliminar */}
+                {/* Eliminar - Botón más compacto */}
                 <button
                   onClick={() => {
                     setShowExerciseActionsModal(false);
@@ -5054,10 +5058,10 @@ export default function TrainerRoutines() {
                       deleteEjercicioMutation.mutate(selectedExercise.id);
                     }
                   }}
-                  className="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-500 transition-all duration-200 group"
+                  className="flex-1 flex flex-col items-center gap-2 p-3 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-500 transition-all duration-200 group active:scale-95"
                 >
-                  <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors">
-                    <Trash2 className="w-6 h-6 text-white" />
+                  <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors">
+                    <Trash2 className="w-5 h-5 text-white" />
                   </div>
                   <div className="text-center">
                     <div className="font-semibold text-white text-sm">Eliminar</div>
