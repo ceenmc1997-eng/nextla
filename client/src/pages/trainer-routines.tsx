@@ -2340,18 +2340,7 @@ export default function TrainerRoutines() {
                                 </p>
                               </div>
                               
-                              {/* Badge de dificultad estilo dieta */}
-                              <div className="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-2 border border-white/30">
-                                <div className="text-center">
-                                  <div className="text-lg font-bold text-white">
-                                    {ejercicio.nivelDificultad === 'principiante' ? '⭐' : 
-                                     ejercicio.nivelDificultad === 'intermedio' ? '⭐⭐' : '⭐⭐⭐'}
-                                  </div>
-                                  <div className="text-xs text-white/90 font-medium capitalize">
-                                    {ejercicio.nivelDificultad}
-                                  </div>
-                                </div>
-                              </div>
+                              
                             </div>
                           </div>
                         </div>
