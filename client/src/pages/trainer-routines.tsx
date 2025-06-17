@@ -2876,30 +2876,81 @@ export default function TrainerRoutines() {
                       />
                     </div>
 
-                    {/* Multimedia */}
+                    {/* Multimedia unificada */}
                     <div className="space-y-6">
                       <div className="border-b border-gray-100 pb-4">
                         <h4 className="text-lg font-semibold text-gray-900 mb-1">Contenido Multimedia</h4>
                         <p className="text-sm text-gray-600">Agrega imágenes o videos demostrativos (opcional)</p>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        {/* Subida de imagen */}
+                      <div className="space-y-4">
+                        {/* Mostrar multimedia existente al editar */}
+                        {editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl) && !ejercicioForm.watch('mediaFile') && (
+                          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200">
+                            <div className="flex items-center gap-3 mb-3">
+                              <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                                {editingExercise.videoUrl ? <Video className="w-4 h-4 text-white" /> : <ImageIcon className="w-4 h-4 text-white" />}
+                              </div>
+                              <h5 className="font-semibold text-blue-900">
+                                {editingExercise.videoUrl ? 'Video actual' : 'Imagen actual'}
+                              </h5>
+                            </div>
+                            
+                            <div className="relative bg-white rounded-lg overflow-hidden">
+                              {editingExercise.videoUrl ? (
+                                <video 
+                                  src={editingExercise.videoUrl} 
+                                  controls 
+                                  className="w-full h-48 object-cover"
+                                />
+                              ) : (
+                                <img 
+                                  src={editingExercise.imagenUrl} 
+                                  alt="Imagen actual" 
+                                  className="w-full h-48 object-cover"
+                                />
+                              )}
+                            </div>
+                            
+                            <p className="text-xs text-blue-700 mt-2">
+                              Subir un nuevo archivo reemplazará el contenido actual
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Área de subida unificada */}
                         <div className="space-y-3">
-                          <Label className="text-gray-700 font-medium">Imagen demostrativa</Label>
-                          <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-blue-400 transition-colors">
-                            <input
-                              id="image-upload"
-                              type="file"
-                              accept="image/*"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  // Validar tamaño del archivo (10MB max)
-                                  if (file.size > 10 * 1024 * 1024) {
+                          <Label className="text-gray-700 font-medium">Archivo multimedia</Label>
+                          
+                          {!ejercicioForm.watch('mediaFile') && !(editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl)) ? (
+                            <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors bg-gradient-to-br from-gray-50 to-blue-50/30">
+                              <input
+                                id="media-upload"
+                                type="file"
+                                accept="image/*,video/*"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+
+                                  const isImage = file.type.startsWith('image/');
+                                  const isVideo = file.type.startsWith('video/');
+
+                                  if (!isImage && !isVideo) {
+                                    toast({
+                                      title: "Archivo no válido",
+                                      description: "Solo se permiten imágenes y videos",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  // Validar tamaño
+                                  const maxSize = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+                                  if (file.size > maxSize) {
                                     toast({
                                       title: "Archivo muy grande",
-                                      description: "La imagen no puede superar los 10MB",
+                                      description: `El archivo no puede superar ${isVideo ? '50MB' : '10MB'}`,
                                       variant: "destructive"
                                     });
                                     e.target.value = "";
@@ -2907,183 +2958,239 @@ export default function TrainerRoutines() {
                                   }
                                   
                                   ejercicioForm.setValue('mediaFile', file);
-                                  ejercicioForm.setValue('mediaType', 'image');
-                                  // Limpiar video URL si existía
-                                  ejercicioForm.setValue('videoUrl', '');
+                                  ejercicioForm.setValue('mediaType', isVideo ? 'video' : 'image');
                                   
                                   const reader = new FileReader();
                                   reader.onload = (e) => {
                                     const preview = e.target?.result as string;
-                                    ejercicioForm.setValue('imagenUrl', preview);
+                                    if (isVideo) {
+                                      ejercicioForm.setValue('videoUrl', preview);
+                                      ejercicioForm.setValue('imagenUrl', '');
+                                    } else {
+                                      ejercicioForm.setValue('imagenUrl', preview);
+                                      ejercicioForm.setValue('videoUrl', '');
+                                    }
                                   };
                                   reader.readAsDataURL(file);
-                                }
-                              }}
-                              className="hidden"
-                            />
-                            <label htmlFor="image-upload" className="cursor-pointer">
-                              <ImageIcon className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                              <p className="text-sm text-gray-600">Haz clic para subir imagen</p>
-                              <p className="text-xs text-gray-400 mt-1">PNG, JPG hasta 10MB</p>
-                            </label>
-                          </div>
-                          {ejercicioForm.watch('imagenUrl') && ejercicioForm.watch('mediaType') === 'image' && (
-                            <div className="mt-3 relative">
-                              <img 
-                                src={ejercicioForm.watch('imagenUrl')} 
-                                alt="Preview" 
-                                className="w-full h-32 object-cover rounded-lg border"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  ejercicioForm.setValue('imagenUrl', '');
-                                  ejercicioForm.setValue('mediaFile', null);
-                                  ejercicioForm.setValue('mediaType', null);
-                                  const input = document.getElementById('image-upload') as HTMLInputElement;
-                                  if (input) input.value = "";
                                 }}
-                                className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
+                                className="hidden"
+                              />
+                              <label htmlFor="media-upload" className="cursor-pointer block">
+                                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                                  <Camera className="w-8 h-8 text-white" />
+                                </div>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-2">Agregar contenido multimedia</h3>
+                                <p className="text-gray-600 mb-4">Selecciona una imagen o video demostrativo</p>
+                                
+                                <div className="flex items-center justify-center gap-6 mb-4">
+                                  <div className="flex items-center gap-2 text-blue-600">
+                                    <ImageIcon className="w-5 h-5" />
+                                    <span className="text-sm font-medium">Imagen</span>
+                                  </div>
+                                  <div className="w-px h-6 bg-gray-300"></div>
+                                  <div className="flex items-center gap-2 text-purple-600">
+                                    <Video className="w-5 h-5" />
+                                    <span className="text-sm font-medium">Video</span>
+                                  </div>
+                                </div>
+                                
+                                <div className="text-xs text-gray-500 space-y-1">
+                                  <p>• Imágenes: JPG, PNG hasta 10MB</p>
+                                  <p>• Videos: MP4, MOV hasta 50MB</p>
+                                </div>
+                              </label>
+                            </div>
+                          ) : (
+                            <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center bg-gray-50">
+                              <div className="flex items-center justify-center gap-2 text-gray-600 mb-2">
+                                <Camera className="w-5 h-5" />
+                                <span className="font-medium">Cambiar archivo multimedia</span>
+                              </div>
+                              <input
+                                id="media-upload-change"
+                                type="file"
+                                accept="image/*,video/*"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+
+                                  const isImage = file.type.startsWith('image/');
+                                  const isVideo = file.type.startsWith('video/');
+
+                                  if (!isImage && !isVideo) {
+                                    toast({
+                                      title: "Archivo no válido",
+                                      description: "Solo se permiten imágenes y videos",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  const maxSize = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+                                  if (file.size > maxSize) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: `El archivo no puede superar ${isVideo ? '50MB' : '10MB'}`,
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                  
+                                  ejercicioForm.setValue('mediaFile', file);
+                                  ejercicioForm.setValue('mediaType', isVideo ? 'video' : 'image');
+                                  
+                                  const reader = new FileReader();
+                                  reader.onload = (e) => {
+                                    const preview = e.target?.result as string;
+                                    if (isVideo) {
+                                      ejercicioForm.setValue('videoUrl', preview);
+                                      ejercicioForm.setValue('imagenUrl', '');
+                                    } else {
+                                      ejercicioForm.setValue('imagenUrl', preview);
+                                      ejercicioForm.setValue('videoUrl', '');
+                                    }
+                                  };
+                                  reader.readAsDataURL(file);
+                                }}
+                                className="hidden"
+                              />
+                              <label htmlFor="media-upload-change" className="cursor-pointer text-blue-600 hover:text-blue-700 text-sm font-medium">
+                                Seleccionar nuevo archivo
+                              </label>
                             </div>
                           )}
-                        </div>
 
-                        {/* Subida de video */}
-                        <div className="space-y-3">
-                          <Label className="text-gray-700 font-medium">Video demostrativo</Label>
-                          <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-blue-400 transition-colors">
-                            <input
-                              id="video-upload"
-                              type="file"
-                              accept="video/*"
-                              onChange={(e) => {
-                                const file = e.target.files?.[0];
-                                if (file) {
-                                  // Validar tamaño del archivo (50MB max)
-                                  if (file.size > 50 * 1024 * 1024) {
-                                    toast({
-                                      title: "Archivo muy grande",
-                                      description: "El video no puede superar los 50MB",
-                                      variant: "destructive"
-                                    });
-                                    e.target.value = "";
-                                    return;
-                                  }
-                                  
-                                  ejercicioForm.setValue('mediaFile', file);
-                                  ejercicioForm.setValue('mediaType', 'video');
-                                  // Limpiar imagen URL si existía
-                                  ejercicioForm.setValue('imagenUrl', '');
-                                  
-                                  const reader = new FileReader();
-                                  reader.onload = (e) => {
-                                    const preview = e.target?.result as string;
-                                    ejercicioForm.setValue('videoUrl', preview);
-                                  };
-                                  reader.readAsDataURL(file);
-                                }
-                              }}
-                              className="hidden"
-                            />
-                            <label htmlFor="video-upload" className="cursor-pointer">
-                              <Video className="w-8 h-8 text-gray-400 mx-auto mb-2" />
-                              <p className="text-sm text-gray-600">Haz clic para subir video</p>
-                              <p className="text-xs text-gray-400 mt-1">MP4, MOV hasta 50MB</p>
-                            </label>
-                          </div>
-                          {ejercicioForm.watch('videoUrl') && ejercicioForm.watch('mediaType') === 'video' && (
-                            <div className="mt-3 relative">
-                              <video 
-                                src={ejercicioForm.watch('videoUrl')} 
-                                controls 
-                                className="w-full h-32 object-cover rounded-lg border"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  ejercicioForm.setValue('videoUrl', '');
-                                  ejercicioForm.setValue('mediaFile', null);
-                                  ejercicioForm.setValue('mediaType', null);
-                                  const input = document.getElementById('video-upload') as HTMLInputElement;
-                                  if (input) input.value = "";
-                                }}
-                                className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                              >
-                                <X className="w-4 h-4" />
-                              </button>
+                          {/* Vista previa del archivo nuevo */}
+                          {ejercicioForm.watch('mediaFile') && (
+                            <div className="relative bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+                              <div className="bg-gradient-to-r from-green-50 to-emerald-50 px-4 py-3 border-b border-gray-200">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-3">
+                                    <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+                                      {ejercicioForm.watch('mediaType') === 'video' ? 
+                                        <Video className="w-4 h-4 text-white" /> : 
+                                        <ImageIcon className="w-4 h-4 text-white" />
+                                      }
+                                    </div>
+                                    <div>
+                                      <h5 className="font-semibold text-green-900">
+                                        {ejercicioForm.watch('mediaType') === 'video' ? 'Video seleccionado' : 'Imagen seleccionada'}
+                                      </h5>
+                                      <p className="text-xs text-green-700">
+                                        {ejercicioForm.watch('mediaFile')?.name} ({(ejercicioForm.watch('mediaFile')?.size / 1024 / 1024).toFixed(1)} MB)
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      ejercicioForm.setValue('mediaFile', null);
+                                      ejercicioForm.setValue('mediaType', null);
+                                      ejercicioForm.setValue('videoUrl', editingExercise?.videoUrl || '');
+                                      ejercicioForm.setValue('imagenUrl', editingExercise?.imagenUrl || '');
+                                      const input1 = document.getElementById('media-upload') as HTMLInputElement;
+                                      const input2 = document.getElementById('media-upload-change') as HTMLInputElement;
+                                      if (input1) input1.value = "";
+                                      if (input2) input2.value = "";
+                                    }}
+                                    className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+                                  >
+                                    <X className="w-4 h-4" />
+                                  </button>
+                                </div>
+                              </div>
+                              
+                              <div className="p-4">
+                                {ejercicioForm.watch('mediaType') === 'video' ? (
+                                  <video 
+                                    src={ejercicioForm.watch('videoUrl')} 
+                                    controls 
+                                    className="w-full h-48 object-cover rounded-lg"
+                                  />
+                                ) : (
+                                  <img 
+                                    src={ejercicioForm.watch('imagenUrl')} 
+                                    alt="Vista previa" 
+                                    className="w-full h-48 object-cover rounded-lg"
+                                  />
+                                )}
+                              </div>
                             </div>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    {/* Botones de acción */}
-                    <div className="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-200">
-                      <Button
-                        type="submit"
-                        disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
-                        className="flex-1 h-12 sm:h-14 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 rounded-xl font-semibold text-lg"
-                      >
-                        {(createEjercicioMutation.isPending || updateEjercicioMutation.isPending) ? (
-                          <div className="flex items-center gap-3">
-                            <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
-                            {editingExercise ? "Actualizando ejercicio..." : "Creando ejercicio..."}
-                          </div>
-                        ) : (
-                          <>
-                            {editingExercise ? (
-                              <>
-                                <Edit className="w-5 h-5 mr-2" />
-                                Actualizar Ejercicio
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="w-5 h-5 mr-2" />
-                                Crear Ejercicio
-                              </>
-                            )}
-                          </>
-                        )}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
-                        onClick={() => {
-                          console.log("Cancelando/Limpiando formulario de ejercicio...");
-                          ejercicioForm.reset({
-                            nombre: "",
-                            descripcion: "",
-                            categoria: "pecho",
-                            tipoEjercicio: "fuerza",
-                            instrucciones: "",
-                            nivelDificultad: "principiante",
-                            videoUrl: "",
-                            imagenUrl: "",
-                            mediaFile: null,
-                            mediaType: null,
-                            videoDuration: null
-                          });
-                          setEditingExercise(null);
-                          // Clear file inputs
-                          const videoInput = document.getElementById('video-upload') as HTMLInputElement;
-                          const imageInput = document.getElementById('image-upload') as HTMLInputElement;
-                          if (videoInput) videoInput.value = "";
-                          if (imageInput) imageInput.value = "";
-                          
-                          // Si estamos editando, cancelar y volver a la lista
-                          // Si estamos creando, solo limpiar pero quedarse en crear
-                          if (editingExercise) {
-                            setActiveTab('exercises');
-                          }
-                        }}
-                        className="h-12 sm:h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 rounded-xl font-semibold"
-                      >
-                        {editingExercise ? "Cancelar" : "Limpiar"}
-                      </Button>
+                    {/* Botones de acción profesionales */}
+                    <div className="pt-8 border-t border-gray-200">
+                      <div className="flex gap-4">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                          onClick={() => {
+                            console.log("Cancelando/Limpiando formulario de ejercicio...");
+                            ejercicioForm.reset({
+                              nombre: "",
+                              descripcion: "",
+                              categoria: "pecho",
+                              tipoEjercicio: "fuerza",
+                              instrucciones: "",
+                              nivelDificultad: "principiante",
+                              videoUrl: "",
+                              imagenUrl: "",
+                              mediaFile: null,
+                              mediaType: null,
+                              videoDuration: null
+                            });
+                            setEditingExercise(null);
+                            // Clear file inputs
+                            const mediaInput = document.getElementById('media-upload') as HTMLInputElement;
+                            const mediaInputChange = document.getElementById('media-upload-change') as HTMLInputElement;
+                            if (mediaInput) mediaInput.value = "";
+                            if (mediaInputChange) mediaInputChange.value = "";
+                            
+                            // Si estamos editando, cancelar y volver a la lista
+                            // Si estamos creando, solo limpiar pero quedarse en crear
+                            if (editingExercise) {
+                              setActiveTab('exercises');
+                            }
+                          }}
+                          className="flex-1 h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 bg-white rounded-xl font-semibold text-gray-700 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-[1.02]"
+                        >
+                          <X className="w-5 h-5 mr-2" />
+                          {editingExercise ? "Cancelar" : "Limpiar"}
+                        </Button>
+                        
+                        <Button
+                          type="submit"
+                          disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
+                          className="flex-1 h-14 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] rounded-xl font-semibold text-lg text-white border-0"
+                        >
+                          {(createEjercicioMutation.isPending || updateEjercicioMutation.isPending) ? (
+                            <div className="flex items-center gap-3">
+                              <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
+                              <span>{editingExercise ? "Actualizando..." : "Creando..."}</span>
+                            </div>
+                          ) : (
+                            <>
+                              {editingExercise ? (
+                                <>
+                                  <Edit className="w-5 h-5 mr-2" />
+                                  <span>Actualizar Ejercicio</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="w-5 h-5 mr-2" />
+                                  <span>Crear Ejercicio</span>
+                                </>
+                              )}
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </div>
                   </form>
                 </Form>
