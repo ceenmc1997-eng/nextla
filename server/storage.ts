@@ -1126,6 +1126,61 @@ export class MemStorage implements IStorage {
     return asignacionToUpdate;
   }
 
+  async actualizarFechasAsignacionDieta(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any> {
+    const asignacion = this.dietasAsignadas.get(asignacionId);
+    
+    if (!asignacion) {
+      throw new Error("Asignación de dieta no encontrada");
+    }
+
+    if (!asignacion.activa) {
+      throw new Error("No se puede actualizar una asignación inactiva");
+    }
+
+    asignacion.fechaInicio = fechas.fechaInicio;
+    asignacion.fechaFin = fechas.fechaFin;
+    asignacion.fechaActualizacion = new Date();
+    
+    this.dietasAsignadas.set(asignacionId, asignacion);
+    console.log(`Fechas de asignación ${asignacionId} actualizadas:`, fechas);
+    
+    return asignacion;
+  }
+
+  async extenderAsignacionDieta(asignacionId: number, diasExtension: number): Promise<any> {
+    const asignacion = this.dietasAsignadas.get(asignacionId);
+    
+    if (!asignacion) {
+      throw new Error("Asignación de dieta no encontrada");
+    }
+
+    if (!asignacion.activa) {
+      throw new Error("No se puede extender una asignación inactiva");
+    }
+
+    // Si no hay fecha de fin, calcularla basándose en la fecha de inicio y duración de la dieta
+    let fechaFinActual = asignacion.fechaFin;
+    if (!fechaFinActual) {
+      const dieta = this.dietas.get(asignacion.dietaId);
+      const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
+      fechaFinActual = new Date(fechaInicio);
+      fechaFinActual.setDate(fechaInicio.getDate() + (dieta?.duracionDias || 15));
+    } else {
+      fechaFinActual = new Date(fechaFinActual);
+    }
+
+    // Extender la fecha de fin
+    fechaFinActual.setDate(fechaFinActual.getDate() + diasExtension);
+    
+    asignacion.fechaFin = fechaFinActual;
+    asignacion.fechaActualizacion = new Date();
+    
+    this.dietasAsignadas.set(asignacionId, asignacion);
+    console.log(`Asignación ${asignacionId} extendida por ${diasExtension} días hasta ${fechaFinActual}`);
+    
+    return asignacion;
+  }
+
   // === FUNCIONES PARA EJERCICIOS ===
   private ejercicios: Map<number, any>;
   private rutinas: Map<number, any>;

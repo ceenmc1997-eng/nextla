@@ -465,6 +465,86 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Actualizar fechas de asignación de dieta
+  app.put("/api/dietas/asignacion/:asignacionId", requireTrainer, async (req, res) => {
+    try {
+      const { asignacionId } = req.params;
+      const { fechaInicio, fechaFin } = req.body;
+
+      console.log(`Updating diet assignment ${asignacionId} dates by trainer ${req.user.id}`);
+
+      if (!fechaInicio || !fechaFin) {
+        return res.status(400).json({ message: "Fechas de inicio y fin son requeridas" });
+      }
+
+      const startDate = new Date(fechaInicio);
+      const endDate = new Date(fechaFin);
+
+      if (endDate <= startDate) {
+        return res.status(400).json({ message: "La fecha de fin debe ser posterior a la fecha de inicio" });
+      }
+
+      const result = await storage.actualizarFechasAsignacionDieta(parseInt(asignacionId), {
+        fechaInicio: startDate,
+        fechaFin: endDate
+      });
+
+      // Crear notificación para el usuario
+      if (result.usuarioId) {
+        await storage.createNotificacion({
+          usuarioId: result.usuarioId,
+          tipo: "dieta_actualizada",
+          titulo: "Plan nutricional actualizado",
+          mensaje: `Tu entrenador ha actualizado las fechas de tu plan nutricional del ${startDate.toLocaleDateString('es-ES')} al ${endDate.toLocaleDateString('es-ES')}`,
+          leida: false
+        });
+      }
+
+      res.json({ 
+        message: "Fechas de asignación actualizadas exitosamente", 
+        asignacion: result 
+      });
+    } catch (error) {
+      console.error("Error updating diet assignment dates:", error);
+      res.status(500).json({ message: "Error al actualizar fechas de asignación" });
+    }
+  });
+
+  // Extender asignación de dieta
+  app.post("/api/dietas/extender/:asignacionId", requireTrainer, async (req, res) => {
+    try {
+      const { asignacionId } = req.params;
+      const { diasExtension } = req.body;
+
+      console.log(`Extending diet assignment ${asignacionId} by ${diasExtension} days by trainer ${req.user.id}`);
+
+      if (!diasExtension || diasExtension <= 0) {
+        return res.status(400).json({ message: "Número de días de extensión debe ser mayor a 0" });
+      }
+
+      const result = await storage.extenderAsignacionDieta(parseInt(asignacionId), parseInt(diasExtension));
+
+      // Crear notificación para el usuario
+      if (result.usuarioId) {
+        await storage.createNotificacion({
+          usuarioId: result.usuarioId,
+          tipo: "dieta_extendida",
+          titulo: "Plan nutricional extendido",
+          mensaje: `Tu entrenador ha extendido tu plan nutricional por ${diasExtension} días adicionales hasta el ${new Date(result.fechaFin).toLocaleDateString('es-ES')}`,
+          leida: false
+        });
+      }
+
+      res.json({ 
+        message: `Asignación extendida por ${diasExtension} días exitosamente`, 
+        asignacion: result 
+      });
+    } catch (error) {
+      console.error("Error extending diet assignment:", error);
+      res.status(500).json({ message: "Error al extender asignación" });
+    }
+  });
+
   // Eliminar una asignacion de dieta
   app.delete("/api/dietas/asignar", requireAuth, async (req, res) => {
     try {

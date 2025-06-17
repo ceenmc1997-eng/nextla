@@ -1584,51 +1584,222 @@ function ProfessionalAssignmentModal({
               )
             ) : (
               usuariosConDieta.length > 0 ? (
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {usuariosConDieta.map((usuario: any) => {
                     const asignacion = asignaciones.find((a: any) => 
                       a.dietaId === selectedDiet?.id && a.usuarioId === usuario.id && a.activa
                     );
-                    const diasAsignados = asignacion 
-                      ? Math.floor((new Date().getTime() - new Date(asignacion.fechaAsignacion).getTime()) / (1000 * 60 * 60 * 24))
-                      : 0;
+                    
+                    if (!asignacion) return null;
+                    
+                    const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
+                    const fechaFin = new Date(asignacion.fechaFin || new Date(fechaInicio.getTime() + (selectedDiet?.duracionDias || 15) * 24 * 60 * 60 * 1000));
+                    const hoy = new Date();
+                    
+                    const diasTranscurridos = Math.floor((hoy.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24));
+                    const diasRestantes = Math.max(0, Math.ceil((fechaFin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
+                    const porcentajeCompletado = Math.min(100, Math.max(0, Math.round((diasTranscurridos / (selectedDiet?.duracionDias || 15)) * 100)));
+                    
+                    const isExpired = diasRestantes === 0;
+                    const isAlmostExpired = diasRestantes <= 3 && diasRestantes > 0;
 
                     return (
                       <div
                         key={usuario.id}
-                        className={`p-2 rounded-lg border transition-all cursor-pointer hover:shadow-md ${
+                        className={`rounded-xl border-2 transition-all hover:shadow-lg ${
                           selectedUsers.includes(usuario.id)
-                            ? 'border-red-500 bg-red-50'
-                            : 'border-gray-200 bg-white hover:border-red-300'
+                            ? 'border-red-500 bg-red-50 shadow-md'
+                            : 'border-gray-200 bg-white hover:border-blue-300'
                         }`}
-                        onClick={() => {
-                          if (selectedUsers.includes(usuario.id)) {
-                            setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
-                          } else {
-                            setSelectedUsers([...selectedUsers, usuario.id]);
-                          }
-                        }}
                       >
-                        <div className="flex items-center gap-2">
-                          <div className="relative">
-                            <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xs">
-                              {usuario.nombre.charAt(0).toUpperCase()}
-                            </div>
-                            {selectedUsers.includes(usuario.id) && (
-                              <div className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full flex items-center justify-center">
-                                <X className="h-2 w-2 text-white" />
+                        {/* Header del usuario */}
+                        <div 
+                          className="p-3 cursor-pointer"
+                          onClick={() => {
+                            if (selectedUsers.includes(usuario.id)) {
+                              setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
+                            } else {
+                              setSelectedUsers([...selectedUsers, usuario.id]);
+                            }
+                          }}
+                        >
+                          <div className="flex items-center gap-3">
+                            <div className="relative">
+                              <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-md">
+                                {usuario.nombre.charAt(0).toUpperCase()}
                               </div>
-                            )}
-                            <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
-                              <Check className="h-2 w-2 text-white" />
+                              {selectedUsers.includes(usuario.id) && (
+                                <div className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center shadow-sm">
+                                  <X className="h-2.5 w-2.5 text-white" />
+                                </div>
+                              )}
+                              <div className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center shadow-sm ${
+                                isExpired ? 'bg-red-500' : isAlmostExpired ? 'bg-yellow-500' : 'bg-green-500'
+                              }`}>
+                                {isExpired ? (
+                                  <X className="h-2.5 w-2.5 text-white" />
+                                ) : (
+                                  <Check className="h-2.5 w-2.5 text-white" />
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h5 className="font-bold text-gray-900 text-sm leading-tight">{usuario.nombre}</h5>
+                              <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
+                              <div className="flex items-center gap-2 mt-1">
+                                <span className={`text-xs px-2 py-1 rounded-full font-bold ${
+                                  isExpired ? 'bg-red-100 text-red-700' :
+                                  isAlmostExpired ? 'bg-yellow-100 text-yellow-700' :
+                                  'bg-green-100 text-green-700'
+                                }`}>
+                                  {isExpired ? '⏰ Expirado' : 
+                                   isAlmostExpired ? `⚠️ ${diasRestantes} días restantes` :
+                                   `✓ ${diasRestantes} días restantes`}
+                                </span>
+                                <span className="text-xs text-gray-500">
+                                  {porcentajeCompletado}% completado
+                                </span>
+                              </div>
                             </div>
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
-                            <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
-                            <span className="text-xs bg-green-100 text-green-700 px-1 py-0.5 rounded font-medium">
-                              ✓ {diasAsignados} días
-                            </span>
+                        </div>
+
+                        {/* Información detallada de la asignación */}
+                        <div className="px-3 pb-3 border-t border-gray-100 bg-gray-50/50">
+                          <div className="grid grid-cols-2 gap-3 mt-3">
+                            {/* Fechas de asignación */}
+                            <div className="space-y-2">
+                              <div className="text-xs font-semibold text-gray-700 mb-1">📅 Período de asignación</div>
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                  <span className="text-xs text-gray-600">Inicio:</span>
+                                  <span className="text-xs font-medium text-gray-900">
+                                    {fechaInicio.toLocaleDateString('es-ES', { 
+                                      day: 'numeric', 
+                                      month: 'short',
+                                      year: '2-digit'
+                                    })}
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className={`w-2 h-2 rounded-full ${isExpired ? 'bg-red-500' : 'bg-blue-500'}`}></div>
+                                  <span className="text-xs text-gray-600">Fin:</span>
+                                  <span className="text-xs font-medium text-gray-900">
+                                    {fechaFin.toLocaleDateString('es-ES', { 
+                                      day: 'numeric', 
+                                      month: 'short',
+                                      year: '2-digit'
+                                    })}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Estadísticas del progreso */}
+                            <div className="space-y-2">
+                              <div className="text-xs font-semibold text-gray-700 mb-1">📊 Progreso</div>
+                              <div className="space-y-1">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-xs text-gray-600">Días transcurridos:</span>
+                                  <span className="text-xs font-bold text-blue-600">{Math.max(0, diasTranscurridos)}</span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                  <span className="text-xs text-gray-600">Días restantes:</span>
+                                  <span className={`text-xs font-bold ${
+                                    isExpired ? 'text-red-600' : 
+                                    isAlmostExpired ? 'text-yellow-600' : 'text-green-600'
+                                  }`}>
+                                    {diasRestantes}
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Barra de progreso visual */}
+                          <div className="mt-3">
+                            <div className="flex items-center justify-between mb-1">
+                              <span className="text-xs font-medium text-gray-700">Progreso del plan</span>
+                              <span className="text-xs font-bold text-gray-900">{porcentajeCompletado}%</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                              <div 
+                                className={`h-full rounded-full transition-all duration-500 ${
+                                  isExpired ? 'bg-red-500' :
+                                  isAlmostExpired ? 'bg-yellow-500' :
+                                  'bg-gradient-to-r from-green-400 to-green-500'
+                                }`}
+                                style={{ width: `${Math.min(porcentajeCompletado, 100)}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Botones de acción rápida */}
+                          <div className="mt-3 flex items-center gap-2">
+                            <button
+                              onClick={async (e) => {
+                                e.stopPropagation();
+                                try {
+                                  const response = await fetch(`/api/dietas/extender/${asignacion.id}`, {
+                                    method: "POST",
+                                    headers: {
+                                      "Content-Type": "application/json",
+                                    },
+                                    credentials: "include",
+                                    body: JSON.stringify({ diasExtension: 15 })
+                                  });
+
+                                  if (!response.ok) {
+                                    throw new Error(`Error ${response.status}: ${response.statusText}`);
+                                  }
+
+                                  const result = await response.json();
+                                  
+                                  // Refrescar los datos
+                                  queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+                                  
+                                  toast({
+                                    title: "✅ Asignación extendida",
+                                    description: `Plan extendido por 15 días adicionales para ${usuario.nombre}`
+                                  });
+                                } catch (error) {
+                                  console.error("Error extendiendo asignación:", error);
+                                  toast({
+                                    title: "❌ Error",
+                                    description: "No se pudo extender la asignación",
+                                    variant: "destructive"
+                                  });
+                                }
+                              }}
+                              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium py-1.5 px-2 rounded-lg transition-colors"
+                            >
+                              🔄 Extender (+15 días)
+                            </button>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                // Mostrar modal para modificar fechas
+                                const nuevaFechaInicio = prompt(
+                                  `Fecha de inicio actual: ${fechaInicio.toLocaleDateString('es-ES')}\nIngresa nueva fecha de inicio (YYYY-MM-DD):`,
+                                  fechaInicio.toISOString().split('T')[0]
+                                );
+                                
+                                if (nuevaFechaInicio) {
+                                  const nuevaFechaFin = prompt(
+                                    `Fecha de fin actual: ${fechaFin.toLocaleDateString('es-ES')}\nIngresa nueva fecha de fin (YYYY-MM-DD):`,
+                                    fechaFin.toISOString().split('T')[0]
+                                  );
+                                  
+                                  if (nuevaFechaFin) {
+                                    handleUpdateAssignmentDates(asignacion.id, nuevaFechaInicio, nuevaFechaFin, usuario.nombre);
+                                  }
+                                }
+                              }}
+                              className="flex-1 bg-purple-500 hover:bg-purple-600 text-white text-xs font-medium py-1.5 px-2 rounded-lg transition-colors"
+                            >
+                              📝 Modificar fechas
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -2134,6 +2305,43 @@ export default function TrainerNutrition() {
       await unassignDietMutation.mutateAsync(userIds);
     } catch (error) {
       console.error("Error unassigning diet:", error);
+    }
+  };
+
+  const handleUpdateAssignmentDates = async (asignacionId: number, fechaInicio: string, fechaFin: string, nombreUsuario: string) => {
+    try {
+      const response = await fetch(`/api/dietas/asignacion/${asignacionId}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ 
+          fechaInicio, 
+          fechaFin 
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+
+      const result = await response.json();
+      
+      // Refrescar los datos
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      
+      toast({
+        title: "✅ Fechas actualizadas",
+        description: `Fechas de asignación actualizadas para ${nombreUsuario}`
+      });
+    } catch (error) {
+      console.error("Error actualizando fechas:", error);
+      toast({
+        title: "❌ Error",
+        description: "No se pudieron actualizar las fechas",
+        variant: "destructive"
+      });
     }
   };
 
