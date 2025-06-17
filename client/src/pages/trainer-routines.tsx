@@ -2983,6 +2983,7 @@ export default function TrainerRoutines() {
                                     <div className="font-semibold text-purple-900 text-sm">Video</div>
                                     <div className="text-purple-700 text-xs">MP4, MOV, AVI</div>
                                     <div className="text-purple-600 text-xs">Hasta 50MB</div>
+                                    <div className="text-purple-600 text-xs font-medium">⚠️ Máximo 40 segundos</div>
                                   </div>
                                 </button>
                               </div>
@@ -3125,6 +3126,7 @@ export default function TrainerRoutines() {
                                   </div>
                                   <div className="text-center">
                                     <div className="font-medium text-purple-900 text-xs">Video</div>
+                                    <div className="text-purple-600 text-xs font-medium">⚠️ Máx. 40 seg</div>
                                   </div>
                                 </button>
                               </div>
