@@ -1160,6 +1160,18 @@
       overflow: hidden !important;
     }
 
+    /* Ensure modal footer is always visible */
+    .sticky.bottom-0 {
+      position: sticky !important;
+      bottom: 0 !important;
+      z-index: 60 !important;
+    }
+
+    /* Add extra padding for safe area on devices with home indicator */
+    .safe-area-bottom {
+      padding-bottom: max(env(safe-area-inset-bottom), 1rem) !important;
+    }
+
     /* Safe area support for mobile devices */
     .pt-safe {
       padding-top: max(env(safe-area-inset-top, 0px), 1.5rem) !important;
