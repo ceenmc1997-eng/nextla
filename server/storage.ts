@@ -404,6 +404,29 @@ export class MemStorage implements IStorage {
     return Array.from(this.dietasAsignadas.values()).filter(da => da.usuarioId === usuarioId);
   }
 
+  async getDietasAsignadasUsuario(usuarioId: number): Promise<any[]> {
+    try {
+      const asignaciones = Array.from(this.dietasAsignadas.values())
+        .filter(a => a.usuarioId === usuarioId && a.activa === true);
+
+      // Enriquecer con datos de dieta
+      const dietasUsuario = asignaciones.map(asignacion => {
+        const dieta = this.dietas.get(asignacion.dietaId);
+
+        return {
+          ...asignacion,
+          dieta: dieta
+        };
+      }).filter(item => item.dieta); // Solo incluir si la dieta existe
+
+      console.log(`Usuario ${usuarioId} tiene ${dietasUsuario.length} dietas asignadas`);
+      return dietasUsuario;
+    } catch (error) {
+      console.error("Error obteniendo dietas asignadas del usuario:", error);
+      return [];
+    }
+  }
+
   async getDietaAsignadaActiva(usuarioId: number, dietaId: number): Promise<any> {
     return Array.from(this.dietasAsignadas.values()).find(da => da.usuarioId === usuarioId && da.dietaId === dietaId && da.activa === true);
   }
