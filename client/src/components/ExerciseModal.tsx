@@ -284,10 +284,14 @@ export function ExerciseModal({
     }
   };
 
-  const handleGallerySelect = (type: 'image' | 'video') => {
+  const handleGallerySelect = (type?: 'image' | 'video') => {
     if (fileInputRef.current) {
       fileInputRef.current.removeAttribute('capture');
-      fileInputRef.current.setAttribute('accept', type === 'image' ? 'image/*' : 'video/*');
+      if (type) {
+        fileInputRef.current.setAttribute('accept', type === 'image' ? 'image/*' : 'video/*');
+      } else {
+        fileInputRef.current.setAttribute('accept', 'image/*,video/*');
+      }
       fileInputRef.current.click();
     }
   };
@@ -743,39 +747,35 @@ export function ExerciseModal({
       {!mediaPreview ? (
             <div className="space-y-8">
               {/* Área unificada de subida */}
-              <div className="border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl p-8 text-center bg-white shadow-lg transition-all duration-300">
+              <div 
+                className="border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl p-8 text-center bg-white shadow-lg transition-all duration-300 cursor-pointer group"
+                onClick={() => {
+                  if (fileInputRef.current) {
+                    fileInputRef.current.setAttribute('accept', 'image/*,video/*');
+                    fileInputRef.current.click();
+                  }
+                }}
+              >
                 <div className="space-y-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto shadow-lg">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto shadow-lg group-hover:scale-110 transition-transform">
                     <Camera className="w-8 h-8 text-white" />
                   </div>
 
                   <div className="space-y-2">
                     <h3 className="text-xl font-bold text-gray-900">Agregar Contenido Visual</h3>
-                    <p className="text-gray-600 text-sm">Selecciona una imagen o video para demostrar el ejercicio</p>
+                    <p className="text-gray-600 text-sm">Haz clic para seleccionar una imagen o video</p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => handleGallerySelect('image')}
-                      disabled={isUploading}
-                      className="h-16 flex-col space-y-2 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 rounded-xl"
-                    >
-                      <FileImage className="w-5 h-5 text-blue-600" />
-                      <span className="text-sm font-medium text-blue-700">Imagen</span>
-                    </Button>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => handleGallerySelect('video')}
-                      disabled={isUploading}
-                      className="h-16 flex-col space-y-2 border-2 border-purple-200 hover:border-purple-500 hover:bg-purple-50 rounded-xl"
-                    >
-                      <FileVideo className="w-5 h-5 text-purple-600" />
-                      <span className="text-sm font-medium text-purple-700">Video</span>
-                    </Button>
+                  <div className="flex items-center justify-center gap-6">
+                    <div className="flex items-center gap-2 text-blue-600">
+                      <FileImage className="w-5 h-5" />
+                      <span className="text-sm font-medium">Imagen</span>
+                    </div>
+                    <div className="w-px h-6 bg-gray-300"></div>
+                    <div className="flex items-center gap-2 text-purple-600">
+                      <FileVideo className="w-5 h-5" />
+                      <span className="text-sm font-medium">Video</span>
+                    </div>
                   </div>
 
                   <div className="text-xs text-gray-500 space-y-1">
@@ -896,26 +896,16 @@ export function ExerciseModal({
           </div>
 
           {/* Botón para cambiar archivo */}
-          <div className="flex gap-3">
+          <div className="flex justify-center">
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleGallerySelect('image')}
+              onClick={() => handleGallerySelect()}
               disabled={isUploading}
-              className="flex-1 h-12 rounded-xl"
+              className="h-12 rounded-xl px-6"
             >
-              <FileImage className="w-4 h-4 mr-2" />
-              Cambiar por Imagen
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleGallerySelect('video')}
-              disabled={isUploading}
-              className="flex-1 h-12 rounded-xl"
-            >
-              <FileVideo className="w-4 h-4 mr-2" />
-              Cambiar por Video
+              <Camera className="w-4 h-4 mr-2" />
+              Cambiar Archivo
             </Button>
           </div>
         </div>
