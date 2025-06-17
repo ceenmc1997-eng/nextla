@@ -5919,7 +5919,7 @@ ESTILO DE VIDA:
               </div>
 
               {/* Footer móvil moderno con botones de navegación - SIEMPRE VISIBLE */}
-              <div className="border-t bg-white p-4 flex-shrink-0 sticky bottom-0 z-50 shadow-lg">
+              <div className="border-t bg-white p-4 pb-8 flex-shrink-0 sticky bottom-0 z-50 shadow-lg" style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
                 <div className="flex gap-3">
                   {/* Botón Anterior */}
                   {currentStep > 1 && (
