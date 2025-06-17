@@ -182,13 +182,17 @@ export function ExerciseModal({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const isImage = file.type.startsWith('image/');
-    const isVideo = file.type.startsWith('video/');
+    // Tipos de archivo permitidos
+    const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif'];
+    const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/webm', 'video/quicktime', 'video/avi'];
+    
+    const isImage = allowedImageTypes.includes(file.type);
+    const isVideo = allowedVideoTypes.includes(file.type);
 
     if (!isImage && !isVideo) {
       toast({
         title: "❌ Archivo no válido",
-        description: "Solo se permiten imágenes y videos",
+        description: "Solo se permiten imágenes (JPG, PNG, WebP, GIF) y videos (MP4, MOV, WebM)",
         variant: "destructive"
       });
       return;
@@ -288,9 +292,9 @@ export function ExerciseModal({
     if (fileInputRef.current) {
       fileInputRef.current.removeAttribute('capture');
       if (type) {
-        fileInputRef.current.setAttribute('accept', type === 'image' ? 'image/*' : 'video/*');
+        fileInputRef.current.setAttribute('accept', type === 'image' ? 'image/jpeg,image/jpg,image/png,image/webp,image/gif' : 'video/mp4,video/mov,video/webm,video/quicktime,video/avi');
       } else {
-        fileInputRef.current.setAttribute('accept', 'image/*,video/*');
+        fileInputRef.current.setAttribute('accept', 'image/jpeg,image/jpg,image/png,image/webp,image/gif,video/mp4,video/mov,video/webm,video/quicktime,video/avi');
       }
       fileInputRef.current.click();
     }
@@ -751,7 +755,8 @@ export function ExerciseModal({
                 className="border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl p-8 text-center bg-white shadow-lg transition-all duration-300 cursor-pointer group"
                 onClick={() => {
                   if (fileInputRef.current) {
-                    fileInputRef.current.setAttribute('accept', 'image/*,video/*');
+                    fileInputRef.current.setAttribute('accept', 'image/jpeg,image/jpg,image/png,image/webp,image/gif,video/mp4,video/mov,video/webm,video/quicktime,video/avi');
+                    fileInputRef.current.removeAttribute('capture');
                     fileInputRef.current.click();
                   }
                 }}
@@ -779,8 +784,8 @@ export function ExerciseModal({
                   </div>
 
                   <div className="text-xs text-gray-500 space-y-1">
-                    <p>• Imágenes: JPG, PNG hasta 50MB</p>
-                    <p>• Videos: MP4, MOV hasta 45 segundos</p>
+                    <p>• Imágenes: JPG, PNG, WebP, GIF hasta 50MB</p>
+                    <p>• Videos: MP4, MOV, WebM hasta 40 segundos</p>
                   </div>
                 </div>
               </div>
