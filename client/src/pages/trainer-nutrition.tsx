@@ -2029,7 +2029,6 @@ export default function TrainerNutrition() {
 
   const assignDietMutation = useMutation({
     mutationFn: async (data: { dietaId: number; usuarioIds?: number[]; fechaInicio?: string }) => {
-      // Send all users in one request for automatic date calculation
       const userIds = data.usuarioIds || selectedUsers;
       
       const response = await fetch("/api/dietas/asignar", {
@@ -2107,51 +2106,32 @@ export default function TrainerNutrition() {
     }
   });
 
-  const deleteDietMutation = useMutation({
-    mutationFn: async (dietaId: number) => {
-      const response = await fetch(`/api/dietas/${dietaId}`, {
-        method: "DELETE",
-        credentials: "include"
+  // Assignment handlers
+  const handleAssignDiet = async (data: { usuarioId: number; dietaId: number }) => {
+    try {
+      await assignDietMutation.mutateAsync({
+        dietaId: data.dietaId,
+        usuarioIds: [data.usuarioId]
       });
-      if (!response.ok) throw new Error("Error al eliminar dieta");
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] });
-      setShowDeleteDialog(false);
-      setSelectedDiet(null);
-      toast({ 
-        title: "Dieta eliminada exitosamente"
-      });
-    },
-    onError: () => {
-      toast({ 
-        title: "Error al eliminar dieta", 
-        variant: "destructive" 
-      });
+    } catch (error) {
+      console.error("Error assigning diet:", error);
     }
-  });
+  };
 
-  // Reset form function
-  const resetForm = () => {
-    setShowCreateDialog(false);
-    dietForm.reset({
-      nombre: "",
-      descripcion: "",
-      objetivoCaloriasdiarias: 2000,
-      duracionDias: 15,
-      notasAdicionales: ""
-    });
-    setIsEditMode(false);
-    setEditingDiet(null);
-    
-    // Clear meal planning state
-    setPlanSemanal([]);
-    setActiveDay(1);
-    setSelectedDays([]);
-    setActiveMealType("desayuno");
-    setCurrentStep(1);
+  const handleUnassignDiet = async (userIds: number[]) => {
+    try {
+      await unassignDietMutation.mutateAsync(userIds);
+    } catch (error) {
+      console.error("Error unassigning diet:", error);
+    }
+  };
+
+  const handleDeleteDiet = async (dietaId: number) => {
+    try {
+      await deleteDietMutation.mutateAsync(dietaId);
+    } catch (error) {
+      console.error("Error deleting diet:", error);
+    }
   };
 
   // Helper function to add ingredient to current meal
@@ -2173,7 +2153,7 @@ export default function TrainerNutrition() {
   };
 
   // Helper function to handle day selection for meal assignment
-  const toggleDaySelection = (day: number) => {
+  const toggleDaySelection2 = (day: number) => {
     setSelectedDays(prev => 
       prev.includes(day) 
         ? prev.filter(d => d !== day)
