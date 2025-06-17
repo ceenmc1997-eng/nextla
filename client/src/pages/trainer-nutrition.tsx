@@ -72,62 +72,60 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
     (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
      JSON.parse(selectedDiet.comidas || '[]')) : [];
 
-  // Generar calendario completo según duración con alineación correcta de semanas
+  // Generar calendario completo según duración
   const generateCalendarDays = () => {
     const today = new Date();
     const startDate = new Date(today);
     
-    // Obtener el primer día de la semana (lunes)
-    const startOfWeek = new Date(startDate);
-    const dayOfWeek = startDate.getDay();
-    const daysFromMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // Convertir domingo (0) a 6, otros días -1
-    startOfWeek.setDate(startDate.getDate() - daysFromMonday);
+    // Encontrar el lunes de la semana donde comienza el plan
+    const startWeekDate = new Date(startDate);
+    const currentDay = startDate.getDay(); // 0 = domingo, 1 = lunes, etc.
+    const daysToMonday = currentDay === 0 ? -6 : 1 - currentDay; // Calcular días hasta el lunes
+    startWeekDate.setDate(startDate.getDate() + daysToMonday);
     
-    const days = [];
-    const totalWeeks = Math.ceil(duracion / 7);
+    const calendarDays = [];
+    const weeksNeeded = Math.ceil((duracion + Math.abs(daysToMonday)) / 7);
     
-    // Generar todas las semanas necesarias
-    for (let week = 0; week < totalWeeks; week++) {
-      for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
-        const currentDate = new Date(startOfWeek);
-        currentDate.setDate(startOfWeek.getDate() + (week * 7) + dayIndex);
+    // Generar cada día de cada semana
+    for (let week = 0; week < weeksNeeded; week++) {
+      for (let dayInWeek = 0; dayInWeek < 7; dayInWeek++) {
+        const currentDate = new Date(startWeekDate);
+        currentDate.setDate(startWeekDate.getDate() + (week * 7) + dayInWeek);
         
-        // Calcular número de día dentro del plan
-        const daysSinceStart = Math.floor((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-        const dayNumber = daysSinceStart + 1;
+        // Calcular si este día está dentro del plan
+        const daysDiff = Math.floor((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+        const dayNumber = daysDiff + 1;
+        const isWithinPlan = dayNumber >= 1 && dayNumber <= duracion;
         
-        // Solo incluir días dentro del rango del plan
-        if (dayNumber > 0 && dayNumber <= duracion) {
-          // Convertir día de la semana: 0=domingo -> 7, 1=lunes -> 1, etc.
+        if (isWithinPlan) {
+          // Día dentro del plan
           const realDayOfWeek = currentDate.getDay();
           const planDayOfWeek = realDayOfWeek === 0 ? 7 : realDayOfWeek;
           const dayComidas = comidas.filter((c: any) => c.dia === planDayOfWeek);
           
-          days.push({
+          calendarDays.push({
             date: currentDate,
             dayNumber,
             dayOfWeek: planDayOfWeek,
-            weekDay: dayIndex, // 0=lunes, 1=martes, ..., 6=domingo para posicionamiento en grid
             comidas: dayComidas,
             totalCalorias: dayComidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0),
-            isInPlan: true
+            isWithinPlan: true
           });
-        } else if (week === 0 || (week === totalWeeks - 1 && dayNumber <= duracion + 7)) {
-          // Incluir días fuera del plan para completar las semanas (mostrar como vacíos)
-          days.push({
+        } else {
+          // Día fuera del plan (para completar la cuadrícula)
+          calendarDays.push({
             date: currentDate,
-            dayNumber: dayNumber > 0 ? dayNumber : null,
+            dayNumber: null,
             dayOfWeek: null,
-            weekDay: dayIndex,
             comidas: [],
             totalCalorias: 0,
-            isInPlan: false
+            isWithinPlan: false
           });
         }
       }
     }
     
-    return days;
+    return calendarDays;
   };
 
   const calendarDays = generateCalendarDays();
@@ -269,11 +267,11 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                   
                   return (
                     <button
-                      key={`${day.dayNumber}-${index}`}
-                      onClick={() => day.isInPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
-                      disabled={!day.isInPlan}
+                      key={`${day.dayNumber || 'empty'}-${index}`}
+                      onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
+                      disabled={!day.isWithinPlan}
                       className={`relative w-full h-16 sm:h-20 p-1 rounded border transition-all duration-200 text-left hover:shadow-sm flex flex-col ${
-                        !day.isInPlan 
+                        !day.isWithinPlan 
                           ? 'border-gray-100 bg-gray-50 cursor-not-allowed opacity-50'
                           : isSelected 
                             ? 'border-purple-500 bg-gradient-to-b from-purple-100 to-purple-200 shadow-md scale-105' 
@@ -283,7 +281,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                       }`}
                     >
                       {/* Número del día y fecha */}
-                      {day.isInPlan ? (
+                      {day.isWithinPlan ? (
                         <>
                           <div className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold mb-1 flex-shrink-0 ${
                             isSelected 

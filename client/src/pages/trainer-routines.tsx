@@ -717,37 +717,66 @@ function RoutineCalendarView({ selectedRoutine }: { selectedRoutine: any }) {
   const duracion = selectedRoutine.duracionDias || 7;
   const ejercicios = selectedRoutine.ejercicios || [];
 
-  // Generar calendario completo según duración
+  // Generar calendario completo según duración con alineación correcta de semanas
   const generateCalendarDays = () => {
     const today = new Date();
     const startDate = new Date(today);
-    const days = [];
     
-    for (let i = 0; i < duracion; i++) {
-      const currentDate = new Date(startDate);
-      currentDate.setDate(startDate.getDate() + i);
-      
-      // Obtener el día real de la semana de la fecha (0=domingo, 1=lunes, ..., 6=sábado)
-      const realDayOfWeek = currentDate.getDay();
-      // Convertir a nuestro sistema (1=lunes, 2=martes, ..., 7=domingo)
-      const dayOfWeek = realDayOfWeek === 0 ? 7 : realDayOfWeek;
-      const dayEjercicios = ejercicios.filter((e: any) => e.dia === dayOfWeek);
-      
-      days.push({
-        date: currentDate,
-        dayNumber: i + 1,
-        dayOfWeek,
-        ejercicios: dayEjercicios,
-        totalEjercicios: dayEjercicios.length,
-        tiempoEstimado: dayEjercicios.reduce((sum: number, e: any) => {
-          // Estimar tiempo: 3 min por serie + tiempo de descanso
-          const tiempoEjercicio = (e.series || 3) * 3 + ((e.descanso || 60) * (e.series || 3)) / 60;
-          return sum + tiempoEjercicio;
-        }, 0)
-      });
+    // Encontrar el lunes de la semana donde comienza el plan
+    const startWeekDate = new Date(startDate);
+    const currentDay = startDate.getDay(); // 0 = domingo, 1 = lunes, etc.
+    const daysToMonday = currentDay === 0 ? -6 : 1 - currentDay; // Calcular días hasta el lunes
+    startWeekDate.setDate(startDate.getDate() + daysToMonday);
+    
+    const calendarDays = [];
+    const weeksNeeded = Math.ceil((duracion + Math.abs(daysToMonday)) / 7);
+    
+    // Generar cada día de cada semana
+    for (let week = 0; week < weeksNeeded; week++) {
+      for (let dayInWeek = 0; dayInWeek < 7; dayInWeek++) {
+        const currentDate = new Date(startWeekDate);
+        currentDate.setDate(startWeekDate.getDate() + (week * 7) + dayInWeek);
+        
+        // Calcular si este día está dentro del plan
+        const daysDiff = Math.floor((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+        const dayNumber = daysDiff + 1;
+        const isWithinPlan = dayNumber >= 1 && dayNumber <= duracion;
+        
+        if (isWithinPlan) {
+          // Día dentro del plan
+          const realDayOfWeek = currentDate.getDay();
+          const planDayOfWeek = realDayOfWeek === 0 ? 7 : realDayOfWeek;
+          const dayEjercicios = ejercicios.filter((e: any) => e.dia === planDayOfWeek);
+          
+          calendarDays.push({
+            date: currentDate,
+            dayNumber,
+            dayOfWeek: planDayOfWeek,
+            ejercicios: dayEjercicios,
+            totalEjercicios: dayEjercicios.length,
+            tiempoEstimado: dayEjercicios.reduce((sum: number, e: any) => {
+              // Estimar tiempo: 3 min por serie + tiempo de descanso
+              const tiempoEjercicio = (e.series || 3) * 3 + ((e.descanso || 60) * (e.series || 3)) / 60;
+              return sum + tiempoEjercicio;
+            }, 0),
+            isWithinPlan: true
+          });
+        } else {
+          // Día fuera del plan (para completar la cuadrícula)
+          calendarDays.push({
+            date: currentDate,
+            dayNumber: null,
+            dayOfWeek: null,
+            ejercicios: [],
+            totalEjercicios: 0,
+            tiempoEstimado: 0,
+            isWithinPlan: false
+          });
+        }
+      }
     }
     
-    return days;
+    return calendarDays;
   };
 
   const calendarDays = generateCalendarDays();
@@ -841,24 +870,37 @@ function RoutineCalendarView({ selectedRoutine }: { selectedRoutine: any }) {
             </div>
 
             <div className="p-4">
+              {/* Headers de días de la semana */}
+              <div className="grid grid-cols-7 gap-1 mb-2">
+                {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dayName, index) => (
+                  <div key={dayName} className={`text-center py-2 text-xs font-medium ${
+                    index >= 5 ? 'text-orange-600' : 'text-gray-600'
+                  }`}>
+                    {dayName}
+                  </div>
+                ))}
+              </div>
               
               {/* Grid del calendario */}
               <div className="grid grid-cols-7 gap-1">
-                {calendarDays.map((day) => {
+                {calendarDays.map((day, index) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasExercises = day.ejercicios.length > 0;
                   const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
                   
                   return (
                     <button
-                      key={day.dayNumber}
-                      onClick={() => setSelectedDay(isSelected ? null : day.dayNumber)}
+                      key={`${day.dayNumber || 'empty'}-${index}`}
+                      onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
+                      disabled={!day.isWithinPlan}
                       className={`relative w-full h-24 p-2 rounded border transition-all duration-200 text-left hover:shadow-sm flex flex-col ${
-                        isSelected 
-                          ? 'border-purple-500 bg-gradient-to-b from-purple-100 to-purple-200 shadow-md scale-105' 
-                          : hasExercises 
-                            ? 'border-green-400 bg-gradient-to-b from-green-50 to-green-100 hover:border-green-500' 
-                            : 'border-gray-200 bg-white hover:border-gray-300'
+                        !day.isWithinPlan 
+                          ? 'border-gray-100 bg-gray-50 cursor-not-allowed opacity-50'
+                          : isSelected 
+                            ? 'border-purple-500 bg-gradient-to-b from-purple-100 to-purple-200 shadow-md scale-105' 
+                            : hasExercises 
+                              ? 'border-green-400 bg-gradient-to-b from-green-50 to-green-100 hover:border-green-500' 
+                              : 'border-gray-200 bg-white hover:border-gray-300'
                       }`}
                     >
                       {/* Número del día */}
