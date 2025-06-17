@@ -3856,8 +3856,8 @@ export default function TrainerRoutines() {
                               ))}
                             </div>
                             
-                            {/* Días del calendario - Cuadrados responsivos */}
-                            <div className="grid grid-cols-7 gap-0">
+                            {/* Días del calendario - Profesional y legible */}
+                            <div className="grid grid-cols-7 gap-1 sm:gap-2 p-2">
                               {[1, 2, 3, 4, 5, 6, 7].map((dayId) => {
                                 const dayName = getDayName(dayId);
                                 const isTrainingDay = selectedTrainingDays.includes(dayId);
@@ -3866,84 +3866,79 @@ export default function TrainerRoutines() {
                                 const isWeekend = dayId === 6 || dayId === 7;
                                 
                                 return (
-                                  <div
+                                  <button
                                     key={dayId}
-                                    className={`aspect-square border-r border-b last:border-r-0 p-1 sm:p-2 cursor-pointer transition-all duration-300 ${
-                                      isTrainingDay 
-                                        ? isSelectedDay 
-                                          ? "bg-gradient-to-br from-blue-100 to-indigo-100 border-blue-300 shadow-lg" 
-                                          : "bg-gradient-to-br from-green-50 to-emerald-50 hover:from-green-100 hover:to-emerald-100" 
-                                        : isWeekend 
-                                          ? "bg-gray-50" 
-                                          : "bg-white hover:bg-gray-50"
+                                    className={`h-20 sm:h-24 p-2 rounded-lg border transition-all duration-200 text-left hover:shadow-md flex flex-col justify-between ${
+                                      !isTrainingDay 
+                                        ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-50'
+                                        : isSelectedDay 
+                                          ? 'border-blue-500 bg-blue-100 shadow-lg ring-2 ring-blue-200' 
+                                          : 'border-green-400 bg-green-50 hover:border-green-500 hover:bg-green-100'
                                     }`}
                                     onClick={() => {
                                       if (isTrainingDay) {
                                         setSelectedDay(dayId);
                                       }
                                     }}
+                                    disabled={!isTrainingDay}
                                   >
-                                    <div className="flex flex-col h-full justify-between">
-                                      {/* Header del día */}
-                                      <div className="flex items-center justify-between mb-1">
-                                        <div className={`text-xs sm:text-sm font-bold truncate ${
-                                          isTrainingDay ? "text-green-700" : "text-gray-500"
-                                        }`}>
-                                          {dayName}
-                                        </div>
-                                        {isTrainingDay && (
-                                          <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold ${
-                                            isSelectedDay 
-                                              ? "bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-lg" 
-                                              : "bg-gradient-to-br from-green-600 to-emerald-600 text-white"
-                                          }`}>
-                                            {dayId}
+                                    {/* Número del día */}
+                                    <div className="flex items-center justify-between">
+                                      <span className={`text-sm font-bold ${
+                                        isSelectedDay 
+                                          ? 'text-blue-700' 
+                                          : isTrainingDay 
+                                            ? 'text-green-700' 
+                                            : 'text-gray-500'
+                                      }`}>
+                                        {dayId}
+                                      </span>
+                                      <span className="text-xs text-gray-500 font-medium">
+                                        {dayName.slice(0, 3)}
+                                      </span>
+                                    </div>
+                                    
+                                    {/* Información del entrenamiento */}
+                                    <div className="flex-1 flex flex-col justify-center min-h-0 py-1">
+                                      {isTrainingDay ? (
+                                        dayExerciseCount > 0 ? (
+                                          <div className="text-center">
+                                            <div className="text-xs font-bold text-gray-800 mb-1">
+                                              {dayExerciseCount} ejercicio{dayExerciseCount !== 1 ? 's' : ''}
+                                            </div>
+                                            <div className="text-xs text-gray-600 mb-1">
+                                              Entrenamiento
+                                            </div>
+                                            {/* Barra de progreso */}
+                                            <div className="w-full bg-gray-200 rounded-full h-1">
+                                              <div className="h-1 rounded-full bg-green-500 w-full" />
+                                            </div>
                                           </div>
-                                        )}
-                                      </div>
-                                      
-                                      {/* Contenido central */}
-                                      <div className="flex-1 flex flex-col justify-center">
-                                        {isTrainingDay ? (
-                                          dayExerciseCount > 0 ? (
-                                            <div className="text-center">
-                                              <div className={`text-xs sm:text-sm font-bold ${
-                                                isSelectedDay ? "text-blue-700" : "text-green-700"
-                                              }`}>
-                                                {dayExerciseCount}
-                                              </div>
-                                              <div className={`text-xs ${
-                                                isSelectedDay ? "text-blue-600" : "text-green-600"
-                                              }`}>
-                                                ej.
-                                              </div>
-                                            </div>
-                                          ) : (
-                                            <div className={`text-xs text-center font-medium ${
-                                              isSelectedDay ? "text-blue-600" : "text-green-600"
-                                            }`}>
-                                              {isSelectedDay ? "+" : "0"}
-                                            </div>
-                                          )
                                         ) : (
-                                          <div className="text-xs text-gray-400 text-center font-medium">
-                                            {isWeekend ? "💤" : "-"}
+                                          <div className="text-center">
+                                            <div className="text-xs text-gray-600 mb-1">
+                                              Sin ejercicios
+                                            </div>
+                                            <div className="w-full bg-gray-200 rounded-full h-1" />
                                           </div>
-                                        )}
-                                      </div>
-                                      
-                                      {/* Footer con indicador visual */}
-                                      {isTrainingDay && dayExerciseCount > 0 && (
-                                        <div className="mt-1">
-                                          <div className={`h-1 rounded-full ${
-                                            isSelectedDay 
-                                              ? "bg-gradient-to-r from-blue-400 to-indigo-500" 
-                                              : "bg-gradient-to-r from-green-400 to-emerald-500"
-                                          }`}></div>
+                                        )
+                                      ) : (
+                                        <div className="text-center">
+                                          <div className="text-xs text-gray-400 mb-1">
+                                            Descanso
+                                          </div>
+                                          <div className="w-full bg-gray-200 rounded-full h-1" />
                                         </div>
                                       )}
                                     </div>
-                                  </div>
+                                    
+                                    {/* Estado visual */}
+                                    <div className="flex justify-center">
+                                      <div className={`w-2 h-2 rounded-full ${
+                                        isTrainingDay && dayExerciseCount > 0 ? 'bg-green-500' : 'bg-gray-300'
+                                      }`} />
+                                    </div>
+                                  </button>
                                 );
                               })}
                             </div>

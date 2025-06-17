@@ -255,8 +255,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                 ))}
               </div>
               
-              {/* Grid del calendario */}
-              <div className="grid grid-cols-7 gap-2 bg-white rounded-lg p-1 shadow-sm border border-gray-100">
+              {/* Grid del calendario - Profesional y legible */}
+              <div className="grid grid-cols-7 gap-1 sm:gap-2">
                 {calendarDays.map((day, index) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasComidas = day.comidas.length > 0;
@@ -270,74 +270,82 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                       key={`${day.dayNumber || 'empty'}-${index}`}
                       onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
                       disabled={!day.isWithinPlan}
-                      className={`relative w-full aspect-square p-1.5 sm:p-2 rounded-lg border-2 transition-all duration-300 text-left hover:shadow-md flex flex-col overflow-hidden ${
+                      className={`relative h-20 sm:h-24 p-2 rounded-lg border transition-all duration-200 text-left hover:shadow-md flex flex-col justify-between ${
                         !day.isWithinPlan 
-                          ? 'border-gray-100 bg-gray-50/50 cursor-not-allowed opacity-40'
+                          ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-50'
                           : isSelected 
-                            ? 'border-purple-500 bg-gradient-to-br from-purple-100 via-purple-50 to-white shadow-lg transform scale-105 ring-2 ring-purple-200' 
+                            ? 'border-purple-500 bg-purple-100 shadow-lg ring-2 ring-purple-200' 
                             : hasComidas 
-                              ? 'border-green-400 bg-gradient-to-br from-green-50 via-white to-green-50 hover:border-green-500 hover:shadow-md hover:scale-102' 
-                              : isWeekend
-                                ? 'border-orange-200 bg-gradient-to-br from-orange-50 to-white hover:border-orange-300'
-                                : 'border-gray-200 bg-gradient-to-br from-white to-gray-50 hover:border-gray-300 hover:shadow-sm'
+                              ? 'border-green-400 bg-green-50 hover:border-green-500 hover:bg-green-100' 
+                              : 'border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50'
                       }`}
                     >
                       {/* Contenido del día */}
                       {day.isWithinPlan ? (
                         <>
-                          {/* Header con número de día y fecha */}
-                          <div className="flex items-center justify-between mb-1">
-                            <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
+                          {/* Número del día */}
+                          <div className="flex items-center justify-between">
+                            <span className={`text-sm font-bold ${
                               isSelected 
-                                ? 'bg-purple-600 text-white' 
+                                ? 'text-purple-700' 
                                 : hasComidas 
-                                  ? 'bg-green-500 text-white' 
-                                  : 'bg-gray-400 text-white'
+                                  ? 'text-green-700' 
+                                  : 'text-gray-600'
                             }`}>
                               {day.dayNumber}
-                            </div>
-                            <div className="text-xs text-gray-500 font-medium leading-tight">
+                            </span>
+                            <span className="text-xs text-gray-500 font-medium">
                               {day.date.getDate()}
-                            </div>
+                            </span>
                           </div>
                           
-                          {/* Contenido principal */}
-                          <div className="flex-1 flex flex-col justify-center min-h-0">
+                          {/* Información del plan */}
+                          <div className="flex-1 flex flex-col justify-center min-h-0 py-1">
                             {hasComidas ? (
-                              <div className="text-center space-y-0.5">
-                                <div className="text-xs font-bold text-gray-700 leading-tight">
+                              <div className="text-center">
+                                <div className="text-xs font-bold text-gray-800 mb-1">
                                   {day.comidas.length} comida{day.comidas.length !== 1 ? 's' : ''}
                                 </div>
-                                <div className="text-xs text-gray-500 leading-tight">
+                                <div className="text-xs text-gray-600 mb-1">
                                   {Math.round(day.totalCalorias)} cal
                                 </div>
-                                {/* Indicador visual de progreso calórico */}
-                                <div className="flex justify-center mt-1">
-                                  <div className={`w-full h-1 rounded-full ${
-                                    completionPercentage >= 90 && completionPercentage <= 110 
-                                      ? 'bg-green-400' 
-                                      : completionPercentage < 90 
-                                        ? 'bg-amber-400' 
-                                        : 'bg-red-400'
-                                  }`} />
+                                {/* Barra de progreso */}
+                                <div className="w-full bg-gray-200 rounded-full h-1">
+                                  <div 
+                                    className={`h-1 rounded-full ${
+                                      completionPercentage >= 90 && completionPercentage <= 110 
+                                        ? 'bg-green-500' 
+                                        : completionPercentage < 90 
+                                          ? 'bg-amber-500' 
+                                          : 'bg-red-500'
+                                    }`}
+                                    style={{ width: `${Math.min(completionPercentage, 100)}%` }}
+                                  />
                                 </div>
                               </div>
                             ) : (
                               <div className="text-center">
-                                <div className="text-xs text-gray-400 leading-tight">
+                                <div className="text-xs text-gray-400 mb-1">
                                   Sin plan
                                 </div>
-                                <div className="w-full h-1 bg-gray-200 rounded-full mt-1" />
+                                <div className="w-full bg-gray-200 rounded-full h-1" />
                               </div>
                             )}
+                          </div>
+                          
+                          {/* Estado visual */}
+                          <div className="flex justify-center">
+                            <div className={`w-2 h-2 rounded-full ${
+                              hasComidas ? 'bg-green-500' : 'bg-gray-300'
+                            }`} />
                           </div>
                         </>
                       ) : (
                         /* Día fuera del plan */
                         <div className="flex items-center justify-center h-full">
-                          <div className="text-center text-xs text-gray-300 font-medium">
+                          <span className="text-xs text-gray-300 font-medium">
                             {day.date.getDate()}
-                          </div>
+                          </span>
                         </div>
                       )}
                     </button>
