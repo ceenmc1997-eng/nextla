@@ -12,7 +12,7 @@ import { es } from "date-fns/locale";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { ExerciseModal } from "@/components/ExerciseModal";
-import { ExercisePreviewModal } from "@/components/ExercisePreviewModal";
+import { SimpleExercisePreview } from "@/components/SimpleExercisePreview";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -3209,7 +3209,7 @@ export default function TrainerRoutines() {
                                         {ejercicioForm.watch('mediaType') === 'video' ? 'Video seleccionado' : 'Imagen seleccionada'}
                                       </h5>
                                       <p className="text-xs text-green-700">
-                                        {ejercicioForm.watch('mediaFile')?.name} ({(ejercicioForm.watch('mediaFile')?.size / 1024 / 1024).toFixed(1)} MB)
+                                        {ejercicioForm.watch('mediaFile')?.name || 'Archivo'} ({ejercicioForm.watch('mediaFile')?.size ? (ejercicioForm.watch('mediaFile')!.size / 1024 / 1024).toFixed(1) : '0'} MB)
                                       </p>
                                     </div>
                                   </div>
@@ -3235,13 +3235,13 @@ export default function TrainerRoutines() {
                               <div className="p-4">
                                 {ejercicioForm.watch('mediaType') === 'video' ? (
                                   <video 
-                                    src={ejercicioForm.watch('videoUrl')} 
+                                    src={ejercicioForm.watch('videoUrl') || ''} 
                                     controls 
                                     className="w-full h-48 object-cover rounded-lg"
                                   />
                                 ) : (
                                   <img 
-                                    src={ejercicioForm.watch('imagenUrl')} 
+                                    src={ejercicioForm.watch('imagenUrl') || ''} 
                                     alt="Vista previa" 
                                     className="w-full h-48 object-cover rounded-lg"
                                   />
@@ -4644,17 +4644,12 @@ export default function TrainerRoutines() {
       <TrainerBottomNavigation currentPath="/trainer/routines" />
 
       {/* Modal de vista previa de ejercicios */}
-      <ExercisePreviewModal
+      <SimpleExercisePreview
         exercise={previewExercise}
         isOpen={showPreviewModal}
         onClose={() => {
           setShowPreviewModal(false);
           setPreviewExercise(null);
-        }}
-        onEdit={(exercise) => {
-          setShowPreviewModal(false);
-          setPreviewExercise(null);
-          handleEditExercise(exercise as any);
         }}
       />
     </div>
