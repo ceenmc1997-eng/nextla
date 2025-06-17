@@ -291,8 +291,14 @@ export function ExerciseModal({
   const handleGallerySelect = (type?: 'image' | 'video') => {
     if (fileInputRef.current) {
       fileInputRef.current.removeAttribute('capture');
-      // Configurar accept para móviles con tipos MIME más amplios
-      fileInputRef.current.setAttribute('accept', 'image/*,video/*');
+      // Configurar accept según el tipo solicitado
+      if (type === 'image') {
+        fileInputRef.current.setAttribute('accept', 'image/*');
+      } else if (type === 'video') {
+        fileInputRef.current.setAttribute('accept', 'video/*');
+      } else {
+        fileInputRef.current.setAttribute('accept', 'image/*,video/*');
+      }
       fileInputRef.current.click();
     }
   };
@@ -748,38 +754,64 @@ export function ExerciseModal({
 
       {!mediaPreview ? (
             <div className="space-y-8">
-              {/* Área unificada de subida */}
-              <div 
-                className="border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl p-8 text-center bg-white shadow-lg transition-all duration-300 cursor-pointer group"
-                onClick={() => handleGallerySelect()}
-              >
+              {/* Área de visualización vacía */}
+              <div className="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center bg-gray-50">
                 <div className="space-y-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto shadow-lg group-hover:scale-110 transition-transform">
+                  <div className="w-16 h-16 bg-gradient-to-br from-gray-400 to-gray-500 rounded-xl flex items-center justify-center mx-auto shadow-lg">
                     <Camera className="w-8 h-8 text-white" />
                   </div>
-
                   <div className="space-y-2">
-                    <h3 className="text-xl font-bold text-gray-900">Agregar Contenido Visual</h3>
-                    <p className="text-gray-600 text-sm">Haz clic para seleccionar una imagen o video</p>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-6">
-                    <div className="flex items-center gap-2 text-blue-600">
-                      <FileImage className="w-5 h-5" />
-                      <span className="text-sm font-medium">Imagen</span>
-                    </div>
-                    <div className="w-px h-6 bg-gray-300"></div>
-                    <div className="flex items-center gap-2 text-purple-600">
-                      <FileVideo className="w-5 h-5" />
-                      <span className="text-sm font-medium">Video</span>
-                    </div>
-                  </div>
-
-                  <div className="text-xs text-gray-500 space-y-1">
-                    <p>• Imágenes: JPG, PNG, WebP, GIF hasta 50MB</p>
-                    <p>• Videos: MP4, MOV, WebM, AVI hasta 40 segundos</p>
+                    <h3 className="text-xl font-bold text-gray-900">Sin contenido multimedia</h3>
+                    <p className="text-gray-600 text-sm">Usa los botones de abajo para agregar una imagen o video</p>
                   </div>
                 </div>
+              </div>
+
+              {/* Botones separados para imagen y video */}
+              <div className="grid grid-cols-2 gap-4">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (fileInputRef.current) {
+                      fileInputRef.current.setAttribute('accept', 'image/*');
+                      fileInputRef.current.click();
+                    }
+                  }}
+                  className="p-6 rounded-xl border-2 border-blue-300 bg-gradient-to-br from-blue-50 to-blue-100 hover:from-blue-100 hover:to-blue-200 transition-all duration-300 group hover:shadow-lg"
+                >
+                  <div className="space-y-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center mx-auto shadow-md group-hover:scale-110 transition-transform">
+                      <FileImage className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-blue-900 text-lg">Subir Imagen</h4>
+                      <p className="text-blue-700 text-sm">JPG, PNG, WebP, GIF</p>
+                      <p className="text-blue-600 text-xs">Hasta 50MB</p>
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (fileInputRef.current) {
+                      fileInputRef.current.setAttribute('accept', 'video/*');
+                      fileInputRef.current.click();
+                    }
+                  }}
+                  className="p-6 rounded-xl border-2 border-purple-300 bg-gradient-to-br from-purple-50 to-purple-100 hover:from-purple-100 hover:to-purple-200 transition-all duration-300 group hover:shadow-lg"
+                >
+                  <div className="space-y-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center mx-auto shadow-md group-hover:scale-110 transition-transform">
+                      <FileVideo className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h4 className="font-bold text-purple-900 text-lg">Subir Video</h4>
+                      <p className="text-purple-700 text-sm">MP4, MOV, WebM, AVI</p>
+                      <p className="text-purple-600 text-xs">Hasta 40 segundos</p>
+                    </div>
+                  </div>
+                </button>
               </div>
 
           {/* Progress bar durante subida */}
@@ -892,17 +924,37 @@ export function ExerciseModal({
             </div>
           </div>
 
-          {/* Botón para cambiar archivo */}
-          <div className="flex justify-center">
+          {/* Botones para cambiar archivo */}
+          <div className="grid grid-cols-2 gap-4">
             <Button
               type="button"
               variant="outline"
-              onClick={() => handleGallerySelect()}
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.setAttribute('accept', 'image/*');
+                  fileInputRef.current.click();
+                }
+              }}
               disabled={isUploading}
-              className="h-12 rounded-xl px-6"
+              className="h-12 rounded-xl px-6 border-blue-300 text-blue-700 hover:bg-blue-50"
             >
-              <Camera className="w-4 h-4 mr-2" />
-              Cambiar Archivo
+              <FileImage className="w-4 h-4 mr-2" />
+              Cambiar a Imagen
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                if (fileInputRef.current) {
+                  fileInputRef.current.setAttribute('accept', 'video/*');
+                  fileInputRef.current.click();
+                }
+              }}
+              disabled={isUploading}
+              className="h-12 rounded-xl px-6 border-purple-300 text-purple-700 hover:bg-purple-50"
+            >
+              <FileVideo className="w-4 h-4 mr-2" />
+              Cambiar a Video
             </Button>
           </div>
         </div>
