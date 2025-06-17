@@ -273,7 +273,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                       key={`${day.dayNumber || 'empty'}-${index}`}
                       onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
                       disabled={!day.isWithinPlan}
-                      className={`relative h-20 sm:h-24 md:h-28 p-2 sm:p-3 md:p-4 rounded-lg border-2 transition-all duration-200 text-left hover:shadow-md flex flex-col justify-between ${
+                      className={`relative aspect-square p-1.5 sm:p-2 rounded-lg border-2 transition-all duration-200 text-left hover:shadow-md flex flex-col justify-center items-center ${
                         !day.isWithinPlan 
                           ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-50'
                           : isSelected 
@@ -283,72 +283,38 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                               : 'border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50'
                       }`}
                     >
-                      {/* Contenido del día */}
+                      {/* Contenido del día - Diseño minimalista */}
                       {day.isWithinPlan ? (
                         <>
-                          {/* Número del día */}
-                          <div className="flex items-center justify-between mb-1">
-                            <span className={`text-xs sm:text-sm font-bold ${
-                              isSelected 
-                                ? 'text-purple-700' 
-                                : hasComidas 
-                                  ? 'text-green-700' 
-                                  : 'text-gray-600'
-                            }`}>
-                              {day.dayNumber}
-                            </span>
-                            <span className="text-xs text-gray-500 font-medium">
-                              {day.date.getDate()}
-                            </span>
+                          {/* Número del día en círculo */}
+                          <div className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                            isSelected 
+                              ? 'bg-purple-500 text-white' 
+                              : hasComidas 
+                                ? 'bg-green-500 text-white' 
+                                : 'bg-gray-300 text-gray-700'
+                          }`}>
+                            {day.dayNumber}
                           </div>
                           
-                          {/* Información del plan */}
-                          <div className="flex-1 flex flex-col justify-center min-h-0">
-                            {hasComidas ? (
-                              <div className="text-center space-y-1">
-                                <div className="text-xs font-bold text-gray-800 leading-tight">
-                                  {day.comidas.length} comida{day.comidas.length !== 1 ? 's' : ''}
-                                </div>
-                                <div className="text-xs text-gray-600 leading-tight">
-                                  {Math.round(day.totalCalorias)} cal
-                                </div>
-                                {/* Barra de progreso */}
-                                <div className="w-full bg-gray-200 rounded-full h-1 mt-1">
-                                  <div 
-                                    className={`h-1 rounded-full ${
-                                      completionPercentage >= 90 && completionPercentage <= 110 
-                                        ? 'bg-green-500' 
-                                        : completionPercentage < 90 
-                                          ? 'bg-amber-500' 
-                                          : 'bg-red-500'
-                                    }`}
-                                    style={{ width: `${Math.min(completionPercentage, 100)}%` }}
-                                  />
-                                </div>
-                              </div>
-                            ) : (
-                              <div className="text-center space-y-1">
-                                <div className="text-xs text-gray-400 leading-tight">
-                                  Sin plan
-                                </div>
-                                <div className="w-full bg-gray-200 rounded-full h-1" />
-                              </div>
-                            )}
-                          </div>
+                          {/* Solo mostrar calorías si hay comidas - texto muy pequeño */}
+                          {hasComidas && (
+                            <div className="text-[10px] sm:text-xs text-gray-600 font-medium mt-1">
+                              {Math.round(day.totalCalorias)}
+                            </div>
+                          )}
                           
-                          {/* Estado visual */}
-                          <div className="flex justify-center">
-                            <div className={`w-2 h-2 rounded-full ${
-                              hasComidas ? 'bg-green-500' : 'bg-gray-300'
+                          {/* Indicador pequeño en la esquina */}
+                          <div className="absolute bottom-1 right-1">
+                            <div className={`w-1.5 h-1.5 rounded-full ${
+                              hasComidas ? 'bg-green-400' : 'bg-gray-200'
                             }`} />
                           </div>
                         </>
                       ) : (
-                        /* Día fuera del plan */
-                        <div className="flex items-center justify-center h-full">
-                          <span className="text-xs text-gray-300 font-medium">
-                            {day.date.getDate()}
-                          </span>
+                        /* Día fuera del plan - solo número en círculo gris */
+                        <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gray-100 flex items-center justify-center text-xs text-gray-400 font-medium">
+                          {day.date.getDate()}
                         </div>
                       )}
                     </button>
