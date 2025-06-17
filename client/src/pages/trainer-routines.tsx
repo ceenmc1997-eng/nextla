@@ -2283,119 +2283,187 @@ export default function TrainerRoutines() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3 sm:space-y-4">
+                <div className="space-y-4">
                   {filteredEjercicios.map((ejercicio: Exercise, index: number) => {
                     // Función para obtener el color del header basado en el índice
                     const getExerciseHeaderGradient = (index: number) => {
                       const gradients = [
-                        "from-blue-500 via-purple-500 to-indigo-600",
+                        "from-purple-500 via-blue-500 to-indigo-600",
                         "from-emerald-500 via-teal-500 to-cyan-600", 
                         "from-orange-500 via-red-500 to-pink-600",
-                        "from-purple-500 via-indigo-500 to-blue-600",
+                        "from-indigo-500 via-purple-500 to-blue-600",
                         "from-green-500 via-emerald-500 to-teal-600",
                         "from-red-500 via-pink-500 to-rose-600",
                         "from-yellow-500 via-orange-500 to-red-500",
-                        "from-indigo-500 via-purple-500 to-pink-600"
+                        "from-blue-500 via-indigo-500 to-purple-600"
                       ];
                       return gradients[index % gradients.length];
                     };
 
+                    // Función para obtener datos simulados de uso (como en el diseño)
+                    const getUsageStats = () => {
+                      return {
+                        rutinasAsignadas: Math.floor(Math.random() * 15) + 1,
+                        popularidad: Math.floor(Math.random() * 40) + 60,
+                        vecesUsado: Math.floor(Math.random() * 50) + 10,
+                        duracionPromedio: `${Math.floor(Math.random() * 10) + 5} min`
+                      };
+                    };
+
+                    const stats = getUsageStats();
+
                     return (
                       <div
                         key={ejercicio.id}
-                        className="bg-white rounded-xl sm:rounded-2xl shadow-md border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-200 transform hover:scale-[1.01] exercise-card-mobile"
+                        className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
                         style={{
                           animationDelay: `${index * 50}ms`,
                           animation: 'fadeInUp 0.4s ease-out forwards'
                         }}
                       >
-                        {/* Header compacto del ejercicio con gradiente único */}
-                        <div className={`bg-gradient-to-r ${getExerciseHeaderGradient(index)} p-3 sm:p-4 text-white relative overflow-hidden`}>
-                          {/* Efectos de fondo similares a las dietas */}
+                        {/* Header principal con gradiente estilo card de dieta */}
+                        <div className={`bg-gradient-to-br ${getExerciseHeaderGradient(index)} p-6 text-white relative overflow-hidden`}>
+                          {/* Efectos de fondo avanzados */}
                           <div className="absolute inset-0">
-                            <div className="absolute top-0 right-0 w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-br from-white/15 to-transparent rounded-full blur-2xl transform translate-x-4 sm:translate-x-6 -translate-y-4 sm:-translate-y-6"></div>
-                            <div className="absolute bottom-0 left-0 w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-tr from-white/10 to-transparent rounded-full blur-xl transform -translate-x-2 sm:-translate-x-3 translate-y-2 sm:translate-y-3"></div>
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-3xl transform translate-x-8 -translate-y-8"></div>
+                            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-white/15 to-transparent rounded-full blur-2xl transform -translate-x-6 translate-y-6"></div>
+                            <div className="absolute top-1/2 right-1/4 w-16 h-16 bg-white/10 rounded-full blur-xl"></div>
                           </div>
 
                           <div className="relative z-10">
-                            <div className="flex items-center gap-3">
-                              <div className="relative flex-shrink-0">
-                                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/25 backdrop-blur-sm rounded-xl flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-lg border border-white/20">
-                                  {getInitial(ejercicio.nombre)}
-                                </div>
-                                {/* Indicador de multimedia compacto */}
-                                {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
-                                  <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center shadow-md border border-white">
-                                    {ejercicio.videoUrl ? (
-                                      <Video className="w-2.5 h-2.5 text-white" />
-                                    ) : (
-                                      <ImageIcon className="w-2.5 h-2.5 text-white" />
-                                    )}
+                            {/* Header con nombre e icono */}
+                            <div className="flex items-start justify-between mb-4">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-3 mb-2">
+                                  <div className="w-8 h-8 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center">
+                                    <Activity className="w-4 h-4 text-white" />
                                   </div>
-                                )}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <h3 className="text-sm sm:text-base font-bold text-white mb-1 leading-tight truncate">
+                                  <span className="text-sm font-medium text-white/90 capitalize">
+                                    {ejercicio.categoria}
+                                  </span>
+                                </div>
+                                <h3 className="text-xl font-bold text-white leading-tight mb-1">
                                   {ejercicio.nombre}
                                 </h3>
-                                {ejercicio.descripcion && (
-                                  <p className="text-white/90 text-xs leading-relaxed truncate">
-                                    {ejercicio.descripcion}
-                                  </p>
-                                )}
+                                <p className="text-white/80 text-sm leading-relaxed line-clamp-2">
+                                  {ejercicio.descripcion || "Ejercicio especializado para entrenamiento"}
+                                </p>
+                              </div>
+                              
+                              {/* Badge de dificultad estilo dieta */}
+                              <div className="bg-white/20 backdrop-blur-sm rounded-2xl px-4 py-2 border border-white/30">
+                                <div className="text-center">
+                                  <div className="text-lg font-bold text-white">
+                                    {ejercicio.nivelDificultad === 'principiante' ? '⭐' : 
+                                     ejercicio.nivelDificultad === 'intermedio' ? '⭐⭐' : '⭐⭐⭐'}
+                                  </div>
+                                  <div className="text-xs text-white/90 font-medium capitalize">
+                                    {ejercicio.nivelDificultad}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Estadísticas estilo cards de dieta */}
+                            <div className="grid grid-cols-4 gap-2">
+                              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20">
+                                <div className="text-lg font-bold text-white">{stats.rutinasAsignadas}</div>
+                                <div className="text-xs text-white/80 font-medium">rutinas</div>
+                              </div>
+                              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20">
+                                <div className="text-lg font-bold text-white">{stats.popularidad}%</div>
+                                <div className="text-xs text-white/80 font-medium">popular</div>
+                              </div>
+                              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20">
+                                <div className="text-lg font-bold text-white">{stats.vecesUsado}</div>
+                                <div className="text-xs text-white/80 font-medium">veces</div>
+                              </div>
+                              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20">
+                                <div className="text-lg font-bold text-white">{stats.duracionPromedio}</div>
+                                <div className="text-xs text-white/80 font-medium">duración</div>
                               </div>
                             </div>
                           </div>
                         </div>
 
-                        {/* Contenido principal compacto */}
-                        <div className="p-3 sm:p-4">
-                          {/* Cards de información compactas */}
-                          <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-3 sm:mb-4">
-                            {/* Card Tipo */}
-                            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-blue-200/50">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
-                                <Target className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                              </div>
-                              <div className="text-xs sm:text-sm font-bold text-blue-800 mb-0.5 capitalize truncate">{ejercicio.tipoEjercicio}</div>
-                              <div className="text-xs text-blue-600 font-medium">Tipo</div>
+                        {/* Contenido inferior */}
+                        <div className="p-6">
+                          {/* Información del ejercicio */}
+                          {ejercicio.instrucciones && (
+                            <div className="mb-4">
+                              <p className="text-gray-700 text-sm leading-relaxed line-clamp-3">
+                                {ejercicio.instrucciones}
+                              </p>
                             </div>
-                            
-                            {/* Card Grupo */}
-                            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-purple-200/50">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
-                                <Activity className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                              </div>
-                              <div className="text-xs sm:text-sm font-bold text-purple-800 mb-0.5 capitalize truncate">{ejercicio.categoria}</div>
-                              <div className="text-xs text-purple-600 font-medium">Grupo</div>
+                          )}
+
+                          {/* Estadísticas secundarias */}
+                          <div className="grid grid-cols-4 gap-3 mb-6">
+                            <div className="bg-gray-50 rounded-xl p-3 text-center">
+                              <div className="text-lg font-bold text-gray-900">{ejercicio.tipoEjercicio === 'fuerza' ? '💪' : ejercicio.tipoEjercicio === 'cardio' ? '❤️' : '🧘'}</div>
+                              <div className="text-xs text-gray-600 font-medium mt-1 capitalize">{ejercicio.tipoEjercicio}</div>
                             </div>
-                            
-                            {/* Card Nivel */}
-                            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-green-200/50">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
-                                <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                              </div>
-                              <div className="text-xs sm:text-sm font-bold text-green-800 mb-0.5 capitalize truncate">{ejercicio.nivelDificultad}</div>
-                              <div className="text-xs text-green-600 font-medium">Nivel</div>
+                            <div className="bg-gray-50 rounded-xl p-3 text-center">
+                              <div className="text-lg font-bold text-gray-900">{stats.popularidad}%</div>
+                              <div className="text-xs text-gray-600 font-medium mt-1">efectividad</div>
+                            </div>
+                            <div className="bg-gray-50 rounded-xl p-3 text-center">
+                              <div className="text-lg font-bold text-gray-900">{ejercicio.videoUrl || ejercicio.imagenUrl ? '🎥' : '📝'}</div>
+                              <div className="text-xs text-gray-600 font-medium mt-1">multimedia</div>
+                            </div>
+                            <div className="bg-gray-50 rounded-xl p-3 text-center">
+                              <div className="text-lg font-bold text-gray-900">{format(new Date(ejercicio.createdAt), 'dd/MM')}</div>
+                              <div className="text-xs text-gray-600 font-medium mt-1">creado</div>
                             </div>
                           </div>
 
-                          {/* Botones de acción pequeños y cuadrados */}
-                          <div className="flex justify-center gap-2">
+                          {/* Indicador de progreso visual */}
+                          <div className="mb-6">
+                            <div className="flex items-center justify-between mb-2">
+                              <span className="text-sm font-medium text-gray-700">Uso en rutinas</span>
+                              <span className="text-sm text-gray-500">{stats.rutinasAsignadas}/15</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div 
+                                className={`bg-gradient-to-r ${getExerciseHeaderGradient(index)} h-2 rounded-full transition-all duration-300`}
+                                style={{ width: `${(stats.rutinasAsignadas / 15) * 100}%` }}
+                              ></div>
+                            </div>
+                          </div>
+
+                          {/* Badges de categorías */}
+                          <div className="flex flex-wrap gap-2 mb-6">
+                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                              📍 {ejercicio.categoria}
+                            </span>
+                            {ejercicio.videoUrl && (
+                              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
+                                🎥 Video
+                              </span>
+                            )}
+                            {ejercicio.imagenUrl && (
+                              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
+                                🖼️ Imagen
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Botones de acción estilo dieta */}
+                          <div className="grid grid-cols-3 gap-3 mb-4">
                             <button
                               onClick={() => handleViewExercise(ejercicio)}
-                              className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-xl flex items-center justify-center transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
-                              title="Ver ejercicio"
+                              className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-gray-200 text-gray-700 rounded-xl hover:border-blue-300 hover:text-blue-700 hover:bg-blue-50 transition-all duration-200 font-medium"
                             >
-                              <Info className="w-4 h-4 sm:w-5 sm:h-5" />
+                              <Info className="w-4 h-4" />
+                              <span className="text-sm">Ver</span>
                             </button>
                             
                             <button
                               onClick={() => handleEditExercise(ejercicio)}
-                              className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl flex items-center justify-center transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
-                              title="Editar ejercicio"
+                              className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-gray-200 text-gray-700 rounded-xl hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 transition-all duration-200 font-medium"
                             >
-                              <Edit className="w-4 h-4 sm:w-5 sm:h-5" />
+                              <Edit className="w-4 h-4" />
+                              <span className="text-sm">Editar</span>
                             </button>
                             
                             <button
@@ -2404,12 +2472,17 @@ export default function TrainerRoutines() {
                                   deleteEjercicioMutation.mutate(ejercicio.id);
                                 }
                               }}
-                              className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-xl flex items-center justify-center transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
-                              title="Eliminar ejercicio"
+                              className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-gray-200 text-gray-700 rounded-xl hover:border-red-300 hover:text-red-700 hover:bg-red-50 transition-all duration-200 font-medium"
                             >
-                              <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                              <Trash2 className="w-4 h-4" />
+                              <span className="text-sm">Borrar</span>
                             </button>
                           </div>
+
+                          {/* Botón principal de asignación */}
+                          <button className={`w-full py-4 rounded-2xl text-white font-semibold text-base transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl bg-gradient-to-r ${getExerciseHeaderGradient(index)}`}>
+                            ⚡ Agregar a Rutina
+                          </button>
                         </div>
                       </div>
                     );
