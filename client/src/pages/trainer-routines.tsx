@@ -4089,37 +4089,11 @@ export default function TrainerRoutines() {
                       )}
                     </div>
 
-                    {/* Botones de acción con diseño cuadrado */}
-                    <div className="flex flex-col gap-3 pt-6 border-t border-gray-200">
-                      <Button
-                        type="submit"
-                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
-                        className="w-full h-14 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] rounded-2xl font-semibold text-base"
-                      >
-                        {(createRutinaMutation.isPending || updateRutinaMutation.isPending) ? (
-                          <div className="flex items-center gap-3">
-                            <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
-                            {editingRoutine ? "Actualizando rutina..." : "Creando rutina..."}
-                          </div>
-                        ) : (
-                          <>
-                            {editingRoutine ? (
-                              <>
-                                <Edit className="w-5 h-5 mr-2" />
-                                Actualizar Rutina
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="w-5 h-5 mr-2" />
-                                Crear Rutina
-                              </>
-                            )}
-                          </>
-                        )}
-                      </Button>
-                      <Button
+                    {/* Botones de acción con diseño cuadrado profesional */}
+                    <div className="grid grid-cols-2 gap-4 pt-6 border-t border-gray-200">
+                      {/* Botón Limpiar */}
+                      <button
                         type="button"
-                        variant="outline"
                         disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
                         onClick={() => {
                           console.log("Limpiando formulario...");
@@ -4139,10 +4113,58 @@ export default function TrainerRoutines() {
                           setSelectedDay(1);
                           setEditingRoutine(null);
                         }}
-                        className="w-full h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 rounded-2xl font-semibold text-base transition-all duration-300 transform hover:scale-[1.02]"
+                        className="h-24 bg-white border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 rounded-2xl transition-all duration-200 flex flex-col items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
-                        {editingRoutine ? "Cancelar" : "Limpiar"}
-                      </Button>
+                        <div className="w-10 h-10 bg-gray-500 rounded-2xl flex items-center justify-center">
+                          <X className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="text-center">
+                          <div className="font-semibold text-gray-900 text-sm">
+                            {editingRoutine ? "Cancelar" : "Limpiar"}
+                          </div>
+                          <div className="text-gray-500 text-xs">
+                            {editingRoutine ? "Cancelar edición" : "Borrar campos"}
+                          </div>
+                        </div>
+                      </button>
+
+                      {/* Botón Crear/Actualizar */}
+                      <button
+                        type="submit"
+                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
+                        className="h-24 bg-green-50 border-2 border-green-200 hover:border-green-300 hover:bg-green-100 rounded-2xl transition-all duration-200 flex flex-col items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {(createRutinaMutation.isPending || updateRutinaMutation.isPending) ? (
+                          <div className="flex flex-col items-center gap-2">
+                            <div className="w-10 h-10 bg-green-500 rounded-2xl flex items-center justify-center">
+                              <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
+                            </div>
+                            <div className="text-center">
+                              <div className="font-semibold text-green-700 text-sm">
+                                {editingRoutine ? "Actualizando..." : "Creando..."}
+                              </div>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="w-10 h-10 bg-green-500 rounded-2xl flex items-center justify-center">
+                              {editingRoutine ? (
+                                <Edit className="w-5 h-5 text-white" />
+                              ) : (
+                                <Plus className="w-5 h-5 text-white" />
+                              )}
+                            </div>
+                            <div className="text-center">
+                              <div className="font-semibold text-green-700 text-sm">
+                                {editingRoutine ? "Actualizar" : "Crear"}
+                              </div>
+                              <div className="text-green-600 text-xs">
+                                {editingRoutine ? "Guardar cambios" : "Nueva rutina"}
+                              </div>
+                            </div>
+                          </>
+                        )}
+                      </button>
                     </div>
                   </form>
                 </Form>
