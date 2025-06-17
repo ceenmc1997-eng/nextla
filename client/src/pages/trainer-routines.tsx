@@ -903,43 +903,52 @@ function RoutineCalendarView({ selectedRoutine }: { selectedRoutine: any }) {
                               : 'border-gray-200 bg-white hover:border-gray-300'
                       }`}
                     >
-                      {/* Número del día */}
-                      <div className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold mb-1 flex-shrink-0 ${
-                        isSelected 
-                          ? 'bg-purple-600 text-white' 
-                          : hasExercises 
-                            ? 'bg-green-500 text-white' 
-                            : 'bg-gray-400 text-white'
-                      }`}>
-                        {day.dayNumber}
-                      </div>
-                      
-                      {/* Fecha */}
-                      <div className="text-xs text-gray-600 font-medium leading-none mb-1">
-                        {day.date.getDate()} {day.date.toLocaleDateString('es-ES', { month: 'short' }).slice(0, 3)}
-                      </div>
-                      
-                      {/* Indicador visual de ejercicios */}
-                      <div className="flex-1 flex flex-col justify-center">
-                        {hasExercises ? (
-                          <div className="space-y-1">
-                            <div className="text-center">
-                              <div className="text-xs font-bold text-gray-700">
-                                {day.totalEjercicios} ej
-                              </div>
-                              <div className="text-xs text-gray-500">
-                                {Math.round(day.tiempoEstimado)}min
-                              </div>
-                            </div>
+                      {/* Número del día y fecha */}
+                      {day.isWithinPlan ? (
+                        <>
+                          <div className={`inline-flex items-center justify-center w-5 h-5 rounded-full text-xs font-bold mb-1 flex-shrink-0 ${
+                            isSelected 
+                              ? 'bg-purple-600 text-white' 
+                              : hasExercises 
+                                ? 'bg-green-500 text-white' 
+                                : 'bg-gray-400 text-white'
+                          }`}>
+                            {day.dayNumber}
                           </div>
-                        ) : (
-                          <div className="text-center">
-                            <div className="text-xs text-gray-400">
-                              Descanso
-                            </div>
+                          
+                          {/* Fecha */}
+                          <div className="text-xs text-gray-600 font-medium leading-none mb-1">
+                            {day.date.getDate()} {day.date.toLocaleDateString('es-ES', { month: 'short' }).slice(0, 3)}
                           </div>
-                        )}
-                      </div>
+                          
+                          {/* Indicador visual de ejercicios */}
+                          <div className="flex-1 flex flex-col justify-center">
+                            {hasExercises ? (
+                              <div className="space-y-1">
+                                <div className="text-center">
+                                  <div className="text-xs font-bold text-gray-700">
+                                    {day.totalEjercicios} ej
+                                  </div>
+                                  <div className="text-xs text-gray-500">
+                                    {Math.round(day.tiempoEstimado)}min
+                                  </div>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="text-center">
+                                <div className="text-xs text-gray-400">
+                                  Descanso
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        </>
+                      ) : (
+                        /* Día fuera del plan */
+                        <div className="text-center text-xs text-gray-300">
+                          {day.date.getDate()}
+                        </div>
+                      )}
                     </button>
                   );
                 })}
