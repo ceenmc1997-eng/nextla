@@ -2417,19 +2417,7 @@ export default function TrainerRoutines() {
                             </div>
                           </div>
 
-                          {/* Indicador de progreso visual */}
-                          <div className="mb-6">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-sm font-medium text-gray-700">Uso en rutinas</span>
-                              <span className="text-sm text-gray-500">{stats.rutinasAsignadas}/15</span>
-                            </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                              <div 
-                                className={`bg-gradient-to-r ${getExerciseHeaderGradient(index)} h-2 rounded-full transition-all duration-300`}
-                                style={{ width: `${(stats.rutinasAsignadas / 15) * 100}%` }}
-                              ></div>
-                            </div>
-                          </div>
+                          
 
                           {/* Badges de categorías */}
                           <div className="flex flex-wrap gap-2 mb-6">
