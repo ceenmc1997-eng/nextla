@@ -216,16 +216,6 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
             </div>
 
             <div className="p-2 sm:p-4">
-              {/* Días de la semana - Más compacto */}
-              <div className="grid grid-cols-7 gap-0.5 mb-2">
-                {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day, index) => (
-                  <div key={day} className="text-center py-1">
-                    <div className={`text-[10px] font-bold ${index === 0 || index === 6 ? 'text-orange-600' : 'text-gray-700'}`}>
-                      {day}
-                    </div>
-                  </div>
-                ))}
-              </div>
               
               {/* Grid del calendario - Cuadros pequeños optimizados */}
               <div className="grid grid-cols-7 gap-0.5">
