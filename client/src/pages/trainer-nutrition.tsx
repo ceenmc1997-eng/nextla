@@ -1233,7 +1233,7 @@ function ProfessionalAssignmentModal({
   selectedUsers: number[];
   setSelectedUsers: (users: number[]) => void;
   onClose: () => void;
-  onAssign: (userIds: number[]) => Promise<void>;
+  onAssign: (userIds: number[], fechaInicio?: string, fechaFin?: string) => Promise<void>;
   onUnassign: (userIds: number[]) => Promise<void>;
 }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -1241,6 +1241,15 @@ function ProfessionalAssignmentModal({
   const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
   const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'beginner' | 'advanced'>('all');
   const [showFilters, setShowFilters] = useState(false);
+  
+  // Estados para las fechas de asignación
+  const [fechaInicio, setFechaInicio] = useState(() => new Date().toISOString().split('T')[0]);
+  const [fechaFin, setFechaFin] = useState(() => {
+    const start = new Date();
+    const end = new Date(start);
+    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15));
+    return end.toISOString().split('T')[0];
+  });
 
   // Obtener usuarios ya asignados a esta dieta
   const usuariosAsignados = asignaciones
@@ -1294,6 +1303,17 @@ function ProfessionalAssignmentModal({
      u.email.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
+  // Función para recalcular fecha fin cuando cambia fecha inicio
+  const handleFechaInicioChange = (newFechaInicio: string) => {
+    setFechaInicio(newFechaInicio);
+    
+    // Calcular automáticamente la fecha fin basada en la duración de la dieta
+    const start = new Date(newFechaInicio);
+    const end = new Date(start);
+    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15));
+    setFechaFin(end.toISOString().split('T')[0]);
+  };
+
   const handleAssign = async () => {
     if (selectedUsers.length === 0) {
       toast({
@@ -1304,9 +1324,22 @@ function ProfessionalAssignmentModal({
       return;
     }
 
+    // Validar fechas
+    const startDate = new Date(fechaInicio);
+    const endDate = new Date(fechaFin);
+    
+    if (endDate <= startDate) {
+      toast({
+        title: "⚠️ Error en fechas",
+        description: "La fecha de fin debe ser posterior a la fecha de inicio",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setIsProcessing(true);
     try {
-      await onAssign(selectedUsers);
+      await onAssign(selectedUsers, fechaInicio, fechaFin);
     } finally {
       setIsProcessing(false);
     }
@@ -1774,6 +1807,60 @@ function ProfessionalAssignmentModal({
         )}
       </div>
 
+      {/* Sección de fechas de asignación - Solo para la pestaña de asignar */}
+      {activeTab === 'assign' && selectedUsers.length > 0 && (
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border-t border-blue-200 p-4 sm:p-6 flex-shrink-0">
+          <div className="space-y-4">
+            {/* Título y descripción */}
+            <div className="text-center">
+              <h4 className="font-bold text-gray-900 text-lg mb-1">📅 Configurar Fechas de Asignación</h4>
+              <p className="text-gray-600 text-sm">
+                Duración: {selectedDiet?.duracionDias || 15} días · Modifica las fechas si es necesario
+              </p>
+            </div>
+
+            {/* Inputs de fecha en grid responsivo */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  📆 Fecha de Inicio
+                </label>
+                <input
+                  type="date"
+                  value={fechaInicio}
+                  onChange={(e) => handleFechaInicioChange(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  min={new Date().toISOString().split('T')[0]}
+                />
+              </div>
+              
+              <div className="space-y-2">
+                <label className="block text-sm font-medium text-gray-700">
+                  🏁 Fecha de Fin
+                </label>
+                <input
+                  type="date"
+                  value={fechaFin}
+                  onChange={(e) => setFechaFin(e.target.value)}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm"
+                  min={fechaInicio}
+                />
+              </div>
+            </div>
+
+            {/* Información calculada */}
+            <div className="bg-white rounded-lg p-3 border border-blue-200">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-600">Duración calculada:</span>
+                <span className="font-bold text-blue-600">
+                  {Math.ceil((new Date(fechaFin).getTime() - new Date(fechaInicio).getTime()) / (1000 * 60 * 60 * 24))} días
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Footer con acciones */}
       {selectedUsers.length > 0 && (
         <div className="bg-white border-t border-gray-200 p-4 sm:p-6 flex-shrink-0">
@@ -1959,11 +2046,21 @@ export default function TrainerNutrition() {
     mode: "onChange" // Cambiar a onChange para validación en tiempo real
   });
 
-  const assignForm = useForm<z.infer<typeof asignacionSchema>>({
-    resolver: zodResolver(asignacionSchema),
+  // Extended assignment form with date fields
+  const assignFormSchema = z.object({
+    usuarioId: z.number().min(1, "Selecciona un usuario"),
+    dietaId: z.number().min(1, "Selecciona una dieta"),
+    fechaInicio: z.string().min(1, "Fecha de inicio requerida"),
+    fechaFin: z.string().min(1, "Fecha de fin requerida")
+  });
+
+  const assignForm = useForm<z.infer<typeof assignFormSchema>>({
+    resolver: zodResolver(assignFormSchema),
     defaultValues: {
       usuarioId: 0,
-      dietaId: 0
+      dietaId: 0,
+      fechaInicio: new Date().toISOString().split('T')[0],
+      fechaFin: ""
     }
   });
 
@@ -2027,9 +2124,30 @@ export default function TrainerNutrition() {
     }
   });
 
+  // Helper function to calculate end date based on diet duration
+  const calculateEndDate = (startDate: string, dietId: number) => {
+    const diet = (dietas as any[])?.find(d => d.id === dietId);
+    if (!diet) return "";
+    
+    const start = new Date(startDate);
+    const end = new Date(start);
+    end.setDate(start.getDate() + diet.duracionDias);
+    
+    return end.toISOString().split('T')[0];
+  };
+
+  // Update assignment form when diet or start date changes
+  const updateAssignmentDates = (dietId: number, startDate?: string) => {
+    const currentStartDate = startDate || assignForm.getValues("fechaInicio");
+    const endDate = calculateEndDate(currentStartDate, dietId);
+    
+    assignForm.setValue("fechaFin", endDate);
+    assignForm.setValue("dietaId", dietId);
+  };
+
   const assignDietMutation = useMutation({
-    mutationFn: async (data: { dietaId: number; usuarioIds?: number[]; fechaInicio?: string }) => {
-      const userIds = data.usuarioIds || selectedUsers;
+    mutationFn: async (data: z.infer<typeof assignFormSchema>) => {
+      const userIds = selectedUsers.length > 0 ? selectedUsers : [data.usuarioId];
       
       const response = await fetch("/api/dietas/asignar", {
         method: "POST",
@@ -2040,7 +2158,8 @@ export default function TrainerNutrition() {
         body: JSON.stringify({
           usuarioIds: userIds,
           dietaId: data.dietaId,
-          fechaInicio: data.fechaInicio || new Date().toISOString().split('T')[0]
+          fechaInicio: data.fechaInicio,
+          fechaFin: data.fechaFin
         })
       });
       
@@ -2054,15 +2173,22 @@ export default function TrainerNutrition() {
       queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
       queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
       
-      const userIds = variables.usuarioIds || selectedUsers;
+      const userIds = selectedUsers.length > 0 ? selectedUsers : [variables.usuarioId];
+      const diet = (dietas as any[])?.find(d => d.id === variables.dietaId);
+      
       toast({ 
         title: "Dieta asignada exitosamente", 
-        description: `Dieta asignada a ${userIds.length} usuario(s) con fechas automáticas`
+        description: `${diet?.nombre} asignada a ${userIds.length} usuario(s) desde ${variables.fechaInicio} hasta ${variables.fechaFin}`
       });
       
       setShowAssignDialog(false);
       setSelectedUsers([]);
-      assignForm.reset();
+      assignForm.reset({
+        usuarioId: 0,
+        dietaId: 0,
+        fechaInicio: new Date().toISOString().split('T')[0],
+        fechaFin: ""
+      });
     },
     onError: () => {
       toast({ 
