@@ -2028,66 +2028,344 @@ export default function TrainerNutrition() {
   });
 
   const assignDietMutation = useMutation({
-    mutationFn: async (data: z.infer<typeof asignacionSchema>) => {
-      // Si hay usuarios seleccionados múltiples, asignar a cada uno
-      if (selectedUsers.length > 0) {
-        const promises = selectedUsers.map(async usuarioId => {
-          const response = await fetch("/api/dietas/asignar", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-            body: JSON.stringify({
-              ...data,
-              usuarioId
-            })
-          });
-          
-          if (!response.ok) {
-            throw new Error(`Error ${response.status}: ${response.statusText}`);
-          }
-          
-          return response.json();
-        });
-        return Promise.all(promises);
-      } else {
-        // Asignación individual
-        const response = await fetch("/api/dietas/asignar", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify(data)
-        });
-        
-        if (!response.ok) {
-          throw new Error(`Error ${response.status}: ${response.statusText}`);
-        }
-        
-        return response.json();
-      }
-    },
-    onSuccess: () => {
-      const count = selectedUsers.length > 0 ? selectedUsers.length : 1;
-      toast({
-        title: "✅ Dieta asignada",
-        description: `La dieta ha sido asignada exitosamente a ${count} usuario(s)`
+    mutationFn: async (data: { dietaId: number; usuarioIds?: number[]; fechaInicio?: string }) => {
+      // Send all users in one request for automatic date calculation
+      const userIds = data.usuarioIds || selectedUsers;
+      
+      const response = await fetch("/api/dietas/asignar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          usuarioIds: userIds,
+          dietaId: data.dietaId,
+          fechaInicio: data.fechaInicio || new Date().toISOString().split('T')[0]
+        })
       });
+      
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+      
+      return response.json();
+    },
+    onSuccess: (result, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+      
+      const userIds = variables.usuarioIds || selectedUsers;
+      toast({ 
+        title: "Dieta asignada exitosamente", 
+        description: `Dieta asignada a ${userIds.length} usuario(s) con fechas automáticas`
+      });
+      
       setShowAssignDialog(false);
       setSelectedUsers([]);
       assignForm.reset();
     },
-    onError: (error: any) => {
-      toast({
-        title: "❌ Error",
-        description: error.message || "No se pudo asignar la dieta",
-        variant: "destructive"
+    onError: () => {
+      toast({ 
+        title: "Error al asignar dieta", 
+        variant: "destructive" 
       });
     }
   });
 
+  const unassignDietMutation = useMutation({
+    mutationFn: async (userIds: number[]) => {
+      if (!selectedDiet) throw new Error("No hay dieta seleccionada");
+      
+      const promises = userIds.map(usuarioId =>
+        fetch("/api/dietas/desasignar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            usuarioId,
+            dietaId: selectedDiet.id
+          }),
+          credentials: "include"
+        }).then(res => {
+          if (!res.ok) throw new Error("Error al desasignar dieta");
+          return res.json();
+        })
+      );
+      return Promise.all(promises);
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+      toast({ 
+        title: "Dieta desasignada exitosamente", 
+        description: `Dieta desasignada de ${variables.length} usuario(s)`
+      });
+      setSelectedUsers([]);
+    },
+    onError: () => {
+      toast({ title: "Error al desasignar dieta", variant: "destructive" });
+    }
+  });
+
+  const deleteDietMutation = useMutation({
+    mutationFn: async (dietaId: number) => {
+      const response = await fetch(`/api/dietas/${dietaId}`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+      if (!response.ok) throw new Error("Error al eliminar dieta");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/trainer/stats"] });
+      setShowDeleteDialog(false);
+      setSelectedDiet(null);
+      toast({ 
+        title: "Dieta eliminada exitosamente"
+      });
+    },
+    onError: () => {
+      toast({ 
+        title: "Error al eliminar dieta", 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  // Reset form function
+  const resetForm = () => {
+    setShowCreateDialog(false);
+    dietForm.reset({
+      nombre: "",
+      descripcion: "",
+      objetivoCaloriasdiarias: 2000,
+      duracionDias: 15,
+      notasAdicionales: ""
+    });
+    setIsEditMode(false);
+    setEditingDiet(null);
+    
+    // Clear meal planning state
+    setPlanSemanal([]);
+    setActiveDay(1);
+    setSelectedDays([]);
+    setActiveMealType("desayuno");
+    setCurrentStep(1);
+  };
+
+  // Helper function to add ingredient to current meal
+  const addIngredient = () => {
+    if (!ingredienteActual.trim()) return;
+    setCurrentComida(prev => ({
+      ...prev,
+      ingredientes: [...(prev.ingredientes || []), ingredienteActual.trim()]
+    }));
+    setIngredienteActual("");
+  };
+
+  // Helper function to remove ingredient from current meal
+  const removeIngredient = (index: number) => {
+    setCurrentComida(prev => ({
+      ...prev,
+      ingredientes: prev.ingredientes?.filter((_, i) => i !== index) || []
+    }));
+  };
+
+  // Helper function to handle day selection for meal assignment
+  const toggleDaySelection = (day: number) => {
+    setSelectedDays(prev => 
+      prev.includes(day) 
+        ? prev.filter(d => d !== day)
+        : [...prev, day]
+    );
+  };
+
+  // Helper function to validate current meal data
+  const validateCurrentMeal = () => {
+    if (!selectedDays.length) {
+      toast({
+        title: "Selecciona días",
+        description: "Debes seleccionar al menos un día para esta comida",
+        variant: "destructive"
+      });
+      return false;
+    }
+
+    if (!currentComida.nombre || !currentComida.calorias) {
+      toast({
+        title: "Datos incompletos",
+        description: "Completa el nombre y las calorías de la comida",
+        variant: "destructive"
+      });
+      return false;
+    }
+
+    return true;
+  };
+
+  // Helper function to save current meal to plan
+  const saveCurrentMeal = () => {
+    if (!validateCurrentMeal()) return;
+
+    const newMeals = selectedDays.map(dia => ({
+      ...currentComida,
+      dia,
+      tipo: activeMealType,
+      ingredientes: currentComida.ingredientes || [],
+      instrucciones: currentComida.instrucciones || ""
+    }));
+
+    // Check for existing meals on the same day and type
+    const hasConflicts = newMeals.some(newMeal => 
+      planSemanal.some(existing => 
+        existing.dia === newMeal.dia && existing.tipo === newMeal.tipo
+      )
+    );
+
+    if (hasConflicts) {
+      // Store data for confirmation dialog
+      setEditConfirmData({
+        newMeals,
+        conflictDays: selectedDays.filter(dia => 
+          planSemanal.some(existing => 
+            existing.dia === dia && existing.tipo === activeMealType
+          )
+        )
+      });
+      setShowEditConfirmDialog(true);
+      return;
+    }
+
+    // Add new meals to plan
+    setPlanSemanal(prev => [...prev, ...newMeals]);
+    
+    // Reset current meal and selection
+    setCurrentComida({
+      nombre: "",
+      calorias: 0,
+      proteinas: 0,
+      carbohidratos: 0,
+      grasas: 0,
+      ingredientes: [],
+      instrucciones: ""
+    });
+    setSelectedDays([]);
+
+    toast({
+      title: "Comida agregada",
+      description: `${currentComida.nombre} agregada a ${selectedDays.length} día(s)`,
+    });
+  };
+
+  // Helper function to handle edit confirmation
+  const handleEditConfirmation = (replace: boolean) => {
+    if (!editConfirmData) return;
+
+    if (replace) {
+      // Remove existing meals for conflicting days and meal type
+      const filteredPlan = planSemanal.filter(meal => 
+        !editConfirmData.conflictDays.includes(meal.dia) || 
+        meal.tipo !== activeMealType
+      );
+      
+      setPlanSemanal([...filteredPlan, ...editConfirmData.newMeals]);
+      
+      toast({
+        title: "Comidas reemplazadas",
+        description: `Se reemplazaron las comidas en ${editConfirmData.conflictDays.length} día(s)`
+      });
+    } else {
+      // Add only to non-conflicting days
+      const nonConflictMeals = editConfirmData.newMeals.filter(meal =>
+        !editConfirmData.conflictDays.includes(meal.dia)
+      );
+      
+      if (nonConflictMeals.length > 0) {
+        setPlanSemanal(prev => [...prev, ...nonConflictMeals]);
+        toast({
+          title: "Comidas agregadas",
+          description: `Se agregaron comidas a ${nonConflictMeals.length} día(s) sin conflictos`
+        });
+      } else {
+        toast({
+          title: "Sin cambios",
+          description: "No se realizaron cambios por conflictos existentes"
+        });
+      }
+    }
+
+    setShowEditConfirmDialog(false);
+    setEditConfirmData(null);
+    setCurrentComida({
+      nombre: "",
+      calorias: 0,
+      proteinas: 0,
+      carbohidratos: 0,
+      grasas: 0,
+      ingredientes: [],
+      instrucciones: ""
+    });
+    setSelectedDays([]);
+  };
+
+  // Helper function to remove meal from plan
+  const removeMealFromPlan = (index: number) => {
+    if (!currentComida.nombre || !currentComida.calorias || !currentComida.proteinas) {
+      toast({
+        title: "Complete los datos requeridos",
+        description: "Nombre, calorías y proteínas son obligatorios"
+      });
+      return;
+    }
+
+    if (!currentComida.ingredientes?.length) {
+      currentComida.ingredientes = [];
+    }
+
+    const mealToSave = {
+      nombre: currentComida.nombre,
+      calorias: currentComida.calorias,
+      proteinas: currentComida.proteinas,
+      carbohidratos: currentComida.carbohidratos || 0,
+      grasas: currentComida.grasas || 0,
+      ingredientes: currentComida.ingredientes,
+      instrucciones: currentComida.instrucciones || "",
+      dia: activeDay,
+      tipo: activeMealType
+    };
+
+    setPlanSemanal(prev => [...prev, mealToSave]);
+    
+    setCurrentComida({
+      nombre: "",
+      calorias: 0,
+      proteinas: 0,
+      carbohidratos: 0,
+      grasas: 0,
+      ingredientes: [],
+      instrucciones: ""
+    });
+
+    toast({
+      title: "Comida agregada exitosamente",
+      description: `${mealToSave.nombre} agregada al día ${activeDay}`
+    });
+  };
+
+  // Helper function to calculate total calories for a day
+  const getDayCalories = (day: number) => {
+    return planSemanal
+      .filter(c => c.dia === day)
+      .reduce((sum, c) => sum + (c.calorias || 0), 0);
+  };
+
+  // Helper function to get meals for a specific day
+  const getDayMeals = (day: number) => {
+    return planSemanal.filter(comida => comida.dia === day);
+  };
+
+  // Diet creation and update functions
   const updateDietMutation = useMutation({
     mutationFn: async (data: InsertDieta & { id: number }) => {
       console.log("Actualizando dieta con ID:", data.id);

@@ -1532,24 +1532,21 @@ export default function TrainerRoutines() {
   });
 
   const assignRutinaMutation = useMutation({
-    mutationFn: async (data: { rutinaId: number; usuarioIds: number[] }) => {
-      // Asignar a múltiples usuarios
-      const promises = data.usuarioIds.map(usuarioId =>
-        fetch("/api/rutinas/asignar", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            usuarioId,
-            rutinaId: data.rutinaId,
-            entrenadorId: user.id
-          }),
-          credentials: "include"
-        }).then(res => {
-          if (!res.ok) throw new Error("Error al asignar rutina");
-          return res.json();
-        })
-      );
-      return Promise.all(promises);
+    mutationFn: async (data: { rutinaId: number; usuarioIds: number[]; fechaInicio?: string }) => {
+      // Send all users in one request for automatic date calculation
+      const response = await fetch("/api/rutinas/asignar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          usuarioIds: data.usuarioIds,
+          rutinaId: data.rutinaId,
+          fechaInicio: data.fechaInicio || new Date().toISOString().split('T')[0]
+        }),
+        credentials: "include"
+      });
+      
+      if (!response.ok) throw new Error("Error al asignar rutina");
+      return response.json();
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/rutinas/asignaciones"] });

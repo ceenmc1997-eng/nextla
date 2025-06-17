@@ -361,11 +361,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Asignar dieta a usuario
   app.post("/api/dietas/asignar", requireTrainer, async (req, res) => {
     try {
-      const { usuarioId, dietaId, fechaInicio, fechaFin } = req.body;
+      const { usuarioIds, dietaId, fechaInicio } = req.body;
 
+      // Soporte para ambos formatos: múltiples usuarios y usuario único
+      const userIds = usuarioIds || [req.body.usuarioId];
+      
       // Validaciones
-      if (!usuarioId || !dietaId) {
-        return res.status(400).json({ message: "usuarioId y dietaId son requeridos" });
+      if (!userIds || !Array.isArray(userIds) || userIds.length === 0 || !dietaId) {
+        return res.status(400).json({ message: "usuarioIds (array) o usuarioId y dietaId son requeridos" });
       }
 
       // Verificar que la dieta existe
@@ -374,47 +377,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Dieta no encontrada" });
       }
 
-      // Verificar que el usuario existe y no es un entrenador
-      const usuario = await storage.getUser(usuarioId);
-      if (!usuario) {
-        return res.status(404).json({ message: "Usuario no encontrado" });
-      }
-      if (usuario.rol === "entrenador") {
-        return res.status(400).json({ message: "No se puede asignar dieta a un entrenador" });
-      }
+      // Calcular fechas automáticamente
+      const startDate = fechaInicio ? new Date(fechaInicio) : new Date();
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + (dieta.duracionDias || 30));
 
-      console.log(`Attempting to assign diet ${dietaId} to user ${usuarioId} by trainer ${req.user.id}`);
+      const asignaciones = [];
 
-      // Verificar si ya existe una asignación activa
-      const asignacionExistente = await storage.getDietaAsignadaActiva(usuarioId, dietaId);
-      if (asignacionExistente) {
-        console.log(`Diet ${dietaId} already assigned to user ${usuarioId}, returning existing assignment`);
-        return res.status(200).json({
-          message: "El usuario ya tiene esta dieta asignada",
-          asignacion: asignacionExistente
+      for (const usuarioId of userIds) {
+        // Verificar que el usuario existe y no es un entrenador
+        const usuario = await storage.getUser(usuarioId);
+        if (!usuario) {
+          console.warn(`Usuario ${usuarioId} no encontrado, saltando`);
+          continue;
+        }
+        if (usuario.rol === "entrenador") {
+          console.warn(`No se puede asignar dieta a entrenador ${usuarioId}, saltando`);
+          continue;
+        }
+
+        console.log(`Attempting to assign diet ${dietaId} to user ${usuarioId} by trainer ${req.user.id}`);
+
+        // Desactivar asignaciones anteriores de esta dieta para este usuario
+        const asignacionExistente = await storage.getDietaAsignadaActiva(usuarioId, dietaId);
+        if (asignacionExistente) {
+          await storage.desactivarDietaAsignada(asignacionExistente.id);
+        }
+
+        const asignacion = await storage.asignarDieta({
+          usuarioId,
+          dietaId,
+          entrenadorId: req.user.id,
+          fechaInicio: startDate,
+          fechaFin: endDate
         });
+
+        console.log(`Successfully assigned diet ${dietaId} to user ${usuarioId}:`, asignacion);
+
+        // Crear notificación para el usuario
+        await storage.createNotificacion({
+          usuarioId: usuarioId,
+          tipo: "dieta_asignada",
+          titulo: "Nueva dieta asignada",
+          mensaje: `Tu entrenador te ha asignado el plan nutricional "${dieta.nombre}" del ${startDate.toLocaleDateString('es-ES')} al ${endDate.toLocaleDateString('es-ES')}`,
+          leida: false
+        });
+
+        asignaciones.push(asignacion);
       }
 
-      const asignacion = await storage.asignarDieta({
-        usuarioId,
-        dietaId,
-        entrenadorId: req.user.id,
-        fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
-        fechaFin: fechaFin ? new Date(fechaFin) : undefined
+      res.status(201).json({ 
+        message: `Dieta asignada a ${asignaciones.length} usuario(s)`,
+        asignaciones 
       });
-
-      console.log(`Successfully assigned diet ${dietaId} to user ${usuarioId}:`, asignacion);
-
-      // Crear notificación para el usuario
-      await storage.createNotificacion({
-        usuarioId: usuarioId,
-        tipo: "dieta_asignada",
-        titulo: "Nueva dieta asignada",
-        mensaje: `Tu entrenador te ha asignado el plan nutricional "${dieta.nombre}"`,
-        leida: false
-      });
-
-      res.status(201).json(asignacion);
     } catch (error) {
       console.error("Error assigning diet:", error);
       if (error instanceof Error) {
