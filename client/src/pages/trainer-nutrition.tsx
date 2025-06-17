@@ -1740,7 +1740,22 @@ function ProfessionalAssignmentModal({
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                openModifyDatesModal(asignacion.id, usuario.nombre, fechaInicio, fechaFin);
+                                // Mostrar modal para modificar fechas
+                                const nuevaFechaInicio = prompt(
+                                  `Fecha de inicio actual: ${fechaInicio.toLocaleDateString('es-ES')}\nIngresa nueva fecha de inicio (YYYY-MM-DD):`,
+                                  fechaInicio.toISOString().split('T')[0]
+                                );
+                                
+                                if (nuevaFechaInicio) {
+                                  const nuevaFechaFin = prompt(
+                                    `Fecha de fin actual: ${fechaFin.toLocaleDateString('es-ES')}\nIngresa nueva fecha de fin (YYYY-MM-DD):`,
+                                    fechaFin.toISOString().split('T')[0]
+                                  );
+                                  
+                                  if (nuevaFechaFin) {
+                                    handleUpdateAssignmentDates(asignacion.id, nuevaFechaInicio, nuevaFechaFin, usuario.nombre);
+                                  }
+                                }
                               }}
                               className="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium py-2 px-3 rounded-lg transition-colors"
                             >
@@ -2254,18 +2269,6 @@ export default function TrainerNutrition() {
     }
   };
 
-  // Estados para el modal de modificación de fechas
-  const [showModifyDatesModal, setShowModifyDatesModal] = useState(false);
-  const [modifyDatesData, setModifyDatesData] = useState<{
-    asignacionId: number;
-    nombreUsuario: string;
-    fechaInicioActual: string;
-    fechaFinActual: string;
-  } | null>(null);
-  const [modifyDatesStep, setModifyDatesStep] = useState(1);
-  const [newFechaInicio, setNewFechaInicio] = useState("");
-  const [newFechaFin, setNewFechaFin] = useState("");
-
   const handleUpdateAssignmentDates = async (asignacionId: number, fechaInicio: string, fechaFin: string, nombreUsuario: string) => {
     try {
       const response = await fetch(`/api/dietas/asignacion/${asignacionId}`, {
@@ -2288,95 +2291,8 @@ export default function TrainerNutrition() {
       
       // Refrescar los datos
       queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
-      
-      toast({
-        title: "✅ Fechas actualizadas",
-        description: `Las fechas de asignación para ${nombreUsuario} han sido actualizadas correctamente.`
-      });
-      
-      // Cerrar modal
-      setShowModifyDatesModal(false);
-      setModifyDatesData(null);
-      setModifyDatesStep(1);
-      setNewFechaInicio("");
-      setNewFechaFin("");
-      
     } catch (error) {
       console.error("Error actualizando fechas:", error);
-      toast({
-        title: "❌ Error",
-        description: "No se pudieron actualizar las fechas. Inténtalo de nuevo.",
-        variant: "destructive"
-      });
-    }
-  };
-
-  const openModifyDatesModal = (asignacionId: number, nombreUsuario: string, fechaInicio: Date, fechaFin: Date) => {
-    setModifyDatesData({
-      asignacionId,
-      nombreUsuario,
-      fechaInicioActual: fechaInicio.toISOString().split('T')[0],
-      fechaFinActual: fechaFin.toISOString().split('T')[0]
-    });
-    setNewFechaInicio(fechaInicio.toISOString().split('T')[0]);
-    setNewFechaFin(fechaFin.toISOString().split('T')[0]);
-    setModifyDatesStep(1);
-    setShowModifyDatesModal(true);
-  };
-
-  const handleModifyDatesNext = () => {
-    if (!newFechaInicio) {
-      toast({
-        title: "⚠️ Campo requerido",
-        description: "Por favor selecciona la nueva fecha de inicio",
-        variant: "destructive"
-      });
-      return;
-    }
-    setModifyDatesStep(2);
-  };
-
-  const handleModifyDatesConfirm = () => {
-    if (!newFechaFin) {
-      toast({
-        title: "⚠️ Campo requerido",
-        description: "Por favor selecciona la nueva fecha de fin",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    const startDate = new Date(newFechaInicio);
-    const endDate = new Date(newFechaFin);
-    
-    if (endDate <= startDate) {
-      toast({
-        title: "⚠️ Error en fechas",
-        description: "La fecha de fin debe ser posterior a la fecha de inicio",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    if (modifyDatesData) {
-      handleUpdateAssignmentDates(
-        modifyDatesData.asignacionId,
-        newFechaInicio,
-        newFechaFin,
-        modifyDatesData.nombreUsuario
-      );
-    }
-  };
-
-  const handleFechaInicioChangeInModal = (fecha: string) => {
-    setNewFechaInicio(fecha);
-    
-    // Auto-calcular fecha fin basada en la duración de la dieta si es step 1
-    if (modifyDatesStep === 1 && selectedDiet?.duracionDias) {
-      const startDate = new Date(fecha);
-      const endDate = new Date(startDate);
-      endDate.setDate(startDate.getDate() + selectedDiet.duracionDias);
-      setNewFechaFin(endDate.toISOString().split('T')[0]);
     }
   };
 
@@ -4647,263 +4563,6 @@ export default function TrainerNutrition() {
             </CardContent>
           </Card>
         </div>
-
-        {/* Modal profesional para modificar fechas - 2 pasos */}
-        <Dialog open={showModifyDatesModal} onOpenChange={setShowModifyDatesModal}>
-          <DialogContent className="max-w-md mx-auto" hideCloseButton={false}>
-            <div className="p-0">
-              {/* Header con diseño profesional */}
-              <div className="bg-gradient-to-r from-blue-500 to-indigo-600 p-4 text-white rounded-t-lg">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-white/20 backdrop-blur rounded-full flex items-center justify-center">
-                      <Calendar className="h-5 w-5 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold">Modificar Fechas</h3>
-                      <p className="text-blue-100 text-sm">{modifyDatesData?.nombreUsuario}</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => {
-                      setShowModifyDatesModal(false);
-                      setModifyDatesData(null);
-                      setModifyDatesStep(1);
-                      setNewFechaInicio("");
-                      setNewFechaFin("");
-                    }}
-                    className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
-                  >
-                    <X className="w-4 h-4 text-white" />
-                  </button>
-                </div>
-
-                {/* Indicador de progreso */}
-                <div className="mt-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <div className="flex-1 bg-white/20 rounded-full h-1.5 overflow-hidden">
-                      <div 
-                        className="h-full bg-white transition-all duration-300 ease-out"
-                        style={{ width: `${(modifyDatesStep / 2) * 100}%` }}
-                      />
-                    </div>
-                    <div className="text-white/90 text-xs font-medium">
-                      {modifyDatesStep}/2
-                    </div>
-                  </div>
-                  <div className="flex justify-between text-white/80 text-xs">
-                    <span className={modifyDatesStep >= 1 ? "text-white font-medium" : ""}>
-                      Fecha Inicio
-                    </span>
-                    <span className={modifyDatesStep >= 2 ? "text-white font-medium" : ""}>
-                      Fecha Fin
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Contenido del modal */}
-              <div className="p-6 space-y-6">
-                {modifyDatesStep === 1 ? (
-                  /* Step 1: Fecha de Inicio */
-                  <div className="space-y-4">
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-gradient-to-br from-green-100 to-green-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Play className="h-8 w-8 text-green-600" />
-                      </div>
-                      <h4 className="text-xl font-bold text-gray-900 mb-2">Nueva Fecha de Inicio</h4>
-                      <p className="text-gray-600 text-sm">
-                        Selecciona cuándo debe comenzar la nueva asignación de la dieta
-                      </p>
-                    </div>
-
-                    {/* Fecha actual vs nueva */}
-                    <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-medium text-gray-700">Fecha actual:</span>
-                        <span className="text-sm text-gray-900 bg-white px-3 py-1 rounded-full border">
-                          {modifyDatesData && new Date(modifyDatesData.fechaInicioActual).toLocaleDateString('es-ES', {
-                            weekday: 'short',
-                            day: 'numeric',
-                            month: 'short'
-                          })}
-                        </span>
-                      </div>
-                      <div className="h-px bg-gray-200"></div>
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700 block">
-                          Nueva fecha de inicio:
-                        </label>
-                        <input
-                          type="date"
-                          value={newFechaInicio}
-                          onChange={(e) => handleFechaInicioChangeInModal(e.target.value)}
-                          min={new Date().toISOString().split('T')[0]}
-                          className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Preview de duración */}
-                    {selectedDiet?.duracionDias && (
-                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                        <div className="flex items-center gap-2 text-blue-800 text-sm">
-                          <Calculator className="h-4 w-4" />
-                          <span className="font-medium">
-                            Duración del plan: {selectedDiet.duracionDias} días
-                          </span>
-                        </div>
-                        {newFechaInicio && (
-                          <div className="mt-2 text-xs text-blue-700">
-                            Fecha de fin automática: {(() => {
-                              const start = new Date(newFechaInicio);
-                              const end = new Date(start);
-                              end.setDate(start.getDate() + selectedDiet.duracionDias);
-                              return end.toLocaleDateString('es-ES', {
-                                weekday: 'long',
-                                day: 'numeric',
-                                month: 'long'
-                              });
-                            })()}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ) : (
-                  /* Step 2: Fecha de Fin */
-                  <div className="space-y-4">
-                    <div className="text-center">
-                      <div className="w-16 h-16 bg-gradient-to-br from-red-100 to-red-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <Square className="h-8 w-8 text-red-600" />
-                      </div>
-                      <h4 className="text-xl font-bold text-gray-900 mb-2">Confirmar Fecha de Fin</h4>
-                      <p className="text-gray-600 text-sm">
-                        Revisa y ajusta la fecha de finalización si es necesario
-                      </p>
-                    </div>
-
-                    {/* Resumen de fechas */}
-                    <div className="bg-gray-50 rounded-xl p-4 space-y-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-white rounded-lg p-3 border border-gray-200">
-                          <div className="text-xs font-medium text-gray-500 mb-1">FECHA DE INICIO</div>
-                          <div className="text-sm font-bold text-green-700">
-                            {new Date(newFechaInicio).toLocaleDateString('es-ES', {
-                              weekday: 'short',
-                              day: 'numeric',
-                              month: 'short'
-                            })}
-                          </div>
-                        </div>
-                        <div className="bg-white rounded-lg p-3 border border-gray-200">
-                          <div className="text-xs font-medium text-gray-500 mb-1">DURACIÓN</div>
-                          <div className="text-sm font-bold text-blue-700">
-                            {(() => {
-                              if (!newFechaInicio || !newFechaFin) return '0 días';
-                              const start = new Date(newFechaInicio);
-                              const end = new Date(newFechaFin);
-                              const diff = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
-                              return `${diff} días`;
-                            })()}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-700 block">
-                          Fecha de finalización:
-                        </label>
-                        <input
-                          type="date"
-                          value={newFechaFin}
-                          onChange={(e) => setNewFechaFin(e.target.value)}
-                          min={newFechaInicio}
-                          className="w-full h-12 px-4 border border-gray-300 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Validación visual */}
-                    {newFechaInicio && newFechaFin && (
-                      <div className={`rounded-lg p-3 border ${
-                        new Date(newFechaFin) > new Date(newFechaInicio)
-                          ? 'bg-green-50 border-green-200'
-                          : 'bg-red-50 border-red-200'
-                      }`}>
-                        <div className={`flex items-center gap-2 text-sm ${
-                          new Date(newFechaFin) > new Date(newFechaInicio)
-                            ? 'text-green-800'
-                            : 'text-red-800'
-                        }`}>
-                          {new Date(newFechaFin) > new Date(newFechaInicio) ? (
-                            <>
-                              <CheckCircle className="h-4 w-4" />
-                              <span className="font-medium">Fechas válidas</span>
-                            </>
-                          ) : (
-                            <>
-                              <AlertCircle className="h-4 w-4" />
-                              <span className="font-medium">La fecha de fin debe ser posterior al inicio</span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {/* Botones de acción */}
-                <div className="flex gap-3 pt-4 border-t border-gray-200">
-                  {modifyDatesStep === 1 ? (
-                    <>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          setShowModifyDatesModal(false);
-                          setModifyDatesData(null);
-                          setModifyDatesStep(1);
-                          setNewFechaInicio("");
-                          setNewFechaFin("");
-                        }}
-                        className="flex-1"
-                      >
-                        Cancelar
-                      </Button>
-                      <Button
-                        onClick={handleModifyDatesNext}
-                        disabled={!newFechaInicio}
-                        className="flex-1 bg-blue-600 hover:bg-blue-700"
-                      >
-                        <ChevronRight className="w-4 h-4 mr-2" />
-                        Siguiente
-                      </Button>
-                    </>
-                  ) : (
-                    <>
-                      <Button
-                        variant="outline"
-                        onClick={() => setModifyDatesStep(1)}
-                        className="flex-1"
-                      >
-                        <ArrowLeft className="w-4 h-4 mr-2" />
-                        Atrás
-                      </Button>
-                      <Button
-                        onClick={handleModifyDatesConfirm}
-                        disabled={!newFechaFin || new Date(newFechaFin) <= new Date(newFechaInicio)}
-                        className="flex-1 bg-green-600 hover:bg-green-700"
-                      >
-                        <Check className="w-4 h-4 mr-2" />
-                        Confirmar
-                      </Button>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
 
         {/* Dialog para crear dieta - Mobile Optimized */}
         <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
