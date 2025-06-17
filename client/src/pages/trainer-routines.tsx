@@ -3845,34 +3845,33 @@ export default function TrainerRoutines() {
                         </div>
                       ) : (
                         <>
-                          {/* Vista de calendario semanal mejorada para móviles */}
+                          {/* Vista de calendario optimizada para móviles */}
                           <div className="bg-white border-2 border-gray-200 rounded-xl overflow-hidden shadow-sm">
                             {/* Encabezados de días */}
                             <div className="grid grid-cols-7 bg-gradient-to-r from-gray-50 to-blue-50 border-b-2">
                               {["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((day, index) => (
-                                <div key={day} className="p-2 sm:p-3 text-center text-xs sm:text-sm font-bold text-gray-700 border-r last:border-r-0">
+                                <div key={day} className="p-1.5 sm:p-3 text-center text-xs sm:text-sm font-bold text-gray-700 border-r last:border-r-0 min-h-8">
                                   {day}
                                 </div>
                               ))}
                             </div>
                             
-                            {/* Días del calendario - Profesional y legible */}
-                            <div className="grid grid-cols-7 gap-1 sm:gap-2 p-2">
+                            {/* Días del calendario - Optimizado para móviles */}
+                            <div className="grid grid-cols-7 gap-0.5 sm:gap-2 p-1 sm:p-2">
                               {[1, 2, 3, 4, 5, 6, 7].map((dayId) => {
                                 const dayName = getDayName(dayId);
                                 const isTrainingDay = selectedTrainingDays.includes(dayId);
                                 const isSelectedDay = selectedDay === dayId;
                                 const dayExerciseCount = dayExercises.filter(e => e.dia === dayId).length;
-                                const isWeekend = dayId === 6 || dayId === 7;
                                 
                                 return (
                                   <button
                                     key={dayId}
-                                    className={`h-20 sm:h-24 p-2 rounded-lg border transition-all duration-200 text-left hover:shadow-md flex flex-col justify-between ${
+                                    className={`h-16 sm:h-24 p-1 sm:p-2 rounded-md sm:rounded-lg border transition-all duration-200 text-center hover:shadow-md flex flex-col justify-between relative overflow-hidden ${
                                       !isTrainingDay 
                                         ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-50'
                                         : isSelectedDay 
-                                          ? 'border-blue-500 bg-blue-100 shadow-lg ring-2 ring-blue-200' 
+                                          ? 'border-blue-500 bg-blue-100 shadow-lg ring-1 ring-blue-200' 
                                           : 'border-green-400 bg-green-50 hover:border-green-500 hover:bg-green-100'
                                     }`}
                                     onClick={() => {
@@ -3882,9 +3881,9 @@ export default function TrainerRoutines() {
                                     }}
                                     disabled={!isTrainingDay}
                                   >
-                                    {/* Número del día */}
-                                    <div className="flex items-center justify-between">
-                                      <span className={`text-sm font-bold ${
+                                    {/* Número del día y nombre */}
+                                    <div className="flex flex-col items-center">
+                                      <span className={`text-xs sm:text-sm font-bold leading-none ${
                                         isSelectedDay 
                                           ? 'text-blue-700' 
                                           : isTrainingDay 
@@ -3893,50 +3892,45 @@ export default function TrainerRoutines() {
                                       }`}>
                                         {dayId}
                                       </span>
-                                      <span className="text-xs text-gray-500 font-medium">
+                                      <span className="text-xs text-gray-500 font-medium hidden sm:block">
                                         {dayName.slice(0, 3)}
                                       </span>
                                     </div>
                                     
-                                    {/* Información del entrenamiento */}
-                                    <div className="flex-1 flex flex-col justify-center min-h-0 py-1">
+                                    {/* Estado del entrenamiento - Compacto para móvil */}
+                                    <div className="flex-1 flex flex-col justify-center min-h-0">
                                       {isTrainingDay ? (
                                         dayExerciseCount > 0 ? (
                                           <div className="text-center">
-                                            <div className="text-xs font-bold text-gray-800 mb-1">
-                                              {dayExerciseCount} ejercicio{dayExerciseCount !== 1 ? 's' : ''}
+                                            <div className="text-xs font-bold text-gray-800 leading-tight">
+                                              {dayExerciseCount}
                                             </div>
-                                            <div className="text-xs text-gray-600 mb-1">
-                                              Entrenamiento
+                                            <div className="text-xs text-gray-600 leading-tight hidden sm:block">
+                                              ejercicio{dayExerciseCount !== 1 ? 's' : ''}
                                             </div>
-                                            {/* Barra de progreso */}
-                                            <div className="w-full bg-gray-200 rounded-full h-1">
-                                              <div className="h-1 rounded-full bg-green-500 w-full" />
-                                            </div>
+                                            {/* Indicador visual simple */}
+                                            <div className="w-2 h-2 sm:w-full sm:h-1 bg-green-500 rounded-full sm:rounded mx-auto mt-1" />
                                           </div>
                                         ) : (
                                           <div className="text-center">
-                                            <div className="text-xs text-gray-600 mb-1">
-                                              Sin ejercicios
+                                            <div className="text-xs text-gray-600 leading-tight">
+                                              <span className="hidden sm:inline">Sin</span>
                                             </div>
-                                            <div className="w-full bg-gray-200 rounded-full h-1" />
+                                            <div className="text-xs text-gray-500 leading-tight hidden sm:block">
+                                              ejercicios
+                                            </div>
+                                            {/* Indicador simple para móvil */}
+                                            <div className="w-2 h-2 sm:w-full sm:h-1 bg-gray-300 rounded-full sm:rounded mx-auto mt-1" />
                                           </div>
                                         )
                                       ) : (
                                         <div className="text-center">
-                                          <div className="text-xs text-gray-400 mb-1">
-                                            Descanso
+                                          <div className="text-xs text-gray-400 leading-tight">
+                                            <span className="hidden sm:inline">Descanso</span>
                                           </div>
-                                          <div className="w-full bg-gray-200 rounded-full h-1" />
+                                          <div className="w-2 h-2 sm:w-full sm:h-1 bg-gray-200 rounded-full sm:rounded mx-auto mt-1" />
                                         </div>
                                       )}
-                                    </div>
-                                    
-                                    {/* Estado visual */}
-                                    <div className="flex justify-center">
-                                      <div className={`w-2 h-2 rounded-full ${
-                                        isTrainingDay && dayExerciseCount > 0 ? 'bg-green-500' : 'bg-gray-300'
-                                      }`} />
                                     </div>
                                   </button>
                                 );
