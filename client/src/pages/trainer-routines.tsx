@@ -2300,17 +2300,7 @@ export default function TrainerRoutines() {
                       return gradients[index % gradients.length];
                     };
 
-                    // Función para obtener datos simulados de uso (como en el diseño)
-                    const getUsageStats = () => {
-                      return {
-                        rutinasAsignadas: Math.floor(Math.random() * 15) + 1,
-                        popularidad: Math.floor(Math.random() * 40) + 60,
-                        vecesUsado: Math.floor(Math.random() * 50) + 10,
-                        duracionPromedio: `${Math.floor(Math.random() * 10) + 5} min`
-                      };
-                    };
-
-                    const stats = getUsageStats();
+                    
 
                     return (
                       <div
@@ -2332,7 +2322,7 @@ export default function TrainerRoutines() {
 
                           <div className="relative z-10">
                             {/* Header con nombre e icono */}
-                            <div className="flex items-start justify-between mb-4">
+                            <div className="flex items-start justify-between">
                               <div className="flex-1">
                                 <div className="flex items-center gap-3 mb-2">
                                   <div className="w-8 h-8 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center">
@@ -2361,26 +2351,6 @@ export default function TrainerRoutines() {
                                     {ejercicio.nivelDificultad}
                                   </div>
                                 </div>
-                              </div>
-                            </div>
-
-                            {/* Estadísticas estilo cards de dieta */}
-                            <div className="grid grid-cols-4 gap-2">
-                              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20">
-                                <div className="text-lg font-bold text-white">{stats.rutinasAsignadas}</div>
-                                <div className="text-xs text-white/80 font-medium">rutinas</div>
-                              </div>
-                              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20">
-                                <div className="text-lg font-bold text-white">{stats.popularidad}%</div>
-                                <div className="text-xs text-white/80 font-medium">popular</div>
-                              </div>
-                              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20">
-                                <div className="text-lg font-bold text-white">{stats.vecesUsado}</div>
-                                <div className="text-xs text-white/80 font-medium">veces</div>
-                              </div>
-                              <div className="bg-white/15 backdrop-blur-sm rounded-xl p-3 text-center border border-white/20">
-                                <div className="text-lg font-bold text-white">{stats.duracionPromedio}</div>
-                                <div className="text-xs text-white/80 font-medium">duración</div>
                               </div>
                             </div>
                           </div>
