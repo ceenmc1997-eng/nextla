@@ -2337,7 +2337,7 @@ export default function TrainerRoutines() {
                                   {ejercicio.nombre}
                                 </h3>
                                 {ejercicio.descripcion && (
-                                  <p className="text-white/90 text-xs leading-relaxed line-clamp-1">
+                                  <p className="text-white/90 text-xs leading-relaxed truncate">
                                     {ejercicio.descripcion}
                                   </p>
                                 )}
