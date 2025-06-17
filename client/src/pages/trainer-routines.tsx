@@ -2388,19 +2388,19 @@ export default function TrainerRoutines() {
                                   <>
                                     <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 text-center border border-blue-200/50">
                                       <div className="text-lg font-bold text-blue-700">{rutinasConEjercicio}</div>
-                                      <div className="text-xs text-blue-600 font-medium">rutinas</div>
+                                      <div className="text-xs text-blue-600 font-black uppercase">RUTINAS</div>
                                     </div>
                                     <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-3 text-center border border-green-200/50">
                                       <div className="text-lg font-bold text-green-700">{popularidad}%</div>
-                                      <div className="text-xs text-green-600 font-medium">popular</div>
+                                      <div className="text-xs text-green-600 font-black uppercase">POPULAR</div>
                                     </div>
                                     <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl p-3 text-center border border-purple-200/50">
                                       <div className="text-lg font-bold text-purple-700">{vecesUsado}</div>
-                                      <div className="text-xs text-purple-600 font-medium">veces</div>
+                                      <div className="text-xs text-purple-600 font-black uppercase">VECES</div>
                                     </div>
                                     <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-3 text-center border border-orange-200/50">
                                       <div className="text-lg font-bold text-orange-700">{Math.round(tiempoPromedio)}</div>
-                                      <div className="text-xs text-orange-600 font-medium">min</div>
+                                      <div className="text-xs text-orange-600 font-black uppercase">MIN</div>
                                     </div>
                                   </>
                                 );
