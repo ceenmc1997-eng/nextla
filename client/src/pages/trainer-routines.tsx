@@ -2330,67 +2330,61 @@ export default function TrainerRoutines() {
                           overflow: 'visible'
                         }}
                       >
-                        {/* Card con diseño moderno similar a la imagen */}
-                        <div className="p-3 bg-white relative">
-                          <div className="flex items-center">
-                            {/* Icono del ejercicio cuadrado */}
-                            <div className={`w-12 h-12 bg-gradient-to-br ${gradient} rounded-lg flex items-center justify-center flex-shrink-0 shadow-md`}>
-                              <Activity className="w-6 h-6 text-white" />
-                            </div>
-                            
-                            {/* Información del ejercicio a la derecha del icono */}
-                            <div className="flex-1 ml-3 min-w-0">
-                              <h3 className="text-sm font-bold text-gray-900 mb-1 leading-tight truncate">
-                                {ejercicio.nombre}
-                              </h3>
+                        {/* Card con diseño moderno mejorado */}
+                        <div className="p-4 bg-white relative">
+                          {/* Header con icono, título y botones de acción */}
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex items-center gap-3 flex-1 min-w-0">
+                              {/* Icono del ejercicio cuadrado */}
+                              <div className={`w-14 h-14 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center flex-shrink-0 shadow-md`}>
+                                <Activity className="w-7 h-7 text-white" />
+                              </div>
                               
-                              {/* Categoría y dificultad como badges pequeños rectangulares */}
-                              <div className="flex items-center gap-1">
-                                <span className="text-xs text-gray-600 uppercase font-bold bg-gray-50 px-1.5 py-0.5 rounded text-xs border border-gray-200" style={{fontSize: '8px'}}>
-                                  {ejercicio.categoria.replace('_', ' ')}
-                                </span>
-                                <div className={`text-xs font-bold px-1.5 py-0.5 rounded uppercase border ${
-                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700 border-green-200' :
-                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 
-                                  'bg-red-50 text-red-700 border-red-200'
-                                }`} style={{fontSize: '8px'}}>
-                                  {ejercicio.nivelDificultad}
+                              {/* Información del ejercicio */}
+                              <div className="flex-1 min-w-0">
+                                <h3 className="text-base font-bold text-gray-900 mb-2 leading-tight truncate">
+                                  {ejercicio.nombre}
+                                </h3>
+                                
+                                {/* Categoría y dificultad como badges más grandes */}
+                                <div className="flex items-center gap-2">
+                                  <span className="text-xs text-gray-600 uppercase font-bold bg-gray-100 px-2.5 py-1 rounded-md border border-gray-200">
+                                    {ejercicio.categoria.replace('_', ' ')}
+                                  </span>
+                                  <div className={`text-xs font-bold px-2.5 py-1 rounded-md uppercase border ${
+                                    ejercicio.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700 border-green-200' :
+                                    ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 
+                                    'bg-red-50 text-red-700 border-red-200'
+                                  }`}>
+                                    {ejercicio.nivelDificultad}
+                                  </div>
                                 </div>
                               </div>
                             </div>
-                          </div>
 
-                          {/* Separador */}
-                          <div className="border-t border-gray-100 my-2"></div>
-
-                          {/* Menú de acciones inferior profesional */}
-                          <div className="bg-gray-50 -mx-3 -mb-3 px-3 py-2 border-t border-gray-100">
-                            <div className="flex items-center justify-around gap-1">
+                            {/* Botones de acción en la parte superior derecha - Solo iconos */}
+                            <div className="flex items-center gap-1 ml-3">
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleViewExercise(ejercicio);
                                 }}
-                                className="flex flex-col items-center justify-center px-3 py-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 min-w-0 flex-1 group"
+                                className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 group"
+                                title="Ver detalles"
                               >
-                                <Info className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform duration-200" />
-                                <span className="text-xs font-medium truncate">Ver</span>
+                                <Info className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
                               </button>
-                              
-                              <div className="w-px h-8 bg-gray-200"></div>
                               
                               <button
                                 onClick={(e) => {
                                   e.stopPropagation();
                                   handleEditExercise(ejercicio);
                                 }}
-                                className="flex flex-col items-center justify-center px-3 py-2 text-gray-600 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all duration-200 min-w-0 flex-1 group"
+                                className="p-2 text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all duration-200 group"
+                                title="Editar ejercicio"
                               >
-                                <Edit className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform duration-200" />
-                                <span className="text-xs font-medium truncate">Editar</span>
+                                <Edit className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
                               </button>
-                              
-                              <div className="w-px h-8 bg-gray-200"></div>
                               
                               <button
                                 onClick={(e) => {
@@ -2399,10 +2393,10 @@ export default function TrainerRoutines() {
                                     deleteEjercicioMutation.mutate(ejercicio.id);
                                   }
                                 }}
-                                className="flex flex-col items-center justify-center px-3 py-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 min-w-0 flex-1 group"
+                                className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 group"
+                                title="Eliminar ejercicio"
                               >
-                                <Trash2 className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform duration-200" />
-                                <span className="text-xs font-medium truncate">Eliminar</span>
+                                <Trash2 className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
                               </button>
                             </div>
                           </div>
