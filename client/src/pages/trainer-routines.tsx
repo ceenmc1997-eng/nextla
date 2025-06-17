@@ -2342,7 +2342,7 @@ export default function TrainerRoutines() {
                                     {ejercicio.categoria}
                                   </span>
                                 </div>
-                                <h3 className="text-xl font-bold text-white leading-tight mb-1">
+                                <h3 className="text-xl font-bold text-white leading-tight mb-1 truncate">
                                   {ejercicio.nombre}
                                 </h3>
                                 <p className="text-white/80 text-sm leading-relaxed line-clamp-2">
@@ -2391,7 +2391,7 @@ export default function TrainerRoutines() {
                           {/* Información del ejercicio */}
                           {ejercicio.instrucciones && (
                             <div className="mb-4">
-                              <p className="text-gray-700 text-sm leading-relaxed line-clamp-3">
+                              <p className="text-gray-700 text-sm leading-relaxed line-clamp-2">
                                 {ejercicio.instrucciones}
                               </p>
                             </div>
