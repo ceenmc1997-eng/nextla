@@ -2942,17 +2942,49 @@ export default function TrainerRoutines() {
                                     e.target.value = "";
                                     return;
                                   }
+
+                                  // Validar duración del video
+                                  const videoElement = document.createElement('video');
+                                  videoElement.preload = 'metadata';
                                   
-                                  ejercicioForm.setValue('mediaFile', file);
-                                  ejercicioForm.setValue('mediaType', 'video');
-                                  
-                                  const reader = new FileReader();
-                                  reader.onload = (e) => {
-                                    const preview = e.target?.result as string;
-                                    ejercicioForm.setValue('videoUrl', preview);
-                                    ejercicioForm.setValue('imagenUrl', '');
+                                  videoElement.onloadedmetadata = () => {
+                                    URL.revokeObjectURL(videoElement.src);
+                                    
+                                    if (videoElement.duration > 40) {
+                                      toast({
+                                        title: "Video muy largo",
+                                        description: "El video no puede durar más de 40 segundos",
+                                        variant: "destructive"
+                                      });
+                                      e.target.value = "";
+                                      return;
+                                    }
+                                    
+                                    // Si pasa la validación, procesar el archivo
+                                    ejercicioForm.setValue('mediaFile', file);
+                                    ejercicioForm.setValue('mediaType', 'video');
+                                    ejercicioForm.setValue('videoDuration', videoElement.duration);
+                                    
+                                    const reader = new FileReader();
+                                    reader.onload = (e) => {
+                                      const preview = e.target?.result as string;
+                                      ejercicioForm.setValue('videoUrl', preview);
+                                      ejercicioForm.setValue('imagenUrl', '');
+                                    };
+                                    reader.readAsDataURL(file);
                                   };
-                                  reader.readAsDataURL(file);
+                                  
+                                  videoElement.onerror = () => {
+                                    URL.revokeObjectURL(videoElement.src);
+                                    toast({
+                                      title: "Error al cargar video",
+                                      description: "No se pudo procesar el archivo de video",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                  };
+                                  
+                                  videoElement.src = URL.createObjectURL(file);
                                 }}
                                 className="hidden"
                               />
@@ -3089,17 +3121,49 @@ export default function TrainerRoutines() {
                                     e.target.value = "";
                                     return;
                                   }
+
+                                  // Validar duración del video
+                                  const videoElement = document.createElement('video');
+                                  videoElement.preload = 'metadata';
                                   
-                                  ejercicioForm.setValue('mediaFile', file);
-                                  ejercicioForm.setValue('mediaType', 'video');
-                                  
-                                  const reader = new FileReader();
-                                  reader.onload = (e) => {
-                                    const preview = e.target?.result as string;
-                                    ejercicioForm.setValue('videoUrl', preview);
-                                    ejercicioForm.setValue('imagenUrl', '');
+                                  videoElement.onloadedmetadata = () => {
+                                    URL.revokeObjectURL(videoElement.src);
+                                    
+                                    if (videoElement.duration > 40) {
+                                      toast({
+                                        title: "Video muy largo",
+                                        description: "El video no puede durar más de 40 segundos",
+                                        variant: "destructive"
+                                      });
+                                      e.target.value = "";
+                                      return;
+                                    }
+                                    
+                                    // Si pasa la validación, procesar el archivo
+                                    ejercicioForm.setValue('mediaFile', file);
+                                    ejercicioForm.setValue('mediaType', 'video');
+                                    ejercicioForm.setValue('videoDuration', videoElement.duration);
+                                    
+                                    const reader = new FileReader();
+                                    reader.onload = (e) => {
+                                      const preview = e.target?.result as string;
+                                      ejercicioForm.setValue('videoUrl', preview);
+                                      ejercicioForm.setValue('imagenUrl', '');
+                                    };
+                                    reader.readAsDataURL(file);
                                   };
-                                  reader.readAsDataURL(file);
+                                  
+                                  videoElement.onerror = () => {
+                                    URL.revokeObjectURL(videoElement.src);
+                                    toast({
+                                      title: "Error al cargar video",
+                                      description: "No se pudo procesar el archivo de video",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                  };
+                                  
+                                  videoElement.src = URL.createObjectURL(file);
                                 }}
                                 className="hidden"
                               />
