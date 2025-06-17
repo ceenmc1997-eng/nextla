@@ -2323,7 +2323,7 @@ export default function TrainerRoutines() {
                     return (
                       <div
                         key={ejercicio.id}
-                        className="group bg-white rounded-3xl shadow-lg border border-gray-100/50 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1"
+                        className="group bg-white rounded-2xl shadow-lg border border-gray-100/50 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1 mx-2"
                         style={{
                           animationDelay: `${index * 50}ms`,
                           animation: 'fadeInUp 0.4s ease-out forwards'
@@ -2332,8 +2332,8 @@ export default function TrainerRoutines() {
                         {/* Card con diseño moderno similar a la imagen */}
                         <div className="p-5 bg-white relative">
                           <div className="flex items-center justify-between">
-                            {/* Icono del ejercicio redondo */}
-                            <div className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-full flex items-center justify-center flex-shrink-0 shadow-lg`}>
+                            {/* Icono del ejercicio cuadrado */}
+                            <div className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg`}>
                               <Activity className="w-8 h-8 text-white" />
                             </div>
                             
@@ -2345,13 +2345,13 @@ export default function TrainerRoutines() {
                               
                               {/* Categoría y dificultad como badges pequeños */}
                               <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-600 uppercase font-semibold bg-gray-100 px-2 py-1 rounded-full tracking-wide">
+                                <span className="text-xs text-gray-700 uppercase font-bold bg-gray-100 px-3 py-1.5 rounded-lg tracking-wider border border-gray-200">
                                   {ejercicio.categoria.replace('_', ' ')}
                                 </span>
-                                <div className={`text-xs font-medium px-2 py-1 rounded-full ${
-                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-700' :
-                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' : 
-                                  'bg-red-100 text-red-700'
+                                <div className={`text-xs font-bold px-3 py-1.5 rounded-lg uppercase tracking-wider border ${
+                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-800 border-green-200' :
+                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : 
+                                  'bg-red-100 text-red-800 border-red-200'
                                 }`}>
                                   {ejercicio.nivelDificultad}
                                 </div>
@@ -2370,19 +2370,21 @@ export default function TrainerRoutines() {
                                 <MoreVertical className="w-5 h-5 text-gray-500" />
                               </button>
                               
-                              {/* Menú desplegable mejorado */}
+                              {/* Menú desplegable optimizado para móviles */}
                               {openDropdownId === ejercicio.id && (
-                                <div className="absolute right-0 top-12 bg-white border border-gray-200 rounded-xl shadow-xl py-2 z-50 min-w-[160px] overflow-hidden">
+                                <div className="absolute right-0 top-12 bg-white border border-gray-200 rounded-2xl shadow-2xl py-3 z-50 min-w-[180px] max-w-[220px] overflow-hidden backdrop-blur-sm">
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
                                       handleViewExercise(ejercicio);
                                       setOpenDropdownId(null);
                                     }}
-                                    className="w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-3 transition-colors"
+                                    className="w-full px-5 py-4 text-left text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-3 transition-all duration-200 touch-manipulation active:bg-blue-100"
                                   >
-                                    <Info className="w-4 h-4" />
-                                    Ver detalles
+                                    <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                      <Info className="w-4 h-4 text-blue-600" />
+                                    </div>
+                                    <span>Ver detalles</span>
                                   </button>
                                   <button
                                     onClick={(e) => {
@@ -2390,12 +2392,14 @@ export default function TrainerRoutines() {
                                       handleEditExercise(ejercicio);
                                       setOpenDropdownId(null);
                                     }}
-                                    className="w-full px-4 py-3 text-left text-sm text-gray-700 hover:bg-amber-50 hover:text-amber-700 flex items-center gap-3 transition-colors"
+                                    className="w-full px-5 py-4 text-left text-sm font-medium text-gray-700 hover:bg-amber-50 hover:text-amber-700 flex items-center gap-3 transition-all duration-200 touch-manipulation active:bg-amber-100"
                                   >
-                                    <Edit className="w-4 h-4" />
-                                    Editar
+                                    <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
+                                      <Edit className="w-4 h-4 text-amber-600" />
+                                    </div>
+                                    <span>Editar</span>
                                   </button>
-                                  <div className="border-t border-gray-100 my-1"></div>
+                                  <div className="border-t border-gray-100 mx-2 my-2"></div>
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
@@ -2404,10 +2408,12 @@ export default function TrainerRoutines() {
                                       }
                                       setOpenDropdownId(null);
                                     }}
-                                    className="w-full px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 hover:text-red-700 flex items-center gap-3 transition-colors"
+                                    className="w-full px-5 py-4 text-left text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-700 flex items-center gap-3 transition-all duration-200 touch-manipulation active:bg-red-100"
                                   >
-                                    <Trash2 className="w-4 h-4" />
-                                    Eliminar
+                                    <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                                      <Trash2 className="w-4 h-4 text-red-600" />
+                                    </div>
+                                    <span>Eliminar</span>
                                   </button>
                                 </div>
                               )}
