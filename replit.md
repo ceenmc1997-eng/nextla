@@ -131,6 +131,8 @@ Preferred communication style: Simple, everyday language.
 ## Changelog
 
 Changelog:
+- June 17, 2025: Complete redesign of exercise selection and configuration modals with professional styling, eliminated duplicate close buttons, and implemented consistent action buttons matching creation/editing forms
+- June 17, 2025: Fixed critical calendar logic error where dates didn't match actual weekdays in both routines and nutrition views by using real date calculations instead of artificial day numbering
 - June 17, 2025: Professional UI redesign of routine management modals with modern design system, improved exercise selection interface, enhanced configuration forms, and optimized user experience flow
 - June 17, 2025: Added 40-second video duration validation for exercise uploads to prevent server overload and ensure optimal performance
 - June 16, 2025. Initial setup
