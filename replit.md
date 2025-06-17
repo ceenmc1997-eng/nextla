@@ -42,7 +42,7 @@ This is a full-stack fitness management application built with Express.js and Re
 - **Progress Tracking**: Real-time workout completion and performance monitoring
 
 ### Nutrition Management
-- **Diet Planning**: Trainers create detailed meal plans with macro tracking
+- **Diet Planning**: Trainers create detailed meal plans with macro tracking (15-30 day plans)
 - **Meal Assignment**: Day-by-day meal planning with calorie and nutrient targets
 - **Completion Tracking**: Clients can mark meals as completed with notes
 

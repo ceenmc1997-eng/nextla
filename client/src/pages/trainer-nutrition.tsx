@@ -169,9 +169,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
               </span>
               <span className="text-gray-400 hidden sm:inline">•</span>
               <span className="text-purple-700 font-medium">
-                {duracion === 30 ? "Plan mensual completo" :
-                 duracion === 15 ? "Plan quincenal completo" :
-                 "Plan semanal básico"}
+                {duracion === 30 ? "Plan mensual completo" : "Plan quincenal completo"}
               </span>
             </div>
           </div>
