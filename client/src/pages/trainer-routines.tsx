@@ -2408,40 +2408,7 @@ export default function TrainerRoutines() {
                             </div>
                           </div>
 
-                          {/* Información adicional del ejercicio */}
-                          <div className="mb-4">
-                            <div className="grid grid-cols-4 gap-2">
-                              <div className="flex items-center gap-1">
-                                <span className="text-xs text-gray-500">💪</span>
-                                <span className="text-xs font-medium text-gray-700 capitalize">{ejercicio.tipoEjercicio}</span>
-                              </div>
-                              <div className="flex items-center gap-1">
-                                <span className="text-xs text-gray-500">⭐</span>
-                                <span className="text-xs font-medium text-gray-700 capitalize">
-                                  {ejercicio.nivelDificultad === 'principiante' ? 'Principiante' : 
-                                   ejercicio.nivelDificultad === 'intermedio' ? 'Intermedio' : 'Avanzado'}
-                                </span>
-                              </div>
-                              {ejercicio.videoUrl && (
-                                <div className="flex items-center gap-1">
-                                  <span className="text-xs text-gray-500">🎥</span>
-                                  <span className="text-xs font-medium text-gray-700">Video</span>
-                                </div>
-                              )}
-                              {ejercicio.imagenUrl && (
-                                <div className="flex items-center gap-1">
-                                  <span className="text-xs text-gray-500">🖼️</span>
-                                  <span className="text-xs font-medium text-gray-700">Imagen</span>
-                                </div>
-                              )}
-                              <div className="flex items-center gap-1">
-                                <span className="text-xs text-gray-500">📅</span>
-                                <span className="text-xs font-medium text-gray-700">
-                                  {new Date(ejercicio.createdAt).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
+                          
 
                           {/* Badges de categorías */}
                           <div className="flex flex-wrap gap-2 mb-6">
