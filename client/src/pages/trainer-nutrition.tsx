@@ -1396,7 +1396,7 @@ function ProfessionalAssignmentModal({
   };
 
   return (
-    <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-blue-50 overflow-hidden">
+    <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-blue-50 overflow-hidden relative">
       {/* Header optimizado para móviles - más compacto */}
       <div className="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 p-3 pt-6 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
         {/* Efectos decorativos más sutiles para móvil */}
@@ -2033,55 +2033,80 @@ function ProfessionalAssignmentModal({
         </div>
       )}
 
-      {/* Footer con acciones */}
+      {/* Footer con acciones - Posición fija para móvil */}
       {selectedUsers.length > 0 && (
-        <div className="bg-white border-t border-gray-200 p-4 sm:p-6 flex-shrink-0">
-          <div className="flex flex-col sm:flex-row gap-3">
-            <Button
-              variant="outline"
-              onClick={() => setSelectedUsers([])}
-              className="flex-1 sm:flex-none"
-            >
-              Cancelar selección
-            </Button>
-            {activeTab === 'assign' ? (
-              <Button
-                onClick={handleAssign}
-                disabled={isProcessing}
-                className="flex-1 bg-blue-600 hover:bg-blue-700"
-              >
-                {isProcessing ? (
-                  <>
-                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                    Asignando...
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4 mr-2" />
-                    Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
-                  </>
-                )}
-              </Button>
-            ) : (
-              <Button
-                onClick={handleUnassign}
-                disabled={isProcessing}
-                variant="destructive"
-                className="flex-1"
-              >
-                {isProcessing ? (
-                  <>
-                    <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"></div>
-                    Desasignando...
-                  </>
-                ) : (
-                  <>
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Desasignar de {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
-                  </>
-                )}
-              </Button>
+        <div className="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-3 sm:p-4 shadow-lg z-20 safe-area-padding-bottom">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+            {activeTab === 'assign' && (
+              <div className="flex flex-col sm:flex-row gap-2 mb-2 sm:mb-0 sm:mr-4">
+                <div className="flex-1">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Fecha inicio</label>
+                  <Input
+                    type="date"
+                    value={fechaInicio}
+                    onChange={(e) => handleFechaInicioChange(e.target.value)}
+                    className="h-8 text-xs"
+                  />
+                </div>
+                <div className="flex-1">
+                  <label className="block text-xs font-medium text-gray-700 mb-1">Fecha fin</label>
+                  <Input
+                    type="date"
+                    value={fechaFin}
+                    onChange={(e) => setFechaFin(e.target.value)}
+                    className="h-8 text-xs"
+                  />
+                </div>
+              </div>
             )}
+            
+            <div className="flex gap-2 sm:gap-3">
+              <Button
+                variant="outline"
+                onClick={() => setSelectedUsers([])}
+                className="flex-1 sm:flex-none text-xs sm:text-sm h-8 sm:h-9"
+              >
+                Cancelar
+              </Button>
+              {activeTab === 'assign' ? (
+                <Button
+                  onClick={handleAssign}
+                  disabled={isProcessing}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-xs sm:text-sm h-8 sm:h-9"
+                >
+                  {isProcessing ? (
+                    <>
+                      <div className="animate-spin w-3 h-3 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full mr-1 sm:mr-2"></div>
+                      Asignando...
+                    </>
+                  ) : (
+                    <>
+                      <Check className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                      Asignar ({selectedUsers.length})
+                    </>
+                  )}
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleUnassign}
+                  disabled={isProcessing}
+                  variant="destructive"
+                  className="flex-1 text-xs sm:text-sm h-8 sm:h-9"
+                >
+                  {isProcessing ? (
+                    <>
+                      <div className="animate-spin w-3 h-3 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full mr-1 sm:mr-2"></div>
+                      Desasignando...
+                    </>
+                  ) : (
+                    <>
+                      <Trash2 className="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                      Desasignar ({selectedUsers.length})
+                    </>
+                  )}
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       )}
