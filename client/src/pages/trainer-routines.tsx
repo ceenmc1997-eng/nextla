@@ -164,6 +164,7 @@ function ProfessionalRoutineAssignmentModal({
   const [isProcessing, setIsProcessing] = useState(false);
   const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
   const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'beginner' | 'advanced'>('all');
+  const [fechaInicio, setFechaInicio] = useState(new Date().toISOString().split('T')[0]);
   const { toast } = useToast();
 
   // Obtener usuarios ya asignados a esta rutina
@@ -239,7 +240,8 @@ function ProfessionalRoutineAssignmentModal({
 
     setIsProcessing(true);
     try {
-      await onAssign(selectedUsers);
+      // Incluir la fecha de inicio en la asignación
+      await onAssign(selectedUsers, fechaInicio);
     } finally {
       setIsProcessing(false);
     }
@@ -433,9 +435,52 @@ function ProfessionalRoutineAssignmentModal({
         </div>
       </div>
 
-      {/* Contenido principal */}
-      <div className="flex-1 overflow-hidden">
-        <div className="h-full p-3 sm:p-6">
+      {/* Contenido principal scrolleable */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="p-3 sm:p-6">
+          {/* Configuración de fechas compacta */}
+          {activeTab === 'assign' && (
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-3 sm:p-4 mb-4 border border-blue-200">
+              <div className="flex items-center gap-2 mb-3">
+                <Calendar className="h-4 w-4 text-blue-600" />
+                <h4 className="font-semibold text-blue-900 text-sm">Configurar fechas de asignación</h4>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-blue-700 mb-1">
+                    Fecha de inicio
+                  </label>
+                  <input
+                    type="date"
+                    value={fechaInicio}
+                    onChange={(e) => setFechaInicio(e.target.value)}
+                    className="w-full h-10 border-2 border-blue-200 rounded-lg px-3 text-sm focus:border-blue-400 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-blue-700 mb-1">
+                    Fecha de finalización
+                  </label>
+                  <input
+                    type="date"
+                    value={(() => {
+                      const start = new Date(fechaInicio);
+                      const end = new Date(start);
+                      end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15) - 1);
+                      return end.toISOString().split('T')[0];
+                    })()}
+                    readOnly
+                    className="w-full h-10 border-2 border-gray-200 rounded-lg px-3 text-sm bg-gray-50 text-gray-600 cursor-not-allowed"
+                  />
+                </div>
+              </div>
+              <div className="mt-2 flex items-center gap-2 text-xs text-blue-600">
+                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                <span>Duración: {selectedRoutine?.duracionDias || 15} días</span>
+              </div>
+            </div>
+          )}
+
           {/* Barra de búsqueda y filtros */}
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-4 sm:mb-6">
             <div className="flex-1 relative">
@@ -462,7 +507,7 @@ function ProfessionalRoutineAssignmentModal({
           </div>
 
           {/* Lista de usuarios */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="space-y-3 mb-20">
             {activeTab === 'assign' ? (
               <div className="space-y-3">
                 {usuariosDisponibles.length === 0 ? (
@@ -630,8 +675,8 @@ function ProfessionalRoutineAssignmentModal({
         </div>
       </div>
 
-      {/* Footer con botones de acción */}
-      <div className="bg-white border-t border-gray-100 p-3 sm:p-4 flex-shrink-0">
+      {/* Footer con botones de acción - fijo en la parte inferior */}
+      <div className="bg-white border-t border-gray-100 p-3 sm:p-4 flex-shrink-0 sticky bottom-0 z-10 shadow-lg">
         {selectedUsers.length > 0 && (
           <div className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-2 sm:p-3 mb-3 border border-gray-200">
             <div className="flex items-center justify-between">
@@ -4775,7 +4820,8 @@ export default function TrainerRoutines() {
                     if (selectedRoutine && selectedUsers.length > 0) {
                       assignRutinaMutation.mutate({
                         rutinaId: selectedRoutine.id,
-                        usuarioIds: selectedUsers
+                        usuarioIds: selectedUsers,
+                        fechaInicio: new Date().toISOString().split('T')[0]
                       });
                     }
                   }}
