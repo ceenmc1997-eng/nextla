@@ -215,7 +215,7 @@ export function ExerciseModal({
         if (video.duration > 40) {
           toast({
             title: "⏱️ Video muy largo",
-            description: "El video debe durar máximo 40 segundos para optimizar la experiencia de carga",
+            description: `El video dura ${Math.round(video.duration)}s. Máximo permitido: 40 segundos`,
             variant: "destructive"
           });
           URL.revokeObjectURL(video.src);
@@ -814,6 +814,29 @@ export function ExerciseModal({
                 </button>
               </div>
 
+          {/* Alerta importante sobre duración de videos */}
+          <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-6 border-2 border-orange-300 shadow-lg">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                <AlertCircle className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1">
+                <h4 className="font-bold text-orange-900 text-lg mb-2">
+                  ⚠️ IMPORTANTE: Duración de Videos
+                </h4>
+                <div className="bg-white/70 rounded-lg p-4 border border-orange-200">
+                  <p className="text-orange-800 font-semibold text-base mb-2">
+                    Los videos deben tener una duración máxima de 40 segundos
+                  </p>
+                  <p className="text-orange-700 text-sm">
+                    Esta limitación garantiza una carga rápida y una mejor experiencia para los usuarios. 
+                    Videos más largos serán rechazados automáticamente.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Progress bar durante subida */}
           {isUploading && (
             <div className="space-y-3">
@@ -825,21 +848,21 @@ export function ExerciseModal({
             </div>
           )}
 
-          {/* Información */}
+          {/* Información adicional */}
           <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-6 border border-emerald-200">
             <h4 className="font-bold text-emerald-900 mb-4 flex items-center gap-3">
-              <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-centerjustify-center">
+              <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
                 <Info className="w-4 h-4 text-white" />
               </div>
-              Recomendaciones de Multimedia
+              Recomendaciones Adicionales
             </h4>
             <div className="space-y-3">
               {[
-                { icon: "⏱️", text: "Videos: máximo 45 segundos de duración" },
                 { icon: "📦", text: "Tamaño máximo: 50MB por archivo" },
                 { icon: "🎯", text: "Muestra claramente la técnica correcta" },
                 { icon: "💡", text: "Buena iluminación y ángulo frontal" },
-                { icon: "🔄", text: "Incluye posición inicial y final" }
+                { icon: "🔄", text: "Incluye posición inicial y final" },
+                { icon: "📱", text: "Formato recomendado: MP4 para mejor compatibilidad" }
               ].map((tip, index) => (
                 <div key={index} className="flex items-center gap-3">
                   <span className="text-xl">{tip.icon}</span>
