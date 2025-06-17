@@ -2367,25 +2367,7 @@ export default function TrainerRoutines() {
                             </div>
                           )}
 
-                          {/* Estadísticas secundarias */}
-                          <div className="grid grid-cols-4 gap-3 mb-6">
-                            <div className="bg-gray-50 rounded-xl p-3 text-center">
-                              <div className="text-lg font-bold text-gray-900">{ejercicio.tipoEjercicio === 'fuerza' ? '💪' : ejercicio.tipoEjercicio === 'cardio' ? '❤️' : '🧘'}</div>
-                              <div className="text-xs text-gray-600 font-medium mt-1 capitalize">{ejercicio.tipoEjercicio}</div>
-                            </div>
-                            <div className="bg-gray-50 rounded-xl p-3 text-center">
-                              <div className="text-lg font-bold text-gray-900">{stats.popularidad}%</div>
-                              <div className="text-xs text-gray-600 font-medium mt-1">efectividad</div>
-                            </div>
-                            <div className="bg-gray-50 rounded-xl p-3 text-center">
-                              <div className="text-lg font-bold text-gray-900">{ejercicio.videoUrl || ejercicio.imagenUrl ? '🎥' : '📝'}</div>
-                              <div className="text-xs text-gray-600 font-medium mt-1">multimedia</div>
-                            </div>
-                            <div className="bg-gray-50 rounded-xl p-3 text-center">
-                              <div className="text-lg font-bold text-gray-900">{format(new Date(ejercicio.createdAt), 'dd/MM')}</div>
-                              <div className="text-xs text-gray-600 font-medium mt-1">creado</div>
-                            </div>
-                          </div>
+                          
 
                           
 
