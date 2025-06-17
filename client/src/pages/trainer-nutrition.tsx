@@ -258,8 +258,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                 ))}
               </div>
               
-              {/* Grid del calendario - Optimizado para móviles */}
-              <div className="grid grid-cols-7 gap-0.5 sm:gap-1 md:gap-2">
+              {/* Grid del calendario - Con mejor separación */}
+              <div className="grid grid-cols-7 gap-1.5 sm:gap-2 md:gap-3">
                 {calendarDays.map((day, index) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasComidas = day.comidas.length > 0;
@@ -273,7 +273,7 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                       key={`${day.dayNumber || 'empty'}-${index}`}
                       onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
                       disabled={!day.isWithinPlan}
-                      className={`relative h-16 sm:h-20 md:h-24 p-1 sm:p-2 rounded-lg border transition-all duration-200 text-left hover:shadow-md flex flex-col justify-between ${
+                      className={`relative h-20 sm:h-24 md:h-28 p-2 sm:p-3 md:p-4 rounded-lg border-2 transition-all duration-200 text-left hover:shadow-md flex flex-col justify-between ${
                         !day.isWithinPlan 
                           ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-50'
                           : isSelected 
