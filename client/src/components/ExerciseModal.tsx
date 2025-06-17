@@ -291,8 +291,8 @@ export function ExerciseModal({
   const handleGallerySelect = (type?: 'image' | 'video') => {
     if (fileInputRef.current) {
       fileInputRef.current.removeAttribute('capture');
-      // Siempre permitir tanto imágenes como videos
-      fileInputRef.current.setAttribute('accept', 'image/jpeg,image/jpg,image/png,image/webp,image/gif,video/mp4,video/mov,video/webm,video/quicktime,video/avi,video/x-msvideo');
+      // Configurar accept para móviles con tipos MIME más amplios
+      fileInputRef.current.setAttribute('accept', 'image/*,video/*');
       fileInputRef.current.click();
     }
   };
@@ -721,7 +721,7 @@ export function ExerciseModal({
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/jpg,image/png,image/webp,image/gif,video/mp4,video/mov,video/webm,video/quicktime,video/avi,video/x-msvideo"
+        accept="image/*,video/*"
         onChange={handleFileSelect}
         className="hidden"
       />
