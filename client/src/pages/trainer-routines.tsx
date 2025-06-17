@@ -4436,8 +4436,30 @@ export default function TrainerRoutines() {
             <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4 relative overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50"></div>
               <div className="relative z-10 flex items-center gap-3">
-                <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                  <Activity className="w-5 h-5 text-white" />
+                {/* Avatar circular con fondo según categoría */}
+                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                  selectedExercise ? (() => {
+                    const categoryGradients: { [key: string]: string } = {
+                      'pecho': 'bg-gradient-to-br from-pink-400 to-orange-400',
+                      'espalda': 'bg-gradient-to-br from-green-400 to-emerald-500',
+                      'hombros': 'bg-gradient-to-br from-amber-400 to-orange-500',
+                      'biceps': 'bg-gradient-to-br from-blue-400 to-indigo-500',
+                      'triceps': 'bg-gradient-to-br from-purple-400 to-violet-500',
+                      'cuadriceps': 'bg-gradient-to-br from-cyan-400 to-blue-500',
+                      'isquiotibiales': 'bg-gradient-to-br from-teal-400 to-green-500',
+                      'gluteos': 'bg-gradient-to-br from-pink-400 to-rose-500',
+                      'pantorrillas': 'bg-gradient-to-br from-indigo-400 to-blue-500',
+                      'abdomen': 'bg-gradient-to-br from-emerald-400 to-teal-500',
+                      'core': 'bg-gradient-to-br from-yellow-400 to-orange-500',
+                      'cardio': 'bg-gradient-to-br from-rose-400 to-pink-500',
+                      'antebrazos': 'bg-gradient-to-br from-slate-400 to-gray-500',
+                      'oblicuos': 'bg-gradient-to-br from-lime-400 to-green-500',
+                      'zona_lumbar': 'bg-gradient-to-br from-amber-400 to-orange-500'
+                    };
+                    return categoryGradients[selectedExercise.categoria] || 'bg-gradient-to-br from-pink-400 to-orange-400';
+                  })() : 'bg-gradient-to-br from-pink-400 to-orange-400'
+                }`}>
+                  <Dumbbell className="w-6 h-6 text-white" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-bold text-white text-sm leading-tight truncate">
@@ -4458,23 +4480,6 @@ export default function TrainerRoutines() {
 
             {/* Opciones del modal */}
             <div className="p-4 space-y-2">
-              {/* Vista previa */}
-              <button
-                onClick={() => {
-                  setShowExerciseActionsModal(false);
-                  handleViewExercise(selectedExercise);
-                }}
-                className="w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border border-blue-200 hover:border-blue-300 transition-all duration-200 group"
-              >
-                <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Info className="w-4 h-4 text-white" />
-                </div>
-                <div className="flex-1 text-left">
-                  <div className="font-semibold text-blue-900 text-sm">Vista Previa</div>
-                  <div className="text-blue-700 text-xs">Ver detalles completos</div>
-                </div>
-              </button>
-
               {/* Editar */}
               <button
                 onClick={() => {
