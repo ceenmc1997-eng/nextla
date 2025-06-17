@@ -7,7 +7,7 @@
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
-  
+
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
   }
@@ -853,8 +853,7 @@
 
   .nutrition-actions-mobile {
     display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 6px !important;
+    grid-template-columns: repeat(3, 1fr) !important;<previous_generation>gap: 6px !important;
     margin-bottom: 12px !important;
   }
 
@@ -2054,6 +2053,22 @@
   letter-spacing: 0.025em !important;
   position: relative !important;
   z-index: 1 !important;
+}
+
+/* Animation for modal steps */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.3s ease-out;
 }
 
 .diet-modal-tab-trigger[data-state="active"] .diet-modal-tab-text {
