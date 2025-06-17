@@ -2323,10 +2323,11 @@ export default function TrainerRoutines() {
                     return (
                       <div
                         key={ejercicio.id}
-                        className="group bg-white rounded-2xl shadow-lg border border-gray-100/50 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1 mx-2"
+                        className="group bg-white rounded-2xl shadow-lg border border-gray-100/50 hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1 mx-2 relative"
                         style={{
                           animationDelay: `${index * 50}ms`,
-                          animation: 'fadeInUp 0.4s ease-out forwards'
+                          animation: 'fadeInUp 0.4s ease-out forwards',
+                          overflow: 'visible'
                         }}
                       >
                         {/* Card con diseño moderno similar a la imagen */}
@@ -2343,12 +2344,12 @@ export default function TrainerRoutines() {
                                 {ejercicio.nombre}
                               </h3>
                               
-                              {/* Categoría y dificultad como badges pequeños */}
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-700 uppercase font-bold bg-gray-100 px-3 py-1.5 rounded-lg tracking-wider border border-gray-200">
+                              {/* Categoría y dificultad como badges pequeños rectangulares */}
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs text-gray-700 uppercase font-bold bg-gray-100 px-2 py-1 rounded border border-gray-200">
                                   {ejercicio.categoria.replace('_', ' ')}
                                 </span>
-                                <div className={`text-xs font-bold px-3 py-1.5 rounded-lg uppercase tracking-wider border ${
+                                <div className={`text-xs font-bold px-2 py-1 rounded uppercase border ${
                                   ejercicio.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-800 border-green-200' :
                                   ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-800 border-yellow-200' : 
                                   'bg-red-100 text-red-800 border-red-200'
@@ -2372,7 +2373,14 @@ export default function TrainerRoutines() {
                               
                               {/* Menú desplegable optimizado para móviles */}
                               {openDropdownId === ejercicio.id && (
-                                <div className="absolute right-0 top-12 bg-white border border-gray-200 rounded-2xl shadow-2xl py-3 z-50 min-w-[180px] max-w-[220px] overflow-hidden backdrop-blur-sm">
+                                <div className="fixed right-4 top-20 bg-white border border-gray-200 rounded-2xl shadow-2xl py-3 z-50 min-w-[180px] max-w-[220px] overflow-hidden backdrop-blur-sm"
+                                     style={{
+                                       position: 'absolute',
+                                       right: '0',
+                                       top: '100%',
+                                       marginTop: '4px',
+                                       zIndex: 9999
+                                     }}>
                                   <button
                                     onClick={(e) => {
                                       e.stopPropagation();
