@@ -258,15 +258,149 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                 ))}
               </div>
               
-              {/* Grid del calendario - Profesional y legible */}
-              <div className="grid grid-cols-7 gap-1 sm:gap-2">
-                {calendarDays.map((day, index) => {
-                  const isSelected = selectedDay === day.dayNumber;
-                  const hasComidas = day.comidas.length > 0;
-                  const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
-                  const completionPercentage = selectedDiet.objetivoCaloriasdiarias > 0 
-                    ? Math.round((day.totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100) 
-                    : 0;
+              {/* Grid del calendario - Diseño mejorado para 15/30 días */}
+              <div className="space-y-4">
+                {/* Mostrar calendario por semanas para planes largos */}
+                {duracion > 7 ? (
+                  <div className="space-y-6">
+                    {Array.from({ length: Math.ceil(duracion / 7) }, (_, weekIndex) => {
+                      const weekStart = weekIndex * 7;
+                      const weekEnd = Math.min(weekStart + 7, duracion);
+                      const weekDays = calendarDays.slice(weekStart, weekEnd);
+                      
+                      return (
+                        <div key={weekIndex} className="bg-gradient-to-br from-gray-50 to-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                          {/* Header de la semana */}
+                          <div className="flex items-center justify-between mb-4">
+                            <h5 className="font-bold text-gray-900 flex items-center gap-2">
+                              <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-teal-400 rounded-lg flex items-center justify-center">
+                                <span className="text-white text-xs font-bold">{weekIndex + 1}</span>
+                              </div>
+                              Semana {weekIndex + 1}
+                            </h5>
+                            <div className="text-sm text-gray-600 bg-white px-3 py-1 rounded-full border border-gray-200">
+                              Días {weekStart + 1}-{weekEnd}
+                            </div>
+                          </div>
+                          
+                          {/* Grid de días de la semana */}
+                          <div className="grid grid-cols-7 gap-2">
+                            {weekDays.map((day, dayIndex) => {
+                              const isSelected = selectedDay === day.dayNumber;
+                              const hasComidas = day.comidas.length > 0;
+                              const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
+                              const completionPercentage = selectedDiet.objetivoCaloriasdiarias > 0 
+                                ? Math.round((day.totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100) 
+                                : 0;
+                              
+                              return (
+                                <button
+                                  key={`week-${weekIndex}-day-${dayIndex}`}
+                                  onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
+                                  disabled={!day.isWithinPlan}
+                                  className={`relative h-24 sm:h-28 p-3 rounded-xl border-2 transition-all duration-300 text-left hover:shadow-lg transform hover:scale-105 flex flex-col justify-between ${
+                                    !day.isWithinPlan 
+                                      ? 'border-gray-200 bg-gray-50 cursor-not-allowed opacity-50'
+                                      : isSelected 
+                                        ? 'border-purple-500 bg-purple-100 shadow-xl ring-4 ring-purple-200' 
+                                        : hasComidas 
+                                          ? 'border-green-400 bg-gradient-to-br from-green-50 to-green-100 hover:border-green-500 hover:from-green-100 hover:to-green-200' 
+                                          : 'border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50'
+                                  }`}
+                                >
+                                  {day.isWithinPlan && (
+                                    <>
+                                      {/* Header del día con número */}
+                                      <div className="flex items-center justify-between">
+                                        <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                                          isSelected 
+                                            ? 'bg-purple-500 text-white' 
+                                            : hasComidas 
+                                              ? 'bg-green-500 text-white' 
+                                              : 'bg-gray-300 text-gray-600'
+                                        }`}>
+                                          {day.dayNumber}
+                                        </div>
+                                        <div className="text-xs text-gray-500 font-medium">
+                                          {day.date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
+                                        </div>
+                                      </div>
+                                      
+                                      {/* Contenido del día */}
+                                      <div className="flex-1 flex flex-col justify-center min-h-0 py-2">
+                                        {hasComidas ? (
+                                          <div className="text-center">
+                                            <div className="text-sm font-bold text-gray-800 mb-1">
+                                              {day.comidas.length} comida{day.comidas.length !== 1 ? 's' : ''}
+                                            </div>
+                                            <div className="text-xs text-gray-600 mb-2">
+                                              {Math.round(day.totalCalorias)} cal
+                                            </div>
+                                            {/* Barra de progreso mejorada */}
+                                            <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+                                              <div 
+                                                className={`h-2 rounded-full transition-all duration-500 ${
+                                                  completionPercentage >= 90 && completionPercentage <= 110 
+                                                    ? 'bg-gradient-to-r from-green-400 to-green-500' 
+                                                    : completionPercentage < 90 
+                                                      ? 'bg-gradient-to-r from-amber-400 to-amber-500' 
+                                                      : 'bg-gradient-to-r from-red-400 to-red-500'
+                                                }`}
+                                                style={{ width: `${Math.min(completionPercentage, 100)}%` }}
+                                              />
+                                            </div>
+                                            <div className="text-xs text-gray-500 mt-1 font-medium">
+                                              {completionPercentage}%
+                                            </div>
+                                          </div>
+                                        ) : (
+                                          <div className="text-center">
+                                            <div className="text-xs text-gray-400 mb-2">
+                                              Sin plan
+                                            </div>
+                                            <div className="w-full bg-gray-200 rounded-full h-2" />
+                                            <div className="text-xs text-gray-400 mt-1">
+                                              0%
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                      
+                                      {/* Indicador de día de semana */}
+                                      <div className="flex justify-center">
+                                        <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                                          isWeekend 
+                                            ? 'bg-orange-100 text-orange-600' 
+                                            : 'bg-blue-100 text-blue-600'
+                                        }`}>
+                                          {day.date.toLocaleDateString('es-ES', { weekday: 'short' })}
+                                        </div>
+                                      </div>
+                                    </>
+                                  )}
+                                </button>
+                              );
+                            })}
+                            
+                            {/* Rellenar días faltantes de la semana si es necesario */}
+                            {weekDays.length < 7 && Array.from({ length: 7 - weekDays.length }, (_, emptyIndex) => (
+                              <div key={`empty-${emptyIndex}`} className="h-24 sm:h-28 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 opacity-50" />
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  /* Vista simple para planes de 7 días o menos */
+                  <div className="grid grid-cols-7 gap-1 sm:gap-2">
+                    {calendarDays.map((day, index) => {
+                      const isSelected = selectedDay === day.dayNumber;
+                      const hasComidas = day.comidas.length > 0;
+                      const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
+                      const completionPercentage = selectedDiet.objetivoCaloriasdiarias > 0 
+                        ? Math.round((day.totalCalorias / selectedDiet.objetivoCaloriasdiarias) * 100) 
+                        : 0;
                   
                   return (
                     <button
@@ -354,6 +488,8 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                     </button>
                   );
                 })}
+                  </div>
+                )}
               </div>
             </div>
           </div>
