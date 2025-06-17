@@ -1384,10 +1384,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/dietas/usuario/:usuarioId", requireAuth, async (req, res) => {
     try {
       const { usuarioId } = req.params;
+      const userIdNumber = parseInt(usuarioId);
 
-      const dietasAsignadas = await storage.getDietasAsignadasUsuario(parseInt(usuarioId));
+      // Verificar permisos
+      if (req.user.id !== userIdNumber && req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
 
-      res.json(dietasAsignadas);
+      console.log(`Obteniendo dietas para usuario ${userIdNumber}`);
+      const dietasAsignadas = await storage.getDietasAsignadasUsuario(userIdNumber);
+      console.log(`Encontradas ${Array.isArray(dietasAsignadas) ? dietasAsignadas.length : 0} dietas para usuario ${userIdNumber}`);
+
+      res.json(Array.isArray(dietasAsignadas) ? dietasAsignadas : []);
     } catch (error) {
       console.error("Error al obtener dietas del usuario:", error);
       res.status(500).json({ message: "Error interno del servidor" });
@@ -1787,9 +1795,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.user.id !== userId && req.user.rol !== "entrenador") {
         return res.status(403).json({ message: "Acceso denegado" });
       }
+      
+      console.log(`Obteniendo rutinas para usuario ${userId}`);
       const rutinas = await storage.getRutinasUsuario(userId);
-      res.json(rutinas);
+      console.log(`Encontradas ${Array.isArray(rutinas) ? rutinas.length : 0} rutinas para usuario ${userId}`);
+      
+      res.json(Array.isArray(rutinas) ? rutinas : []);
     } catch (error) {
+      console.error("Error al obtener rutinas del usuario:", error);
       res.status(500).json({ message: "Error al obtener rutinas del usuario" });
     }
   });
