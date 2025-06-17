@@ -1304,6 +1304,8 @@ function ProfessionalAssignmentModal({
   );
 
   // Función para recalcular fecha fin cuando cambia fecha inicio
+  const { toast } = useToast();
+
   const handleFechaInicioChange = (newFechaInicio: string) => {
     setFechaInicio(newFechaInicio);
     
