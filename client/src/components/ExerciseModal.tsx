@@ -208,10 +208,10 @@ export function ExerciseModal({
       video.preload = 'metadata';
       video.onloadedmetadata = async () => {
         setVideoDuration(video.duration);
-        if (video.duration > 45) {
+        if (video.duration > 40) {
           toast({
             title: "⏱️ Video muy largo",
-            description: "El video debe durar máximo 45 segundos",
+            description: "El video debe durar máximo 40 segundos para optimizar la experiencia de carga",
             variant: "destructive"
           });
           URL.revokeObjectURL(video.src);
