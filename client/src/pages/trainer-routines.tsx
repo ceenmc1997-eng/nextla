@@ -4399,30 +4399,89 @@ export default function TrainerRoutines() {
                   />
                 </div>
 
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    onClick={() => setCategoryFilter("all")}
-                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      categoryFilter === "all"
-                        ? "bg-blue-600 text-white"
-                        : "bg-white text-gray-600 hover:bg-blue-50 border border-gray-200"
-                    }`}
-                  >
-                    Todos
-                  </button>
-                  {["pecho", "espalda", "hombros", "biceps", "triceps", "cuadriceps", "gluteos", "cardio"].map((cat) => (
-                    <button
-                      key={cat}
-                      onClick={() => setCategoryFilter(cat)}
-                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${
-                        categoryFilter === cat
-                          ? "bg-blue-600 text-white"
-                          : "bg-white text-gray-600 hover:bg-blue-50 border border-gray-200"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
+                {/* Filtros de categorías con scroll horizontal optimizado */}
+                <div className="relative">
+                  {/* Indicador de scroll izquierdo */}
+                  <div className="absolute left-0 top-0 bottom-0 w-4 bg-gradient-to-r from-gray-50 to-transparent z-10 pointer-events-none"></div>
+                  
+                  {/* Indicador de scroll derecho */}
+                  <div className="absolute right-0 top-0 bottom-0 w-4 bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none"></div>
+                  
+                  {/* Contenedor de scroll horizontal */}
+                  <div className="overflow-x-auto scrollbar-hide pb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    <div className="flex gap-2 min-w-max px-4">
+                      <button
+                        onClick={() => setCategoryFilter("all")}
+                        className={`flex items-center gap-2 py-2 px-3 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-fit ${
+                          categoryFilter === "all"
+                            ? "bg-gradient-to-br from-blue-500 to-indigo-600 border-white/30 text-white shadow-lg transform scale-105"
+                            : "bg-white/80 border-gray-200/60 text-gray-700 hover:bg-white hover:border-gray-300/80 shadow-sm hover:shadow-md"
+                        }`}
+                      >
+                        <div
+                          className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 flex-shrink-0 ${
+                            categoryFilter === "all"
+                              ? "bg-white/25 text-white shadow-md"
+                              : "bg-gradient-to-br from-blue-500 to-indigo-600 text-white shadow-sm"
+                          }`}
+                        >
+                          T
+                        </div>
+                        <span className={`text-xs font-bold leading-tight whitespace-nowrap ${
+                          categoryFilter === "all" ? "text-white" : "text-gray-700"
+                        }`}>
+                          TODOS
+                        </span>
+                      </button>
+                      {[
+                        { id: "pecho", label: "PECHO", initial: "P", gradient: "from-red-400 to-red-600" },
+                        { id: "espalda", label: "ESPALDA", initial: "E", gradient: "from-green-400 to-green-600" },
+                        { id: "hombros", label: "HOMBROS", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
+                        { id: "biceps", label: "BÍCEPS", initial: "B", gradient: "from-blue-400 to-blue-600" },
+                        { id: "triceps", label: "TRÍCEPS", initial: "T", gradient: "from-purple-400 to-purple-600" },
+                        { id: "cuadriceps", label: "CUÁDRI", initial: "C", gradient: "from-orange-400 to-orange-600" },
+                        { id: "gluteos", label: "GLÚTEOS", initial: "G", gradient: "from-teal-400 to-teal-600" },
+                        { id: "cardio", label: "CARDIO", initial: "C", gradient: "from-rose-400 to-rose-600" }
+                      ].map((categoria) => {
+                        const isSelected = categoryFilter === categoria.id;
+                        return (
+                          <button
+                            key={categoria.id}
+                            onClick={() => setCategoryFilter(categoria.id)}
+                            className={`flex items-center gap-2 py-2 px-3 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-fit ${
+                              isSelected
+                                ? `bg-gradient-to-br ${categoria.gradient} border-white/30 text-white shadow-lg transform scale-105`
+                                : "bg-white/80 border-gray-200/60 text-gray-700 hover:bg-white hover:border-gray-300/80 shadow-sm hover:shadow-md"
+                            }`}
+                          >
+                            <div
+                              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 flex-shrink-0 ${
+                                isSelected
+                                  ? "bg-white/25 text-white shadow-md"
+                                  : `bg-gradient-to-br ${categoria.gradient} text-white shadow-sm`
+                              }`}
+                            >
+                              {categoria.initial}
+                            </div>
+                            <span className={`text-xs font-bold leading-tight whitespace-nowrap ${
+                              isSelected ? "text-white" : "text-gray-700"
+                            }`}>
+                              {categoria.label}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Indicador visual de scroll */}
+                <div className="text-center mt-2">
+                  <p className="text-xs text-gray-500 flex items-center justify-center gap-1">
+                    <ChevronLeft className="w-3 h-3" />
+                    <span>Desliza para ver más categorías</span>
+                    <ChevronRight className="w-3 h-3" />
+                  </p>
                 </div>
               </div>
 
