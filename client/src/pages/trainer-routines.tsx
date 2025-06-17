@@ -4381,12 +4381,12 @@ export default function TrainerRoutines() {
                   />
                 </div>
 
-                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                <div className="flex flex-wrap gap-2">
                   <button
                     onClick={() => setCategoryFilter("all")}
-                    className={`flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                       categoryFilter === "all"
-                        ? "bg-blue-600 text-white shadow-md"
+                        ? "bg-blue-600 text-white"
                         : "bg-white text-gray-600 hover:bg-blue-50 border border-gray-200"
                     }`}
                   >
@@ -4396,9 +4396,9 @@ export default function TrainerRoutines() {
                     <button
                       key={cat}
                       onClick={() => setCategoryFilter(cat)}
-                      className={`flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${
+                      className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${
                         categoryFilter === cat
-                          ? "bg-blue-600 text-white shadow-md"
+                          ? "bg-blue-600 text-white"
                           : "bg-white text-gray-600 hover:bg-blue-50 border border-gray-200"
                       }`}
                     >

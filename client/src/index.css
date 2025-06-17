@@ -1744,7 +1744,7 @@
 
 /* Exercise Modal Mobile Optimizations */
 @media (max-width: 640px) {
-  /* Modal específico para ejercicios - ExerciseViewModal */
+  /* Modal específico para ejercicios */
   [data-radix-dialog-content] {
     height: 100vh !important;
     height: 100dvh !important;
@@ -1758,20 +1758,6 @@
     overflow: hidden !important;
     display: flex !important;
     flex-direction: column !important;
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    z-index: 50 !important;
-  }
-  
-  /* Asegurar que el contenido del modal se pueda desplazar */
-  [data-radix-dialog-content] .flex-1.overflow-y-auto {
-    overflow-y: auto !important;
-    -webkit-overflow-scrolling: touch !important;
-    overscroll-behavior: contain !important;
-  }on: column !important;
   }
 
   /* Safe area para dispositivos con notch */

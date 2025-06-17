@@ -73,7 +73,7 @@ export function ExerciseViewModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-white overflow-hidden flex flex-col sm:w-auto sm:h-auto sm:max-w-4xl sm:max-h-[90vh] sm:rounded-xl sm:m-4">
+      <DialogContent className="w-screen h-screen max-w-none max-h-none m-0 p-0 rounded-none border-0 bg-white overflow-hidden flex flex-col">
         {/* Header con imagen/video o placeholder */}
         <div className="relative h-64 sm:h-80 bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden flex-shrink-0">
           {exercise.videoUrl ? (
