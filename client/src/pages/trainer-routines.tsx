@@ -1098,6 +1098,16 @@ export default function TrainerRoutines() {
   // Estados para selección de días de entrenamiento
   const [selectedTrainingDays, setSelectedTrainingDays] = useState<number[]>([]);
 
+  // Función para obtener el nombre del día
+  const getDayName = (dayNumber: number) => {
+    const dayNames = [
+      'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
+    ];
+    // Calcular el día de la semana basado en el número del día
+    const dayOfWeek = (dayNumber - 1) % 7;
+    return dayNames[dayOfWeek];
+  };
+
   // Función para alternar selección de días de entrenamiento
   const toggleTrainingDay = (dayId: number) => {
     setSelectedTrainingDays(prev => {
@@ -1687,11 +1697,6 @@ export default function TrainerRoutines() {
       case "general": return "bg-gray-100 text-gray-800";
       default: return "bg-gray-100 text-gray-800";
     }
-  };
-
-  const getDayName = (day: number) => {
-    const days = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-    return days[(day - 1) % 7];
   };
 
   const addExerciseToDay = (ejercicio: Exercise) => {
@@ -4278,20 +4283,20 @@ export default function TrainerRoutines() {
 
         {/* Modal profesional de selección de ejercicios */}
         <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
-          <DialogContent className="max-w-5xl max-h-[90vh] p-0 gap-0 bg-gradient-to-br from-slate-50 to-blue-50/30 border-0 shadow-2xl rounded-3xl overflow-hidden">
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-5xl sm:h-auto sm:max-h-[90vh] p-0 gap-0 bg-gradient-to-br from-slate-50 to-blue-50/30 border-0 shadow-2xl sm:rounded-3xl overflow-hidden fixed inset-0 sm:relative sm:inset-auto">
             {/* Header con gradiente */}
-            <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-6 py-5 border-b border-blue-200/20">
+            <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 px-4 sm:px-6 py-4 sm:py-5 border-b border-blue-200/20">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                    <Dumbbell className="w-5 h-5 text-white" />
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                    <Dumbbell className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                   </div>
                   <div>
-                    <DialogTitle className="text-xl font-bold text-white mb-1">
+                    <DialogTitle className="text-lg sm:text-xl font-bold text-white mb-1">
                       Seleccionar Ejercicio
                     </DialogTitle>
                     <p className="text-blue-100 text-sm">
-                      Elige un ejercicio para agregar al día {selectedDay}
+                      Elige un ejercicio para {getDayName(selectedDay)}
                     </p>
                   </div>
                 </div>
@@ -4305,7 +4310,7 @@ export default function TrainerRoutines() {
             </div>
 
             {/* Contenido del modal */}
-            <div className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-120px)]">
+            <div className="p-4 sm:p-6 space-y-4 sm:space-y-6 overflow-y-auto flex-1 h-[calc(100vh-80px)] sm:h-auto sm:max-h-[calc(90vh-120px)]">
               {/* Barra de búsqueda mejorada */}
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -4634,26 +4639,26 @@ export default function TrainerRoutines() {
 
         {/* Modal profesional de configuración de ejercicio */}
         <Dialog open={showExerciseConfigDialog} onOpenChange={setShowExerciseConfigDialog}>
-          <DialogContent className="max-w-2xl p-0 gap-0 bg-gradient-to-br from-slate-50 to-green-50/30 border-0 shadow-2xl rounded-3xl overflow-hidden">
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-2xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-gradient-to-br from-slate-50 to-green-50/30 border-0 shadow-2xl sm:rounded-3xl overflow-hidden fixed inset-0 sm:relative sm:inset-auto">
             {/* Header elegante con información del ejercicio */}
-            <div className="bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 px-6 py-5">
+            <div className="bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 px-4 sm:px-6 py-4 sm:py-5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
                   {/* Avatar del ejercicio */}
-                  <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                    <Target className="w-6 h-6 text-white" />
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm flex-shrink-0">
+                    <Target className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                   </div>
-                  <div>
-                    <DialogTitle className="text-xl font-bold text-white mb-1">
+                  <div className="min-w-0 flex-1">
+                    <DialogTitle className="text-lg sm:text-xl font-bold text-white mb-1">
                       Configurar Ejercicio
                     </DialogTitle>
-                    <div className="flex items-center gap-2">
-                      <p className="text-green-100 font-medium">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <p className="text-green-100 font-medium truncate">
                         {selectedExerciseForConfig?.nombre}
                       </p>
-                      <div className="w-1.5 h-1.5 bg-green-200 rounded-full"></div>
-                      <p className="text-green-200 text-sm capitalize">
-                        Día {selectedDay}
+                      <div className="w-1.5 h-1.5 bg-green-200 rounded-full flex-shrink-0"></div>
+                      <p className="text-green-200 text-sm">
+                        {getDayName(selectedDay)}
                       </p>
                     </div>
                   </div>
@@ -4663,7 +4668,7 @@ export default function TrainerRoutines() {
                     setShowExerciseConfigDialog(false);
                     setSelectedExerciseForConfig(null);
                   }}
-                  className="w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl flex items-center justify-center transition-all duration-200 backdrop-blur-sm"
+                  className="w-8 h-8 bg-white/20 hover:bg-white/30 rounded-xl flex items-center justify-center transition-all duration-200 backdrop-blur-sm flex-shrink-0"
                 >
                   <X className="w-4 h-4 text-white" />
                 </button>
@@ -4671,9 +4676,9 @@ export default function TrainerRoutines() {
             </div>
 
             {/* Contenido del formulario */}
-            <div className="p-8">
+            <div className="p-4 sm:p-8 flex-1 overflow-y-auto">
               <Form {...exerciseConfigForm}>
-                <form onSubmit={exerciseConfigForm.handleSubmit(confirmExerciseConfig)} className="space-y-6">
+                <form onSubmit={exerciseConfigForm.handleSubmit(confirmExerciseConfig)} className="space-y-4 sm:space-y-6">
                   {/* Sección principal - Series y Repeticiones */}
                   <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-6 border border-white/50 shadow-sm">
                     <div className="flex items-center gap-3 mb-4">
@@ -4855,7 +4860,7 @@ export default function TrainerRoutines() {
                       className="flex-1 h-12 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 font-semibold"
                     >
                       <Plus className="w-4 h-4 mr-2" />
-                      Agregar al Día {selectedDay}
+                      Agregar a {getDayName(selectedDay)}
                     </Button>
                   </div>
                 </form>
