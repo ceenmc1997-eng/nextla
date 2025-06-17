@@ -2479,10 +2479,7 @@ export default function TrainerRoutines() {
                             </button>
                           </div>
 
-                          {/* Botón principal de asignación */}
-                          <button className={`w-full py-4 rounded-2xl text-white font-semibold text-base transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl bg-gradient-to-r ${getExerciseHeaderGradient(index)}`}>
-                            ⚡ Agregar a Rutina
-                          </button>
+                          
                         </div>
                       </div>
                     );
