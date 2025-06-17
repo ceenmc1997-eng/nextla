@@ -10,9 +10,60 @@ import { storage } from "./storage";
 import { insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
 import { z } from "zod";
 
+// Función para verificar y desactivar asignaciones expiradas
+async function checkExpiredAssignments() {
+  try {
+    const now = new Date();
+    
+    // Verificar rutinas expiradas
+    const rutinasAsignadas = await storage.getRutinasAsignaciones();
+    for (const asignacion of rutinasAsignadas) {
+      if (asignacion.activa && asignacion.fechaFin && new Date(asignacion.fechaFin) <= now) {
+        console.log(`Desactivando rutina expirada: ${asignacion.id}`);
+        await storage.desactivarRutinaAsignada(asignacion.id);
+        
+        // Crear notificación para el usuario
+        await storage.createNotificacion({
+          usuarioId: asignacion.usuarioId,
+          tipo: "rutina_expirada",
+          titulo: "Rutina completada",
+          mensaje: "Tu rutina de entrenamiento ha finalizado. Tu entrenador puede asignarte una nueva.",
+          leida: false
+        });
+      }
+    }
+    
+    // Verificar dietas expiradas
+    const dietasAsignadas = await storage.getDietasAsignaciones();
+    for (const asignacion of dietasAsignadas) {
+      if (asignacion.activa && asignacion.fechaFin && new Date(asignacion.fechaFin) <= now) {
+        console.log(`Desactivando dieta expirada: ${asignacion.id}`);
+        await storage.desactivarDietaAsignada(asignacion.id);
+        
+        // Crear notificación para el usuario
+        await storage.createNotificacion({
+          usuarioId: asignacion.usuarioId,
+          tipo: "dieta_expirada",
+          titulo: "Plan nutricional completado",
+          mensaje: "Tu plan nutricional ha finalizado. Tu entrenador puede asignarte uno nuevo.",
+          leida: false
+        });
+      }
+    }
+  } catch (error) {
+    console.error("Error checking expired assignments:", error);
+  }
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Configurar autenticación
   setupAuth(app);
+  
+  // Verificar asignaciones expiradas cada hora
+  setInterval(checkExpiredAssignments, 60 * 60 * 1000); // 1 hora
+  
+  // Verificar inmediatamente al iniciar
+  checkExpiredAssignments();
 
   // Configurar multer para subida de archivos
   const categoriesDir = path.join(process.cwd(), 'uploads', 'categories');
@@ -1650,11 +1701,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Asignar rutina a usuario
   app.post("/api/rutinas/asignar", requireTrainer, async (req, res) => {
     try {
-      const { usuarioId, rutinaId, fechaInicio, fechaFin } = req.body;
+      const { usuarioIds, rutinaId, fechaInicio } = req.body;
 
       // Validaciones
-      if (!usuarioId || !rutinaId) {
-        return res.status(400).json({ message: "usuarioId y rutinaId son requeridos" });
+      if (!usuarioIds || !Array.isArray(usuarioIds) || usuarioIds.length === 0 || !rutinaId) {
+        return res.status(400).json({ message: "usuarioIds (array) y rutinaId son requeridos" });
       }
 
       // Verificar que la rutina existe
@@ -1663,30 +1714,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Rutina no encontrada" });
       }
 
-      // Verificar que el usuario existe
-      const usuario = await storage.getUser(usuarioId);
-      if (!usuario) {
-        return res.status(404).json({ message: "Usuario no encontrado" });
+      // Calcular fechas automáticamente
+      const startDate = fechaInicio ? new Date(fechaInicio) : new Date();
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + (rutina.duracionDias || 15));
+
+      const asignaciones = [];
+
+      for (const usuarioId of usuarioIds) {
+        // Verificar que el usuario existe
+        const usuario = await storage.getUser(usuarioId);
+        if (!usuario) {
+          console.warn(`Usuario ${usuarioId} no encontrado, saltando`);
+          continue;
+        }
+
+        // Desactivar asignaciones anteriores de esta rutina para este usuario
+        const asignacionExistente = await storage.getRutinaAsignadaActiva(usuarioId, rutinaId);
+        if (asignacionExistente) {
+          await storage.desactivarRutinaAsignada(asignacionExistente.id);
+        }
+
+        const asignacion = await storage.asignarRutina({
+          usuarioId,
+          rutinaId,
+          entrenadorId: req.user.id,
+          fechaInicio: startDate,
+          fechaFin: endDate
+        });
+
+        // Crear notificación
+        await storage.createNotificacion({
+          usuarioId: usuarioId,
+          tipo: "rutina_asignada",
+          titulo: "Nueva rutina asignada",
+          mensaje: `Tu entrenador te ha asignado la rutina "${rutina.nombre}" del ${startDate.toLocaleDateString('es-ES')} al ${endDate.toLocaleDateString('es-ES')}`,
+          leida: false
+        });
+
+        asignaciones.push(asignacion);
       }
 
-      const asignacion = await storage.asignarRutina({
-        usuarioId,
-        rutinaId,
-        entrenadorId: req.user.id,
-        fechaInicio: fechaInicio ? new Date(fechaInicio) : undefined,
-        fechaFin: fechaFin ? new Date(fechaFin) : undefined
+      res.status(201).json({ 
+        message: `Rutina asignada a ${asignaciones.length} usuario(s)`,
+        asignaciones 
       });
-
-      // Crear notificación
-      await storage.createNotificacion({
-        usuarioId: usuarioId,
-        tipo: "rutina_asignada",
-        titulo: "Nueva rutina asignada",
-        mensaje: `Tu entrenador te ha asignado la rutina "${rutina.nombre}"`,
-        leida: false
-      });
-
-      res.status(201).json(asignacion);
     } catch (error) {
       console.error("Error assigning rutina:", error);
       res.status(500).json({ message: "Error al asignar rutina" });
