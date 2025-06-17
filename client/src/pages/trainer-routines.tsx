@@ -2857,7 +2857,6 @@ export default function TrainerRoutines() {
                                 id="media-upload"
                                 type="file"
                                 accept="image/*,video/*,image/jpeg,image/jpg,image/png,image/gif,image/webp,video/mp4,video/mov,video/avi,video/quicktime"
-                                capture="environment"
                                 onChange={(e) => {
                                   const file = e.target.files?.[0];
                                   if (!file) return;
@@ -2926,7 +2925,7 @@ export default function TrainerRoutines() {
                               <div className="text-xs text-gray-500 space-y-1">
                                 <p>• Imágenes: JPG, PNG, WEBP hasta 10MB</p>
                                 <p>• Videos: MP4, MOV, AVI hasta 50MB</p>
-                                <p>• Toca para usar cámara o galería</p>
+                                <p>• Selecciona de galería o toma nueva foto/video</p>
                               </div>
                             </div>
                           ) : (
@@ -2945,7 +2944,6 @@ export default function TrainerRoutines() {
                                 id="media-upload-change"
                                 type="file"
                                 accept="image/*,video/*,image/jpeg,image/jpg,image/png,image/gif,image/webp,video/mp4,video/mov,video/avi,video/quicktime"
-                                capture="environment"
                                 onChange={(e) => {
                                   const file = e.target.files?.[0];
                                   if (!file) return;
