@@ -4445,11 +4445,11 @@ export default function TrainerRoutines() {
 
         {/* Modal de opciones de ejercicio - Pequeño, centrado y profesional en negro */}
         <Dialog open={showExerciseActionsModal} onOpenChange={setShowExerciseActionsModal}>
-          <DialogContent className="max-w-xs mx-auto p-0 gap-0 overflow-hidden bg-black/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-800">
+          <DialogContent className="max-w-sm mx-auto p-0 gap-0 overflow-hidden bg-black/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-800 fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
             {/* Header minimalista */}
-            <div className="px-6 py-4 border-b border-gray-800">
+            <div className="px-4 py-3 border-b border-gray-800">
               <div className="flex items-center justify-between">
-                <h3 className="text-white font-semibold text-sm">
+                <h3 className="text-white font-semibold text-base">
                   Opciones
                 </h3>
                 <button
@@ -4461,43 +4461,45 @@ export default function TrainerRoutines() {
               </div>
             </div>
 
-            {/* Opciones del modal con diseño profesional */}
-            <div className="p-4 space-y-2">
-              {/* Editar */}
-              <button
-                onClick={() => {
-                  setShowExerciseActionsModal(false);
-                  handleEditExercise(selectedExercise);
-                }}
-                className="w-full flex items-center gap-3 p-4 rounded-xl bg-gray-800/50 hover:bg-gray-700/70 border border-gray-700 hover:border-gray-600 transition-all duration-200 group"
-              >
-                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors">
-                  <Edit className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 text-left">
-                  <div className="font-semibold text-white text-sm">Editar</div>
-                  <div className="text-gray-400 text-xs">Modificar ejercicio</div>
-                </div>
-              </button>
+            {/* Opciones del modal con botones lado a lado */}
+            <div className="p-4">
+              <div className="flex gap-3">
+                {/* Editar */}
+                <button
+                  onClick={() => {
+                    setShowExerciseActionsModal(false);
+                    handleEditExercise(selectedExercise);
+                  }}
+                  className="flex-1 flex flex-col items-center gap-2 p-4 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/50 hover:border-blue-500 transition-all duration-200 group"
+                >
+                  <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors">
+                    <Edit className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-center">
+                    <div className="font-semibold text-white text-sm">Editar</div>
+                    <div className="text-gray-400 text-xs">Modificar ejercicio</div>
+                  </div>
+                </button>
 
-              {/* Eliminar */}
-              <button
-                onClick={() => {
-                  setShowExerciseActionsModal(false);
-                  if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-                    deleteEjercicioMutation.mutate(selectedExercise.id);
-                  }
-                }}
-                className="w-full flex items-center gap-3 p-4 rounded-xl bg-gray-800/50 hover:bg-red-900/30 border border-gray-700 hover:border-red-600 transition-all duration-200 group"
-              >
-                <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors">
-                  <Trash2 className="w-5 h-5 text-white" />
-                </div>
-                <div className="flex-1 text-left">
-                  <div className="font-semibold text-white text-sm">Eliminar</div>
-                  <div className="text-gray-400 text-xs">Eliminar permanentemente</div>
-                </div>
-              </button>
+                {/* Eliminar */}
+                <button
+                  onClick={() => {
+                    setShowExerciseActionsModal(false);
+                    if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                      deleteEjercicioMutation.mutate(selectedExercise.id);
+                    }
+                  }}
+                  className="flex-1 flex flex-col items-center gap-2 p-4 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-500 transition-all duration-200 group"
+                >
+                  <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors">
+                    <Trash2 className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-center">
+                    <div className="font-semibold text-white text-sm">Eliminar</div>
+                    <div className="text-gray-400 text-xs">Eliminar permanentemente</div>
+                  </div>
+                </button>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
