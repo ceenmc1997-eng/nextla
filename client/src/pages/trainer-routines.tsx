@@ -2363,42 +2363,48 @@ export default function TrainerRoutines() {
                           {/* Separador */}
                           <div className="border-t border-gray-100 my-2"></div>
 
-                          {/* Botones de acción */}
-                          <div className="flex items-center justify-between gap-1">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleViewExercise(ejercicio);
-                              }}
-                              className="flex items-center gap-1.5 px-2 py-1.5 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-md transition-all duration-200 text-xs font-medium"
-                            >
-                              <Info className="w-3.5 h-3.5" />
-                              <span>Ver</span>
-                            </button>
-                            
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleEditExercise(ejercicio);
-                              }}
-                              className="flex items-center gap-1.5 px-2 py-1.5 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-md transition-all duration-200 text-xs font-medium"
-                            >
-                              <Edit className="w-3.5 h-3.5" />
-                              <span>Editar</span>
-                            </button>
-                            
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-                                  deleteEjercicioMutation.mutate(ejercicio.id);
-                                }
-                              }}
-                              className="flex items-center gap-1.5 px-2 py-1.5 text-gray-600 hover:text-gray-800 hover:bg-gray-50 rounded-md transition-all duration-200 text-xs font-medium"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                              <span>Eliminar</span>
-                            </button>
+                          {/* Menú de acciones inferior profesional */}
+                          <div className="bg-gray-50 -mx-3 -mb-3 px-3 py-2 border-t border-gray-100">
+                            <div className="flex items-center justify-around gap-1">
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleViewExercise(ejercicio);
+                                }}
+                                className="flex flex-col items-center justify-center px-3 py-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 min-w-0 flex-1 group"
+                              >
+                                <Info className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform duration-200" />
+                                <span className="text-xs font-medium truncate">Ver</span>
+                              </button>
+                              
+                              <div className="w-px h-8 bg-gray-200"></div>
+                              
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleEditExercise(ejercicio);
+                                }}
+                                className="flex flex-col items-center justify-center px-3 py-2 text-gray-600 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all duration-200 min-w-0 flex-1 group"
+                              >
+                                <Edit className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform duration-200" />
+                                <span className="text-xs font-medium truncate">Editar</span>
+                              </button>
+                              
+                              <div className="w-px h-8 bg-gray-200"></div>
+                              
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                                    deleteEjercicioMutation.mutate(ejercicio.id);
+                                  }
+                                }}
+                                className="flex flex-col items-center justify-center px-3 py-2 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 min-w-0 flex-1 group"
+                              >
+                                <Trash2 className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform duration-200" />
+                                <span className="text-xs font-medium truncate">Eliminar</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </div>
