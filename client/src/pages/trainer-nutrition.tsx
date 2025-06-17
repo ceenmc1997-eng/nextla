@@ -4593,7 +4593,7 @@ export default function TrainerNutrition() {
                 </div>
 
                 {/* Indicador de progreso con diseño moderno */}
-                <div className="relative">
+                <div className="relative mb-4">
                   <div className="flex items-center space-x-2 mb-2">
                     <div className="flex-1 bg-white/20 rounded-full h-1.5 overflow-hidden">
                       <div 
@@ -4613,6 +4613,208 @@ export default function TrainerNutrition() {
                     <span className={currentStep >= 3 ? "text-white font-medium" : ""}>Notas</span>
                     <span className={currentStep >= 4 ? "text-white font-medium" : ""}>Resumen</span>
                   </div>
+                </div>
+
+                {/* Botones de navegación en el header - SIEMPRE VISIBLES */}
+                <div className="flex gap-3 mt-4">
+                  {/* Botón Anterior */}
+                  {currentStep > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => setCurrentStep(prev => prev - 1)}
+                      className="flex-1 py-2.5 px-4 bg-white/10 backdrop-blur border border-white/20 text-white rounded-lg font-medium hover:bg-white/20 transition-all duration-200 flex items-center justify-center gap-2 min-h-[44px]"
+                    >
+                      <ArrowLeft className="h-4 w-4" />
+                      Anterior
+                    </button>
+                  )}
+
+                  {/* Botón Siguiente/Crear - SIEMPRE VISIBLE */}
+                  <button
+                    type="button"
+                    onClick={async (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      
+                      console.log("Botón siguiente presionado - currentStep:", currentStep, "isEditMode:", isEditMode);
+                      
+                      if (currentStep < totalSteps) {
+                        // Validaciones por step antes de avanzar
+                        if (currentStep === 1) {
+                          console.log("Validando paso 1...");
+                          
+                          // Obtener valores actuales del formulario
+                          const formValues = dietForm.getValues();
+                          console.log("Form values:", formValues);
+                          
+                          // Validar campos requeridos del paso 1
+                          const isValid = await dietForm.trigger(['nombre', 'duracionDias', 'objetivoCaloriasdiarias', 'descripcion']);
+                          
+                          if (!isValid) {
+                            const errors = dietForm.formState.errors;
+                            console.log("Validation errors step 1:", errors);
+                            
+                            // Mostrar errores específicos
+                            if (errors.nombre) {
+                              toast({
+                                title: "⚠️ Nombre requerido",
+                                description: "Por favor ingresa un nombre para la dieta",
+                                variant: "destructive"
+                              });
+                              return;
+                            }
+                            
+                            if (errors.duracionDias) {
+                              toast({
+                                title: "⚠️ Duración requerida",
+                                description: "Por favor selecciona la duración del plan (15 o 30 días)",
+                                variant: "destructive"
+                              });
+                              return;
+                            }
+                            
+                            if (errors.objetivoCaloriasdiarias) {
+                              toast({
+                                title: "⚠️ Objetivo calórico requerido",
+                                description: "Por favor define el objetivo calórico diario",
+                                variant: "destructive"
+                              });
+                              return;
+                            }
+                            
+                            if (errors.descripcion) {
+                              toast({
+                                title: "⚠️ Descripción requerida",
+                                description: "Por favor agrega una descripción del plan",
+                                variant: "destructive"
+                              });
+                              return;
+                            }
+                            
+                            return;
+                          }
+                          
+                          console.log("Step 1 validation passed, proceeding to step 2");
+                        }
+                        
+                        if (currentStep === 2) {
+                          console.log("Validando paso 2 (plan semanal)...");
+                          
+                          if (planSemanal.size === 0) {
+                            toast({
+                              title: "⚠️ Plan semanal vacío",
+                              description: "Por favor agrega al menos una comida al plan semanal",
+                              variant: "destructive"
+                            });
+                            return;
+                          }
+                          
+                          console.log("Step 2 validation passed, proceeding to step 3");
+                        }
+                        
+                        if (currentStep === 3) {
+                          console.log("Validando paso 3 (notas adicionales)...");
+                          // Las notas adicionales son opcionales, no hay validación requerida
+                          console.log("Step 3 validation passed, proceeding to step 4");
+                        }
+                        
+                        console.log("Avanzando al siguiente paso:", currentStep + 1);
+                        setCurrentStep(prev => prev + 1);
+                      } else {
+                        console.log("Último paso - procesando dieta...");
+                        
+                        // Último paso - crear/actualizar dieta
+                        if (planSemanal.size === 0) {
+                          toast({
+                            title: "⚠️ Plan incompleto",
+                            description: "Por favor agrega al menos una comida al plan semanal",
+                            variant: "destructive"
+                          });
+                          return;
+                        }
+
+                        // Verificar que el formulario sea válido
+                        const isFormValid = await dietForm.trigger();
+                        if (!isFormValid) {
+                          console.log("Form validation failed on submit");
+                          toast({
+                            title: "⚠️ Formulario incompleto",
+                            description: "Por favor completa todos los campos requeridos",
+                            variant: "destructive"
+                          });
+                          return;
+                        }
+
+                        // Obtener datos del formulario y crear/actualizar la dieta
+                        const formData = dietForm.getValues();
+                        console.log("=== DATOS DEL FORMULARIO ANTES DE ENVIAR ===");
+                        console.log("Datos completos:", formData);
+                        console.log("Duración específica:", formData.duracionDias);
+                        console.log("Nombre:", formData.nombre);
+                        console.log("Objetivo calorías:", formData.objetivoCaloriasdiarias);
+                        console.log("Descripción:", formData.descripcion);
+                        console.log("Modo edición:", isEditMode);
+                        
+                        try {
+                          // Crear el objeto con todos los datos necesarios
+                          const dietaCompleta = {
+                            ...formData,
+                            creadoPor: user.id,
+                            duracionDias: formData.duracionDias || 15, // Asegurar que siempre tenga un valor
+                            comidas: Array.from(planSemanal.values()).map(comida => ({
+                              ...comida,
+                              instrucciones: comida.instrucciones || ""
+                            }))
+                          };
+                          
+                          console.log("=== DIETA COMPLETA ANTES DE ENVIAR ===");
+                          console.log("Duración final:", dietaCompleta.duracionDias);
+                          console.log("Objeto completo:", dietaCompleta);
+                          
+                          if (isEditMode && editingDiet) {
+                            updateDietMutation.mutate({
+                              ...dietaCompleta,
+                              id: editingDiet.id
+                            });
+                          } else {
+                            createDietMutation.mutate(dietaCompleta);
+                          }
+                        } catch (error) {
+                          console.error("Error al procesar dieta:", error);
+                          toast({
+                            title: "❌ Error",
+                            description: "Hubo un problema al procesar la dieta",
+                            variant: "destructive"
+                          });
+                        }
+                      }
+                    }}
+                    disabled={(createDietMutation.isPending || updateDietMutation.isPending) && currentStep === totalSteps}
+                    className={`${currentStep > 1 ? 'flex-1' : 'flex-[2]'} py-2.5 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[44px] ${
+                      currentStep < totalSteps
+                        ? "bg-white/90 text-purple-600 hover:bg-white"
+                        : "bg-white/90 text-green-700 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
+                    }`}
+                  >
+                    {currentStep < totalSteps ? (
+                      <>
+                        Siguiente
+                        <ArrowRight className="h-4 w-4" />
+                      </>
+                    ) : (
+                      (createDietMutation.isPending || updateDietMutation.isPending) ? (
+                        <>
+                          <div className="animate-spin w-4 h-4 border-2 border-green-700 border-t-transparent rounded-full"></div>
+                          {isEditMode ? "Actualizando..." : "Creando..."}
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle className="h-4 w-4" />
+                          {isEditMode ? "Actualizar" : "Crear Dieta"}
+                        </>
+                      )
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -5917,139 +6119,12 @@ ESTILO DE VIDA:
                   </Form>
                 </div>
               </div>
+            </div>
+          </DialogContent>
+        </Dialog>
 
-              {/* Footer móvil moderno con botones de navegación - SIEMPRE VISIBLE */}
-              <div className="border-t bg-white p-4 pb-8 flex-shrink-0 sticky bottom-0 z-50 shadow-lg" style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}>
-                <div className="flex gap-3">
-                  {/* Botón Anterior */}
-                  {currentStep > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setCurrentStep(prev => prev - 1)}
-                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors flex items-center justify-center gap-2 min-h-[48px]"
-                    >
-                      <ArrowLeft className="h-4 w-4" />
-                      Anterior
-                    </button>
-                  )}
-
-                  {/* Botón Siguiente - SIEMPRE VISIBLE */}
-                  <button
-                    type="button"
-                    onClick={async (e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      
-                      console.log("Botón siguiente presionado - currentStep:", currentStep, "isEditMode:", isEditMode);
-                      
-                      if (currentStep < totalSteps) {
-                        // Validaciones por step antes de avanzar
-                        if (currentStep === 1) {
-                          console.log("Validando paso 1...");
-                          
-                          // Obtener valores actuales del formulario
-                          const formValues = dietForm.getValues();
-                          console.log("Form values:", formValues);
-                          console.log("Form state:", dietForm.formState);
-
-                          // Validaciones manuales específicas
-                          const errores = [];
-
-                          if (!formValues.nombre || formValues.nombre.trim() === "") {
-                            errores.push("El nombre de la dieta es requerido");
-                          }
-
-                          if (!formValues.objetivoCaloriasdiarias || formValues.objetivoCaloriasdiarias <= 0) {
-                            errores.push("El objetivo calórico debe ser mayor a 0");
-                          }
-
-                          // Validación específica para duracionDias
-                          if (!formValues.duracionDias) {
-                            errores.push("Debes seleccionar la duración del plan (15 o 30 días)");
-                          } else if (formValues.duracionDias !== 15 && formValues.duracionDias !== 30) {
-                            errores.push("La duración debe ser exactamente 15 o 30 días");
-                          }
-
-                          // Si hay errores manuales, mostrarlos
-                          if (errores.length > 0) {
-                            console.log("Errores de validación manual:", errores);
-                            toast({
-                              title: "⚠️ Campos requeridos",
-                              description: errores[0],
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-
-                          // Validación simple sin usar el resolver zodResolver que está causando problemas
-                          console.log("Saltando validación de zod para paso 1 - validación manual exitosa");
-
-                          console.log("Step 1 validation passed, proceeding to step 2");
-                        }
-                        
-                        if (currentStep === 2) {
-                          console.log("Validando paso 2...");
-                          
-                          if (planSemanal.size === 0) {
-                            toast({
-                              title: "⚠️ Plan incompleto",
-                              description: "Por favor agrega al menos una comida al plan semanal",
-                              variant: "destructive"
-                            });
-                            return;
-                          }
-                          
-                          console.log("Step 2 validation passed, proceeding to step 3");
-                        }
-                        
-                        if (currentStep === 3) {
-                          console.log("Validando paso 3 (notas adicionales)...");
-                          // Las notas adicionales son opcionales, no hay validación requerida
-                          console.log("Step 3 validation passed, proceeding to step 4");
-                        }
-                        
-                        console.log("Avanzando al siguiente paso:", currentStep + 1);
-                        setCurrentStep(prev => prev + 1);
-                      } else {
-                        console.log("Último paso - procesando dieta...");
-                        
-                        // Último paso - crear/actualizar dieta
-                        if (planSemanal.size === 0) {
-                          toast({
-                            title: "⚠️ Plan incompleto",
-                            description: "Por favor agrega al menos una comida al plan semanal",
-                            variant: "destructive"
-                          });
-                          return;
-                        }
-
-                        // Verificar que el formulario sea válido
-                        const isFormValid = await dietForm.trigger();
-                        if (!isFormValid) {
-                          console.log("Form validation failed on submit");
-                          toast({
-                            title: "⚠️ Formulario incompleto",
-                            description: "Por favor completa todos los campos requeridos",
-                            variant: "destructive"
-                          });
-                          return;
-                        }
-
-                        // Obtener datos del formulario y crear/actualizar la dieta
-                        const formData = dietForm.getValues();
-                        console.log("=== DATOS DEL FORMULARIO ANTES DE ENVIAR ===");
-                        console.log("Datos completos:", formData);
-                        console.log("Duración específica:", formData.duracionDias);
-                        console.log("Nombre:", formData.nombre);
-                        console.log("Objetivo calorías:", formData.objetivoCaloriasdiarias);
-                        console.log("Descripción:", formData.descripcion);
-                        console.log("Modo edición:", isEditMode);
-                        
-                        try {
-                          // Crear el objeto con todos los datos necesarios
-                          const dietaCompleta = {
-                            ...formData,
-                            creadoPor: user.id,
+        {/* Dialog mejorado para asignación de dietas */}
+        <Dialog open={showAssignDialog} onOpenChange={setShowAssignDialog}>
                             duracionDias: formData.duracionDias || 15, // Asegurar que siempre tenga un valor
                             comidas: Array.from(planSemanal.values()).map(comida => ({
                               ...comida,
