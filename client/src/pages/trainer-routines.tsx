@@ -5004,63 +5004,70 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
 
-        {/* Modal de opciones de ejercicio - Optimizado para móvil */}
+        {/* Modal de opciones de ejercicio - Pantalla completa para móvil */}
         <Dialog open={showExerciseActionsModal} onOpenChange={setShowExerciseActionsModal}>
-          <DialogContent className="w-[95vw] max-w-sm mx-auto p-0 gap-0 bg-black/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-800">
-            {/* Header optimizado para móvil */}
-            <div className="px-4 py-3 border-b border-gray-800">
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:w-[95vw] sm:max-w-sm sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-black/95 backdrop-blur-md sm:rounded-2xl shadow-2xl border-0 sm:border border-gray-800 fixed inset-0 sm:relative sm:inset-auto overflow-hidden">
+            {/* Header optimizado para móvil con espacio superior */}
+            <div className="pt-safe-area-inset-top px-4 py-6 sm:py-3 border-b border-gray-800">
               <div className="flex items-center justify-between">
-                <h3 className="text-white font-semibold text-base">
+                <h3 className="text-white font-semibold text-lg sm:text-base">
                   Opciones
                 </h3>
                 <button
                   onClick={() => setShowExerciseActionsModal(false)}
-                  className="w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white transition-colors rounded-full hover:bg-gray-800"
+                  className="w-10 h-10 sm:w-8 sm:h-8 flex items-center justify-center text-gray-400 hover:text-white transition-colors rounded-full hover:bg-gray-800"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5 sm:w-4 sm:h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Opciones del modal con botones optimizados para móvil */}
-            <div className="p-4">
-              <div className="flex gap-3">
-                {/* Editar - Botón más compacto */}
-                <button
-                  onClick={() => {
-                    setShowExerciseActionsModal(false);
-                    handleEditExercise(selectedExercise);
-                  }}
-                  className="flex-1 flex flex-col items-center gap-2 p-3 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/50 hover:border-blue-500 transition-all duration-200 group active:scale-95"
-                >
-                  <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors">
-                    <Edit className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="text-center">
-                    <div className="font-semibold text-white text-sm">Editar</div>
-                    <div className="text-gray-400 text-xs">Modificar ejercicio</div>
-                  </div>
-                </button>
+            {/* Contenido centrado verticalmente en móvil */}
+            <div className="flex-1 flex items-center justify-center p-6 sm:p-4">
+              <div className="w-full max-w-md">
+                <div className="flex flex-col sm:flex-row gap-4 sm:gap-3">
+                  {/* Editar - Botón optimizado para pantalla completa */}
+                  <button
+                    onClick={() => {
+                      setShowExerciseActionsModal(false);
+                      handleEditExercise(selectedExercise);
+                    }}
+                    className="flex flex-col items-center gap-4 sm:gap-2 p-8 sm:p-3 rounded-2xl sm:rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/50 hover:border-blue-500 transition-all duration-200 group active:scale-95 touch-manipulation"
+                  >
+                    <div className="w-16 h-16 sm:w-10 sm:h-10 bg-blue-600 rounded-2xl sm:rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors shadow-lg">
+                      <Edit className="w-8 h-8 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <div className="text-center">
+                      <div className="font-semibold text-white text-lg sm:text-sm">Editar</div>
+                      <div className="text-gray-400 text-sm sm:text-xs mt-1">Modificar ejercicio</div>
+                    </div>
+                  </button>
 
-                {/* Eliminar - Botón más compacto */}
-                <button
-                  onClick={() => {
-                    setShowExerciseActionsModal(false);
-                    if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-                      deleteEjercicioMutation.mutate(selectedExercise.id);
-                    }
-                  }}
-                  className="flex-1 flex flex-col items-center gap-2 p-3 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-500 transition-all duration-200 group active:scale-95"
-                >
-                  <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors">
-                    <Trash2 className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="text-center">
-                    <div className="font-semibold text-white text-sm">Eliminar</div>
-                    <div className="text-gray-400 text-xs">Eliminar permanentemente</div>
-                  </div>
-                </button>
+                  {/* Eliminar - Botón optimizado para pantalla completa */}
+                  <button
+                    onClick={() => {
+                      setShowExerciseActionsModal(false);
+                      if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                        deleteEjercicioMutation.mutate(selectedExercise.id);
+                      }
+                    }}
+                    className="flex flex-col items-center gap-4 sm:gap-2 p-8 sm:p-3 rounded-2xl sm:rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-500 transition-all duration-200 group active:scale-95 touch-manipulation"
+                  >
+                    <div className="w-16 h-16 sm:w-10 sm:h-10 bg-red-600 rounded-2xl sm:rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors shadow-lg">
+                      <Trash2 className="w-8 h-8 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <div className="text-center">
+                      <div className="font-semibold text-white text-lg sm:text-sm">Eliminar</div>
+                      <div className="text-gray-400 text-sm sm:text-xs mt-1">Eliminar permanentemente</div>
+                    </div>
+                  </button>
+                </div>
               </div>
+            </div>
+
+            {/* Área inferior para gestos de cierre en móvil */}
+            <div className="sm:hidden h-16 flex items-center justify-center">
+              <div className="w-12 h-1 bg-gray-600 rounded-full"></div>
             </div>
           </DialogContent>
         </Dialog>
