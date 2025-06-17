@@ -2806,22 +2806,6 @@ export default function TrainerRoutines() {
                         <p className="text-sm text-gray-600">Agrega imágenes o videos demostrativos (opcional)</p>
                       </div>
 
-                      {/* Alerta informativa sobre límites de video */}
-                      <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                        <div className="flex items-start gap-3">
-                          <div className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <span className="text-white text-xs font-bold">!</span>
-                          </div>
-                          <div className="text-sm">
-                            <div className="font-semibold text-amber-900 mb-1">Límites de carga de videos</div>
-                            <div className="text-amber-800">
-                              Los videos deben durar <strong>máximo 40 segundos</strong> para evitar sobrecarga del servidor. 
-                              Tamaño máximo: 50MB para videos, 10MB para imágenes.
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
                       <div className="space-y-4">
                         {/* Mostrar multimedia existente al editar */}
                         {editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl) && !ejercicioForm.watch('mediaFile') && (
@@ -2941,51 +2925,17 @@ export default function TrainerRoutines() {
                                     e.target.value = "";
                                     return;
                                   }
-
-                                  // Validar duración del video
-                                  const video = document.createElement('video');
-                                  video.preload = 'metadata';
                                   
-                                  video.onloadedmetadata = () => {
-                                    window.URL.revokeObjectURL(video.src);
-                                    
-                                    const duration = video.duration;
-                                    const maxDuration = 40; // 40 segundos máximo
-                                    
-                                    if (duration > maxDuration) {
-                                      toast({
-                                        title: "Video muy largo",
-                                        description: `El video debe durar máximo ${maxDuration} segundos. Tu video dura ${Math.round(duration)} segundos.`,
-                                        variant: "destructive"
-                                      });
-                                      e.target.value = "";
-                                      return;
-                                    }
-                                    
-                                    // Si la duración es válida, proceder con la carga
-                                    ejercicioForm.setValue('mediaFile', file);
-                                    ejercicioForm.setValue('mediaType', 'video');
-                                    ejercicioForm.setValue('videoDuration', duration);
-                                    
-                                    const reader = new FileReader();
-                                    reader.onload = (e) => {
-                                      const preview = e.target?.result as string;
-                                      ejercicioForm.setValue('videoUrl', preview);
-                                      ejercicioForm.setValue('imagenUrl', '');
-                                    };
-                                    reader.readAsDataURL(file);
+                                  ejercicioForm.setValue('mediaFile', file);
+                                  ejercicioForm.setValue('mediaType', 'video');
+                                  
+                                  const reader = new FileReader();
+                                  reader.onload = (e) => {
+                                    const preview = e.target?.result as string;
+                                    ejercicioForm.setValue('videoUrl', preview);
+                                    ejercicioForm.setValue('imagenUrl', '');
                                   };
-
-                                  video.onerror = () => {
-                                    toast({
-                                      title: "Error al procesar video",
-                                      description: "No se pudo verificar la duración del video",
-                                      variant: "destructive"
-                                    });
-                                    e.target.value = "";
-                                  };
-
-                                  video.src = URL.createObjectURL(file);
+                                  reader.readAsDataURL(file);
                                 }}
                                 className="hidden"
                               />
@@ -3121,51 +3071,17 @@ export default function TrainerRoutines() {
                                     e.target.value = "";
                                     return;
                                   }
-
-                                  // Validar duración del video
-                                  const video = document.createElement('video');
-                                  video.preload = 'metadata';
                                   
-                                  video.onloadedmetadata = () => {
-                                    window.URL.revokeObjectURL(video.src);
-                                    
-                                    const duration = video.duration;
-                                    const maxDuration = 40; // 40 segundos máximo
-                                    
-                                    if (duration > maxDuration) {
-                                      toast({
-                                        title: "Video muy largo",
-                                        description: `El video debe durar máximo ${maxDuration} segundos. Tu video dura ${Math.round(duration)} segundos.`,
-                                        variant: "destructive"
-                                      });
-                                      e.target.value = "";
-                                      return;
-                                    }
-                                    
-                                    // Si la duración es válida, proceder con la carga
-                                    ejercicioForm.setValue('mediaFile', file);
-                                    ejercicioForm.setValue('mediaType', 'video');
-                                    ejercicioForm.setValue('videoDuration', duration);
-                                    
-                                    const reader = new FileReader();
-                                    reader.onload = (e) => {
-                                      const preview = e.target?.result as string;
-                                      ejercicioForm.setValue('videoUrl', preview);
-                                      ejercicioForm.setValue('imagenUrl', '');
-                                    };
-                                    reader.readAsDataURL(file);
+                                  ejercicioForm.setValue('mediaFile', file);
+                                  ejercicioForm.setValue('mediaType', 'video');
+                                  
+                                  const reader = new FileReader();
+                                  reader.onload = (e) => {
+                                    const preview = e.target?.result as string;
+                                    ejercicioForm.setValue('videoUrl', preview);
+                                    ejercicioForm.setValue('imagenUrl', '');
                                   };
-
-                                  video.onerror = () => {
-                                    toast({
-                                      title: "Error al procesar video",
-                                      description: "No se pudo verificar la duración del video",
-                                      variant: "destructive"
-                                    });
-                                    e.target.value = "";
-                                  };
-
-                                  video.src = URL.createObjectURL(file);
+                                  reader.readAsDataURL(file);
                                 }}
                                 className="hidden"
                               />
