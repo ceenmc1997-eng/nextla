@@ -2331,10 +2331,31 @@ export default function TrainerRoutines() {
                       >
                         {/* Card con diseño moderno similar a la imagen */}
                         <div className="p-5 bg-white relative">
-                          <div className="flex items-start justify-between mb-4">
-                            {/* Icono del ejercicio con gradiente dinámico */}
-                            <div className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg`}>
+                          <div className="flex items-center justify-between">
+                            {/* Icono del ejercicio redondo */}
+                            <div className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-full flex items-center justify-center flex-shrink-0 shadow-lg`}>
                               <Activity className="w-8 h-8 text-white" />
+                            </div>
+                            
+                            {/* Información del ejercicio a la derecha del icono */}
+                            <div className="flex-1 ml-4 min-w-0">
+                              <h3 className="text-xl font-bold text-gray-900 mb-2 leading-tight truncate">
+                                {ejercicio.nombre}
+                              </h3>
+                              
+                              {/* Categoría y dificultad como badges pequeños */}
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs text-gray-600 uppercase font-semibold bg-gray-100 px-2 py-1 rounded-full tracking-wide">
+                                  {ejercicio.categoria.replace('_', ' ')}
+                                </span>
+                                <div className={`text-xs font-medium px-2 py-1 rounded-full ${
+                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-700' :
+                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700' : 
+                                  'bg-red-100 text-red-700'
+                                }`}>
+                                  {ejercicio.nivelDificultad}
+                                </div>
+                              </div>
                             </div>
                             
                             {/* Menú de tres puntos */}
@@ -2392,50 +2413,6 @@ export default function TrainerRoutines() {
                               )}
                             </div>
                           </div>
-                          
-                          {/* Información del ejercicio */}
-                          <div className="mb-4">
-                            <h3 className="text-xl font-bold text-gray-900 mb-2 leading-tight">
-                              {ejercicio.nombre}
-                            </h3>
-                            
-                            {/* Categoría y nivel */}
-                            <div className="flex items-center gap-3 mb-3">
-                              <span className="text-sm text-gray-600 uppercase font-semibold tracking-wide">
-                                {ejercicio.categoria.replace('_', ' ')}
-                              </span>
-                              <div className="flex items-center gap-1">
-                                <div className={`w-2 h-2 rounded-full ${
-                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-500' :
-                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-500' : 'bg-red-500'
-                                }`}></div>
-                                <span className="text-sm text-gray-600 capitalize font-medium">
-                                  {ejercicio.nivelDificultad}
-                                </span>
-                              </div>
-                            </div>
-                            
-                            {/* Estadísticas del ejercicio */}
-                            <div className="flex items-center gap-6 text-gray-500">
-                              <div className="flex items-center gap-2">
-                                <Clock className="w-4 h-4" />
-                                <span className="text-sm font-medium">25 min</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Target className="w-4 h-4" />
-                                <span className="text-sm font-medium">440 kcal</span>
-                              </div>
-                            </div>
-                          </div>
-                          
-                          {/* Botón Ver detalles */}
-                          <button
-                            onClick={() => handleViewExercise(ejercicio)}
-                            className="w-full bg-gray-50 hover:bg-gray-100 text-gray-700 hover:text-gray-900 px-4 py-3 rounded-2xl transition-all duration-200 flex items-center justify-center gap-2 font-medium border border-gray-200 hover:border-gray-300"
-                          >
-                            <Info className="w-4 h-4" />
-                            Ver detalles
-                          </button>
                         </div>
                       </div>
                     );
