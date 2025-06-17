@@ -4098,60 +4098,68 @@ export default function TrainerRoutines() {
                       )}
                     </div>
 
-                    {/* Botones de acción con diseño cuadrado */}
-                    <div className="flex flex-col gap-3 pt-6 border-t border-gray-200">
-                      <Button
-                        type="submit"
-                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
-                        className="w-full h-14 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] rounded-2xl font-semibold text-base"
-                      >
-                        {(createRutinaMutation.isPending || updateRutinaMutation.isPending) ? (
-                          <div className="flex items-center gap-3">
-                            <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
-                            {editingRoutine ? "Actualizando rutina..." : "Creando rutina..."}
+                    {/* Botones de acción profesionales estilo cuadrado */}
+                    <div className="pt-6 border-t border-gray-100">
+                      <div className="grid grid-cols-2 gap-4">
+                        <button
+                          type="button"
+                          disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
+                          onClick={() => {
+                            console.log("Limpiando formulario...");
+                            rutinaForm.reset({
+                              nombre: "",
+                              descripcion: "",
+                              objetivo: "general",
+                              nivelDificultad: "principiante",
+                              duracionDias: 15,
+                              diasPorSemana: 0,
+                              tiempoEstimado: 45,
+                              equipoNecesario: [],
+                              notasAdicionales: ""
+                            });
+                            setDayExercises([]);
+                            setSelectedTrainingDays([]);
+                            setSelectedDay(1);
+                            setEditingRoutine(null);
+                          }}
+                          className="flex flex-col items-center gap-3 p-4 rounded-xl bg-gray-50 hover:bg-gray-100 border-2 border-gray-200 hover:border-gray-300 transition-all duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <div className="w-12 h-12 bg-gray-500 rounded-lg flex items-center justify-center group-hover:bg-gray-600 transition-colors">
+                            <X className="w-6 h-6 text-white" />
                           </div>
-                        ) : (
-                          <>
-                            {editingRoutine ? (
-                              <>
-                                <Edit className="w-5 h-5 mr-2" />
-                                Actualizar Rutina
-                              </>
+                          <div className="text-center">
+                            <div className="font-semibold text-gray-900 text-sm">{editingRoutine ? "Cancelar" : "Limpiar"}</div>
+                            <div className="text-gray-600 text-xs">{editingRoutine ? "Volver a rutinas" : "Borrar campos"}</div>
+                          </div>
+                        </button>
+
+                        <button
+                          type="submit"
+                          disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
+                          className="flex flex-col items-center gap-3 p-4 rounded-xl bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 hover:border-blue-300 transition-all duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center group-hover:bg-blue-600 transition-colors">
+                            {(createRutinaMutation.isPending || updateRutinaMutation.isPending) ? (
+                              <div className="animate-spin rounded-full h-6 w-6 border-2 border-white/30 border-t-white"></div>
+                            ) : editingRoutine ? (
+                              <Edit className="w-6 h-6 text-white" />
                             ) : (
-                              <>
-                                <Plus className="w-5 h-5 mr-2" />
-                                Crear Rutina
-                              </>
+                              <Plus className="w-6 h-6 text-white" />
                             )}
-                          </>
-                        )}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        disabled={createRutinaMutation.isPending || updateRutinaMutation.isPending}
-                        onClick={() => {
-                          console.log("Limpiando formulario...");
-                          rutinaForm.reset({
-                            nombre: "",
-                            descripcion: "",
-                            objetivo: "general",
-                            nivelDificultad: "principiante",
-                            duracionDias: 15,
-                            diasPorSemana: 0,
-                            tiempoEstimado: 45,
-                            equipoNecesario: [],
-                            notasAdicionales: ""
-                          });
-                          setDayExercises([]);
-                          setSelectedTrainingDays([]);
-                          setSelectedDay(1);
-                          setEditingRoutine(null);
-                        }}
-                        className="w-full h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 rounded-2xl font-semibold text-base transition-all duration-300 transform hover:scale-[1.02]"
-                      >
-                        {editingRoutine ? "Cancelar" : "Limpiar"}
-                      </Button>
+                          </div>
+                          <div className="text-center">
+                            <div className="font-semibold text-blue-900 text-sm">
+                              {(createRutinaMutation.isPending || updateRutinaMutation.isPending) 
+                                ? (editingRoutine ? "Actualizando..." : "Creando...")
+                                : (editingRoutine ? "Actualizar" : "Crear")
+                              }
+                            </div>
+                            <div className="text-blue-700 text-xs">
+                              {editingRoutine ? "Guardar cambios" : "Nueva rutina"}
+                            </div>
+                          </div>
+                        </button>
+                      </div>
                     </div>
                   </form>
                 </Form>
