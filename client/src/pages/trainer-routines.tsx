@@ -2282,138 +2282,113 @@ export default function TrainerRoutines() {
                 </div>
               ) : (
                 <div className="space-y-3 sm:space-y-4">
-                  {filteredEjercicios.map((ejercicio: Exercise, index: number) => {
-                    // Función para obtener el color del header basado en el índice
-                    const getExerciseHeaderGradient = (index: number) => {
-                      const gradients = [
-                        "from-blue-500 via-purple-500 to-indigo-600",
-                        "from-emerald-500 via-teal-500 to-cyan-600", 
-                        "from-orange-500 via-red-500 to-pink-600",
-                        "from-purple-500 via-indigo-500 to-blue-600",
-                        "from-green-500 via-emerald-500 to-teal-600",
-                        "from-red-500 via-pink-500 to-rose-600",
-                        "from-yellow-500 via-orange-500 to-red-500",
-                        "from-indigo-500 via-purple-500 to-pink-600"
-                      ];
-                      return gradients[index % gradients.length];
-                    };
-
-                    return (
-                      <div
-                        key={ejercicio.id}
-                        className="bg-white rounded-xl sm:rounded-2xl shadow-md border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-200 transform hover:scale-[1.01] exercise-card-mobile"
-                        style={{
-                          animationDelay: `${index * 50}ms`,
-                          animation: 'fadeInUp 0.4s ease-out forwards'
-                        }}
-                      >
-                        {/* Header compacto del ejercicio con gradiente único */}
-                        <div className={`bg-gradient-to-r ${getExerciseHeaderGradient(index)} p-3 sm:p-4 text-white relative overflow-hidden`}>
-                          {/* Efectos de fondo similares a las dietas */}
-                          <div className="absolute inset-0">
-                            <div className="absolute top-0 right-0 w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-br from-white/15 to-transparent rounded-full blur-2xl transform translate-x-4 sm:translate-x-6 -translate-y-4 sm:-translate-y-6"></div>
-                            <div className="absolute bottom-0 left-0 w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-tr from-white/10 to-transparent rounded-full blur-xl transform -translate-x-2 sm:-translate-x-3 translate-y-2 sm:translate-y-3"></div>
-                          </div>
-
-                          <div className="relative z-10">
-                            <div className="flex items-center gap-3">
-                              <div className="relative flex-shrink-0">
-                                <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/25 backdrop-blur-sm rounded-xl flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-lg border border-white/20">
-                                  {getInitial(ejercicio.nombre)}
+                  {filteredEjercicios.map((ejercicio: Exercise, index: number) => (
+                    <div
+                      key={ejercicio.id}
+                      className="bg-white rounded-xl sm:rounded-2xl shadow-md border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-200 transform hover:scale-[1.01]"
+                      style={{
+                        animationDelay: `${index * 50}ms`,
+                        animation: 'fadeInUp 0.4s ease-out forwards'
+                      }}
+                    >
+                      {/* Header compacto del ejercicio */}
+                      <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-600 p-3 sm:p-4 text-white relative overflow-hidden">
+                        <div className="relative z-10">
+                          <div className="flex items-center gap-3">
+                            <div className="relative flex-shrink-0">
+                              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/30 backdrop-blur-sm rounded-xl flex items-center justify-center text-white font-bold text-sm sm:text-base shadow-lg border border-white/20">
+                                {getInitial(ejercicio.nombre)}
+                              </div>
+                              {/* Indicador de multimedia compacto */}
+                              {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
+                                <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center shadow-md border border-white">
+                                  {ejercicio.videoUrl ? (
+                                    <Video className="w-2.5 h-2.5 text-white" />
+                                  ) : (
+                                    <ImageIcon className="w-2.5 h-2.5 text-white" />
+                                  )}
                                 </div>
-                                {/* Indicador de multimedia compacto */}
-                                {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
-                                  <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center shadow-md border border-white">
-                                    {ejercicio.videoUrl ? (
-                                      <Video className="w-2.5 h-2.5 text-white" />
-                                    ) : (
-                                      <ImageIcon className="w-2.5 h-2.5 text-white" />
-                                    )}
-                                  </div>
-                                )}
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <h3 className="text-sm sm:text-base font-bold text-white mb-1 leading-tight truncate">
-                                  {ejercicio.nombre}
-                                </h3>
-                                {ejercicio.descripcion && (
-                                  <p className="text-white/90 text-xs leading-relaxed line-clamp-1">
-                                    {ejercicio.descripcion}
-                                  </p>
-                                )}
-                              </div>
+                              )}
                             </div>
-                          </div>
-                        </div>
-
-                        {/* Contenido principal compacto */}
-                        <div className="p-3 sm:p-4">
-                          {/* Cards de información compactas */}
-                          <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-3 sm:mb-4">
-                            {/* Card Tipo */}
-                            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-blue-200/50">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
-                                <Target className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                              </div>
-                              <div className="text-xs sm:text-sm font-bold text-blue-800 mb-0.5 capitalize truncate">{ejercicio.tipoEjercicio}</div>
-                              <div className="text-xs text-blue-600 font-medium">Tipo</div>
-                            </div>
-                            
-                            {/* Card Grupo */}
-                            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-purple-200/50">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
-                                <Activity className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                              </div>
-                              <div className="text-xs sm:text-sm font-bold text-purple-800 mb-0.5 capitalize truncate">{ejercicio.categoria}</div>
-                              <div className="text-xs text-purple-600 font-medium">Grupo</div>
-                            </div>
-                            
-                            {/* Card Nivel */}
-                            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-green-200/50">
-                              <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
-                                <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
-                              </div>
-                              <div className="text-xs sm:text-sm font-bold text-green-800 mb-0.5 capitalize truncate">{ejercicio.nivelDificultad}</div>
-                              <div className="text-xs text-green-600 font-medium">Nivel</div>
-                            </div>
-                          </div>
-
-                          {/* Menú de botones de acción agrupados */}
-                          <div className="flex justify-center">
-                            <div className="inline-flex bg-gray-50 rounded-xl p-1 border border-gray-200 shadow-sm">
-                              <button
-                                onClick={() => handleViewExercise(ejercicio)}
-                                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border-0 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm mr-1"
-                              >
-                                <Info className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>Ver</span>
-                              </button>
-                              
-                              <button
-                                onClick={() => handleEditExercise(ejercicio)}
-                                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border-0 text-orange-600 rounded-lg font-medium hover:bg-orange-50 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm mr-1"
-                              >
-                                <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>Editar</span>
-                              </button>
-                              
-                              <button
-                                onClick={() => {
-                                  if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-                                    deleteEjercicioMutation.mutate(ejercicio.id);
-                                  }
-                                }}
-                                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border-0 text-red-600 rounded-lg font-medium hover:bg-red-50 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm"
-                              >
-                                <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>Eliminar</span>
-                              </button>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-sm sm:text-base font-bold text-white mb-1 leading-tight truncate">
+                                {ejercicio.nombre}
+                              </h3>
+                              {ejercicio.descripcion && (
+                                <p className="text-white/90 text-xs leading-relaxed line-clamp-1">
+                                  {ejercicio.descripcion}
+                                </p>
+                              )}
                             </div>
                           </div>
                         </div>
                       </div>
-                    );
-                  })}
+
+                      {/* Contenido principal compacto */}
+                      <div className="p-3 sm:p-4">
+                        {/* Cards de información compactas */}
+                        <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-3 sm:mb-4">
+                          {/* Card Tipo */}
+                          <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-blue-200/50">
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                              <Target className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                            </div>
+                            <div className="text-xs sm:text-sm font-bold text-blue-800 mb-0.5 capitalize truncate">{ejercicio.tipoEjercicio}</div>
+                            <div className="text-xs text-blue-600 font-medium">Tipo</div>
+                          </div>
+                          
+                          {/* Card Grupo */}
+                          <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-purple-200/50">
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                              <Activity className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                            </div>
+                            <div className="text-xs sm:text-sm font-bold text-purple-800 mb-0.5 capitalize truncate">{ejercicio.categoria}</div>
+                            <div className="text-xs text-purple-600 font-medium">Grupo</div>
+                          </div>
+                          
+                          {/* Card Nivel */}
+                          <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg sm:rounded-xl p-2 sm:p-3 text-center border border-green-200/50">
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mx-auto mb-1 sm:mb-2 shadow-md">
+                              <TrendingUp className="w-3 h-3 sm:w-4 sm:h-4 text-white" />
+                            </div>
+                            <div className="text-xs sm:text-sm font-bold text-green-800 mb-0.5 capitalize truncate">{ejercicio.nivelDificultad}</div>
+                            <div className="text-xs text-green-600 font-medium">Nivel</div>
+                          </div>
+                        </div>
+
+                        {/* Botones de acción compactos */}
+                        <div className="flex gap-2 justify-center">
+                          <button
+                            onClick={() => handleViewExercise(ejercicio)}
+                            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border border-blue-200 text-blue-600 rounded-lg font-medium hover:bg-blue-50 hover:border-blue-300 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm"
+                          >
+                            <Info className="w-3 h-3 sm:w-4 sm:h-4" />
+                            <span>Ver</span>
+                          </button>
+                          
+                          <button
+                            onClick={() => handleEditExercise(ejercicio)}
+                            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border border-orange-200 text-orange-600 rounded-lg font-medium hover:bg-orange-50 hover:border-orange-300 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm"
+                          >
+                            <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
+                            <span>Editar</span>
+                          </button>
+                          
+                          <button
+                            onClick={() => {
+                              if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                                deleteEjercicioMutation.mutate(ejercicio.id);
+                              }
+                            }}
+                            className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border border-red-200 text-red-600 rounded-lg font-medium hover:bg-red-50 hover:border-red-300 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm"
+                          >
+                            <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
+                            <span>Eliminar</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
             </div>
