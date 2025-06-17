@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -139,7 +138,7 @@ export function ExerciseModal({
     setVideoDuration(0);
     setUploadProgress(0);
     setIsUploading(false);
-    
+
     // Limpiar input de archivos
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
@@ -167,7 +166,7 @@ export function ExerciseModal({
 
       const result = await response.json();
       console.log("Archivo subido exitosamente:", result);
-      
+
       if (!result.fileUrl) {
         throw new Error("No se recibió URL del archivo subido");
       }
@@ -236,7 +235,7 @@ export function ExerciseModal({
   const processFile = async (file: File, type: 'image' | 'video') => {
     setIsUploading(true);
     setUploadProgress(10);
-    
+
     try {
       // Mostrar preview local inmediatamente
       const reader = new FileReader();
@@ -249,14 +248,14 @@ export function ExerciseModal({
       // Subir archivo al servidor
       setUploadProgress(50);
       const fileUrl = await uploadFileToServer(file);
-      
+
       // Guardar referencia al archivo y URL
       setMediaFile(file);
       setMediaType(type);
       setUploadedFileUrl(fileUrl);
       setUploadProgress(100);
       setIsUploading(false);
-      
+
       toast({
         title: "✅ Archivo cargado",
         description: `${type === 'image' ? 'Imagen' : 'Video'} subido correctamente`,
@@ -276,7 +275,7 @@ export function ExerciseModal({
       setMediaPreview(null);
       setMediaType(null);
       setUploadedFileUrl(null);
-      
+
       toast({
         title: "❌ Error al subir archivo",
         description: error instanceof Error ? error.message : "No se pudo procesar el archivo",
@@ -372,9 +371,9 @@ export function ExerciseModal({
       };
 
       console.log("📤 FINAL SUBMIT DATA:", submitData);
-      
+
       await onSubmit(submitData);
-      
+
     } catch (error) {
       console.error("Error en handleFormSubmit:", error);
       toast({
@@ -742,41 +741,49 @@ export function ExerciseModal({
       </div>
 
       {!mediaPreview ? (
-        <div className="space-y-8">
-          {/* Opciones de subida */}
-          <div className="grid grid-cols-1 gap-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleGallerySelect('image')}
-              disabled={isUploading}
-              className="h-24 flex-col space-y-3 border-2 border-dashed border-blue-300 hover:border-blue-500 hover:bg-blue-50 bg-white shadow-lg rounded-xl"
-            >
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md">
-                <FileImage className="w-6 h-6 text-white" />
-              </div>
-              <div className="text-center">
-                <div className="font-bold text-gray-900 text-base">Seleccionar Imagen</div>
-                <div className="text-xs text-gray-500 mt-1">JPG, PNG hasta 50MB</div>
-              </div>
-            </Button>
+            <div className="space-y-8">
+              {/* Área unificada de subida */}
+              <div className="border-2 border-dashed border-gray-300 hover:border-blue-400 rounded-xl p-8 text-center bg-white shadow-lg transition-all duration-300">
+                <div className="space-y-4">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto shadow-lg">
+                    <Camera className="w-8 h-8 text-white" />
+                  </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => handleGallerySelect('video')}
-              disabled={isUploading}
-              className="h-24 flex-col space-y-3 border-2 border-dashed border-purple-300 hover:border-purple-500 hover:bg-purple-50 bg-white shadow-lg rounded-xl"
-            >
-              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center shadow-md">
-                <FileVideo className="w-6 h-6 text-white" />
+                  <div className="space-y-2">
+                    <h3 className="text-xl font-bold text-gray-900">Agregar Contenido Visual</h3>
+                    <p className="text-gray-600 text-sm">Selecciona una imagen o video para demostrar el ejercicio</p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4 max-w-md mx-auto">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleGallerySelect('image')}
+                      disabled={isUploading}
+                      className="h-16 flex-col space-y-2 border-2 border-blue-200 hover:border-blue-500 hover:bg-blue-50 rounded-xl"
+                    >
+                      <FileImage className="w-5 h-5 text-blue-600" />
+                      <span className="text-sm font-medium text-blue-700">Imagen</span>
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => handleGallerySelect('video')}
+                      disabled={isUploading}
+                      className="h-16 flex-col space-y-2 border-2 border-purple-200 hover:border-purple-500 hover:bg-purple-50 rounded-xl"
+                    >
+                      <FileVideo className="w-5 h-5 text-purple-600" />
+                      <span className="text-sm font-medium text-purple-700">Video</span>
+                    </Button>
+                  </div>
+
+                  <div className="text-xs text-gray-500 space-y-1">
+                    <p>• Imágenes: JPG, PNG hasta 50MB</p>
+                    <p>• Videos: MP4, MOV hasta 45 segundos</p>
+                  </div>
+                </div>
               </div>
-              <div className="text-center">
-                <div className="font-bold text-gray-900 text-base">Seleccionar Video</div>
-                <div className="text-xs text-gray-500 mt-1">MP4, MOV hasta 45 segundos</div>
-              </div>
-            </Button>
-          </div>
 
           {/* Progress bar durante subida */}
           {isUploading && (
@@ -792,7 +799,7 @@ export function ExerciseModal({
           {/* Información */}
           <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-xl p-6 border border-emerald-200">
             <h4 className="font-bold text-emerald-900 mb-4 flex items-center gap-3">
-              <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-emerald-500 rounded-lg flex items-centerjustify-center">
                 <Info className="w-4 h-4 text-white" />
               </div>
               Recomendaciones de Multimedia
@@ -918,7 +925,7 @@ export function ExerciseModal({
 
   const renderResumenTab = () => {
     const formValues = form.getValues();
-    
+
     return (
       <div className="space-y-8 p-1">
         {/* Header Section */}
@@ -1094,7 +1101,7 @@ export function ExerciseModal({
           <div className="absolute inset-0 bg-black/10"></div>
           <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-bl from-white/10 to-transparent rounded-full blur-3xl"></div>
           <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-cyan-300/20 to-transparent rounded-full blur-2xl"></div>
-          
+
           <div className="relative z-10 px-4 py-6">
             {/* Header principal */}
             <div className="flex items-center justify-between mb-4">
