@@ -1914,8 +1914,10 @@ export default function TrainerRoutines() {
         {/* Header dinámico según la pestaña activa */}
         <div className="mb-1 sm:mb-3 bg-gradient-to-br from-blue-600 via-indigo-700 to-purple-800 rounded-xl p-4 text-white shadow-lg relative overflow-hidden">
           <div className="absolute inset-0">
-            <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-2xl transform translate-x-4 -translate-y-4"></div>
-            <div className="absolute bottom-0 left-0 w-12 h-12 bg-gradient-to-tr from-cyan-400/15 to-transparent rounded-full blur-xl transform -translate-x-2 translate-y-2"></div>
+            <div className="absolute top-0 right-0 w-32 h-32 sm:w-48 sm:h-48 bg-gradient-to-br from-white/15 via-cyan-400/10 to-transparent rounded-full blur-3xl transform translate-x-8 sm:translate-x-12 -translate-y-8 sm:-translate-y-12"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 sm:w-36 sm:h-36 bg-gradient-to-tr from-cyan-400/20 via-blue-400/15 to-transparent rounded-full blur-2xl transform -translate-x-6 sm:-translate-x-8 translate-y-6 sm:translate-y-8"></div>
+            <div className="absolute top-1/2 left-1/3 w-20 h-20 sm:w-28 sm:h-28 bg-gradient-to-r from-purple-400/10 via-indigo-400/15 to-blue-400/10 rounded-full blur-xl transform -translate-x-1/2 -translate-y-1/2"></div>
+            <div className="absolute bottom-1/4 right-1/4 w-16 h-16 sm:w-24 sm:h-24 bg-gradient-to-bl from-white/8 via-cyan-300/12 to-transparent rounded-full blur-lg"></div>
           </div>
 
           <div className="relative z-10">
@@ -2378,37 +2380,35 @@ export default function TrainerRoutines() {
                             </div>
                           </div>
 
-                          {/* Menú de botones de acción agrupados */}
-                          <div className="flex justify-center">
-                            <div className="inline-flex bg-gray-50 rounded-xl p-1 border border-gray-200 shadow-sm">
-                              <button
-                                onClick={() => handleViewExercise(ejercicio)}
-                                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border-0 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm mr-1"
-                              >
-                                <Info className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>Ver</span>
-                              </button>
-                              
-                              <button
-                                onClick={() => handleEditExercise(ejercicio)}
-                                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border-0 text-orange-600 rounded-lg font-medium hover:bg-orange-50 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm mr-1"
-                              >
-                                <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>Editar</span>
-                              </button>
-                              
-                              <button
-                                onClick={() => {
-                                  if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-                                    deleteEjercicioMutation.mutate(ejercicio.id);
-                                  }
-                                }}
-                                className="flex items-center gap-1.5 px-3 sm:px-4 py-2 bg-white border-0 text-red-600 rounded-lg font-medium hover:bg-red-50 transition-all duration-200 shadow-sm hover:shadow-md text-xs sm:text-sm"
-                              >
-                                <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                                <span>Eliminar</span>
-                              </button>
-                            </div>
+                          {/* Botones de acción pequeños y cuadrados */}
+                          <div className="flex justify-center gap-2">
+                            <button
+                              onClick={() => handleViewExercise(ejercicio)}
+                              className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-xl flex items-center justify-center transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                              title="Ver ejercicio"
+                            >
+                              <Info className="w-4 h-4 sm:w-5 sm:h-5" />
+                            </button>
+                            
+                            <button
+                              onClick={() => handleEditExercise(ejercicio)}
+                              className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-xl flex items-center justify-center transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                              title="Editar ejercicio"
+                            >
+                              <Edit className="w-4 h-4 sm:w-5 sm:h-5" />
+                            </button>
+                            
+                            <button
+                              onClick={() => {
+                                if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                                  deleteEjercicioMutation.mutate(ejercicio.id);
+                                }
+                              }}
+                              className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white rounded-xl flex items-center justify-center transition-all duration-200 transform hover:scale-105 shadow-lg hover:shadow-xl"
+                              title="Eliminar ejercicio"
+                            >
+                              <Trash2 className="w-4 h-4 sm:w-5 sm:h-5" />
+                            </button>
                           </div>
                         </div>
                       </div>
