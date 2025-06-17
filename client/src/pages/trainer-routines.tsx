@@ -2005,42 +2005,42 @@ export default function TrainerRoutines() {
             </div>
 
             {/* Estadísticas compactas */}
-            <div className="grid grid-cols-4 gap-2">
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                <div className="w-6 h-6 bg-gradient-to-br from-emerald-400 to-green-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                  <Activity className="h-3 w-3 text-white" />
+            <div className="grid grid-cols-4 gap-1.5">
+              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-md p-1.5 text-center border border-white/10">
+                <div className="w-4 h-4 bg-gradient-to-br from-emerald-400 to-green-500 rounded-sm flex items-center justify-center mx-auto mb-0.5">
+                  <Activity className="h-2.5 w-2.5 text-white" />
                 </div>
-                <div className="text-lg font-bold text-white">
+                <div className="text-sm font-bold text-white">
                   {ejerciciosLoading ? "..." : ejercicios.length}
                 </div>
                 <div className="text-white/70 text-xs font-medium">Ejercicios</div>
               </div>
               
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                <div className="w-6 h-6 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                  <Target className="h-3 w-3 text-white" />
+              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-md p-1.5 text-center border border-white/10">
+                <div className="w-4 h-4 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-sm flex items-center justify-center mx-auto mb-0.5">
+                  <Target className="h-2.5 w-2.5 text-white" />
                 </div>
-                <div className="text-lg font-bold text-white">
+                <div className="text-sm font-bold text-white">
                   {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
                 </div>
                 <div className="text-white/70 text-xs font-medium">Categorías</div>
               </div>
               
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                <div className="w-6 h-6 bg-gradient-to-br from-purple-400 to-pink-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                  <BarChart className="h-3 w-3 text-white" />
+              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-md p-1.5 text-center border border-white/10">
+                <div className="w-4 h-4 bg-gradient-to-br from-purple-400 to-pink-500 rounded-sm flex items-center justify-center mx-auto mb-0.5">
+                  <BarChart className="h-2.5 w-2.5 text-white" />
                 </div>
-                <div className="text-lg font-bold text-white">
+                <div className="text-sm font-bold text-white">
                   {rutinasLoading ? "..." : rutinas.length}
                 </div>
                 <div className="text-white/70 text-xs font-medium">Rutinas</div>
               </div>
               
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-lg p-2 text-center border border-white/10">
-                <div className="w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-md flex items-center justify-center mx-auto mb-1">
-                  <Users className="h-3 w-3 text-white" />
+              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-md p-1.5 text-center border border-white/10">
+                <div className="w-4 h-4 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-sm flex items-center justify-center mx-auto mb-0.5">
+                  <Users className="h-2.5 w-2.5 text-white" />
                 </div>
-                <div className="text-lg font-bold text-white">
+                <div className="text-sm font-bold text-white">
                   {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
                 </div>
                 <div className="text-white/70 text-xs font-medium">Usuarios</div>
@@ -2346,10 +2346,10 @@ export default function TrainerRoutines() {
                         </div>
 
                         {/* Contenido inferior */}
-                        <div className="p-6">
+                        <div className="p-4">
                           {/* Estadísticas de uso del ejercicio con estilo moderno */}
-                          <div className="mb-6">
-                            <div className="grid grid-cols-4 gap-3">
+                          <div className="mb-4">
+                            <div className="grid grid-cols-4 gap-2">
                               {(() => {
                                 // Calcular estadísticas reales del ejercicio
                                 const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
@@ -2378,31 +2378,31 @@ export default function TrainerRoutines() {
                                 return (
                                   <>
                                     <div className="text-center">
-                                      <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
-                                        <Dumbbell className="w-6 h-6 text-white" />
+                                      <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-lg">
+                                        <Dumbbell className="w-4 h-4 text-white" />
                                       </div>
-                                      <div className="text-2xl font-bold text-gray-800">{rutinasConEjercicio}</div>
+                                      <div className="text-lg font-bold text-gray-800">{rutinasConEjercicio}</div>
                                       <div className="text-xs text-gray-600 font-medium">Rutinas</div>
                                     </div>
                                     <div className="text-center">
-                                      <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
-                                        <TrendingUp className="w-6 h-6 text-white" />
+                                      <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-lg">
+                                        <TrendingUp className="w-4 h-4 text-white" />
                                       </div>
-                                      <div className="text-2xl font-bold text-gray-800">{popularidad}%</div>
+                                      <div className="text-lg font-bold text-gray-800">{popularidad}%</div>
                                       <div className="text-xs text-gray-600 font-medium">Popular</div>
                                     </div>
                                     <div className="text-center">
-                                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
-                                        <BarChart className="w-6 h-6 text-white" />
+                                      <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-lg">
+                                        <BarChart className="w-4 h-4 text-white" />
                                       </div>
-                                      <div className="text-2xl font-bold text-gray-800">{vecesUsado}</div>
+                                      <div className="text-lg font-bold text-gray-800">{vecesUsado}</div>
                                       <div className="text-xs text-gray-600 font-medium">Veces</div>
                                     </div>
                                     <div className="text-center">
-                                      <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
-                                        <Clock className="w-6 h-6 text-white" />
+                                      <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-lg">
+                                        <Clock className="w-4 h-4 text-white" />
                                       </div>
-                                      <div className="text-2xl font-bold text-gray-800">{Math.round(tiempoPromedio)}</div>
+                                      <div className="text-lg font-bold text-gray-800">{Math.round(tiempoPromedio)}</div>
                                       <div className="text-xs text-gray-600 font-medium">Min</div>
                                     </div>
                                   </>
@@ -2412,10 +2412,10 @@ export default function TrainerRoutines() {
                           </div>
 
                           {/* Botones de acción estilo dieta */}
-                          <div className="grid grid-cols-3 gap-3 mb-4">
+                          <div className="grid grid-cols-3 gap-2">
                             <button
                               onClick={() => handleViewExercise(ejercicio)}
-                              className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-gray-200 text-gray-700 rounded-xl hover:border-blue-300 hover:text-blue-700 hover:bg-blue-50 transition-all duration-200 font-medium"
+                              className="flex items-center justify-center gap-1 px-3 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:border-blue-300 hover:text-blue-700 hover:bg-blue-50 transition-all duration-200 font-medium"
                             >
                               <Info className="w-4 h-4" />
                               <span className="text-sm">Ver</span>
@@ -2423,7 +2423,7 @@ export default function TrainerRoutines() {
                             
                             <button
                               onClick={() => handleEditExercise(ejercicio)}
-                              className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-gray-200 text-gray-700 rounded-xl hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 transition-all duration-200 font-medium"
+                              className="flex items-center justify-center gap-1 px-3 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 transition-all duration-200 font-medium"
                             >
                               <Edit className="w-4 h-4" />
                               <span className="text-sm">Editar</span>
@@ -2435,7 +2435,7 @@ export default function TrainerRoutines() {
                                   deleteEjercicioMutation.mutate(ejercicio.id);
                                 }
                               }}
-                              className="flex items-center justify-center gap-2 px-4 py-3 bg-white border-2 border-gray-200 text-gray-700 rounded-xl hover:border-red-300 hover:text-red-700 hover:bg-red-50 transition-all duration-200 font-medium"
+                              className="flex items-center justify-center gap-1 px-3 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:border-red-300 hover:text-red-700 hover:bg-red-50 transition-all duration-200 font-medium"
                             >
                               <Trash2 className="w-4 h-4" />
                               <span className="text-sm">Borrar</span>
