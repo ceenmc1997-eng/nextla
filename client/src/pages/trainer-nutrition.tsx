@@ -1654,58 +1654,90 @@ function ProfessionalAssignmentModal({
         </div>
       </div>
 
-      {/* Sección de fechas para asignación - Compacta en una línea */}
+      {/* Sección de fechas para asignación - Diseño mejorado y responsive */}
       {activeTab === 'assign' && selectedUsers.length > 0 && (
-        <div className="bg-gradient-to-br from-blue-50 to-purple-50 border-t border-blue-200 flex-shrink-0 p-2">
-          <div className="text-center mb-2">
-            <h4 className="font-bold text-gray-900 text-sm">Fechas de Asignación</h4>
+        <div className="bg-gradient-to-br from-blue-50 to-purple-50 border-t border-blue-200 flex-shrink-0 p-3">
+          {/* Header de la sección */}
+          <div className="text-center mb-3">
+            <h4 className="font-bold text-gray-900 text-sm mb-1">Fechas de Asignación</h4>
             <p className="text-blue-600 text-xs">{selectedUsers.length} usuario(s) seleccionado(s)</p>
           </div>
           
-          {/* Fechas en una sola línea */}
-          <div className="grid grid-cols-2 gap-2 mb-2">
-            <div>
-              <label className="text-xs font-semibold text-gray-800 mb-1 block">Fecha de Inicio</label>
-              <input
-                type="date"
-                value={fechaInicio}
-                onChange={(e) => handleFechaInicioChange(e.target.value)}
-                className="w-full px-2 py-1 border border-gray-200 rounded-lg text-xs font-medium bg-white"
-                min={new Date().toISOString().split('T')[0]}
-              />
+          {/* Contenedor de fechas mejorado */}
+          <div className="space-y-3">
+            {/* Fechas en grid responsive */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Fecha de Inicio */}
+              <div className="space-y-1">
+                <label className="flex items-center gap-2 text-xs font-semibold text-gray-800">
+                  <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                  Fecha de Inicio
+                </label>
+                <input
+                  type="date"
+                  value={fechaInicio}
+                  onChange={(e) => handleFechaInicioChange(e.target.value)}
+                  className="w-full h-10 px-3 py-2 text-sm font-medium bg-white border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
+                  min={new Date().toISOString().split('T')[0]}
+                />
+              </div>
+              
+              {/* Fecha de Fin */}
+              <div className="space-y-1">
+                <label className="flex items-center gap-2 text-xs font-semibold text-gray-800">
+                  <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                  Fecha de Fin
+                </label>
+                <input
+                  type="date"
+                  value={fechaFin}
+                  onChange={(e) => setFechaFin(e.target.value)}
+                  className="w-full h-10 px-3 py-2 text-sm font-medium bg-white border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
+                  min={fechaInicio}
+                />
+              </div>
             </div>
-            <div>
-              <label className="text-xs font-semibold text-gray-800 mb-1 block">Fecha de Fin</label>
-              <input
-                type="date"
-                value={fechaFin}
-                onChange={(e) => setFechaFin(e.target.value)}
-                className="w-full px-2 py-1 border border-gray-200 rounded-lg text-xs font-medium bg-white"
-                min={fechaInicio}
-              />
-            </div>
-          </div>
 
-          {/* Resumen compacto */}
-          <div className="bg-white/80 rounded-lg p-2 border border-white/60">
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div>
-                <div className="text-sm font-bold text-blue-600">
-                  {Math.max(1, Math.ceil((new Date(fechaFin).getTime() - new Date(fechaInicio).getTime()) / (1000 * 60 * 60 * 24)))}
+            {/* Resumen visual mejorado */}
+            <div className="bg-white rounded-lg p-3 border border-gray-200 shadow-sm">
+              <div className="flex items-center justify-between text-center">
+                {/* Duración */}
+                <div className="flex-1">
+                  <div className="text-lg font-bold text-blue-600">
+                    {Math.max(1, Math.ceil((new Date(fechaFin).getTime() - new Date(fechaInicio).getTime()) / (1000 * 60 * 60 * 24)))}
+                  </div>
+                  <div className="text-xs text-gray-600 font-medium">días total</div>
                 </div>
-                <div className="text-xs text-gray-600">días</div>
-              </div>
-              <div>
-                <div className="text-sm font-bold text-green-600">
-                  {new Date(fechaInicio).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
+                
+                {/* Separador visual */}
+                <div className="w-px h-8 bg-gray-200 mx-3"></div>
+                
+                {/* Fecha inicio formateada */}
+                <div className="flex-1">
+                  <div className="text-sm font-bold text-green-600">
+                    {new Date(fechaInicio).toLocaleDateString('es-ES', { 
+                      day: 'numeric', 
+                      month: 'short',
+                      year: '2-digit'
+                    })}
+                  </div>
+                  <div className="text-xs text-gray-600 font-medium">inicio</div>
                 </div>
-                <div className="text-xs text-gray-600">inicio</div>
-              </div>
-              <div>
-                <div className="text-sm font-bold text-red-600">
-                  {new Date(fechaFin).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
+                
+                {/* Separador visual */}
+                <div className="w-px h-8 bg-gray-200 mx-3"></div>
+                
+                {/* Fecha fin formateada */}
+                <div className="flex-1">
+                  <div className="text-sm font-bold text-red-600">
+                    {new Date(fechaFin).toLocaleDateString('es-ES', { 
+                      day: 'numeric', 
+                      month: 'short',
+                      year: '2-digit'
+                    })}
+                  </div>
+                  <div className="text-xs text-gray-600 font-medium">fin</div>
                 </div>
-                <div className="text-xs text-gray-600">fin</div>
               </div>
             </div>
           </div>
