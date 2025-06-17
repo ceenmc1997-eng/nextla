@@ -2038,7 +2038,7 @@ export default function TrainerRoutines() {
                   <BarChart className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {rutinasLoading ? "..." : rutinas.length}
+                  {rutinasLoading ? "..." : (rutinas as any[])?.length || 0}
                 </div>
                 <div className="text-purple-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Rutinas</div>
               </div>
@@ -2048,7 +2048,7 @@ export default function TrainerRoutines() {
                   <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
+                  {asignacionesLoading ? "..." : new Set((asignaciones as any[])?.filter((a: any) => a.activa).map((a: any) => a.usuarioId) || []).size}
                 </div>
                 <div className="text-orange-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Usuarios</div>
               </div>
@@ -2124,7 +2124,7 @@ export default function TrainerRoutines() {
                   <div className="hidden sm:flex items-center gap-6">
                     <div className="text-center">
                       <div className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                        {ejercicios.length}
+                        {(ejercicios as any[])?.length || 0}
                       </div>
                       <div className="text-xs lg:text-sm text-slate-500 font-medium tracking-wide">
                         EJERCICIOS TOTALES
@@ -2133,7 +2133,7 @@ export default function TrainerRoutines() {
                     <div className="w-px h-12 bg-gradient-to-b from-transparent via-slate-300 to-transparent"></div>
                     <div className="text-center">
                       <div className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-                        {new Set(ejercicios.map((e: any) => e.categoria)).size}
+                        {new Set((ejercicios as any[])?.map((e: any) => e.categoria) || []).size}
                       </div>
                       <div className="text-xs lg:text-sm text-slate-500 font-medium tracking-wide">
                         CATEGORÍAS
@@ -2147,7 +2147,7 @@ export default function TrainerRoutines() {
                   <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-4 border border-blue-100/50">
                     <div className="text-center">
                       <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                        {ejercicios.length}
+                        {(ejercicios as any[])?.length || 0}
                       </div>
                       <div className="text-xs text-slate-600 font-medium mt-1">
                         Ejercicios
@@ -2157,7 +2157,7 @@ export default function TrainerRoutines() {
                   <div className="bg-gradient-to-br from-emerald-50 to-cyan-50 rounded-2xl p-4 border border-emerald-100/50">
                     <div className="text-center">
                       <div className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-                        {new Set(ejercicios.map((e: any) => e.categoria)).size}
+                        {new Set((ejercicios as any[])?.map((e: any) => e.categoria) || []).size}
                       </div>
                       <div className="text-xs text-slate-600 font-medium mt-1">
                         Categorías
