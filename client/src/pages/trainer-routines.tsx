@@ -2347,9 +2347,9 @@ export default function TrainerRoutines() {
 
                         {/* Contenido inferior */}
                         <div className="p-6">
-                          {/* Estadísticas de uso del ejercicio con estilo compacto */}
+                          {/* Estadísticas de uso del ejercicio con estilo moderno */}
                           <div className="mb-6">
-                            <div className="grid grid-cols-4 gap-2">
+                            <div className="grid grid-cols-4 gap-3">
                               {(() => {
                                 // Calcular estadísticas reales del ejercicio
                                 const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
@@ -2377,21 +2377,33 @@ export default function TrainerRoutines() {
 
                                 return (
                                   <>
-                                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 text-center border border-blue-200/50">
-                                      <div className="text-2xl font-bold text-blue-700">{rutinasConEjercicio}</div>
-                                      <div className="text-xs text-blue-600 font-medium">Rutinas</div>
+                                    <div className="text-center">
+                                      <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
+                                        <Dumbbell className="w-6 h-6 text-white" />
+                                      </div>
+                                      <div className="text-2xl font-bold text-gray-800">{rutinasConEjercicio}</div>
+                                      <div className="text-xs text-gray-600 font-medium">Rutinas</div>
                                     </div>
-                                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-3 text-center border border-green-200/50">
-                                      <div className="text-2xl font-bold text-green-700">{popularidad}%</div>
-                                      <div className="text-xs text-green-600 font-medium">Popular</div>
+                                    <div className="text-center">
+                                      <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
+                                        <TrendingUp className="w-6 h-6 text-white" />
+                                      </div>
+                                      <div className="text-2xl font-bold text-gray-800">{popularidad}%</div>
+                                      <div className="text-xs text-gray-600 font-medium">Popular</div>
                                     </div>
-                                    <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl p-3 text-center border border-purple-200/50">
-                                      <div className="text-2xl font-bold text-purple-700">{vecesUsado}</div>
-                                      <div className="text-xs text-purple-600 font-medium">Veces</div>
+                                    <div className="text-center">
+                                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
+                                        <BarChart className="w-6 h-6 text-white" />
+                                      </div>
+                                      <div className="text-2xl font-bold text-gray-800">{vecesUsado}</div>
+                                      <div className="text-xs text-gray-600 font-medium">Veces</div>
                                     </div>
-                                    <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-3 text-center border border-orange-200/50">
-                                      <div className="text-2xl font-bold text-orange-700">{Math.round(tiempoPromedio)}</div>
-                                      <div className="text-xs text-orange-600 font-medium">Min</div>
+                                    <div className="text-center">
+                                      <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-2 shadow-lg">
+                                        <Clock className="w-6 h-6 text-white" />
+                                      </div>
+                                      <div className="text-2xl font-bold text-gray-800">{Math.round(tiempoPromedio)}</div>
+                                      <div className="text-xs text-gray-600 font-medium">Min</div>
                                     </div>
                                   </>
                                 );
