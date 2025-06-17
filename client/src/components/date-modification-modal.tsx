@@ -1,4 +1,3 @@
-
 import * as React from "react"
 import { useState } from "react"
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react"
@@ -94,7 +93,7 @@ export function DateModificationModal({
             <p className="text-center text-white/90 text-sm">
               Ajusta las fechas de inicio y finalización del plan nutricional
             </p>
-            
+
             {/* Indicador de pasos mejorado */}
             <div className="flex items-center justify-center space-x-3 mt-6">
               <div className="flex items-center space-x-2">
@@ -111,11 +110,11 @@ export function DateModificationModal({
                   Fecha Inicio
                 </span>
               </div>
-              
+
               <div className={`w-8 h-0.5 rounded transition-colors ${
                 currentStep > 1 ? 'bg-green-400' : 'bg-white/30'
               }`}></div>
-              
+
               <div className="flex items-center space-x-2">
                 <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 ${
                   currentStep === 2 
