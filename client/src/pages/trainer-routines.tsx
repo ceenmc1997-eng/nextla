@@ -2332,7 +2332,7 @@ export default function TrainerRoutines() {
                       >
                         {/* Card con diseño moderno similar a la imagen */}
                         <div className="p-5 bg-white relative">
-                          <div className="flex items-center justify-between">
+                          <div className="flex items-center">
                             {/* Icono del ejercicio cuadrado */}
                             <div className={`w-16 h-16 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg`}>
                               <Activity className="w-8 h-8 text-white" />
@@ -2340,7 +2340,7 @@ export default function TrainerRoutines() {
                             
                             {/* Información del ejercicio a la derecha del icono */}
                             <div className="flex-1 ml-4 min-w-0">
-                              <h3 className="text-xl font-bold text-gray-900 mb-2 leading-tight truncate">
+                              <h3 className="text-base font-bold text-gray-900 mb-2 leading-tight truncate">
                                 {ejercicio.nombre}
                               </h3>
                               
@@ -2358,74 +2358,47 @@ export default function TrainerRoutines() {
                                 </div>
                               </div>
                             </div>
+                          </div>
+
+                          {/* Separador */}
+                          <div className="border-t border-gray-100 my-4"></div>
+
+                          {/* Botones de acción */}
+                          <div className="flex items-center justify-between gap-2">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleViewExercise(ejercicio);
+                              }}
+                              className="flex items-center gap-2 px-3 py-2 text-blue-600 hover:text-blue-700 hover:bg-blue-50 rounded-lg transition-all duration-200 text-sm font-medium"
+                            >
+                              <Info className="w-4 h-4" />
+                              <span>Ver</span>
+                            </button>
                             
-                            {/* Menú de tres puntos */}
-                            <div className="relative">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setOpenDropdownId(openDropdownId === ejercicio.id ? null : ejercicio.id);
-                                }}
-                                className="p-2 hover:bg-gray-100 rounded-xl transition-colors group-hover:opacity-100 opacity-70"
-                              >
-                                <MoreVertical className="w-5 h-5 text-gray-500" />
-                              </button>
-                              
-                              {/* Menú desplegable optimizado para móviles */}
-                              {openDropdownId === ejercicio.id && (
-                                <div className="fixed right-4 top-20 bg-white border border-gray-200 rounded-2xl shadow-2xl py-3 z-50 min-w-[180px] max-w-[220px] overflow-hidden backdrop-blur-sm"
-                                     style={{
-                                       position: 'absolute',
-                                       right: '0',
-                                       top: '100%',
-                                       marginTop: '4px',
-                                       zIndex: 9999
-                                     }}>
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleViewExercise(ejercicio);
-                                      setOpenDropdownId(null);
-                                    }}
-                                    className="w-full px-5 py-4 text-left text-sm font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-700 flex items-center gap-3 transition-all duration-200 touch-manipulation active:bg-blue-100"
-                                  >
-                                    <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                                      <Info className="w-4 h-4 text-blue-600" />
-                                    </div>
-                                    <span>Ver detalles</span>
-                                  </button>
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      handleEditExercise(ejercicio);
-                                      setOpenDropdownId(null);
-                                    }}
-                                    className="w-full px-5 py-4 text-left text-sm font-medium text-gray-700 hover:bg-amber-50 hover:text-amber-700 flex items-center gap-3 transition-all duration-200 touch-manipulation active:bg-amber-100"
-                                  >
-                                    <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center">
-                                      <Edit className="w-4 h-4 text-amber-600" />
-                                    </div>
-                                    <span>Editar</span>
-                                  </button>
-                                  <div className="border-t border-gray-100 mx-2 my-2"></div>
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-                                        deleteEjercicioMutation.mutate(ejercicio.id);
-                                      }
-                                      setOpenDropdownId(null);
-                                    }}
-                                    className="w-full px-5 py-4 text-left text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-700 flex items-center gap-3 transition-all duration-200 touch-manipulation active:bg-red-100"
-                                  >
-                                    <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
-                                      <Trash2 className="w-4 h-4 text-red-600" />
-                                    </div>
-                                    <span>Eliminar</span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditExercise(ejercicio);
+                              }}
+                              className="flex items-center gap-2 px-3 py-2 text-amber-600 hover:text-amber-700 hover:bg-amber-50 rounded-lg transition-all duration-200 text-sm font-medium"
+                            >
+                              <Edit className="w-4 h-4" />
+                              <span>Editar</span>
+                            </button>
+                            
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                                  deleteEjercicioMutation.mutate(ejercicio.id);
+                                }
+                              }}
+                              className="flex items-center gap-2 px-3 py-2 text-red-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-all duration-200 text-sm font-medium"
+                            >
+                              <Trash2 className="w-4 h-4" />
+                              <span>Eliminar</span>
+                            </button>
                           </div>
                         </div>
                       </div>
