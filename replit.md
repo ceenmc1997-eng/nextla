@@ -131,6 +131,9 @@ Preferred communication style: Simple, everyday language.
 ## Changelog
 
 Changelog:
+- June 17, 2025: Successfully implemented complete diet and routine assignment system with backend method fixes, ensuring client profile modals display assigned plans with real data integration and proper visualization
+- June 17, 2025: Redesigned calendar view with minimalista UI featuring numbered circles, improved spacing (aspect-square containers), and eliminated unnecessary text elements for better mobile optimization
+- June 17, 2025: Standardized plan durations to 15-30 days only for both nutrition and routine systems, removing weekly plan references and updating all UI descriptions accordingly
 - June 17, 2025: Enhanced client profile modal with professional assigned diets and routines sections featuring real data integration, progress tracking, statistics grids, and comprehensive assignment details with start/end dates
 - June 17, 2025: Complete redesign of exercise selection and configuration modals with professional styling, eliminated duplicate close buttons, and implemented consistent action buttons matching creation/editing forms
 - June 17, 2025: Fixed critical calendar logic error where dates didn't match actual weekdays in both routines and nutrition views by using real date calculations instead of artificial day numbering
