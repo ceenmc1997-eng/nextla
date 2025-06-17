@@ -672,7 +672,9 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
                         </div>
                         <div className="p-4 bg-white rounded-2xl border border-gray-100">
                           <p className="text-gray-600 text-sm mb-1">Creado el</p>
-                          <p className="font-bold text-gray-900">{new Date(exercise.createdAt).toLocaleDateString('es-ES')}</p>
+                          <p className="font-bold text-gray-900">
+                            {exercise.createdAt ? new Date(exercise.createdAt).toLocaleDateString('es-ES') : 'Fecha no disponible'}
+                          </p>
                         </div>
                       </div>
                     </div>
