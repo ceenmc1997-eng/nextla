@@ -43,9 +43,9 @@ const DialogContent = React.forwardRef<
         // Base styles
         "fixed z-50 gap-4 bg-background shadow-lg duration-200",
         // Mobile-first approach
-        "inset-0 w-full h-full max-w-none max-h-none p-0 rounded-none",
+        "inset-0 w-full h-full max-w-none max-h-none p-0 rounded-none overflow-hidden",
         // Desktop styles
-        "sm:left-[50%] sm:top-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-full sm:max-w-lg sm:h-auto sm:max-h-[85vh] sm:p-6 sm:rounded-lg sm:inset-auto",
+        "sm:left-[50%] sm:top-[50%] sm:translate-x-[-50%] sm:translate-y-[-50%] sm:w-full sm:max-w-lg sm:h-auto sm:max-h-[85vh] sm:p-6 sm:rounded-lg sm:inset-auto sm:overflow-auto",
         // Animations
         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",

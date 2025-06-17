@@ -1603,13 +1603,12 @@ function ProfessionalAssignmentModal({
       </div>
 
       {/* Contenido principal con scroll mejorado */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-4 min-h-0 mobile-scroll" style={{
+      <div className="flex-1 overflow-y-auto min-h-0" style={{
         WebkitOverflowScrolling: 'touch',
         overscrollBehavior: 'contain',
-        touchAction: 'pan-y',
-        transform: 'translateZ(0)',
-        position: 'relative'
+        touchAction: 'pan-y'
       }}>
+        <div className="p-3 sm:p-4">
         {activeTab === 'assign' ? (
           <div className="space-y-6">
             {/* Header de asignación */}
@@ -1782,6 +1781,7 @@ function ProfessionalAssignmentModal({
             )}
           </div>
         )}
+        </div>
       </div>
 
       {/* Sección de fechas de asignación profesional - Solo para la pestaña de asignar */}
