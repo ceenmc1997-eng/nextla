@@ -1079,6 +1079,7 @@ export default function TrainerRoutines() {
   // Estados para ejercicios
   const [showExerciseDialog, setShowExerciseDialog] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
+  const [showExerciseActionsModal, setShowExerciseActionsModal] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<any>(null);
   const [editingExercise, setEditingExercise] = useState<any>(null);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
@@ -2323,82 +2324,54 @@ export default function TrainerRoutines() {
                     return (
                       <div
                         key={ejercicio.id}
-                        className="group bg-white rounded-2xl shadow-lg border border-gray-100/50 hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1 mx-2 relative"
+                        className="group bg-white rounded-2xl shadow-lg border border-gray-100/50 hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1 mx-2 relative cursor-pointer"
                         style={{
                           animationDelay: `${index * 50}ms`,
                           animation: 'fadeInUp 0.4s ease-out forwards',
                           overflow: 'visible'
                         }}
+                        onClick={() => {
+                          setSelectedExercise(ejercicio);
+                          setShowExerciseActionsModal(true);
+                        }}
                       >
                         {/* Card con diseño moderno mejorado */}
                         <div className="p-4 bg-white relative">
-                          {/* Header con icono, título y botones de acción */}
-                          <div className="flex items-start justify-between mb-3">
-                            <div className="flex items-center gap-3 flex-1 min-w-0">
-                              {/* Icono del ejercicio cuadrado */}
-                              <div className={`w-14 h-14 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center flex-shrink-0 shadow-md`}>
-                                <Activity className="w-7 h-7 text-white" />
-                              </div>
+                          {/* Header con icono y título */}
+                          <div className="flex items-center gap-3 mb-3">
+                            {/* Icono del ejercicio cuadrado */}
+                            <div className={`w-14 h-14 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center flex-shrink-0 shadow-md`}>
+                              <Activity className="w-7 h-7 text-white" />
+                            </div>
+                            
+                            {/* Información del ejercicio */}
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-base font-bold text-gray-900 mb-2 leading-tight truncate">
+                                {ejercicio.nombre}
+                              </h3>
                               
-                              {/* Información del ejercicio */}
-                              <div className="flex-1 min-w-0">
-                                <h3 className="text-base font-bold text-gray-900 mb-2 leading-tight truncate">
-                                  {ejercicio.nombre}
-                                </h3>
-                                
-                                {/* Categoría y dificultad como badges más grandes */}
-                                <div className="flex items-center gap-2">
-                                  <span className="text-xs text-gray-600 uppercase font-bold bg-gray-100 px-2.5 py-1 rounded-md border border-gray-200">
-                                    {ejercicio.categoria.replace('_', ' ')}
-                                  </span>
-                                  <div className={`text-xs font-bold px-2.5 py-1 rounded-md uppercase border ${
-                                    ejercicio.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700 border-green-200' :
-                                    ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 
-                                    'bg-red-50 text-red-700 border-red-200'
-                                  }`}>
-                                    {ejercicio.nivelDificultad}
-                                  </div>
+                              {/* Categoría y dificultad como badges más grandes */}
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs text-gray-600 uppercase font-bold bg-gray-100 px-2.5 py-1 rounded-md border border-gray-200">
+                                  {ejercicio.categoria.replace('_', ' ')}
+                                </span>
+                                <div className={`text-xs font-bold px-2.5 py-1 rounded-md uppercase border ${
+                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700 border-green-200' :
+                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 
+                                  'bg-red-50 text-red-700 border-red-200'
+                                }`}>
+                                  {ejercicio.nivelDificultad}
                                 </div>
                               </div>
                             </div>
 
-                            {/* Botones de acción en la parte superior derecha - Solo iconos */}
-                            <div className="flex items-center gap-1 ml-3">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleViewExercise(ejercicio);
-                                }}
-                                className="p-2 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 group"
-                                title="Ver detalles"
-                              >
-                                <Info className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
-                              </button>
-                              
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleEditExercise(ejercicio);
-                                }}
-                                className="p-2 text-gray-500 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all duration-200 group"
-                                title="Editar ejercicio"
-                              >
-                                <Edit className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
-                              </button>
-                              
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-                                    deleteEjercicioMutation.mutate(ejercicio.id);
-                                  }
-                                }}
-                                className="p-2 text-gray-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 group"
-                                title="Eliminar ejercicio"
-                              >
-                                <Trash2 className="w-4 h-4 group-hover:scale-110 transition-transform duration-200" />
-                              </button>
-                            </div>
+                            {/* Icono de multimedia si existe */}
+                            {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
+                              <div className="flex items-center gap-1 text-blue-600">
+                                {ejercicio.videoUrl && <Video className="w-4 h-4" />}
+                                {ejercicio.imagenUrl && <ImageIcon className="w-4 h-4" />}
+                              </div>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -4452,6 +4425,91 @@ export default function TrainerRoutines() {
                 </div>
               </form>
             </Form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal de opciones de ejercicio - Pequeño y profesional */}
+        <Dialog open={showExerciseActionsModal} onOpenChange={setShowExerciseActionsModal}>
+          <DialogContent className="max-w-sm mx-auto p-0 gap-0 overflow-hidden bg-white rounded-2xl shadow-2xl border-2 border-gray-100">
+            {/* Header del modal */}
+            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4 relative overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50"></div>
+              <div className="relative z-10 flex items-center gap-3">
+                <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <Activity className="w-5 h-5 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="font-bold text-white text-sm leading-tight truncate">
+                    {selectedExercise?.nombre}
+                  </h3>
+                  <p className="text-white/80 text-xs capitalize">
+                    {selectedExercise?.categoria?.replace('_', ' ')}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowExerciseActionsModal(false)}
+                  className="w-8 h-8 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center transition-colors"
+                >
+                  <X className="w-4 h-4 text-white" />
+                </button>
+              </div>
+            </div>
+
+            {/* Opciones del modal */}
+            <div className="p-4 space-y-2">
+              {/* Vista previa */}
+              <button
+                onClick={() => {
+                  setShowExerciseActionsModal(false);
+                  handleViewExercise(selectedExercise);
+                }}
+                className="w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50 hover:from-blue-100 hover:to-indigo-100 border border-blue-200 hover:border-blue-300 transition-all duration-200 group"
+              >
+                <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Info className="w-4 h-4 text-white" />
+                </div>
+                <div className="flex-1 text-left">
+                  <div className="font-semibold text-blue-900 text-sm">Vista Previa</div>
+                  <div className="text-blue-700 text-xs">Ver detalles completos</div>
+                </div>
+              </button>
+
+              {/* Editar */}
+              <button
+                onClick={() => {
+                  setShowExerciseActionsModal(false);
+                  handleEditExercise(selectedExercise);
+                }}
+                className="w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200 hover:border-amber-300 transition-all duration-200 group"
+              >
+                <div className="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Edit className="w-4 h-4 text-white" />
+                </div>
+                <div className="flex-1 text-left">
+                  <div className="font-semibold text-amber-900 text-sm">Editar</div>
+                  <div className="text-amber-700 text-xs">Modificar ejercicio</div>
+                </div>
+              </button>
+
+              {/* Eliminar */}
+              <button
+                onClick={() => {
+                  setShowExerciseActionsModal(false);
+                  if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                    deleteEjercicioMutation.mutate(selectedExercise.id);
+                  }
+                }}
+                className="w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-red-50 to-rose-50 hover:from-red-100 hover:to-rose-100 border border-red-200 hover:border-red-300 transition-all duration-200 group"
+              >
+                <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                  <Trash2 className="w-4 h-4 text-white" />
+                </div>
+                <div className="flex-1 text-left">
+                  <div className="font-semibold text-red-900 text-sm">Eliminar</div>
+                  <div className="text-red-700 text-xs">Eliminar permanentemente</div>
+                </div>
+              </button>
+            </div>
           </DialogContent>
         </Dialog>
       </main>
