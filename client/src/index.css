@@ -658,6 +658,26 @@
     color: white !important;
   }
 
+  /* Estilos específicos para mobile routine cards */
+  .routine-card-mobile {
+    margin-bottom: 16px !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+  }
+
+  .routine-card-header-15 {
+    background: linear-gradient(135deg, #F59E0B 0%, #F97316 50%, #EF4444 100%) !important;
+    padding: 16px !important;
+    color: white !important;
+  }
+
+  .routine-card-header-30 {
+    background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #C084FC 100%) !important;
+    padding: 16px !important;
+    color: white !important;
+  }
+
   /* Estilos específicos para mobile exercise cards */
   .exercise-card-mobile {
     margin-bottom: 16px !important;
