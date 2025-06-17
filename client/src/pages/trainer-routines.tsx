@@ -2411,22 +2411,22 @@ export default function TrainerRoutines() {
                             </div>
                           </div>
 
-                          {/* Botones de acción estilo dieta */}
-                          <div className="grid grid-cols-3 gap-2">
+                          {/* Botones de acción compactos */}
+                          <div className="grid grid-cols-3 gap-1.5">
                             <button
                               onClick={() => handleViewExercise(ejercicio)}
-                              className="flex items-center justify-center gap-1 px-3 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:border-blue-300 hover:text-blue-700 hover:bg-blue-50 transition-all duration-200 font-medium"
+                              className="flex items-center justify-center gap-1 px-2 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-md hover:border-blue-300 hover:text-blue-700 hover:bg-blue-50 transition-all duration-200 font-medium"
                             >
-                              <Info className="w-4 h-4" />
-                              <span className="text-sm">Ver</span>
+                              <Info className="w-3 h-3" />
+                              <span className="text-xs">Ver</span>
                             </button>
                             
                             <button
                               onClick={() => handleEditExercise(ejercicio)}
-                              className="flex items-center justify-center gap-1 px-3 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 transition-all duration-200 font-medium"
+                              className="flex items-center justify-center gap-1 px-2 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-md hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 transition-all duration-200 font-medium"
                             >
-                              <Edit className="w-4 h-4" />
-                              <span className="text-sm">Editar</span>
+                              <Edit className="w-3 h-3" />
+                              <span className="text-xs">Editar</span>
                             </button>
                             
                             <button
@@ -2435,10 +2435,10 @@ export default function TrainerRoutines() {
                                   deleteEjercicioMutation.mutate(ejercicio.id);
                                 }
                               }}
-                              className="flex items-center justify-center gap-1 px-3 py-2 bg-white border-2 border-gray-200 text-gray-700 rounded-lg hover:border-red-300 hover:text-red-700 hover:bg-red-50 transition-all duration-200 font-medium"
+                              className="flex items-center justify-center gap-1 px-2 py-1.5 bg-white border border-gray-200 text-gray-700 rounded-md hover:border-red-300 hover:text-red-700 hover:bg-red-50 transition-all duration-200 font-medium"
                             >
-                              <Trash2 className="w-4 h-4" />
-                              <span className="text-sm">Borrar</span>
+                              <Trash2 className="w-3 h-3" />
+                              <span className="text-xs">Borrar</span>
                             </button>
                           </div>
 
