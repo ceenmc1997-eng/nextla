@@ -2004,46 +2004,46 @@ export default function TrainerRoutines() {
               )}
             </div>
 
-            {/* Estadísticas compactas */}
-            <div className="grid grid-cols-4 gap-1.5">
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-md p-1.5 text-center border border-white/10">
-                <div className="w-4 h-4 bg-gradient-to-br from-emerald-400 to-green-500 rounded-sm flex items-center justify-center mx-auto mb-0.5">
-                  <Activity className="h-2.5 w-2.5 text-white" />
+            {/* Estadísticas con diseño moderno estilo glassmorphism */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+              <div className="bg-gradient-to-br from-emerald-500/20 via-green-500/15 to-emerald-600/20 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-center border border-emerald-300/30 shadow-2xl hover:shadow-emerald-500/20 transition-all duration-300 hover:scale-105 hover:border-emerald-400/40">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-emerald-400 to-green-500 rounded-full sm:rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-emerald-300/50">
+                  <Activity className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
-                <div className="text-sm font-bold text-white">
+                <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
                   {ejerciciosLoading ? "..." : ejercicios.length}
                 </div>
-                <div className="text-white/70 text-xs font-medium">Ejercicios</div>
+                <div className="text-emerald-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Ejercicios</div>
               </div>
               
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-md p-1.5 text-center border border-white/10">
-                <div className="w-4 h-4 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-sm flex items-center justify-center mx-auto mb-0.5">
-                  <Target className="h-2.5 w-2.5 text-white" />
+              <div className="bg-gradient-to-br from-blue-500/20 via-cyan-500/15 to-blue-600/20 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-center border border-blue-300/30 shadow-2xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105 hover:border-blue-400/40">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-full sm:rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-blue-300/50">
+                  <Target className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
-                <div className="text-sm font-bold text-white">
+                <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
                   {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
                 </div>
-                <div className="text-white/70 text-xs font-medium">Categorías</div>
+                <div className="text-blue-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Categorías</div>
               </div>
               
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-md p-1.5 text-center border border-white/10">
-                <div className="w-4 h-4 bg-gradient-to-br from-purple-400 to-pink-500 rounded-sm flex items-center justify-center mx-auto mb-0.5">
-                  <BarChart className="h-2.5 w-2.5 text-white" />
+              <div className="bg-gradient-to-br from-purple-500/20 via-pink-500/15 to-purple-600/20 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-center border border-purple-300/30 shadow-2xl hover:shadow-purple-500/20 transition-all duration-300 hover:scale-105 hover:border-purple-400/40">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-purple-400 to-pink-500 rounded-full sm:rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-purple-300/50">
+                  <BarChart className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
-                <div className="text-sm font-bold text-white">
+                <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
                   {rutinasLoading ? "..." : rutinas.length}
                 </div>
-                <div className="text-white/70 text-xs font-medium">Rutinas</div>
+                <div className="text-purple-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Rutinas</div>
               </div>
               
-              <div className="bg-gradient-to-br from-white/15 to-white/5 backdrop-blur-sm rounded-md p-1.5 text-center border border-white/10">
-                <div className="w-4 h-4 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-sm flex items-center justify-center mx-auto mb-0.5">
-                  <Users className="h-2.5 w-2.5 text-white" />
+              <div className="bg-gradient-to-br from-orange-500/20 via-yellow-500/15 to-orange-600/20 backdrop-blur-xl rounded-2xl sm:rounded-3xl p-4 sm:p-5 text-center border border-orange-300/30 shadow-2xl hover:shadow-orange-500/20 transition-all duration-300 hover:scale-105 hover:border-orange-400/40">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-orange-400 to-yellow-500 rounded-full sm:rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-orange-300/50">
+                  <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
-                <div className="text-sm font-bold text-white">
+                <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
                   {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
                 </div>
-                <div className="text-white/70 text-xs font-medium">Usuarios</div>
+                <div className="text-orange-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Usuarios</div>
               </div>
             </div>
           </div>
