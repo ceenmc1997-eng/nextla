@@ -12,7 +12,6 @@ import { es } from "date-fns/locale";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { ExerciseModal } from "@/components/ExerciseModal";
-import { SimpleExercisePreview } from "@/components/SimpleExercisePreview";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,10 +50,7 @@ import {
   X,
   ChevronUp,
   ChevronDown,
-  GripVertical,
-  Star,
-  Eye,
-  MoreVertical
+  GripVertical
 } from "lucide-react";
 
 // Esquemas de validación
@@ -1068,7 +1064,7 @@ export default function TrainerRoutines() {
   const queryClient = useQueryClient();
 
   // Estados principales
-  const [activeTab, setActiveTab] = useState<'exercises' | 'routines' | 'create' | 'create-exercise' | 'assignments'>('exercises');
+  const [activeTab, setActiveTab] = useState<'exercises' | 'routines' | 'create' | 'assignments'>('exercises');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showCalendarDialog, setShowCalendarDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
@@ -1084,11 +1080,6 @@ export default function TrainerRoutines() {
   const [selectedExercise, setSelectedExercise] = useState<any>(null);
   const [editingExercise, setEditingExercise] = useState<any>(null);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  
-  // Estados para el modal de vista previa
-  const [previewExercise, setPreviewExercise] = useState<any>(null);
-  const [showPreviewModal, setShowPreviewModal] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<number | null>(null);
 
   // Estados del calendario
   const [selectedDay, setSelectedDay] = useState<number>(1);
@@ -1618,24 +1609,6 @@ export default function TrainerRoutines() {
   });
 
   // Funciones auxiliares para ejercicios
-  const handleViewExercise = (ejercicio: any) => {
-    console.log("Vista previa del ejercicio:", ejercicio);
-    console.log("Datos del ejercicio:", JSON.stringify(ejercicio, null, 2));
-    setPreviewExercise(ejercicio);
-    setShowPreviewModal(true);
-  };
-
-  const handleDeleteExercise = async (exerciseId: number) => {
-    if (window.confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-      try {
-        await deleteEjercicioMutation.mutateAsync(exerciseId);
-        toast({ title: "Ejercicio eliminado exitosamente" });
-      } catch (error) {
-        toast({ title: "Error al eliminar ejercicio", variant: "destructive" });
-      }
-    }
-  };
-
   const handleEditExercise = (ejercicio: Exercise) => {
     console.log("Editando ejercicio:", ejercicio);
     console.log("Video URL:", ejercicio.videoUrl);
@@ -1658,7 +1631,10 @@ export default function TrainerRoutines() {
     setActiveTab('create-exercise');
   };
 
-
+  const handleViewExercise = (ejercicio: Exercise) => {
+    setSelectedExercise(ejercicio);
+    setShowDetailModal(true);
+  };
 
   const onSubmitEjercicio = async (data: EjercicioForm) => {
     console.log("=== INICIO SUBMIT EJERCICIO ===");
@@ -2035,7 +2011,7 @@ export default function TrainerRoutines() {
                   <Activity className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {ejerciciosLoading ? "..." : (ejercicios as any[])?.length || 0}
+                  {ejerciciosLoading ? "..." : ejercicios.length}
                 </div>
                 <div className="text-emerald-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Ejercicios</div>
               </div>
@@ -2045,7 +2021,7 @@ export default function TrainerRoutines() {
                   <Target className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {ejerciciosLoading ? "..." : new Set((ejercicios as any[])?.map((e: any) => e.categoria) || []).size}
+                  {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
                 </div>
                 <div className="text-blue-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Categorías</div>
               </div>
@@ -2055,7 +2031,7 @@ export default function TrainerRoutines() {
                   <BarChart className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {rutinasLoading ? "..." : (rutinas as any[])?.length || 0}
+                  {rutinasLoading ? "..." : rutinas.length}
                 </div>
                 <div className="text-purple-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Rutinas</div>
               </div>
@@ -2065,7 +2041,7 @@ export default function TrainerRoutines() {
                   <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {asignacionesLoading ? "..." : new Set((asignaciones as any[])?.filter((a: any) => a.activa).map((a: any) => a.usuarioId) || []).size}
+                  {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
                 </div>
                 <div className="text-orange-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Usuarios</div>
               </div>
@@ -2141,7 +2117,7 @@ export default function TrainerRoutines() {
                   <div className="hidden sm:flex items-center gap-6">
                     <div className="text-center">
                       <div className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent">
-                        {(ejercicios as any[])?.length || 0}
+                        {ejercicios.length}
                       </div>
                       <div className="text-xs lg:text-sm text-slate-500 font-medium tracking-wide">
                         EJERCICIOS TOTALES
@@ -2150,7 +2126,7 @@ export default function TrainerRoutines() {
                     <div className="w-px h-12 bg-gradient-to-b from-transparent via-slate-300 to-transparent"></div>
                     <div className="text-center">
                       <div className="text-2xl lg:text-3xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-                        {new Set((ejercicios as any[])?.map((e: any) => e.categoria) || []).size}
+                        {new Set(ejercicios.map((e: any) => e.categoria)).size}
                       </div>
                       <div className="text-xs lg:text-sm text-slate-500 font-medium tracking-wide">
                         CATEGORÍAS
@@ -2164,7 +2140,7 @@ export default function TrainerRoutines() {
                   <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-4 border border-blue-100/50">
                     <div className="text-center">
                       <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                        {(ejercicios as any[])?.length || 0}
+                        {ejercicios.length}
                       </div>
                       <div className="text-xs text-slate-600 font-medium mt-1">
                         Ejercicios
@@ -2174,7 +2150,7 @@ export default function TrainerRoutines() {
                   <div className="bg-gradient-to-br from-emerald-50 to-cyan-50 rounded-2xl p-4 border border-emerald-100/50">
                     <div className="text-center">
                       <div className="text-2xl font-bold bg-gradient-to-r from-emerald-600 to-cyan-600 bg-clip-text text-transparent">
-                        {new Set((ejercicios as any[])?.map((e: any) => e.categoria) || []).size}
+                        {new Set(ejercicios.map((e: any) => e.categoria)).size}
                       </div>
                       <div className="text-xs text-slate-600 font-medium mt-1">
                         Categorías
@@ -2252,32 +2228,33 @@ export default function TrainerRoutines() {
               </div>
             </div>
 
-            {/* Lista de ejercicios rediseñada móvil */}
-            <div className="space-y-3 max-h-[calc(100vh-400px)] overflow-y-auto">
+            {/* Lista de ejercicios con diseño profesional estilo dietas */}
+            <div className="space-y-4 max-h-[calc(100vh-400px)] overflow-y-auto">
               {ejerciciosLoading ? (
-                <div className="flex flex-col items-center justify-center py-12 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl border border-blue-100/50">
+                <div className="flex flex-col items-center justify-center py-16 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl border border-blue-100/50">
                   <div className="relative">
-                    <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-200"></div>
-                    <div className="animate-spin rounded-full h-8 w-8 border-2 border-blue-600 border-t-transparent absolute top-0 left-0"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-200"></div>
+                    <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent absolute top-0 left-0 animate-pulse"></div>
                   </div>
-                  <p className="text-gray-600 mt-3 font-medium text-sm">Cargando ejercicios...</p>
+                  <p className="text-gray-600 mt-4 font-medium">Cargando ejercicios...</p>
+                  <p className="text-gray-400 text-sm mt-1">Preparando tu biblioteca personal</p>
                 </div>
               ) : filteredEjercicios.length === 0 ? (
                 <div className="bg-gradient-to-br from-white via-gray-50 to-blue-50/30 rounded-2xl border border-gray-200/50 shadow-lg">
-                  <div className="text-center py-12 px-6">
-                    <div className="w-16 h-16 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
-                      <Activity className="h-8 w-8 text-gray-400" />
+                  <div className="text-center py-16 px-8">
+                    <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                      <Activity className="h-10 w-10 text-gray-400" />
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-2">
+                    <h3 className="text-xl font-bold text-gray-900 mb-3">
                       {searchTerm || categoryFilter !== "all" 
                         ? "No se encontraron ejercicios" 
                         : "Tu biblioteca está vacía"
                       }
                     </h3>
-                    <p className="text-gray-600 mb-4 text-sm leading-relaxed">
+                    <p className="text-gray-600 mb-6 max-w-md mx-auto leading-relaxed">
                       {searchTerm || categoryFilter !== "all" 
-                        ? "Ajusta los filtros para encontrar ejercicios"
-                        : "Crea tu primer ejercicio para comenzar"
+                        ? "Prueba ajustando los filtros de búsqueda para encontrar lo que necesitas"
+                        : "Comienza creando tu primer ejercicio y construye una biblioteca personalizada para tus rutinas"
                       }
                     </p>
                     <Button 
@@ -2298,36 +2275,36 @@ export default function TrainerRoutines() {
                         });
                         setActiveTab('create-exercise');
                       }} 
-                      className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg px-6 py-2 rounded-xl text-sm font-medium"
+                      className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 px-8 py-3 rounded-xl"
                     >
-                      <Plus className="w-4 h-4 mr-2" />
+                      <Plus className="w-5 h-5 mr-2" />
                       Crear Primer Ejercicio
                     </Button>
                   </div>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-4">
                   {filteredEjercicios.map((ejercicio: Exercise, index: number) => {
                     // Función para obtener colores dinámicos basados en categoría
                     const getCategoryGradient = (categoria: string) => {
                       const categoryGradients: { [key: string]: string } = {
-                        'pecho': 'from-red-500 to-rose-600',
-                        'espalda': 'from-green-500 to-emerald-600',
-                        'hombros': 'from-orange-500 to-amber-600',
-                        'biceps': 'from-blue-500 to-indigo-600',
-                        'triceps': 'from-purple-500 to-violet-600',
-                        'cuadriceps': 'from-cyan-500 to-blue-600',
-                        'isquiotibiales': 'from-teal-500 to-green-600',
-                        'gluteos': 'from-pink-500 to-rose-600',
-                        'pantorrillas': 'from-indigo-500 to-blue-600',
-                        'abdomen': 'from-emerald-500 to-teal-600',
-                        'core': 'from-yellow-500 to-orange-600',
-                        'cardio': 'from-rose-500 to-pink-600',
-                        'antebrazos': 'from-slate-500 to-gray-600',
-                        'oblicuos': 'from-lime-500 to-green-600',
-                        'zona_lumbar': 'from-amber-500 to-orange-600'
+                        'pecho': 'from-red-500 via-pink-500 to-rose-600',
+                        'espalda': 'from-green-500 via-emerald-500 to-teal-600',
+                        'hombros': 'from-orange-500 via-amber-500 to-yellow-600',
+                        'biceps': 'from-blue-500 via-indigo-500 to-purple-600',
+                        'triceps': 'from-purple-500 via-violet-500 to-fuchsia-600',
+                        'cuadriceps': 'from-cyan-500 via-blue-500 to-indigo-600',
+                        'isquiotibiales': 'from-teal-500 via-green-500 to-emerald-600',
+                        'gluteos': 'from-pink-500 via-rose-500 to-red-600',
+                        'pantorrillas': 'from-indigo-500 via-blue-500 to-cyan-600',
+                        'abdomen': 'from-emerald-500 via-teal-500 to-cyan-600',
+                        'core': 'from-yellow-500 via-orange-500 to-red-600',
+                        'cardio': 'from-rose-500 via-pink-500 to-purple-600',
+                        'antebrazos': 'from-slate-500 via-gray-500 to-zinc-600',
+                        'oblicuos': 'from-lime-500 via-green-500 to-emerald-600',
+                        'zona_lumbar': 'from-amber-500 via-orange-500 to-red-600'
                       };
-                      return categoryGradients[categoria] || 'from-gray-500 to-slate-600';
+                      return categoryGradients[categoria] || 'from-gray-500 via-slate-500 to-zinc-600';
                     };
 
                     // Función para obtener el ícono de la categoría
@@ -2355,162 +2332,182 @@ export default function TrainerRoutines() {
                     const gradient = getCategoryGradient(ejercicio.categoria);
                     const categoryIcon = getCategoryIcon(ejercicio.categoria);
 
-                    // Calcular estadísticas del ejercicio
-                    const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
-                      rutina.ejercicios && rutina.ejercicios.some((e: any) => e.ejercicioId === ejercicio.id)
-                    );
-                    const rutinasConEjercicio = ejerciciosEnRutinas.length;
-
                     return (
                       <div
                         key={ejercicio.id}
-                        className="group bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300"
+                        className="group bg-white rounded-3xl shadow-xl border border-gray-100/50 overflow-hidden hover:shadow-2xl transition-all duration-500 transform hover:scale-[1.02] hover:-translate-y-2"
+                        style={{
+                          animationDelay: `${index * 80}ms`,
+                          animation: 'fadeInUp 0.6s ease-out forwards'
+                        }}
                       >
-                        {/* Nuevo diseño limpio inspirado en el ejemplo */}
-                        <div className="p-4">
-                          <div className="flex items-center justify-between mb-3">
-                            {/* Menú de opciones con 3 puntos */}
-                            <div className="relative">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setActiveDropdown(activeDropdown === ejercicio.id ? null : ejercicio.id);
-                                }}
-                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                              >
-                                <MoreVertical className="w-4 h-4 text-gray-500" />
-                              </button>
-                              
-                              {/* Dropdown menu */}
-                              {activeDropdown === ejercicio.id && (
-                                <div className="absolute top-full left-0 mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-200 z-10">
-                                  <div className="py-2">
-                                    <button
-                                      onClick={() => {
-                                        handleViewExercise(ejercicio);
-                                        setActiveDropdown(null);
-                                      }}
-                                      className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
-                                    >
-                                      <Eye className="w-4 h-4" />
-                                      Vista Previa
-                                    </button>
-                                    <button
-                                      onClick={() => {
-                                        handleEditExercise(ejercicio);
-                                        setActiveDropdown(null);
-                                      }}
-                                      className="w-full px-4 py-2 text-left text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2"
-                                    >
-                                      <Edit className="w-4 h-4" />
-                                      Editar
-                                    </button>
-                                    <button
-                                      onClick={() => {
-                                        handleDeleteExercise(ejercicio.id);
-                                        setActiveDropdown(null);
-                                      }}
-                                      className="w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                      Eliminar
-                                    </button>
-                                  </div>
-                                </div>
-                              )}
-                            </div>
+                        {/* Header principal con diseño gym moderno */}
+                        <div className={`bg-gradient-to-br ${gradient} p-6 text-white relative overflow-hidden min-h-[140px]`}>
+                          {/* Efectos de fondo profesionales */}
+                          <div className="absolute inset-0">
+                            <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-white/15 to-transparent rounded-full blur-3xl transform translate-x-12 -translate-y-12"></div>
+                            <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-white/10 to-transparent rounded-full blur-2xl transform -translate-x-8 translate-y-8"></div>
+                            <div className="absolute top-1/2 left-1/2 w-24 h-24 bg-white/5 rounded-full blur-xl transform -translate-x-1/2 -translate-y-1/2"></div>
                             
-                            {/* Ícono de ejercicio en lugar del emoji */}
-                            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
-                              <Dumbbell className="w-6 h-6 text-blue-600" />
-                            </div>
-                          </div>
-                          
-                          {/* Título del ejercicio */}
-                          <h3 className="font-bold text-lg text-gray-900 mb-1 line-clamp-1">
-                            {ejercicio.nombre}
-                          </h3>
-                          
-                          {/* Categoría */}
-                          <p className="text-sm text-gray-600 capitalize mb-2">
-                            {ejercicio.categoria.replace('_', ' ')}
-                          </p>
-                          
-                          {/* Dificultad */}
-                          <div className="flex items-center gap-2">
-                            <div className={`w-2 h-2 rounded-full ${
-                              ejercicio.nivelDificultad === 'principiante' ? 'bg-green-500' :
-                              ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-500' : 'bg-red-500'
-                            }`}></div>
-                            <span className="text-xs text-gray-500 capitalize">
-                              {ejercicio.nivelDificultad}
-                            </span>
-                            {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
-                              <>
-                                <span className="text-gray-300">•</span>
-                                <div className="flex items-center gap-1">
-                                  {ejercicio.videoUrl && <Video className="w-3 h-3 text-purple-500" />}
-                                  {ejercicio.imagenUrl && <ImageIcon className="w-3 h-3 text-blue-500" />}
-                                </div>
-                              </>
-                            )}
-                          </div>
-                        </div>
-                                </div>
-                                <div className="text-xs text-gray-600 font-bold uppercase tracking-wide">Usos/Mes</div>
-                              </div>
+                            {/* Patrón de puntos */}
+                            <div className="absolute top-4 right-4 grid grid-cols-3 gap-1 opacity-20">
+                              {Array.from({length: 9}).map((_, i) => (
+                                <div key={i} className="w-1.5 h-1.5 bg-white rounded-full"></div>
+                              ))}
                             </div>
                           </div>
 
-                          {/* Botones de acción premium profesionales */}
-                          <div className="space-y-3">
-                            {/* Botón principal de vista previa */}
+                          <div className="relative z-10 h-full flex flex-col">
+                            {/* Categoría y emoji */}
+                            <div className="flex items-center justify-between mb-4">
+                              <div className="flex items-center gap-3">
+                                <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/30 shadow-lg">
+                                  <span className="text-2xl">{categoryIcon}</span>
+                                </div>
+                                <div className="bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/30">
+                                  <span className="text-sm font-bold text-white/95 uppercase tracking-wider">
+                                    {ejercicio.categoria.replace('_', ' ')}
+                                  </span>
+                                </div>
+                              </div>
+                              
+                              {/* Indicadores multimedia */}
+                              <div className="flex items-center gap-2">
+                                {ejercicio.videoUrl && (
+                                  <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center border border-white/30">
+                                    <Video className="w-4 h-4 text-white" />
+                                  </div>
+                                )}
+                                {ejercicio.imagenUrl && (
+                                  <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center border border-white/30">
+                                    <ImageIcon className="w-4 h-4 text-white" />
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* Nombre del ejercicio */}
+                            <div className="flex-1 flex flex-col justify-center">
+                              <h3 className="text-xl font-black text-white leading-tight mb-2 group-hover:scale-105 transition-transform duration-300">
+                                {ejercicio.nombre}
+                              </h3>
+                              <p className="text-white/85 text-sm leading-relaxed line-clamp-2 font-medium">
+                                {ejercicio.descripcion || "Ejercicio especializado para entrenamiento profesional"}
+                              </p>
+                            </div>
+
+                            {/* Badge de dificultad */}
+                            <div className="mt-4">
+                              <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1.5 rounded-full border border-white/30">
+                                <div className={`w-2.5 h-2.5 rounded-full ${
+                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-400' :
+                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-400' : 'bg-red-400'
+                                }`}></div>
+                                <span className="text-xs font-bold text-white uppercase tracking-wider">
+                                  {ejercicio.nivelDificultad}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Panel de estadísticas estilo gym */}
+                        <div className="p-4 bg-gradient-to-b from-gray-50 to-white">
+                          <div className="bg-white rounded-2xl shadow-lg border border-gray-200/50 p-4 mb-4">
+                            <div className="grid grid-cols-4 gap-4">
+                              {(() => {
+                                // Calcular estadísticas reales del ejercicio
+                                const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
+                                  rutina.ejercicios && rutina.ejercicios.some((e: any) => e.ejercicioId === ejercicio.id)
+                                );
+                                
+                                const rutinasConEjercicio = ejerciciosEnRutinas.length;
+                                const totalRutinas = (rutinas as Routine[]).length;
+                                const popularidad = totalRutinas > 0 ? Math.round((rutinasConEjercicio / totalRutinas) * 100) : 0;
+                                
+                                const vecesUsado = ejerciciosEnRutinas.reduce((acc, rutina) => {
+                                  return acc + (rutina.ejercicios?.filter((e: any) => e.ejercicioId === ejercicio.id).length || 0);
+                                }, 0);
+                                
+                                const getDifficultyLevel = (nivel: string) => {
+                                  switch (nivel) {
+                                    case 'principiante': return 1;
+                                    case 'intermedio': return 2;
+                                    case 'avanzado': return 3;
+                                    default: return 1;
+                                  }
+                                };
+
+                                const dificultadNumerica = getDifficultyLevel(ejercicio.nivelDificultad);
+
+                                return (
+                                  <>
+                                    <div className="text-center group/stat">
+                                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-lg group-hover/stat:scale-110 transition-transform duration-300">
+                                        <Dumbbell className="w-5 h-5 text-white" />
+                                      </div>
+                                      <div className="text-lg font-black text-gray-900">{rutinasConEjercicio}</div>
+                                      <div className="text-xs text-gray-600 font-bold uppercase tracking-wider">Rutinas</div>
+                                    </div>
+                                    
+                                    <div className="text-center group/stat">
+                                      <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-lg group-hover/stat:scale-110 transition-transform duration-300">
+                                        <Activity className="w-5 h-5 text-white" />
+                                      </div>
+                                      <div className="text-lg font-black text-gray-900">{vecesUsado}</div>
+                                      <div className="text-xs text-gray-600 font-bold uppercase tracking-wider">Uso</div>
+                                    </div>
+                                    
+                                    <div className="text-center group/stat">
+                                      <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-lg group-hover/stat:scale-110 transition-transform duration-300">
+                                        <Target className="w-5 h-5 text-white" />
+                                      </div>
+                                      <div className="text-lg font-black text-gray-900">{dificultadNumerica}/3</div>
+                                      <div className="text-xs text-gray-600 font-bold uppercase tracking-wider">Nivel</div>
+                                    </div>
+                                    
+                                    <div className="text-center group/stat">
+                                      <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center mx-auto mb-2 shadow-lg group-hover/stat:scale-110 transition-transform duration-300">
+                                        <TrendingUp className="w-5 h-5 text-white" />
+                                      </div>
+                                      <div className="text-lg font-black text-gray-900">{popularidad}%</div>
+                                      <div className="text-xs text-gray-600 font-bold uppercase tracking-wider">Popular</div>
+                                    </div>
+                                  </>
+                                );
+                              })()}
+                            </div>
+                          </div>
+
+                          {/* Botones de acción estilo gym profesional */}
+                          <div className="grid grid-cols-3 gap-3">
                             <button
                               onClick={() => handleViewExercise(ejercicio)}
-                              className="w-full group relative overflow-hidden bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:via-indigo-700 hover:to-purple-700 text-white rounded-2xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl active:scale-95"
+                              className="group/btn flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-br from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 active:scale-95"
                             >
-                              <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-                              <div className="relative flex items-center justify-center gap-3 py-4 px-6">
-                                <div className="w-8 h-8 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                                  <Eye className="w-5 h-5 text-white" />
-                                </div>
-                                <span className="font-bold text-lg tracking-wide">Vista Previa</span>
-                                <div className="w-2 h-2 bg-white/60 rounded-full animate-pulse"></div>
-                              </div>
+                              <Info className="w-4 h-4 group-hover/btn:rotate-12 transition-transform duration-300" />
+                              <span>Ver</span>
                             </button>
                             
-                            {/* Botones de acción secundarios */}
-                            <div className="grid grid-cols-2 gap-3">
-                              <button
-                                onClick={() => handleEditExercise(ejercicio)}
-                                className="group relative overflow-hidden bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl active:scale-95"
-                              >
-                                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
-                                <div className="relative flex items-center justify-center gap-2 py-3 px-4">
-                                  <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                                    <Edit className="w-4 h-4 text-white" />
-                                  </div>
-                                  <span className="font-bold text-sm tracking-wide">Editar</span>
-                                </div>
-                              </button>
-                              
-                              <button
-                                onClick={() => {
-                                  if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
-                                    deleteEjercicioMutation.mutate(ejercicio.id);
-                                  }
-                                }}
-                                className="group relative overflow-hidden bg-gradient-to-r from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl active:scale-95"
-                              >
-                                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-500"></div>
-                                <div className="relative flex items-center justify-center gap-2 py-3 px-4">
-                                  <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                                    <Trash2 className="w-4 h-4 text-white" />
-                                  </div>
-                                  <span className="font-bold text-sm tracking-wide">Borrar</span>
-                                </div>
-                              </button>
-                            </div>
+                            <button
+                              onClick={() => handleEditExercise(ejercicio)}
+                              className="group/btn flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 active:scale-95"
+                            >
+                              <Edit className="w-4 h-4 group-hover/btn:rotate-12 transition-transform duration-300" />
+                              <span>Editar</span>
+                            </button>
+                            
+                            <button
+                              onClick={() => {
+                                if (confirm("¿Estás seguro de que quieres eliminar este ejercicio?")) {
+                                  deleteEjercicioMutation.mutate(ejercicio.id);
+                                }
+                              }}
+                              className="group/btn flex items-center justify-center gap-2 px-4 py-3 bg-gradient-to-br from-red-500 to-rose-600 hover:from-red-600 hover:to-rose-700 text-white rounded-xl font-bold text-sm shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 active:scale-95"
+                            >
+                              <Trash2 className="w-4 h-4 group-hover/btn:rotate-12 transition-transform duration-300" />
+                              <span>Borrar</span>
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -3126,7 +3123,7 @@ export default function TrainerRoutines() {
                                         {ejercicioForm.watch('mediaType') === 'video' ? 'Video seleccionado' : 'Imagen seleccionada'}
                                       </h5>
                                       <p className="text-xs text-green-700">
-                                        {ejercicioForm.watch('mediaFile')?.name || 'Archivo'} ({ejercicioForm.watch('mediaFile')?.size ? (ejercicioForm.watch('mediaFile')!.size / 1024 / 1024).toFixed(1) : '0'} MB)
+                                        {ejercicioForm.watch('mediaFile')?.name} ({(ejercicioForm.watch('mediaFile')?.size / 1024 / 1024).toFixed(1)} MB)
                                       </p>
                                     </div>
                                   </div>
@@ -3152,13 +3149,13 @@ export default function TrainerRoutines() {
                               <div className="p-4">
                                 {ejercicioForm.watch('mediaType') === 'video' ? (
                                   <video 
-                                    src={ejercicioForm.watch('videoUrl') || ''} 
+                                    src={ejercicioForm.watch('videoUrl')} 
                                     controls 
                                     className="w-full h-48 object-cover rounded-lg"
                                   />
                                 ) : (
                                   <img 
-                                    src={ejercicioForm.watch('imagenUrl') || ''} 
+                                    src={ejercicioForm.watch('imagenUrl')} 
                                     alt="Vista previa" 
                                     className="w-full h-48 object-cover rounded-lg"
                                   />
@@ -4559,16 +4556,6 @@ export default function TrainerRoutines() {
       </main>
 
       <TrainerBottomNavigation currentPath="/trainer/routines" />
-
-      {/* Modal de vista previa de ejercicios */}
-      <SimpleExercisePreview
-        exercise={previewExercise}
-        isOpen={showPreviewModal}
-        onClose={() => {
-          setShowPreviewModal(false);
-          setPreviewExercise(null);
-        }}
-      />
     </div>
   );
 }
