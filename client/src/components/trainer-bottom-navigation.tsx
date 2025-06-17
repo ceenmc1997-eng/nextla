@@ -13,7 +13,7 @@ export default function TrainerBottomNavigation({ currentPath }: TrainerBottomNa
   const navItems = [
     { icon: Home, label: "Inicio", path: "/trainer" },
     { icon: Users, label: "Clientes", path: "/trainer/users" },
-    { icon: Dumbbell, label: "Ejercicios", path: "/trainer/routines" },
+    { icon: Dumbbell, label: "Ejercicios", path: "/trainer/exercises" },
     { icon: Apple, label: "Dietas", path: "/trainer/nutrition-plans" },
     { icon: BarChart3, label: "Progreso", path: "/trainer/progress" }
   ];
