@@ -2356,7 +2356,7 @@ export default function TrainerRoutines() {
                         {/* Header premium con imagen/video y overlay negro transparente */}
                         <div className="relative">
                           {ejercicio.imagenUrl || ejercicio.videoUrl ? (
-                            <div className="relative h-36 overflow-hidden">
+                            <div className="relative h-20 overflow-hidden">
                               {ejercicio.imagenUrl && (
                                 <img
                                   src={ejercicio.imagenUrl}
@@ -2440,7 +2440,7 @@ export default function TrainerRoutines() {
                             </div>
                           ) : (
                             // Sin imagen - gradiente premium mejorado
-                            <div className={`bg-gradient-to-br ${gradient} h-36 p-4 text-white relative overflow-hidden`}>
+                            <div className={`bg-gradient-to-br ${gradient} h-20 p-3 text-white relative overflow-hidden`}>
                               {/* Efectos decorativos premium */}
                               <div className="absolute inset-0">
                                 <div className="absolute top-4 right-4 w-20 h-20 bg-white/5 rounded-full blur-2xl"></div>
