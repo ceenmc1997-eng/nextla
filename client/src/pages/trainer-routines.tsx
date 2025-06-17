@@ -4443,41 +4443,41 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
 
-        {/* Modal de opciones de ejercicio - Pequeño como newsletter popup */}
+        {/* Modal de opciones de ejercicio - Pequeño y centrado como alert */}
         <Dialog open={showExerciseActionsModal} onOpenChange={setShowExerciseActionsModal}>
-          <DialogContent className="w-72 max-w-[18rem] h-auto p-0 gap-0 bg-black/95 backdrop-blur-md rounded-xl shadow-2xl border border-gray-800 sm:max-w-sm">
+          <DialogContent className="w-80 max-w-80 p-0 gap-0 bg-black/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-800 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] fixed left-[50%] top-[50%] z-50 translate-x-[-50%] translate-y-[-50%]">
             {/* Header minimalista */}
-            <div className="px-4 py-3 border-b border-gray-800">
+            <div className="px-5 py-4 border-b border-gray-800">
               <div className="flex items-center justify-between">
-                <h3 className="text-white font-semibold text-base">
+                <h3 className="text-white font-semibold text-lg">
                   Opciones
                 </h3>
                 <button
                   onClick={() => setShowExerciseActionsModal(false)}
-                  className="w-5 h-5 text-gray-400 hover:text-white transition-colors"
+                  className="w-6 h-6 text-gray-400 hover:text-white transition-colors"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Opciones del modal con botones lado a lado más compactos */}
-            <div className="p-4">
-              <div className="flex gap-3">
+            {/* Opciones del modal con botones lado a lado */}
+            <div className="p-5">
+              <div className="flex gap-4">
                 {/* Editar */}
                 <button
                   onClick={() => {
                     setShowExerciseActionsModal(false);
                     handleEditExercise(selectedExercise);
                   }}
-                  className="flex-1 flex flex-col items-center gap-2 p-3 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/50 hover:border-blue-500 transition-all duration-200 group"
+                  className="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-600/50 hover:border-blue-500 transition-all duration-200 group"
                 >
-                  <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors">
-                    <Edit className="w-4 h-4 text-white" />
+                  <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors">
+                    <Edit className="w-6 h-6 text-white" />
                   </div>
                   <div className="text-center">
-                    <div className="font-medium text-white text-xs">Editar</div>
-                    <div className="text-gray-400 text-xs">Modificar</div>
+                    <div className="font-semibold text-white text-sm">Editar</div>
+                    <div className="text-gray-400 text-xs">Modificar ejercicio</div>
                   </div>
                 </button>
 
@@ -4489,14 +4489,14 @@ export default function TrainerRoutines() {
                       deleteEjercicioMutation.mutate(selectedExercise.id);
                     }
                   }}
-                  className="flex-1 flex flex-col items-center gap-2 p-3 rounded-lg bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-500 transition-all duration-200 group"
+                  className="flex-1 flex flex-col items-center gap-3 p-4 rounded-xl bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 hover:border-red-500 transition-all duration-200 group"
                 >
-                  <div className="w-8 h-8 bg-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors">
-                    <Trash2 className="w-4 h-4 text-white" />
+                  <div className="w-12 h-12 bg-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors">
+                    <Trash2 className="w-6 h-6 text-white" />
                   </div>
                   <div className="text-center">
-                    <div className="font-medium text-white text-xs">Eliminar</div>
-                    <div className="text-gray-400 text-xs">Borrar</div>
+                    <div className="font-semibold text-white text-sm">Eliminar</div>
+                    <div className="text-gray-400 text-xs">Eliminar permanentemente</div>
                   </div>
                 </button>
               </div>
