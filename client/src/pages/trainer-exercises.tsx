@@ -36,18 +36,20 @@ import {
 const exerciseSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
   descripcion: z.string().min(1, "La descripción es requerida"),
-  grupoMuscular: z.string().min(1, "El grupo muscular es requerido"),
-  equipamiento: z.string().min(1, "El equipamiento es requerido"),
-  dificultad: z.enum(["principiante", "intermedio", "avanzado"]),
+  categoria: z.string().min(1, "La categoría es requerida"),
+  equipoNecesario: z.array(z.string()).default([]),
+  nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"]),
   instrucciones: z.string().min(1, "Las instrucciones son requeridas"),
   videoUrl: z.string().optional(),
   imagenUrl: z.string().optional(),
+  tipoEjercicio: z.string().default("fuerza"),
 });
 
 type Exercise = z.infer<typeof exerciseSchema> & {
   id: number;
   creadoPor: number;
   createdAt: string;
+  activo: boolean;
 };
 
 export default function TrainerExercises() {
