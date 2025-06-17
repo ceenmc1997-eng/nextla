@@ -1735,47 +1735,8 @@ function ProfessionalAssignmentModal({
                             </div>
                           </div>
 
-                          {/* Botones de acción rápida */}
-                          <div className="mt-3 flex items-center gap-2">
-                            <button
-                              onClick={async (e) => {
-                                e.stopPropagation();
-                                try {
-                                  const response = await fetch(`/api/dietas/extender/${asignacion.id}`, {
-                                    method: "POST",
-                                    headers: {
-                                      "Content-Type": "application/json",
-                                    },
-                                    credentials: "include",
-                                    body: JSON.stringify({ diasExtension: 15 })
-                                  });
-
-                                  if (!response.ok) {
-                                    throw new Error(`Error ${response.status}: ${response.statusText}`);
-                                  }
-
-                                  const result = await response.json();
-                                  
-                                  // Refrescar los datos
-                                  queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
-                                  
-                                  toast({
-                                    title: "✅ Asignación extendida",
-                                    description: `Plan extendido por 15 días adicionales para ${usuario.nombre}`
-                                  });
-                                } catch (error) {
-                                  console.error("Error extendiendo asignación:", error);
-                                  toast({
-                                    title: "❌ Error",
-                                    description: "No se pudo extender la asignación",
-                                    variant: "destructive"
-                                  });
-                                }
-                              }}
-                              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium py-1.5 px-2 rounded-lg transition-colors"
-                            >
-                              🔄 Extender (+15 días)
-                            </button>
+                          {/* Botón de acción para modificar fechas */}
+                          <div className="mt-3">
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1796,7 +1757,7 @@ function ProfessionalAssignmentModal({
                                   }
                                 }
                               }}
-                              className="flex-1 bg-purple-500 hover:bg-purple-600 text-white text-xs font-medium py-1.5 px-2 rounded-lg transition-colors"
+                              className="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium py-2 px-3 rounded-lg transition-colors"
                             >
                               📝 Modificar fechas
                             </button>
@@ -2330,18 +2291,8 @@ export default function TrainerNutrition() {
       
       // Refrescar los datos
       queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
-      
-      toast({
-        title: "✅ Fechas actualizadas",
-        description: `Fechas de asignación actualizadas para ${nombreUsuario}`
-      });
     } catch (error) {
       console.error("Error actualizando fechas:", error);
-      toast({
-        title: "❌ Error",
-        description: "No se pudieron actualizar las fechas",
-        variant: "destructive"
-      });
     }
   };
 
