@@ -82,8 +82,10 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
       const currentDate = new Date(startDate);
       currentDate.setDate(startDate.getDate() + i);
       
-      // Calcular día de la semana para el plan base (1-7)
-      const dayOfWeek = ((i % 7) + 1);
+      // Obtener el día real de la semana de la fecha (0=domingo, 1=lunes, ..., 6=sábado)
+      const realDayOfWeek = currentDate.getDay();
+      // Convertir a nuestro sistema (1=lunes, 2=martes, ..., 7=domingo)
+      const dayOfWeek = realDayOfWeek === 0 ? 7 : realDayOfWeek;
       const dayComidas = comidas.filter((c: any) => c.dia === dayOfWeek);
       
       days.push({
