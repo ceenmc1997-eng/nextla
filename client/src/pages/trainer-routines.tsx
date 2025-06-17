@@ -2804,6 +2804,23 @@ export default function TrainerRoutines() {
                       <div className="border-b border-gray-100 pb-4">
                         <h4 className="text-lg font-semibold text-gray-900 mb-1">Contenido Multimedia</h4>
                         <p className="text-sm text-gray-600">Agrega imágenes o videos demostrativos (opcional)</p>
+                        
+                        {/* Alerta sobre duración de videos */}
+                        <div className="mt-3 bg-amber-50 border border-amber-200 rounded-lg p-3">
+                          <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0">
+                              <span className="text-white text-xs font-bold">!</span>
+                            </div>
+                            <div>
+                              <p className="text-sm font-medium text-amber-800">
+                                ⚠️ Los videos deben durar máximo 40 segundos
+                              </p>
+                              <p className="text-xs text-amber-700 mt-1">
+                                Videos más largos pueden afectar el rendimiento de la aplicación
+                              </p>
+                            </div>
+                          </div>
+                        </div>
                       </div>
 
                       <div className="space-y-4">
