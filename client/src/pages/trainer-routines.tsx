@@ -2305,14 +2305,14 @@ export default function TrainerRoutines() {
                     return (
                       <div
                         key={ejercicio.id}
-                        className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02]"
+                        className="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden hover:shadow-lg transition-all duration-300 transform hover:scale-[1.01]"
                         style={{
                           animationDelay: `${index * 50}ms`,
                           animation: 'fadeInUp 0.4s ease-out forwards'
                         }}
                       >
                         {/* Header principal con gradiente estilo card de dieta */}
-                        <div className={`bg-gradient-to-br ${getExerciseHeaderGradient(index)} p-6 text-white relative overflow-hidden`}>
+                        <div className={`bg-gradient-to-br ${getExerciseHeaderGradient(index)} p-4 text-white relative overflow-hidden`}>
                           {/* Efectos de fondo avanzados */}
                           <div className="absolute inset-0">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-white/20 to-transparent rounded-full blur-3xl transform translate-x-8 -translate-y-8"></div>
@@ -2332,10 +2332,10 @@ export default function TrainerRoutines() {
                                     {ejercicio.categoria}
                                   </span>
                                 </div>
-                                <h3 className="text-xl font-bold text-white leading-tight mb-1 truncate">
+                                <h3 className="text-lg font-bold text-white leading-tight mb-1 line-clamp-1">
                                   {ejercicio.nombre}
                                 </h3>
-                                <p className="text-white/80 text-sm leading-relaxed truncate">
+                                <p className="text-white/80 text-xs leading-relaxed line-clamp-2">
                                   {ejercicio.descripcion || "Ejercicio especializado para entrenamiento"}
                                 </p>
                               </div>
@@ -2346,10 +2346,10 @@ export default function TrainerRoutines() {
                         </div>
 
                         {/* Contenido inferior */}
-                        <div className="p-4">
-                          {/* Estadísticas de uso del ejercicio con estilo moderno */}
-                          <div className="mb-4">
-                            <div className="grid grid-cols-4 gap-2">
+                        <div className="p-3">
+                          {/* Estadísticas de uso del ejercicio compactas */}
+                          <div className="mb-3">
+                            <div className="grid grid-cols-4 gap-1.5">
                               {(() => {
                                 // Calcular estadísticas reales del ejercicio
                                 const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
@@ -2378,32 +2378,32 @@ export default function TrainerRoutines() {
                                 return (
                                   <>
                                     <div className="text-center">
-                                      <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-lg">
-                                        <Dumbbell className="w-4 h-4 text-white" />
+                                      <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
+                                        <Dumbbell className="w-3 h-3 text-white" />
                                       </div>
-                                      <div className="text-lg font-bold text-gray-800">{rutinasConEjercicio}</div>
+                                      <div className="text-sm font-bold text-gray-800">{rutinasConEjercicio}</div>
                                       <div className="text-xs text-gray-600 font-medium">Rutinas</div>
                                     </div>
                                     <div className="text-center">
-                                      <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-lg">
-                                        <TrendingUp className="w-4 h-4 text-white" />
+                                      <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
+                                        <TrendingUp className="w-3 h-3 text-white" />
                                       </div>
-                                      <div className="text-lg font-bold text-gray-800">{popularidad}%</div>
+                                      <div className="text-sm font-bold text-gray-800">{popularidad}%</div>
                                       <div className="text-xs text-gray-600 font-medium">Popular</div>
                                     </div>
                                     <div className="text-center">
-                                      <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-lg">
-                                        <BarChart className="w-4 h-4 text-white" />
+                                      <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
+                                        <BarChart className="w-3 h-3 text-white" />
                                       </div>
-                                      <div className="text-lg font-bold text-gray-800">{vecesUsado}</div>
+                                      <div className="text-sm font-bold text-gray-800">{vecesUsado}</div>
                                       <div className="text-xs text-gray-600 font-medium">Veces</div>
                                     </div>
                                     <div className="text-center">
-                                      <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-lg">
-                                        <Clock className="w-4 h-4 text-white" />
+                                      <div className="w-6 h-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center mx-auto mb-1 shadow-md">
+                                        <Clock className="w-3 h-3 text-white" />
                                       </div>
-                                      <div className="text-lg font-bold text-gray-800">{Math.round(tiempoPromedio)}</div>
-                                      <div className="text-xs text-gray-600 font-medium">Min</div>
+                                      <div className="text-sm font-bold text-gray-800">{Math.round(tiempoPromedio)}</div>
+                                      <div className="text-xs text-gray-600 font-medium">Dificultad</div>
                                     </div>
                                   </>
                                 );
