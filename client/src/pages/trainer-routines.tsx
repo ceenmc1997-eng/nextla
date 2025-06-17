@@ -3198,10 +3198,9 @@ export default function TrainerRoutines() {
 
                     {/* Botones de acción profesionales */}
                     <div className="pt-8 border-t border-gray-200">
-                      <div className="flex gap-4">
-                        <Button
+                      <div className="grid grid-cols-2 gap-4">
+                        <button
                           type="button"
-                          variant="outline"
                           disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
                           onClick={() => {
                             console.log("Cancelando/Limpiando formulario de ejercicio...");
@@ -3231,38 +3230,46 @@ export default function TrainerRoutines() {
                               setActiveTab('exercises');
                             }
                           }}
-                          className="flex-1 h-14 border-2 border-gray-300 hover:border-gray-400 hover:bg-gray-50 bg-white rounded-xl font-semibold text-gray-700 shadow-sm hover:shadow-md transition-all duration-300 transform hover:scale-[1.02]"
+                          className="flex flex-col items-center gap-3 p-6 rounded-xl bg-gray-50 hover:bg-gray-100 border-2 border-gray-200 hover:border-gray-300 transition-all duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <X className="w-5 h-5 mr-2" />
-                          {editingExercise ? "Cancelar" : "Limpiar"}
-                        </Button>
+                          <div className="w-12 h-12 bg-gray-500 rounded-lg flex items-center justify-center group-hover:bg-gray-600 transition-colors">
+                            <X className="w-6 h-6 text-white" />
+                          </div>
+                          <div className="text-center">
+                            <div className="font-semibold text-gray-900 text-sm">{editingExercise ? "Cancelar" : "Limpiar"}</div>
+                            <div className="text-gray-700 text-xs">{editingExercise ? "Volver atrás" : "Borrar todo"}</div>
+                          </div>
+                        </button>
                         
-                        <Button
+                        <button
                           type="submit"
                           disabled={createEjercicioMutation.isPending || updateEjercicioMutation.isPending}
-                          className="flex-1 h-14 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] rounded-xl font-semibold text-lg text-white border-0"
+                          className="flex flex-col items-center gap-3 p-6 rounded-xl bg-green-50 hover:bg-green-100 border-2 border-green-200 hover:border-green-300 transition-all duration-200 group disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {(createEjercicioMutation.isPending || updateEjercicioMutation.isPending) ? (
-                            <div className="flex items-center gap-3">
-                              <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
-                              <span>{editingExercise ? "Actualizando..." : "Creando..."}</span>
-                            </div>
-                          ) : (
-                            <>
-                              {editingExercise ? (
-                                <>
-                                  <Edit className="w-5 h-5 mr-2" />
-                                  <span>Actualizar Ejercicio</span>
-                                </>
+                          <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center group-hover:bg-green-600 transition-colors">
+                            {(createEjercicioMutation.isPending || updateEjercicioMutation.isPending) ? (
+                              <div className="animate-spin rounded-full h-6 w-6 border-2 border-white/30 border-t-white"></div>
+                            ) : editingExercise ? (
+                              <Edit className="w-6 h-6 text-white" />
+                            ) : (
+                              <Plus className="w-6 h-6 text-white" />
+                            )}
+                          </div>
+                          <div className="text-center">
+                            <div className="font-semibold text-green-900 text-sm">
+                              {(createEjercicioMutation.isPending || updateEjercicioMutation.isPending) ? (
+                                editingExercise ? "Actualizando..." : "Creando..."
+                              ) : editingExercise ? (
+                                "Actualizar"
                               ) : (
-                                <>
-                                  <Plus className="w-5 h-5 mr-2" />
-                                  <span>Crear Ejercicio</span>
-                                </>
+                                "Crear Ejercicio"
                               )}
-                            </>
-                          )}
-                        </Button>
+                            </div>
+                            <div className="text-green-700 text-xs">
+                              {editingExercise ? "Guardar cambios" : "Nuevo ejercicio"}
+                            </div>
+                          </div>
+                        </button>
                       </div>
                     </div>
                   </form>
