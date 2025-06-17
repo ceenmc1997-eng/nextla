@@ -1638,8 +1638,8 @@ function ProfessionalAssignmentModal({
         </div>
       </div>
 
-      {/* Contenido principal con scroll mejorado */}
-      <div className="flex-1 overflow-y-auto p-3 sm:p-4 min-h-0 mobile-scroll" style={{
+      {/* Contenido principal con scroll mejorado y padding bottom para móvil */}
+      <div className="flex-1 overflow-y-auto p-3 sm:p-4 pb-24 sm:pb-4 min-h-0 mobile-scroll" style={{
         WebkitOverflowScrolling: 'touch',
         overscrollBehavior: 'contain',
         touchAction: 'pan-y',
