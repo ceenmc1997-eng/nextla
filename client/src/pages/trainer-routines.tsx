@@ -2356,7 +2356,7 @@ export default function TrainerRoutines() {
                                 <div className="absolute bottom-0 left-0 w-6 h-6 bg-white/5 rounded-full blur-lg transform -translate-x-1 translate-y-1"></div>
                               </div>
                               
-                              <div className="relative z-10 grid grid-cols-4 gap-1">
+                              <div className="relative z-10 flex items-center justify-between px-1">
                                 {(() => {
                                   // Calcular estadísticas reales del ejercicio
                                   const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
@@ -2393,6 +2393,10 @@ export default function TrainerRoutines() {
                                         <div className="text-sm font-bold text-white drop-shadow-sm">{rutinasConEjercicio}</div>
                                         <div className="text-xs text-white/90 font-medium">Rutinas</div>
                                       </div>
+                                      
+                                      {/* Divisor vertical */}
+                                      <div className="w-px h-10 bg-white/30 mx-1"></div>
+                                      
                                       <div className="text-center">
                                         <div className="w-5 h-5 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center mx-auto mb-1 shadow-md border border-white/30">
                                           <Activity className="w-2.5 h-2.5 text-white" />
@@ -2400,6 +2404,10 @@ export default function TrainerRoutines() {
                                         <div className="text-sm font-bold text-white drop-shadow-sm">{vecesUsado}</div>
                                         <div className="text-xs text-white/90 font-medium">Uso</div>
                                       </div>
+                                      
+                                      {/* Divisor vertical */}
+                                      <div className="w-px h-10 bg-white/30 mx-1"></div>
+                                      
                                       <div className="text-center">
                                         <div className="w-5 h-5 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center mx-auto mb-1 shadow-md border border-white/30">
                                           <Target className="w-2.5 h-2.5 text-white" />
@@ -2407,6 +2415,10 @@ export default function TrainerRoutines() {
                                         <div className="text-sm font-bold text-white drop-shadow-sm">{dificultadNumerica}/3</div>
                                         <div className="text-xs text-white/90 font-medium">Dificultad</div>
                                       </div>
+                                      
+                                      {/* Divisor vertical */}
+                                      <div className="w-px h-10 bg-white/30 mx-1"></div>
+                                      
                                       <div className="text-center">
                                         <div className="w-5 h-5 bg-white/25 backdrop-blur-sm rounded-lg flex items-center justify-center mx-auto mb-1 shadow-md border border-white/30">
                                           <TrendingUp className="w-2.5 h-2.5 text-white" />
@@ -2421,11 +2433,11 @@ export default function TrainerRoutines() {
                             </div>
                           </div>
 
-                          {/* Botones de acción compactos */}
+                          {/* Botones de acción compactos con fondo del header */}
                           <div className="grid grid-cols-3 gap-1">
                             <button
                               onClick={() => handleViewExercise(ejercicio)}
-                              className="flex items-center justify-center gap-0.5 px-1.5 py-1 bg-white border border-gray-200 text-gray-700 rounded-md hover:border-blue-300 hover:text-blue-700 hover:bg-blue-50 transition-all duration-200 font-medium"
+                              className={`flex items-center justify-center gap-0.5 px-1.5 py-1 bg-gradient-to-br ${getExerciseHeaderGradient(index)} border border-white/30 text-white rounded-md hover:scale-105 transition-all duration-200 font-medium shadow-md hover:shadow-lg`}
                             >
                               <Info className="w-2.5 h-2.5" />
                               <span className="text-xs">Ver</span>
@@ -2433,7 +2445,7 @@ export default function TrainerRoutines() {
                             
                             <button
                               onClick={() => handleEditExercise(ejercicio)}
-                              className="flex items-center justify-center gap-0.5 px-1.5 py-1 bg-white border border-gray-200 text-gray-700 rounded-md hover:border-orange-300 hover:text-orange-700 hover:bg-orange-50 transition-all duration-200 font-medium"
+                              className={`flex items-center justify-center gap-0.5 px-1.5 py-1 bg-gradient-to-br ${getExerciseHeaderGradient(index)} border border-white/30 text-white rounded-md hover:scale-105 transition-all duration-200 font-medium shadow-md hover:shadow-lg`}
                             >
                               <Edit className="w-2.5 h-2.5" />
                               <span className="text-xs">Editar</span>
@@ -2445,7 +2457,7 @@ export default function TrainerRoutines() {
                                   deleteEjercicioMutation.mutate(ejercicio.id);
                                 }
                               }}
-                              className="flex items-center justify-center gap-0.5 px-1.5 py-1 bg-white border border-gray-200 text-gray-700 rounded-md hover:border-red-300 hover:text-red-700 hover:bg-red-50 transition-all duration-200 font-medium"
+                              className={`flex items-center justify-center gap-0.5 px-1.5 py-1 bg-gradient-to-br ${getExerciseHeaderGradient(index)} border border-white/30 text-white rounded-md hover:scale-105 transition-all duration-200 font-medium shadow-md hover:shadow-lg`}
                             >
                               <Trash2 className="w-2.5 h-2.5" />
                               <span className="text-xs">Borrar</span>
