@@ -2229,7 +2229,7 @@ export default function TrainerRoutines() {
             </div>
 
             {/* Lista de ejercicios con diseño profesional estilo dietas */}
-            <div className="space-y-4">
+            <div className="space-y-4 max-h-[calc(100vh-400px)] overflow-y-auto">
               {ejerciciosLoading ? (
                 <div className="flex flex-col items-center justify-center py-16 bg-gradient-to-br from-white to-blue-50/30 rounded-2xl border border-blue-100/50">
                   <div className="relative">
@@ -2433,17 +2433,17 @@ export default function TrainerRoutines() {
 
                           {/* Badges de categorías */}
                           <div className="flex flex-wrap gap-2 mb-6">
-                            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 border border-blue-200">
+                            <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold uppercase bg-blue-100 text-blue-800 border border-blue-200">
                               📍 {ejercicio.categoria}
                             </span>
                             {ejercicio.videoUrl && (
-                              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 border border-green-200">
-                                🎥 Video
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold uppercase bg-green-100 text-green-800 border border-green-200">
+                                🎥 VIDEO
                               </span>
                             )}
                             {ejercicio.imagenUrl && (
-                              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-purple-100 text-purple-800 border border-purple-200">
-                                🖼️ Imagen
+                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold uppercase bg-purple-100 text-purple-800 border border-purple-200">
+                                🖼️ IMAGEN
                               </span>
                             )}
                           </div>
