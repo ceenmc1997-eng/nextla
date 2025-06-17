@@ -31,11 +31,11 @@ interface Exercise {
   descripcion?: string;
   categoria: string;
   tipoEjercicio: string;
-  instrucciones: string;
+  instrucciones?: string;
   nivelDificultad: string;
-  videoUrl?: string;
-  imagenUrl?: string;
-  createdAt: string;
+  videoUrl?: string | null;
+  imagenUrl?: string | null;
+  createdAt?: string;
 }
 
 interface ExercisePreviewModalProps {
@@ -248,9 +248,9 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
           <div className="flex-1 flex flex-col overflow-hidden">
             {/* Área de media con altura fija */}
             <div className="relative h-[40vh] sm:h-[50vh] lg:h-[60vh] flex-shrink-0">
-              {exercise.videoUrl || exercise.imagenUrl ? (
+              {(exercise.videoUrl && exercise.videoUrl.trim()) || (exercise.imagenUrl && exercise.imagenUrl.trim()) ? (
                 <div className="relative w-full h-full">
-                  {exercise.videoUrl ? (
+                  {exercise.videoUrl && exercise.videoUrl.trim() ? (
                     <div className="relative w-full h-full bg-black">
                       <video
                         ref={videoRef}
@@ -263,7 +263,7 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
                         playsInline
                         autoPlay
                         loop
-                        poster={exercise.imagenUrl}
+                        poster={exercise.imagenUrl && exercise.imagenUrl.trim() ? exercise.imagenUrl : undefined}
                       />
                       
                       {/* Controles de video centrados */}
@@ -317,7 +317,7 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
                         </div>
                       )}
                     </div>
-                  ) : (
+                  ) : exercise.imagenUrl && exercise.imagenUrl.trim() ? (
                     <div className="relative w-full h-full">
                       <img
                         src={exercise.imagenUrl}
@@ -326,7 +326,7 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20"></div>
                     </div>
-                  )}
+                  ) : null}
                 </div>
               ) : (
                 // Sin media - gradiente artístico
@@ -506,19 +506,19 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
                         Recursos Multimedia
                       </h4>
                       <div className="flex items-center gap-3">
-                        {exercise.videoUrl && (
+                        {exercise.videoUrl && exercise.videoUrl.trim() && (
                           <div className="flex items-center gap-2 bg-purple-100 px-4 py-2 rounded-xl">
                             <Play className="w-4 h-4 text-purple-600" />
                             <span className="text-purple-800 font-bold text-sm">Video Demostrativo</span>
                           </div>
                         )}
-                        {exercise.imagenUrl && (
+                        {exercise.imagenUrl && exercise.imagenUrl.trim() && (
                           <div className="flex items-center gap-2 bg-blue-100 px-4 py-2 rounded-xl">
                             <Image className="w-4 h-4 text-blue-600" />
                             <span className="text-blue-800 font-bold text-sm">Imagen Referencial</span>
                           </div>
                         )}
-                        {!exercise.videoUrl && !exercise.imagenUrl && (
+                        {(!exercise.videoUrl || !exercise.videoUrl.trim()) && (!exercise.imagenUrl || !exercise.imagenUrl.trim()) && (
                           <div className="flex items-center gap-2 bg-gray-100 px-4 py-2 rounded-xl">
                             <FileText className="w-4 h-4 text-gray-600" />
                             <span className="text-gray-700 font-bold text-sm">Solo Descripción</span>
@@ -655,7 +655,9 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
                     <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-3xl p-6 border border-amber-100/50">
                       <h3 className="font-black text-gray-900 mb-4 text-xl">Instrucciones de Técnica</h3>
                       <p className="text-gray-800 leading-relaxed text-base">
-                        {exercise.instrucciones || "No hay instrucciones específicas disponibles para este ejercicio."}
+                        {exercise.instrucciones && exercise.instrucciones.trim() 
+                          ? exercise.instrucciones 
+                          : "No hay instrucciones específicas disponibles para este ejercicio."}
                       </p>
                     </div>
                   </div>
