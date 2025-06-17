@@ -703,6 +703,193 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
               </CardContent>
             </Card>
 
+            {/* Dietas Asignadas */}
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+                  <Apple className="w-4 h-4 mr-2 text-green-500" />
+                  Dietas Asignadas
+                </h3>
+                {userDiets && userDiets.length > 0 ? (
+                  <div className="space-y-3">
+                    {userDiets.map((assignment: any) => (
+                      <div 
+                        key={assignment.id} 
+                        className="bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl p-4 text-white shadow-lg"
+                      >
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-white text-lg mb-1 truncate">
+                              {assignment.dieta?.nombre || 'Plan Nutricional'}
+                            </h4>
+                            <p className="text-green-100 text-sm mb-2">
+                              Plan Mensual Completo
+                            </p>
+                          </div>
+                          <div className="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm font-semibold flex-shrink-0">
+                            {assignment.dieta?.duracionDias || 30} días
+                          </div>
+                        </div>
+
+                        {/* Estadísticas */}
+                        <div className="grid grid-cols-4 gap-3 mb-3">
+                          <div className="bg-white/10 backdrop-blur rounded-lg p-2 text-center">
+                            <div className="text-lg font-bold text-white">
+                              {assignment.dieta?.objetivoCaloriasdiarias || 1600}
+                            </div>
+                            <div className="text-xs text-green-100">cal/día</div>
+                          </div>
+                          <div className="bg-white/10 backdrop-blur rounded-lg p-2 text-center">
+                            <div className="text-lg font-bold text-white">3</div>
+                            <div className="text-xs text-green-100">comidas</div>
+                          </div>
+                          <div className="bg-white/10 backdrop-blur rounded-lg p-2 text-center">
+                            <div className="text-lg font-bold text-white">
+                              {Math.ceil((assignment.dieta?.duracionDias || 30) / 7)}
+                            </div>
+                            <div className="text-xs text-green-100">semanas</div>
+                          </div>
+                          <div className="bg-white/10 backdrop-blur rounded-lg p-2 text-center">
+                            <div className="text-lg font-bold text-white">0%</div>
+                            <div className="text-xs text-green-100">completo</div>
+                          </div>
+                        </div>
+
+                        {/* Fechas de asignación */}
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4 text-green-200" />
+                            <span className="text-green-100">
+                              Inicio: {assignment.fechaInicio ? new Date(assignment.fechaInicio).toLocaleDateString('es-ES') : 'No definido'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="w-4 h-4 text-green-200" />
+                            <span className="text-green-100">
+                              Fin: {assignment.fechaFin ? new Date(assignment.fechaFin).toLocaleDateString('es-ES') : 'No definido'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Estado de la asignación */}
+                        <div className="mt-3 pt-3 border-t border-white/20">
+                          <div className="flex items-center justify-between">
+                            <Badge className="bg-white/20 text-white border-white/30 hover:bg-white/20">
+                              {assignment.activa ? 'Activa' : 'Inactiva'}
+                            </Badge>
+                            <div className="text-xs text-green-100">
+                              Asignada {assignment.createdAt ? formatDistanceToNow(new Date(assignment.createdAt), { addSuffix: true, locale: es }) : ''}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 bg-gradient-to-br from-gray-50 to-green-50 rounded-xl border border-gray-200">
+                    <Apple className="mx-auto h-8 w-8 text-gray-400 mb-3" />
+                    <h4 className="text-sm font-semibold text-gray-500 mb-1">Sin dietas asignadas</h4>
+                    <p className="text-xs text-gray-400">Este usuario no tiene planes nutricionales activos</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Rutinas Asignadas */}
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+                  <Dumbbell className="w-4 h-4 mr-2 text-blue-500" />
+                  Rutinas Asignadas
+                </h3>
+                {userRoutines && userRoutines.length > 0 ? (
+                  <div className="space-y-3">
+                    {userRoutines.map((assignment: any) => (
+                      <div 
+                        key={assignment.id} 
+                        className="bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl p-4 text-white shadow-lg"
+                      >
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1 min-w-0">
+                            <h4 className="font-bold text-white text-lg mb-1 truncate">
+                              {assignment.rutina?.nombre || 'Rutina de Entrenamiento'}
+                            </h4>
+                            <p className="text-blue-100 text-sm mb-2">
+                              {assignment.rutina?.objetivo || 'Entrenamiento personalizado'}
+                            </p>
+                          </div>
+                          <div className="bg-white/20 backdrop-blur px-3 py-1 rounded-full text-sm font-semibold flex-shrink-0">
+                            {assignment.rutina?.duracionDias || 30} días
+                          </div>
+                        </div>
+
+                        {/* Estadísticas */}
+                        <div className="grid grid-cols-4 gap-3 mb-3">
+                          <div className="bg-white/10 backdrop-blur rounded-lg p-2 text-center">
+                            <div className="text-lg font-bold text-white">
+                              {assignment.rutina?.diasPorSemana || 3}
+                            </div>
+                            <div className="text-xs text-blue-100">días/sem</div>
+                          </div>
+                          <div className="bg-white/10 backdrop-blur rounded-lg p-2 text-center">
+                            <div className="text-lg font-bold text-white">
+                              {assignment.rutina?.tiempoEstimado || 45}
+                            </div>
+                            <div className="text-xs text-blue-100">min/día</div>
+                          </div>
+                          <div className="bg-white/10 backdrop-blur rounded-lg p-2 text-center">
+                            <div className="text-lg font-bold text-white">
+                              {assignment.rutina?.nivelDificultad === 'principiante' ? 'Baja' : 
+                               assignment.rutina?.nivelDificultad === 'intermedio' ? 'Media' : 'Alta'}
+                            </div>
+                            <div className="text-xs text-blue-100">intensidad</div>
+                          </div>
+                          <div className="bg-white/10 backdrop-blur rounded-lg p-2 text-center">
+                            <div className="text-lg font-bold text-white">0%</div>
+                            <div className="text-xs text-blue-100">completo</div>
+                          </div>
+                        </div>
+
+                        {/* Fechas de asignación */}
+                        <div className="flex items-center justify-between text-sm">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="w-4 h-4 text-blue-200" />
+                            <span className="text-blue-100">
+                              Inicio: {assignment.fechaInicio ? new Date(assignment.fechaInicio).toLocaleDateString('es-ES') : 'No definido'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="w-4 h-4 text-blue-200" />
+                            <span className="text-blue-100">
+                              Fin: {assignment.fechaFin ? new Date(assignment.fechaFin).toLocaleDateString('es-ES') : 'No definido'}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Estado de la asignación */}
+                        <div className="mt-3 pt-3 border-t border-white/20">
+                          <div className="flex items-center justify-between">
+                            <Badge className="bg-white/20 text-white border-white/30 hover:bg-white/20">
+                              {assignment.activa ? 'Activa' : 'Inactiva'}
+                            </Badge>
+                            <div className="text-xs text-blue-100">
+                              Asignada {assignment.createdAt ? formatDistanceToNow(new Date(assignment.createdAt), { addSuffix: true, locale: es }) : ''}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl border border-gray-200">
+                    <Dumbbell className="mx-auto h-8 w-8 text-gray-400 mb-3" />
+                    <h4 className="text-sm font-semibold text-gray-500 mb-1">Sin rutinas asignadas</h4>
+                    <p className="text-xs text-gray-400">Este usuario no tiene rutinas de entrenamiento activas</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {/* Información de Registro */}
             <Card className="bg-white shadow-sm">
               <CardContent className="p-4">
