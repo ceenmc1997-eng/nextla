@@ -1617,6 +1617,8 @@ export default function TrainerRoutines() {
 
   // Funciones auxiliares para ejercicios
   const handleViewExercise = (ejercicio: any) => {
+    console.log("Vista previa del ejercicio:", ejercicio);
+    console.log("Datos del ejercicio:", JSON.stringify(ejercicio, null, 2));
     setPreviewExercise(ejercicio);
     setShowPreviewModal(true);
   };

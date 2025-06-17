@@ -51,6 +51,7 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [activeTab, setActiveTab] = useState("overview");
+  const [hasError, setHasError] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -58,12 +59,62 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
       setIsPlaying(false);
       setCurrentTime(0);
       setActiveTab("overview");
+      setHasError(false);
     }
   }, [isOpen]);
 
+  // Error boundary para capturar errores
+  useEffect(() => {
+    const handleError = (event: ErrorEvent) => {
+      console.error("Error en ExercisePreviewModal:", event.error);
+      setHasError(true);
+    };
+
+    window.addEventListener('error', handleError);
+    return () => window.removeEventListener('error', handleError);
+  }, []);
+
   // Validar que el ejercicio existe y tiene las propiedades necesarias
-  if (!exercise || !exercise.id || !exercise.nombre) {
+  if (!isOpen) {
     return null;
+  }
+
+  if (!exercise || typeof exercise !== 'object') {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-md mx-auto bg-white rounded-3xl p-6">
+          <div className="text-center">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">Error de datos</h3>
+            <p className="text-gray-600 mb-4">No se pudo cargar la información del ejercicio</p>
+            <Button onClick={onClose} className="bg-blue-600 hover:bg-blue-700 text-white">
+              Cerrar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  if (hasError) {
+    return (
+      <Dialog open={isOpen} onOpenChange={onClose}>
+        <DialogContent className="max-w-md mx-auto bg-white rounded-3xl p-6">
+          <div className="text-center">
+            <h3 className="text-lg font-bold text-gray-900 mb-2">Error inesperado</h3>
+            <p className="text-gray-600 mb-4">Ha ocurrido un error al mostrar el ejercicio</p>
+            <Button 
+              onClick={() => {
+                setHasError(false);
+                onClose();
+              }} 
+              className="bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              Cerrar
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
   }
 
   const getCategoryGradient = (categoria: string) => {
