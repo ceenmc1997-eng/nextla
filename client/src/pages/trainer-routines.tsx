@@ -2295,84 +2295,98 @@ export default function TrainerRoutines() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {filteredEjercicios.map((ejercicio: Exercise, index: number) => {
                     // Función para obtener colores dinámicos basados en categoría
-                    const getCategoryGradient = (categoria: string) => {
-                      const categoryGradients: { [key: string]: string } = {
-                        'pecho': 'from-pink-400 to-orange-400',
-                        'espalda': 'from-green-400 to-emerald-500',
-                        'hombros': 'from-amber-400 to-orange-500',
-                        'biceps': 'from-blue-400 to-indigo-500',
-                        'triceps': 'from-purple-400 to-violet-500',
-                        'cuadriceps': 'from-cyan-400 to-blue-500',
-                        'isquiotibiales': 'from-teal-400 to-green-500',
-                        'gluteos': 'from-pink-400 to-rose-500',
-                        'pantorrillas': 'from-indigo-400 to-blue-500',
-                        'abdomen': 'from-emerald-400 to-teal-500',
-                        'core': 'from-yellow-400 to-orange-500',
-                        'cardio': 'from-rose-400 to-pink-500',
-                        'antebrazos': 'from-slate-400 to-gray-500',
-                        'oblicuos': 'from-lime-400 to-green-500',
-                        'zona_lumbar': 'from-amber-400 to-orange-500'
+                    const getCategoryColor = (categoria: string) => {
+                      const categoryColors: { [key: string]: { bg: string, border: string } } = {
+                        'pecho': { bg: 'bg-gradient-to-br from-pink-500 to-rose-600', border: 'border-pink-300' },
+                        'espalda': { bg: 'bg-gradient-to-br from-green-500 to-emerald-600', border: 'border-green-300' },
+                        'hombros': { bg: 'bg-gradient-to-br from-amber-500 to-orange-600', border: 'border-amber-300' },
+                        'biceps': { bg: 'bg-gradient-to-br from-blue-500 to-indigo-600', border: 'border-blue-300' },
+                        'triceps': { bg: 'bg-gradient-to-br from-purple-500 to-violet-600', border: 'border-purple-300' },
+                        'cuadriceps': { bg: 'bg-gradient-to-br from-cyan-500 to-blue-600', border: 'border-cyan-300' },
+                        'isquiotibiales': { bg: 'bg-gradient-to-br from-teal-500 to-green-600', border: 'border-teal-300' },
+                        'gluteos': { bg: 'bg-gradient-to-br from-pink-500 to-rose-600', border: 'border-pink-300' },
+                        'pantorrillas': { bg: 'bg-gradient-to-br from-indigo-500 to-blue-600', border: 'border-indigo-300' },
+                        'abdomen': { bg: 'bg-gradient-to-br from-emerald-500 to-teal-600', border: 'border-emerald-300' },
+                        'core': { bg: 'bg-gradient-to-br from-yellow-500 to-orange-600', border: 'border-yellow-300' },
+                        'cardio': { bg: 'bg-gradient-to-br from-rose-500 to-pink-600', border: 'border-rose-300' },
+                        'antebrazos': { bg: 'bg-gradient-to-br from-slate-500 to-gray-600', border: 'border-slate-300' },
+                        'oblicuos': { bg: 'bg-gradient-to-br from-lime-500 to-green-600', border: 'border-lime-300' },
+                        'zona_lumbar': { bg: 'bg-gradient-to-br from-amber-500 to-orange-600', border: 'border-amber-300' }
                       };
-                      return categoryGradients[categoria] || 'from-pink-400 to-orange-400';
+                      return categoryColors[categoria] || { bg: 'bg-gradient-to-br from-gray-500 to-slate-600', border: 'border-gray-300' };
                     };
 
-                    const gradient = getCategoryGradient(ejercicio.categoria);
+                    const categoryStyle = getCategoryColor(ejercicio.categoria);
 
                     return (
                       <div
                         key={ejercicio.id}
-                        className="group bg-white shadow-lg border border-gray-100/50 hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1 mx-2 relative cursor-pointer"
+                        className="group bg-white rounded-2xl shadow-sm border border-gray-100 hover:shadow-lg transition-all duration-300 hover:scale-[1.01] cursor-pointer"
                         style={{
                           animationDelay: `${index * 50}ms`,
-                          animation: 'fadeInUp 0.4s ease-out forwards',
-                          overflow: 'visible',
-                          borderRadius: '15px'
+                          animation: 'fadeInUp 0.4s ease-out forwards'
                         }}
                         onClick={() => {
                           setSelectedExercise(ejercicio);
                           setShowExerciseActionsModal(true);
                         }}
                       >
-                        {/* Card con diseño moderno mejorado */}
-                        <div className="p-4 bg-white relative" style={{ borderRadius: '15px' }}>
-                          {/* Header con icono y título */}
-                          <div className="flex items-center gap-3 mb-3">
-                            {/* Icono del ejercicio cuadrado */}
-                            <div className={`w-14 h-14 bg-gradient-to-br ${gradient} rounded-xl flex items-center justify-center flex-shrink-0 shadow-md`}>
-                              <Activity className="w-7 h-7 text-white" />
+                        <div className="p-4">
+                          <div className="flex items-center gap-4">
+                            {/* Avatar circular de pesa con color por categoría */}
+                            <div className={`w-16 h-16 ${categoryStyle.bg} rounded-full flex items-center justify-center shadow-lg ${categoryStyle.border} border-2 flex-shrink-0`}>
+                              <Dumbbell className="w-8 h-8 text-white drop-shadow-sm" />
                             </div>
                             
                             {/* Información del ejercicio */}
                             <div className="flex-1 min-w-0">
-                              <h3 className="text-base font-bold text-gray-900 mb-3 leading-tight truncate">
+                              <h3 className="text-lg font-bold text-gray-900 mb-2 leading-tight">
                                 {ejercicio.nombre}
                               </h3>
                               
-                              {/* Categoría y dificultad como badges más grandes */}
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs text-gray-600 uppercase font-bold bg-gray-100 px-2.5 py-1 rounded-md border border-gray-200">
-                                  {ejercicio.categoria.replace('_', ' ')}
+                              {/* Badges de categoría y dificultad */}
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700 border border-gray-200">
+                                  {ejercicio.categoria.replace('_', ' ').toUpperCase()}
                                 </span>
-                                <div className={`text-xs font-bold px-2.5 py-1 rounded-md uppercase border ${
-                                  ejercicio.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700 border-green-200' :
-                                  ejercicio.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 
-                                  'bg-red-50 text-red-700 border-red-200'
+                                <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium border ${
+                                  ejercicio.nivelDificultad === 'principiante' 
+                                    ? 'bg-green-50 text-green-700 border-green-200' :
+                                  ejercicio.nivelDificultad === 'intermedio' 
+                                    ? 'bg-yellow-50 text-yellow-700 border-yellow-200' : 
+                                    'bg-red-50 text-red-700 border-red-200'
                                 }`}>
-                                  {ejercicio.nivelDificultad}
-                                </div>
+                                  {ejercicio.nivelDificultad.toUpperCase()}
+                                </span>
                               </div>
                             </div>
 
-                            {/* Icono de multimedia si existe */}
-                            {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
-                              <div className="flex items-center gap-1 text-blue-600">
-                                {ejercicio.videoUrl && <Video className="w-4 h-4" />}
-                                {ejercicio.imagenUrl && <ImageIcon className="w-4 h-4" />}
+                            {/* Indicadores de multimedia y botón de acciones */}
+                            <div className="flex flex-col items-end gap-2">
+                              {/* Indicadores de multimedia */}
+                              {(ejercicio.videoUrl || ejercicio.imagenUrl) && (
+                                <div className="flex items-center gap-1">
+                                  {ejercicio.videoUrl && (
+                                    <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                      <Video className="w-4 h-4 text-blue-600" />
+                                    </div>
+                                  )}
+                                  {ejercicio.imagenUrl && (
+                                    <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                                      <ImageIcon className="w-4 h-4 text-purple-600" />
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+                              
+                              {/* Botón de opciones */}
+                              <div className="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center group-hover:bg-gray-200 transition-colors">
+                                <MoreVertical className="w-4 h-4 text-gray-600" />
                               </div>
-                            )}
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -4429,56 +4443,25 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
 
-        {/* Modal de opciones de ejercicio - Pequeño y profesional */}
+        {/* Modal de opciones de ejercicio - Pequeño, centrado y profesional en negro */}
         <Dialog open={showExerciseActionsModal} onOpenChange={setShowExerciseActionsModal}>
-          <DialogContent className="max-w-sm mx-auto p-0 gap-0 overflow-hidden bg-white rounded-2xl shadow-2xl border-2 border-gray-100">
-            {/* Header del modal */}
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4 relative overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent opacity-50"></div>
-              <div className="relative z-10 flex items-center gap-3">
-                {/* Avatar circular con fondo según categoría */}
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                  selectedExercise ? (() => {
-                    const categoryGradients: { [key: string]: string } = {
-                      'pecho': 'bg-gradient-to-br from-pink-400 to-orange-400',
-                      'espalda': 'bg-gradient-to-br from-green-400 to-emerald-500',
-                      'hombros': 'bg-gradient-to-br from-amber-400 to-orange-500',
-                      'biceps': 'bg-gradient-to-br from-blue-400 to-indigo-500',
-                      'triceps': 'bg-gradient-to-br from-purple-400 to-violet-500',
-                      'cuadriceps': 'bg-gradient-to-br from-cyan-400 to-blue-500',
-                      'isquiotibiales': 'bg-gradient-to-br from-teal-400 to-green-500',
-                      'gluteos': 'bg-gradient-to-br from-pink-400 to-rose-500',
-                      'pantorrillas': 'bg-gradient-to-br from-indigo-400 to-blue-500',
-                      'abdomen': 'bg-gradient-to-br from-emerald-400 to-teal-500',
-                      'core': 'bg-gradient-to-br from-yellow-400 to-orange-500',
-                      'cardio': 'bg-gradient-to-br from-rose-400 to-pink-500',
-                      'antebrazos': 'bg-gradient-to-br from-slate-400 to-gray-500',
-                      'oblicuos': 'bg-gradient-to-br from-lime-400 to-green-500',
-                      'zona_lumbar': 'bg-gradient-to-br from-amber-400 to-orange-500'
-                    };
-                    return categoryGradients[selectedExercise.categoria] || 'bg-gradient-to-br from-pink-400 to-orange-400';
-                  })() : 'bg-gradient-to-br from-pink-400 to-orange-400'
-                }`}>
-                  <Dumbbell className="w-6 h-6 text-white" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-bold text-white text-sm leading-tight truncate">
-                    {selectedExercise?.nombre}
-                  </h3>
-                  <p className="text-white/80 text-xs capitalize">
-                    {selectedExercise?.categoria?.replace('_', ' ')}
-                  </p>
-                </div>
+          <DialogContent className="max-w-xs mx-auto p-0 gap-0 overflow-hidden bg-black/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-800">
+            {/* Header minimalista */}
+            <div className="px-6 py-4 border-b border-gray-800">
+              <div className="flex items-center justify-between">
+                <h3 className="text-white font-semibold text-sm">
+                  Opciones
+                </h3>
                 <button
                   onClick={() => setShowExerciseActionsModal(false)}
-                  className="w-8 h-8 bg-white/20 hover:bg-white/30 rounded-lg flex items-center justify-center transition-colors"
+                  className="w-6 h-6 text-gray-400 hover:text-white transition-colors"
                 >
-                  <X className="w-4 h-4 text-white" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Opciones del modal */}
+            {/* Opciones del modal con diseño profesional */}
             <div className="p-4 space-y-2">
               {/* Editar */}
               <button
@@ -4486,14 +4469,14 @@ export default function TrainerRoutines() {
                   setShowExerciseActionsModal(false);
                   handleEditExercise(selectedExercise);
                 }}
-                className="w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border border-amber-200 hover:border-amber-300 transition-all duration-200 group"
+                className="w-full flex items-center gap-3 p-4 rounded-xl bg-gray-800/50 hover:bg-gray-700/70 border border-gray-700 hover:border-gray-600 transition-all duration-200 group"
               >
-                <div className="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Edit className="w-4 h-4 text-white" />
+                <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center group-hover:bg-blue-500 transition-colors">
+                  <Edit className="w-5 h-5 text-white" />
                 </div>
                 <div className="flex-1 text-left">
-                  <div className="font-semibold text-amber-900 text-sm">Editar</div>
-                  <div className="text-amber-700 text-xs">Modificar ejercicio</div>
+                  <div className="font-semibold text-white text-sm">Editar</div>
+                  <div className="text-gray-400 text-xs">Modificar ejercicio</div>
                 </div>
               </button>
 
@@ -4505,14 +4488,14 @@ export default function TrainerRoutines() {
                     deleteEjercicioMutation.mutate(selectedExercise.id);
                   }
                 }}
-                className="w-full flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-red-50 to-rose-50 hover:from-red-100 hover:to-rose-100 border border-red-200 hover:border-red-300 transition-all duration-200 group"
+                className="w-full flex items-center gap-3 p-4 rounded-xl bg-gray-800/50 hover:bg-red-900/30 border border-gray-700 hover:border-red-600 transition-all duration-200 group"
               >
-                <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                  <Trash2 className="w-4 h-4 text-white" />
+                <div className="w-10 h-10 bg-red-600 rounded-lg flex items-center justify-center group-hover:bg-red-500 transition-colors">
+                  <Trash2 className="w-5 h-5 text-white" />
                 </div>
                 <div className="flex-1 text-left">
-                  <div className="font-semibold text-red-900 text-sm">Eliminar</div>
-                  <div className="text-red-700 text-xs">Eliminar permanentemente</div>
+                  <div className="font-semibold text-white text-sm">Eliminar</div>
+                  <div className="text-gray-400 text-xs">Eliminar permanentemente</div>
                 </div>
               </button>
             </div>
