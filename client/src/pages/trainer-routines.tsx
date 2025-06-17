@@ -1083,7 +1083,7 @@ export default function TrainerRoutines() {
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   
   // Estados para el modal de vista previa
-  const [previewExercise, setPreviewExercise] = useState<Exercise | null>(null);
+  const [previewExercise, setPreviewExercise] = useState<any>(null);
   const [showPreviewModal, setShowPreviewModal] = useState(false);
 
   // Estados del calendario
@@ -1614,6 +1614,11 @@ export default function TrainerRoutines() {
   });
 
   // Funciones auxiliares para ejercicios
+  const handleViewExercise = (ejercicio: any) => {
+    setPreviewExercise(ejercicio);
+    setShowPreviewModal(true);
+  };
+
   const handleEditExercise = (ejercicio: Exercise) => {
     console.log("Editando ejercicio:", ejercicio);
     console.log("Video URL:", ejercicio.videoUrl);
@@ -1636,10 +1641,7 @@ export default function TrainerRoutines() {
     setActiveTab('create-exercise');
   };
 
-  const handleViewExercise = (ejercicio: Exercise) => {
-    setSelectedExercise(ejercicio);
-    setShowDetailModal(true);
-  };
+
 
   const onSubmitEjercicio = async (data: EjercicioForm) => {
     console.log("=== INICIO SUBMIT EJERCICIO ===");
@@ -2016,7 +2018,7 @@ export default function TrainerRoutines() {
                   <Activity className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {ejerciciosLoading ? "..." : ejercicios.length}
+                  {ejerciciosLoading ? "..." : (ejercicios as any[])?.length || 0}
                 </div>
                 <div className="text-emerald-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Ejercicios</div>
               </div>
@@ -2026,7 +2028,7 @@ export default function TrainerRoutines() {
                   <Target className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
+                  {ejerciciosLoading ? "..." : new Set((ejercicios as any[])?.map((e: any) => e.categoria) || []).size}
                 </div>
                 <div className="text-blue-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Categorías</div>
               </div>
@@ -4555,6 +4557,21 @@ export default function TrainerRoutines() {
       </main>
 
       <TrainerBottomNavigation currentPath="/trainer/routines" />
+
+      {/* Modal de vista previa de ejercicios */}
+      <ExercisePreviewModal
+        exercise={previewExercise}
+        isOpen={showPreviewModal}
+        onClose={() => {
+          setShowPreviewModal(false);
+          setPreviewExercise(null);
+        }}
+        onEdit={(exercise) => {
+          setShowPreviewModal(false);
+          setPreviewExercise(null);
+          handleEditExercise(exercise as any);
+        }}
+      />
     </div>
   );
 }
