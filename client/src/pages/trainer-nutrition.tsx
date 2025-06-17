@@ -72,29 +72,59 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
     (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
      JSON.parse(selectedDiet.comidas || '[]')) : [];
 
-  // Generar calendario completo según duración
+  // Generar calendario completo según duración con alineación correcta de semanas
   const generateCalendarDays = () => {
     const today = new Date();
     const startDate = new Date(today);
-    const days = [];
     
-    for (let i = 0; i < duracion; i++) {
-      const currentDate = new Date(startDate);
-      currentDate.setDate(startDate.getDate() + i);
-      
-      // Obtener el día real de la semana de la fecha (0=domingo, 1=lunes, ..., 6=sábado)
-      const realDayOfWeek = currentDate.getDay();
-      // Convertir a nuestro sistema (1=lunes, 2=martes, ..., 7=domingo)
-      const dayOfWeek = realDayOfWeek === 0 ? 7 : realDayOfWeek;
-      const dayComidas = comidas.filter((c: any) => c.dia === dayOfWeek);
-      
-      days.push({
-        date: currentDate,
-        dayNumber: i + 1,
-        dayOfWeek,
-        comidas: dayComidas,
-        totalCalorias: dayComidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0)
-      });
+    // Obtener el primer día de la semana (lunes)
+    const startOfWeek = new Date(startDate);
+    const dayOfWeek = startDate.getDay();
+    const daysFromMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1; // Convertir domingo (0) a 6, otros días -1
+    startOfWeek.setDate(startDate.getDate() - daysFromMonday);
+    
+    const days = [];
+    const totalWeeks = Math.ceil(duracion / 7);
+    
+    // Generar todas las semanas necesarias
+    for (let week = 0; week < totalWeeks; week++) {
+      for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+        const currentDate = new Date(startOfWeek);
+        currentDate.setDate(startOfWeek.getDate() + (week * 7) + dayIndex);
+        
+        // Calcular número de día dentro del plan
+        const daysSinceStart = Math.floor((currentDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+        const dayNumber = daysSinceStart + 1;
+        
+        // Solo incluir días dentro del rango del plan
+        if (dayNumber > 0 && dayNumber <= duracion) {
+          // Convertir día de la semana: 0=domingo -> 7, 1=lunes -> 1, etc.
+          const realDayOfWeek = currentDate.getDay();
+          const planDayOfWeek = realDayOfWeek === 0 ? 7 : realDayOfWeek;
+          const dayComidas = comidas.filter((c: any) => c.dia === planDayOfWeek);
+          
+          days.push({
+            date: currentDate,
+            dayNumber,
+            dayOfWeek: planDayOfWeek,
+            weekDay: dayIndex, // 0=lunes, 1=martes, ..., 6=domingo para posicionamiento en grid
+            comidas: dayComidas,
+            totalCalorias: dayComidas.reduce((sum: number, c: any) => sum + (c.calorias || 0), 0),
+            isInPlan: true
+          });
+        } else if (week === 0 || (week === totalWeeks - 1 && dayNumber <= duracion + 7)) {
+          // Incluir días fuera del plan para completar las semanas (mostrar como vacíos)
+          days.push({
+            date: currentDate,
+            dayNumber: dayNumber > 0 ? dayNumber : null,
+            dayOfWeek: null,
+            weekDay: dayIndex,
+            comidas: [],
+            totalCalorias: 0,
+            isInPlan: false
+          });
+        }
+      }
     }
     
     return days;
@@ -216,10 +246,20 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
             </div>
 
             <div className="p-2 sm:p-4">
+              {/* Headers de días de la semana */}
+              <div className="grid grid-cols-7 gap-0.5 mb-2">
+                {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dayName, index) => (
+                  <div key={dayName} className={`text-center py-2 text-xs font-medium ${
+                    index >= 5 ? 'text-orange-600' : 'text-gray-600'
+                  }`}>
+                    {dayName}
+                  </div>
+                ))}
+              </div>
               
               {/* Grid del calendario - Cuadros pequeños optimizados */}
               <div className="grid grid-cols-7 gap-0.5">
-                {calendarDays.map((day) => {
+                {calendarDays.map((day, index) => {
                   const isSelected = selectedDay === day.dayNumber;
                   const hasComidas = day.comidas.length > 0;
                   const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
@@ -229,25 +269,30 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                   
                   return (
                     <button
-                      key={day.dayNumber}
-                      onClick={() => setSelectedDay(isSelected ? null : day.dayNumber)}
+                      key={`${day.dayNumber}-${index}`}
+                      onClick={() => day.isInPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
+                      disabled={!day.isInPlan}
                       className={`relative w-full h-16 sm:h-20 p-1 rounded border transition-all duration-200 text-left hover:shadow-sm flex flex-col ${
-                        isSelected 
-                          ? 'border-purple-500 bg-gradient-to-b from-purple-100 to-purple-200 shadow-md scale-105' 
-                          : hasComidas 
-                            ? 'border-green-400 bg-gradient-to-b from-green-50 to-green-100 hover:border-green-500' 
-                            : 'border-gray-200 bg-white hover:border-gray-300'
+                        !day.isInPlan 
+                          ? 'border-gray-100 bg-gray-50 cursor-not-allowed opacity-50'
+                          : isSelected 
+                            ? 'border-purple-500 bg-gradient-to-b from-purple-100 to-purple-200 shadow-md scale-105' 
+                            : hasComidas 
+                              ? 'border-green-400 bg-gradient-to-b from-green-50 to-green-100 hover:border-green-500' 
+                              : 'border-gray-200 bg-white hover:border-gray-300'
                       }`}
                     >
-                      {/* Número del día - Más pequeño */}
-                      <div className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold mb-1 flex-shrink-0 ${
-                        isSelected 
-                          ? 'bg-purple-600 text-white' 
-                          : hasComidas 
-                            ? 'bg-green-500 text-white' 
-                            : 'bg-gray-400 text-white'
-                      }`}>
-                        {day.dayNumber}
+                      {/* Número del día y fecha */}
+                      {day.isInPlan ? (
+                        <>
+                          <div className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[10px] font-bold mb-1 flex-shrink-0 ${
+                            isSelected 
+                              ? 'bg-purple-600 text-white' 
+                              : hasComidas 
+                                ? 'bg-green-500 text-white' 
+                                : 'bg-gray-400 text-white'
+                          }`}>
+                            {day.dayNumber}
                       </div>
                       
                       {/* Fecha más compacta */}
@@ -318,6 +363,14 @@ function CalendarView({ selectedDiet }: { selectedDiet: any }) {
                       {/* Efecto de selección */}
                       {isSelected && (
                         <div className="absolute inset-0 rounded bg-purple-500 opacity-10 pointer-events-none"></div>
+                      )}
+                        </>
+                      ) : (
+                        <div className="text-center py-2">
+                          <div className="text-[8px] text-gray-400">
+                            {day.date.getDate()}
+                          </div>
+                        </div>
                       )}
                     </button>
                   );
