@@ -2846,28 +2846,22 @@ export default function TrainerRoutines() {
                           <Label className="text-gray-700 font-medium">Archivo multimedia</Label>
                           
                           {!ejercicioForm.watch('mediaFile') && !(editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl)) ? (
-                            <div 
-                              className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors bg-gradient-to-br from-gray-50 to-blue-50/30 cursor-pointer"
-                              onClick={() => {
-                                const input = document.getElementById("media-upload") as HTMLInputElement;
-                                if (input) input.click();
-                              }}
-                            >
+                            <div className="border-2 border-dashed border-gray-300 rounded-xl p-6 bg-gradient-to-br from-gray-50 to-blue-50/30">
+                              {/* Inputs ocultos */}
                               <input
-                                id="media-upload"
+                                id="image-upload"
                                 type="file"
-                                accept="image/*,video/*,image/jpeg,image/jpg,image/png,image/gif,image/webp,video/mp4,video/mov,video/avi,video/quicktime"
+                                accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp"
                                 onChange={(e) => {
                                   const file = e.target.files?.[0];
                                   if (!file) return;
 
                                   const isImage = file.type.startsWith('image/');
-                                  const isVideo = file.type.startsWith('video/');
 
-                                  if (!isImage && !isVideo) {
+                                  if (!isImage) {
                                     toast({
                                       title: "Archivo no válido",
-                                      description: "Solo se permiten imágenes y videos",
+                                      description: "Solo se permiten imágenes",
                                       variant: "destructive"
                                     });
                                     e.target.value = "";
@@ -2875,11 +2869,11 @@ export default function TrainerRoutines() {
                                   }
 
                                   // Validar tamaño
-                                  const maxSize = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+                                  const maxSize = 10 * 1024 * 1024;
                                   if (file.size > maxSize) {
                                     toast({
                                       title: "Archivo muy grande",
-                                      description: `El archivo no puede superar ${isVideo ? '50MB' : '10MB'}`,
+                                      description: "La imagen no puede superar 10MB",
                                       variant: "destructive"
                                     });
                                     e.target.value = "";
@@ -2887,85 +2881,146 @@ export default function TrainerRoutines() {
                                   }
                                   
                                   ejercicioForm.setValue('mediaFile', file);
-                                  ejercicioForm.setValue('mediaType', isVideo ? 'video' : 'image');
+                                  ejercicioForm.setValue('mediaType', 'image');
                                   
                                   const reader = new FileReader();
                                   reader.onload = (e) => {
                                     const preview = e.target?.result as string;
-                                    if (isVideo) {
-                                      ejercicioForm.setValue('videoUrl', preview);
-                                      ejercicioForm.setValue('imagenUrl', '');
-                                    } else {
-                                      ejercicioForm.setValue('imagenUrl', preview);
-                                      ejercicioForm.setValue('videoUrl', '');
-                                    }
+                                    ejercicioForm.setValue('imagenUrl', preview);
+                                    ejercicioForm.setValue('videoUrl', '');
                                   };
                                   reader.readAsDataURL(file);
                                 }}
                                 className="hidden"
                               />
-                              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
-                                <Camera className="w-8 h-8 text-white" />
-                              </div>
-                              <h3 className="text-lg font-semibold text-gray-900 mb-2">Agregar contenido multimedia</h3>
-                              <p className="text-gray-600 mb-4">Haz clic para seleccionar una imagen o video demostrativo</p>
                               
-                              <div className="flex items-center justify-center gap-6 mb-4">
-                                <div className="flex items-center gap-2 text-blue-600">
-                                  <ImageIcon className="w-5 h-5" />
-                                  <span className="text-sm font-medium">Imagen</span>
+                              <input
+                                id="video-upload"
+                                type="file"
+                                accept="video/*,video/mp4,video/mov,video/avi,video/quicktime"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+
+                                  const isVideo = file.type.startsWith('video/');
+
+                                  if (!isVideo) {
+                                    toast({
+                                      title: "Archivo no válido",
+                                      description: "Solo se permiten videos",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  // Validar tamaño
+                                  const maxSize = 50 * 1024 * 1024;
+                                  if (file.size > maxSize) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: "El video no puede superar 50MB",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                  
+                                  ejercicioForm.setValue('mediaFile', file);
+                                  ejercicioForm.setValue('mediaType', 'video');
+                                  
+                                  const reader = new FileReader();
+                                  reader.onload = (e) => {
+                                    const preview = e.target?.result as string;
+                                    ejercicioForm.setValue('videoUrl', preview);
+                                    ejercicioForm.setValue('imagenUrl', '');
+                                  };
+                                  reader.readAsDataURL(file);
+                                }}
+                                className="hidden"
+                              />
+
+                              <div className="text-center mb-6">
+                                <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+                                  <Camera className="w-8 h-8 text-white" />
                                 </div>
-                                <div className="w-px h-6 bg-gray-300"></div>
-                                <div className="flex items-center gap-2 text-purple-600">
-                                  <Video className="w-5 h-5" />
-                                  <span className="text-sm font-medium">Video</span>
-                                </div>
+                                <h3 className="text-lg font-semibold text-gray-900 mb-2">Agregar contenido multimedia</h3>
+                                <p className="text-gray-600 text-sm">Selecciona el tipo de archivo que deseas agregar</p>
                               </div>
                               
-                              <div className="text-xs text-gray-500 space-y-1">
-                                <p>• Imágenes: JPG, PNG, WEBP hasta 10MB</p>
-                                <p>• Videos: MP4, MOV, AVI hasta 50MB</p>
-                                <p>• Selecciona de galería o toma nueva foto/video</p>
+                              {/* Botones separados para imagen y video */}
+                              <div className="grid grid-cols-2 gap-4">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const input = document.getElementById("image-upload") as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  className="flex flex-col items-center gap-2 p-4 rounded-xl bg-blue-50 hover:bg-blue-100 border-2 border-blue-200 hover:border-blue-300 transition-all duration-200 group"
+                                >
+                                  <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center group-hover:bg-blue-600 transition-colors">
+                                    <ImageIcon className="w-6 h-6 text-white" />
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-semibold text-blue-900 text-sm">Imagen</div>
+                                    <div className="text-blue-700 text-xs">JPG, PNG, WEBP</div>
+                                    <div className="text-blue-600 text-xs">Hasta 10MB</div>
+                                  </div>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const input = document.getElementById("video-upload") as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  className="flex flex-col items-center gap-2 p-4 rounded-xl bg-purple-50 hover:bg-purple-100 border-2 border-purple-200 hover:border-purple-300 transition-all duration-200 group"
+                                >
+                                  <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center group-hover:bg-purple-600 transition-colors">
+                                    <Video className="w-6 h-6 text-white" />
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-semibold text-purple-900 text-sm">Video</div>
+                                    <div className="text-purple-700 text-xs">MP4, MOV, AVI</div>
+                                    <div className="text-purple-600 text-xs">Hasta 50MB</div>
+                                  </div>
+                                </button>
+                              </div>
+                              
+                              <div className="text-center mt-4">
+                                <p className="text-xs text-gray-500">
+                                  Galería, cámara o archivos del dispositivo
+                                </p>
                               </div>
                             </div>
                           ) : (
-                            <div 
-                              className="border-2 border-dashed border-gray-300 rounded-xl p-4 text-center bg-gray-50 cursor-pointer hover:bg-gray-100 transition-colors"
-                              onClick={() => {
-                                const input = document.getElementById("media-upload-change") as HTMLInputElement;
-                                if (input) input.click();
-                              }}
-                            >
-                              <div className="flex items-center justify-center gap-2 text-gray-600 mb-2">
-                                <Camera className="w-5 h-5" />
-                                <span className="font-medium">Cambiar archivo multimedia</span>
-                              </div>
+                            <div className="border-2 border-dashed border-gray-300 rounded-xl p-4 bg-gray-50">
+                              {/* Inputs ocultos para cambio */}
                               <input
-                                id="media-upload-change"
+                                id="image-upload-change"
                                 type="file"
-                                accept="image/*,video/*,image/jpeg,image/jpg,image/png,image/gif,image/webp,video/mp4,video/mov,video/avi,video/quicktime"
+                                accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp"
                                 onChange={(e) => {
                                   const file = e.target.files?.[0];
                                   if (!file) return;
 
                                   const isImage = file.type.startsWith('image/');
-                                  const isVideo = file.type.startsWith('video/');
 
-                                  if (!isImage && !isVideo) {
+                                  if (!isImage) {
                                     toast({
                                       title: "Archivo no válido",
-                                      description: "Solo se permiten imágenes y videos",
+                                      description: "Solo se permiten imágenes",
                                       variant: "destructive"
                                     });
                                     e.target.value = "";
                                     return;
                                   }
 
-                                  const maxSize = isVideo ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
+                                  const maxSize = 10 * 1024 * 1024;
                                   if (file.size > maxSize) {
                                     toast({
                                       title: "Archivo muy grande",
-                                      description: `El archivo no puede superar ${isVideo ? '50MB' : '10MB'}`,
+                                      description: "La imagen no puede superar 10MB",
                                       variant: "destructive"
                                     });
                                     e.target.value = "";
@@ -2973,26 +3028,106 @@ export default function TrainerRoutines() {
                                   }
                                   
                                   ejercicioForm.setValue('mediaFile', file);
-                                  ejercicioForm.setValue('mediaType', isVideo ? 'video' : 'image');
+                                  ejercicioForm.setValue('mediaType', 'image');
                                   
                                   const reader = new FileReader();
                                   reader.onload = (e) => {
                                     const preview = e.target?.result as string;
-                                    if (isVideo) {
-                                      ejercicioForm.setValue('videoUrl', preview);
-                                      ejercicioForm.setValue('imagenUrl', '');
-                                    } else {
-                                      ejercicioForm.setValue('imagenUrl', preview);
-                                      ejercicioForm.setValue('videoUrl', '');
-                                    }
+                                    ejercicioForm.setValue('imagenUrl', preview);
+                                    ejercicioForm.setValue('videoUrl', '');
                                   };
                                   reader.readAsDataURL(file);
                                 }}
                                 className="hidden"
                               />
-                              <span className="text-blue-600 hover:text-blue-700 text-sm font-medium">
-                                Haz clic para seleccionar nuevo archivo
-                              </span>
+                              
+                              <input
+                                id="video-upload-change"
+                                type="file"
+                                accept="video/*,video/mp4,video/mov,video/avi,video/quicktime"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (!file) return;
+
+                                  const isVideo = file.type.startsWith('video/');
+
+                                  if (!isVideo) {
+                                    toast({
+                                      title: "Archivo no válido",
+                                      description: "Solo se permiten videos",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+
+                                  const maxSize = 50 * 1024 * 1024;
+                                  if (file.size > maxSize) {
+                                    toast({
+                                      title: "Archivo muy grande",
+                                      description: "El video no puede superar 50MB",
+                                      variant: "destructive"
+                                    });
+                                    e.target.value = "";
+                                    return;
+                                  }
+                                  
+                                  ejercicioForm.setValue('mediaFile', file);
+                                  ejercicioForm.setValue('mediaType', 'video');
+                                  
+                                  const reader = new FileReader();
+                                  reader.onload = (e) => {
+                                    const preview = e.target?.result as string;
+                                    ejercicioForm.setValue('videoUrl', preview);
+                                    ejercicioForm.setValue('imagenUrl', '');
+                                  };
+                                  reader.readAsDataURL(file);
+                                }}
+                                className="hidden"
+                              />
+
+                              <div className="text-center mb-4">
+                                <div className="flex items-center justify-center gap-2 text-gray-700 mb-2">
+                                  <Camera className="w-5 h-5" />
+                                  <span className="font-medium">Cambiar archivo multimedia</span>
+                                </div>
+                                <p className="text-gray-600 text-sm">Selecciona un nuevo tipo de archivo</p>
+                              </div>
+                              
+                              {/* Botones separados para cambiar imagen y video */}
+                              <div className="grid grid-cols-2 gap-3">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const input = document.getElementById("image-upload-change") as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  className="flex flex-col items-center gap-2 p-3 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 hover:border-blue-300 transition-all duration-200 group"
+                                >
+                                  <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center group-hover:bg-blue-600 transition-colors">
+                                    <ImageIcon className="w-4 h-4 text-white" />
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-medium text-blue-900 text-xs">Imagen</div>
+                                  </div>
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const input = document.getElementById("video-upload-change") as HTMLInputElement;
+                                    if (input) input.click();
+                                  }}
+                                  className="flex flex-col items-center gap-2 p-3 rounded-lg bg-purple-50 hover:bg-purple-100 border border-purple-200 hover:border-purple-300 transition-all duration-200 group"
+                                >
+                                  <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center group-hover:bg-purple-600 transition-colors">
+                                    <Video className="w-4 h-4 text-white" />
+                                  </div>
+                                  <div className="text-center">
+                                    <div className="font-medium text-purple-900 text-xs">Video</div>
+                                  </div>
+                                </button>
+                              </div>
                             </div>
                           )}
 
