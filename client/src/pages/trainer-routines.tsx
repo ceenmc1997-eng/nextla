@@ -2324,11 +2324,12 @@ export default function TrainerRoutines() {
                     return (
                       <div
                         key={ejercicio.id}
-                        className="group bg-white rounded-2xl shadow-lg border border-gray-100/50 hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1 mx-2 relative cursor-pointer"
+                        className="group bg-white shadow-lg border border-gray-100/50 hover:shadow-xl transition-all duration-300 transform hover:scale-[1.02] hover:-translate-y-1 mx-2 relative cursor-pointer"
                         style={{
                           animationDelay: `${index * 50}ms`,
                           animation: 'fadeInUp 0.4s ease-out forwards',
-                          overflow: 'visible'
+                          overflow: 'visible',
+                          borderRadius: '15px'
                         }}
                         onClick={() => {
                           setSelectedExercise(ejercicio);
@@ -2336,7 +2337,7 @@ export default function TrainerRoutines() {
                         }}
                       >
                         {/* Card con diseño moderno mejorado */}
-                        <div className="p-4 bg-white relative">
+                        <div className="p-4 bg-white relative" style={{ borderRadius: '15px' }}>
                           {/* Header con icono y título */}
                           <div className="flex items-center gap-3 mb-3">
                             {/* Icono del ejercicio cuadrado */}
@@ -2346,7 +2347,7 @@ export default function TrainerRoutines() {
                             
                             {/* Información del ejercicio */}
                             <div className="flex-1 min-w-0">
-                              <h3 className="text-base font-bold text-gray-900 mb-2 leading-tight truncate">
+                              <h3 className="text-base font-bold text-gray-900 mb-3 leading-tight truncate">
                                 {ejercicio.nombre}
                               </h3>
                               
