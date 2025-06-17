@@ -35,6 +35,7 @@ interface Exercise {
   nivelDificultad: string;
   videoUrl?: string;
   imagenUrl?: string;
+  createdAt: string;
 }
 
 interface ExercisePreviewModalProps {
@@ -60,7 +61,10 @@ export function ExercisePreviewModal({ exercise, isOpen, onClose, onEdit }: Exer
     }
   }, [isOpen]);
 
-  if (!exercise) return null;
+  // Validar que el ejercicio existe y tiene las propiedades necesarias
+  if (!exercise || !exercise.id || !exercise.nombre) {
+    return null;
+  }
 
   const getCategoryGradient = (categoria: string) => {
     const categoryGradients: { [key: string]: string } = {
