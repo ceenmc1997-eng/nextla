@@ -131,6 +131,7 @@ Preferred communication style: Simple, everyday language.
 ## Changelog
 
 Changelog:
+- June 17, 2025: Optimized routine assignment modal for mobile with scrollable content, compact date configuration (start/end dates side-by-side), sticky footer buttons, and improved space utilization to prevent content cutoff on small screens
 - June 17, 2025: Successfully implemented complete diet and routine assignment system with backend method fixes, ensuring client profile modals display assigned plans with real data integration and proper visualization
 - June 17, 2025: Redesigned calendar view with minimalista UI featuring numbered circles, improved spacing (aspect-square containers), and eliminated unnecessary text elements for better mobile optimization
 - June 17, 2025: Standardized plan durations to 15-30 days only for both nutrition and routine systems, removing weekly plan references and updating all UI descriptions accordingly
