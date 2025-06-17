@@ -2367,25 +2367,98 @@ export default function TrainerRoutines() {
                             </div>
                           )}
 
-                          
+                          {/* Estadísticas de uso del ejercicio */}
+                          <div className="mb-6">
+                            <div className="grid grid-cols-4 gap-3 mb-4">
+                              {(() => {
+                                // Calcular estadísticas reales del ejercicio
+                                const ejerciciosEnRutinas = (rutinas as Routine[]).filter(rutina => 
+                                  rutina.ejercicios && rutina.ejercicios.some((e: any) => e.ejercicioId === ejercicio.id)
+                                );
+                                
+                                const rutinasConEjercicio = ejerciciosEnRutinas.length;
+                                const totalRutinas = (rutinas as Routine[]).length;
+                                const popularidad = totalRutinas > 0 ? Math.round((rutinasConEjercicio / totalRutinas) * 100) : 0;
+                                
+                                // Contar cuántas veces aparece el ejercicio en total
+                                const vecesUsado = ejerciciosEnRutinas.reduce((acc, rutina) => {
+                                  return acc + (rutina.ejercicios?.filter((e: any) => e.ejercicioId === ejercicio.id).length || 0);
+                                }, 0);
+                                
+                                // Calcular tiempo estimado promedio (3 min por serie + descanso)
+                                const tiempoPromedio = ejerciciosEnRutinas.length > 0 ? 
+                                  ejerciciosEnRutinas.reduce((acc, rutina) => {
+                                    const ejerciciosDelEjercicio = rutina.ejercicios?.filter((e: any) => e.ejercicioId === ejercicio.id) || [];
+                                    const tiempoRutina = ejerciciosDelEjercicio.reduce((sum: number, e: any) => {
+                                      return sum + ((e.series || 3) * 3 + ((e.descanso || 60) / 60));
+                                    }, 0);
+                                    return acc + tiempoRutina;
+                                  }, 0) / ejerciciosEnRutinas.length : 0;
 
-                          
+                                return (
+                                  <>
+                                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 text-center border border-blue-200/50">
+                                      <div className="text-lg font-bold text-blue-700">{rutinasConEjercicio}</div>
+                                      <div className="text-xs text-blue-600 font-medium">rutinas</div>
+                                    </div>
+                                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-3 text-center border border-green-200/50">
+                                      <div className="text-lg font-bold text-green-700">{popularidad}%</div>
+                                      <div className="text-xs text-green-600 font-medium">popular</div>
+                                    </div>
+                                    <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl p-3 text-center border border-purple-200/50">
+                                      <div className="text-lg font-bold text-purple-700">{vecesUsado}</div>
+                                      <div className="text-xs text-purple-600 font-medium">veces</div>
+                                    </div>
+                                    <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-xl p-3 text-center border border-orange-200/50">
+                                      <div className="text-lg font-bold text-orange-700">{Math.round(tiempoPromedio)}</div>
+                                      <div className="text-xs text-orange-600 font-medium">min</div>
+                                    </div>
+                                  </>
+                                );
+                              })()}
+                            </div>
+                          </div>
+
+                          {/* Información adicional del ejercicio */}
+                          <div className="mb-4">
+                            <div className="grid grid-cols-4 gap-2">
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs text-gray-500">💪</span>
+                                <span className="text-xs font-medium text-gray-700 capitalize">{ejercicio.tipoEjercicio}</span>
+                              </div>
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs text-gray-500">⭐</span>
+                                <span className="text-xs font-medium text-gray-700 capitalize">
+                                  {ejercicio.nivelDificultad === 'principiante' ? 'Principiante' : 
+                                   ejercicio.nivelDificultad === 'intermedio' ? 'Intermedio' : 'Avanzado'}
+                                </span>
+                              </div>
+                              {ejercicio.videoUrl && (
+                                <div className="flex items-center gap-1">
+                                  <span className="text-xs text-gray-500">🎥</span>
+                                  <span className="text-xs font-medium text-gray-700">Video</span>
+                                </div>
+                              )}
+                              {ejercicio.imagenUrl && (
+                                <div className="flex items-center gap-1">
+                                  <span className="text-xs text-gray-500">🖼️</span>
+                                  <span className="text-xs font-medium text-gray-700">Imagen</span>
+                                </div>
+                              )}
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs text-gray-500">📅</span>
+                                <span className="text-xs font-medium text-gray-700">
+                                  {new Date(ejercicio.createdAt).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
 
                           {/* Badges de categorías */}
                           <div className="flex flex-wrap gap-2 mb-6">
                             <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold uppercase bg-blue-100 text-blue-800 border border-blue-200">
                               📍 {ejercicio.categoria}
                             </span>
-                            {ejercicio.videoUrl && (
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold uppercase bg-green-100 text-green-800 border border-green-200">
-                                🎥 VIDEO
-                              </span>
-                            )}
-                            {ejercicio.imagenUrl && (
-                              <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-bold uppercase bg-purple-100 text-purple-800 border border-purple-200">
-                                🖼️ IMAGEN
-                              </span>
-                            )}
                           </div>
 
                           {/* Botones de acción estilo dieta */}
