@@ -1886,38 +1886,6 @@ export default function TrainerRoutines() {
     </div>
   );
 }
-                  </div>
-                ))}
-              </div>
-              
-              {/* Grid del calendario */}
-              <div className="grid grid-cols-7 gap-2 bg-white rounded-lg p-1 shadow-sm border border-gray-100">
-                {calendarDays.map((day, index) => {
-                  const isSelected = selectedDay === day.dayNumber;
-                  const hasExercises = day.ejercicios.length > 0;
-                  const isWeekend = day.date.getDay() === 0 || day.date.getDay() === 6;
-                  
-                  return (
-                    <button
-                      key={`${day.dayNumber || 'empty'}-${index}`}
-                      onClick={() => day.isWithinPlan ? setSelectedDay(isSelected ? null : day.dayNumber) : null}
-                      disabled={!day.isWithinPlan}
-                      className={`relative w-full aspect-square p-1.5 sm:p-2 rounded-lg border-2 transition-all duration-300 text-left hover:shadow-md flex flex-col overflow-hidden ${
-                        !day.isWithinPlan 
-                          ? 'border-gray-100 bg-gray-50/50 cursor-not-allowed opacity-40'
-                          : isSelected 
-                            ? 'border-purple-500 bg-gradient-to-br from-purple-100 via-purple-50 to-white shadow-lg transform scale-105 ring-2 ring-purple-200' 
-                            : hasExercises 
-                              ? 'border-green-400 bg-gradient-to-br from-green-50 via-white to-green-50 hover:border-green-500 hover:shadow-md hover:scale-102' 
-                              : isWeekend
-                                ? 'border-orange-200 bg-gradient-to-br from-orange-50 to-white hover:border-orange-300'
-                                : 'border-gray-200 bg-gradient-to-br from-white to-gray-50 hover:border-gray-300 hover:shadow-sm'
-                      }`}
-                    >
-                      {/* Contenido del día */}
-                      {day.isWithinPlan ? (
-                        <>
-                          {/* Header con número de día y fecha */}
                           <div className="flex items-center justify-between mb-1">
                             <div className={`w-4 h-4 sm:w-5 sm:h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${
                               isSelected 
