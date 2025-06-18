@@ -1829,7 +1829,7 @@ function ProfessionalAssignmentModal({
                 <input
                   type="date"
                   value={fechaInicio}
-                  onChange={(e) => handleFechaInicioChange(e.target.value)}
+                  onChange={(e) => setFechaInicio(e.target.value)}
                   className="w-full h-10 px-3 py-2 text-sm font-medium bg-white border-2 border-gray-200 rounded-lg focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all"
                   min={new Date().toISOString().split('T')[0]}
                 />

@@ -422,11 +422,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Dieta no encontrada" });
       }
 
-      // Usar fechas exactas del frontend o calcular automáticamente como fallback
+      // Cálculo automático de fechas: inicio hoy, fin = inicio + duración días
       const startDate = fechaInicio ? new Date(fechaInicio) : new Date();
       const endDate = fechaFin ? new Date(fechaFin) : (() => {
         const calculatedEnd = new Date(startDate);
-        calculatedEnd.setDate(startDate.getDate() + (dieta.duracionDias || 15) - 1);
+        calculatedEnd.setDate(startDate.getDate() + (dieta.duracionDias || 15));
         return calculatedEnd;
       })();
       
