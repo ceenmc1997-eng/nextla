@@ -611,9 +611,17 @@ function ProfessionalRoutineAssignmentModal({
                           <div className="text-sm font-medium text-gray-900">
                             {assignment?.fechaInicio && assignment?.fechaFin 
                               ? (() => {
-                                  // Parse dates and adjust for timezone to show correct local date
-                                  const startDate = new Date(assignment.fechaInicio + 'T00:00:00');
-                                  const endDate = new Date(assignment.fechaFin + 'T00:00:00');
+                                  // Parse dates correctly - handle both date-only and ISO formats
+                                  const startDateStr = assignment.fechaInicio.includes('T') 
+                                    ? assignment.fechaInicio.split('T')[0] 
+                                    : assignment.fechaInicio;
+                                  const endDateStr = assignment.fechaFin.includes('T') 
+                                    ? assignment.fechaFin.split('T')[0] 
+                                    : assignment.fechaFin;
+                                  
+                                  const startDate = new Date(startDateStr + 'T00:00:00');
+                                  const endDate = new Date(endDateStr + 'T00:00:00');
+                                  
                                   return `${startDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })} - ${endDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
                                 })()
                               : 'Sin fechas definidas'
