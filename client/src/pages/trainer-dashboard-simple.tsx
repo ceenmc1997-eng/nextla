@@ -334,12 +334,11 @@ export default function TrainerDashboardSimple() {
                   </div>
                   <span className="text-xs text-rose-600 font-medium">Actividad</span>
                 </div>
-                <h4 className="text-sm text-gray-600 mb-1">Tiempo Activo Total</h4>
+                <h4 className="text-sm text-gray-600 mb-1">Asignaciones Activas</h4>
                 <p className="text-2xl font-bold text-gray-900">
-                  {realTimeStats.clientesActivos > 0 ? 
-                    Math.round((realTimeStats.rutinasAsignadas + realTimeStats.dietasAsignadas) * 2.3) : 0}h
+                  {realTimeStats.rutinasAsignadas + realTimeStats.dietasAsignadas}
                 </p>
-                <p className="text-xs text-gray-500 mt-1">promedio usuarios</p>
+                <p className="text-xs text-gray-500 mt-1">planes activos totales</p>
               </CardContent>
             </Card>
           </div>

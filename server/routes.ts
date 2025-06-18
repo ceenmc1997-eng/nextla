@@ -318,6 +318,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Endpoint alternativo para compatibilidad con dashboard - solo asignaciones activas
+  app.get("/api/dietas-asignadas", requireTrainer, async (req, res) => {
+    try {
+      console.log(`Trainer ${req.user.id} requesting diet assignments (dashboard endpoint)`);
+      const asignaciones = await storage.getDietasAsignaciones();
+      // Filtrar solo asignaciones activas
+      const asignacionesActivas = Array.isArray(asignaciones) ? asignaciones.filter((a: any) => a.activa) : [];
+      console.log(`Found ${asignacionesActivas.length} active diet assignments`);
+      res.json(asignacionesActivas);
+    } catch (error) {
+      console.error("Error al obtener asignaciones de dietas:", error);
+      res.status(500).json({ message: "Error al obtener asignaciones de dietas", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
   app.post("/api/dietas", requireTrainer, async (req, res) => {
     try {
       console.log("Datos recibidos para crear dieta:", req.body);
@@ -1830,6 +1845,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const asignaciones = await storage.getRutinasAsignaciones();
       console.log(`Found ${Array.isArray(asignaciones) ? asignaciones.length : 0} routine assignments`);
       res.json(Array.isArray(asignaciones) ? asignaciones : []);
+    } catch (error) {
+      console.error("Error al obtener asignaciones de rutinas:", error);
+      res.status(500).json({ message: "Error al obtener asignaciones de rutinas", error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+
+  // Endpoint alternativo para compatibilidad con dashboard
+  app.get("/api/rutinas-asignadas", requireTrainer, async (req, res) => {
+    try {
+      console.log(`Trainer ${req.user.id} requesting routine assignments (dashboard endpoint)`);
+      const asignaciones = await storage.getRutinasAsignaciones();
+      // Filtrar solo asignaciones activas
+      const asignacionesActivas = Array.isArray(asignaciones) ? asignaciones.filter((a: any) => a.activa) : [];
+      console.log(`Found ${asignacionesActivas.length} active routine assignments`);
+      res.json(asignacionesActivas);
     } catch (error) {
       console.error("Error al obtener asignaciones de rutinas:", error);
       res.status(500).json({ message: "Error al obtener asignaciones de rutinas", error: error instanceof Error ? error.message : String(error) });
