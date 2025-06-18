@@ -2422,6 +2422,24 @@ export class DatabaseStorage implements IStorage {
     return updatedAsignacion;
   }
 
+  async desactivarRutinaAsignada(asignacionId: number): Promise<any> {
+    const [updatedAsignacion] = await db
+      .update(rutinaAsignada)
+      .set({ activa: false })
+      .where(eq(rutinaAsignada.id, asignacionId))
+      .returning();
+    return updatedAsignacion;
+  }
+
+  async updateRutinaAsignacion(asignacionId: number, data: { fechaFin: Date }): Promise<any> {
+    const [updatedAsignacion] = await db
+      .update(rutinaAsignada)
+      .set(data)
+      .where(eq(rutinaAsignada.id, asignacionId))
+      .returning();
+    return updatedAsignacion;
+  }
+
   async completarEjercicio(usuarioId: number, rutinaAsignadaId: number, ejercicioId: number, datosEjecucion: any): Promise<any> {
     const [completado] = await db
       .insert(entrenamientoCompletado)

@@ -1981,7 +1981,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Calcular nueva fecha fin basada en la fecha inicio existente
           const fechaInicio = new Date(asignacion.fechaInicio);
           const nuevaFechaFin = new Date(fechaInicio);
-          nuevaFechaFin.setDate(fechaInicio.getDate() + duracionDias);
+          nuevaFechaFin.setDate(fechaInicio.getDate() + duracionDias - 1);
 
           // Actualizar la asignación
           await storage.updateRutinaAsignacion(asignacion.id, {
