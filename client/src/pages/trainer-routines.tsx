@@ -533,9 +533,9 @@ function ProfessionalRoutineAssignmentModal({
                     // For 15 days: if start=June 18, end=July 2, diff = 14 days, +1 = 15 total days
                     const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
                     
-                    // Calculate days remaining from today until end date
-                    // If today=June 18 and end=July 2, we have 15 days remaining (including today)
-                    const daysRemaining = Math.max(0, Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+                    // Calculate days remaining from today until end date - using Guadalajara timezone logic
+                    // Corregir cálculo para mostrar días exactos restantes sin +1 extra
+                    const daysRemaining = Math.max(0, Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)));
                     
                     // Calculate days passed from start date to today
                     const daysPassed = Math.max(0, Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
