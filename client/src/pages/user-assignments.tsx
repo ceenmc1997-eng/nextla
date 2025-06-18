@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -52,7 +51,7 @@ export default function UserAssignments() {
     const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
     return startOfDay(addDays(today, mondayOffset));
   });
-  
+
   const [selectedDay, setSelectedDay] = useState<DayAssignment | null>(null);
   const [showModal, setShowModal] = useState(false);
 
@@ -88,7 +87,7 @@ export default function UserAssignments() {
   const generateCalendarDays = (): DayAssignment[] => {
     const days: DayAssignment[] = [];
     const today = new Date();
-    
+
     for (let i = 0; i < 30; i++) {
       const currentDate = addDays(today, i);
       const dayAssignment: DayAssignment = {
@@ -104,7 +103,7 @@ export default function UserAssignments() {
         if (rutina.rutina_asignada && rutina.rutina_asignada.activa) {
           const fechaInicio = new Date(rutina.rutina_asignada.fechaInicio);
           const fechaFin = new Date(rutina.rutina_asignada.fechaFin);
-          
+
           if (currentDate >= fechaInicio && currentDate <= fechaFin) {
             dayAssignment.hasRoutine = true;
             dayAssignment.routineData = rutina;
@@ -117,7 +116,7 @@ export default function UserAssignments() {
         if (dieta.activa) {
           const fechaInicio = new Date(dieta.fechaInicio);
           const fechaFin = new Date(dieta.fechaFin);
-          
+
           if (currentDate >= fechaInicio && currentDate <= fechaFin) {
             dayAssignment.hasDiet = true;
             dayAssignment.dietData = dieta;
@@ -127,7 +126,7 @@ export default function UserAssignments() {
 
       days.push(dayAssignment);
     }
-    
+
     return days;
   };
 
@@ -239,7 +238,7 @@ export default function UserAssignments() {
                 {calendarDays.slice(0, 28).map((day, index) => {
                   const isToday = format(day.date, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd');
                   const hasAssignments = day.hasRoutine || day.hasDiet;
-                  
+
                   return (
                     <div
                       key={index}
@@ -251,20 +250,20 @@ export default function UserAssignments() {
                         transition-all duration-200
                       `}
                     >
-                      <div className="text-xs font-medium text-slate-700 mb-1">
+                      <div className={`text-sm font-semibold mb-1 ${isToday ? 'text-blue-700' : 'text-slate-700'}`}>
                         {format(day.date, 'd')}
                       </div>
-                      
+
                       {/* Iconos de asignaciones */}
                       <div className="flex justify-center gap-1">
                         {day.hasRoutine && (
                           <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-                            <span className="text-[8px]">🏋️</span>
+                            <Dumbbell className="w-3 h-3 text-white"/>
                           </div>
                         )}
                         {day.hasDiet && (
                           <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
-                            <span className="text-[8px]">🍽️</span>
+                             <Apple className="w-3 h-3 text-white"/>
                           </div>
                         )}
                       </div>
@@ -278,7 +277,7 @@ export default function UserAssignments() {
                 {calendarDays.slice(28, 30).map((day, index) => {
                   const isToday = format(day.date, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd');
                   const hasAssignments = day.hasRoutine || day.hasDiet;
-                  
+
                   return (
                     <div
                       key={index + 28}
@@ -290,19 +289,19 @@ export default function UserAssignments() {
                         transition-all duration-200
                       `}
                     >
-                      <div className="text-xs font-medium text-slate-700 mb-1">
+                      <div className={`text-sm font-semibold mb-1 ${isToday ? 'text-blue-700' : 'text-slate-700'}`}>
                         {format(day.date, 'd')}
                       </div>
-                      
+
                       <div className="flex justify-center gap-1">
                         {day.hasRoutine && (
                           <div className="w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center">
-                            <span className="text-[8px]">🏋️</span>
+                           <Dumbbell className="w-3 h-3 text-white"/>
                           </div>
                         )}
                         {day.hasDiet && (
                           <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
-                            <span className="text-[8px]">🍽️</span>
+                            <Apple className="w-3 h-3 text-white"/>
                           </div>
                         )}
                       </div>
@@ -322,13 +321,13 @@ export default function UserAssignments() {
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-                    <span className="text-xs">🏋️</span>
+                    <Dumbbell className="w-4 h-4 text-white"/>
                   </div>
                   <span className="text-sm text-slate-600">Rutina de ejercicio</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-                    <span className="text-xs">🍽️</span>
+                   <Apple className="w-4 h-4 text-white"/>
                   </div>
                   <span className="text-sm text-slate-600">Plan nutricional</span>
                 </div>
