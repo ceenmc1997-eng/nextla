@@ -48,6 +48,7 @@ import {
   CheckCircle,
   Check,
   BarChart,
+  BarChart3,
   X,
   MoreVertical,
   ChevronUp,
@@ -576,6 +577,20 @@ function ProfessionalRoutineAssignmentModal({
                   usuariosConRutina.map((usuario: any) => {
                     const isSelected = selectedUsers.includes(usuario.id);
                     
+                    // Find assignment data for this user
+                    const assignment = asignaciones.find((a: any) => 
+                      a.usuarioId === usuario.id && a.rutinaId === selectedRoutine?.id && a.activa
+                    );
+                    
+                    // Calculate assignment progress
+                    const today = new Date();
+                    const startDate = assignment ? new Date(assignment.fechaInicio) : today;
+                    const endDate = assignment ? new Date(assignment.fechaFin) : today;
+                    const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+                    const daysPassed = Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+                    const daysRemaining = Math.max(0, totalDays - daysPassed);
+                    const progressPercentage = totalDays > 0 ? Math.min(100, Math.max(0, (daysPassed / totalDays) * 100)) : 0;
+                    
                     return (
                       <div
                         key={usuario.id}
@@ -586,50 +601,98 @@ function ProfessionalRoutineAssignmentModal({
                             setSelectedUsers([...selectedUsers, usuario.id]);
                           }
                         }}
-                        className={`bg-white rounded-xl border-2 p-4 cursor-pointer transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1 ${
+                        className={`bg-white rounded-xl border-2 p-4 cursor-pointer transition-all duration-300 hover:shadow-lg ${
                           isSelected
                             ? 'border-red-400 bg-gradient-to-r from-red-50 to-pink-50 shadow-md'
-                            : 'border-gray-200 hover:border-red-300'
+                            : 'border-gray-200 hover:border-purple-300'
                         }`}
                       >
-                        <div className="flex items-center gap-4">
+                        {/* Usuario Header */}
+                        <div className="flex items-center gap-3 mb-4">
                           <div className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
                             isSelected
                               ? 'bg-red-500 border-red-500'
-                              : 'border-gray-300 hover:border-red-400'
+                              : 'border-gray-300'
                           }`} />
                           
-                          <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg ${
-                            isSelected
-                              ? 'bg-gradient-to-br from-red-500 to-pink-500'
-                              : 'bg-gradient-to-br from-green-500 to-blue-500'
-                          }`}>
+                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-blue-500 flex items-center justify-center text-white font-bold relative">
                             {usuario.nombre.charAt(0).toUpperCase()}
+                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
+                              <CheckCircle className="h-2 w-2 text-white" />
+                            </div>
                           </div>
                           
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between mb-2">
-                              <div>
-                                <h4 className="font-semibold text-gray-900 truncate">{usuario.nombre}</h4>
-                                <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
+                          <div className="flex-1">
+                            <h4 className="font-bold text-gray-900">{usuario.nombre}</h4>
+                            <p className="text-sm text-gray-600">{usuario.email}</p>
+                          </div>
+                          
+                          <div className="flex items-center gap-1 bg-green-100 px-2 py-1 rounded-full">
+                            <CheckCircle className="h-3 w-3 text-green-600" />
+                            <span className="text-xs font-medium text-green-700">
+                              {daysRemaining} días restantes
+                            </span>
+                          </div>
+                          
+                          <div className="text-right">
+                            <div className="text-sm font-medium text-gray-600">{Math.round(progressPercentage)}% completado</div>
+                          </div>
+                        </div>
+
+                        {/* Assignment Details */}
+                        <div className="grid grid-cols-2 gap-4 mb-4">
+                          {/* Assignment Period */}
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Calendar className="h-4 w-4 text-red-500" />
+                              <span className="text-sm font-medium text-gray-700">Período de asignación</span>
+                            </div>
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                <span className="text-xs text-gray-600">
+                                  Inicio: {assignment ? new Date(assignment.fechaInicio).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : 'N/A'}
+                                </span>
                               </div>
-                              
-                              <Badge className="bg-green-100 text-green-700">
-                                Asignado
-                              </Badge>
+                              <div className="flex items-center gap-2">
+                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                <span className="text-xs text-gray-600">
+                                  Fin: {assignment ? new Date(assignment.fechaFin).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : 'N/A'}
+                                </span>
+                              </div>
                             </div>
-                            
-                            <div className="flex flex-wrap gap-2">
-                              <Badge variant="outline" className="text-xs">
-                                {getObjectiveIcon(usuario.objetivo)} {usuario.objetivo}
-                              </Badge>
-                              <Badge variant="outline" className="text-xs">
-                                {usuario.experiencia}
-                              </Badge>
-                              <Badge variant="outline" className={`text-xs ${getActivityColor(usuario.nivelActividad)}`}>
-                                {usuario.nivelActividad}
-                              </Badge>
+                          </div>
+
+                          {/* Progress Stats */}
+                          <div>
+                            <div className="flex items-center gap-2 mb-2">
+                              <BarChart3 className="h-4 w-4 text-blue-500" />
+                              <span className="text-sm font-medium text-gray-700">Progreso</span>
                             </div>
+                            <div className="space-y-1">
+                              <div className="flex justify-between text-xs">
+                                <span className="text-gray-600">Días transcurridos:</span>
+                                <span className="font-medium text-blue-600">{Math.max(0, daysPassed)}</span>
+                              </div>
+                              <div className="flex justify-between text-xs">
+                                <span className="text-gray-600">Días restantes:</span>
+                                <span className="font-medium text-green-600">{daysRemaining}</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Progress Bar */}
+                        <div className="mb-3">
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm font-medium text-gray-700">Progreso del plan</span>
+                            <span className="text-sm font-bold text-gray-900">{Math.round(progressPercentage)}%</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-500"
+                              style={{ width: `${progressPercentage}%` }}
+                            />
                           </div>
                         </div>
                       </div>
