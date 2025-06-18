@@ -47,10 +47,12 @@ export default function TrainerDashboardProfessional() {
   }
 
   // Estadísticas del entrenador con datos reales
-  const { data: trainerStats, isLoading: loadingStats } = useQuery({
+  const { data: trainerStats, isLoading: loadingStats, error: statsError } = useQuery({
     queryKey: ["/api/dashboard/trainer-stats"],
-    refetchInterval: 5000, // Actualizar cada 5 segundos
-    enabled: !!user && user.rol === "entrenador"
+    refetchInterval: 10000, // Actualizar cada 10 segundos
+    enabled: !!user && user.rol === "entrenador",
+    retry: 3,
+    staleTime: 5000
   });
 
   // Usuarios/clientes para mostrar información
