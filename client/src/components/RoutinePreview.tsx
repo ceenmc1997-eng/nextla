@@ -35,16 +35,23 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
 
   // Generar calendario semanal con datos reales
   const generateWeekCalendar = (weekOffset: number = 0) => {
-    const startDate = addDays(new Date(), weekOffset * 7);
+    const today = new Date();
+    const currentDay = today.getDay(); // 0=domingo, 1=lunes, ..., 6=sábado
+    const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay; // Calcular offset al lunes
+    const startDate = addDays(today, mondayOffset + (weekOffset * 7)); // Lunes de la semana
     const days = [];
     
     for (let i = 0; i < 7; i++) {
       const date = addDays(startDate, i);
-      const dayNumber = (i + 1); // Lunes = 1, Domingo = 7
+      const dayOfWeek = date.getDay(); // 0=domingo, 1=lunes, ..., 6=sábado
+      const dayNumber = dayOfWeek === 0 ? 7 : dayOfWeek; // Convertir a formato 1=lunes, 7=domingo
       
+      // Buscar ejercicios que correspondan a este día de la semana
       const exercisesForDay = routine.ejercicios?.filter((e: any) => {
-        const exerciseDayInWeek = ((e.dia - 1) % 7) + 1;
-        return exerciseDayInWeek === dayNumber;
+        // Convertir el día del ejercicio (día del plan) al día de la semana
+        // e.dia representa días del plan (1, 8, 15, etc.), necesitamos el día de la semana
+        const exerciseDayOfWeek = ((e.dia - 1) % 7) + 1; // Convertir a día de semana (1=lunes, 7=domingo)
+        return exerciseDayOfWeek === dayNumber;
       }) || [];
 
       days.push({
@@ -53,7 +60,7 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
         hasExercise: exercisesForDay.length > 0,
         exercisesCount: exercisesForDay.length,
         exercises: exercisesForDay,
-        dayName: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][date.getDay()],
+        dayName: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][dayOfWeek],
         isToday: format(date, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')
       });
     }
