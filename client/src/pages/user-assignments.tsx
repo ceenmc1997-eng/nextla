@@ -753,13 +753,18 @@ export default function UserAssignments() {
                     activeRoutineAssignment.rutina_asignada.fechaInicio,
                     activeRoutineAssignment.rutina_asignada.fechaFin
                   );
+                  
+                  // Calcular el número real de ejercicios desde la rutina
+                  const totalEjercicios = Array.isArray(activeRoutineAssignment.ejercicios) ? 
+                    activeRoutineAssignment.ejercicios.length : 0;
+                  
                   stats.push({
                     type: 'routine',
                     name: activeRoutineAssignment.nombre,
                     progress: routineProgress,
                     icon: Dumbbell,
                     color: 'blue',
-                    exercises: activeRoutineAssignment.ejercicios?.length || 0
+                    exercises: totalEjercicios
                   });
                 }
                 
@@ -768,10 +773,20 @@ export default function UserAssignments() {
                     activeDietAssignment.fechaInicio,
                     activeDietAssignment.fechaFin
                   );
-                  const comidas = activeDietAssignment.dieta?.comidas ? 
-                    (Array.isArray(activeDietAssignment.dieta.comidas) ? 
-                      activeDietAssignment.dieta.comidas : 
-                      JSON.parse(activeDietAssignment.dieta.comidas || '[]')) : [];
+                  
+                  // Calcular el número real de comidas desde la dieta
+                  let totalComidas = 0;
+                  if (activeDietAssignment.dieta?.comidas) {
+                    try {
+                      const comidasData = Array.isArray(activeDietAssignment.dieta.comidas) ? 
+                        activeDietAssignment.dieta.comidas : 
+                        JSON.parse(activeDietAssignment.dieta.comidas || '[]');
+                      totalComidas = comidasData.length;
+                    } catch (error) {
+                      console.error('Error parsing comidas:', error);
+                      totalComidas = 0;
+                    }
+                  }
                   
                   stats.push({
                     type: 'diet',
@@ -779,8 +794,8 @@ export default function UserAssignments() {
                     progress: dietProgress,
                     icon: Apple,
                     color: 'emerald',
-                    meals: comidas.length,
-                    calories: activeDietAssignment.dieta?.caloriasObjetivo || 0
+                    meals: totalComidas,
+                    calories: activeDietAssignment.dieta?.caloriasObjetivo || activeDietAssignment.dieta?.objetivoCaloriasdiarias || 0
                   });
                 }
 
@@ -859,16 +874,6 @@ export default function UserAssignments() {
                           )}
                         </div>
                       ))}
-                    </div>
-
-                    {/* Motivational message */}
-                    <div className="mt-3 p-2 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg">
-                      <div className="flex items-center justify-center gap-1 text-xs">
-                        <CheckCircle2 className="w-3 h-3 text-green-500" />
-                        <span className="text-gray-700 font-medium">
-                          {stats.length === 2 ? '¡Plan completo activo!' : '¡Mantén el ritmo!'}
-                        </span>
-                      </div>
                     </div>
                   </div>
                 );
