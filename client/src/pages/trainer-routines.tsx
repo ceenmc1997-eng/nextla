@@ -52,7 +52,8 @@ import {
   MoreVertical,
   ChevronUp,
   ChevronDown,
-  GripVertical
+  GripVertical,
+  Eye
 } from "lucide-react";
 
 // Esquemas de validación
