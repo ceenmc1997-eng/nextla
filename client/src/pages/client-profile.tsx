@@ -533,10 +533,39 @@ export default function ClientProfilePage() {
                     const totalEjercicios = ejercicios.length;
 
                     // Calcular estadísticas reales de los ejercicios
-                    const gruposMusculares = [...new Set(ejercicios.map((ej: any) => ej.grupoMuscular).filter(Boolean))];
+                    console.log("Ejercicios para estadísticas:", ejercicios);
+                    
+                    // Obtener grupos musculares únicos desde musculosPrimarios
+                    const gruposMusculares = [...new Set(ejercicios.map((ej: any) => {
+                      // Buscar en el objeto ejercicio anidado si existe
+                      const ejercicioData = ej.ejercicio || ej;
+                      return ejercicioData.musculosPrimarios;
+                    }).filter(Boolean))];
+                    
                     const totalGruposMusculares = gruposMusculares.length;
-                    const ejerciciosConVideo = ejercicios.filter((ej: any) => ej.videoUrl || ej.imagenUrl).length;
+                    
+                    // Calcular ejercicios con multimedia (video o imagen)
+                    const ejerciciosConVideo = ejercicios.filter((ej: any) => {
+                      const ejercicioData = ej.ejercicio || ej;
+                      return ejercicioData.videoUrl || ejercicioData.imagenUrl;
+                    }).length;
+                    
                     const porcentajeConMedia = totalEjercicios > 0 ? Math.round((ejerciciosConVideo / totalEjercicios) * 100) : 0;
+                    
+                    // Calcular días de entrenamiento únicos
+                    const diasEntrenamiento = [...new Set(ejercicios.map((ej: any) => ej.dia).filter(Boolean))];
+                    const totalDiasEntrenamiento = diasEntrenamiento.length;
+                    
+                    // Calcular series totales
+                    const totalSeries = ejercicios.reduce((total: number, ej: any) => {
+                      return total + (parseInt(ej.series) || 0);
+                    }, 0);
+                    
+                    // Promedio de repeticiones
+                    const totalRepeticiones = ejercicios.reduce((total: number, ej: any) => {
+                      return total + (parseInt(ej.repeticiones) || 0);
+                    }, 0);
+                    const promedioRepeticiones = totalEjercicios > 0 ? Math.round(totalRepeticiones / totalEjercicios) : 0;
 
                     // Calcular progreso estimado basado en fechas
                     let progressPercentage = 0;
@@ -622,16 +651,16 @@ export default function ClientProfilePage() {
                               <div className="text-xs text-blue-600 font-medium">Ejercicios</div>
                             </div>
                             <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 text-center border border-green-200">
-                              <div className="text-xl font-bold text-green-700">{totalGruposMusculares}</div>
-                              <div className="text-xs text-green-600 font-medium">Músculos</div>
+                              <div className="text-xl font-bold text-green-700">{totalDiasEntrenamiento}</div>
+                              <div className="text-xs text-green-600 font-medium">Días</div>
+                            </div>
+                            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 text-center border border-orange-200">
+                              <div className="text-xl font-bold text-orange-700">{totalSeries}</div>
+                              <div className="text-xs text-orange-600 font-medium">Series</div>
                             </div>
                             <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 text-center border border-purple-200">
-                              <div className="text-xl font-bold text-purple-700">{porcentajeConMedia}%</div>
-                              <div className="text-xs text-purple-600 font-medium">Con media</div>
-                            </div>
-                            <div className={`bg-gradient-to-br ${difficultyInfo.bg} rounded-lg p-3 text-center border ${difficultyInfo.border}`}>
-                              <div className={`text-xl font-bold ${difficultyInfo.color}`}>{difficultyInfo.text}</div>
-                              <div className={`text-xs font-medium ${difficultyInfo.color}`}>Intensidad</div>
+                              <div className="text-xl font-bold text-purple-700">{promedioRepeticiones}</div>
+                              <div className="text-xs text-purple-600 font-medium">Rep. prom.</div>
                             </div>
                           </div>
 
