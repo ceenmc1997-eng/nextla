@@ -1639,13 +1639,33 @@ function ProfessionalAssignmentModal({
                     
                     if (!asignacion) return null;
                     
-                    const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
-                    const fechaFin = new Date(asignacion.fechaFin || new Date(fechaInicio.getTime() + (selectedDiet?.duracionDias || 15) * 24 * 60 * 60 * 1000));
-                    const hoy = new Date();
+                    const today = new Date();
                     
-                    const diasTranscurridos = Math.floor((hoy.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24));
-                    const diasRestantes = Math.max(0, Math.ceil((fechaFin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
-                    const porcentajeCompletado = Math.min(100, Math.max(0, Math.round((diasTranscurridos / (selectedDiet?.duracionDias || 15)) * 100)));
+                    const startDate = asignacion ? (() => {
+                      const dateStr = asignacion.fechaInicio.includes('T') 
+                        ? asignacion.fechaInicio.split('T')[0] 
+                        : asignacion.fechaInicio;
+                      const date = new Date(dateStr + 'T00:00:00');
+                      return date;
+                    })() : today;
+                    
+                    const endDate = asignacion ? (() => {
+                      const dateStr = asignacion.fechaFin.includes('T') 
+                        ? asignacion.fechaFin.split('T')[0] 
+                        : asignacion.fechaFin;
+                      const date = new Date(dateStr + 'T00:00:00');
+                      return date;
+                    })() : today;
+                    
+                    // Calculate total days (should be exactly 15 or 30)
+                    const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+                    
+                    // Calculate days remaining from today until end date (inclusive)
+                    const diasRestantes = Math.max(0, Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+                    
+                    // Calculate days passed from start date to today
+                    const daysPassed = Math.max(0, Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
+                    const porcentajeCompletado = totalDays > 0 ? Math.min(100, Math.max(0, (daysPassed / totalDays) * 100)) : 0;
                     
                     const isExpired = diasRestantes === 0;
                     const isAlmostExpired = diasRestantes <= 3 && diasRestantes > 0;
@@ -2182,7 +2202,8 @@ export default function TrainerNutrition() {
     
     const start = new Date(startDate);
     const end = new Date(start);
-    end.setDate(start.getDate() + diet.duracionDias - 1); // Restar 1 para incluir día de inicio
+    // For 15 days: start day + 14 more days = 15 total days
+    end.setDate(start.getDate() + diet.duracionDias - 1);
     
     return end.toISOString().split('T')[0];
   };
