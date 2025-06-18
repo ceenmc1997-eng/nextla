@@ -1861,6 +1861,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const startDate = fechaInicio ? new Date(fechaInicio) : new Date(guadalajaraTime.getFullYear(), guadalajaraTime.getMonth(), guadalajaraTime.getDate());
       const endDate = fechaFin ? new Date(fechaFin) : (() => {
         const calculatedEndDate = new Date(startDate);
+        // If duration is 15 days: start day + 14 more days = 15 total days
         calculatedEndDate.setDate(startDate.getDate() + (rutina.duracionDias || 15) - 1);
         return calculatedEndDate;
       })();
