@@ -2721,7 +2721,7 @@ export default function TrainerRoutines() {
                         {/* Estadísticas en cuadro compacto */}
                         <div className="p-4">
                           <div className="bg-gray-50 rounded-xl p-3 mb-4 border border-gray-200">
-                            <div className="grid grid-cols-4 gap-3">
+                            <div className="grid grid-cols-4 gap-3 divide-x divide-gray-300">
                               <div className="text-center">
                                 <div className="text-lg font-bold text-blue-600">{rutina.duracionDias || 15}</div>
                                 <div className="text-xs text-gray-600">días total</div>
