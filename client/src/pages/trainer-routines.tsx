@@ -169,21 +169,26 @@ function ProfessionalRoutineAssignmentModal({
   const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'beginner' | 'advanced'>('all');
   const [showFilters, setShowFilters] = useState(false);
   
-  // Estados para las fechas de asignación (calculadas automáticamente)
-  const [fechaInicio] = useState(() => new Date().toISOString().split('T')[0]);
+  // Estados para las fechas de asignación (calculadas automáticamente con timezone de Guadalajara)
+  const [fechaInicio] = useState(() => {
+    const guadalajaraDate = new Date().toLocaleString("en-US", {timeZone: "America/Mexico_City"});
+    return new Date(guadalajaraDate).toISOString().split('T')[0];
+  });
   const [fechaFin] = useState(() => {
-    const start = new Date();
+    const guadalajaraDate = new Date().toLocaleString("en-US", {timeZone: "America/Mexico_City"});
+    const start = new Date(guadalajaraDate);
     const end = new Date(start);
-    end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15));
+    end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15) - 1);
     return end.toISOString().split('T')[0];
   });
   const { toast } = useToast();
 
-  // Calcular fechas automáticamente basándose en la duración de la rutina
+  // Calcular fechas automáticamente basándose en la duración de la rutina usando timezone de Guadalajara
   const calcularFechaFin = () => {
-    const start = new Date();
+    const guadalajaraDate = new Date().toLocaleString("en-US", {timeZone: "America/Mexico_City"});
+    const start = new Date(guadalajaraDate);
     const end = new Date(start);
-    end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15));
+    end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15) - 1);
     return end.toISOString().split('T')[0];
   };
 
@@ -1580,13 +1585,17 @@ export default function TrainerRoutines() {
 
   const assignRutinaMutation = useMutation({
     mutationFn: async (data: { rutinaId: number; usuarioIds: number[]; fechaInicio?: string; fechaFin?: string }) => {
+      // Usar timezone de Guadalajara, México para fechas consistentes
+      const guadalajaraDate = new Date().toLocaleString("en-US", {timeZone: "America/Mexico_City"});
+      const defaultStartDate = new Date(guadalajaraDate).toISOString().split('T')[0];
+      
       const response = await fetch("/api/rutinas/asignar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           usuarioIds: data.usuarioIds,
           rutinaId: data.rutinaId,
-          fechaInicio: data.fechaInicio || new Date().toISOString().split('T')[0],
+          fechaInicio: data.fechaInicio || defaultStartDate,
           fechaFin: data.fechaFin
         }),
         credentials: "include"

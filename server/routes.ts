@@ -1853,13 +1853,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Rutina no encontrada" });
       }
 
-      // Calcular fechas automáticamente basándose en la duración de la rutina
-      const startDate = fechaInicio ? new Date(fechaInicio) : new Date();
+      // Calcular fechas automáticamente usando timezone de Guadalajara, México
+      const guadalajaraDate = new Date().toLocaleString("en-US", {timeZone: "America/Mexico_City"});
+      const startDate = fechaInicio ? new Date(fechaInicio) : new Date(guadalajaraDate);
       const endDate = fechaFin ? new Date(fechaFin) : (() => {
         const calculatedEndDate = new Date(startDate);
-        calculatedEndDate.setDate(startDate.getDate() + (rutina.duracionDias || 15));
+        calculatedEndDate.setDate(startDate.getDate() + (rutina.duracionDias || 15) - 1);
         return calculatedEndDate;
       })();
+
+      console.log('🔍 Fechas procesadas por backend:', {
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+        duracionDias: rutina.duracionDias
+      });
 
       const asignaciones = [];
 
