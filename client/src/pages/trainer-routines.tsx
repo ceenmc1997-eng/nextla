@@ -242,8 +242,12 @@ function ProfessionalRoutineAssignmentModal({
 
     setIsProcessing(true);
     try {
-      // Incluir la fecha de inicio en la asignación
-      await onAssign(selectedUsers, fechaInicio);
+      // Calculate end date based on routine duration
+      const startDate = new Date(fechaInicio);
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + (selectedRoutine?.duracionDias || 15) - 1);
+      
+      await onAssign(selectedUsers, fechaInicio, endDate.toISOString().split('T')[0]);
     } finally {
       setIsProcessing(false);
     }
@@ -4790,12 +4794,14 @@ export default function TrainerRoutines() {
                 setSelectedUsers([]);
                 setSelectedRoutine(null);
               }}
-              onAssign={async (userIds) => {
+              onAssign={async (userIds, fechaInicio, fechaFin) => {
                 if (!selectedRoutine) return;
                 
                 await assignRutinaMutation.mutateAsync({
                   rutinaId: selectedRoutine.id,
-                  usuarioIds: userIds
+                  usuarioIds: userIds,
+                  fechaInicio: fechaInicio || new Date().toISOString().split('T')[0],
+                  fechaFin
                 });
               }}
               onUnassign={async (userIds) => {

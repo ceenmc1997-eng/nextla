@@ -1830,7 +1830,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Asignar rutina a usuario
   app.post("/api/rutinas/asignar", requireTrainer, async (req, res) => {
     try {
-      const { usuarioIds, rutinaId, fechaInicio } = req.body;
+      const { usuarioIds, rutinaId, fechaInicio, fechaFin } = req.body;
 
       // Validaciones
       if (!usuarioIds || !Array.isArray(usuarioIds) || usuarioIds.length === 0 || !rutinaId) {
@@ -1843,10 +1843,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Rutina no encontrada" });
       }
 
-      // Calcular fechas automáticamente
+      // Use provided dates or calculate automatically
       const startDate = fechaInicio ? new Date(fechaInicio) : new Date();
-      const endDate = new Date(startDate);
-      endDate.setDate(startDate.getDate() + (rutina.duracionDias || 15));
+      const endDate = fechaFin ? new Date(fechaFin) : (() => {
+        const calculatedEndDate = new Date(startDate);
+        calculatedEndDate.setDate(startDate.getDate() + (rutina.duracionDias || 15) - 1);
+        return calculatedEndDate;
+      })();
 
       const asignaciones = [];
 
