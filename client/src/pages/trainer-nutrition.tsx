@@ -2136,7 +2136,7 @@ export default function TrainerNutrition() {
     
     const start = new Date(startDate);
     const end = new Date(start);
-    end.setDate(start.getDate() + diet.duracionDias);
+    end.setDate(start.getDate() + diet.duracionDias - 1); // Restar 1 para incluir día de inicio
     
     return end.toISOString().split('T')[0];
   };
