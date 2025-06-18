@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -41,8 +40,7 @@ import {
   Sparkles,
   Calendar as CalendarIcon,
   MoreHorizontal,
-  MapPin,
-  Plus
+  MapPin
 } from "lucide-react";
 import { es } from "date-fns/locale";
 import { Line } from "react-chartjs-2";
@@ -260,244 +258,287 @@ export default function Dashboard() {
     return "¡Comienza tu viaje fitness hoy!";
   };
 
-  // Crear gráfico circular para progreso
-  const createCircularProgress = (percentage: number, color: string) => {
-    const radius = 45;
-    const strokeWidth = 8;
-    const normalizedRadius = radius - strokeWidth * 2;
-    const circumference = normalizedRadius * 2 * Math.PI;
-    const strokeDasharray = `${circumference} ${circumference}`;
-    const strokeDashoffset = circumference - (percentage / 100) * circumference;
+  // Objetivos semanales
+  const getObjetivosSemanales = () => {
+    const objetivos = [];
 
-    return (
-      <div className="relative w-28 h-28">
-        <svg
-          height={radius * 2}
-          width={radius * 2}
-          className="transform -rotate-90"
-        >
-          <circle
-            stroke="#e5e7eb"
-            fill="transparent"
-            strokeWidth={strokeWidth}
-            r={normalizedRadius}
-            cx={radius}
-            cy={radius}
-          />
-          <circle
-            stroke={color}
-            fill="transparent"
-            strokeWidth={strokeWidth}
-            strokeDasharray={strokeDasharray}
-            style={{ strokeDashoffset }}
-            strokeLinecap="round"
-            r={normalizedRadius}
-            cx={radius}
-            cy={radius}
-            className="transition-all duration-500 ease-in-out"
-          />
-        </svg>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center">
-            <div className="text-2xl font-bold text-slate-900">{Math.round(percentage)}</div>
-            <div className="text-xs text-slate-500">Metas</div>
-          </div>
-        </div>
-      </div>
-    );
+    // Objetivo de seguimiento nutricional
+    if (metricas.dietasActivas > 0) {
+      objetivos.push({
+        icon: Apple,
+        title: "Seguir plan nutricional",
+        current: metricas.progressSemanal > 50 ? 5 : 3,
+        target: 7,
+        color: "bg-green-500"
+      });
+    }
+
+    // Objetivo de entrenamiento
+    if (metricas.rutinasActivas > 0) {
+      objetivos.push({
+        icon: Dumbbell,
+        title: "Entrenamientos semanales",
+        current: Math.floor(metricas.progressSemanal / 25),
+        target: user.entrenamientosPorSemana || 3,
+        color: "bg-blue-500"
+      });
+    }
+
+    // Objetivo de registro de progreso
+    objetivos.push({
+      icon: BarChart3,
+      title: "Registros de progreso",
+      current: metricas.registrosProgreso > 0 ? 1 : 0,
+      target: 1,
+      color: "bg-purple-500"
+    });
+
+    // Objetivo de hidratación (simulado)
+    objetivos.push({
+      icon: Heart,
+      title: "Días activos",
+      current: Math.floor(metricas.progressSemanal / 20),
+      target: 5,
+      color: "bg-orange-500"
+    });
+
+    return objetivos.slice(0, 3);
   };
 
+  const objetivosSemanales = getObjetivosSemanales();
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
       <MobileHeader user={user} />
 
-      <main className="pb-20 pt-6">
-        {/* Header Section */}
-        <section className="px-6 mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h1 className="text-2xl font-bold text-slate-900 mb-1">
-                Hola, {user.nombre.split(' ')[0]}! 
-                {isConnected && (
-                  <span className="ml-2 inline-flex items-center">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                  </span>
-                )}
-              </h1>
-              <p className="text-slate-600">{getGreeting()}</p>
-            </div>
-            <div className="relative">
-              <Avatar className="w-12 h-12 border-2 border-purple-200">
-                <AvatarFallback className="bg-purple-100 text-purple-700 font-semibold">
-                  {user.nombre.charAt(0)}
-                </AvatarFallback>
-              </Avatar>
-              <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white"></div>
-            </div>
-          </div>
-
-          <div className="text-center mb-6">
-            <h2 className="text-lg font-semibold text-slate-700 mb-2">Tu progreso diario</h2>
-            <p className="text-slate-500 text-sm">{getMotivationalMessage()}</p>
-          </div>
-        </section>
-
-        {/* Main Progress Circle */}
-        <section className="px-6 mb-8">
-          <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100">
-            <div className="flex justify-center mb-6">
-              {createCircularProgress(realTimeStats.progresoSemanal, "#8b5cf6")}
-            </div>
-
-            {/* Stats Grid */}
-            <div className="grid grid-cols-2 gap-6">
-              <div className="text-center">
-                <div className="w-12 h-12 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                  <Heart className="w-6 h-6 text-purple-600" />
-                </div>
-                <div className="text-2xl font-bold text-slate-900 mb-1">{realTimeStats.sesionesCompletadas}</div>
-                <div className="text-sm text-slate-500">Heart Pts</div>
-              </div>
-
-              <div className="text-center">
-                <div className="w-12 h-12 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                  <Activity className="w-6 h-6 text-green-600" />
-                </div>
-                <div className="text-2xl font-bold text-slate-900 mb-1">{Math.floor(realTimeStats.tiempoTotalEntrenamiento / 60)}</div>
-                <div className="text-sm text-slate-500">Steps</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Quick Stats */}
-        <section className="px-6 mb-8">
-          <div className="grid grid-cols-3 gap-4">
-            <div className="bg-white rounded-2xl p-4 text-center shadow-sm border border-gray-100">
-              <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
-                <Flame className="w-5 h-5 text-purple-600" />
-              </div>
-              <div className="text-xl font-bold text-slate-900 mb-1">{realTimeStats.caloriasQuemadas}</div>
-              <div className="text-xs text-slate-500">Cal</div>
-              <button className="mt-2 p-1">
-                <MoreHorizontal className="w-4 h-4 text-slate-400" />
-              </button>
-            </div>
-
-            <div className="bg-white rounded-2xl p-4 text-center shadow-sm border border-gray-100">
-              <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center mx-auto mb-3">
-                <MapPin className="w-5 h-5 text-white" />
-              </div>
-              <div className="text-xl font-bold text-slate-900 mb-1">{metricas.rutinasActivas}</div>
-              <div className="text-xs text-slate-500">Miles</div>
-              <button className="mt-2 p-1">
-                <MoreHorizontal className="w-4 h-4 text-slate-400" />
-              </button>
-            </div>
-
-            <div className="bg-white rounded-2xl p-4 text-center shadow-sm border border-gray-100">
-              <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center mx-auto mb-3">
-                <Target className="w-5 h-5 text-red-600" />
-              </div>
-              <div className="text-xl font-bold text-slate-900 mb-1">{realTimeStats.objetivosCompletos}</div>
-              <div className="text-xs text-slate-500">Move</div>
-              <button className="mt-2 p-1">
-                <MoreHorizontal className="w-4 h-4 text-slate-400" />
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Activity Cards */}
-        <section className="px-6 mb-8">
-          <div className="space-y-4">
-            {/* Today Activity */}
-            <div className="bg-slate-900 rounded-3xl p-6 text-white">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center">
-                    <Calendar className="w-5 h-5 text-white" />
+      <main className="pb-20">
+        {/* Hero Section con Estadísticas en Tiempo Real */}
+        <section className="px-4 py-6">
+          <div className="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 rounded-3xl p-6 text-white relative overflow-hidden shadow-2xl border border-white/10">
+            <div className="relative z-10">
+              <div className="flex items-start justify-between mb-6">
+                <div className="flex-1 space-y-2 pr-4">
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent leading-tight">
+                      {getGreeting()}, {user.nombre.split(' ')[0]}! 
+                    </h1>
+                    {isConnected && (
+                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Conectado en tiempo real"></div>
+                    )}
                   </div>
-                  <div>
-                    <div className="font-semibold">Hoy</div>
-                    <div className="text-sm text-gray-300">{Math.floor(realTimeStats.tiempoTotalEntrenamiento / 60)}h {realTimeStats.tiempoTotalEntrenamiento % 60}m activo</div>
+                  <p className="text-blue-100/90 text-sm font-medium leading-relaxed max-w-xs">
+                    {getMotivationalMessage()}
+                  </p>
+                  {metricas.ultimaActividad && (
+                    <p className="text-blue-200/70 text-xs">
+                      Última actividad: {formatDistanceToNow(metricas.ultimaActividad, { addSuffix: true, locale: es })}
+                    </p>
+                  )}
+                  {/* Indicador de racha actual */}
+                  {realTimeStats.rachaActual > 0 && (
+                    <div className="flex items-center gap-2 mt-2">
+                      <Flame className="w-4 h-4 text-orange-400" />
+                      <span className="text-orange-300 text-sm font-medium">
+                        Racha de {realTimeStats.rachaActual} día{realTimeStats.rachaActual > 1 ? 's' : ''}
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div className="flex-shrink-0 text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center mb-2 shadow-lg transform rotate-3 hover:rotate-0 transition-transform duration-300 mx-auto">
+                    <Trophy className="w-8 h-8 text-white drop-shadow-sm" />
+                  </div>
+                  <div className="text-xs text-blue-200 font-medium mb-1">Nivel</div>
+                  <div className="text-sm font-bold text-yellow-300">
+                    {metricas.registrosProgreso > 10 ? "Experto" : metricas.registrosProgreso > 5 ? "Avanzado" : metricas.registrosProgreso > 0 ? "Activo" : "Principiante"}
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-gray-400" />
-              </div>
-            </div>
-
-            {/* Your Goal */}
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
-                    <Target className="w-5 h-5 text-purple-600" />
-                  </div>
-                  <div>
-                    <div className="font-semibold text-slate-900">Tu objetivo</div>
-                    <div className="text-sm text-slate-500">Hoy</div>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="text-xl font-bold text-slate-900">{realTimeStats.objetivosCompletos}/7</div>
-                  <div className="text-xs text-slate-500">Logrados</div>
-                </div>
               </div>
 
-              {/* Weekly Progress Dots */}
-              <div className="flex justify-center gap-2 mb-4">
-                {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => (
-                  <div key={day} className="text-center">
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium mb-1 ${
-                      index < realTimeStats.objetivosCompletos 
-                        ? 'bg-purple-600 text-white' 
-                        : 'bg-gray-100 text-gray-400'
-                    }`}>
-                      {day}
+              {/* KPIs en Tiempo Real */}
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="bg-white bg-opacity-20 rounded-xl p-4 backdrop-blur-sm">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white bg-opacity-30 rounded-lg flex items-center justify-center">
+                      <PlayCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm opacity-90">Sesiones Semanales</p>
+                      <p className="text-xl font-bold">{realTimeStats.sesionesCompletadas}</p>
+                      <p className="text-xs opacity-75">de {user.entrenamientosPorSemana || 3} planeadas</p>
                     </div>
                   </div>
-                ))}
-              </div>
+                </div>
 
-              <div className="bg-purple-50 rounded-2xl p-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <Trophy className="w-5 h-5 text-purple-600" />
-                    <span className="text-sm font-medium text-purple-900">
-                      ¡Lograste tu objetivo semanal!
-                    </span>
-                  </div>
-                  <div className="text-sm font-semibold text-purple-700">
-                    Días 6/7
+                <div className="bg-white bg-opacity-20 rounded-xl p-4 backdrop-blur-sm">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white bg-opacity-30 rounded-lg flex items-center justify-center">
+                      <Timer className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm opacity-90">Tiempo Activo</p>
+                      <p className="text-xl font-bold">{Math.floor(realTimeStats.tiempoTotalEntrenamiento / 60)}h {realTimeStats.tiempoTotalEntrenamiento % 60}m</p>
+                      <p className="text-xs opacity-75">esta semana</p>
+                    </div>
                   </div>
                 </div>
               </div>
+
+              {/* Estadísticas detalladas mejoradas */}
+              <div className="grid grid-cols-3 gap-3">
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                  <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-red-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <Flame className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.caloriasQuemadas}</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Calorías Quemadas</div>
+                </div>
+
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <Target className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.progresoSemanal.toFixed(0)}%</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Progreso Semanal</div>
+                </div>
+
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <Award className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.objetivosCompletos}</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Objetivos Logrados</div>
+                </div>
+              </div>
             </div>
+
+            {/* Elementos decorativos */}
+            <div className="absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-3xl"></div>
+            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-gradient-to-tr from-purple-500/20 to-transparent rounded-full blur-2xl"></div>
+            <div className="absolute top-1/2 right-8 w-2 h-2 bg-white/30 rounded-full animate-pulse"></div>
+            <div className="absolute top-1/3 right-16 w-1 h-1 bg-white/50 rounded-full animate-pulse delay-1000"></div>
           </div>
+        </section>
+
+        {/* Estadísticas Avanzadas */}
+        <section className="px-4 py-4">
+          <h3 className="text-lg font-bold text-slate-800 mb-4">Métricas Avanzadas</h3>
+
+          <div className="grid grid-cols-2 gap-4">
+            {/* Distribución - Rutinas vs Dietas */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <Clock className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <span className="text-sm font-medium text-blue-600">Distribución</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-600">Rutinas vs Dietas</p>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 bg-slate-200 rounded-full h-2">
+                      <div 
+                        className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all duration-500"
+                        style={{ 
+                          width: `${metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 
+                            ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas || 1)) * 100 
+                            : 50}%` 
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-500">{metricas.rutinasActivas}R / {metricas.dietasActivas}D</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Eficiencia - Tasa de Asignación */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
+                    <Star className="w-4 h-4 text-yellow-600" />
+                  </div>
+                  <span className="text-sm font-medium text-yellow-600">Eficiencia</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-600">Tasa de Asignación</p>
+                  <p className="text-2xl font-bold text-slate-900">
+                    {metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 ? '100%' : '0%'}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'planes asignados' : 'sin planes activos'}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Actividad - Clientes Activos */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                    <Zap className="w-4 h-4 text-green-600" />
+                  </div>
+                  <span className="text-sm font-medium text-green-600">Actividad</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-600">Registro Completo</p>
+                  <p className="text-2xl font-bold text-slate-900">
+                    {metricas.registrosProgreso > 0 ? '100%' : '0%'}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {metricas.registrosProgreso > 0 ? 'con seguimiento activo' : 'sin registros'}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Actividad - Asignaciones Activas */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                    <Activity className="w-4 h-4 text-red-600" />
+                  </div>
+                  <span className="text-sm font-medium text-red-600">Actividad</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-600">Asignaciones Activas</p>
+                  <p className="text-2xl font-bold text-slate-900">{metricas.rutinasActivas + metricas.dietasActivas}</p>
+                  <p className="text-xs text-slate-500">planes activos totales</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+
         </section>
 
         {/* Call to action si no tiene registros */}
         {metricas.registrosProgreso === 0 && (
-          <section className="px-6">
-            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-3xl p-8 border border-purple-100">
-              <div className="text-center">
-                <div className="w-16 h-16 bg-purple-600 rounded-3xl flex items-center justify-center mx-auto mb-4">
-                  <TrendingUp className="w-8 h-8 text-white" />
+          <section className="px-4 py-4">
+            <Card className="bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 border-0 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1">
+              <CardContent className="p-6">
+                <div className="text-center py-8">
+                  <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-green-600 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl">
+                    <TrendingUp className="w-10 h-10 text-white" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-slate-900 mb-3">¡Comienza tu Progreso!</h3>
+                  <p className="text-slate-600 mb-6 max-w-sm mx-auto">
+                    Registra tu primera medición y comienza a hacer seguimiento de tu evolución física.
+                  </p>
+                  <Button 
+                    onClick={() => setLocation("/user/progress")}
+                    className="bg-gradient-to-r from-emerald-600 to-green-700 text-white px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-0"
+                  >
+                    <BarChart3 className="w-5 h-5 mr-2" />
+                    Registrar Progreso
+                  </Button>
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-3">¡Comienza tu Progreso!</h3>
-                <p className="text-slate-600 mb-6">
-                  Registra tu primera medición y comienza a hacer seguimiento de tu evolución física.
-                </p>
-                <Button 
-                  onClick={() => setLocation("/user/progress")}
-                  className="bg-purple-600 hover:bg-purple-700 text-white px-8 py-3 rounded-2xl font-semibold"
-                >
-                  <Plus className="w-5 h-5 mr-2" />
-                  Registrar Progreso
-                </Button>
-              </div>
-            </div>
+              </CardContent>
+            </Card>
           </section>
         )}
       </main>
