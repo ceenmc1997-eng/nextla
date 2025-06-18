@@ -2754,7 +2754,24 @@ export default function TrainerRoutines() {
                             } con {rutina.tiempoEstimado} minutos por sesión
                           </p>
 
-
+                          {/* Indicadores de progreso semanal compactos */}
+                          <div className="flex justify-between items-center mb-4">
+                            {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((day, index) => {
+                              const hasWorkout = rutina.ejercicios?.some((ej: any) => (ej.dia - 1) % 7 === index);
+                              return (
+                                <div
+                                  key={day}
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
+                                    hasWorkout 
+                                      ? 'bg-purple-500 text-white' 
+                                      : 'bg-gray-200 text-gray-500'
+                                  }`}
+                                >
+                                  {day}
+                                </div>
+                              );
+                            })}
+                          </div>
 
                           {/* Miembros asignados compactos */}
                           {usuariosAsignados.length > 0 && (
