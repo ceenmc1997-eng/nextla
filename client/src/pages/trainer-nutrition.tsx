@@ -4108,28 +4108,26 @@ export default function TrainerNutrition() {
                         </div>
                       </div>
 
-                      {/* Botón de reasignación de fechas - Optimizado para móviles */}
-                      {showReassignButton && (
-                        <button
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setDateReassignmentData({
-                              asignacionId: usuario.asignacion.id,
-                              usuarioNombre: usuario.nombre,
-                              fechaInicio: new Date(usuario.asignacion.fechaInicio),
-                              fechaFin: new Date(usuario.asignacion.fechaFin),
-                              duracionDias: Math.ceil((new Date(usuario.asignacion.fechaFin).getTime() - new Date(usuario.asignacion.fechaInicio).getTime()) / (1000 * 60 * 60 * 24))
-                            });
-                            setShowDateReassignmentDialog(true);
-                          }}
-                          className="w-full p-4 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 active:from-orange-700 active:to-red-700 text-white text-sm font-bold rounded-xl transition-all duration-150 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl active:scale-95 touch-manipulation select-none"
-                          style={{ WebkitTapHighlightColor: 'transparent' }}
-                        >
-                          <Calendar className="h-5 w-5" />
-                          Reasignar fechas
-                        </button>
-                      )}
+                      {/* Botón de reasignación de fechas - SIEMPRE visible en gestión */}
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setDateReassignmentData({
+                            asignacionId: usuario.asignacion.id,
+                            usuarioNombre: usuario.nombre,
+                            fechaInicio: new Date(usuario.asignacion.fechaInicio),
+                            fechaFin: new Date(usuario.asignacion.fechaFin),
+                            duracionDias: Math.ceil((new Date(usuario.asignacion.fechaFin).getTime() - new Date(usuario.asignacion.fechaInicio).getTime()) / (1000 * 60 * 60 * 24))
+                          });
+                          setShowDateReassignmentDialog(true);
+                        }}
+                        className="w-full p-4 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 active:from-orange-700 active:to-red-700 text-white text-sm font-bold rounded-xl transition-all duration-150 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl active:scale-95 touch-manipulation select-none"
+                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                      >
+                        <Calendar className="h-5 w-5" />
+                        Reasignar fechas
+                      </button>
                     </div>
                   )}
                 </div>
