@@ -37,7 +37,10 @@ import {
   PlayCircle,
   PauseCircle,
   Settings,
-  Sparkles
+  Sparkles,
+  Calendar as CalendarIcon,
+  MoreHorizontal,
+  MapPin
 } from "lucide-react";
 import { es } from "date-fns/locale";
 import { Line } from "react-chartjs-2";
@@ -149,7 +152,7 @@ export default function Dashboard() {
       const today = new Date();
       const currentWeek = new Date();
       currentWeek.setDate(currentWeek.getDate() - currentWeek.getDay());
-      
+
       // Calcular sesiones de esta semana
       const sesionesSemanales = progreso.filter((p: any) => {
         const fechaProgreso = new Date(p.fecha);
@@ -162,11 +165,11 @@ export default function Dashboard() {
         const progresoOrdenado = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
         let fechaActual = new Date();
         fechaActual.setHours(0, 0, 0, 0);
-        
+
         for (const p of progresoOrdenado) {
           const fechaProgreso = new Date(p.fecha);
           fechaProgreso.setHours(0, 0, 0, 0);
-          
+
           if (fechaProgreso.getTime() === fechaActual.getTime()) {
             rachaActual++;
             fechaActual.setDate(fechaActual.getDate() - 1);
@@ -420,7 +423,7 @@ export default function Dashboard() {
         {/* Estadísticas Avanzadas */}
         <section className="px-4 py-4">
           <h3 className="text-lg font-bold text-slate-800 mb-4">Métricas Avanzadas</h3>
-          
+
           <div className="grid grid-cols-2 gap-4">
             {/* Distribución - Rutinas vs Dietas */}
             <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
@@ -510,7 +513,7 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          
+
         </section>
 
         {/* Call to action si no tiene registros */}
