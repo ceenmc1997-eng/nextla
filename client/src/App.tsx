@@ -20,6 +20,7 @@ import ExtendedRegistration from "@/pages/extended-registration";
 import Progress from "@/pages/progress";
 import Nutrition from "@/pages/nutrition";
 import CoachPage from "@/pages/coach";
+import UserAssignments from "./pages/user-assignments";
 
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
@@ -39,6 +40,7 @@ function Router() {
       <ProtectedRoute path="/user/progress" component={Progress} />
       <ProtectedRoute path="/user/nutrition" component={Nutrition} />
       <ProtectedRoute path="/user/coach" component={CoachPage} />
+      <ProtectedRoute path="/user/assignments" component={UserAssignments} />
 
       <ProtectedRoute path="/trainer" component={TrainerDashboardSimple} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
