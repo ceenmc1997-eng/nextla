@@ -35,6 +35,12 @@ const getMexicoDateString = (date: Date): string => {
   });
 };
 
+const getDateInMexicoTimezone = (): Date => {
+  // Obtener fecha actual en zona horaria de México
+  const now = new Date();
+  return new Date(now.toLocaleString('en-US', { timeZone: MEXICO_TIMEZONE }));
+};
+
 const calculateEndDateMexico = (startDate: string, duration: number): string => {
   const start = new Date(startDate + 'T00:00:00');
   const end = new Date(start);
@@ -1252,10 +1258,15 @@ function ProfessionalAssignmentModal({
   const [showFilters, setShowFilters] = useState(false);
   
   // Estados para las fechas de asignación usando zona horaria de México
-  const [fechaInicio, setFechaInicio] = useState(() => getMexicoDateString(getDateInMexicoTimezone()));
+  const [fechaInicio, setFechaInicio] = useState(() => {
+    const today = new Date();
+    return today.toISOString().split('T')[0];
+  });
   const [fechaFin, setFechaFin] = useState(() => {
-    const today = getDateInMexicoTimezone();
-    return calculateEndDateMexico(getMexicoDateString(today), selectedDiet?.duracionDias || 15);
+    const today = new Date();
+    const end = new Date(today);
+    end.setDate(today.getDate() + (selectedDiet?.duracionDias || 15) - 1);
+    return end.toISOString().split('T')[0];
   });
 
   // Obtener usuarios ya asignados a esta dieta
@@ -1316,9 +1327,11 @@ function ProfessionalAssignmentModal({
   const handleFechaInicioChange = (newFechaInicio: string) => {
     setFechaInicio(newFechaInicio);
     
-    // Calcular automáticamente la fecha fin basada en la duración de la dieta usando zona horaria de México
-    const fechaFin = calculateEndDateMexico(newFechaInicio, selectedDiet?.duracionDias || 15);
-    setFechaFin(fechaFin);
+    // Calcular automáticamente la fecha fin basada en la duración de la dieta
+    const start = new Date(newFechaInicio);
+    const end = new Date(start);
+    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15) - 1);
+    setFechaFin(end.toISOString().split('T')[0]);
   };
 
   const handleAssign = async () => {
@@ -1851,7 +1864,11 @@ function ProfessionalAssignmentModal({
                 {/* Fecha inicio formateada */}
                 <div className="flex-1">
                   <div className="text-sm font-bold text-green-600">
-                    {formatMexicoDate(toMexicoDate(fechaInicio))}
+                    {new Date(fechaInicio + 'T00:00:00').toLocaleDateString('es-ES', { 
+                      day: 'numeric', 
+                      month: 'short',
+                      year: '2-digit'
+                    })}
                   </div>
                   <div className="text-xs text-gray-600 font-medium">inicio</div>
                 </div>
@@ -1862,7 +1879,11 @@ function ProfessionalAssignmentModal({
                 {/* Fecha fin formateada */}
                 <div className="flex-1">
                   <div className="text-sm font-bold text-red-600">
-                    {formatMexicoDate(toMexicoDate(fechaFin))}
+                    {new Date(fechaFin + 'T00:00:00').toLocaleDateString('es-ES', { 
+                      day: 'numeric', 
+                      month: 'short',
+                      year: '2-digit'
+                    })}
                   </div>
                   <div className="text-xs text-gray-600 font-medium">fin</div>
                 </div>
