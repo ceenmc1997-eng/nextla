@@ -3787,10 +3787,16 @@ export default function TrainerNutrition() {
       return Math.floor((ahora.getTime() - fechaAsignacion.getTime()) / (1000 * 60 * 60 * 24));
     };
 
-    const usuariosConInfo = usuarios.map((u: any) => ({
-      ...u,
-      diasAsignados: calcularDiasAsignados(u.id)
-    })).sort((a: any, b: any) => b.diasAsignados - a.diasAsignados);
+    const usuariosConInfo = usuarios.map((u: any) => {
+      const asignacion = asignaciones.find((a: any) => 
+        a.dietaId === selectedDiet?.id && a.usuarioId === u.id && a.activa
+      );
+      return {
+        ...u,
+        diasAsignados: calcularDiasAsignados(u.id),
+        asignacion: asignacion
+      };
+    }).sort((a: any, b: any) => b.diasAsignados - a.diasAsignados);
 
     return (
       <div className="space-y-6">
@@ -4073,6 +4079,53 @@ export default function TrainerNutrition() {
                         <span className="text-xs font-medium text-orange-700">Lesiones reportadas</span>
                       </div>
                       <p className="text-xs text-orange-600 line-clamp-2">{usuario.lesiones}</p>
+                    </div>
+                  )}
+
+                  {/* Información de asignación y botón de reasignación */}
+                  {showAssigned && (
+                    <div className="space-y-3">
+                      {/* Información de la asignación */}
+                      {usuario.asignacion && (
+                        <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+                          <div className="flex items-center gap-2 mb-2">
+                            <Calendar className="h-4 w-4 text-blue-600" />
+                            <span className="text-xs font-medium text-blue-700">Período de asignación</span>
+                          </div>
+                          <div className="text-xs text-blue-600 space-y-1">
+                            <div>Inicio: {new Date(usuario.asignacion.fechaInicio).toLocaleDateString('es-ES')}</div>
+                            <div>Fin: {new Date(usuario.asignacion.fechaFin).toLocaleDateString('es-ES')}</div>
+                            <div className="font-medium">
+                              Progreso del plan: {Math.max(0, Math.min(100, Math.round(
+                                ((new Date().getTime() - new Date(usuario.asignacion.fechaInicio).getTime()) / 
+                                (new Date(usuario.asignacion.fechaFin).getTime() - new Date(usuario.asignacion.fechaInicio).getTime())) * 100
+                              )))}%
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Botón de reasignación de fechas */}
+                      <button
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          if (usuario.asignacion) {
+                            setDateReassignmentData({
+                              asignacionId: usuario.asignacion.id,
+                              usuarioNombre: usuario.nombre,
+                              fechaInicio: new Date(usuario.asignacion.fechaInicio),
+                              fechaFin: new Date(usuario.asignacion.fechaFin),
+                              duracionDias: Math.ceil((new Date(usuario.asignacion.fechaFin).getTime() - new Date(usuario.asignacion.fechaInicio).getTime()) / (1000 * 60 * 60 * 24))
+                            });
+                            setShowDateReassignmentDialog(true);
+                          }
+                        }}
+                        className="w-full p-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white text-xs font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:shadow-md"
+                      >
+                        <Calendar className="h-3 w-3" />
+                        Reasignar fechas
+                      </button>
                     </div>
                   )}
                 </div>
@@ -6434,6 +6487,185 @@ ESTILO DE VIDA:
                   </div>
                 </div>
               )}
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal de reasignación de fechas */}
+        <Dialog open={showDateReassignmentDialog} onOpenChange={setShowDateReassignmentDialog}>
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-md sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0">
+            <div className="flex flex-col h-full w-full bg-white">
+              {/* Header con gradiente */}
+              <div className="bg-gradient-to-br from-orange-600 via-orange-500 to-red-500 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+                <div className="absolute inset-0 opacity-20">
+                  <div className="absolute top-4 right-4 w-16 h-16 bg-white rounded-full blur-3xl"></div>
+                  <div className="absolute bottom-2 left-2 w-12 h-12 bg-orange-200 rounded-full blur-2xl"></div>
+                </div>
+
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                      <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
+                        <Calendar className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">Reasignar Fechas</h3>
+                        <p className="text-white/90 text-xs sm:text-sm">
+                          {dateReassignmentData?.usuarioNombre}
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setShowDateReassignmentDialog(false);
+                        setDateReassignmentData(null);
+                      }}
+                      className="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 ml-2"
+                    >
+                      <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    </button>
+                  </div>
+
+                  <div className="bg-white/15 backdrop-blur-sm rounded-lg p-3 border border-white/20">
+                    <p className="text-white/95 text-xs sm:text-sm leading-relaxed">
+                      Actualiza las fechas de inicio y fin para este usuario. El plan mantendrá su duración original.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Contenido del modal */}
+              <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 min-h-0">
+                {dateReassignmentData && (
+                  <div className="space-y-4 max-w-4xl mx-auto">
+                    {/* Información actual */}
+                    <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                      <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-gray-600" />
+                        Fechas Actuales
+                      </h4>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+                          <div className="text-blue-600 font-medium">Fecha Inicio</div>
+                          <div className="text-blue-800 font-bold">
+                            {dateReassignmentData.fechaInicio.toLocaleDateString('es-ES')}
+                          </div>
+                        </div>
+                        <div className="bg-red-50 rounded-lg p-3 border border-red-200">
+                          <div className="text-red-600 font-medium">Fecha Fin</div>
+                          <div className="text-red-800 font-bold">
+                            {dateReassignmentData.fechaFin.toLocaleDateString('es-ES')}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-3 text-xs text-gray-600 bg-gray-100 rounded-lg p-2">
+                        Duración del plan: {dateReassignmentData.duracionDias} días
+                      </div>
+                    </div>
+
+                    {/* Formulario de nuevas fechas */}
+                    <div className="bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
+                      <h4 className="font-medium text-gray-900 mb-3 flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-green-600" />
+                        Nuevas Fechas
+                      </h4>
+                      <div className="space-y-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Nueva fecha de inicio
+                          </label>
+                          <input
+                            type="date"
+                            value={dateReassignmentData.fechaInicio.toISOString().split('T')[0]}
+                            onChange={(e) => {
+                              const newStartDate = new Date(e.target.value);
+                              const newEndDate = new Date(newStartDate);
+                              newEndDate.setDate(newStartDate.getDate() + dateReassignmentData.duracionDias);
+                              
+                              setDateReassignmentData({
+                                ...dateReassignmentData,
+                                fechaInicio: newStartDate,
+                                fechaFin: newEndDate
+                              });
+                            }}
+                            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Nueva fecha de fin (calculada automáticamente)
+                          </label>
+                          <input
+                            type="date"
+                            value={dateReassignmentData.fechaFin.toISOString().split('T')[0]}
+                            disabled
+                            className="w-full p-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                          />
+                          <p className="text-xs text-gray-500 mt-1">
+                            Se calcula automáticamente manteniendo la duración original de {dateReassignmentData.duracionDias} días
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Footer con botones */}
+              <div className="flex-shrink-0 p-4 sm:p-6 bg-white border-t border-gray-200">
+                <div className="flex flex-col sm:flex-row gap-3 max-w-4xl mx-auto">
+                  <button
+                    onClick={() => {
+                      setShowDateReassignmentDialog(false);
+                      setDateReassignmentData(null);
+                    }}
+                    className="flex-1 py-3 px-4 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 transition-all duration-200"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    onClick={async () => {
+                      if (!dateReassignmentData) return;
+                      
+                      try {
+                        const response = await fetch(`/api/dietas/asignaciones/${dateReassignmentData.asignacionId}/fechas`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({
+                            fechaInicio: dateReassignmentData.fechaInicio.toISOString(),
+                            fechaFin: dateReassignmentData.fechaFin.toISOString()
+                          })
+                        });
+
+                        if (response.ok) {
+                          toast({
+                            title: "✅ Fechas actualizadas",
+                            description: `Las fechas han sido reasignadas para ${dateReassignmentData.usuarioNombre}`,
+                          });
+                          
+                          // Invalidar consultas para refrescar datos
+                          queryClient.invalidateQueries({ queryKey: ['/api/dietas/asignaciones'] });
+                          
+                          setShowDateReassignmentDialog(false);
+                          setDateReassignmentData(null);
+                        } else {
+                          throw new Error('Error al actualizar fechas');
+                        }
+                      } catch (error) {
+                        toast({
+                          title: "❌ Error",
+                          description: "No se pudieron actualizar las fechas",
+                          variant: "destructive"
+                        });
+                      }
+                    }}
+                    className="flex-1 py-3 px-4 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2"
+                  >
+                    <Calendar className="h-4 w-4" />
+                    Reasignar Fechas
+                  </button>
+                </div>
+              </div>
             </div>
           </DialogContent>
         </Dialog>

@@ -1888,6 +1888,18 @@ export class DatabaseStorage implements IStorage {
     return updatedAsignacion;
   }
 
+  async actualizarFechasAsignacionDieta(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any> {
+    const [updatedAsignacion] = await db
+      .update(dietaAsignada)
+      .set({ 
+        fechaInicio: fechas.fechaInicio,
+        fechaFin: fechas.fechaFin
+      })
+      .where(eq(dietaAsignada.id, asignacionId))
+      .returning();
+    return updatedAsignacion;
+  }
+
   // Placeholder methods for other interfaces - will use memory storage for now
   async getDietasCompletadas(usuarioId: number): Promise<any[]> { return []; }
   async marcarDietaCompletada(data: any): Promise<any> { return {}; }
