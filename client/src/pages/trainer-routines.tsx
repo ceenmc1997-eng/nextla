@@ -1188,11 +1188,10 @@ export default function TrainerRoutines() {
   // Función para obtener el nombre del día
   const getDayName = (dayNumber: number) => {
     const dayNames = [
-      'Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'
+      'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'
     ];
-    // Calcular el día de la semana basado en el número del día
-    const dayOfWeek = (dayNumber - 1) % 7;
-    return dayNames[dayOfWeek];
+    // dayNumber 1 = Lunes, 2 = Martes, etc.
+    return dayNames[dayNumber - 1] || 'Día desconocido';
   };
 
   // Función para alternar selección de días de entrenamiento
