@@ -1593,12 +1593,31 @@ function ProfessionalAssignmentModal({
                     
                     if (!asignacion) return null;
                     
+                    // Calculate logical remaining days using consistent logic
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0); // Reset time to compare dates only
+                    
+                    let daysRemaining = 0;
+                    if (asignacion?.fechaFin) {
+                      const endDate = new Date(asignacion.fechaFin);
+                      endDate.setHours(0, 0, 0, 0);
+                      const timeDiff = endDate.getTime() - today.getTime();
+                      daysRemaining = Math.max(0, Math.ceil(timeDiff / (1000 * 60 * 60 * 24)));
+                    } else {
+                      // If no end date, calculate from diet duration
+                      const startDate = asignacion?.fechaInicio ? new Date(asignacion.fechaInicio) : today;
+                      startDate.setHours(0, 0, 0, 0);
+                      const dietDuration = selectedDiet?.duracionDias || 15;
+                      const endDate = new Date(startDate);
+                      endDate.setDate(startDate.getDate() + dietDuration);
+                      const timeDiff = endDate.getTime() - today.getTime();
+                      daysRemaining = Math.max(0, Math.ceil(timeDiff / (1000 * 60 * 60 * 24)));
+                    }
+                    
+                    const diasRestantes = daysRemaining;
                     const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
                     const fechaFin = new Date(asignacion.fechaFin || new Date(fechaInicio.getTime() + (selectedDiet?.duracionDias || 15) * 24 * 60 * 60 * 1000));
-                    const hoy = new Date();
-                    
-                    const diasTranscurridos = Math.floor((hoy.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24));
-                    const diasRestantes = Math.max(0, Math.ceil((fechaFin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
+                    const diasTranscurridos = Math.floor((today.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24));
                     const porcentajeCompletado = Math.min(100, Math.max(0, Math.round((diasTranscurridos / (selectedDiet?.duracionDias || 15)) * 100)));
                     
                     const isExpired = diasRestantes === 0;
