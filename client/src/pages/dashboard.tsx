@@ -39,7 +39,8 @@ import {
   Play,
   ChevronLeft,
   ChevronDown,
-  Plus
+  Plus,
+  Camera
 } from "lucide-react";
 import { es } from "date-fns/locale";
 import { Line } from "react-chartjs-2";
@@ -223,6 +224,10 @@ export default function Dashboard() {
     if (hour < 18) return "Buenas tardes";
     return "Buenas noches";
   };
+
+
+
+
 
   // Componente para mostrar eventos del día seleccionado
   const DayEventsModal = ({ date, onClose }: { date: Date; onClose: () => void }) => {
