@@ -269,12 +269,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Acceso denegado" });
       }
       
-      console.log(`Obteniendo dietas para usuario ${userId}`);
-      const dietas = await storage.getDietasUsuario(userId);
-      console.log(`Encontradas ${Array.isArray(dietas) ? dietas.length : 0} dietas para usuario ${userId}`);
-      console.log("Dietas data:", dietas);
+      console.log(`Obteniendo dietas asignadas para usuario ${userId}`);
+      const dietasAsignadas = await storage.getDietasAsignadasUsuario(userId);
+      console.log(`Encontradas ${Array.isArray(dietasAsignadas) ? dietasAsignadas.length : 0} dietas asignadas para usuario ${userId}`);
+      console.log("Dietas asignadas data:", dietasAsignadas);
       
-      res.json(Array.isArray(dietas) ? dietas : []);
+      res.json(Array.isArray(dietasAsignadas) ? dietasAsignadas : []);
     } catch (error) {
       console.error("Error al obtener dietas del usuario:", error);
       res.status(500).json({ message: "Error al obtener dietas del usuario" });
@@ -1442,28 +1442,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
 
 
-  // Obtener dietas asignadas a un usuario específico
-  app.get("/api/dietas/usuario/:usuarioId", requireAuth, async (req, res) => {
-    try {
-      const { usuarioId } = req.params;
-      const userIdNumber = parseInt(usuarioId);
 
-      // Verificar permisos
-      if (req.user.id !== userIdNumber && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-
-      console.log(`Trainer ${req.user.id} requesting diets for user ${userIdNumber}`);
-      const dietasAsignadas = await storage.getDietasAsignadasUsuario(userIdNumber);
-      console.log(`Found ${Array.isArray(dietasAsignadas) ? dietasAsignadas.length : 0} assigned diets for user ${userIdNumber}`);
-      console.log(`Diet assignments data:`, dietasAsignadas);
-
-      res.json(Array.isArray(dietasAsignadas) ? dietasAsignadas : []);
-    } catch (error) {
-      console.error("Error al obtener dietas del usuario:", error);
-      res.status(500).json({ message: "Error interno del servidor" });
-    }
-  });
 
   // Desactivar una dieta asignada
   app.put("/api/dietas/desactivar/:asignacionId", requireAuth, async (req, res) => {
