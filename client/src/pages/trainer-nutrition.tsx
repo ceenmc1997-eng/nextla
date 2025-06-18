@@ -3692,6 +3692,9 @@ export default function TrainerNutrition() {
           </div>
         </div>
 
+        {/* Debug info */}
+        {console.log('🔍 Debug modal dietas:', { activeTab, selectedUsersLength: selectedUsers.length, selectedUsers })}
+
         {/* Alerta de asignación automática */}
         {activeTab === 'assign' && selectedUsers.length > 0 && (
           <div className="mt-4 p-4 bg-blue-50 rounded-xl border border-blue-200">
