@@ -462,31 +462,7 @@ export default function ClientProfilePage() {
                             </div>
                           </div> */}
 
-                          {/* Fechas y estado */}
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                            <div className="flex items-center gap-2 text-gray-600">
-                              <Calendar className="w-4 h-4 text-green-500" />
-                              <span className="font-medium">Inicio:</span>
-                              <span className="text-gray-900">
-                                {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', { 
-                                  day: 'numeric', 
-                                  month: 'short', 
-                                  year: 'numeric' 
-                                }) : 'No definido'}
-                              </span>
-                            </div>
-                            <div className="flex items-center gap-2 text-gray-600">
-                              <Clock className="w-4 h-4 text-red-500" />
-                              <span className="font-medium">Fin:</span>
-                              <span className="text-gray-900">
-                                {fechaFin ? fechaFin.toLocaleDateString('es-ES', { 
-                                  day: 'numeric', 
-                                  month: 'short', 
-                                  year: 'numeric' 
-                                }) : 'No definido'}
-                              </span>
-                            </div>
-                          </div>
+                          {/* Fechas ocultas temporalmente - los días restantes se calculan correctamente */}
 
                           {/* Notas adicionales si existen */}
                           {dieta.notasAdicionales && (
@@ -720,30 +696,20 @@ export default function ClientProfilePage() {
                             </div>
                           </div> */}
 
-                          {/* Fechas */}
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                            <div className="flex items-center gap-2 text-gray-600">
-                              <Calendar className="w-4 h-4 text-blue-500" />
-                              <span className="font-medium">Inicio:</span>
-                              <span className="text-gray-900">
-                                {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', {                                   day: 'numeric', 
-                                  month: 'short', 
-                                  year: 'numeric' 
-                                }) : 'No definido'}
-                              </span>
+                          {/* Fechas ocultas temporalmente - los días restantes se calculan correctamente */}
+
+                          {/* Notas adicionales si existen */}
+                          {rutina.notasAdicionales && (
+                            <div className="mt-3 p-3 bg-gray-50 rounded-lg border">
+                              <div className="flex items-start gap-2">
+                                <Eye className="w-4 h-4 text-gray-500 mt-0.5 flex-shrink-0" />
+                                <div>
+                                  <div className="text-xs font-medium text-gray-600 mb-1">Notas del entrenador:</div>
+                                  <div className="text-sm text-gray-700">{rutina.notasAdicionales}</div>
+                                </div>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-2 text-gray-600">
-                              <Clock className="w-4 h-4 text-red-500" />
-                              <span className="font-medium">Fin:</span>
-                              <span className="text-gray-900">
-                                {fechaFin ? fechaFin.toLocaleDateString('es-ES', { 
-                                  day: 'numeric', 
-                                  month: 'short', 
-                                  year: 'numeric' 
-                                }) : 'No definido'}
-                              </span>
-                            </div>
-                          </div>
+                          )}
                         </div>
                       </div>
                     );
