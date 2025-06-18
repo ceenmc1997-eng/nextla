@@ -50,7 +50,8 @@ import {
   Play,
   Square,
   Calculator,
-  Settings
+  Settings,
+  Shield
 } from "lucide-react";
 
 // Schema para comidas individuales
