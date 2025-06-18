@@ -409,17 +409,40 @@ export class MemStorage implements IStorage {
       const asignaciones = Array.from(this.dietasAsignadas.values())
         .filter(a => a.usuarioId === usuarioId && a.activa === true);
 
-      // Enriquecer con datos de dieta
+      // Enriquecer con datos de dieta completos
       const dietasUsuario = asignaciones.map(asignacion => {
         const dieta = this.dietas.get(asignacion.dietaId);
+        
+        if (!dieta) {
+          console.warn(`Dieta ${asignacion.dietaId} no encontrada para asignación ${asignacion.id}`);
+          return null;
+        }
 
         return {
-          ...asignacion,
-          dieta: dieta
+          id: asignacion.id,
+          usuarioId: asignacion.usuarioId,
+          dietaId: asignacion.dietaId,
+          entrenadorId: asignacion.entrenadorId,
+          fechaInicio: asignacion.fechaInicio,
+          fechaFin: asignacion.fechaFin,
+          fechaAsignacion: asignacion.fechaAsignacion,
+          activa: asignacion.activa,
+          dieta: {
+            id: dieta.id,
+            nombre: dieta.nombre,
+            descripcion: dieta.descripcion,
+            objetivoCaloriasdiarias: dieta.objetivoCaloriasdiarias,
+            duracionDias: dieta.duracionDias,
+            notasAdicionales: dieta.notasAdicionales,
+            comidas: dieta.comidas,
+            creadoPor: dieta.creadoPor,
+            createdAt: dieta.createdAt
+          }
         };
-      }).filter(item => item.dieta); // Solo incluir si la dieta existe
+      }).filter(item => item !== null); // Solo incluir si la dieta existe
 
-      console.log(`Usuario ${usuarioId} tiene ${dietasUsuario.length} dietas asignadas`);
+      console.log(`Usuario ${usuarioId} tiene ${dietasUsuario.length} dietas asignadas con datos completos`);
+      console.log('Dietas asignadas:', dietasUsuario.map(d => ({ id: d.id, dietaNombre: d.dieta.nombre, activa: d.activa })));
       return dietasUsuario;
     } catch (error) {
       console.error("Error obteniendo dietas asignadas del usuario:", error);
