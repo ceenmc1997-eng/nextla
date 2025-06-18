@@ -235,6 +235,28 @@ export class MemStorage implements IStorage {
     };
     this.users.set(1000, testUser);
 
+    // Crear usuario cesar para pruebas
+    const cesarUser: User = {
+      id: 1001,
+      email: "cesar@test.com",
+      password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "123456"
+      nombre: "Cesar Usuario",
+      rol: "usuario",
+      planMembresia: "premium",
+      telefono: null,
+      createdAt: new Date(),
+      edad: 28,
+      peso: "75",
+      altura: 180,
+      nivelActividad: "alto",
+      objetivo: "ganar_musculo",
+      experiencia: "intermedio",
+      entrenamientosPorSemana: 5,
+      lesiones: null,
+      registroCompleto: true
+    };
+    this.users.set(1001, cesarUser);
+
     // Initialization completed - exercise and category functionality removed
 
 

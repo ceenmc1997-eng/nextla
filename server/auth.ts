@@ -125,7 +125,7 @@ export function setupAuth(app: Express) {
         
         if (!user.password) {
           console.log('User has no password hash - this should not happen');
-          return done(null, false, { message: 'Error en la configuración de la cuenta' });
+          return done(null, false, { message: 'Cuenta no configurada correctamente. Contacta al administrador.' });
         }
         
         const passwordMatch = await comparePasswords(password, user.password);
