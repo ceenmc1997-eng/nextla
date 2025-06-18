@@ -1148,6 +1148,8 @@ export default function TrainerRoutines() {
   // Estados para ejercicios
   const [showExerciseDialog, setShowExerciseDialog] = useState(false);
   const [showDetailModal, setShowDetailModal] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [selectedRoutineForDelete, setSelectedRoutineForDelete] = useState<Routine | null>(null);
   const [showExerciseActionsModal, setShowExerciseActionsModal] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<any>(null);
   const [editingExercise, setEditingExercise] = useState<any>(null);
@@ -2874,9 +2876,8 @@ export default function TrainerRoutines() {
                               size="sm"
                               className="flex-1 text-xs h-8 text-red-600 hover:bg-red-50"
                               onClick={() => {
-                                if (confirm("¿Estás seguro de que quieres eliminar esta rutina?")) {
-                                  deleteRutinaMutation.mutate(rutina.id);
-                                }
+                                setSelectedRoutineForDelete(rutina);
+                                setShowDeleteDialog(true);
                               }}
                             >
                               <Trash2 className="w-3 h-3 mr-1" />
@@ -5201,6 +5202,152 @@ export default function TrainerRoutines() {
             {/* Área inferior para gestos de cierre en móvil */}
             <div className="sm:hidden h-16 flex items-center justify-center">
               <div className="w-12 h-1 bg-gray-600 rounded-full"></div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal profesional de confirmación de eliminación de rutina */}
+        <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+          <DialogContent className="max-w-md mx-auto bg-white rounded-2xl border-0 shadow-2xl p-0 overflow-hidden">
+            <div className="flex flex-col h-full max-h-[90vh]">
+              {/* Header con gradiente rojo profesional */}
+              <div className="bg-gradient-to-r from-red-500 to-red-600 p-4 text-white relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-red-400/20 to-transparent"></div>
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
+                      <Trash2 className="h-4 w-4 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-lg font-bold">Eliminar Rutina</h3>
+                      <p className="text-red-100 text-sm">Confirmación requerida</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setShowDeleteDialog(false);
+                      setSelectedRoutineForDelete(null);
+                    }}
+                    className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors backdrop-blur-sm"
+                  >
+                    <X className="h-4 w-4 text-white" />
+                  </button>
+                </div>
+              </div>
+
+              {selectedRoutineForDelete && (
+                <div className="flex-1 overflow-y-auto bg-white" style={{
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain'
+                }}>
+                  <div className="p-6">
+                    {/* Información principal de la rutina */}
+                    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                      {/* Header de la rutina con icono */}
+                      <div className="bg-gradient-to-r from-red-50 to-red-100 p-4 border-b border-red-200">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 bg-red-500 rounded-xl flex items-center justify-center">
+                            <Dumbbell className="h-6 w-6 text-white" />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-bold text-gray-900 text-lg">{selectedRoutineForDelete.nombre}</h4>
+                            <p className="text-red-600 text-sm">Rutina seleccionada para eliminación</p>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Descripción */}
+                      <div className="p-4 border-b border-gray-100">
+                        <p className="text-gray-600 text-sm leading-relaxed">{selectedRoutineForDelete.descripcion}</p>
+                      </div>
+
+                      {/* Métricas principales */}
+                      <div className="p-4">
+                        <div className="grid grid-cols-3 gap-4 mb-4">
+                          <div className="text-center">
+                            <div className="text-2xl font-bold text-red-600">{selectedRoutineForDelete.duracionDias}</div>
+                            <div className="text-red-500 text-xs font-medium">días duración</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-2xl font-bold text-orange-600">
+                              {selectedRoutineForDelete.ejercicios?.length || 0}
+                            </div>
+                            <div className="text-orange-500 text-xs font-medium">ejercicios totales</div>
+                          </div>
+                          <div className="text-center">
+                            <div className="text-2xl font-bold text-purple-600">
+                              {selectedRoutineForDelete.tiempoEstimado}
+                            </div>
+                            <div className="text-purple-500 text-xs font-medium">min estimados</div>
+                          </div>
+                        </div>
+
+                        {/* Información del sistema */}
+                        <div className="bg-gray-50 rounded-lg p-3 text-sm text-gray-600 space-y-1">
+                          <div className="flex justify-between">
+                            <span>ID de la rutina:</span>
+                            <span className="font-medium">#{selectedRoutineForDelete.id}</span>
+                          </div>
+                          <div className="flex justify-between">
+                            <span>Fecha de creación:</span>
+                            <span className="font-medium">
+                              {new Date(selectedRoutineForDelete.createdAt).toLocaleDateString('es-ES', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric'
+                              })}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Footer con botones de acción profesionales */}
+              <div className="bg-gray-50 border-t border-gray-200 p-6 flex-shrink-0">
+                <div className="flex gap-3">
+                  {/* Botón Cancelar */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowDeleteDialog(false);
+                      setSelectedRoutineForDelete(null);
+                    }}
+                    className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-xl font-medium hover:bg-gray-50 hover:border-gray-400 transition-colors flex items-center justify-center gap-2"
+                  >
+                    <X className="h-4 w-4" />
+                    <span>Cancelar Operación</span>
+                  </button>
+
+                  {/* Botón Eliminar */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (selectedRoutineForDelete) {
+                        deleteRutinaMutation.mutate(selectedRoutineForDelete.id);
+                        setShowDeleteDialog(false);
+                        setSelectedRoutineForDelete(null);
+                      }
+                    }}
+                    disabled={deleteRutinaMutation.isPending}
+                    className="flex-1 py-3 px-4 bg-red-500 hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-medium transition-colors flex items-center justify-center gap-2"
+                  >
+                    {deleteRutinaMutation.isPending ? (
+                      <>
+                        <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
+                        <span>Eliminando...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Trash2 className="h-4 w-4" />
+                        <span>Eliminar Definitivamente</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
           </DialogContent>
         </Dialog>
