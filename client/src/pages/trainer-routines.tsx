@@ -3997,6 +3997,7 @@ export default function TrainerRoutines() {
                                 
                                 return (
                                   <button
+                                    type="button"
                                     key={dayId}
                                     className={`h-16 sm:h-24 p-1 sm:p-2 rounded-md sm:rounded-lg border transition-all duration-200 text-center hover:shadow-md flex flex-col justify-between relative overflow-hidden ${
                                       !isTrainingDay 
