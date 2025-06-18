@@ -6,7 +6,6 @@ import { apiRequest } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
-import { AutomaticDietProgress } from "@/components/AutomaticDietProgress";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +28,7 @@ import {
   MessageCircle,
   ChevronRight
 } from "lucide-react";
+import NutritionStats from "@/components/nutrition-stats";
 import { es } from "date-fns/locale";
 import type { User as UserType } from "../../../shared/schema";
 
@@ -397,42 +397,31 @@ export default function ClientProfilePage() {
                           </div>
                         </div>
 
-                        {/* Estadísticas detalladas */}
+                        {/* Estadísticas reales de progreso nutricional */}
                         <div className="p-4">
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
-                              <div className="text-xl font-bold text-blue-700">
-                                {caloriasPromedioPorDia || 0}
-                              </div>
-                              <div className="text-xs text-blue-600 font-medium">Cal/día real</div>
-                            </div>
-                            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 text-center border border-green-200">
-                              <div className="text-xl font-bold text-green-700">
-                                {Math.round(totalProteinas / (diasUnicos || 1))}g
-                              </div>
-                              <div className="text-xs text-green-600 font-medium">Proteínas/día</div>
-                            </div>
-                            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 text-center border border-orange-200">
-                              <div className="text-xl font-bold text-orange-700">
-                                {Math.round(totalCarbohidratos / (diasUnicos || 1))}g
-                              </div>
-                              <div className="text-xs text-orange-600 font-medium">Carbos/día</div>
-                            </div>
-                            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 text-center border border-purple-200">
-                              <div className="text-xl font-bold text-purple-700">
-                                {Math.round(totalGrasas / (diasUnicos || 1))}g
-                              </div>
-                              <div className="text-xs text-purple-600 font-medium">Grasas/día</div>
-                            </div>
-                          </div>
+                          <NutritionStats 
+                            userId={clienteId}
+                            dietaAsignadaId={assignment.id}
+                            dieta={dieta}
+                            isActive={isActive}
+                          />
 
-                          {/* Progreso automático de comidas */}
+                          {/* Barra de progreso */}
                           <div className="mb-4">
-                            <AutomaticDietProgress 
-                              dietaAsignadaId={asignacion.id}
-                              fechaInicio={fechaInicio}
-                              fechaFin={fechaFin}
-                            />
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-sm font-medium text-gray-700">Progreso del plan</span>
+                              <span className="text-sm font-bold text-gray-900">{progressPercentage}%</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div 
+                                className={`h-2 rounded-full transition-all duration-500 ${
+                                  progressPercentage > 80 ? 'bg-gradient-to-r from-green-500 to-emerald-500' :
+                                  progressPercentage > 50 ? 'bg-gradient-to-r from-yellow-400 to-orange-500' :
+                                  'bg-gradient-to-r from-blue-400 to-blue-500'
+                                }`}
+                                style={{ width: `${progressPercentage}%` }}
+                              />
+                            </div>
                           </div>
 
                           {/* Fechas y estado */}

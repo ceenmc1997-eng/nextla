@@ -1277,6 +1277,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener estadísticas reales de progreso nutricional
+  app.get("/api/nutrition/stats/:userId/:dietaAsignadaId", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const dietaAsignadaId = parseInt(req.params.dietaAsignadaId);
+      
+      if (isNaN(userId) || isNaN(dietaAsignadaId)) {
+        return res.status(400).json({ message: "IDs inválidos" });
+      }
+
+      const stats = await storage.getNutritionProgressStats(userId, dietaAsignadaId);
+      res.json(stats);
+    } catch (error) {
+      console.error("Error al obtener estadísticas nutricionales:", error);
+      res.status(500).json({ message: "Error al obtener estadísticas nutricionales" });
+    }
+  });
+
   // Rutas de notificaciones
   app.get("/api/notificaciones", requireAuth, async (req, res) => {
     try {
@@ -2029,143 +2047,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ message: "Error interno del servidor" });
       }
-    }
-  });
-
-  // Update user timezone based on location
-  app.post("/api/user/timezone", requireAuth, async (req, res) => {
-    try {
-      const { timezone, pais } = req.body;
-      
-      if (!timezone || !pais) {
-        return res.status(400).json({ message: "Timezone y país son requeridos" });
-      }
-      
-      const updatedUser = await storage.updateUserTimezone(req.user.id, timezone, pais);
-      res.json({ message: "Timezone actualizado exitosamente", user: updatedUser });
-    } catch (error) {
-      console.error("Error updating user timezone:", error);
-      res.status(500).json({ message: "Error al actualizar timezone del usuario" });
-    }
-  });
-
-  // Get automatic diet progress
-  app.get("/api/dietas/:dietaAsignadaId/progreso-automatico", requireAuth, async (req, res) => {
-    try {
-      const dietaAsignadaId = parseInt(req.params.dietaAsignadaId);
-      
-      // Auto-mark meals based on current time
-      await storage.autoMarkMealsCompleted(req.user.id, dietaAsignadaId);
-      
-      // Calculate current progress
-      const progress = await storage.calculateAutomaticMealProgress(req.user.id, dietaAsignadaId);
-      
-      res.json({ progress });
-    } catch (error) {
-      console.error("Error calculating automatic diet progress:", error);
-      res.status(500).json({ message: "Error al calcular progreso automático de la dieta" });
-    }
-  });
-
-  // Mark meal as completed manually
-  app.post("/api/dietas/:dietaAsignadaId/comida-completada", requireAuth, async (req, res) => {
-    try {
-      const dietaAsignadaId = parseInt(req.params.dietaAsignadaId);
-      const { fecha, tipoComida, completada, notas } = req.body;
-      
-      const fechaObj = new Date(fecha);
-      const existingMeal = await storage.getComidaCompletada(req.user.id, dietaAsignadaId, fechaObj, tipoComida);
-      
-      if (existingMeal) {
-        // Update existing meal
-        const updatedMeal = await storage.updateComidaCompletada(existingMeal.id, {
-          completada,
-          horaCompletada: completada ? new Date() : null,
-          notas
-        });
-        res.json({ message: "Comida actualizada exitosamente", meal: updatedMeal });
-      } else {
-        // Create new meal completion record
-        const newMeal = await storage.createComidaCompletada({
-          usuarioId: req.user.id,
-          dietaAsignadaId,
-          fecha: fechaObj,
-          tipoComida,
-          completada,
-          horaCompletada: completada ? new Date() : null,
-          notas
-        });
-        res.json({ message: "Comida registrada exitosamente", meal: newMeal });
-      }
-    } catch (error) {
-      console.error("Error marking meal as completed:", error);
-      res.status(500).json({ message: "Error al marcar comida como completada" });
-    }
-  });
-
-  // Timezone detection and automatic meal progress
-  app.post('/api/user/timezone', requireAuth, async (req, res) => {
-    try {
-      const { timezone, pais } = req.body;
-      const userId = req.user!.id;
-
-      // For now, just return success since we're implementing basic timezone support
-      res.json({ success: true });
-    } catch (error) {
-      console.error('Error updating timezone:', error);
-      res.status(500).json({ message: 'Error al actualizar zona horaria' });
-    }
-  });
-
-  app.get('/api/dietas/:dietaAsignadaId/progreso-automatico', requireAuth, async (req, res) => {
-    try {
-      const dietaAsignadaId = parseInt(req.params.dietaAsignadaId);
-      
-      // Calculate automatic progress based on current time and meal schedule
-      const currentHour = new Date().getHours();
-      let completedMeals = 0;
-      const totalMeals = 4;
-
-      // Standard meal schedule
-      const schedule = {
-        desayuno: 8,   // 8:00 AM
-        almuerzo: 13,  // 1:00 PM
-        merienda: 17,  // 5:00 PM
-        cena: 20       // 8:00 PM
-      };
-
-      if (currentHour >= schedule.desayuno) completedMeals++;
-      if (currentHour >= schedule.almuerzo) completedMeals++;
-      if (currentHour >= schedule.merienda) completedMeals++;
-      if (currentHour >= schedule.cena) completedMeals++;
-
-      const progress = Math.round((completedMeals / totalMeals) * 100);
-
-      function getCurrentMeal(hour: number): string {
-        if (hour < 8) return 'pre-desayuno';
-        if (hour < 13) return 'desayuno';
-        if (hour < 17) return 'almuerzo';
-        if (hour < 20) return 'merienda';
-        return 'cena';
-      }
-
-      function getNextMealTime(hour: number): string {
-        if (hour < 8) return '8:00 AM - Desayuno';
-        if (hour < 13) return '1:00 PM - Almuerzo';
-        if (hour < 17) return '5:00 PM - Merienda';
-        if (hour < 20) return '8:00 PM - Cena';
-        return 'Mañana 8:00 AM - Desayuno';
-      }
-      
-      res.json({ 
-        progress,
-        currentMeal: getCurrentMeal(currentHour),
-        nextMealTime: getNextMealTime(currentHour),
-        schedule
-      });
-    } catch (error) {
-      console.error('Error calculating automatic progress:', error);
-      res.status(500).json({ message: 'Error al calcular progreso automático' });
     }
   });
 

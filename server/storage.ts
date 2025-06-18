@@ -1689,15 +1689,6 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async updateUserTimezone(id: number, timezone: string, pais: string): Promise<User> {
-    const [user] = await db.update(users).set({ 
-      timezone, 
-      pais, 
-      ultimoAcceso: new Date() 
-    }).where(eq(users.id, id)).returning();
-    return user;
-  }
-
   async getUsuarios(): Promise<User[]> {
     return await db.select().from(users);
   }
@@ -1903,138 +1894,79 @@ export class DatabaseStorage implements IStorage {
     return updatedAsignacion;
   }
 
-  // Meal completion tracking methods
-  async createComidaCompletada(data: {
-    usuarioId: number;
-    dietaAsignadaId: number;
-    fecha: Date;
-    tipoComida: string;
-    completada: boolean;
-    horaCompletada?: Date;
-    notas?: string;
-  }): Promise<any> {
-    const [comida] = await db.insert(comidaCompletada).values(data).returning();
-    return comida;
-  }
-
-  async getComidaCompletada(usuarioId: number, dietaAsignadaId: number, fecha: Date, tipoComida: string): Promise<any> {
-    const fechaStr = fecha.toISOString().split('T')[0];
-    const [comida] = await db
+  // Método para calcular estadísticas reales de progreso nutricional
+  async getNutritionProgressStats(usuarioId: number, dietaAsignadaId: number): Promise<{
+    caloriasPorDia: number;
+    proteinasPorDia: number;
+    carbohidratosPorDia: number;
+    grasasPorDia: number;
+    porcentajeProgreso: number;
+    comidasCompletadas: number;
+    totalComidasPlan: number;
+    diasConActividad: number;
+  }> {
+    // Obtener datos de comidas completadas
+    const comidasCompletadas = await db
       .select()
       .from(comidaCompletada)
       .where(and(
         eq(comidaCompletada.usuarioId, usuarioId),
-        eq(comidaCompletada.dietaAsignadaId, dietaAsignadaId),
-        sql`DATE(${comidaCompletada.fecha}) = ${fechaStr}`,
-        eq(comidaCompletada.tipoComida, tipoComida)
+        eq(comidaCompletada.dietaAsignadaId, dietaAsignadaId)
       ));
-    return comida;
-  }
 
-  async updateComidaCompletada(id: number, data: { completada: boolean; horaCompletada?: Date; notas?: string }): Promise<any> {
-    const [comida] = await db
-      .update(comidaCompletada)
-      .set(data)
-      .where(eq(comidaCompletada.id, id))
-      .returning();
-    return comida;
-  }
+    // Obtener información del plan de dieta asignado
+    const [asignacion] = await db
+      .select({
+        duracionDias: dietas.duracionDias,
+        comidas: dietas.comidas
+      })
+      .from(dietaAsignada)
+      .innerJoin(dietas, eq(dietaAsignada.dietaId, dietas.id))
+      .where(eq(dietaAsignada.id, dietaAsignadaId));
 
-  async getComidasCompletadasDia(usuarioId: number, dietaAsignadaId: number, fecha: Date): Promise<any[]> {
-    const fechaStr = fecha.toISOString().split('T')[0];
-    const comidas = await db
-      .select()
-      .from(comidaCompletada)
-      .where(and(
-        eq(comidaCompletada.usuarioId, usuarioId),
-        eq(comidaCompletada.dietaAsignadaId, dietaAsignadaId),
-        sql`DATE(${comidaCompletada.fecha}) = ${fechaStr}`
-      ));
-    return comidas;
-  }
+    if (!asignacion) {
+      throw new Error('Asignación de dieta no encontrada');
+    }
 
-  async calculateAutomaticMealProgress(usuarioId: number, dietaAsignadaId: number): Promise<number> {
-    // Get user timezone
-    const user = await this.getUser(usuarioId);
-    const timezone = user?.timezone || 'America/Mexico_City'; // Default timezone
-    
-    const now = new Date();
-    const today = new Date(now.toLocaleString("en-US", { timeZone: timezone }));
-    
-    // Define meal times based on typical schedules
-    const mealTimes = {
-      desayuno: 8,   // 8:00 AM
-      almuerzo: 14,  // 2:00 PM  
-      merienda: 17,  // 5:00 PM
-      cena: 20       // 8:00 PM
+    const comidasPlan = asignacion.comidas as any[] || [];
+    const totalComidasPlan = comidasPlan.length;
+    const comidasCompletadasCount = comidasCompletadas.length;
+
+    // Calcular promedios nutricionales por día
+    const diasUnicos = new Set(comidasCompletadas.map(c => c.dia));
+    const diasConActividad = diasUnicos.size;
+
+    let totalCalorias = 0;
+    let totalProteinas = 0;
+    let totalCarbohidratos = 0;
+    let totalGrasas = 0;
+
+    comidasCompletadas.forEach(comida => {
+      totalCalorias += comida.caloriasConsumidas;
+      totalProteinas += comida.proteinasConsumidas;
+      totalCarbohidratos += comida.carbohidratosConsumidos;
+      totalGrasas += comida.grasasConsumidas;
+    });
+
+    const caloriasPorDia = diasConActividad > 0 ? Math.round(totalCalorias / diasConActividad) : 0;
+    const proteinasPorDia = diasConActividad > 0 ? Math.round(totalProteinas / diasConActividad) : 0;
+    const carbohidratosPorDia = diasConActividad > 0 ? Math.round(totalCarbohidratos / diasConActividad) : 0;
+    const grasasPorDia = diasConActividad > 0 ? Math.round(totalGrasas / diasConActividad) : 0;
+
+    // Calcular porcentaje de progreso basado en días completados
+    const porcentajeProgreso = asignacion.duracionDias > 0 ? 
+      Math.round((diasConActividad / asignacion.duracionDias) * 100) : 0;
+
+    return {
+      caloriasPorDia,
+      proteinasPorDia,
+      carbohidratosPorDia,
+      grasasPorDia,
+      porcentajeProgreso,
+      comidasCompletadas: comidasCompletadasCount,
+      totalComidasPlan,
+      diasConActividad
     };
-    
-    const currentHour = today.getHours();
-    let expectedCompletedMeals = 0;
-    
-    // Calculate how many meals should be completed by now
-    for (const [mealType, hour] of Object.entries(mealTimes)) {
-      if (currentHour >= hour) {
-        expectedCompletedMeals++;
-      }
-    }
-    
-    // Get actual completed meals for today
-    const completedMeals = await this.getComidasCompletadasDia(usuarioId, dietaAsignadaId, today);
-    const actualCompletedCount = completedMeals.filter(meal => meal.completada).length;
-    
-    // Calculate progress percentage (0-100)
-    const totalMealsPerDay = 4; // desayuno, almuerzo, merienda, cena
-    let progressPercentage = 0;
-    
-    if (expectedCompletedMeals > 0) {
-      progressPercentage = Math.min(100, (actualCompletedCount / expectedCompletedMeals) * 100);
-    }
-    
-    return Math.round(progressPercentage);
-  }
-
-  async autoMarkMealsCompleted(usuarioId: number, dietaAsignadaId: number): Promise<void> {
-    const user = await this.getUser(usuarioId);
-    const timezone = user?.timezone || 'America/Mexico_City';
-    
-    const now = new Date();
-    const today = new Date(now.toLocaleString("en-US", { timeZone: timezone }));
-    const currentHour = today.getHours();
-    
-    const mealTimes = {
-      desayuno: 8,
-      almuerzo: 14,
-      merienda: 17,
-      cena: 20
-    };
-    
-    // Auto-mark meals as completed if current time has passed meal time
-    for (const [mealType, hour] of Object.entries(mealTimes)) {
-      if (currentHour >= hour + 1) { // 1 hour grace period
-        const existingMeal = await this.getComidaCompletada(usuarioId, dietaAsignadaId, today, mealType);
-        
-        if (!existingMeal) {
-          // Create new completed meal record
-          await this.createComidaCompletada({
-            usuarioId,
-            dietaAsignadaId,
-            fecha: today,
-            tipoComida: mealType,
-            completada: true,
-            horaCompletada: new Date(today.setHours(hour, 0, 0, 0)),
-            notas: 'Marcado automáticamente como completado'
-          });
-        } else if (!existingMeal.completada) {
-          // Update existing meal to completed
-          await this.updateComidaCompletada(existingMeal.id, {
-            completada: true,
-            horaCompletada: new Date(today.setHours(hour, 0, 0, 0)),
-            notas: 'Marcado automáticamente como completado'
-          });
-        }
-      }
-    }
   }
 
   async actualizarFechasAsignacionDieta(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any> {

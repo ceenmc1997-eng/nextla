@@ -20,11 +20,7 @@ export const users = pgTable("users", {
   experiencia: text("experiencia"), // "principiante" | "intermedio" | "avanzado"
   entrenamientosPorSemana: integer("entrenamientos_por_semana"),
   lesiones: text("lesiones"),
-  registroCompleto: boolean("registro_completo").default(false),
-  // Campos para ubicación y zona horaria
-  pais: text("pais"),
-  timezone: text("timezone"),
-  ultimoAcceso: timestamp("ultimo_acceso")
+  registroCompleto: boolean("registro_completo").default(false)
 });
 
 
@@ -62,16 +58,31 @@ export const dietaAsignada = pgTable("dieta_asignada", {
   activa: boolean("activa").default(true)
 });
 
+export const dietaCompletada = pgTable("dieta_completada", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  dietaAsignadaId: integer("dieta_asignada_id").references(() => dietaAsignada.id).notNull(),
+  fecha: timestamp("fecha").notNull(),
+  completada: boolean("completada").default(true),
+  notas: text("notas"),
+  fechaCompletado: timestamp("fecha_completado").defaultNow()
+});
+
+// Tabla para seguimiento individual de comidas completadas
 export const comidaCompletada = pgTable("comida_completada", {
   id: serial("id").primaryKey(),
   usuarioId: integer("usuario_id").references(() => users.id).notNull(),
   dietaAsignadaId: integer("dieta_asignada_id").references(() => dietaAsignada.id).notNull(),
-  fecha: timestamp("fecha").notNull(), // Fecha específica del día
-  tipoComida: text("tipo_comida").notNull(), // "desayuno" | "almuerzo" | "merienda" | "cena"
-  completada: boolean("completada").default(false),
-  horaCompletada: timestamp("hora_completada"),
-  notas: text("notas"),
-  fechaCreacion: timestamp("fecha_creacion").defaultNow()
+  dia: integer("dia").notNull(), // Día del plan (1-30)
+  tipoComida: text("tipo_comida").notNull(), // "desayuno", "almuerzo", "merienda", "cena"
+  nombreComida: text("nombre_comida").notNull(),
+  caloriasConsumidas: integer("calorias_consumidas").notNull(),
+  proteinasConsumidas: integer("proteinas_consumidas").notNull(),
+  carbohidratosConsumidos: integer("carbohidratos_consumidos").notNull(),
+  grasasConsumidas: integer("grasas_consumidas").notNull(),
+  completada: boolean("completada").default(true),
+  fechaCompletado: timestamp("fecha_completado").defaultNow(),
+  notas: text("notas")
 });
 
 export const progreso = pgTable("progreso", {
@@ -313,9 +324,14 @@ export const insertRutinaCompletadaSchema = createInsertSchema(rutinaCompletada)
   createdAt: true
 });
 
+export const insertDietaCompletadaSchema = createInsertSchema(dietaCompletada).omit({
+  id: true,
+  fechaCompletado: true
+});
+
 export const insertComidaCompletadaSchema = createInsertSchema(comidaCompletada).omit({
   id: true,
-  horaCompletada: true
+  fechaCompletado: true
 });
 
 export const insertNotificacionSchema = createInsertSchema(notificaciones).omit({
@@ -422,6 +438,9 @@ export type InsertProgreso = z.infer<typeof insertProgresoSchema>;
 
 export type Mensaje = typeof mensajes.$inferSelect;
 export type InsertMensaje = z.infer<typeof insertMensajeSchema>;
+
+export type DietaCompletada = typeof dietaCompletada.$inferSelect;
+export type InsertDietaCompletada = z.infer<typeof insertDietaCompletadaSchema>;
 
 export type ComidaCompletada = typeof comidaCompletada.$inferSelect;
 export type InsertComidaCompletada = z.infer<typeof insertComidaCompletadaSchema>;
