@@ -675,51 +675,102 @@ export default function ClientProfilePage() {
           </Card>
         </section>
 
-        {/* Progreso reciente */}
-        {ultimoProgreso && (
-          <section className="px-4 mb-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center text-lg">
-                  <TrendingUp className="w-5 h-5 mr-2 text-green-600" />
-                  Último Progreso Registrado
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div>
-                    <span className="text-gray-600 block">Peso</span>
-                    <span className="font-medium">{ultimoProgreso.peso} kg</span>
+        {/* Análisis de Progreso */}
+        <section className="px-4 mb-6">
+          <Card className="bg-white shadow-sm border-l-4 border-l-orange-500">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-gray-900 text-lg flex items-center">
+                  <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center mr-3">
+                    <TrendingUp className="w-4 h-4 text-white" />
                   </div>
-                  <div>
-                    <span className="text-gray-600 block">Fecha</span>
-                    <span className="font-medium">
-                      {new Date(ultimoProgreso.fecha).toLocaleDateString('es-ES')}
-                    </span>
-                  </div>
-                  {ultimoProgreso.porcentajeGrasa && (
-                    <div>
-                      <span className="text-gray-600 block">% Grasa Corporal</span>
-                      <span className="font-medium">{ultimoProgreso.porcentajeGrasa}%</span>
-                    </div>
-                  )}
-                  {ultimoProgreso.masaMuscular && (
-                    <div>
-                      <span className="text-gray-600 block">Masa Muscular</span>
-                      <span className="font-medium">{ultimoProgreso.masaMuscular} kg</span>
+                  Análisis de Progreso
+                </h3>
+                <Badge variant="outline" className="text-orange-600 border-orange-200 bg-orange-50">
+                  {userProgress?.length || 0} registros
+                </Badge>
+              </div>
+
+              {userProgress && userProgress.length > 0 ? (
+                <div className="space-y-4">
+                  {/* Resumen del último progreso */}
+                  {ultimoProgreso && (
+                    <div className="bg-gradient-to-br from-orange-50 via-white to-red-50 rounded-xl border-2 border-orange-200 p-4">
+                      <div className="grid grid-cols-2 gap-4 text-sm mb-4">
+                        <div className="bg-gradient-to-br from-orange-100 to-orange-50 rounded-lg p-3 text-center border border-orange-200">
+                          <div className="text-xl font-bold text-orange-700">{ultimoProgreso.peso} kg</div>
+                          <div className="text-xs text-orange-600 font-medium">Peso actual</div>
+                        </div>
+                        <div className="bg-gradient-to-br from-red-100 to-red-50 rounded-lg p-3 text-center border border-red-200">
+                          <div className="text-xl font-bold text-red-700">
+                            {new Date(ultimoProgreso.fecha).toLocaleDateString('es-ES', { 
+                              day: 'numeric', 
+                              month: 'short' 
+                            })}
+                          </div>
+                          <div className="text-xs text-red-600 font-medium">Último registro</div>
+                        </div>
+                      </div>
+
+                      {(ultimoProgreso.porcentajeGrasa || ultimoProgreso.masaMuscular) && (
+                        <div className="grid grid-cols-2 gap-3 mb-4">
+                          {ultimoProgreso.porcentajeGrasa && (
+                            <div className="bg-yellow-50 rounded-lg p-3 border border-yellow-200">
+                              <div className="text-lg font-bold text-yellow-700">{ultimoProgreso.porcentajeGrasa}%</div>
+                              <div className="text-xs text-yellow-600 font-medium">Grasa corporal</div>
+                            </div>
+                          )}
+                          {ultimoProgreso.masaMuscular && (
+                            <div className="bg-green-50 rounded-lg p-3 border border-green-200">
+                              <div className="text-lg font-bold text-green-700">{ultimoProgreso.masaMuscular} kg</div>
+                              <div className="text-xs text-green-600 font-medium">Masa muscular</div>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {ultimoProgreso.notas && (
+                        <div className="bg-gray-50 rounded-lg p-3 border border-gray-200 mb-4">
+                          <div className="text-xs font-medium text-gray-600 mb-1">Notas del último registro:</div>
+                          <div className="text-sm text-gray-700">{ultimoProgreso.notas}</div>
+                        </div>
+                      )}
+
+                      {/* Botón de acción principal */}
+                      <Button 
+                        onClick={() => setLocation("/trainer/progress")}
+                        className="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white font-semibold py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105"
+                      >
+                        <TrendingUp className="w-5 h-5 mr-2" />
+                        Ver Análisis Completo de Progreso
+                      </Button>
                     </div>
                   )}
                 </div>
-                {ultimoProgreso.notas && (
-                  <div className="mt-3 p-3 bg-gray-50 rounded-lg">
-                    <span className="text-xs font-medium text-gray-600 block mb-1">Notas:</span>
-                    <span className="text-sm text-gray-700">{ultimoProgreso.notas}</span>
+              ) : (
+                <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-orange-50 rounded-xl border-2 border-dashed border-gray-300">
+                  <div className="w-16 h-16 bg-gradient-to-r from-orange-100 to-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <TrendingUp className="w-8 h-8 text-orange-500" />
                   </div>
-                )}
-              </CardContent>
-            </Card>
-          </section>
-        )}
+                  <h4 className="text-lg font-semibold text-gray-700 mb-2">Sin registros de progreso</h4>
+                  <p className="text-gray-500 text-sm max-w-sm mx-auto mb-4">
+                    Este usuario no ha registrado su progreso aún. Motívalo a que comience a registrar sus mediciones.
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setLocation("/trainer/progress")}
+                    className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                  >
+                    Ir a Progreso de Clientes
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Progreso reciente (sección anterior - removida ya que se integró arriba) */}
       </main>
 
       <TrainerBottomNavigation currentPath="/trainer/users" />
