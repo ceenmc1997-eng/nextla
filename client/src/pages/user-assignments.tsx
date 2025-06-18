@@ -498,196 +498,192 @@ export default function UserAssignments() {
       <MobileHeader user={user} />
 
       <main className="pb-20">
-        {/* Header Section with Enhanced Professional Design */}
+        {/* Header Section with Modern Design inspired by fitness app */}
         <section className="px-4 py-6">
-          <div className="bg-gradient-to-br from-white via-slate-50/80 to-blue-50/60 rounded-3xl p-6 relative overflow-hidden border border-slate-200/50 shadow-xl backdrop-blur-sm">
-            {/* Dynamic floating elements */}
-            <div className="absolute inset-0 overflow-hidden">
-              <div className="absolute -top-4 -right-4 w-32 h-32 bg-gradient-to-br from-purple-200/40 to-purple-300/30 rounded-full blur-2xl animate-pulse"></div>
-              <div className="absolute -bottom-6 -left-6 w-40 h-40 bg-gradient-to-tr from-blue-200/30 to-indigo-300/40 rounded-full blur-3xl animate-pulse delay-700"></div>
-              <div className="absolute top-1/2 right-1/4 w-20 h-20 bg-gradient-to-br from-emerald-200/25 to-teal-300/35 rounded-full blur-xl animate-pulse delay-1000"></div>
+          <div className="bg-white rounded-3xl p-6 relative overflow-hidden shadow-2xl">
+            {/* Subtle background pattern */}
+            <div className="absolute inset-0 opacity-5">
+              <div className="absolute top-0 right-0 w-40 h-40 bg-purple-500 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-0 left-0 w-32 h-32 bg-blue-500 rounded-full blur-2xl"></div>
             </div>
             
             <div className="relative z-10">
-              {/* Enhanced Title with Subtle Animation */}
-              <div className="flex items-center justify-between mb-6 group">
-                <div className="space-y-1">
-                  <h1 className="text-3xl font-bold bg-gradient-to-r from-slate-800 via-slate-700 to-slate-600 bg-clip-text text-transparent tracking-tight">
-                    Mis asignaciones
+              {/* Header with greeting and avatar */}
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900 mb-1">
+                    Hola, {user.nombre.split(' ')[0]}!
                   </h1>
-                  <p className="text-sm text-slate-500 font-medium">Gestiona tu progreso diario</p>
+                  <p className="text-gray-500 text-sm">Tu progreso diario</p>
                 </div>
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  className="text-slate-500 hover:text-slate-700 hover:bg-white/60 rounded-xl p-2 transition-all duration-300 hover:scale-105 hover:shadow-lg backdrop-blur-sm border border-slate-200/50"
-                >
-                  <Grid3X3 className="w-5 h-5" />
-                </Button>
-              </div>
-
-              {/* Enhanced Stats Cards with Real-time Data */}
-              <div className="grid grid-cols-2 gap-4 mb-5">
-                {/* Rutinas Card */}
-                <div className="group bg-white/80 backdrop-blur-sm rounded-2xl p-5 shadow-lg border border-slate-200/60 hover:shadow-xl transition-all duration-500 hover:-translate-y-1 hover:border-purple-200/60">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="relative">
-                      <div className="w-14 h-14 bg-gradient-to-br from-purple-100 to-purple-200 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                        <Dumbbell className="w-7 h-7 text-purple-600" />
-                      </div>
-                      {activeRoutines > 0 && (
-                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-purple-500 rounded-full animate-ping opacity-75"></div>
-                      )}
-                    </div>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-slate-400 hover:text-slate-600 h-8 w-8 p-0 rounded-lg hover:bg-purple-50 transition-all duration-200"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <div className="mb-3">
-                    <div className="text-3xl font-bold text-slate-800 mb-1 group-hover:text-purple-700 transition-colors duration-300">
-                      {activeRoutines}
-                    </div>
-                    <div className="text-sm text-slate-500 font-medium">Rutinas activas</div>
-                  </div>
-                  {/* Enhanced Progress with Animation */}
-                  <div className="flex items-center gap-3 text-xs">
-                    <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-purple-400 to-purple-500 rounded-full transition-all duration-1000 ease-out shadow-sm"
-                        style={{ 
-                          width: activeRoutines > 0 ? '75%' : '0%',
-                          animation: 'progressFill 1.5s ease-out'
-                        }}
-                      ></div>
-                    </div>
-                    <span className="text-slate-500 font-semibold">75%</span>
-                  </div>
-                </div>
-
-                {/* Dietas Card */}
-                <div className="group bg-white/80 backdrop-blur-sm rounded-2xl p-5 shadow-lg border border-slate-200/60 hover:shadow-xl transition-all duration-500 hover:-translate-y-1 hover:border-emerald-200/60">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="relative">
-                      <div className="w-14 h-14 bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-2xl flex items-center justify-center transform group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                        <Apple className="w-7 h-7 text-emerald-600" />
-                      </div>
-                      {activeDiets > 0 && (
-                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full animate-ping opacity-75"></div>
-                      )}
-                    </div>
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-slate-400 hover:text-slate-600 h-8 w-8 p-0 rounded-lg hover:bg-emerald-50 transition-all duration-200"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </Button>
-                  </div>
-                  <div className="mb-3">
-                    <div className="text-3xl font-bold text-slate-800 mb-1 group-hover:text-emerald-700 transition-colors duration-300">
-                      {activeDiets}
-                    </div>
-                    <div className="text-sm text-slate-500 font-medium">Planes nutricionales</div>
-                  </div>
-                  {/* Enhanced Progress with Animation */}
-                  <div className="flex items-center gap-3 text-xs">
-                    <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
-                      <div 
-                        className="h-full bg-gradient-to-r from-emerald-400 to-emerald-500 rounded-full transition-all duration-1000 ease-out shadow-sm"
-                        style={{ 
-                          width: activeDiets > 0 ? '80%' : '0%',
-                          animation: 'progressFill 1.5s ease-out 0.3s both'
-                        }}
-                      ></div>
-                    </div>
-                    <span className="text-slate-500 font-semibold">80%</span>
-                  </div>
+                <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
+                  <span className="text-white font-bold text-lg">
+                    {user.nombre.charAt(0)}
+                  </span>
                 </div>
               </div>
 
-              {/* Enhanced Weekly Progress Section */}
-              <div className="bg-white/70 backdrop-blur-sm rounded-2xl p-5 border border-slate-200/50 shadow-lg hover:shadow-xl transition-all duration-300 group">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <div className="relative">
-                      <div className="w-12 h-12 bg-gradient-to-br from-blue-100 to-blue-200 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-md">
-                        <CalendarDays className="w-6 h-6 text-blue-600" />
-                      </div>
+              {/* Main stats grid with circular progress */}
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                {/* Active Routines with circular progress */}
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-4 relative">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
+                      <Dumbbell className="w-5 h-5 text-white" />
                     </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-slate-800 mb-1">Progreso semanal</h3>
-                      <p className="text-sm text-slate-500">Tu avance esta semana</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4">
-                    <div className="text-right">
-                      <div className="text-2xl font-bold text-slate-800 group-hover:text-blue-600 transition-colors duration-300">66%</div>
-                      <div className="text-xs text-slate-500 font-medium">Completado</div>
-                    </div>
-                    <div className="relative w-16 h-16">
-                      <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 64 64">
+                    <div className="relative w-12 h-12">
+                      <svg className="w-12 h-12 transform -rotate-90" viewBox="0 0 40 40">
                         <circle 
-                          cx="32" 
-                          cy="32" 
-                          r="26" 
+                          cx="20" 
+                          cy="20" 
+                          r="16" 
                           fill="none" 
-                          stroke="#e2e8f0" 
-                          strokeWidth="4"
+                          stroke="#e5e7eb" 
+                          strokeWidth="3"
                         />
                         <circle 
-                          cx="32" 
-                          cy="32" 
-                          r="26" 
+                          cx="20" 
+                          cy="20" 
+                          r="16" 
                           fill="none" 
-                          stroke="url(#circularGradient)" 
-                          strokeWidth="4" 
-                          strokeDasharray={`${66 * 1.63} ${100 * 1.63}`} 
+                          stroke="#8b5cf6" 
+                          strokeWidth="3" 
+                          strokeDasharray={`${activeRoutines > 0 ? 75 : 0} 100`} 
                           strokeLinecap="round"
                           className="transition-all duration-1000 ease-out"
-                          style={{ animation: 'drawCircle 2s ease-out 0.5s both' }}
                         />
-                        <defs>
-                          <linearGradient id="circularGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor="#3b82f6" />
-                            <stop offset="100%" stopColor="#1d4ed8" />
-                          </linearGradient>
-                        </defs>
                       </svg>
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                        <span className="text-xs font-bold text-purple-600">{activeRoutines}</span>
                       </div>
                     </div>
                   </div>
+                  <div>
+                    <div className="text-lg font-bold text-gray-900 mb-1">{activeRoutines}</div>
+                    <div className="text-xs text-gray-600">Rutinas</div>
+                  </div>
+                </div>
+
+                {/* Active Diets with circular progress */}
+                <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-4 relative">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
+                      <Apple className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="relative w-12 h-12">
+                      <svg className="w-12 h-12 transform -rotate-90" viewBox="0 0 40 40">
+                        <circle 
+                          cx="20" 
+                          cy="20" 
+                          r="16" 
+                          fill="none" 
+                          stroke="#e5e7eb" 
+                          strokeWidth="3"
+                        />
+                        <circle 
+                          cx="20" 
+                          cy="20" 
+                          r="16" 
+                          fill="none" 
+                          stroke="#10b981" 
+                          strokeWidth="3" 
+                          strokeDasharray={`${activeDiets > 0 ? 80 : 0} 100`} 
+                          strokeLinecap="round"
+                          className="transition-all duration-1000 ease-out"
+                        />
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-xs font-bold text-emerald-600">{activeDiets}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-lg font-bold text-gray-900 mb-1">{activeDiets}</div>
+                    <div className="text-xs text-gray-600">Dietas</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Secondary stats row */}
+              <div className="grid grid-cols-3 gap-3 mb-6">
+                {/* Weekly Progress */}
+                <div className="bg-gray-50 rounded-xl p-3 text-center">
+                  <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mx-auto mb-2">
+                    <Target className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="text-sm font-bold text-gray-900">75%</div>
+                  <div className="text-xs text-gray-500">Semana</div>
+                </div>
+
+                {/* Streak */}
+                <div className="bg-gray-50 rounded-xl p-3 text-center">
+                  <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center mx-auto mb-2">
+                    <Flame className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="text-sm font-bold text-gray-900">5</div>
+                  <div className="text-xs text-gray-500">Días</div>
+                </div>
+
+                {/* Completed */}
+                <div className="bg-gray-50 rounded-xl p-3 text-center">
+                  <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mx-auto mb-2">
+                    <CheckCircle2 className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="text-sm font-bold text-gray-900">12</div>
+                  <div className="text-xs text-gray-500">Ejercicios</div>
+                </div>
+              </div>
+
+              {/* Today's Goal Section */}
+              <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-4 text-white">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-yellow-500 rounded-xl flex items-center justify-center">
+                      <PlayCircle className="w-5 h-5 text-gray-900" />
+                    </div>
+                    <div>
+                      <div className="font-bold text-sm">Hoy</div>
+                      <div className="text-xs text-gray-300">45 min workout</div>
+                    </div>
+                  </div>
+                  <div className="bg-white bg-opacity-20 rounded-lg px-3 py-1">
+                    <span className="text-xs font-medium">Comenzar</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Your Goal Section */}
+              <div className="mt-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-4">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
+                      <Target className="w-4 h-4 text-white" />
+                    </div>
+                    <span className="text-sm font-medium text-gray-900">Tu meta semanal</span>
+                  </div>
+                  <span className="text-xs text-gray-500">66%</span>
+                </div>
+                
+                {/* Weekly progress bar */}
+                <div className="flex gap-1 mb-2">
+                  {[1,2,3,4,5,6,7].map((day) => (
+                    <div 
+                      key={day}
+                      className={`flex-1 h-2 rounded-full ${
+                        day <= 4 ? 'bg-purple-500' : 'bg-gray-200'
+                      } transition-colors duration-500`}
+                      style={{ animationDelay: `${day * 100}ms` }}
+                    />
+                  ))}
+                </div>
+                
+                <div className="flex justify-between items-center text-xs">
+                  <span className="text-gray-500">4/7 días completos</span>
+                  <span className="text-purple-600 font-medium">¡Sigue así! 🔥</span>
                 </div>
               </div>
             </div>
           </div>
-
-          {/* Add custom CSS animations */}
-          <style jsx>{`
-            @keyframes progressFill {
-              from { width: 0%; }
-              to { width: var(--target-width); }
-            }
-            
-            @keyframes drawCircle {
-              from { stroke-dasharray: 0 163; }
-              to { stroke-dasharray: var(--target-dash) 163; }
-            }
-            
-            .animate-float {
-              animation: float 6s ease-in-out infinite;
-            }
-            
-            @keyframes float {
-              0%, 100% { transform: translateY(0px) rotate(0deg); }
-              50% { transform: translateY(-10px) rotate(180deg); }
-            }
-          `}</style>
         </section>
 
         {/* Calendar Section */}
