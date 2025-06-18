@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -18,7 +17,7 @@ import {
   DialogClose
 } from "@/components/ui/dialog";
 import { 
-  Calendar,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Dumbbell,
@@ -30,11 +29,6 @@ import {
   Users,
   Activity,
   X,
-  CalendarDays,
-  Timer,
-  Flame,
-  Grid3X3,
-  List,
   CalendarIcon
 } from "lucide-react";
 
@@ -164,10 +158,10 @@ export default function UserAssignments() {
   const getNavigationLimits = () => {
     const today = new Date();
     const minDate = today; // No permitir ir hacia atrás desde hoy
-    
+
     // Calcular fecha máxima basada en asignaciones activas
     let maxAssignmentDate = today;
-    
+
     // Revisar rutinas activas
     rutinas.forEach((rutina: any) => {
       if (rutina.rutina_asignada && rutina.rutina_asignada.activa) {
@@ -442,21 +436,21 @@ export default function UserAssignments() {
     const getCompleteMonthCalendar = () => {
       const monthStart = startOfMonth(currentDate);
       const monthEnd = endOfMonth(currentDate);
-      
+
       // Obtener el primer día de la primera semana del mes
       const calendarStart = startOfWeek(monthStart, { weekStartsOn: 1 });
       // Obtener el último día de la última semana del mes
       const calendarEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
-      
+
       const completeDays: DayAssignment[] = [];
       let currentCalendarDate = calendarStart;
-      
+
       // Generar todos los días del calendario mensual completo
       while (currentCalendarDate <= calendarEnd) {
         completeDays.push(getDayAssignment(currentCalendarDate));
         currentCalendarDate = addDays(currentCalendarDate, 1);
       }
-      
+
       return completeDays;
     };
 
@@ -625,7 +619,7 @@ export default function UserAssignments() {
               >
                 <ChevronLeft className="w-5 h-5 text-slate-600" />
               </Button>
-              
+
               <div className="text-center">
                 <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                   {getViewTitle()}
@@ -634,7 +628,7 @@ export default function UserAssignments() {
                   {viewMode === 'day' ? 'Vista diaria' : viewMode === 'week' ? 'Vista semanal' : 'Vista mensual'}
                 </p>
               </div>
-              
+
               <Button 
                 variant="ghost" 
                 size="sm" 
