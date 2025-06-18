@@ -9,7 +9,7 @@ import {
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
-import { and, eq } from "drizzle-orm";
+import { and, eq, desc } from "drizzle-orm";
 import { db } from "./db";
 
 const MemoryStore = createMemoryStore(session);
@@ -1851,9 +1851,18 @@ export class DatabaseStorage implements IStorage {
       })
       .from(dietaAsignada)
       .innerJoin(dietas, eq(dietaAsignada.dietaId, dietas.id))
-      .where(eq(dietaAsignada.usuarioId, usuarioId));
+      .where(eq(dietaAsignada.usuarioId, usuarioId))
+      .orderBy(desc(dietaAsignada.fechaAsignacion));
 
     console.log(`Usuario ${usuarioId} tiene ${asignaciones.length} dietas asignadas con datos completos`);
+    console.log('Asignaciones encontradas IDs:', asignaciones.map(a => `${a.id}(activa:${a.activa})`).join(', '));
+    
+    // Debug: Log the actual SQL query being executed
+    console.log('DEBUG - Query result detailed:');
+    asignaciones.forEach(a => {
+      console.log(`  - ID: ${a.id}, Activa: ${a.activa}, FechaAsignacion: ${a.fechaAsignacion}, FechaInicio: ${a.fechaInicio}, FechaFin: ${a.fechaFin}`);
+    });
+    
     return asignaciones;
   }
 
