@@ -498,136 +498,215 @@ export default function UserAssignments() {
       <MobileHeader user={user} />
 
       <main className="pb-20">
-        {/* Header Section with Modern Design inspired by fitness app */}
+        {/* Header Section con Estadísticas Reales */}
         <section className="px-4 pt-4 pb-2">
-          <div className="bg-white rounded-3xl p-4 relative overflow-hidden shadow-2xl">
-            {/* Subtle background pattern */}
-            <div className="absolute inset-0 opacity-5">
-              <div className="absolute top-0 right-0 w-40 h-40 bg-purple-500 rounded-full blur-3xl"></div>
-              <div className="absolute bottom-0 left-0 w-32 h-32 bg-blue-500 rounded-full blur-2xl"></div>
+          <div className="bg-white rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-gray-100">
+            {/* Efectos de fondo animados */}
+            <div className="absolute inset-0 opacity-[0.03]">
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-purple-500 rounded-full animate-pulse"></div>
+              <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
+              <div className="absolute top-1/2 right-1/4 w-16 h-16 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '2s' }}></div>
             </div>
             
             <div className="relative z-10">
-              {/* Header with dumbbell icon */}
-              <div className="flex items-center justify-between mb-4">
-                <div>
-                  <p className="text-gray-500 text-sm">Tu progreso diario</p>
-                </div>
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Dumbbell className="w-6 h-6 text-white" />
-                </div>
-              </div>
-
-              {/* Main stats grid with circular progress */}
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                {/* Active Routines with circular progress */}
-                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-4 relative">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 bg-purple-500 rounded-xl flex items-center justify-center">
-                      <Dumbbell className="w-5 h-5 text-white" />
+              {/* Estadísticas principales con efectos mejorados */}
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                {/* Rutinas Activas */}
+                <div className="bg-gradient-to-br from-purple-50/80 via-purple-50/60 to-purple-100/80 rounded-2xl p-5 relative border border-purple-100/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-[1.02] group">
+                  {/* Efecto de brillo en hover */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl"></div>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-purple-300/50 transition-all duration-300">
+                      <Dumbbell className="w-6 h-6 text-white" />
                     </div>
-                    <div className="relative w-12 h-12">
-                      <svg className="w-12 h-12 transform -rotate-90" viewBox="0 0 40 40">
+                    <div className="relative w-14 h-14">
+                      {/* Círculo de fondo */}
+                      <svg className="w-14 h-14 transform -rotate-90" viewBox="0 0 40 40">
                         <circle 
                           cx="20" 
                           cy="20" 
                           r="16" 
                           fill="none" 
                           stroke="#e5e7eb" 
-                          strokeWidth="3"
+                          strokeWidth="2.5"
                         />
                         <circle 
                           cx="20" 
                           cy="20" 
                           r="16" 
                           fill="none" 
-                          stroke="#8b5cf6" 
-                          strokeWidth="3" 
-                          strokeDasharray={`${activeRoutines > 0 ? 75 : 0} 100`} 
+                          stroke="url(#purpleGradient)" 
+                          strokeWidth="2.5" 
+                          strokeDasharray={`${activeRoutines > 0 ? (activeRoutines / Math.max(activeRoutines, 1)) * 100 : 0} 100`} 
                           strokeLinecap="round"
-                          className="transition-all duration-1000 ease-out"
+                          className="transition-all duration-1500 ease-out"
+                          style={{ filter: 'drop-shadow(0 0 2px rgba(139, 92, 246, 0.3))' }}
                         />
+                        <defs>
+                          <linearGradient id="purpleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#8b5cf6" />
+                            <stop offset="100%" stopColor="#a855f7" />
+                          </linearGradient>
+                        </defs>
                       </svg>
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-xs font-bold text-purple-600">{activeRoutines}</span>
+                        <span className="text-sm font-bold text-purple-600">{activeRoutines}</span>
                       </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="text-lg font-bold text-gray-900 mb-1">{activeRoutines}</div>
-                    <div className="text-xs text-gray-600">Rutinas</div>
+                  <div className="space-y-1">
+                    <div className="text-2xl font-bold text-gray-900 group-hover:text-purple-700 transition-colors duration-300">{activeRoutines}</div>
+                    <div className="text-sm text-purple-600 font-medium">Rutinas Activas</div>
+                    {activeRoutines > 0 && (
+                      <div className="text-xs text-purple-500/70">En progreso</div>
+                    )}
                   </div>
                 </div>
 
-                {/* Active Diets with circular progress */}
-                <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl p-4 relative">
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 bg-emerald-500 rounded-xl flex items-center justify-center">
-                      <Apple className="w-5 h-5 text-white" />
+                {/* Dietas Activas */}
+                <div className="bg-gradient-to-br from-emerald-50/80 via-emerald-50/60 to-emerald-100/80 rounded-2xl p-5 relative border border-emerald-100/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-[1.02] group">
+                  {/* Efecto de brillo en hover */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl"></div>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-emerald-300/50 transition-all duration-300">
+                      <Apple className="w-6 h-6 text-white" />
                     </div>
-                    <div className="relative w-12 h-12">
-                      <svg className="w-12 h-12 transform -rotate-90" viewBox="0 0 40 40">
+                    <div className="relative w-14 h-14">
+                      <svg className="w-14 h-14 transform -rotate-90" viewBox="0 0 40 40">
                         <circle 
                           cx="20" 
                           cy="20" 
                           r="16" 
                           fill="none" 
                           stroke="#e5e7eb" 
-                          strokeWidth="3"
+                          strokeWidth="2.5"
                         />
                         <circle 
                           cx="20" 
                           cy="20" 
                           r="16" 
                           fill="none" 
-                          stroke="#10b981" 
-                          strokeWidth="3" 
-                          strokeDasharray={`${activeDiets > 0 ? 80 : 0} 100`} 
+                          stroke="url(#emeraldGradient)" 
+                          strokeWidth="2.5" 
+                          strokeDasharray={`${activeDiets > 0 ? (activeDiets / Math.max(activeDiets, 1)) * 100 : 0} 100`} 
                           strokeLinecap="round"
-                          className="transition-all duration-1000 ease-out"
+                          className="transition-all duration-1500 ease-out"
+                          style={{ filter: 'drop-shadow(0 0 2px rgba(16, 185, 129, 0.3))' }}
                         />
+                        <defs>
+                          <linearGradient id="emeraldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#10b981" />
+                            <stop offset="100%" stopColor="#059669" />
+                          </linearGradient>
+                        </defs>
                       </svg>
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="text-xs font-bold text-emerald-600">{activeDiets}</span>
+                        <span className="text-sm font-bold text-emerald-600">{activeDiets}</span>
                       </div>
                     </div>
                   </div>
-                  <div>
-                    <div className="text-lg font-bold text-gray-900 mb-1">{activeDiets}</div>
-                    <div className="text-xs text-gray-600">Dietas</div>
+                  <div className="space-y-1">
+                    <div className="text-2xl font-bold text-gray-900 group-hover:text-emerald-700 transition-colors duration-300">{activeDiets}</div>
+                    <div className="text-sm text-emerald-600 font-medium">Planes Nutricionales</div>
+                    {activeDiets > 0 && (
+                      <div className="text-xs text-emerald-500/70">Activos</div>
+                    )}
                   </div>
                 </div>
               </div>
 
-              {/* Secondary stats row */}
-              <div className="grid grid-cols-3 gap-3 mb-4">
-                {/* Weekly Progress */}
-                <div className="bg-gray-50 rounded-xl p-3 text-center">
-                  <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mx-auto mb-2">
-                    <Target className="w-4 h-4 text-white" />
-                  </div>
-                  <div className="text-sm font-bold text-gray-900">75%</div>
-                  <div className="text-xs text-gray-500">Semana</div>
-                </div>
+              {/* Estadísticas secundarias mejoradas */}
+              {(() => {
+                // Calcular estadísticas reales basadas en las asignaciones
+                const calculateWeeklyProgress = () => {
+                  const today = new Date();
+                  const startOfWeek = new Date(today);
+                  startOfWeek.setDate(today.getDate() - today.getDay());
+                  
+                  let totalDaysWithAssignments = 0;
+                  let completedDays = 0;
+                  
+                  for (let i = 0; i < 7; i++) {
+                    const checkDate = new Date(startOfWeek);
+                    checkDate.setDate(startOfWeek.getDate() + i);
+                    const dayAssignment = getDayAssignment(checkDate);
+                    
+                    if (dayAssignment.hasRoutine || dayAssignment.hasDiet) {
+                      totalDaysWithAssignments++;
+                      if (checkDate <= today) {
+                        completedDays++;
+                      }
+                    }
+                  }
+                  
+                  return totalDaysWithAssignments > 0 ? Math.round((completedDays / totalDaysWithAssignments) * 100) : 0;
+                };
 
-                {/* Streak */}
-                <div className="bg-gray-50 rounded-xl p-3 text-center">
-                  <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center mx-auto mb-2">
-                    <Flame className="w-4 h-4 text-white" />
-                  </div>
-                  <div className="text-sm font-bold text-gray-900">5</div>
-                  <div className="text-xs text-gray-500">Días</div>
-                </div>
+                const calculateActiveStreak = () => {
+                  const today = new Date();
+                  let streak = 0;
+                  let checkDate = new Date(today);
+                  
+                  while (streak < 30) { // Máximo 30 días hacia atrás
+                    const dayAssignment = getDayAssignment(checkDate);
+                    if (dayAssignment.hasRoutine || dayAssignment.hasDiet) {
+                      streak++;
+                    } else {
+                      break;
+                    }
+                    checkDate.setDate(checkDate.getDate() - 1);
+                  }
+                  
+                  return streak;
+                };
 
-                {/* Completed */}
-                <div className="bg-gray-50 rounded-xl p-3 text-center">
-                  <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center mx-auto mb-2">
-                    <CheckCircle2 className="w-4 h-4 text-white" />
+                const calculateTotalExercises = () => {
+                  let totalExercises = 0;
+                  rutinas.forEach((rutina: any) => {
+                    if (rutina.rutina_asignada?.activa && Array.isArray(rutina.ejercicios)) {
+                      totalExercises += rutina.ejercicios.length;
+                    }
+                  });
+                  return totalExercises;
+                };
+
+                const weeklyProgress = calculateWeeklyProgress();
+                const activeStreak = calculateActiveStreak();
+                const totalExercises = calculateTotalExercises();
+
+                return (
+                  <div className="grid grid-cols-3 gap-4">
+                    {/* Progreso Semanal */}
+                    <div className="bg-gradient-to-br from-blue-50/70 to-blue-100/70 rounded-xl p-4 text-center border border-blue-100/50 backdrop-blur-sm hover:shadow-lg transition-all duration-300 hover:scale-105 group">
+                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-md group-hover:shadow-blue-300/50 transition-all duration-300">
+                        <Target className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="text-xl font-bold text-gray-900 mb-1">{weeklyProgress}%</div>
+                      <div className="text-xs text-blue-600 font-medium">Progreso Semanal</div>
+                    </div>
+
+                    {/* Racha Activa */}
+                    <div className="bg-gradient-to-br from-orange-50/70 to-orange-100/70 rounded-xl p-4 text-center border border-orange-100/50 backdrop-blur-sm hover:shadow-lg transition-all duration-300 hover:scale-105 group">
+                      <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-md group-hover:shadow-orange-300/50 transition-all duration-300">
+                        <Flame className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="text-xl font-bold text-gray-900 mb-1">{activeStreak}</div>
+                      <div className="text-xs text-orange-600 font-medium">Días Consecutivos</div>
+                    </div>
+
+                    {/* Total Ejercicios */}
+                    <div className="bg-gradient-to-br from-green-50/70 to-green-100/70 rounded-xl p-4 text-center border border-green-100/50 backdrop-blur-sm hover:shadow-lg transition-all duration-300 hover:scale-105 group">
+                      <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-md group-hover:shadow-green-300/50 transition-all duration-300">
+                        <CheckCircle2 className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="text-xl font-bold text-gray-900 mb-1">{totalExercises}</div>
+                      <div className="text-xs text-green-600 font-medium">Ejercicios Disponibles</div>
+                    </div>
                   </div>
-                  <div className="text-sm font-bold text-gray-900">12</div>
-                  <div className="text-xs text-gray-500">Ejercicios</div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Today's Goal Section - Dynamic based on actual assignments */}
               {(() => {
