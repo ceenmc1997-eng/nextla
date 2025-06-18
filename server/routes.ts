@@ -238,18 +238,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/dietas/usuario/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      if (req.user.id !== userId && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-      const dietas = await storage.getDietasUsuario(userId);
-      res.json(dietas);
-    } catch (error) {
-      res.status(500).json({ message: "Error al obtener dietas del usuario" });
-    }
-  });
+
 
   // Ruta para obtener dietas del usuario sin parámetro (usa el usuario autenticado)
   app.get("/api/dietas/usuario", requireAuth, async (req, res) => {
