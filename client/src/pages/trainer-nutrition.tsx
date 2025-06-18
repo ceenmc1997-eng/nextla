@@ -3829,23 +3829,18 @@ export default function TrainerNutrition() {
           )}
         </div>
 
-        {/* Alerta de asignación automática en sección asignar */}
-        {selectedUsers.length > 0 && (
-          <div className="p-4 bg-blue-50 rounded-xl border border-blue-200">
-            <h3 className="font-semibold text-blue-800 mb-2 text-center text-sm">
-              Asignación Automática
-            </h3>
-            <p className="text-xs text-blue-600 text-center mb-3">
-              {selectedUsers.length} usuario(s) seleccionado(s)
-            </p>
-            <p className="text-sm text-blue-800 font-medium text-center">
-              La dieta se asignará automáticamente desde hoy
-            </p>
-            <p className="text-xs text-blue-600 text-center mt-1">
-              Duración: {selectedDiet?.duracionDias || 15} días
-            </p>
-          </div>
-        )}
+        {/* Alerta de asignación automática permanente */}
+        <div className="p-4 bg-blue-50 rounded-xl border border-blue-200">
+          <h3 className="font-semibold text-blue-800 mb-2 text-center text-sm">
+            Asignación Automática
+          </h3>
+          <p className="text-sm text-blue-800 font-medium text-center">
+            La dieta se asignará automáticamente desde hoy
+          </p>
+          <p className="text-xs text-blue-600 text-center mt-1">
+            Duración: {selectedDiet?.duracionDias || 15} días
+          </p>
+        </div>
 
         {/* Lista de usuarios mejorada */}
         <UserList 
