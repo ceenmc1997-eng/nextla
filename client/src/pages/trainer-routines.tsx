@@ -610,16 +610,19 @@ function ProfessionalRoutineAssignmentModal({
                           </div>
                         </div>
 
-                        {/* Weekly Progress Indicators */}
+                        {/* Weekly Training Days Indicators */}
                         <div className="flex justify-center gap-1 mb-4">
                           {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((day, index) => {
-                            const isCompletedDay = completedDays.includes(index + 1);
+                            // Check if this day has exercises assigned in the routine
+                            const dayNumber = index + 1;
+                            const hasTrainingDay = selectedRoutine?.ejercicios?.some((e: any) => e.dia === dayNumber) || false;
+                            
                             return (
                               <div 
                                 key={day}
                                 className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium ${
-                                  isCompletedDay 
-                                    ? 'bg-green-500 text-white' 
+                                  hasTrainingDay 
+                                    ? 'bg-blue-500 text-white' 
                                     : 'bg-gray-200 text-gray-600'
                                 }`}
                               >
