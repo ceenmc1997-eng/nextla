@@ -508,18 +508,13 @@ export default function UserAssignments() {
             </div>
             
             <div className="relative z-10">
-              {/* Header with greeting and avatar */}
+              {/* Header with dumbbell icon */}
               <div className="flex items-center justify-between mb-8">
                 <div>
-                  <h1 className="text-2xl font-bold text-gray-900 mb-1">
-                    Hola, {user.nombre.split(' ')[0]}!
-                  </h1>
                   <p className="text-gray-500 text-sm">Tu progreso diario</p>
                 </div>
                 <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-blue-500 rounded-2xl flex items-center justify-center shadow-lg">
-                  <span className="text-white font-bold text-lg">
-                    {user.nombre.charAt(0)}
-                  </span>
+                  <Dumbbell className="w-6 h-6 text-white" />
                 </div>
               </div>
 
