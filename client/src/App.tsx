@@ -11,6 +11,7 @@ import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import TrainerDashboard from "@/pages/trainer-dashboard";
 import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
+import TrainerDashboardProfessional from "@/pages/trainer-dashboard-professional";
 import TrainerUsersPage from "@/pages/trainer-users";
 import ClientProfilePage from "@/pages/client-profile";
 import TrainerNutrition from "@/pages/trainer-nutrition";
@@ -40,7 +41,7 @@ function Router() {
       <ProtectedRoute path="/user/nutrition" component={Nutrition} />
       <ProtectedRoute path="/user/coach" component={CoachPage} />
 
-      <ProtectedRoute path="/trainer" component={TrainerDashboardSimple} />
+      <ProtectedRoute path="/trainer" component={TrainerDashboardProfessional} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/client/:userId" component={ClientProfilePage} />
       <ProtectedRoute path="/trainer/nutrition-plans" component={TrainerNutrition} />
