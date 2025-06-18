@@ -1811,7 +1811,7 @@ function ProfessionalAssignmentModal({
                 {/* Duración */}
                 <div className="flex-1">
                   <div className="text-lg font-bold text-blue-600">
-                    {Math.max(1, Math.ceil((new Date(fechaFin).getTime() - new Date(fechaInicio).getTime()) / (1000 * 60 * 60 * 24)))}
+                    {selectedDiet?.duracionDias || 15}
                   </div>
                   <div className="text-xs text-gray-600 font-medium">días total</div>
                 </div>
