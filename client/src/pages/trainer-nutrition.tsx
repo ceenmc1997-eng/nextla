@@ -3971,8 +3971,14 @@ export default function TrainerNutrition() {
           {usuarios.map((usuario: any) => (
             <div key={usuario.id} className="group">
               <div
-                onClick={(e) => {
-                  // Solo permitir selección si no se está haciendo clic en el botón de reasignación
+                onTouchStart={(e) => {
+                  // Manejar evento táctil para móviles
+                  if (!(e.target as HTMLElement).closest('button')) {
+                    e.preventDefault();
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  // Manejar final del toque para móviles
                   if (!(e.target as HTMLElement).closest('button')) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -3983,12 +3989,29 @@ export default function TrainerNutrition() {
                     }
                   }
                 }}
-                className={`block p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-150 cursor-pointer select-none touch-manipulation ${
+                onClick={(e) => {
+                  // Fallback para dispositivos desktop
+                  if (!(e.target as HTMLElement).closest('button')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (selectedUsers.includes(usuario.id)) {
+                      setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
+                    } else {
+                      setSelectedUsers([...selectedUsers, usuario.id]);
+                    }
+                  }
+                }}
+                className={`block p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-100 cursor-pointer select-none ${
                   selectedUsers.includes(usuario.id)
                     ? 'border-purple-500 bg-gradient-to-br from-purple-50 to-blue-50 shadow-lg'
-                    : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md active:scale-[0.98]'
+                    : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md active:scale-[0.98] active:bg-gray-50'
                 }`}
-                style={{ WebkitTapHighlightColor: 'transparent' }}
+                style={{ 
+                  WebkitTapHighlightColor: 'transparent',
+                  WebkitUserSelect: 'none',
+                  userSelect: 'none',
+                  touchAction: 'manipulation'
+                }}
               >
                 
                 {/* Header del usuario */}
@@ -4108,8 +4131,23 @@ export default function TrainerNutrition() {
                         </div>
                       </div>
 
-                      {/* Botón de reasignación de fechas - SIEMPRE visible en gestión */}
+                      {/* Botón de reasignación de fechas - Optimizado para móviles */}
                       <button
+                        onTouchStart={(e) => {
+                          e.stopPropagation();
+                        }}
+                        onTouchEnd={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setDateReassignmentData({
+                            asignacionId: usuario.asignacion.id,
+                            usuarioNombre: usuario.nombre,
+                            fechaInicio: new Date(usuario.asignacion.fechaInicio),
+                            fechaFin: new Date(usuario.asignacion.fechaFin),
+                            duracionDias: Math.ceil((new Date(usuario.asignacion.fechaFin).getTime() - new Date(usuario.asignacion.fechaInicio).getTime()) / (1000 * 60 * 60 * 24))
+                          });
+                          setShowDateReassignmentDialog(true);
+                        }}
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
@@ -4122,8 +4160,13 @@ export default function TrainerNutrition() {
                           });
                           setShowDateReassignmentDialog(true);
                         }}
-                        className="w-full p-4 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 active:from-orange-700 active:to-red-700 text-white text-sm font-bold rounded-xl transition-all duration-150 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl active:scale-95 touch-manipulation select-none"
-                        style={{ WebkitTapHighlightColor: 'transparent' }}
+                        className="w-full p-4 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 active:from-orange-700 active:to-red-700 text-white text-sm font-bold rounded-xl transition-all duration-100 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl active:scale-95"
+                        style={{ 
+                          WebkitTapHighlightColor: 'transparent',
+                          WebkitUserSelect: 'none',
+                          userSelect: 'none',
+                          touchAction: 'manipulation'
+                        }}
                       >
                         <Calendar className="h-5 w-5" />
                         Reasignar fechas
