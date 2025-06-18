@@ -745,8 +745,7 @@ function RoutineCalendarView({ selectedRoutine }: { selectedRoutine: any }) {
   }, 0) / (activeDays || 1));
 
   return (
-    <>
-      <div className="space-y-6">
+    <div className="space-y-6">
       {/* Header con información del plan */}
       <div className="bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-500 rounded-2xl p-4 text-white shadow-lg">
         <div className="flex items-center gap-3">
@@ -1009,35 +1008,6 @@ function RoutineCalendarView({ selectedRoutine }: { selectedRoutine: any }) {
             )}
           </div>
         </div>
-      </div>
-
-      {/* Información adicional de la rutina */}
-      <div className="grid md:grid-cols-2 gap-6">
-        {selectedRoutine?.notasAdicionales && (
-          <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
-            <h4 className="font-semibold text-yellow-800 mb-2 flex items-center gap-2">
-              <Info className="w-4 h-4" />
-              Notas adicionales
-            </h4>
-            <p className="text-yellow-700 text-sm">{selectedRoutine.notasAdicionales}</p>
-          </div>
-        )}
-
-        {selectedRoutine?.equipoNecesario && selectedRoutine.equipoNecesario.length > 0 && (
-          <div className="bg-gray-50 p-4 rounded-lg border">
-            <h4 className="font-semibold text-gray-800 mb-2 flex items-center gap-2">
-              <Dumbbell className="w-4 h-4" />
-              Equipo necesario
-            </h4>
-            <div className="flex flex-wrap gap-2">
-              {selectedRoutine.equipoNecesario.map((equipo: string, index: number) => (
-                <Badge key={index} variant="outline" className="capitalize">
-                  {equipo}
-                </Badge>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
     </div>
   );
