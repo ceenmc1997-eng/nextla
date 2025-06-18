@@ -1756,7 +1756,10 @@ export default function TrainerRoutines() {
         });
       }
       
+      // Invalidar todas las consultas relacionadas para actualizar en tiempo real
       queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/rutinas/asignaciones"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
       
       // Limpiar formulario y estados
       rutinaForm.reset({
