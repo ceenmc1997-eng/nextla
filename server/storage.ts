@@ -1795,6 +1795,23 @@ export class DatabaseStorage implements IStorage {
     return asignacion || null;
   }
 
+  async actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas' | 'notasAdicionales'>>): Promise<Dieta> {
+    console.log(`Actualizando dieta ${dietaId} en PostgreSQL con datos:`, data);
+    
+    const [updatedDieta] = await db
+      .update(dietas)
+      .set(data)
+      .where(eq(dietas.id, dietaId))
+      .returning();
+    
+    if (!updatedDieta) {
+      throw new Error(`Dieta con ID ${dietaId} no encontrada`);
+    }
+    
+    console.log('Dieta actualizada exitosamente en PostgreSQL:', updatedDieta);
+    return updatedDieta;
+  }
+
   // Placeholder methods for other interfaces - will use memory storage for now
   async getDietasCompletadas(usuarioId: number): Promise<any[]> { return []; }
   async marcarDietaCompletada(data: any): Promise<any> { return {}; }
