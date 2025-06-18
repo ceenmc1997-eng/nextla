@@ -271,29 +271,29 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
                 </Button>
               </div>
 
-              {/* Calendario semanal mejorado */}
+              {/* Calendario semanal optimizado */}
               <div className="bg-white rounded-xl border border-gray-200 p-4">
                 <h3 className="font-bold text-gray-900 mb-4 text-center">Calendario de Entrenamientos</h3>
-                <div className="grid grid-cols-7 gap-2">
+                <div className="grid grid-cols-7 gap-1 sm:gap-2">
                   {weekDays.map((day, index) => (
                     <div
                       key={index}
                       className={`
-                        aspect-square rounded-xl border-2 p-3 flex flex-col items-center justify-center text-center transition-all
+                        w-full h-16 sm:h-20 rounded-lg border-2 p-1 sm:p-2 flex flex-col items-center justify-center text-center transition-all
                         ${day.hasExercise 
-                          ? 'border-purple-500 bg-gradient-to-br from-purple-50 to-purple-100 shadow-sm' 
-                          : 'border-gray-200 bg-gray-50'}
-                        ${day.isToday ? 'ring-2 ring-blue-400 ring-offset-2' : ''}
+                          ? 'border-purple-400 bg-gradient-to-br from-purple-50 to-purple-100 shadow-md' 
+                          : 'border-gray-300 bg-gray-50'}
+                        ${day.isToday ? 'ring-2 ring-blue-400' : ''}
                       `}
                     >
-                      <div className="text-xs font-semibold text-gray-600 mb-1">
+                      <div className="text-xs font-semibold text-gray-600 mb-1 leading-none">
                         {day.dayName}
                       </div>
-                      <div className={`text-lg font-bold ${day.isToday ? 'text-blue-600' : day.hasExercise ? 'text-purple-700' : 'text-gray-900'}`}>
+                      <div className={`text-sm sm:text-base font-bold leading-none ${day.isToday ? 'text-blue-600' : day.hasExercise ? 'text-purple-700' : 'text-gray-900'}`}>
                         {format(day.date, 'd')}
                       </div>
                       {day.hasExercise && (
-                        <div className="text-xs text-purple-600 mt-1 font-medium bg-purple-200 px-2 py-1 rounded-full">
+                        <div className="text-xs text-purple-600 mt-1 font-medium bg-purple-200 px-1 py-0.5 rounded-full leading-none">
                           {day.exercisesCount} ej.
                         </div>
                       )}
