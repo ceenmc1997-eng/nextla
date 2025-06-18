@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -256,14 +257,63 @@ export default function UserAssignments() {
     const completeMonthDays = getCompleteMonthCalendar();
 
     return (
-      <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
+      <Card className="bg-slate-900 border-0 shadow-2xl rounded-3xl overflow-hidden">
         <CardContent className="p-0">
-          {/* Professional Month Header */}
-          <div className="bg-gradient-to-r from-slate-50 to-blue-50 px-4 py-3 border-b border-slate-100">
-            <div className="grid grid-cols-7 gap-1">
-              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => (
-                <div key={day} className={`text-center py-2 font-bold text-xs uppercase tracking-wider ${
-                  index >= 5 ? 'text-orange-600' : 'text-slate-700'
+          {/* Header del calendario con navegación integrada */}
+          <div className="p-6 pb-4">
+            <div className="flex items-center justify-between mb-6">
+              {/* Navegación izquierda */}
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => navigateCalendar('prev')}
+                className="h-12 w-12 p-0 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-30 transition-all duration-200 border border-slate-700"
+                disabled={(() => {
+                  const { minDate } = getNavigationLimits();
+                  if (viewMode === 'month') {
+                    return endOfMonth(currentDate) < minDate;
+                  } else {
+                    return currentDate <= minDate;
+                  }
+                })()}
+              >
+                <ChevronLeft className="w-5 h-5 text-white" />
+              </Button>
+
+              {/* Título del mes/año */}
+              <div className="text-center">
+                <h3 className="text-2xl font-bold text-white tracking-tight capitalize">
+                  {format(currentDate, "MMMM", { locale: es })}
+                </h3>
+                <p className="text-slate-400 font-medium text-sm">
+                  {format(currentDate, "yyyy")}
+                </p>
+              </div>
+
+              {/* Navegación derecha */}
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                onClick={() => navigateCalendar('next')}
+                className="h-12 w-12 p-0 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-30 transition-all duration-200 border border-slate-700"
+                disabled={(() => {
+                  const { maxDate } = getNavigationLimits();
+                  if (viewMode === 'month') {
+                    return startOfMonth(currentDate) > maxDate;
+                  } else {
+                    return currentDate >= maxDate;
+                  }
+                })()}
+              >
+                <ChevronRight className="w-5 h-5 text-white" />
+              </Button>
+            </div>
+
+            {/* Header de días de la semana */}
+            <div className="grid grid-cols-7 gap-1 mb-4">
+              {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day, index) => (
+                <div key={day} className={`text-center py-3 text-xs font-bold uppercase tracking-wider ${
+                  index === 0 || index === 6 ? 'text-purple-400' : 'text-slate-400'
                 }`}>
                   {day}
                 </div>
@@ -271,9 +321,9 @@ export default function UserAssignments() {
             </div>
           </div>
 
-          {/* Enhanced Month Grid - Completo */}
-          <div className="p-3">
-            <div className="grid grid-cols-7 gap-1.5">
+          {/* Grid del calendario */}
+          <div className="px-6 pb-6">
+            <div className="grid grid-cols-7 gap-1">
               {completeMonthDays.map((day, index) => {
                 const dayIsToday = isToday(day.date);
                 const isCurrentMonth = isSameMonth(day.date, currentDate);
@@ -286,44 +336,65 @@ export default function UserAssignments() {
                     key={index}
                     onClick={() => hasAssignments && isWithinAssignmentRange && handleDayClick(day)}
                     className={`
-                      aspect-square p-2 rounded-xl border-2 text-center relative transition-all duration-300 min-h-[45px] flex flex-col justify-between group
+                      aspect-square rounded-xl text-center relative transition-all duration-300 min-h-[50px] flex flex-col justify-center items-center group cursor-pointer
                       ${dayIsToday 
-                        ? 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-500 shadow-md' 
+                        ? 'bg-white text-slate-900 shadow-lg' 
                         : isCurrentMonth 
                           ? isWithinAssignmentRange
                             ? hasAssignments 
-                              ? 'bg-white border-slate-200 hover:shadow-lg hover:border-blue-300 cursor-pointer' 
-                              : 'bg-white border-slate-100'
-                            : 'bg-slate-50 border-slate-100 opacity-30'
-                          : 'bg-slate-50 border-slate-100 opacity-20'
+                              ? 'bg-slate-800 hover:bg-slate-700 border border-slate-700' 
+                              : 'bg-slate-800/50 border border-slate-700/50'
+                            : 'bg-slate-800/30 border border-slate-700/30 opacity-50'
+                          : 'bg-slate-800/20 border border-slate-700/20 opacity-30'
                       }
                     `}
                   >
-                    <div className={`text-xs font-bold ${
-                      dayIsToday ? 'text-blue-700' : 
+                    <div className={`text-sm font-bold mb-1 ${
+                      dayIsToday ? 'text-slate-900' : 
                       isCurrentMonth 
-                        ? isWithinAssignmentRange ? 'text-slate-900' : 'text-slate-400'
-                        : 'text-slate-300'
+                        ? isWithinAssignmentRange ? 'text-white' : 'text-slate-500'
+                        : 'text-slate-600'
                     }`}>
                       {format(day.date, 'd')}
                     </div>
 
-                    {/* Enhanced Assignment Indicators */}
-                    <div className="flex justify-center gap-1 mt-auto">
+                    {/* Indicadores de asignaciones mejorados */}
+                    <div className="flex justify-center gap-1">
                       {day.hasRoutine && (
-                        <div className="w-2 h-2 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
+                        <div className="w-2 h-2 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
                       )}
                       {day.hasDiet && (
-                        <div className="w-2 h-2 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
+                        <div className="w-2 h-2 bg-gradient-to-br from-emerald-400 to-green-500 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
                       )}
                     </div>
 
-                    {dayIsToday && (
-                      <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-blue-500 rounded-full shadow-md"></div>
+                    {/* Indicador de día especial */}
+                    {hasAssignments && day.hasRoutine && day.hasDiet && (
+                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-br from-purple-400 to-purple-500 rounded-full shadow-md"></div>
                     )}
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* Leyenda integrada en el calendario */}
+          <div className="px-6 pb-6">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="flex items-center gap-3 p-4 bg-slate-800/50 rounded-xl border border-slate-700/50">
+                <div className="w-4 h-4 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full shadow-md"></div>
+                <div>
+                  <div className="text-xs font-bold text-white">Rutinas</div>
+                  <div className="text-[10px] text-slate-400">Ejercicio</div>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 p-4 bg-slate-800/50 rounded-xl border border-slate-700/50">
+                <div className="w-4 h-4 bg-gradient-to-br from-emerald-400 to-green-500 rounded-full shadow-md"></div>
+                <div>
+                  <div className="text-xs font-bold text-white">Dietas</div>
+                  <div className="text-[10px] text-slate-400">Nutrición</div>
+                </div>
+              </div>
             </div>
           </div>
         </CardContent>
@@ -395,130 +466,9 @@ export default function UserAssignments() {
           </div>
         </section>
 
-        {/* Navigation Controls */}
-        <section className="px-4 py-4">
-          {/* Professional Navigation Header */}
-          <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-4 mb-4">
-            <div className="flex items-center justify-between mb-4">
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => navigateCalendar('prev')}
-                className="h-10 w-10 p-0 rounded-xl hover:bg-slate-100 disabled:opacity-30 transition-all duration-200"
-                disabled={(() => {
-                  const { minDate } = getNavigationLimits();
-                  if (viewMode === 'month') {
-                    return endOfMonth(currentDate) < minDate;
-                  } else {
-                    return currentDate <= minDate;
-                  }
-                })()}
-              >
-                <ChevronLeft className="w-5 h-5 text-slate-600" />
-              </Button>
-
-              <div className="text-center">
-                <h3 className="text-lg font-bold text-slate-900 tracking-tight">
-                  {getViewTitle()}
-                </h3>
-                <p className="text-xs text-slate-500 font-medium mt-1">
-                  Vista mensual
-                </p>
-              </div>
-
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={() => navigateCalendar('next')}
-                className="h-10 w-10 p-0 rounded-xl hover:bg-slate-100 disabled:opacity-30 transition-all duration-200"
-                disabled={(() => {
-                  const { maxDate } = getNavigationLimits();
-                  if (viewMode === 'month') {
-                    return startOfMonth(currentDate) > maxDate;
-                  } else {
-                    return currentDate >= maxDate;
-                  }
-                })()}
-              >
-                <ChevronRight className="w-5 h-5 text-slate-600" />
-              </Button>
-            </div>
-
-            {/* Enhanced View Mode Selector */}
-            <div className="flex justify-center">
-              <div className="flex bg-slate-100 rounded-lg p-1">
-                <Button
-                  variant="default"
-                  size="sm"
-                  className="px-4 h-8 rounded-lg text-xs font-medium bg-white shadow-sm text-slate-900 border border-slate-200 cursor-default"
-                >
-                  <CalendarIcon className="w-3 h-3 mr-2" />
-                  Vista Mensual
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Calendar Views */}
+        {/* Calendar Section */}
         <section className="px-4">
           {renderMonthView()}
-        </section>
-
-        {/* Professional Assignment Period Info */}
-        <section className="px-4 py-3">
-          <Card className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border-0 shadow-lg rounded-2xl overflow-hidden">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-                  <Clock className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-bold text-slate-900">Período de Visualización</h4>
-                  <p className="text-xs text-slate-600">Rango de fechas disponibles</p>
-                </div>
-              </div>
-              <div className="bg-white/60 backdrop-blur-sm rounded-xl p-3 border border-white/50">
-                <p className="text-xs text-slate-700 font-medium">
-                  {(() => {
-                    const { maxDate } = getNavigationLimits();
-                    const today = new Date();
-                    const daysDiff = Math.ceil((maxDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                    return `Mostrando hasta ${format(maxDate, "d 'de' MMMM, yyyy", { locale: es })} (${daysDiff} días desde hoy)`;
-                  })()}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
-
-        {/* Professional Legend */}
-        <section className="px-4 py-3">
-          <Card className="bg-white border-0 shadow-lg rounded-2xl">
-            <CardContent className="p-4">
-              <h4 className="text-sm font-bold text-slate-900 mb-4 text-center">Leyenda</h4>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-100">
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-md">
-                    <Dumbbell className="w-4 h-4 text-white"/>
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-slate-900">Rutinas</div>
-                    <div className="text-[10px] text-slate-600">Ejercicio</div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl border border-emerald-100">
-                  <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center shadow-md">
-                   <Apple className="w-4 h-4 text-white"/>
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-slate-900">Dietas</div>
-                    <div className="text-[10px] text-slate-600">Nutrición</div>
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
         </section>
       </main>
 
