@@ -251,6 +251,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener dietas de un usuario específico (para entrenadores)
+  app.get("/api/dietas/usuario/:userId", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      if (req.user.id !== userId && req.user.rol !== "entrenador") {
+        return res.status(403).json({ message: "Acceso denegado" });
+      }
+      
+      console.log(`Obteniendo dietas para usuario ${userId}`);
+      const dietas = await storage.getDietasUsuario(userId);
+      console.log(`Encontradas ${Array.isArray(dietas) ? dietas.length : 0} dietas para usuario ${userId}`);
+      
+      res.json(Array.isArray(dietas) ? dietas : []);
+    } catch (error) {
+      console.error("Error al obtener dietas del usuario:", error);
+      res.status(500).json({ message: "Error al obtener dietas del usuario" });
+    }
+  });
+
   // Ruta para obtener todas las asignaciones de dietas (solo entrenadores)
   app.get("/api/dietas/asignaciones", requireTrainer, async (req, res) => {
     try {
