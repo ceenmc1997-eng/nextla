@@ -438,6 +438,37 @@ export default function UserAssignments() {
   };
 
   const renderMonthView = () => {
+    // Optimizar días del calendario para mostrar solo los relevantes
+    const optimizedCalendarDays = (() => {
+      const { minDate, maxDate } = getNavigationLimits();
+      const monthStart = startOfMonth(currentDate);
+      const monthEnd = endOfMonth(currentDate);
+      
+      // Calcular el rango efectivo dentro del mes actual
+      const effectiveStart = monthStart < minDate ? minDate : monthStart;
+      const effectiveEnd = monthEnd > maxDate ? maxDate : monthEnd;
+      
+      // Si estamos mostrando un mes que está completamente fuera del rango, usar el rango completo
+      if (effectiveStart > effectiveEnd) {
+        return calendarDays.filter(day => day.date >= minDate && day.date <= maxDate);
+      }
+      
+      // Encontrar el inicio de semana para el rango efectivo
+      const calendarStart = startOfWeek(effectiveStart, { weekStartsOn: 1 });
+      // Encontrar el final de semana para el rango efectivo
+      const calendarEnd = endOfWeek(effectiveEnd, { weekStartsOn: 1 });
+      
+      const optimizedDays: DayAssignment[] = [];
+      let currentCalendarDate = calendarStart;
+      
+      while (currentCalendarDate <= calendarEnd) {
+        optimizedDays.push(getDayAssignment(currentCalendarDate));
+        currentCalendarDate = addDays(currentCalendarDate, 1);
+      }
+      
+      return optimizedDays;
+    })();
+
     return (
       <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
         <CardContent className="p-0">
@@ -454,13 +485,15 @@ export default function UserAssignments() {
             </div>
           </div>
 
-          {/* Enhanced Month Grid */}
+          {/* Enhanced Month Grid - Optimizado */}
           <div className="p-3">
             <div className="grid grid-cols-7 gap-1.5">
-              {calendarDays.map((day, index) => {
+              {optimizedCalendarDays.map((day, index) => {
                 const dayIsToday = isToday(day.date);
                 const isCurrentMonth = isSameMonth(day.date, currentDate);
                 const hasAssignments = day.hasRoutine || day.hasDiet;
+                const { minDate, maxDate } = getNavigationLimits();
+                const isWithinAssignmentRange = day.date >= minDate && day.date <= maxDate;
 
                 return (
                   <div
@@ -470,17 +503,19 @@ export default function UserAssignments() {
                       aspect-square p-2 rounded-xl border-2 text-center relative transition-all duration-300 min-h-[45px] flex flex-col justify-between group
                       ${dayIsToday 
                         ? 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-500 shadow-md' 
-                        : isCurrentMonth 
+                        : isCurrentMonth && isWithinAssignmentRange
                           ? hasAssignments 
                             ? 'bg-white border-slate-200 hover:shadow-lg hover:border-blue-300 cursor-pointer' 
                             : 'bg-white border-slate-100'
-                          : 'bg-slate-50 border-slate-100 opacity-40'
+                          : !isWithinAssignmentRange
+                            ? 'bg-slate-50 border-slate-100 opacity-20'
+                            : 'bg-slate-50 border-slate-100 opacity-40'
                       }
                     `}
                   >
                     <div className={`text-xs font-bold ${
                       dayIsToday ? 'text-blue-700' : 
-                      isCurrentMonth ? 'text-slate-900' : 'text-slate-500'
+                      isCurrentMonth && isWithinAssignmentRange ? 'text-slate-900' : 'text-slate-400'
                     }`}>
                       {format(day.date, 'd')}
                     </div>
