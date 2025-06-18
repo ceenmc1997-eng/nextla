@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLocation, useRoute } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { formatDistanceToNow } from "date-fns";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,7 +28,6 @@ import {
   MessageCircle,
   ChevronRight
 } from "lucide-react";
-import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as UserType } from "../../../shared/schema";
 
@@ -98,6 +98,20 @@ export default function ClientProfilePage() {
       // Filtrar solo las dietas activas
       const activeDiets = Array.isArray(data) ? data.filter((diet: any) => diet.activa === true) : [];
       return activeDiets;
+    }
+  });
+
+  // Query para obtener actividad semanal del usuario
+  const { data: actividadSemanal } = useQuery<any>({
+    queryKey: ["/api/sesiones/semana", userId],
+    enabled: !!userId,
+    refetchInterval: 30000, // Actualizar cada 30 segundos para datos en tiempo real
+    queryFn: async () => {
+      const response = await fetch(`/api/sesiones/semana/${userId}`);
+      if (!response.ok) {
+        throw new Error('Error fetching weekly activity');
+      }
+      return response.json();
     }
   });
 
@@ -789,19 +803,24 @@ export default function ClientProfilePage() {
               {/* Estadísticas de actividad en tiempo real */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                 <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 text-center border border-green-200">
-                  <div className="text-xl font-bold text-green-700">5</div>
+                  <div className="text-xl font-bold text-green-700">{actividadSemanal?.diasActivos || 0}</div>
                   <div className="text-xs text-green-600 font-medium">Días activos</div>
                 </div>
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
-                  <div className="text-xl font-bold text-blue-700">24h</div>
+                  <div className="text-xl font-bold text-blue-700">
+                    {actividadSemanal?.ultimaSesion 
+                      ? formatDistanceToNow(new Date(actividadSemanal.ultimaSesion), { addSuffix: true })
+                      : 'N/A'
+                    }
+                  </div>
                   <div className="text-xs text-blue-600 font-medium">Última conexión</div>
                 </div>
                 <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 text-center border border-purple-200">
-                  <div className="text-xl font-bold text-purple-700">2.5h</div>
+                  <div className="text-xl font-bold text-purple-700">{actividadSemanal?.tiempoTotal || 0}h</div>
                   <div className="text-xs text-purple-600 font-medium">Tiempo total</div>
                 </div>
                 <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 text-center border border-orange-200">
-                  <div className="text-xl font-bold text-orange-700">85%</div>
+                  <div className="text-xl font-bold text-orange-700">{actividadSemanal?.constancia || 0}%</div>
                   <div className="text-xs text-orange-600 font-medium">Constancia</div>
                 </div>
               </div>
@@ -814,8 +833,8 @@ export default function ClientProfilePage() {
                 </div>
                 <div className="grid grid-cols-7 gap-2">
                   {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((day, index) => {
-                    const isActive = [0, 1, 3, 4, 6].includes(index); // Ejemplo: activo lunes, martes, jueves, viernes, domingo
-                    const isToday = index === 3; // Ejemplo: hoy es jueves
+                    const isActive = actividadSemanal?.actividadPorDia?.[index] || false;
+                    const isToday = index === new Date().getDay() === 0 ? 6 : new Date().getDay() - 1; // Ajustar domingo
                     return (
                       <div key={day} className="text-center">
                         <div className="text-xs font-medium text-gray-600 mb-1">{day}</div>
