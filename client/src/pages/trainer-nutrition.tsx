@@ -9,6 +9,39 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertDietaSchema, type InsertDieta } from "@shared/schema";
 
+// Utilitarias para fechas con zona horaria de México - Guadalajara
+const MEXICO_TIMEZONE = 'America/Mexico_City';
+
+const toMexicoDate = (dateString: string): Date => {
+  // Crear fecha en zona horaria de México
+  const date = new Date(dateString + 'T00:00:00');
+  return new Date(date.getTime() - (date.getTimezoneOffset() * 60000));
+};
+
+const formatMexicoDate = (date: Date): string => {
+  // Formatear fecha para zona horaria de México
+  return date.toLocaleDateString('es-MX', {
+    timeZone: MEXICO_TIMEZONE,
+    day: 'numeric',
+    month: 'short',
+    year: '2-digit'
+  });
+};
+
+const getMexicoDateString = (date: Date): string => {
+  // Convertir fecha a string en formato YYYY-MM-DD para zona horaria de México
+  return date.toLocaleDateString('en-CA', {
+    timeZone: MEXICO_TIMEZONE
+  });
+};
+
+const calculateEndDateMexico = (startDate: string, duration: number): string => {
+  const start = new Date(startDate + 'T00:00:00');
+  const end = new Date(start);
+  end.setDate(start.getDate() + (duration - 1));
+  return getMexicoDateString(end);
+};
+
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -1285,11 +1318,9 @@ function ProfessionalAssignmentModal({
   const handleFechaInicioChange = (newFechaInicio: string) => {
     setFechaInicio(newFechaInicio);
     
-    // Calcular automáticamente la fecha fin basada en la duración de la dieta
-    const start = new Date(newFechaInicio);
-    const end = new Date(start);
-    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15) - 1); // Restar 1 para incluir día de inicio
-    setFechaFin(end.toISOString().split('T')[0]);
+    // Calcular automáticamente la fecha fin basada en la duración de la dieta usando zona horaria de México
+    const fechaFin = calculateEndDateMexico(newFechaInicio, selectedDiet?.duracionDias || 15);
+    setFechaFin(fechaFin);
   };
 
   const handleAssign = async () => {
@@ -1822,11 +1853,7 @@ function ProfessionalAssignmentModal({
                 {/* Fecha inicio formateada */}
                 <div className="flex-1">
                   <div className="text-sm font-bold text-green-600">
-                    {new Date(fechaInicio + 'T00:00:00').toLocaleDateString('es-ES', { 
-                      day: 'numeric', 
-                      month: 'short',
-                      year: '2-digit'
-                    })}
+                    {formatMexicoDate(toMexicoDate(fechaInicio))}
                   </div>
                   <div className="text-xs text-gray-600 font-medium">inicio</div>
                 </div>
