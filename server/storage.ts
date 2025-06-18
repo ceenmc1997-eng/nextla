@@ -2535,6 +2535,15 @@ export class DatabaseStorage implements IStorage {
       .set(updates)
       .where(eq(rutinasAsignadas.id, id));
   }
+
+  async getRutinaAsignaciones(rutinaId: number): Promise<any[]> {
+    const results = await db
+      .select()
+      .from(rutinasAsignadas)
+      .where(eq(rutinasAsignadas.rutinaId, rutinaId));
+
+    return results;
+  }
   async getMensajes(conversacionId: string, limite?: number, offset?: number): Promise<Mensaje[]> { return []; }
   async getMensajesNoLeidos(usuarioId: number): Promise<Mensaje[]> { return []; }
   async createMensaje(mensaje: InsertMensaje): Promise<Mensaje> { return {} as Mensaje; }

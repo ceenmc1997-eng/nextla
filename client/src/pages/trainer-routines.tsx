@@ -1698,6 +1698,11 @@ export default function TrainerRoutines() {
   const updateRutinaMutation = useMutation({
     mutationFn: async (data: RutinaForm & { ejercicios: RoutineExercise[] }) => {
       if (!editingRoutine) throw new Error("No hay rutina para editar");
+
+      // Verificar si cambió la duración para actualizar fechas automáticamente
+      const originalDuration = editingRoutine.duracionDias;
+      const newDuration = data.duracionDias;
+      const durationChanged = originalDuration !== newDuration;
       
       console.log("=== ACTUALIZANDO RUTINA ===");
       console.log("ID de rutina:", editingRoutine.id);
