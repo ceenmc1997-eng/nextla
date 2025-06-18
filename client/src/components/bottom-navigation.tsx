@@ -60,14 +60,30 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
           })}
         </div>
 
-        {/* Center button - elevated and larger */}
-        <div className="absolute left-1/2 transform -translate-x-1/2 -translate-y-6">
-          <button
-            onClick={() => setLocation("/user/assignments")}
-            className="bg-gradient-to-r from-purple-500 to-purple-600 rounded-full p-4 shadow-2xl hover:from-purple-600 hover:to-purple-700 transition-all duration-300 transform hover:scale-105"
-          >
-            <Plus className="w-7 h-7 text-white" />
-          </button>
+        {/* Center button - elevated and professional */}
+        <div className="absolute left-1/2 transform -translate-x-1/2 -translate-y-8">
+          <div className="relative">
+            {/* Outer glow effect */}
+            <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full blur-md opacity-60 scale-110"></div>
+            
+            {/* Main button */}
+            <button
+              onClick={() => setLocation("/user/assignments")}
+              className="relative bg-gradient-to-br from-purple-500 via-purple-600 to-purple-700 rounded-full p-5 shadow-2xl hover:shadow-purple-500/30 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 group"
+            >
+              {/* Inner highlight */}
+              <div className="absolute inset-1 bg-gradient-to-br from-white/20 to-transparent rounded-full opacity-80"></div>
+              
+              {/* Icon with subtle animation */}
+              <Plus className="relative w-7 h-7 text-white group-hover:rotate-90 transition-transform duration-300" />
+              
+              {/* Ripple effect on hover */}
+              <div className="absolute inset-0 rounded-full bg-white/10 scale-0 group-hover:scale-110 transition-transform duration-300"></div>
+            </button>
+            
+            {/* Bottom shadow for depth */}
+            <div className="absolute top-6 left-2 right-2 h-3 bg-black/10 rounded-full blur-sm"></div>
+          </div>
         </div>
 
         {/* Right side navigation items */}
