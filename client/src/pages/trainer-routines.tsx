@@ -510,11 +510,32 @@ function ProfessionalRoutineAssignmentModal({
                     
                     // Calculate assignment progress with real-time data
                     const today = new Date();
-                    const startDate = assignment ? new Date(assignment.fechaInicio) : today;
-                    const endDate = assignment ? new Date(assignment.fechaFin) : today;
-                    const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-                    const daysPassed = Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-                    const daysRemaining = Math.max(0, totalDays - daysPassed);
+                    today.setHours(0, 0, 0, 0); // Normalize to start of day
+                    
+                    const startDate = assignment ? (() => {
+                      const dateStr = assignment.fechaInicio.includes('T') 
+                        ? assignment.fechaInicio.split('T')[0] 
+                        : assignment.fechaInicio;
+                      const date = new Date(dateStr + 'T00:00:00');
+                      return date;
+                    })() : today;
+                    
+                    const endDate = assignment ? (() => {
+                      const dateStr = assignment.fechaFin.includes('T') 
+                        ? assignment.fechaFin.split('T')[0] 
+                        : assignment.fechaFin;
+                      const date = new Date(dateStr + 'T00:00:00');
+                      return date;
+                    })() : today;
+                    
+                    // Calculate total days (should be exactly 15 or 30)
+                    const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+                    
+                    // Calculate days remaining from today until end date
+                    const daysRemaining = Math.max(0, Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+                    
+                    // Calculate days passed from start date to today
+                    const daysPassed = Math.max(0, Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
                     const progressPercentage = totalDays > 0 ? Math.min(100, Math.max(0, (daysPassed / totalDays) * 100)) : 0;
                     
                     // Get real-time completion data from database
@@ -622,7 +643,7 @@ function ProfessionalRoutineAssignmentModal({
                                   const startDate = new Date(startDateStr + 'T00:00:00');
                                   const endDate = new Date(endDateStr + 'T00:00:00');
                                   
-                                  return `${startDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })} - ${endDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+                                  return `${startDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })} - ${endDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
                                 })()
                               : 'Sin fechas definidas'
                             }
