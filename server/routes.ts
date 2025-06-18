@@ -1866,6 +1866,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Obtener rutinas del usuario autenticado (debe ir antes de /api/rutinas/:id)
+  app.get("/api/rutinas/usuario", requireAuth, async (req, res) => {
+    try {
+      const rutinas = await storage.getRutinasUsuario(req.user.id);
+      res.json(rutinas);
+    } catch (error) {
+      console.error("Error obteniendo rutinas del usuario:", error);
+      res.status(500).json({ message: "Error al obtener rutinas del usuario" });
+    }
+  });
+
   // Obtener rutina específica
   app.get("/api/rutinas/:id", requireAuth, async (req, res) => {
     try {
@@ -2047,16 +2058,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Obtener rutinas del usuario autenticado
-  app.get("/api/rutinas/usuario", requireAuth, async (req, res) => {
-    try {
-      const rutinas = await storage.getRutinasUsuario(req.user.id);
-      res.json(rutinas);
-    } catch (error) {
-      console.error("Error obteniendo rutinas del usuario:", error);
-      res.status(500).json({ message: "Error al obtener rutinas del usuario" });
-    }
-  });
+
 
   // Desasignar rutina
   app.post("/api/rutinas/desasignar", requireTrainer, async (req, res) => {
