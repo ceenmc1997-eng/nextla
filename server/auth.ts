@@ -23,33 +23,59 @@ async function hashPassword(password: string) {
 
 async function comparePasswords(supplied: string, stored: string) {
   console.log('=== PASSWORD COMPARISON DEBUG ===');
-  console.log('Supplied password:', supplied);
-  console.log('Stored hash:', stored);
+  console.log('Supplied password length:', supplied?.length || 0);
+  console.log('Stored hash exists:', !!stored);
   
-  if (!stored || !stored.includes('.')) {
-    console.log('Invalid stored password format');
+  if (!supplied || !stored) {
+    console.log('Missing supplied password or stored hash');
     return false;
   }
   
-  const [hashed, salt] = stored.split(".");
-  console.log('Extracted hash:', hashed);
-  console.log('Extracted salt:', salt);
+  if (!stored.includes('.')) {
+    console.log('Invalid stored password format - no salt separator');
+    return false;
+  }
+  
+  const parts = stored.split(".");
+  if (parts.length !== 2) {
+    console.log('Invalid stored password format - incorrect parts count:', parts.length);
+    return false;
+  }
+  
+  const [hashed, salt] = parts;
+  console.log('Hash length:', hashed?.length || 0);
+  console.log('Salt length:', salt?.length || 0);
   
   if (!hashed || !salt) {
-    console.log('Missing hash or salt');
+    console.log('Missing hash or salt after split');
     return false;
   }
   
   try {
+    // Verificar que el hash y salt sean válidos hex strings
+    if (!/^[0-9a-fA-F]+$/.test(hashed) || !/^[0-9a-fA-F]+$/.test(salt)) {
+      console.log('Invalid hex format in hash or salt');
+      return false;
+    }
+    
     const hashedBuf = Buffer.from(hashed, "hex");
-    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-    console.log('Generated hash from supplied password:', suppliedBuf.toString("hex"));
+    const suppliedBuf = (await scryptAsync(supplied.trim(), salt, 64)) as Buffer;
+    
+    console.log('Hash buffer length:', hashedBuf.length);
+    console.log('Supplied hash buffer length:', suppliedBuf.length);
+    
+    if (hashedBuf.length !== suppliedBuf.length) {
+      console.log('Buffer length mismatch');
+      return false;
+    }
+    
     const match = timingSafeEqual(hashedBuf, suppliedBuf);
     console.log('Password comparison result:', match);
     console.log('=== END PASSWORD DEBUG ===');
     return match;
   } catch (error) {
     console.error('Error comparing passwords:', error);
+    console.log('=== END PASSWORD DEBUG (ERROR) ===');
     return false;
   }
 }
@@ -74,17 +100,33 @@ export function setupAuth(app: Express) {
 
   passport.use(
     new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
-      console.log('=== LOGIN ATTEMPT ===');
-      console.log('Email:', email);
-      console.log('Password:', password);
-      
-      const user = await storage.getUserByEmail(email);
-      console.log('User found:', user ? 'Yes' : 'No');
-      
-      if (user) {
+      try {
+        console.log('=== LOGIN ATTEMPT ===');
+        console.log('Email:', email);
+        console.log('Password provided:', !!password);
+        
+        if (!email || !password) {
+          console.log('Missing email or password');
+          return done(null, false, { message: 'Email y contraseña son requeridos' });
+        }
+        
+        const user = await storage.getUserByEmail(email.toLowerCase().trim());
+        console.log('User found:', user ? 'Yes' : 'No');
+        
+        if (!user) {
+          console.log('Authentication failed - user not found for email:', email);
+          return done(null, false, { message: 'Usuario no encontrado' });
+        }
+        
         console.log('User ID:', user.id);
         console.log('User role:', user.rol);
-        console.log('Stored password hash:', user.password);
+        console.log('User name:', user.nombre);
+        console.log('Password hash exists:', !!user.password);
+        
+        if (!user.password) {
+          console.log('User has no password hash - this should not happen');
+          return done(null, false, { message: 'Error en la configuración de la cuenta' });
+        }
         
         const passwordMatch = await comparePasswords(password, user.password);
         console.log('Final password match result:', passwordMatch);
@@ -93,12 +135,12 @@ export function setupAuth(app: Express) {
           console.log('Authentication successful for user:', user.email);
           return done(null, user);
         } else {
-          console.log('Authentication failed - password mismatch');
-          return done(null, false);
+          console.log('Authentication failed - password mismatch for user:', user.email);
+          return done(null, false, { message: 'Contraseña incorrecta' });
         }
-      } else {
-        console.log('Authentication failed - user not found');
-        return done(null, false);
+      } catch (error) {
+        console.error('Authentication error:', error);
+        return done(error);
       }
     }),
   );
@@ -126,25 +168,62 @@ export function setupAuth(app: Express) {
     });
   });
 
-  app.post("/api/login", passport.authenticate("local"), async (req, res) => {
-    // Crear notificación de bienvenida al iniciar sesión
-    if (req.user) {
-      const now = new Date();
-      const hour = now.getHours();
-      let greeting = "Buenos días";
-      if (hour >= 12 && hour < 18) greeting = "Buenas tardes";
-      else if (hour >= 18) greeting = "Buenas noches";
-
-      await storage.createNotificacion({
-        usuarioId: (req.user as any).id,
-        tipo: "bienvenida",
-        titulo: `${greeting}, ${(req.user as any).nombre.split(' ')[0]}!`,
-        mensaje: "¡Bienvenido de vuelta! Revisa tus rutinas y mantén tu progreso activo.",
-        leida: false
-      });
-    }
+  app.post("/api/login", (req, res, next) => {
+    console.log('Login request received for email:', req.body.email);
     
-    res.status(200).json(req.user);
+    passport.authenticate("local", async (err: any, user: any, info: any) => {
+      console.log('Passport authenticate callback:', { err: !!err, user: !!user, info });
+      
+      if (err) {
+        console.error('Passport authentication error:', err);
+        return res.status(500).json({ message: "Error interno del servidor" });
+      }
+      
+      if (!user) {
+        console.log('Authentication failed:', info?.message || 'Usuario o contraseña incorrectos');
+        return res.status(401).json({ 
+          message: info?.message || "Usuario o contraseña incorrectos" 
+        });
+      }
+      
+      req.logIn(user, async (loginErr) => {
+        if (loginErr) {
+          console.error('Login error after authentication:', loginErr);
+          return res.status(500).json({ message: "Error al iniciar sesión" });
+        }
+        
+        console.log('Login successful for user:', user.email);
+        
+        // Crear notificación de bienvenida al iniciar sesión
+        try {
+          const now = new Date();
+          const hour = now.getHours();
+          let greeting = "Buenos días";
+          if (hour >= 12 && hour < 18) greeting = "Buenas tardes";
+          else if (hour >= 18) greeting = "Buenas noches";
+
+          await storage.createNotificacion({
+            usuarioId: user.id,
+            tipo: "bienvenida",
+            titulo: `${greeting}, ${user.nombre.split(' ')[0]}!`,
+            mensaje: "¡Bienvenido de vuelta! Revisa tus rutinas y mantén tu progreso activo.",
+            leida: false
+          });
+        } catch (notificationError) {
+          console.error('Error creating welcome notification:', notificationError);
+          // No fallar el login por esto
+        }
+        
+        res.status(200).json({
+          id: user.id,
+          email: user.email,
+          nombre: user.nombre,
+          rol: user.rol,
+          planMembresia: user.planMembresia,
+          registroCompleto: user.registroCompleto
+        });
+      });
+    })(req, res, next);
   });
 
   app.post("/api/logout", (req, res, next) => {
