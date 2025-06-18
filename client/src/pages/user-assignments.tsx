@@ -160,13 +160,92 @@ export default function UserAssignments() {
     }
   };
 
+  // Calcular límites de navegación basados en asignaciones
+  const getNavigationLimits = () => {
+    const today = new Date();
+    const minDate = today; // No permitir ir hacia atrás desde hoy
+    
+    // Calcular fecha máxima basada en asignaciones activas
+    let maxAssignmentDate = today;
+    
+    // Revisar rutinas activas
+    rutinas.forEach((rutina: any) => {
+      if (rutina.rutina_asignada && rutina.rutina_asignada.activa) {
+        const fechaFin = new Date(rutina.rutina_asignada.fechaFin);
+        if (fechaFin > maxAssignmentDate) {
+          maxAssignmentDate = fechaFin;
+        }
+      }
+    });
+
+    // Revisar dietas activas
+    dietas.forEach((dieta: any) => {
+      if (dieta.activa) {
+        const fechaFin = new Date(dieta.fechaFin);
+        if (fechaFin > maxAssignmentDate) {
+          maxAssignmentDate = fechaFin;
+        }
+      }
+    });
+
+    // Si no hay asignaciones activas, limitar a 1.5 meses desde hoy
+    if (maxAssignmentDate.getTime() === today.getTime()) {
+      maxAssignmentDate = addDays(today, 45); // 1.5 meses aproximadamente
+    } else {
+      // Agregar 15 días adicionales después de la última asignación para dar flexibilidad
+      maxAssignmentDate = addDays(maxAssignmentDate, 15);
+    }
+
+    return { minDate, maxDate: maxAssignmentDate };
+  };
+
   const navigateCalendar = (direction: 'prev' | 'next') => {
+    const { minDate, maxDate } = getNavigationLimits();
+    let newDate = currentDate;
+
     if (viewMode === 'day') {
-      setCurrentDate(addDays(currentDate, direction === 'next' ? 1 : -1));
+      newDate = addDays(currentDate, direction === 'next' ? 1 : -1);
     } else if (viewMode === 'week') {
-      setCurrentDate(direction === 'next' ? addWeeks(currentDate, 1) : subWeeks(currentDate, 1));
+      newDate = direction === 'next' ? addWeeks(currentDate, 1) : subWeeks(currentDate, 1);
     } else if (viewMode === 'month') {
-      setCurrentDate(direction === 'next' ? addMonths(currentDate, 1) : subMonths(currentDate, 1));
+      newDate = direction === 'next' ? addMonths(currentDate, 1) : subMonths(currentDate, 1);
+    }
+
+    // Verificar límites antes de cambiar la fecha
+    if (direction === 'next') {
+      // Para navegación hacia adelante, verificar que no exceda el límite máximo
+      if (viewMode === 'month') {
+        const endOfNewMonth = endOfMonth(newDate);
+        if (endOfNewMonth <= maxDate) {
+          setCurrentDate(newDate);
+        }
+      } else if (viewMode === 'week') {
+        const endOfNewWeek = endOfWeek(newDate, { weekStartsOn: 1 });
+        if (endOfNewWeek <= maxDate) {
+          setCurrentDate(newDate);
+        }
+      } else {
+        if (newDate <= maxDate) {
+          setCurrentDate(newDate);
+        }
+      }
+    } else {
+      // Para navegación hacia atrás, verificar que no sea anterior a hoy
+      if (viewMode === 'month') {
+        const startOfNewMonth = startOfMonth(newDate);
+        if (startOfNewMonth >= minDate) {
+          setCurrentDate(newDate);
+        }
+      } else if (viewMode === 'week') {
+        const startOfNewWeek = startOfWeek(newDate, { weekStartsOn: 1 });
+        if (startOfNewWeek >= minDate) {
+          setCurrentDate(newDate);
+        }
+      } else {
+        if (newDate >= minDate) {
+          setCurrentDate(newDate);
+        }
+      }
     }
   };
 
@@ -422,6 +501,16 @@ export default function UserAssignments() {
                 size="sm" 
                 onClick={() => navigateCalendar('prev')}
                 className="p-2 h-8"
+                disabled={(() => {
+                  const { minDate } = getNavigationLimits();
+                  if (viewMode === 'month') {
+                    return startOfMonth(currentDate) <= minDate;
+                  } else if (viewMode === 'week') {
+                    return startOfWeek(currentDate, { weekStartsOn: 1 }) <= minDate;
+                  } else {
+                    return currentDate <= minDate;
+                  }
+                })()}
               >
                 <ChevronLeft className="w-4 h-4" />
               </Button>
@@ -433,6 +522,16 @@ export default function UserAssignments() {
                 size="sm" 
                 onClick={() => navigateCalendar('next')}
                 className="p-2 h-8"
+                disabled={(() => {
+                  const { maxDate } = getNavigationLimits();
+                  if (viewMode === 'month') {
+                    return endOfMonth(currentDate) >= maxDate;
+                  } else if (viewMode === 'week') {
+                    return endOfWeek(currentDate, { weekStartsOn: 1 }) >= maxDate;
+                  } else {
+                    return currentDate >= maxDate;
+                  }
+                })()}
               >
                 <ChevronRight className="w-4 h-4" />
               </Button>
@@ -478,6 +577,26 @@ export default function UserAssignments() {
           {viewMode === 'day' && renderDayView()}
           {viewMode === 'week' && renderWeekView()}
           {viewMode === 'month' && renderMonthView()}
+        </section>
+
+        {/* Assignment Period Info */}
+        <section className="px-4 py-2">
+          <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 shadow-sm">
+            <CardContent className="p-3">
+              <div className="flex items-center gap-2 mb-2">
+                <Clock className="w-4 h-4 text-blue-600" />
+                <h4 className="text-xs font-semibold text-blue-800">Período de Visualización</h4>
+              </div>
+              <p className="text-xs text-blue-700">
+                {(() => {
+                  const { maxDate } = getNavigationLimits();
+                  const today = new Date();
+                  const daysDiff = Math.ceil((maxDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                  return `Mostrando hasta ${format(maxDate, "d 'de' MMMM, yyyy", { locale: es })} (${daysDiff} días desde hoy)`;
+                })()}
+              </p>
+            </CardContent>
+          </Card>
         </section>
 
         {/* Legend */}
