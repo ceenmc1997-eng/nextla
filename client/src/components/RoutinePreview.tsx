@@ -24,7 +24,7 @@ interface RoutinePreviewProps {
 }
 
 export function RoutinePreview({ routine, assignments, onClose }: RoutinePreviewProps) {
-  const [currentTab, setCurrentTab] = useState<"overview" | "calendar" | "assignments">("overview");
+  const [currentTab, setCurrentTab] = useState<"overview" | "calendar">("overview");
   const [currentWeek, setCurrentWeek] = useState(0);
   
   // Calcular estadísticas con datos reales
@@ -32,19 +32,6 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
   const totalUsers = activeAssignments.length;
   const totalExercises = routine.ejercicios?.length || 0;
   const activeDays = new Set(routine.ejercicios?.map((e: any) => e.dia) || []).size;
-  
-  // Calcular progreso real basado en fechas de asignación
-  const now = new Date();
-  const averageProgress = activeAssignments.length > 0 
-    ? Math.round(activeAssignments.reduce((acc, assignment) => {
-        const startDate = new Date(assignment.fechaInicioAsignacion);
-        const endDate = new Date(assignment.fechaFinAsignacion);
-        const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-        const daysPassed = Math.ceil((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-        const progress = Math.max(0, Math.min(100, (daysPassed / totalDays) * 100));
-        return acc + progress;
-      }, 0) / activeAssignments.length)
-    : 0;
 
   // Generar calendario semanal con datos reales
   const generateWeekCalendar = (weekOffset: number = 0) => {
@@ -81,74 +68,82 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
       {/* Contenedor principal full-screen */}
       <div className="bg-white h-full flex flex-col overflow-hidden">
         
-        {/* Header fijo con gradiente */}
-        <div className="bg-gradient-to-r from-purple-600 to-blue-600 text-white p-4 flex-shrink-0">
-          <div className="flex items-center justify-between mb-3">
-            <h1 className="text-xl font-bold truncate pr-2">{routine.nombre}</h1>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="text-white hover:bg-white/20 h-10 w-10 p-0 flex-shrink-0"
-            >
-              <X className="h-5 w-5" />
-            </Button>
-          </div>
+        {/* Header profesional con gradiente elegante */}
+        <div className="relative bg-gradient-to-br from-purple-700 via-purple-600 to-blue-600 text-white overflow-hidden">
+          {/* Efectos de fondo */}
+          <div className="absolute inset-0 bg-black/10"></div>
+          <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-16 translate-x-16"></div>
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-white/5 rounded-full translate-y-12 -translate-x-12"></div>
           
-          {routine.descripcion && (
-            <p className="text-purple-100 text-sm leading-relaxed mb-3">
-              {routine.descripcion}
-            </p>
-          )}
+          <div className="relative p-6">
+            {/* Header superior */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                  <Dumbbell className="h-5 w-5 text-white" />
+                </div>
+                <div>
+                  <h1 className="text-xl font-bold tracking-tight">{routine.nombre}</h1>
+                  <p className="text-purple-100 text-sm opacity-90">Vista Previa de Rutina</p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                className="text-white hover:bg-white/20 h-10 w-10 p-0 flex-shrink-0 rounded-xl backdrop-blur-sm border border-white/20"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+            
+            {routine.descripcion && (
+              <div className="mb-4 p-3 bg-white/10 rounded-xl backdrop-blur-sm border border-white/20">
+                <p className="text-white/90 text-sm leading-relaxed">
+                  {routine.descripcion}
+                </p>
+              </div>
+            )}
 
-          {/* Estadísticas principales */}
-          <div className="grid grid-cols-3 gap-3 mb-4">
-            <div className="text-center">
-              <div className="text-2xl font-bold">{totalUsers}</div>
-              <div className="text-xs text-purple-200">Usuarios</div>
+            {/* Estadísticas principales en tarjetas elegantes */}
+            <div className="grid grid-cols-3 gap-3 mb-6">
+              <div className="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl p-3 text-center">
+                <div className="text-2xl font-bold text-white">{totalExercises}</div>
+                <div className="text-xs text-purple-100 font-medium">Ejercicios</div>
+              </div>
+              <div className="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl p-3 text-center">
+                <div className="text-2xl font-bold text-white">{activeDays}</div>
+                <div className="text-xs text-purple-100 font-medium">Días Activos</div>
+              </div>
+              <div className="bg-white/15 backdrop-blur-sm border border-white/20 rounded-xl p-3 text-center">
+                <div className="text-2xl font-bold text-white">{routine.duracionDias}</div>
+                <div className="text-xs text-purple-100 font-medium">Duración</div>
+              </div>
             </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold">{totalExercises}</div>
-              <div className="text-xs text-purple-200">Ejercicios</div>
-            </div>
-            <div className="text-center">
-              <div className="text-2xl font-bold">{routine.duracionDias}</div>
-              <div className="text-xs text-purple-200">Días</div>
-            </div>
-          </div>
 
-          {/* Navegación de tabs */}
-          <div className="flex bg-white/20 rounded-lg p-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentTab("overview")}
-              className={`flex-1 text-xs h-8 ${currentTab === "overview" 
-                ? "bg-white text-purple-600 shadow-sm" 
-                : "text-white hover:bg-white/10"}`}
-            >
-              Vista General
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentTab("calendar")}
-              className={`flex-1 text-xs h-8 ${currentTab === "calendar" 
-                ? "bg-white text-purple-600 shadow-sm" 
-                : "text-white hover:bg-white/10"}`}
-            >
-              Calendario
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setCurrentTab("assignments")}
-              className={`flex-1 text-xs h-8 ${currentTab === "assignments" 
-                ? "bg-white text-purple-600 shadow-sm" 
-                : "text-white hover:bg-white/10"}`}
-            >
-              Asignaciones
-            </Button>
+            {/* Navegación de tabs simplificada */}
+            <div className="flex bg-white/20 rounded-xl p-1 backdrop-blur-sm border border-white/20">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setCurrentTab("overview")}
+                className={`flex-1 text-sm h-10 rounded-lg font-medium transition-all ${currentTab === "overview" 
+                  ? "bg-white text-purple-700 shadow-lg" 
+                  : "text-white hover:bg-white/10"}`}
+              >
+                Vista General
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setCurrentTab("calendar")}
+                className={`flex-1 text-sm h-10 rounded-lg font-medium transition-all ${currentTab === "calendar" 
+                  ? "bg-white text-purple-700 shadow-lg" 
+                  : "text-white hover:bg-white/10"}`}
+              >
+                Calendario
+              </Button>
+            </div>
           </div>
         </div>
 
@@ -158,67 +153,57 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
           {/* Tab: Vista General */}
           {currentTab === "overview" && (
             <div className="p-4 space-y-4">
-              
-              {/* Progreso general */}
-              <Card>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-semibold flex items-center gap-2">
-                      <TrendingUp className="h-4 w-4 text-green-500" />
-                      Progreso General
-                    </h3>
-                    <span className="text-lg font-bold text-gray-900">{averageProgress}%</span>
-                  </div>
-                  <div className="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
-                    <div 
-                      className="h-full bg-gradient-to-r from-green-500 to-blue-500 rounded-full transition-all duration-300"
-                      style={{ width: `${averageProgress}%` }}
-                    ></div>
-                  </div>
-                  <div className="mt-2 text-xs text-gray-500 text-center">
-                    Progreso promedio de {totalUsers} usuario{totalUsers !== 1 ? 's' : ''}
-                  </div>
-                </CardContent>
-              </Card>
 
-              {/* Información detallada */}
+              {/* Información detallada con datos reales */}
               <Card>
-                <CardContent className="p-4 space-y-3">
-                  <h3 className="font-semibold">Detalles de la Rutina</h3>
+                <CardContent className="p-5 space-y-4">
+                  <h3 className="font-bold text-lg text-gray-900 mb-4">Detalles de la Rutina</h3>
                   
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600 flex items-center gap-2">
-                        <Target className="h-4 w-4" />
-                        Objetivo
+                  <div className="grid grid-cols-1 gap-4">
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                        <Target className="h-4 w-4 text-purple-600" />
+                        Objetivo Principal
                       </span>
-                      <Badge variant="outline" className="text-xs">
-                        {routine.objetivo}
+                      <Badge variant="outline" className="text-xs font-medium capitalize bg-purple-50 text-purple-700 border-purple-200">
+                        {routine.objetivo || 'Tonificación'}
                       </Badge>
                     </div>
                     
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600 flex items-center gap-2">
-                        <Calendar className="h-4 w-4" />
-                        Días por semana
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-blue-600" />
+                        Frecuencia Semanal
                       </span>
-                      <span className="text-sm font-medium">{routine.diasPorSemana} días</span>
+                      <span className="text-sm font-bold text-gray-900">{routine.diasPorSemana || 3} días/semana</span>
                     </div>
                     
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600 flex items-center gap-2">
-                        <Clock className="h-4 w-4" />
-                        Tiempo estimado
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-green-600" />
+                        Duración por Sesión
                       </span>
-                      <span className="text-sm font-medium">{routine.tiempoEstimado} min</span>
+                      <span className="text-sm font-bold text-gray-900">{routine.tiempoEstimado || 45} minutos</span>
                     </div>
                     
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-gray-600">Nivel de dificultad</span>
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                        <TrendingUp className="h-4 w-4 text-orange-600" />
+                        Nivel de Dificultad
+                      </span>
                       <Badge variant={routine.nivelDificultad === 'principiante' ? 'default' : 
-                                   routine.nivelDificultad === 'intermedio' ? 'secondary' : 'destructive'}>
-                        {routine.nivelDificultad}
+                                   routine.nivelDificultad === 'intermedio' ? 'secondary' : 'destructive'}
+                             className="font-medium capitalize">
+                        {routine.nivelDificultad || 'Intermedio'}
                       </Badge>
+                    </div>
+
+                    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <span className="text-sm font-medium text-gray-700 flex items-center gap-2">
+                        <Dumbbell className="h-4 w-4 text-red-600" />
+                        Total de Ejercicios
+                      </span>
+                      <span className="text-sm font-bold text-gray-900">{totalExercises} ejercicios</span>
                     </div>
                   </div>
                 </CardContent>
@@ -256,162 +241,127 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
 
           {/* Tab: Calendario */}
           {currentTab === "calendar" && (
-            <div className="p-4 space-y-4">
+            <div className="p-4 space-y-6">
               
-              {/* Navegación semanal */}
-              <div className="flex items-center justify-between mb-4">
+              {/* Navegación semanal mejorada */}
+              <div className="flex items-center justify-between bg-gray-50 rounded-xl p-3">
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setCurrentWeek(currentWeek - 1)}
-                  className="h-8 w-8 p-0"
+                  className="h-10 w-10 p-0 rounded-lg"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </Button>
                 
-                <span className="text-sm font-medium">
-                  {format(weekDays[0].date, 'dd MMM', { locale: es })} - {format(weekDays[6].date, 'dd MMM yyyy', { locale: es })}
-                </span>
+                <div className="text-center">
+                  <div className="text-sm font-bold text-gray-900">
+                    {format(weekDays[0].date, 'dd MMM', { locale: es })} - {format(weekDays[6].date, 'dd MMM yyyy', { locale: es })}
+                  </div>
+                  <div className="text-xs text-gray-500">Semana de entrenamiento</div>
+                </div>
                 
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setCurrentWeek(currentWeek + 1)}
-                  className="h-8 w-8 p-0"
+                  className="h-10 w-10 p-0 rounded-lg"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
 
-              {/* Calendario semanal */}
-              <div className="grid grid-cols-7 gap-2 mb-4">
-                {weekDays.map((day, index) => (
-                  <div
-                    key={index}
-                    className={`
-                      aspect-square rounded-lg border-2 p-2 flex flex-col items-center justify-center text-center
-                      ${day.hasExercise 
-                        ? 'border-purple-500 bg-purple-50' 
-                        : 'border-gray-200 bg-gray-50'}
-                      ${day.isToday ? 'ring-2 ring-blue-500' : ''}
-                    `}
-                  >
-                    <div className="text-xs font-medium text-gray-600 mb-1">
-                      {day.dayName}
-                    </div>
-                    <div className={`text-sm font-bold ${day.isToday ? 'text-blue-600' : 'text-gray-900'}`}>
-                      {format(day.date, 'd')}
-                    </div>
-                    {day.hasExercise && (
-                      <div className="text-xs text-purple-600 mt-1">
-                        {day.exercisesCount} ej.
+              {/* Calendario semanal mejorado */}
+              <div className="bg-white rounded-xl border border-gray-200 p-4">
+                <h3 className="font-bold text-gray-900 mb-4 text-center">Calendario de Entrenamientos</h3>
+                <div className="grid grid-cols-7 gap-2">
+                  {weekDays.map((day, index) => (
+                    <div
+                      key={index}
+                      className={`
+                        aspect-square rounded-xl border-2 p-3 flex flex-col items-center justify-center text-center transition-all
+                        ${day.hasExercise 
+                          ? 'border-purple-500 bg-gradient-to-br from-purple-50 to-purple-100 shadow-sm' 
+                          : 'border-gray-200 bg-gray-50'}
+                        ${day.isToday ? 'ring-2 ring-blue-400 ring-offset-2' : ''}
+                      `}
+                    >
+                      <div className="text-xs font-semibold text-gray-600 mb-1">
+                        {day.dayName}
                       </div>
-                    )}
-                  </div>
-                ))}
+                      <div className={`text-lg font-bold ${day.isToday ? 'text-blue-600' : day.hasExercise ? 'text-purple-700' : 'text-gray-900'}`}>
+                        {format(day.date, 'd')}
+                      </div>
+                      {day.hasExercise && (
+                        <div className="text-xs text-purple-600 mt-1 font-medium bg-purple-200 px-2 py-1 rounded-full">
+                          {day.exercisesCount} ej.
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
 
-              {/* Lista de ejercicios para días activos */}
-              <div className="space-y-3">
+              {/* Lista de ejercicios organizada por días */}
+              <div className="space-y-4">
+                <h3 className="font-bold text-gray-900 text-lg">Ejercicios por Día</h3>
                 {weekDays.filter(day => day.hasExercise).map((day, dayIndex) => (
-                  <Card key={dayIndex}>
-                    <CardContent className="p-3">
-                      <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-medium">
-                          {day.dayName} {format(day.date, 'd')}
-                        </h4>
-                        <Badge variant="outline" className="text-xs">
-                          {day.exercisesCount} ejercicio{day.exercisesCount !== 1 ? 's' : ''}
-                        </Badge>
+                  <Card key={dayIndex} className="border-l-4 border-l-purple-500">
+                    <CardContent className="p-4">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                          <Calendar className="h-5 w-5 text-purple-600" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-gray-900">
+                            {day.dayName} {format(day.date, 'd')}
+                          </h4>
+                          <p className="text-sm text-gray-500">
+                            {day.exercisesCount} ejercicio{day.exercisesCount !== 1 ? 's' : ''} programado{day.exercisesCount !== 1 ? 's' : ''}
+                          </p>
+                        </div>
                       </div>
                       
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         {day.exercises.map((exercise: any, exerciseIndex: number) => (
-                          <div key={exerciseIndex} className="flex items-center justify-between py-2 border-b border-gray-100 last:border-0">
-                            <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                                <Dumbbell className="h-4 w-4 text-purple-600" />
-                              </div>
-                              <div>
-                                <div className="text-sm font-medium">{exercise.ejercicio?.nombre || 'Ejercicio'}</div>
-                                <div className="text-xs text-gray-500">
-                                  {exercise.series} series × {exercise.repeticiones} reps
-                                </div>
+                          <div key={exerciseIndex} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
+                            <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
+                              <Dumbbell className="h-5 w-5 text-purple-600" />
+                            </div>
+                            <div className="flex-1">
+                              <div className="font-medium text-gray-900">{exercise.ejercicio?.nombre || 'Ejercicio sin nombre'}</div>
+                              <div className="text-sm text-gray-500 mt-1">
+                                <span className="inline-flex items-center gap-1">
+                                  <span className="font-medium">{exercise.series || 3} series</span>
+                                  <span>×</span>
+                                  <span className="font-medium">{exercise.repeticiones || 12} repeticiones</span>
+                                </span>
+                                {exercise.peso && (
+                                  <span className="ml-3 text-purple-600 font-medium">
+                                    {exercise.peso}kg
+                                  </span>
+                                )}
                               </div>
                             </div>
-                            <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
-                              <Play className="h-3 w-3" />
-                            </Button>
                           </div>
                         ))}
                       </div>
                     </CardContent>
                   </Card>
                 ))}
+                
+                {weekDays.filter(day => day.hasExercise).length === 0 && (
+                  <div className="text-center py-8">
+                    <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-3" />
+                    <p className="text-gray-500 text-sm">
+                      No hay ejercicios programados para esta semana
+                    </p>
+                  </div>
+                )}
               </div>
             </div>
           )}
 
-          {/* Tab: Asignaciones */}
-          {currentTab === "assignments" && (
-            <div className="p-4 space-y-4">
-              
-              {activeAssignments.length === 0 ? (
-                <div className="text-center py-8">
-                  <Users className="h-12 w-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-500 text-sm">
-                    No hay usuarios asignados a esta rutina
-                  </p>
-                </div>
-              ) : (
-                activeAssignments.map((assignment: any, index: number) => {
-                  const startDate = new Date(assignment.fechaInicioAsignacion);
-                  const endDate = new Date(assignment.fechaFinAsignacion);
-                  const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-                  const daysPassed = Math.ceil((now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
-                  const progress = Math.max(0, Math.min(100, (daysPassed / totalDays) * 100));
-                  const daysRemaining = Math.max(0, totalDays - daysPassed);
-
-                  return (
-                    <Card key={index}>
-                      <CardContent className="p-4">
-                        <div className="flex items-center gap-3 mb-3">
-                          <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full flex items-center justify-center text-white font-bold text-sm">
-                            {assignment.usuario?.nombre?.[0] || 'U'}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium truncate">
-                              {assignment.usuario?.nombre || 'Usuario'}
-                            </div>
-                            <div className="text-xs text-gray-500">
-                              {format(startDate, 'dd/MM/yyyy')} - {format(endDate, 'dd/MM/yyyy')}
-                            </div>
-                          </div>
-                          <Badge variant="outline" className="text-xs">
-                            {Math.round(progress)}%
-                          </Badge>
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <div className="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
-                            <div 
-                              className="h-full bg-gradient-to-r from-green-500 to-blue-500 rounded-full transition-all duration-300"
-                              style={{ width: `${progress}%` }}
-                            ></div>
-                          </div>
-                          
-                          <div className="flex justify-between text-xs text-gray-500">
-                            <span>Días transcurridos: {Math.max(0, daysPassed)}</span>
-                            <span>Faltan: {daysRemaining} días</span>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })
-              )}
-            </div>
-          )}
         </div>
       </div>
     </div>
