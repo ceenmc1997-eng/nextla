@@ -28,6 +28,7 @@ import {
   MessageCircle,
   ChevronRight
 } from "lucide-react";
+import NutritionStats from "@/components/nutrition-stats";
 import { es } from "date-fns/locale";
 import type { User as UserType } from "../../../shared/schema";
 
