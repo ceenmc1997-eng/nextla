@@ -3436,7 +3436,9 @@ export default function TrainerNutrition() {
               credentials: "include",
               body: JSON.stringify({
                 usuarioId,
-                dietaId: selectedDiet.id
+                dietaId: selectedDiet.id,
+                fechaInicio: fechaInicio,
+                fechaFin: fechaFin
               })
             });
             
@@ -6233,7 +6235,12 @@ ESTILO DE VIDA:
                       method: "POST",
                       headers: { "Content-Type": "application/json" },
                       credentials: "include",
-                      body: JSON.stringify({ usuarioId, dietaId: selectedDiet?.id })
+                      body: JSON.stringify({ 
+                        usuarioId, 
+                        dietaId: selectedDiet?.id,
+                        fechaInicio: fechaInicio,
+                        fechaFin: fechaFin
+                      })
                     })
                   );
                   await Promise.all(promises);
