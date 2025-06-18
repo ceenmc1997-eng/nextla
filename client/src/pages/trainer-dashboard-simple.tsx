@@ -144,7 +144,15 @@ export default function TrainerDashboardSimple() {
 
   // Calcular datos reales solo con información activa
   const clientesActivos = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario' && u.registroCompleto) : [];
-  const clientesPendientes = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario' && !u.registroCompleto) : [];
+  
+  // Calcular nuevos clientes de las últimas 24 horas
+  const ahora = new Date();
+  const hace24Horas = new Date(ahora.getTime() - 24 * 60 * 60 * 1000);
+  const clientesUltimas24h = Array.isArray(usuarios) ? usuarios.filter((u: any) => {
+    if (u.rol !== 'usuario' || !u.createdAt) return false;
+    const fechaRegistro = new Date(u.createdAt);
+    return fechaRegistro >= hace24Horas;
+  }) : [];
   
   // Las asignaciones ya vienen filtradas como activas desde el backend
   const rutinasActivasAsignadas = Array.isArray(rutinasAsignadas) ? rutinasAsignadas : [];
@@ -162,7 +170,7 @@ export default function TrainerDashboardSimple() {
         dietasCreadas: Array.isArray(dietas) ? dietas.length : 0,
         ejerciciosTotal: Array.isArray(ejercicios) ? ejercicios.length : 0,
         clientesActivos: clientesActivos.length,
-        clientesPendientes: clientesPendientes.length,
+        clientesPendientes: clientesUltimas24h.length,
         rutinasAsignadas: rutinasActivasAsignadas.length,
         dietasAsignadas: dietasActivasAsignadas.length,
         categoriasTotal: categoriasUnicas > 0 ? categoriasUnicas : (Array.isArray(categorias) ? categorias.length : 0)
@@ -170,7 +178,7 @@ export default function TrainerDashboardSimple() {
     } catch (error) {
       console.error("Error updating real-time stats:", error);
     }
-  }, [usuarios, rutinas, ejercicios, categorias, dietas, rutinasAsignadas, dietasAsignadas, clientesActivos.length, rutinasActivasAsignadas.length, dietasActivasAsignadas.length]);
+  }, [usuarios, rutinas, ejercicios, categorias, dietas, rutinasAsignadas, dietasAsignadas, clientesActivos.length, clientesUltimas24h.length, rutinasActivasAsignadas.length, dietasActivasAsignadas.length]);
 
   // Efecto para manejar mensajes del WebSocket
   useEffect(() => {
@@ -235,6 +243,7 @@ export default function TrainerDashboardSimple() {
                     <div>
                       <p className="text-sm opacity-90">Nuevos Clientes</p>
                       <p className="text-xl font-bold">{realTimeStats.clientesPendientes}</p>
+                      <p className="text-xs opacity-75">últimas 24h</p>
                     </div>
                   </div>
                 </div>
