@@ -1903,6 +1903,32 @@ export default function TrainerRoutines() {
     }
   };
 
+  // Funciones de mapeo para valores del formulario
+  const mapObjetivoToFormValue = (objetivo: string) => {
+    const objetivoMap: { [key: string]: string } = {
+      'fuerza': 'fuerza',
+      'hipertrofia': 'hipertrofia', 
+      'resistencia': 'resistencia',
+      'perdida_peso': 'perdida_peso',
+      'general': 'general',
+      'tonificacion': 'general', // Mapear tonificación a general
+      'definicion': 'perdida_peso' // Mapear definición a pérdida de peso
+    };
+    return objetivoMap[objetivo] || 'general';
+  };
+
+  const mapNivelToFormValue = (nivel: string) => {
+    const nivelMap: { [key: string]: string } = {
+      'principiante': 'principiante',
+      'intermedio': 'intermedio',
+      'avanzado': 'avanzado',
+      'beginner': 'principiante',
+      'intermediate': 'intermedio',
+      'advanced': 'avanzado'
+    };
+    return nivelMap[nivel] || 'principiante';
+  };
+
   // Función para generar plan completo según duración (igual que en dietas)
   const generarPlanCompletoEjercicios = (ejerciciosBase: RoutineExercise[], duracion: number) => {
     console.log("Generando plan completo de ejercicios para", duracion, "días");
@@ -2810,18 +2836,25 @@ export default function TrainerRoutines() {
                               variant="outline"
                               size="sm"
                               onClick={() => {
+                                console.log("=== EDITANDO RUTINA ===", rutina);
                                 setEditingRoutine(rutina);
-                                rutinaForm.reset({
-                                  nombre: rutina.nombre,
+                                
+                                // Mapear correctamente los valores del formulario
+                                const formData = {
+                                  nombre: rutina.nombre || "",
                                   descripcion: rutina.descripcion || "",
-                                  objetivo: rutina.objetivo as any,
-                                  nivelDificultad: rutina.nivelDificultad as any,
+                                  objetivo: mapObjetivoToFormValue(rutina.objetivo),
+                                  nivelDificultad: mapNivelToFormValue(rutina.nivelDificultad),
                                   duracionDias: (rutina.duracionDias === 15 || rutina.duracionDias === 30) ? rutina.duracionDias : 15,
-                                  diasPorSemana: rutina.diasPorSemana,
-                                  tiempoEstimado: rutina.tiempoEstimado,
-                                  equipoNecesario: rutina.equipoNecesario || [],
+                                  diasPorSemana: rutina.diasPorSemana || 3,
+                                  tiempoEstimado: rutina.tiempoEstimado || 45,
+                                  equipoNecesario: Array.isArray(rutina.equipoNecesario) ? rutina.equipoNecesario : [],
                                   notasAdicionales: rutina.notasAdicionales || ""
-                                });
+                                };
+                                
+                                console.log("Datos del formulario mapeados:", formData);
+                                rutinaForm.reset(formData);
+                                
                                 if (rutina.ejercicios) {
                                   // Convertir ejercicios del plan completo (días 1-30) al formato semanal (días 1-7)
                                   const ejerciciosSemanales = rutina.ejercicios
