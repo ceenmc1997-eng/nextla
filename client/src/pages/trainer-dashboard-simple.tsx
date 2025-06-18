@@ -248,7 +248,7 @@ export default function TrainerDashboardSimple() {
                     <p className="text-2xl font-bold text-purple-600">{realTimeStats.ejerciciosTotal}</p>
                     <p className="text-xs text-purple-600 flex items-center mt-1">
                       <Activity className="w-3 h-3 mr-1" />
-                      {realTimeStats.categoriasTotal} categorías
+                      en {realTimeStats.categoriasTotal} categorías
                     </p>
                   </div>
                   <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
@@ -478,31 +478,33 @@ export default function TrainerDashboardSimple() {
                   </div>
                   <div className="text-center p-2 bg-purple-50 rounded-lg border border-purple-200">
                     <p className="text-xl font-bold text-purple-600">{realTimeStats.categoriasTotal}</p>
-                    <p className="text-xs text-gray-500">Categorías</p>
+                    <p className="text-xs text-gray-500">Categorías Activas</p>
                   </div>
                   <div className="text-center p-2 bg-purple-50 rounded-lg border border-purple-200">
                     <p className="text-xl font-bold text-purple-600">
-                      {realTimeStats.categoriasTotal > 0 ? 
+                      {realTimeStats.categoriasTotal > 0 && realTimeStats.ejerciciosTotal > 0 ? 
                         Math.round(realTimeStats.ejerciciosTotal / realTimeStats.categoriasTotal) : 0}
                     </p>
-                    <p className="text-xs text-gray-500">Promedio/Cat.</p>
+                    <p className="text-xs text-gray-500">Ejercicios/Cat.</p>
                   </div>
                 </div>
                 
                 <div className="mt-3 pt-3 border-t border-gray-100">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Diversidad de contenido</span>
+                    <span className="text-gray-600">Cobertura por categoría</span>
                     <div className="flex items-center">
                       <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
                         <div 
                           className="bg-purple-600 h-2 rounded-full" 
                           style={{ 
-                            width: `${Math.min(100, (realTimeStats.ejerciciosTotal / 50) * 100)}%` 
+                            width: `${realTimeStats.categoriasTotal > 0 && realTimeStats.ejerciciosTotal > 0 ? 
+                              Math.min(100, (realTimeStats.ejerciciosTotal / realTimeStats.categoriasTotal / 10) * 100) : 0}%` 
                           }}
                         ></div>
                       </div>
                       <span className="text-purple-600 font-medium">
-                        {Math.min(100, Math.round((realTimeStats.ejerciciosTotal / 50) * 100))}%
+                        {realTimeStats.categoriasTotal > 0 && realTimeStats.ejerciciosTotal > 0 ? 
+                          Math.min(100, Math.round((realTimeStats.ejerciciosTotal / realTimeStats.categoriasTotal / 10) * 100)) : 0}%
                       </span>
                     </div>
                   </div>
