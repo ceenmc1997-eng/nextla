@@ -28,6 +28,9 @@ export interface IStorage {
   getDieta(id: number): Promise<Dieta | undefined>;
   createDieta(dieta: InsertDieta): Promise<Dieta>;
   getDietasUsuario(usuarioId: number): Promise<any[]>;
+  getDietaAsignadaActiva(usuarioId: number, dietaId: number): Promise<any | null>;
+  getDietasAsignadasUsuario(usuarioId: number): Promise<any[]>;
+  getDietasAsignaciones(): Promise<any[]>;
   asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
 
   // Dietas completadas
@@ -1778,6 +1781,18 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(dietas, eq(dietaAsignada.dietaId, dietas.id));
     
     return asignaciones;
+  }
+
+  async getDietaAsignadaActiva(usuarioId: number, dietaId: number): Promise<any | null> {
+    const [asignacion] = await db
+      .select()
+      .from(dietaAsignada)
+      .where(and(
+        eq(dietaAsignada.usuarioId, usuarioId),
+        eq(dietaAsignada.dietaId, dietaId),
+        eq(dietaAsignada.activa, true)
+      ));
+    return asignacion || null;
   }
 
   // Placeholder methods for other interfaces - will use memory storage for now
