@@ -169,22 +169,23 @@ function ProfessionalRoutineAssignmentModal({
   const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'beginner' | 'advanced'>('all');
   const [showFilters, setShowFilters] = useState(false);
   
-  // Estados para las fechas de asignación
-  const [fechaInicio, setFechaInicio] = useState(() => new Date().toISOString().split('T')[0]);
-  const [fechaFin, setFechaFin] = useState(() => {
+  // Estados para las fechas de asignación (calculadas automáticamente)
+  const [fechaInicio] = useState(() => new Date().toISOString().split('T')[0]);
+  const [fechaFin] = useState(() => {
     const start = new Date();
     const end = new Date(start);
-    end.setDate(start.getDate() + 15 - 1); // Default 15 días, restar 1 para incluir día de inicio
+    end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15));
     return end.toISOString().split('T')[0];
   });
   const { toast } = useToast();
 
-  // Efecto para actualizar fechas cuando cambia la rutina seleccionada
-  useEffect(() => {
-    if (selectedRoutine) {
-      updateAssignmentDates();
-    }
-  }, [selectedRoutine?.id, selectedRoutine?.duracionDias]);
+  // Calcular fechas automáticamente basándose en la duración de la rutina
+  const calcularFechaFin = () => {
+    const start = new Date();
+    const end = new Date(start);
+    end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15));
+    return end.toISOString().split('T')[0];
+  };
 
   // Función para actualizar fechas de asignaciones automáticamente cuando cambia la duración de la rutina
   const updateRoutineAssignmentDates = async (rutinaId: number, newDuracionDias: number) => {
@@ -268,41 +269,25 @@ function ProfessionalRoutineAssignmentModal({
      u.email.toLowerCase().includes(searchTerm.toLowerCase()))
   );
 
-  // Update end date when start date or routine changes
-  const updateAssignmentDates = (startDate?: string) => {
-    const startDateToUse = startDate || fechaInicio;
-    const start = new Date(startDateToUse);
-    const end = new Date(start);
-    end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15) - 1); // Restar 1 para incluir día de inicio
-    setFechaFin(end.toISOString().split('T')[0]);
-  };
+
 
   const handleAssign = async () => {
     if (selectedUsers.length === 0) {
       toast({
-        title: "⚠️ Selección requerida",
+        title: "Selección requerida",
         description: "Por favor selecciona al menos un usuario",
         variant: "destructive"
       });
       return;
     }
 
-    // Validar fechas
-    const startDate = new Date(fechaInicio);
-    const endDate = new Date(fechaFin);
-    
-    if (endDate <= startDate) {
-      toast({
-        title: "⚠️ Error en fechas",
-        description: "La fecha de fin debe ser posterior a la fecha de inicio",
-        variant: "destructive"
-      });
-      return;
-    }
+    // Calcular fechas automáticamente
+    const fechaInicioAuto = new Date().toISOString().split('T')[0];
+    const fechaFinAuto = calcularFechaFin();
 
     setIsProcessing(true);
     try {
-      await onAssign(selectedUsers, fechaInicio, fechaFin);
+      await onAssign(selectedUsers, fechaInicioAuto, fechaFinAuto);
     } finally {
       setIsProcessing(false);
     }

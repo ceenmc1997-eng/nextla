@@ -1853,11 +1853,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Rutina no encontrada" });
       }
 
-      // Use provided dates or calculate automatically
+      // Calcular fechas automáticamente basándose en la duración de la rutina
       const startDate = fechaInicio ? new Date(fechaInicio) : new Date();
       const endDate = fechaFin ? new Date(fechaFin) : (() => {
         const calculatedEndDate = new Date(startDate);
-        calculatedEndDate.setDate(startDate.getDate() + (rutina.duracionDias || 15) - 1);
+        calculatedEndDate.setDate(startDate.getDate() + (rutina.duracionDias || 15));
         return calculatedEndDate;
       })();
 
