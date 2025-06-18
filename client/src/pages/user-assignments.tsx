@@ -272,28 +272,49 @@ export default function UserAssignments() {
   const renderDayView = () => {
     const day = calendarDays[0];
     return (
-      <Card className="bg-white border-0 shadow-lg">
-        <CardContent className="p-4">
-          <div className="text-center mb-4">
-            <h3 className="text-xl font-bold text-slate-800 mb-1">
-              {format(day.date, "EEEE", { locale: es })}
-            </h3>
-            <p className="text-base text-slate-600">
-              {format(day.date, "d 'de' MMMM", { locale: es })}
-            </p>
+      <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
+        <CardContent className="p-0">
+          {/* Professional Header */}
+          <div className="bg-gradient-to-r from-slate-50 to-blue-50 px-6 py-5 border-b border-slate-100">
+            <div className="text-center">
+              <h3 className="text-2xl font-bold text-slate-900 mb-1 capitalize">
+                {format(day.date, "EEEE", { locale: es })}
+              </h3>
+              <p className="text-sm text-slate-600 font-medium">
+                {format(day.date, "d 'de' MMMM, yyyy", { locale: es })}
+              </p>
+              {isToday(day.date) && (
+                <Badge className="mt-2 bg-blue-100 text-blue-700 border-blue-200">
+                  Hoy
+                </Badge>
+              )}
+            </div>
           </div>
 
-          <div className="space-y-3">
+          <div className="p-6 space-y-4">
             {day.hasRoutine && (
-              <Card className="border-blue-200 bg-blue-50 cursor-pointer hover:bg-blue-100 transition-colors" onClick={() => handleDayClick(day)}>
-                <CardContent className="p-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Dumbbell className="w-5 h-5 text-white" />
+              <Card className="border-0 bg-gradient-to-r from-blue-50 to-cyan-50 cursor-pointer hover:from-blue-100 hover:to-cyan-100 transition-all duration-300 shadow-md hover:shadow-lg" onClick={() => handleDayClick(day)}>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
+                      <Dumbbell className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-blue-800 text-sm">Rutina de Ejercicio</h4>
-                      <p className="text-xs text-blue-600 truncate">{day.routineData?.nombre}</p>
+                      <h4 className="font-bold text-slate-900 text-base mb-1">Rutina de Ejercicio</h4>
+                      <p className="text-sm text-slate-600 truncate mb-2">{day.routineData?.nombre}</p>
+                      <div className="flex items-center gap-4 text-xs">
+                        <div className="flex items-center gap-1 text-blue-600">
+                          <Timer className="w-3 h-3" />
+                          <span className="font-medium">{day.routineData?.duracion || '45'} min</span>
+                        </div>
+                        <div className="flex items-center gap-1 text-blue-600">
+                          <Target className="w-3 h-3" />
+                          <span className="font-medium">{day.routineData?.nivel || 'Intermedio'}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-blue-500">
+                      <PlayCircle className="w-6 h-6" />
                     </div>
                   </div>
                 </CardContent>
@@ -301,15 +322,28 @@ export default function UserAssignments() {
             )}
 
             {day.hasDiet && (
-              <Card className="border-green-200 bg-green-50 cursor-pointer hover:bg-green-100 transition-colors" onClick={() => handleDayClick(day)}>
-                <CardContent className="p-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <Apple className="w-5 h-5 text-white" />
+              <Card className="border-0 bg-gradient-to-r from-emerald-50 to-green-50 cursor-pointer hover:from-emerald-100 hover:to-green-100 transition-all duration-300 shadow-md hover:shadow-lg" onClick={() => handleDayClick(day)}>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
+                      <Apple className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-semibold text-green-800 text-sm">Plan Nutricional</h4>
-                      <p className="text-xs text-green-600 truncate">{day.dietData?.dieta?.nombre || 'Plan personalizado'}</p>
+                      <h4 className="font-bold text-slate-900 text-base mb-1">Plan Nutricional</h4>
+                      <p className="text-sm text-slate-600 truncate mb-2">{day.dietData?.dieta?.nombre || 'Plan personalizado'}</p>
+                      <div className="flex items-center gap-4 text-xs">
+                        <div className="flex items-center gap-1 text-emerald-600">
+                          <Flame className="w-3 h-3" />
+                          <span className="font-medium">{day.dietData?.dieta?.caloriasObjetivo || 2000} kcal</span>
+                        </div>
+                        <div className="flex items-center gap-1 text-emerald-600">
+                          <Activity className="w-3 h-3" />
+                          <span className="font-medium">{day.dietData?.dieta?.tipo || 'Equilibrada'}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="text-emerald-500">
+                      <CheckCircle2 className="w-6 h-6" />
                     </div>
                   </div>
                 </CardContent>
@@ -317,10 +351,12 @@ export default function UserAssignments() {
             )}
 
             {!day.hasRoutine && !day.hasDiet && (
-              <div className="text-center py-8 text-slate-500">
-                <CalendarDays className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p className="text-base font-medium">Sin asignaciones</p>
-                <p className="text-xs">No tienes rutinas o dietas programadas para hoy</p>
+              <div className="text-center py-12">
+                <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <CalendarDays className="w-10 h-10 text-slate-400" />
+                </div>
+                <h4 className="text-lg font-semibold text-slate-700 mb-2">Sin asignaciones</h4>
+                <p className="text-sm text-slate-500 max-w-xs mx-auto">No tienes rutinas o dietas programadas para este día</p>
               </div>
             )}
           </div>
@@ -331,56 +367,70 @@ export default function UserAssignments() {
 
   const renderWeekView = () => {
     return (
-      <Card className="bg-white border-0 shadow-lg">
-        <CardContent className="p-3">
-          {/* Encabezados de días */}
-          <div className="grid grid-cols-7 gap-1 mb-3">
-            {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => (
-              <div key={day} className={`text-center py-2 font-semibold text-xs ${
-                index >= 5 ? 'text-orange-600' : 'text-slate-700'
-              }`}>
-                {day}
-              </div>
-            ))}
+      <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
+        <CardContent className="p-0">
+          {/* Professional Week Header */}
+          <div className="bg-gradient-to-r from-slate-50 to-blue-50 px-4 py-3 border-b border-slate-100">
+            <div className="grid grid-cols-7 gap-1">
+              {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => (
+                <div key={day} className={`text-center py-2 font-bold text-xs uppercase tracking-wide ${
+                  index >= 5 ? 'text-orange-600' : 'text-slate-700'
+                }`}>
+                  {day}
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Días de la semana */}
-          <div className="grid grid-cols-7 gap-1">
-            {calendarDays.map((day, index) => {
-              const dayIsToday = isToday(day.date);
-              const hasAssignments = day.hasRoutine || day.hasDiet;
+          {/* Enhanced Week Grid */}
+          <div className="p-3">
+            <div className="grid grid-cols-7 gap-2">
+              {calendarDays.map((day, index) => {
+                const dayIsToday = isToday(day.date);
+                const hasAssignments = day.hasRoutine || day.hasDiet;
 
-              return (
-                <div
-                  key={index}
-                  onClick={() => handleDayClick(day)}
-                  className={`
-                    min-h-[90px] p-2 rounded-lg border transition-all duration-200
-                    ${dayIsToday ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-slate-50'}
-                    ${hasAssignments ? 'cursor-pointer hover:shadow-md hover:border-blue-400' : 'cursor-default'}
-                  `}
-                >
-                  <div className={`text-sm font-bold mb-1 ${dayIsToday ? 'text-blue-700' : 'text-slate-800'}`}>
-                    {format(day.date, 'd')}
-                  </div>
+                return (
+                  <div
+                    key={index}
+                    onClick={() => hasAssignments && handleDayClick(day)}
+                    className={`
+                      min-h-[100px] p-3 rounded-xl border-2 transition-all duration-300 relative
+                      ${dayIsToday 
+                        ? 'border-blue-500 bg-gradient-to-br from-blue-50 to-blue-100 shadow-md' 
+                        : hasAssignments 
+                          ? 'border-slate-200 bg-white hover:shadow-lg hover:border-blue-300 cursor-pointer' 
+                          : 'border-slate-100 bg-slate-50'
+                      }
+                    `}
+                  >
+                    <div className={`text-sm font-bold mb-2 ${
+                      dayIsToday ? 'text-blue-700' : 'text-slate-900'
+                    }`}>
+                      {format(day.date, 'd')}
+                    </div>
 
-                  <div className="space-y-1">
-                    {day.hasRoutine && (
-                      <div className="flex items-center justify-center text-[10px] bg-blue-500 text-white px-1 py-0.5 rounded-full">
-                        <Dumbbell className="w-2 h-2 mr-1" />
-                        <span className="hidden xs:inline">Rutina</span>
-                      </div>
-                    )}
-                    {day.hasDiet && (
-                      <div className="flex items-center justify-center text-[10px] bg-green-500 text-white px-1 py-0.5 rounded-full">
-                        <Apple className="w-2 h-2 mr-1" />
-                        <span className="hidden xs:inline">Dieta</span>
-                      </div>
+                    <div className="space-y-1.5">
+                      {day.hasRoutine && (
+                        <div className="flex items-center justify-center text-[10px] bg-gradient-to-r from-blue-500 to-blue-600 text-white px-2 py-1 rounded-full shadow-sm">
+                          <Dumbbell className="w-2.5 h-2.5 mr-1" />
+                          <span className="font-medium">Rutina</span>
+                        </div>
+                      )}
+                      {day.hasDiet && (
+                        <div className="flex items-center justify-center text-[10px] bg-gradient-to-r from-emerald-500 to-green-600 text-white px-2 py-1 rounded-full shadow-sm">
+                          <Apple className="w-2.5 h-2.5 mr-1" />
+                          <span className="font-medium">Dieta</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {dayIsToday && (
+                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full shadow-md"></div>
                     )}
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -389,57 +439,69 @@ export default function UserAssignments() {
 
   const renderMonthView = () => {
     return (
-      <Card className="bg-white border-0 shadow-lg">
-        <CardContent className="p-3">
-          {/* Encabezados de días */}
-          <div className="grid grid-cols-7 gap-0.5 mb-2 bg-gradient-to-r from-slate-50 to-blue-50 rounded-lg p-2">
-            {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => (
-              <div key={day} className={`text-center py-1 font-semibold text-xs ${
-                index >= 5 ? 'text-orange-600' : 'text-slate-700'
-              }`}>
-                {day}
-              </div>
-            ))}
+      <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
+        <CardContent className="p-0">
+          {/* Professional Month Header */}
+          <div className="bg-gradient-to-r from-slate-50 to-blue-50 px-4 py-3 border-b border-slate-100">
+            <div className="grid grid-cols-7 gap-1">
+              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => (
+                <div key={day} className={`text-center py-2 font-bold text-xs uppercase tracking-wider ${
+                  index >= 5 ? 'text-orange-600' : 'text-slate-700'
+                }`}>
+                  {day}
+                </div>
+              ))}
+            </div>
           </div>
 
-          {/* Grid del calendario */}
-          <div className="grid grid-cols-7 gap-0.5">
-            {calendarDays.map((day, index) => {
-              const dayIsToday = isToday(day.date);
-              const isCurrentMonth = isSameMonth(day.date, currentDate);
-              const hasAssignments = day.hasRoutine || day.hasDiet;
+          {/* Enhanced Month Grid */}
+          <div className="p-3">
+            <div className="grid grid-cols-7 gap-1.5">
+              {calendarDays.map((day, index) => {
+                const dayIsToday = isToday(day.date);
+                const isCurrentMonth = isSameMonth(day.date, currentDate);
+                const hasAssignments = day.hasRoutine || day.hasDiet;
 
-              return (
-                <div
-                  key={index}
-                  onClick={() => handleDayClick(day)}
-                  className={`
-                    aspect-square p-1 rounded-md border text-center relative transition-all duration-200 min-h-[40px] flex flex-col justify-between
-                    ${dayIsToday ? 'bg-blue-100 border-blue-400 shadow-sm' : 
-                      isCurrentMonth ? 'bg-white border-slate-200' : 'bg-slate-50 border-slate-100'}
-                    ${hasAssignments ? 'cursor-pointer hover:shadow-md hover:border-blue-400' : 'cursor-default'}
-                    ${!isCurrentMonth ? 'opacity-40' : ''}
-                  `}
-                >
-                  <div className={`text-xs font-semibold ${
-                    dayIsToday ? 'text-blue-700' : 
-                    isCurrentMonth ? 'text-slate-800' : 'text-slate-500'
-                  }`}>
-                    {format(day.date, 'd')}
-                  </div>
+                return (
+                  <div
+                    key={index}
+                    onClick={() => hasAssignments && handleDayClick(day)}
+                    className={`
+                      aspect-square p-2 rounded-xl border-2 text-center relative transition-all duration-300 min-h-[45px] flex flex-col justify-between group
+                      ${dayIsToday 
+                        ? 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-500 shadow-md' 
+                        : isCurrentMonth 
+                          ? hasAssignments 
+                            ? 'bg-white border-slate-200 hover:shadow-lg hover:border-blue-300 cursor-pointer' 
+                            : 'bg-white border-slate-100'
+                          : 'bg-slate-50 border-slate-100 opacity-40'
+                      }
+                    `}
+                  >
+                    <div className={`text-xs font-bold ${
+                      dayIsToday ? 'text-blue-700' : 
+                      isCurrentMonth ? 'text-slate-900' : 'text-slate-500'
+                    }`}>
+                      {format(day.date, 'd')}
+                    </div>
 
-                  {/* Indicadores de asignaciones */}
-                  <div className="flex justify-center gap-0.5 mt-auto">
-                    {day.hasRoutine && (
-                      <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                    )}
-                    {day.hasDiet && (
-                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+                    {/* Enhanced Assignment Indicators */}
+                    <div className="flex justify-center gap-1 mt-auto">
+                      {day.hasRoutine && (
+                        <div className="w-2 h-2 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
+                      )}
+                      {day.hasDiet && (
+                        <div className="w-2 h-2 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
+                      )}
+                    </div>
+
+                    {dayIsToday && (
+                      <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-blue-500 rounded-full shadow-md"></div>
                     )}
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -453,54 +515,73 @@ export default function UserAssignments() {
       <main className="pb-20">
         {/* Header Section */}
         <section className="px-4 py-6">
-          <div className="bg-gradient-to-br from-purple-600 via-indigo-700 to-blue-800 rounded-3xl p-6 text-white relative overflow-hidden shadow-2xl border border-white/10">
+          <div className="bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 rounded-3xl p-6 text-white relative overflow-hidden shadow-2xl">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/20 to-transparent"></div>
             <div className="relative z-10">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center">
-                  <CalendarDays className="w-6 h-6" />
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold">Mis Asignaciones</h1>
-                  <p className="text-blue-100/90 text-sm">Calendario de rutinas y dietas</p>
+              <div className="flex items-start justify-between mb-6">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
+                    <CalendarDays className="w-7 h-7 text-white" />
+                  </div>
+                  <div>
+                    <h1 className="text-2xl font-bold tracking-tight">Mis Asignaciones</h1>
+                    <p className="text-white/70 text-sm font-medium">Calendario de rutinas y dietas</p>
+                  </div>
                 </div>
               </div>
 
-              {/* Stats */}
+              {/* Professional Stats Grid */}
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-2">
-                    <Dumbbell className="w-5 h-5 text-white" />
+                <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:bg-white/10 transition-all duration-300">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <Dumbbell className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold text-white">{activeRoutines}</div>
+                      <div className="text-xs text-white/60 uppercase tracking-wide font-semibold">Rutinas</div>
+                    </div>
                   </div>
-                  <div className="text-lg font-bold">{activeRoutines}</div>
-                  <div className="text-xs text-blue-100">Rutinas Activas</div>
+                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full w-3/4"></div>
+                  </div>
                 </div>
 
-                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10">
-                  <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center mx-auto mb-2">
-                    <Apple className="w-5 h-5 text-white" />
+                <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:bg-white/10 transition-all duration-300">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <Apple className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <div className="text-2xl font-bold text-white">{activeDiets}</div>
+                      <div className="text-xs text-white/60 uppercase tracking-wide font-semibold">Dietas</div>
+                    </div>
                   </div>
-                  <div className="text-lg font-bold">{activeDiets}</div>
-                  <div className="text-xs text-blue-100">Dietas Activas</div>
+                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-emerald-400 to-green-400 rounded-full w-4/5"></div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Elementos decorativos */}
-            <div className="absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-3xl"></div>
-            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-gradient-to-tr from-purple-500/20 to-transparent rounded-full blur-2xl"></div>
+            {/* Enhanced decorative elements */}
+            <div className="absolute -top-24 -right-24 w-48 h-48 bg-gradient-to-br from-blue-500/30 to-transparent rounded-full blur-3xl"></div>
+            <div className="absolute -bottom-16 -left-16 w-40 h-40 bg-gradient-to-tr from-purple-500/30 to-transparent rounded-full blur-3xl"></div>
+            <div className="absolute top-20 right-10 w-24 h-24 bg-gradient-to-br from-cyan-400/20 to-transparent rounded-full blur-2xl"></div>
+            <div className="absolute bottom-16 left-16 w-20 h-20 bg-gradient-to-br from-emerald-400/20 to-transparent rounded-full blur-2xl"></div>
           </div>
         </section>
 
         {/* Navigation Controls */}
-        <section className="px-4 py-2">
-          {/* Navigation Header */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-1">
+        <section className="px-4 py-4">
+          {/* Professional Navigation Header */}
+          <div className="bg-white rounded-2xl shadow-lg border border-slate-100 p-4 mb-4">
+            <div className="flex items-center justify-between mb-4">
               <Button 
-                variant="outline" 
+                variant="ghost" 
                 size="sm" 
                 onClick={() => navigateCalendar('prev')}
-                className="p-2 h-8"
+                className="h-10 w-10 p-0 rounded-xl hover:bg-slate-100 disabled:opacity-30 transition-all duration-200"
                 disabled={(() => {
                   const { minDate } = getNavigationLimits();
                   if (viewMode === 'month') {
@@ -512,16 +593,23 @@ export default function UserAssignments() {
                   }
                 })()}
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-5 h-5 text-slate-600" />
               </Button>
-              <h3 className="text-base font-bold text-slate-800 min-w-[180px] text-center px-2">
-                {getViewTitle()}
-              </h3>
+              
+              <div className="text-center">
+                <h3 className="text-lg font-bold text-slate-900 tracking-tight">
+                  {getViewTitle()}
+                </h3>
+                <p className="text-xs text-slate-500 font-medium mt-1">
+                  {viewMode === 'day' ? 'Vista diaria' : viewMode === 'week' ? 'Vista semanal' : 'Vista mensual'}
+                </p>
+              </div>
+              
               <Button 
-                variant="outline" 
+                variant="ghost" 
                 size="sm" 
                 onClick={() => navigateCalendar('next')}
-                className="p-2 h-8"
+                className="h-10 w-10 p-0 rounded-xl hover:bg-slate-100 disabled:opacity-30 transition-all duration-200"
                 disabled={(() => {
                   const { maxDate } = getNavigationLimits();
                   if (viewMode === 'month') {
@@ -533,41 +621,53 @@ export default function UserAssignments() {
                   }
                 })()}
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-5 h-5 text-slate-600" />
               </Button>
             </div>
-          </div>
 
-          {/* View Mode Selector */}
-          <div className="flex justify-center mb-3">
-            <div className="flex gap-1 bg-white rounded-lg p-1 border border-slate-200 shadow-sm">
-              <Button
-                variant={viewMode === 'day' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('day')}
-                className="text-xs px-2 h-7"
-              >
-                <List className="w-3 h-3 mr-1" />
-                Día
-              </Button>
-              <Button
-                variant={viewMode === 'week' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('week')}
-                className="text-xs px-2 h-7"
-              >
-                <Grid3X3 className="w-3 h-3 mr-1" />
-                Semana
-              </Button>
-              <Button
-                variant={viewMode === 'month' ? 'default' : 'ghost'}
-                size="sm"
-                onClick={() => setViewMode('month')}
-                className="text-xs px-2 h-7"
-              >
-                <CalendarIcon className="w-3 h-3 mr-1" />
-                Mes
-              </Button>
+            {/* Enhanced View Mode Selector */}
+            <div className="flex justify-center">
+              <div className="flex bg-slate-50 rounded-xl p-1 border border-slate-200">
+                <Button
+                  variant={viewMode === 'day' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('day')}
+                  className={`px-4 h-8 rounded-lg text-xs font-medium transition-all duration-200 ${
+                    viewMode === 'day' 
+                      ? 'bg-white shadow-sm text-slate-900 border border-slate-200' 
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                  }`}
+                >
+                  <List className="w-3 h-3 mr-2" />
+                  Día
+                </Button>
+                <Button
+                  variant={viewMode === 'week' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('week')}
+                  className={`px-4 h-8 rounded-lg text-xs font-medium transition-all duration-200 ${
+                    viewMode === 'week' 
+                      ? 'bg-white shadow-sm text-slate-900 border border-slate-200' 
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                  }`}
+                >
+                  <Grid3X3 className="w-3 h-3 mr-2" />
+                  Semana
+                </Button>
+                <Button
+                  variant={viewMode === 'month' ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => setViewMode('month')}
+                  className={`px-4 h-8 rounded-lg text-xs font-medium transition-all duration-200 ${
+                    viewMode === 'month' 
+                      ? 'bg-white shadow-sm text-slate-900 border border-slate-200' 
+                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                  }`}
+                >
+                  <CalendarIcon className="w-3 h-3 mr-2" />
+                  Mes
+                </Button>
+              </div>
             </div>
           </div>
         </section>
@@ -579,43 +679,56 @@ export default function UserAssignments() {
           {viewMode === 'month' && renderMonthView()}
         </section>
 
-        {/* Assignment Period Info */}
-        <section className="px-4 py-2">
-          <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200 shadow-sm">
-            <CardContent className="p-3">
-              <div className="flex items-center gap-2 mb-2">
-                <Clock className="w-4 h-4 text-blue-600" />
-                <h4 className="text-xs font-semibold text-blue-800">Período de Visualización</h4>
+        {/* Professional Assignment Period Info */}
+        <section className="px-4 py-3">
+          <Card className="bg-gradient-to-r from-blue-50 via-indigo-50 to-purple-50 border-0 shadow-lg rounded-2xl overflow-hidden">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+                  <Clock className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">Período de Visualización</h4>
+                  <p className="text-xs text-slate-600">Rango de fechas disponibles</p>
+                </div>
               </div>
-              <p className="text-xs text-blue-700">
-                {(() => {
-                  const { maxDate } = getNavigationLimits();
-                  const today = new Date();
-                  const daysDiff = Math.ceil((maxDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                  return `Mostrando hasta ${format(maxDate, "d 'de' MMMM, yyyy", { locale: es })} (${daysDiff} días desde hoy)`;
-                })()}
-              </p>
+              <div className="bg-white/60 backdrop-blur-sm rounded-xl p-3 border border-white/50">
+                <p className="text-xs text-slate-700 font-medium">
+                  {(() => {
+                    const { maxDate } = getNavigationLimits();
+                    const today = new Date();
+                    const daysDiff = Math.ceil((maxDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                    return `Mostrando hasta ${format(maxDate, "d 'de' MMMM, yyyy", { locale: es })} (${daysDiff} días desde hoy)`;
+                  })()}
+                </p>
+              </div>
             </CardContent>
           </Card>
         </section>
 
-        {/* Legend */}
+        {/* Professional Legend */}
         <section className="px-4 py-3">
-          <Card className="bg-white border-0 shadow-lg">
-            <CardContent className="p-3">
-              <h4 className="text-xs font-semibold text-slate-800 mb-2">Leyenda</h4>
-              <div className="flex items-center justify-center gap-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
-                    <Dumbbell className="w-3 h-3 text-white"/>
+          <Card className="bg-white border-0 shadow-lg rounded-2xl">
+            <CardContent className="p-4">
+              <h4 className="text-sm font-bold text-slate-900 mb-4 text-center">Leyenda</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl border border-blue-100">
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center shadow-md">
+                    <Dumbbell className="w-4 h-4 text-white"/>
                   </div>
-                  <span className="text-xs text-slate-600">Rutina de ejercicio</span>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">Rutinas</div>
+                    <div className="text-[10px] text-slate-600">Ejercicio</div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
-                   <Apple className="w-3 h-3 text-white"/>
+                <div className="flex items-center gap-3 p-3 bg-gradient-to-r from-emerald-50 to-green-50 rounded-xl border border-emerald-100">
+                  <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center shadow-md">
+                   <Apple className="w-4 h-4 text-white"/>
                   </div>
-                  <span className="text-xs text-slate-600">Plan nutricional</span>
+                  <div>
+                    <div className="text-xs font-bold text-slate-900">Dietas</div>
+                    <div className="text-[10px] text-slate-600">Nutrición</div>
+                  </div>
                 </div>
               </div>
             </CardContent>
