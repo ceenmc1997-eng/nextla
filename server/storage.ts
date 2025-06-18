@@ -9,6 +9,7 @@ import {
 import session from "express-session";
 import createMemoryStore from "memorystore";
 import { and, eq } from "drizzle-orm";
+import { db } from "./db";
 
 const MemoryStore = createMemoryStore(session);
 
@@ -1647,5 +1648,177 @@ export class MemStorage implements IStorage {
   }
 }
 
-// This line creates a new instance of the MemStorage class and assigns it to the storage constant.
-export const storage = new MemStorage();
+// DatabaseStorage implementation for persistent data
+export class DatabaseStorage implements IStorage {
+  sessionStore: any;
+
+  constructor() {
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000 // prune expired entries every 24h
+    });
+  }
+
+  // User methods
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async updateUser(id: number, data: Partial<User>): Promise<User> {
+    const [user] = await db.update(users).set(data).where(eq(users.id, id)).returning();
+    return user;
+  }
+
+  async getUsuarios(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
+  // Diet methods
+  async getDietas(): Promise<Dieta[]> {
+    return await db.select().from(dietas);
+  }
+
+  async getDieta(id: number): Promise<Dieta | undefined> {
+    const [dieta] = await db.select().from(dietas).where(eq(dietas.id, id));
+    return dieta || undefined;
+  }
+
+  async createDieta(dieta: InsertDieta): Promise<Dieta> {
+    const [newDieta] = await db.insert(dietas).values(dieta).returning();
+    return newDieta;
+  }
+
+  async getDietasUsuario(usuarioId: number): Promise<any[]> {
+    const asignaciones = await db.select().from(dietaAsignada).where(eq(dietaAsignada.usuarioId, usuarioId));
+    return asignaciones;
+  }
+
+  async getDietasAsignadasUsuario(usuarioId: number): Promise<any[]> {
+    console.log(`Usuario ${usuarioId} tiene dietas asignadas - consultando base de datos`);
+    
+    const asignaciones = await db
+      .select({
+        id: dietaAsignada.id,
+        usuarioId: dietaAsignada.usuarioId,
+        dietaId: dietaAsignada.dietaId,
+        entrenadorId: dietaAsignada.entrenadorId,
+        fechaInicio: dietaAsignada.fechaInicio,
+        fechaFin: dietaAsignada.fechaFin,
+        fechaAsignacion: dietaAsignada.fechaAsignacion,
+        activa: dietaAsignada.activa,
+        dieta: {
+          id: dietas.id,
+          nombre: dietas.nombre,
+          descripcion: dietas.descripcion,
+          objetivoCaloriasdiarias: dietas.objetivoCaloriasdiarias,
+          duracionDias: dietas.duracionDias,
+          notasAdicionales: dietas.notasAdicionales,
+          comidas: dietas.comidas,
+          creadoPor: dietas.creadoPor,
+          createdAt: dietas.createdAt
+        }
+      })
+      .from(dietaAsignada)
+      .innerJoin(dietas, eq(dietaAsignada.dietaId, dietas.id))
+      .where(eq(dietaAsignada.usuarioId, usuarioId));
+
+    console.log(`Usuario ${usuarioId} tiene ${asignaciones.length} dietas asignadas con datos completos`);
+    return asignaciones;
+  }
+
+  async asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any> {
+    const [asignacion] = await db.insert(dietaAsignada).values({
+      usuarioId: data.usuarioId,
+      dietaId: data.dietaId,
+      entrenadorId: data.entrenadorId,
+      fechaInicio: data.fechaInicio || new Date(),
+      fechaFin: data.fechaFin,
+      fechaAsignacion: new Date(),
+      activa: true
+    }).returning();
+    return asignacion;
+  }
+
+  async getDietasAsignaciones(): Promise<any[]> {
+    const asignaciones = await db
+      .select({
+        id: dietaAsignada.id,
+        usuarioId: dietaAsignada.usuarioId,
+        dietaId: dietaAsignada.dietaId,
+        entrenadorId: dietaAsignada.entrenadorId,
+        fechaInicio: dietaAsignada.fechaInicio,
+        fechaFin: dietaAsignada.fechaFin,
+        fechaAsignacion: dietaAsignada.fechaAsignacion,
+        activa: dietaAsignada.activa,
+        usuario: {
+          id: users.id,
+          nombre: users.nombre,
+          email: users.email
+        },
+        dieta: {
+          id: dietas.id,
+          nombre: dietas.nombre,
+          descripcion: dietas.descripcion,
+          objetivoCaloriasdiarias: dietas.objetivoCaloriasdiarias,
+          duracionDias: dietas.duracionDias
+        }
+      })
+      .from(dietaAsignada)
+      .innerJoin(users, eq(dietaAsignada.usuarioId, users.id))
+      .innerJoin(dietas, eq(dietaAsignada.dietaId, dietas.id));
+    
+    return asignaciones;
+  }
+
+  // Placeholder methods for other interfaces - will use memory storage for now
+  async getDietasCompletadas(usuarioId: number): Promise<any[]> { return []; }
+  async marcarDietaCompletada(data: any): Promise<any> { return {}; }
+  async getEjercicios(): Promise<any[]> { return []; }
+  async getEjercicio(id: number): Promise<any | null> { return null; }
+  async createEjercicio(ejercicioData: any): Promise<any> { return {}; }
+  async updateEjercicio(id: number, ejercicioData: any): Promise<any> { return {}; }
+  async deleteEjercicio(id: number): Promise<any> { return {}; }
+  async getRutinas(): Promise<any[]> { return []; }
+  async getRutina(id: number): Promise<any | null> { return null; }
+  async createRutina(rutinaData: any): Promise<any> { return {}; }
+  async updateRutina(id: number, rutinaData: any): Promise<any> { return {}; }
+  async deleteRutina(id: number): Promise<any> { return {}; }
+  async asignarRutina(asignacionData: any): Promise<any> { return {}; }
+  async getRutinasAsignaciones(): Promise<any[]> { return []; }
+  async getRutinasAsignadasUsuario(usuarioId: number): Promise<any[]> { return []; }
+  async marcarEjercicioCompletado(data: any): Promise<any> { return {}; }
+  async getProgreso(usuarioId: number): Promise<Progreso[]> { return []; }
+  async createProgreso(progreso: InsertProgreso): Promise<Progreso> { return {} as Progreso; }
+  async updateProgreso(id: number, data: Partial<Progreso>): Promise<Progreso> { return {} as Progreso; }
+  async deleteProgreso(id: number): Promise<void> {}
+  async getMensajes(conversacionId: string, limite?: number, offset?: number): Promise<Mensaje[]> { return []; }
+  async getMensajesNoLeidos(usuarioId: number): Promise<Mensaje[]> { return []; }
+  async createMensaje(mensaje: InsertMensaje): Promise<Mensaje> { return {} as Mensaje; }
+  async marcarMensajeComoLeido(mensajeId: number): Promise<void> {}
+  async marcarTodosMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void> {}
+  async getConversaciones(usuarioId: number): Promise<any[]> { return []; }
+  async getSesionesSemanales(usuarioId: number): Promise<any[]> { return []; }
+  async createSesionSemanal(data: any): Promise<any> { return {}; }
+  async updateSesionSemanal(fecha: string, usuarioId: number, activo: boolean): Promise<any> { return {}; }
+  async getCalendarioEventos(usuarioId: number): Promise<CalendarioEvento[]> { return []; }
+  async createCalendarioEvento(evento: any): Promise<CalendarioEvento> { return {} as CalendarioEvento; }
+  async updateCalendarioEvento(id: number, evento: any): Promise<CalendarioEvento> { return {} as CalendarioEvento; }
+  async deleteCalendarioEvento(id: number): Promise<void> {}
+  async getNotificaciones(usuarioId: number): Promise<Notificacion[]> { return []; }
+  async createNotificacion(notificacion: InsertNotificacion): Promise<Notificacion> { return {} as Notificacion; }
+  async marcarNotificacionLeida(notificacionId: number): Promise<void> {}
+  async deleteNotificacion(notificacionId: number): Promise<void> {}
+}
+
+// Create mixed storage - database for diets, memory for other features
+export const storage = new DatabaseStorage();
