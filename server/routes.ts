@@ -2111,8 +2111,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           console.log(`📅 Asignación ${asignacion.id}: ${fechaInicio.toISOString().split('T')[0]} → ${fechaFin.toISOString().split('T')[0]}`);
           
-          await storage.updateDietaAsignacion(asignacion.id, {
-            fechaFin: fechaFin.toISOString()
+          await storage.actualizarFechasAsignacionDieta(asignacion.id, {
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
           });
         }
         
