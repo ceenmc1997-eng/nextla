@@ -318,104 +318,75 @@ function ProfessionalRoutineAssignmentModal({
   };
 
   return (
-    <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-blue-50">
-      {/* Header ultra compacto para móviles */}
-      <div className="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 p-2 text-white relative overflow-hidden flex-shrink-0">
+    <div className="flex flex-col h-full w-full bg-gray-100">
+      {/* Header que coincide exactamente con las imágenes */}
+      <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 p-4 text-white relative overflow-hidden flex-shrink-0">
         <div className="relative z-10">
-          <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-2 flex-1 min-w-0">
-              <div className="w-6 h-6 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg border border-white/20">
-                <Dumbbell className="h-3 w-3 text-white" />
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-3 flex-1 min-w-0">
+              <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center flex-shrink-0">
+                <User className="h-4 w-4 text-white" />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-sm font-bold leading-tight truncate">
+                <h3 className="text-lg font-bold leading-tight">
                   Gestión de Asignaciones
                 </h3>
-                <p className="text-white/80 text-xs truncate">
+                <p className="text-white/80 text-sm truncate">
                   "{selectedRoutine?.nombre}"
                 </p>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="w-6 h-6 bg-gradient-to-br from-white/15 to-white/5 backdrop-blur hover:from-white/25 hover:to-white/10 rounded-lg flex items-center justify-center transition-all duration-300 flex-shrink-0 border border-white/20 shadow-lg"
+              className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300"
             >
-              <X className="w-3 h-3 text-white" />
+              <X className="w-4 h-4 text-white" />
             </button>
           </div>
 
-          {/* Estadísticas minimalistas */}
-          <div className="grid grid-cols-4 gap-1 mb-2">
-            <div className="bg-white/20 rounded-lg p-1 text-center">
-              <div className="text-xs font-bold text-white">{selectedRoutine?.tiempoEstimado || 0}</div>
-              <div className="text-xs text-white/80">min</div>
+          {/* Estadísticas que coinciden con las imágenes */}
+          <div className="grid grid-cols-4 gap-3 mb-4">
+            <div className="bg-white/20 rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-white">{selectedRoutine?.tiempoEstimado || 45}</div>
+              <div className="text-xs text-white/80">min/día</div>
             </div>
-            <div className="bg-white/20 rounded-lg p-1 text-center">
-              <div className="text-xs font-bold text-white">{selectedRoutine?.duracionDias || 15}</div>
+            <div className="bg-white/20 rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-white">{selectedRoutine?.duracionDias || 15}</div>
               <div className="text-xs text-white/80">días</div>
             </div>
-            <div className="bg-white/20 rounded-lg p-1 text-center">
-              <div className="text-xs font-bold text-white">{usuariosAsignados.length}</div>
-              <div className="text-xs text-white/80">asig</div>
+            <div className="bg-white/20 rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-white">{usuariosAsignados.length}</div>
+              <div className="text-xs text-white/80">asignados</div>
             </div>
-            <div className="bg-white/20 rounded-lg p-1 text-center">
-              <div className="text-xs font-bold text-white">{usuariosDisponibles.length}</div>
-              <div className="text-xs text-white/80">disp</div>
-            </div>
-          </div>
-
-          {/* Configuración de fechas compacta */}
-          <div className="bg-white/10 rounded-lg p-2 border border-white/20">
-            <div className="flex items-center gap-2 text-xs">
-              <Calendar className="h-3 w-3 text-white/80" />
-              <span className="text-white/90 font-medium">Configuración:</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2 mt-1">
-              <div>
-                <label className="text-xs text-white/80 mb-1 block">Inicio</label>
-                <input
-                  type="date"
-                  value={fechaInicio}
-                  onChange={(e) => {
-                    setFechaInicio(e.target.value);
-                    updateAssignmentDates();
-                  }}
-                  className="w-full text-xs px-2 py-1 rounded border border-white/20 bg-white/20 text-white placeholder-white/60"
-                />
-              </div>
-              <div>
-                <label className="text-xs text-white/80 mb-1 block">Fin</label>
-                <input
-                  type="date"
-                  value={fechaFin}
-                  onChange={(e) => setFechaFin(e.target.value)}
-                  className="w-full text-xs px-2 py-1 rounded border border-white/20 bg-white/20 text-white placeholder-white/60"
-                />
-              </div>
+            <div className="bg-white/20 rounded-xl p-3 text-center">
+              <div className="text-2xl font-bold text-white">{usuariosDisponibles.length}</div>
+              <div className="text-xs text-white/80">disponibles</div>
             </div>
           </div>
 
-          {/* Navegación de pestañas */}
-          <div className="flex mt-2 bg-white/10 rounded-lg p-0.5">
+          {/* Navegación de pestañas que coincide con las imágenes */}
+          <div className="flex">
             <button
               onClick={() => setActiveTab('assign')}
-              className={`flex-1 py-1 px-2 rounded text-xs font-medium transition-all ${
+              className={`flex-1 py-3 px-4 text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                 activeTab === 'assign' 
-                  ? 'bg-white/20 text-white shadow-sm' 
-                  : 'text-white/70 hover:text-white'
+                  ? 'text-blue-400 border-b-2 border-blue-400' 
+                  : 'text-white/60 hover:text-white'
               }`}
             >
-              Asignar
+              <Plus className="h-4 w-4" />
+              Asignar ({usuariosDisponibles.length})
             </button>
             <button
               onClick={() => setActiveTab('manage')}
-              className={`flex-1 py-1 px-2 rounded text-xs font-medium transition-all ${
+              className={`flex-1 py-3 px-4 text-sm font-medium transition-all flex items-center justify-center gap-2 ${
                 activeTab === 'manage' 
-                  ? 'bg-white/20 text-white shadow-sm' 
-                  : 'text-white/70 hover:text-white'
+                  ? 'text-blue-400 border-b-2 border-blue-400' 
+                  : 'text-white/60 hover:text-white'
               }`}
             >
-              Gestionar
+              <Users className="h-4 w-4" />
+              Gestionar ({usuariosAsignados.length})
             </button>
           </div>
         </div>
@@ -423,55 +394,23 @@ function ProfessionalRoutineAssignmentModal({
 
 
 
-      {/* Contenido principal scrolleable */}
-      <div className="flex-1 overflow-y-auto">
-        <div className="p-2">
-          {/* Configuración de fechas ultracompacta */}
-          {activeTab === 'assign' && (
-            <div className="bg-white rounded-lg border border-gray-200 p-2 mb-3 shadow-sm">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center">
-                    <Calendar className="h-3 w-3 text-blue-600" />
-                  </div>
-                  <span className="text-xs font-medium text-gray-700">Inicio</span>
-                </div>
-                <input
-                  type="date"
-                  value={fechaInicio}
-                  onChange={(e) => setFechaInicio(e.target.value)}
-                  className="text-xs border border-gray-200 rounded px-2 py-1 focus:border-blue-400 focus:outline-none bg-white"
-                />
-                <div className="text-xs text-gray-500">
-                  {selectedRoutine?.duracionDias || 15}d
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Barra de búsqueda y filtros */}
-          <div className="flex flex-col sm:flex-row gap-2 mb-3">
-            <div className="flex-1 relative">
+      {/* Contenido principal */}
+      <div className="flex-1 overflow-y-auto bg-gray-100">
+        <div className="p-4">
+          {/* Barra de búsqueda */}
+          <div className="mb-4">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Buscar por nombre o email..."
-                className="pl-10 h-10 sm:h-12 border-2 border-gray-200 focus:border-blue-400 rounded-xl"
+                placeholder="Buscar usuarios..."
+                className="pl-10 h-12 bg-gray-200 border-0 rounded-xl text-gray-700 placeholder-gray-500"
               />
+              <button className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                <Filter className="h-4 w-4 text-gray-400" />
+              </button>
             </div>
-            
-            <Select value={filterBy} onValueChange={(value: any) => setFilterBy(value)}>
-              <SelectTrigger className="w-full sm:w-48 h-10 sm:h-12 border-2 border-gray-200 rounded-xl">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todos los usuarios</SelectItem>
-                <SelectItem value="compatible">Compatibles</SelectItem>
-                <SelectItem value="beginner">Principiantes</SelectItem>
-                <SelectItem value="advanced">Avanzados</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
 
           {/* Lista de usuarios */}
@@ -705,85 +644,121 @@ function ProfessionalRoutineAssignmentModal({
         </div>
       </div>
 
-      {/* Footer con botones de acción - fijo en la parte inferior */}
-      <div className="bg-white border-t border-gray-100 p-2 flex-shrink-0 sticky bottom-0 z-10 shadow-lg">
-        {selectedUsers.length > 0 && (
-          <div className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-2 sm:p-3 mb-3 border border-gray-200">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 sm:gap-3">
-                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gradient-to-br from-blue-500 to-purple-500 rounded-md sm:rounded-lg flex items-center justify-center">
-                  <CheckCircle className="h-3 w-3 sm:h-4 sm:w-4 text-white" />
+      {/* Configuración de fechas de asignación que coincide con las imágenes */}
+      {activeTab === 'assign' && selectedUsers.length > 0 && (
+        <div className="bg-gray-100 p-4 border-t border-gray-200">
+          <div className="bg-white rounded-xl p-4 shadow-sm">
+            <h3 className="font-semibold text-gray-800 mb-3 text-center">
+              Fechas de Asignación
+            </h3>
+            <p className="text-sm text-gray-600 text-center mb-4">
+              {selectedUsers.length} usuario(s) seleccionado(s)
+            </p>
+
+            {/* Configuración de fechas */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                <label className="text-sm font-medium text-gray-700">Fecha de Inicio</label>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-3">
+                <input
+                  type="date"
+                  value={fechaInicio}
+                  onChange={(e) => {
+                    setFechaInicio(e.target.value);
+                    updateAssignmentDates();
+                  }}
+                  className="w-full text-center bg-transparent border-0 text-lg font-medium text-gray-800 focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                <label className="text-sm font-medium text-gray-700">Fecha de Fin</label>
+              </div>
+              <div className="bg-gray-50 rounded-lg p-3">
+                <input
+                  type="date"
+                  value={fechaFin}
+                  onChange={(e) => setFechaFin(e.target.value)}
+                  className="w-full text-center bg-transparent border-0 text-lg font-medium text-gray-800 focus:outline-none"
+                />
+              </div>
+
+              {/* Estadísticas de asignación */}
+              <div className="grid grid-cols-3 gap-3 mt-4">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-600">
+                    {selectedRoutine?.duracionDias || 15}
+                  </div>
+                  <div className="text-xs text-gray-600">días total</div>
                 </div>
-                <div>
-                  <p className="font-semibold text-gray-900 text-sm sm:text-base">
-                    {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''} seleccionado{selectedUsers.length !== 1 ? 's' : ''}
-                  </p>
-                  <p className="text-xs sm:text-sm text-gray-600">
-                    {activeTab === 'assign' ? 'Listos para asignar' : 'Listos para desasignar'}
-                  </p>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-green-600">
+                    {format(new Date(fechaInicio), 'd MMM yy', { locale: es })}
+                  </div>
+                  <div className="text-xs text-gray-600">inicio</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-red-600">
+                    {format(new Date(fechaFin), 'd MMM yy', { locale: es })}
+                  </div>
+                  <div className="text-xs text-gray-600">fin</div>
                 </div>
               </div>
-              <button
-                onClick={() => setSelectedUsers([])}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
-              >
-                <X className="h-4 w-4 sm:h-5 sm:w-5" />
-              </button>
             </div>
           </div>
-        )}
-
-        <div className="flex flex-col gap-2 sm:gap-3">
-          {activeTab === 'assign' ? (
-            <Button
-              onClick={handleAssign}
-              disabled={selectedUsers.length === 0 || isProcessing}
-              className="w-full h-12 sm:h-14 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 text-white font-semibold rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              {isProcessing ? (
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span className="text-sm sm:text-base">Asignando rutina...</span>
-                </div>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3" />
-                  <span className="text-sm sm:text-base">
-                    Asignar a {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
-                  </span>
-                </>
-              )}
-            </Button>
-          ) : (
-            <Button
-              onClick={handleUnassign}
-              disabled={selectedUsers.length === 0 || isProcessing}
-              className="w-full h-12 sm:h-14 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white font-semibold rounded-lg sm:rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
-            >
-              {isProcessing ? (
-                <div className="flex items-center gap-2 sm:gap-3">
-                  <div className="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  <span className="text-sm sm:text-base">Desasignando rutina...</span>
-                </div>
-              ) : (
-                <>
-                  <Trash2 className="w-4 h-4 sm:w-5 sm:h-5 mr-2 sm:mr-3" />
-                  <span className="text-sm sm:text-base">
-                    Desasignar de {selectedUsers.length} usuario{selectedUsers.length !== 1 ? 's' : ''}
-                  </span>
-                </>
-              )}
-            </Button>
-          )}
-          
-          <Button
-            variant="outline"
-            className="w-full h-10 sm:h-12 border-2 border-gray-300 hover:border-gray-400 text-gray-700 font-medium rounded-lg sm:rounded-xl transition-colors duration-200"
-            onClick={onClose}
-          >
-            <span className="text-sm sm:text-base">Cancelar</span>
-          </Button>
         </div>
+      )}
+
+      {/* Footer con botones de acción */}
+      <div className="bg-white p-4 border-t border-gray-200 flex gap-3">
+        <Button
+          variant="outline"
+          onClick={onClose}
+          className="flex-1 h-12 border-gray-300 text-gray-700 font-medium rounded-xl"
+        >
+          Cancelar
+        </Button>
+        
+        {activeTab === 'assign' ? (
+          <Button
+            onClick={handleAssign}
+            disabled={selectedUsers.length === 0 || isProcessing}
+            className="flex-1 h-12 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl"
+          >
+            {isProcessing ? (
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span>Asignando...</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-4 h-4" />
+                <span>Asignar ({selectedUsers.length})</span>
+              </div>
+            )}
+          </Button>
+        ) : (
+          <Button
+            onClick={handleUnassign}
+            disabled={selectedUsers.length === 0 || isProcessing}
+            className="flex-1 h-12 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl"
+          >
+            {isProcessing ? (
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span>Desasignando...</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-2">
+                <Trash2 className="w-4 h-4" />
+                <span>Desasignar ({selectedUsers.length})</span>
+              </div>
+            )}
+          </Button>
+        )}
       </div>
     </div>
   );
