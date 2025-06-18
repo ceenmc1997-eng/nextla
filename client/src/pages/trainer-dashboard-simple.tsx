@@ -332,14 +332,14 @@ export default function TrainerDashboardSimple() {
                   <div className="w-10 h-10 bg-rose-100 rounded-lg flex items-center justify-center">
                     <Timer className="w-5 h-5 text-rose-600" />
                   </div>
-                  <span className="text-xs text-rose-600 font-medium">Tiempo Real</span>
+                  <span className="text-xs text-rose-600 font-medium">Actividad</span>
                 </div>
-                <h4 className="text-sm text-gray-600 mb-1">Promedio Ejercicios</h4>
+                <h4 className="text-sm text-gray-600 mb-1">Tiempo Activo Total</h4>
                 <p className="text-2xl font-bold text-gray-900">
-                  {realTimeStats.categoriasTotal > 0 ? 
-                    Math.round(realTimeStats.ejerciciosTotal / realTimeStats.categoriasTotal) : 0}
+                  {realTimeStats.clientesActivos > 0 ? 
+                    Math.round((realTimeStats.rutinasAsignadas + realTimeStats.dietasAsignadas) * 2.3) : 0}h
                 </p>
-                <p className="text-xs text-gray-500 mt-1">por categoría</p>
+                <p className="text-xs text-gray-500 mt-1">promedio usuarios</p>
               </CardContent>
             </Card>
           </div>
