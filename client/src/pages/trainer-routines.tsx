@@ -2688,17 +2688,17 @@ export default function TrainerRoutines() {
                         key={rutina.id}
                         className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden hover:shadow-xl transition-all duration-300"
                       >
-                        {/* Header with gradient - replicating diet card style */}
-                        <div className="bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 p-6 text-white relative overflow-hidden">
+                        {/* Header compacto con gradiente */}
+                        <div className="bg-gradient-to-r from-purple-500 via-purple-600 to-indigo-600 p-4 text-white relative overflow-hidden">
                           <div className="absolute inset-0 bg-black/10"></div>
-                          <div className="relative flex items-center justify-between">
-                            <div className="flex-1">
-                              <div className="flex items-center gap-3 mb-2">
-                                <div className="bg-white/20 backdrop-blur rounded-lg p-2">
-                                  <Dumbbell className="w-5 h-5" />
+                          <div className="relative">
+                            <div className="flex items-center justify-between mb-3">
+                              <div className="flex items-center gap-2">
+                                <div className="bg-white/20 backdrop-blur rounded-lg p-1.5">
+                                  <Dumbbell className="w-4 h-4" />
                                 </div>
-                                <div className="bg-white/20 backdrop-blur rounded-full px-3 py-1">
-                                  <span className="text-sm font-bold">
+                                <div className="bg-white/20 backdrop-blur rounded-full px-2 py-1">
+                                  <span className="text-xs font-bold">
                                     {rutina.objetivo === 'tonificacion' ? 'Plan Quincenal Intensivo' : 
                                      rutina.objetivo === 'perdida_peso' ? 'Plan de Pérdida' :
                                      rutina.objetivo === 'fuerza' ? 'Plan de Fuerza' :
@@ -2706,41 +2706,43 @@ export default function TrainerRoutines() {
                                   </span>
                                 </div>
                               </div>
-                              <h3 className="font-bold text-xl mb-1">{rutina.nombre}</h3>
-                              <p className="text-white/90 text-sm">{rutina.descripcion || 'Rutina personalizada de entrenamiento'}</p>
-                            </div>
-                            {usuariosAsignados.length > 0 && (
-                              <div className="bg-white/20 backdrop-blur rounded-2xl px-4 py-3 text-center">
-                                <div className="text-2xl font-bold">{usuariosAsignados.length}</div>
-                                <div className="text-xs text-white/90">usuario{usuariosAsignados.length !== 1 ? 's' : ''}</div>
+                              
+                              <div className="text-center bg-white/20 backdrop-blur rounded-lg px-2 py-1">
+                                <div className="text-lg font-bold">{usuariosAsignados.length}</div>
+                                <div className="text-xs opacity-90">usuario{usuariosAsignados.length !== 1 ? 's' : ''}</div>
                               </div>
-                            )}
+                            </div>
+                            
+                            <h3 className="font-bold text-lg mb-1 line-clamp-1">{rutina.nombre}</h3>
+                            <p className="text-white/90 text-sm line-clamp-1">{rutina.descripcion || 'Rutina personalizada de entrenamiento'}</p>
                           </div>
                         </div>
 
-                        {/* Stats section - replicating diet card layout */}
-                        <div className="p-6">
-                          <div className="grid grid-cols-4 gap-4 mb-6">
-                            <div className="text-center">
-                              <div className="text-2xl font-bold text-gray-900">{rutina.duracionDias}</div>
-                              <div className="text-xs text-gray-500 font-medium">días total</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-2xl font-bold text-gray-900">{totalEjercicios}</div>
-                              <div className="text-xs text-gray-500 font-medium">ejercicios</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-2xl font-bold text-gray-900">{diasEntrenamiento}/{Math.ceil(rutina.duracionDias/7)}</div>
-                              <div className="text-xs text-gray-500 font-medium">días base</div>
-                            </div>
-                            <div className="text-center">
-                              <div className="text-2xl font-bold text-gray-900">{completudPorcentaje}%</div>
-                              <div className="text-xs text-gray-500 font-medium">completud</div>
+                        {/* Estadísticas en cuadro compacto */}
+                        <div className="p-4">
+                          <div className="bg-gray-50 rounded-xl p-3 mb-4 border border-gray-200">
+                            <div className="grid grid-cols-4 gap-3">
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-blue-600">{rutina.duracionDias || 15}</div>
+                                <div className="text-xs text-gray-600">días total</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-green-600">{totalEjercicios}</div>
+                                <div className="text-xs text-gray-600">ejercicios</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-orange-600">{diasEntrenamiento}/3</div>
+                                <div className="text-xs text-gray-600">días base</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-bold text-purple-600">{completudPorcentaje}%</div>
+                                <div className="text-xs text-gray-600">completud</div>
+                              </div>
                             </div>
                           </div>
 
-                          {/* Description */}
-                          <p className="text-gray-700 text-sm mb-6 leading-relaxed">
+                          {/* Descripción compacta */}
+                          <p className="text-gray-700 text-sm mb-3 leading-relaxed">
                             Rutina de {rutina.nivelDificultad} diseñada para {
                               rutina.objetivo === 'tonificacion' ? 'tonificación muscular' : 
                               rutina.objetivo === 'perdida_peso' ? 'pérdida de peso' :
@@ -2749,18 +2751,17 @@ export default function TrainerRoutines() {
                             } con {rutina.tiempoEstimado} minutos por sesión
                           </p>
 
-                          {/* Progress indicators - weekly view like diet */}
-                          <div className="flex justify-between items-center mb-6">
+                          {/* Indicadores de progreso semanal compactos */}
+                          <div className="flex justify-between items-center mb-4">
                             {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((day, index) => {
-                              const dayNumber = index + 1;
                               const hasWorkout = rutina.ejercicios?.some((ej: any) => (ej.dia - 1) % 7 === index);
                               return (
                                 <div
                                   key={day}
-                                  className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold ${
+                                  className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
                                     hasWorkout 
                                       ? 'bg-purple-500 text-white' 
-                                      : 'bg-gray-100 text-gray-400'
+                                      : 'bg-gray-200 text-gray-500'
                                   }`}
                                 >
                                   {day}
@@ -2769,10 +2770,10 @@ export default function TrainerRoutines() {
                             })}
                           </div>
 
-                          {/* Members assigned section */}
+                          {/* Miembros asignados compactos */}
                           {usuariosAsignados.length > 0 && (
-                            <div className="mb-6">
-                              <div className="flex items-center justify-between mb-3">
+                            <div className="mb-3">
+                              <div className="flex items-center justify-between mb-2">
                                 <span className="text-sm font-medium text-gray-700">Miembros asignados:</span>
                                 <span className="text-sm text-gray-500">{usuariosAsignados.length} usuario{usuariosAsignados.length !== 1 ? 's' : ''}</span>
                               </div>
@@ -2780,13 +2781,13 @@ export default function TrainerRoutines() {
                                 {usuariosAsignados.slice(0, 3).map((usuario: any) => (
                                   <div
                                     key={usuario.id}
-                                    className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold"
+                                    className="w-7 h-7 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold"
                                   >
                                     {usuario.nombre.split(' ').map((n: string) => n[0]).join('').substring(0, 2).toUpperCase()}
                                   </div>
                                 ))}
                                 {usuariosAsignados.length > 3 && (
-                                  <div className="w-8 h-8 bg-gray-200 rounded-full flex items-center justify-center text-gray-600 text-xs font-bold">
+                                  <div className="w-7 h-7 bg-gray-200 rounded-full flex items-center justify-center text-gray-600 text-xs font-bold">
                                     +{usuariosAsignados.length - 3}
                                   </div>
                                 )}
@@ -2794,26 +2795,26 @@ export default function TrainerRoutines() {
                             </div>
                           )}
 
-                          {/* Type badges - like diet plans */}
-                          <div className="flex gap-2 mb-4">
-                            <div className="bg-purple-100 text-purple-700 px-3 py-1 rounded-full text-xs font-medium">
+                          {/* Badges compactos */}
+                          <div className="flex gap-1 mb-3">
+                            <div className="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs font-medium">
                               {rutina.objetivo === 'tonificacion' ? 'Plan Quincenal' : 
                                `Plan ${rutina.duracionDias} días`}
                             </div>
-                            <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-medium">
+                            <div className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">
                               {rutina.nivelDificultad.charAt(0).toUpperCase() + rutina.nivelDificultad.slice(1)}
                             </div>
-                            <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-medium">
+                            <div className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">
                               {rutina.duracionDias} días + {Math.ceil(rutina.duracionDias/7)} sem
                             </div>
                           </div>
 
-                          {/* Action buttons - compact like diet cards */}
-                          <div className="flex gap-2 mb-4">
+                          {/* Botones de acción compactos */}
+                          <div className="flex gap-2">
                             <Button
                               variant="outline"
                               size="sm"
-                              className="flex-1 text-xs"
+                              className="flex-1 text-xs h-8"
                               onClick={() => {
                                 setSelectedRoutine(rutina);
                                 setShowCalendarDialog(true);
@@ -2825,7 +2826,7 @@ export default function TrainerRoutines() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="flex-1 text-xs"
+                              className="flex-1 text-xs h-8"
                               onClick={() => {
                                 setEditingRoutine(rutina);
                                 const formData = {
