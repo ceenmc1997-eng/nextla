@@ -422,11 +422,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Dieta no encontrada" });
       }
 
-      // Cálculo automático de fechas: inicio hoy, fin = inicio + duración días
-      const startDate = fechaInicio ? new Date(fechaInicio) : new Date();
+      // Cálculo automático de fechas con timezone de Guadalajara (GMT-6)
+      const now = new Date();
+      const guadalajaraOffset = -6; // GMT-6 para Guadalajara
+      const guadalajaraTime = new Date(now.getTime() + (guadalajaraOffset * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000));
+      
+      const startDate = fechaInicio ? new Date(fechaInicio) : new Date(guadalajaraTime.getFullYear(), guadalajaraTime.getMonth(), guadalajaraTime.getDate());
       const endDate = fechaFin ? new Date(fechaFin) : (() => {
         const calculatedEnd = new Date(startDate);
-        calculatedEnd.setDate(startDate.getDate() + (dieta.duracionDias || 15));
+        // Para 15 días: si inicio = 18 jun, fin = 2 jul (15 días total incluyendo inicio)
+        calculatedEnd.setDate(startDate.getDate() + (dieta.duracionDias || 15) - 1);
         return calculatedEnd;
       })();
       
