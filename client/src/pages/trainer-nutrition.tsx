@@ -1639,12 +1639,34 @@ function ProfessionalAssignmentModal({
                     
                     if (!asignacion) return null;
                     
-                    const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
-                    const fechaFin = new Date(asignacion.fechaFin || new Date(fechaInicio.getTime() + (selectedDiet?.duracionDias || 15) * 24 * 60 * 60 * 1000));
-                    const hoy = new Date();
+                    // Parse fechas correctamente desde la asignación real, no del estado local
+                    const fechaInicioAsignacion = (() => {
+                      const dateStr = asignacion.fechaInicio || asignacion.fechaAsignacion;
+                      if (dateStr.includes('T')) {
+                        return new Date(dateStr.split('T')[0] + 'T00:00:00');
+                      }
+                      return new Date(dateStr + 'T00:00:00');
+                    })();
                     
-                    const diasTranscurridos = Math.floor((hoy.getTime() - fechaInicio.getTime()) / (1000 * 60 * 60 * 24));
-                    const diasRestantes = Math.max(0, Math.ceil((fechaFin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
+                    const fechaFinAsignacion = (() => {
+                      if (asignacion.fechaFin) {
+                        const dateStr = asignacion.fechaFin;
+                        if (dateStr.includes('T')) {
+                          return new Date(dateStr.split('T')[0] + 'T00:00:00');
+                        }
+                        return new Date(dateStr + 'T00:00:00');
+                      }
+                      // Calcular fecha fin basada en duración si no existe
+                      const calculatedEnd = new Date(fechaInicioAsignacion);
+                      calculatedEnd.setDate(fechaInicioAsignacion.getDate() + (selectedDiet?.duracionDias || 15) - 1);
+                      return calculatedEnd;
+                    })();
+                    
+                    const hoy = new Date();
+                    hoy.setHours(0, 0, 0, 0); // Normalizar hora para comparación exacta
+                    
+                    const diasTranscurridos = Math.max(0, Math.floor((hoy.getTime() - fechaInicioAsignacion.getTime()) / (1000 * 60 * 60 * 24)));
+                    const diasRestantes = Math.max(0, Math.ceil((fechaFinAsignacion.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)) + 1);
                     const porcentajeCompletado = Math.min(100, Math.max(0, Math.round((diasTranscurridos / (selectedDiet?.duracionDias || 15)) * 100)));
                     
                     const isExpired = diasRestantes === 0;
@@ -1722,10 +1744,10 @@ function ProfessionalAssignmentModal({
                                   <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                                   <span className="text-xs text-gray-600">Inicio:</span>
                                   <span className="text-xs font-medium text-gray-900">
-                                    {fechaInicio.toLocaleDateString('es-ES', { 
-                                      day: 'numeric', 
-                                      month: 'short',
-                                      year: '2-digit'
+                                    {fechaInicioAsignacion.toLocaleDateString('es-ES', { 
+                                      day: '2-digit', 
+                                      month: '2-digit',
+                                      year: 'numeric'
                                     })}
                                   </span>
                                 </div>
@@ -1733,10 +1755,10 @@ function ProfessionalAssignmentModal({
                                   <div className={`w-2 h-2 rounded-full ${isExpired ? 'bg-red-500' : 'bg-blue-500'}`}></div>
                                   <span className="text-xs text-gray-600">Fin:</span>
                                   <span className="text-xs font-medium text-gray-900">
-                                    {fechaFin.toLocaleDateString('es-ES', { 
-                                      day: 'numeric', 
-                                      month: 'short',
-                                      year: '2-digit'
+                                    {fechaFinAsignacion.toLocaleDateString('es-ES', { 
+                                      day: '2-digit', 
+                                      month: '2-digit',
+                                      year: 'numeric'
                                     })}
                                   </span>
                                 </div>
