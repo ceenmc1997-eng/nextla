@@ -152,7 +152,7 @@ export default function TrainerUsersPage() {
     const userRoutines = allRoutineAssignments.filter(
       (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
     );
-    
+
     const userDiets = allDietAssignments.filter(
       (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
     );
@@ -164,7 +164,7 @@ export default function TrainerUsersPage() {
         const nearestDate = nearest ? new Date(nearest.fechaFin) : null;
         return !nearestDate || endDate < nearestDate ? routine : nearest;
       }, null);
-      
+
       if (nearestEnd) {
         const endDate = new Date(nearestEnd.fechaFin);
         const now = new Date();
@@ -181,7 +181,7 @@ export default function TrainerUsersPage() {
         const nearestDate = nearest ? new Date(nearest.fechaFin) : null;
         return !nearestDate || endDate < nearestDate ? diet : nearest;
       }, null);
-      
+
       if (nearestEnd) {
         const endDate = new Date(nearestEnd.fechaFin);
         const now = new Date();
@@ -197,7 +197,7 @@ export default function TrainerUsersPage() {
       const lastConnectionDate = new Date(usuario.ultimaConexion);
       const now = new Date();
       const diffInHours = Math.floor((now.getTime() - lastConnectionDate.getTime()) / (1000 * 60 * 60));
-      
+
       if (diffInHours < 1) {
         const diffInMinutes = Math.floor((now.getTime() - lastConnectionDate.getTime()) / (1000 * 60));
         return diffInMinutes < 1 ? 'Ahora' : `${diffInMinutes}m`;
@@ -250,7 +250,7 @@ export default function TrainerUsersPage() {
       });
       setSelectedUsers([]);
       setShowAssignDialog(false);
-      
+
       // Invalidar queries para actualizar datos en tiempo real
       usuarioIds.forEach(usuarioId => {
         queryClient.invalidateQueries({
@@ -288,7 +288,7 @@ export default function TrainerUsersPage() {
       });
       setSelectedUsers([]);
       setShowAssignDialog(false);
-      
+
       // Invalidar queries para actualizar datos en tiempo real
       usuarioIds.forEach(usuarioId => {
         queryClient.invalidateQueries({
@@ -633,7 +633,7 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0, stats 
                         <div className="text-xs text-orange-600 font-medium">{stats.routineTimeLeft}</div>
                       )}
                     </div>
-                    
+
                     <div className="text-center px-2 py-1 bg-green-50 rounded-lg border border-green-200">
                       <div className="flex items-center justify-center mb-1">
                         <Apple className="w-3 h-3 text-green-500" />
@@ -644,7 +644,7 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0, stats 
                         <div className="text-xs text-orange-600 font-medium">{stats.dietTimeLeft}</div>
                       )}
                     </div>
-                    
+
                     <div className="text-center px-2 py-1 bg-purple-50 rounded-lg border border-purple-200">
                       <div className="flex items-center justify-center mb-1">
                         <Clock className="w-3 h-3 text-purple-500" />
@@ -886,7 +886,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                       const comidas = dieta.comidas ? (Array.isArray(dieta.comidas) ? dieta.comidas : JSON.parse(dieta.comidas || '[]')) : [];
                       const totalComidas = comidas.length;
                       const comidasPorDia = totalComidas > 0 ? Math.ceil(totalComidas / (dieta.duracionDias || 15)) : 0;
-                      
+
                       // Calcular progreso estimado basado en fechas
                       let progressPercentage = 0;
                       if (assignment.fechaInicio && assignment.fechaFin) {
@@ -944,7 +944,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                                 }`}>
                                   {isActive ? 'ACTIVO' : 'INACTIVO'}
                                 </Badge>
-                                <div className="text-right text-xs text-white/80">
+                                <div className="text-right text-xs text-white/80 hidden">
                                   {progressPercentage}% completado
                                 </div>
                               </div>
@@ -1076,7 +1076,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                       const rutina = assignment.rutina || assignment;
                       const ejercicios = rutina.ejercicios || [];
                       const totalEjercicios = ejercicios.length;
-                      
+
                       // Calcular progreso estimado basado en fechas
                       let progressPercentage = 0;
                       if (assignment.fechaInicio && assignment.fechaFin) {
@@ -1150,7 +1150,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                                 }`}>
                                   {isActive ? 'ACTIVO' : 'INACTIVO'}
                                 </Badge>
-                                <div className="text-right text-xs text-white/80">
+                                <div className="text-right text-xs text-white/80 hidden">
                                   {progressPercentage}% completado
                                 </div>
                               </div>
@@ -1407,7 +1407,7 @@ function AssignmentDialog({
           >
             Cancelar
           </Button>
-          <Button
+<Button
             className="flex-1"
             disabled={!selectedContent || isLoading}
             onClick={() => selectedContent && onAssign(selectedContent)}

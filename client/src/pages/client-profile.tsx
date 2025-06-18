@@ -347,6 +347,14 @@ export default function ClientProfilePage() {
                     const fechaFin = assignment.fechaFin ? new Date(assignment.fechaFin) : null;
                     const isActive = assignment.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
 
+                    // Calculate remaining days
+                    let diasRestantes = 0;
+                    if (fechaFin) {
+                        const today = new Date();
+                        const diff = fechaFin.getTime() - today.getTime();
+                        diasRestantes = Math.ceil(diff / (1000 * 3600 * 24));
+                    }
+
                     return (
                       <div 
                         key={assignment.id} 
@@ -389,9 +397,19 @@ export default function ClientProfilePage() {
                               }`}>
                                 {isActive ? 'ACTIVO' : 'INACTIVO'}
                               </Badge>
-                              <div className="text-right text-xs text-white/80">
-                                {progressPercentage}% completado
+                              <Badge className="bg-blue-100 text-blue-800 border-blue-200 px-3 py-2 text-xs font-semibold rounded-[10px] min-w-[50px] h-[50px] flex flex-col items-center justify-center">
+                              <div className="text-lg font-bold">
+                                {diasRestantes === 0 
+                                  ? "0" 
+                                  : diasRestantes < 0 
+                                    ? Math.abs(diasRestantes)
+                                    : diasRestantes
+                                }
                               </div>
+                              <div className="text-[10px] leading-tight">
+                                días restantes
+                              </div>
+                            </Badge>
                             </div>
                           </div>
                         </div>
@@ -426,7 +444,8 @@ export default function ClientProfilePage() {
                           </div>
 
                           {/* Barra de progreso */}
-                          <div className="mb-4">
+                          {/* Ocultando la sección de progreso del plan */}
+                          {/* <div className="mb-4">
                             <div className="flex justify-between items-center mb-2">
                               <span className="text-sm font-medium text-gray-700">Progreso del plan</span>
                               <span className="text-sm font-bold text-gray-900">{progressPercentage}%</span>
@@ -441,7 +460,7 @@ export default function ClientProfilePage() {
                                 style={{ width: `${progressPercentage}%` }}
                               />
                             </div>
-                          </div>
+                          </div> */}
 
                           {/* Fechas y estado */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
@@ -534,33 +553,33 @@ export default function ClientProfilePage() {
 
                     // Calcular estadísticas reales de los ejercicios
                     console.log("Ejercicios para estadísticas:", ejercicios);
-                    
+
                     // Obtener grupos musculares únicos desde musculosPrimarios
                     const gruposMusculares = [...new Set(ejercicios.map((ej: any) => {
                       // Buscar en el objeto ejercicio anidado si existe
                       const ejercicioData = ej.ejercicio || ej;
                       return ejercicioData.musculosPrimarios;
                     }).filter(Boolean))];
-                    
+
                     const totalGruposMusculares = gruposMusculares.length;
-                    
+
                     // Calcular ejercicios con multimedia (video o imagen)
                     const ejerciciosConVideo = ejercicios.filter((ej: any) => {
                       const ejercicioData = ej.ejercicio || ej;
                       return ejercicioData.videoUrl || ejercicioData.imagenUrl;
                     }).length;
-                    
+
                     const porcentajeConMedia = totalEjercicios > 0 ? Math.round((ejerciciosConVideo / totalEjercicios) * 100) : 0;
-                    
+
                     // Calcular días de entrenamiento únicos
                     const diasEntrenamiento = [...new Set(ejercicios.map((ej: any) => ej.dia).filter(Boolean))];
                     const totalDiasEntrenamiento = diasEntrenamiento.length;
-                    
+
                     // Calcular series totales
                     const totalSeries = ejercicios.reduce((total: number, ej: any) => {
                       return total + (parseInt(ej.series) || 0);
                     }, 0);
-                    
+
                     // Promedio de repeticiones
                     const totalRepeticiones = ejercicios.reduce((total: number, ej: any) => {
                       return total + (parseInt(ej.repeticiones) || 0);
@@ -581,6 +600,14 @@ export default function ClientProfilePage() {
                     const fechaInicio = assignment.fechaInicio ? new Date(assignment.fechaInicio) : null;
                     const fechaFin = assignment.fechaFin ? new Date(assignment.fechaFin) : null;
                     const isActive = assignment.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
+
+                     // Calculate remaining days
+                     let diasRestantes = 0;
+                     if (fechaFin) {
+                         const today = new Date();
+                         const diff = fechaFin.getTime() - today.getTime();
+                         diasRestantes = Math.ceil(diff / (1000 * 3600 * 24));
+                     }
 
                     // Determinar intensidad basada en dificultad
                     const getDifficultyInfo = (nivel: string) => {
@@ -636,9 +663,19 @@ export default function ClientProfilePage() {
                               }`}>
                                 {isActive ? 'ACTIVA' : 'INACTIVA'}
                               </Badge>
-                              <div className="text-right text-xs text-white/80">
-                                {progressPercentage}% completado
+                              <Badge className="bg-blue-100 text-blue-800 border-blue-200 px-3 py-2 text-xs font-semibold rounded-[10px] min-w-[50px] h-[50px] flex flex-col items-center justify-center">
+                              <div className="text-lg font-bold">
+                                {diasRestantes === 0 
+                                  ? "0" 
+                                  : diasRestantes < 0 
+                                    ? Math.abs(diasRestantes)
+                                    : diasRestantes
+                                }
                               </div>
+                              <div className="text-[10px] leading-tight">
+                                días restantes
+                              </div>
+                            </Badge>
                             </div>
                           </div>
                         </div>
@@ -665,7 +702,8 @@ export default function ClientProfilePage() {
                           </div>
 
                           {/* Barra de progreso */}
-                          <div className="mb-4">
+                          {/* Ocultando la sección de progreso del plan */}
+                          {/* <div className="mb-4">
                             <div className="flex justify-between items-center mb-2">
                               <span className="text-sm font-medium text-gray-700">Progreso de la rutina</span>
                               <span className="text-sm font-bold text-gray-900">{progressPercentage}%</span>
@@ -680,7 +718,7 @@ export default function ClientProfilePage() {
                                 style={{ width: `${progressPercentage}%` }}
                               />
                             </div>
-                          </div>
+                          </div> */}
 
                           {/* Fechas */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
