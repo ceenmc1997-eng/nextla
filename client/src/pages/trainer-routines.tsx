@@ -159,7 +159,7 @@ function ProfessionalRoutineAssignmentModal({
   selectedUsers: number[];
   setSelectedUsers: (users: number[]) => void;
   onClose: () => void;
-  onAssign: (userIds: number[]) => Promise<void>;
+  onAssign: (userIds: number[], fechaInicio?: string, fechaFin?: string) => Promise<void>;
   onUnassign: (userIds: number[]) => Promise<void>;
 }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -1609,15 +1609,15 @@ export default function TrainerRoutines() {
   });
 
   const assignRutinaMutation = useMutation({
-    mutationFn: async (data: { rutinaId: number; usuarioIds: number[]; fechaInicio?: string }) => {
-      // Send all users in one request for automatic date calculation
+    mutationFn: async (data: { rutinaId: number; usuarioIds: number[]; fechaInicio?: string; fechaFin?: string }) => {
       const response = await fetch("/api/rutinas/asignar", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           usuarioIds: data.usuarioIds,
           rutinaId: data.rutinaId,
-          fechaInicio: data.fechaInicio || new Date().toISOString().split('T')[0]
+          fechaInicio: data.fechaInicio || new Date().toISOString().split('T')[0],
+          fechaFin: data.fechaFin
         }),
         credentials: "include"
       });
@@ -1628,9 +1628,11 @@ export default function TrainerRoutines() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/rutinas/asignaciones"] });
       queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+      
+      const routine = (rutinas as any[])?.find(r => r.id === variables.rutinaId);
       toast({ 
         title: "Rutina asignada exitosamente", 
-        description: `Rutina asignada a ${variables.usuarioIds.length} usuario(s)`
+        description: `${routine?.nombre} asignada a ${variables.usuarioIds.length} usuario(s)`
       });
       setShowAssignDialog(false);
       setShowAssignmentDialog(false);
