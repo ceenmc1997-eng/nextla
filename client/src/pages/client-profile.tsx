@@ -50,12 +50,13 @@ export default function ClientProfilePage() {
     queryKey: ["/api/usuarios", userId],
     queryFn: async () => {
       console.log("Buscando usuario con ID:", userId);
-      const response = await fetch("/api/usuarios");
-      const usuarios = await response.json() as UserType[];
-      console.log("Usuarios obtenidos:", usuarios);
-      const usuarioEncontrado = usuarios.find((u: UserType) => u.id === userId);
-      console.log("Usuario encontrado:", usuarioEncontrado);
-      return usuarioEncontrado;
+      const response = await fetch(`/api/usuarios/${userId}`);
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+      const usuario = await response.json() as UserType;
+      console.log("Usuario encontrado:", usuario);
+      return usuario;
     },
     enabled: !!userId && userId > 0
   });
