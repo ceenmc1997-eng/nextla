@@ -394,13 +394,7 @@ export default function Dashboard() {
               <span className="text-sm font-bold leading-tight text-center">Nutrición</span>
             </Button>
 
-            <Button 
-              onClick={() => setLocation("/user/coach")}
-              className="h-20 bg-white border-2 border-orange-200 text-orange-700 rounded-2xl shadow-lg hover:shadow-xl flex flex-col items-center justify-center gap-2 transform hover:scale-105 transition-all duration-300 hover:border-orange-400 hover:bg-orange-50 p-3"
-            >
-              <Award className="w-6 h-6" />
-              <span className="text-sm font-bold leading-tight text-center">Mi Entrenador</span>
-            </Button>
+
 
             <Button 
               onClick={() => setLocation("/user/routines")}

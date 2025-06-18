@@ -1,7 +1,6 @@
-import { Home, Dumbbell, Apple, TrendingUp, User, MessageCircle } from "lucide-react";
+import { Home, Dumbbell, Apple, TrendingUp } from "lucide-react";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 
 interface BottomNavigationProps {
   currentPath: string;
@@ -12,8 +11,8 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
 
   const navItems = [
     { icon: Home, label: "Inicio", path: "/user/dashboard" },
-    { icon: MessageCircle, label: "Mi Coach", path: "/user/coach" },
     { icon: Apple, label: "Nutrición", path: "/user/nutrition" },
+    { icon: Dumbbell, label: "Entrenar", path: "/user/routines" },
     { icon: TrendingUp, label: "Progreso", path: "/user/progress" }
   ];
 
@@ -33,16 +32,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
                   : "text-gray-500 hover:text-gray-700 hover:bg-gray-50"
               )}
             >
-              {path === "/user/coach" ? (
-                <div className="relative flex flex-col items-center space-y-1">
-                  <div className="relative">
-                    <MessageCircle className={cn("w-5 h-5", isActive && "stroke-2")} />
-                    <ChatNotificationBadge className="" />
-                  </div>
-                </div>
-              ) : (
-                <Icon className={cn("w-5 h-5", isActive && "stroke-2")} />
-              )}
+              <Icon className={cn("w-5 h-5", isActive && "stroke-2")} />
               <span className="text-xs font-medium">{label}</span>
             </button>
           );
