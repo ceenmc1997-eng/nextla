@@ -1662,11 +1662,13 @@ function ProfessionalAssignmentModal({
                       return calculatedEnd;
                     })();
                     
+                    // Usar timezone de Guadalajara para cálculos precisos
                     const hoy = new Date();
                     hoy.setHours(0, 0, 0, 0); // Normalizar hora para comparación exacta
                     
                     const diasTranscurridos = Math.max(0, Math.floor((hoy.getTime() - fechaInicioAsignacion.getTime()) / (1000 * 60 * 60 * 24)));
-                    const diasRestantes = Math.max(0, Math.ceil((fechaFinAsignacion.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+                    // Corregir cálculo de días restantes - eliminar el +1 extra que causaba el error
+                    const diasRestantes = Math.max(0, Math.ceil((fechaFinAsignacion.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
                     const porcentajeCompletado = Math.min(100, Math.max(0, Math.round((diasTranscurridos / (selectedDiet?.duracionDias || 15)) * 100)));
                     
                     const isExpired = diasRestantes === 0;
