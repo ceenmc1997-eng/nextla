@@ -6,6 +6,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
+import { AutomaticDietProgress } from "@/components/AutomaticDietProgress";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -425,22 +426,13 @@ export default function ClientProfilePage() {
                             </div>
                           </div>
 
-                          {/* Barra de progreso */}
+                          {/* Progreso automático de comidas */}
                           <div className="mb-4">
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="text-sm font-medium text-gray-700">Progreso del plan</span>
-                              <span className="text-sm font-bold text-gray-900">{progressPercentage}%</span>
-                            </div>
-                            <div className="w-full bg-gray-200 rounded-full h-2">
-                              <div 
-                                className={`h-2 rounded-full transition-all duration-500 ${
-                                  progressPercentage > 80 ? 'bg-gradient-to-r from-green-500 to-emerald-500' :
-                                  progressPercentage > 50 ? 'bg-gradient-to-r from-yellow-400 to-orange-500' :
-                                  'bg-gradient-to-r from-blue-400 to-blue-500'
-                                }`}
-                                style={{ width: `${progressPercentage}%` }}
-                              />
-                            </div>
+                            <AutomaticDietProgress 
+                              dietaAsignadaId={asignacion.id}
+                              fechaInicio={fechaInicio}
+                              fechaFin={fechaFin}
+                            />
                           </div>
 
                           {/* Fechas y estado */}

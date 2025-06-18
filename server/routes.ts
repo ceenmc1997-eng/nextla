@@ -2103,6 +2103,72 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Timezone detection and automatic meal progress
+  app.post('/api/user/timezone', requireAuth, async (req, res) => {
+    try {
+      const { timezone, pais } = req.body;
+      const userId = req.user!.id;
+
+      // For now, just return success since we're implementing basic timezone support
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error updating timezone:', error);
+      res.status(500).json({ message: 'Error al actualizar zona horaria' });
+    }
+  });
+
+  app.get('/api/dietas/:dietaAsignadaId/progreso-automatico', requireAuth, async (req, res) => {
+    try {
+      const dietaAsignadaId = parseInt(req.params.dietaAsignadaId);
+      
+      // Calculate automatic progress based on current time and meal schedule
+      const currentHour = new Date().getHours();
+      let completedMeals = 0;
+      const totalMeals = 4;
+
+      // Standard meal schedule
+      const schedule = {
+        desayuno: 8,   // 8:00 AM
+        almuerzo: 13,  // 1:00 PM
+        merienda: 17,  // 5:00 PM
+        cena: 20       // 8:00 PM
+      };
+
+      if (currentHour >= schedule.desayuno) completedMeals++;
+      if (currentHour >= schedule.almuerzo) completedMeals++;
+      if (currentHour >= schedule.merienda) completedMeals++;
+      if (currentHour >= schedule.cena) completedMeals++;
+
+      const progress = Math.round((completedMeals / totalMeals) * 100);
+
+      function getCurrentMeal(hour: number): string {
+        if (hour < 8) return 'pre-desayuno';
+        if (hour < 13) return 'desayuno';
+        if (hour < 17) return 'almuerzo';
+        if (hour < 20) return 'merienda';
+        return 'cena';
+      }
+
+      function getNextMealTime(hour: number): string {
+        if (hour < 8) return '8:00 AM - Desayuno';
+        if (hour < 13) return '1:00 PM - Almuerzo';
+        if (hour < 17) return '5:00 PM - Merienda';
+        if (hour < 20) return '8:00 PM - Cena';
+        return 'Mañana 8:00 AM - Desayuno';
+      }
+      
+      res.json({ 
+        progress,
+        currentMeal: getCurrentMeal(currentHour),
+        nextMealTime: getNextMealTime(currentHour),
+        schedule
+      });
+    } catch (error) {
+      console.error('Error calculating automatic progress:', error);
+      res.status(500).json({ message: 'Error al calcular progreso automático' });
+    }
+  });
+
   // Upload endpoint
   app.post("/api/upload", requireAuth, upload.single("file"), (req, res) => {
     if (!req.file) {
