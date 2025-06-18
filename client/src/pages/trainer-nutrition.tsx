@@ -49,7 +49,8 @@ import {
   TrendingUp,
   Play,
   Square,
-  Calculator
+  Calculator,
+  Settings
 } from "lucide-react";
 
 // Schema para comidas individuales
@@ -1740,22 +1741,15 @@ function ProfessionalAssignmentModal({
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                // Mostrar modal para modificar fechas
-                                const nuevaFechaInicio = prompt(
-                                  `Fecha de inicio actual: ${fechaInicio.toLocaleDateString('es-ES')}\nIngresa nueva fecha de inicio (YYYY-MM-DD):`,
-                                  fechaInicio.toISOString().split('T')[0]
-                                );
-                                
-                                if (nuevaFechaInicio) {
-                                  const nuevaFechaFin = prompt(
-                                    `Fecha de fin actual: ${fechaFin.toLocaleDateString('es-ES')}\nIngresa nueva fecha de fin (YYYY-MM-DD):`,
-                                    fechaFin.toISOString().split('T')[0]
-                                  );
-                                  
-                                  if (nuevaFechaFin) {
-                                    handleUpdateAssignmentDates(asignacion.id, nuevaFechaInicio, nuevaFechaFin, usuario.nombre);
-                                  }
-                                }
+                                // Abrir modal profesional para modificar fechas
+                                setDateModificationData({
+                                  asignacionId: asignacion.id,
+                                  nombreUsuario: usuario.nombre,
+                                  fechaInicio: fechaInicio,
+                                  fechaFin: fechaFin,
+                                  duracionDias: selectedDiet?.duracionDias || 15
+                                });
+                                setShowDateModificationDialog(true);
                               }}
                               className="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs font-medium py-2 px-3 rounded-lg transition-colors"
                             >
@@ -1962,6 +1956,16 @@ export default function TrainerNutrition() {
     diaEditado: number;
     otrosDiasConComidas: number[];
     onConfirm: (aplicarATodos: boolean) => void;
+  } | null>(null);
+
+  // Estados para modal de modificación de fechas profesional
+  const [showDateModificationDialog, setShowDateModificationDialog] = useState(false);
+  const [dateModificationData, setDateModificationData] = useState<{
+    asignacionId: number;
+    nombreUsuario: string;
+    fechaInicio: Date;
+    fechaFin: Date;
+    duracionDias: number;
   } | null>(null);
 
   // Estados para comida actual
@@ -6895,6 +6899,178 @@ ESTILO DE VIDA:
                 
               </div>
             )}
+          </DialogContent>
+        </Dialog>
+
+        {/* Modal Profesional de Modificación de Fechas */}
+        <Dialog open={showDateModificationDialog} onOpenChange={setShowDateModificationDialog}>
+          <DialogContent className="w-[95vw] max-w-md mx-auto rounded-xl border-0 p-0 overflow-hidden bg-white shadow-2xl">
+            {/* Header del Modal */}
+            <div className="bg-gradient-to-r from-blue-600 to-purple-600 px-6 py-4 text-white">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg">Modificar Fechas</h3>
+                    <p className="text-blue-100 text-sm">
+                      {dateModificationData?.nombreUsuario}
+                    </p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => setShowDateModificationDialog(false)}
+                  className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Contenido del Modal */}
+            <div className="p-6 space-y-6">
+              {/* Información de la Dieta */}
+              <div className="bg-gray-50 rounded-lg p-4">
+                <h4 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  <Apple className="w-4 h-4 text-blue-500" />
+                  Información del Plan
+                </h4>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-600">Duración:</span>
+                    <p className="font-medium text-gray-900">
+                      {dateModificationData?.duracionDias} días
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-gray-600">Plan:</span>
+                    <p className="font-medium text-gray-900">
+                      {selectedDiet?.nombre}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Configuración de Fechas */}
+              <div className="space-y-4">
+                <h4 className="font-semibold text-gray-900 flex items-center gap-2">
+                  <Settings className="w-4 h-4 text-purple-500" />
+                  Nueva Configuración
+                </h4>
+                
+                {/* Fecha de Inicio */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">
+                    Fecha de Inicio
+                  </label>
+                  <input
+                    type="date"
+                    defaultValue={dateModificationData?.fechaInicio.toISOString().split('T')[0]}
+                    id="nueva-fecha-inicio"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  />
+                </div>
+
+                {/* Fecha de Fin */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">
+                    Fecha de Fin
+                  </label>
+                  <input
+                    type="date"
+                    defaultValue={dateModificationData?.fechaFin.toISOString().split('T')[0]}
+                    id="nueva-fecha-fin"
+                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Fechas Actuales */}
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                <h4 className="font-medium text-amber-800 mb-2 flex items-center gap-2">
+                  <Clock className="w-4 h-4" />
+                  Fechas Actuales
+                </h4>
+                <div className="text-sm text-amber-700 space-y-1">
+                  <p>
+                    <span className="font-medium">Inicio:</span> {' '}
+                    {dateModificationData?.fechaInicio.toLocaleDateString('es-ES', { 
+                      weekday: 'short', 
+                      year: 'numeric', 
+                      month: 'short', 
+                      day: 'numeric' 
+                    })}
+                  </p>
+                  <p>
+                    <span className="font-medium">Fin:</span> {' '}
+                    {dateModificationData?.fechaFin.toLocaleDateString('es-ES', { 
+                      weekday: 'short', 
+                      year: 'numeric', 
+                      month: 'short', 
+                      day: 'numeric' 
+                    })}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Footer con Botones */}
+            <div className="bg-gray-50 px-6 py-4 flex gap-3">
+              <button
+                onClick={() => setShowDateModificationDialog(false)}
+                className="flex-1 px-4 py-3 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
+              >
+                Cancelar
+              </button>
+              <button
+                onClick={async () => {
+                  const nuevaFechaInicio = (document.getElementById('nueva-fecha-inicio') as HTMLInputElement)?.value;
+                  const nuevaFechaFin = (document.getElementById('nueva-fecha-fin') as HTMLInputElement)?.value;
+                  
+                  if (nuevaFechaInicio && nuevaFechaFin && dateModificationData) {
+                    try {
+                      const response = await fetch(`/api/dietas/asignacion/${dateModificationData.asignacionId}`, {
+                        method: "PUT",
+                        headers: {
+                          "Content-Type": "application/json",
+                        },
+                        credentials: "include",
+                        body: JSON.stringify({ 
+                          fechaInicio: nuevaFechaInicio, 
+                          fechaFin: nuevaFechaFin 
+                        })
+                      });
+
+                      if (!response.ok) {
+                        throw new Error(`Error ${response.status}: ${response.statusText}`);
+                      }
+
+                      // Refrescar los datos
+                      queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+                      
+                      toast({
+                        title: "Fechas actualizadas",
+                        description: `Las fechas de ${dateModificationData.nombreUsuario} han sido modificadas exitosamente.`
+                      });
+                      
+                      setShowDateModificationDialog(false);
+                      setDateModificationData(null);
+                    } catch (error) {
+                      console.error("Error actualizando fechas:", error);
+                      toast({
+                        title: "Error al actualizar fechas",
+                        description: "No se pudieron actualizar las fechas. Intenta nuevamente.",
+                        variant: "destructive"
+                      });
+                    }
+                  }
+                }}
+                className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:from-blue-600 hover:to-purple-600 transition-all font-medium shadow-lg"
+              >
+                Actualizar Fechas
+              </button>
+            </div>
           </DialogContent>
         </Dialog>
       </main>
