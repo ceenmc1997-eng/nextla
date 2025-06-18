@@ -2798,14 +2798,15 @@ export default function TrainerRoutines() {
                           {/* Badges compactos */}
                           <div className="flex gap-1 mb-3">
                             <div className="bg-purple-100 text-purple-700 px-2 py-1 rounded-full text-xs font-medium">
-                              {rutina.objetivo === 'tonificacion' ? 'Plan Quincenal' : 
+                              {rutina.duracionDias === 30 ? 'Plan Mensual' : 
+                               rutina.duracionDias === 15 ? 'Plan Quincenal' : 
                                `Plan ${rutina.duracionDias} días`}
                             </div>
                             <div className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">
                               {rutina.nivelDificultad.charAt(0).toUpperCase() + rutina.nivelDificultad.slice(1)}
                             </div>
-                            <div className="bg-gray-100 text-gray-700 px-2 py-1 rounded-full text-xs font-medium">
-                              {rutina.duracionDias} días + {Math.ceil(rutina.duracionDias/7)} sem
+                            <div className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full text-xs font-medium">
+                              {rutina.tiempoEstimado} min/sesión
                             </div>
                           </div>
 
