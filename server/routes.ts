@@ -1524,25 +1524,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No se ha proporcionado ningún archivo" });
       }
 
-      const baseUrl = `${req.protocol}://${req.get('host')}`;
-      const fileUrl = `${baseUrl}/uploads/exercises/${req.file.filename}`;
+      // Validar duración del video si es video
+      if (req.file.mimetype.startsWith('video/')) {
+        // Para videos, validaremos la duración en el frontend
+        console.log("Video file detected, duration validation will be done on frontend");
+      }
+
+      // Construir URL relativa para que funcione tanto en desarrollo como producción
+      const fileUrl = `/uploads/exercises/${req.file.filename}`;
 
       console.log("Exercise file uploaded successfully:");
       console.log("- File URL:", fileUrl);
       console.log("- Original name:", req.file.originalname);
       console.log("- Size:", req.file.size);
       console.log("- Mimetype:", req.file.mimetype);
+      console.log("- Stored at:", req.file.path);
 
       res.json({
-        url: fileUrl, // Cambiar 'fileUrl' por 'url' para que coincida con el frontend
+        success: true,
+        url: fileUrl,
         filename: req.file.filename,
         originalName: req.file.originalname,
         mimetype: req.file.mimetype,
-        size: req.file.size
+        size: req.file.size,
+        type: req.file.mimetype.startsWith('video/') ? 'video' : 'image'
       });
     } catch (error) {
       console.error("Error uploading exercise file:", error);
-      res.status(500).json({ message: "Error al subir el archivo" });
+      res.status(500).json({ 
+        success: false,
+        message: "Error al subir el archivo",
+        error: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 
