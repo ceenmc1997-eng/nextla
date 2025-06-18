@@ -1954,6 +1954,10 @@ export default function TrainerNutrition() {
     dia: 1
   });
   const [ingredienteActual, setIngredienteActual] = useState("");
+  
+  // Estados para la funcionalidad de reasignación
+  const [showReassignModal, setShowReassignModal] = useState(false);
+  const [selectedAssignment, setSelectedAssignment] = useState<any>(null);
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -3506,7 +3510,7 @@ export default function TrainerNutrition() {
 
         {/* Tabs de navegación mejorados */}
         <div className="bg-white rounded-2xl p-2 border border-gray-200 shadow-lg">
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
             <button
               onClick={() => {
                 setActiveTab('assign');
@@ -3541,25 +3545,53 @@ export default function TrainerNutrition() {
                 setSelectedUsers([]);
                 setSearchTerm('');
               }}
-              className={`relative overflow-hidden py-4 px-6 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 ${
+              className={`relative overflow-hidden py-3 px-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
                 activeTab === 'manage'
                   ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white shadow-lg transform scale-105'
                   : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800'
               }`}
             >
-              <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
                 activeTab === 'manage' ? 'bg-white/20' : 'bg-blue-100'
               }`}>
-                <Users className={`h-5 w-5 ${activeTab === 'manage' ? 'text-white' : 'text-blue-600'}`} />
+                <Users className={`h-4 w-4 ${activeTab === 'manage' ? 'text-white' : 'text-blue-600'}`} />
               </div>
               <div className="text-left">
-                <div className="text-sm font-bold">Gestionar Asignados</div>
+                <div className="text-xs font-bold">Gestionar</div>
                 <div className={`text-xs ${activeTab === 'manage' ? 'text-white/80' : 'text-gray-500'}`}>
                   {usuariosConDieta.length} asignados
                 </div>
               </div>
               {activeTab === 'manage' && (
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-400/20 to-indigo-400/20 rounded-xl" />
+              )}
+            </button>
+            
+            <button
+              onClick={() => {
+                setActiveTab('reassign');
+                setSelectedUsers([]);
+                setSearchTerm('');
+              }}
+              className={`relative overflow-hidden py-3 px-4 rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
+                activeTab === 'reassign'
+                  ? 'bg-gradient-to-r from-orange-500 to-red-500 text-white shadow-lg transform scale-105'
+                  : 'text-gray-600 hover:bg-gray-50 hover:text-gray-800'
+              }`}
+            >
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                activeTab === 'reassign' ? 'bg-white/20' : 'bg-orange-100'
+              }`}>
+                <Calendar className={`h-4 w-4 ${activeTab === 'reassign' ? 'text-white' : 'text-orange-600'}`} />
+              </div>
+              <div className="text-left">
+                <div className="text-xs font-bold">Reasignar</div>
+                <div className={`text-xs ${activeTab === 'reassign' ? 'text-white/80' : 'text-gray-500'}`}>
+                  Fechas activas
+                </div>
+              </div>
+              {activeTab === 'reassign' && (
+                <div className="absolute inset-0 bg-gradient-to-r from-orange-400/20 to-red-400/20 rounded-xl" />
               )}
             </button>
           </div>
