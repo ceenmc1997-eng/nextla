@@ -213,15 +213,15 @@ export default function UserAssignments() {
 
     // Verificar límites antes de cambiar la fecha
     if (direction === 'next') {
-      // Para navegación hacia adelante, verificar que no exceda el límite máximo
+      // Para navegación hacia adelante, permitir navegar hasta el mes que contiene la fecha máxima
       if (viewMode === 'month') {
-        const endOfNewMonth = endOfMonth(newDate);
-        if (endOfNewMonth <= maxDate) {
+        const startOfNewMonth = startOfMonth(newDate);
+        if (startOfNewMonth <= maxDate) {
           setCurrentDate(newDate);
         }
       } else if (viewMode === 'week') {
-        const endOfNewWeek = endOfWeek(newDate, { weekStartsOn: 1 });
-        if (endOfNewWeek <= maxDate) {
+        const startOfNewWeek = startOfWeek(newDate, { weekStartsOn: 1 });
+        if (startOfNewWeek <= maxDate) {
           setCurrentDate(newDate);
         }
       } else {
@@ -230,15 +230,15 @@ export default function UserAssignments() {
         }
       }
     } else {
-      // Para navegación hacia atrás, verificar que no sea anterior a hoy
+      // Para navegación hacia atrás, verificar que no sea anterior al mes que contiene la fecha mínima
       if (viewMode === 'month') {
-        const startOfNewMonth = startOfMonth(newDate);
-        if (startOfNewMonth >= minDate) {
+        const endOfNewMonth = endOfMonth(newDate);
+        if (endOfNewMonth >= minDate) {
           setCurrentDate(newDate);
         }
       } else if (viewMode === 'week') {
-        const startOfNewWeek = startOfWeek(newDate, { weekStartsOn: 1 });
-        if (startOfNewWeek >= minDate) {
+        const endOfNewWeek = endOfWeek(newDate, { weekStartsOn: 1 });
+        if (endOfNewWeek >= minDate) {
           setCurrentDate(newDate);
         }
       } else {
@@ -615,9 +615,9 @@ export default function UserAssignments() {
                 disabled={(() => {
                   const { minDate } = getNavigationLimits();
                   if (viewMode === 'month') {
-                    return startOfMonth(currentDate) <= minDate;
+                    return endOfMonth(currentDate) < minDate;
                   } else if (viewMode === 'week') {
-                    return startOfWeek(currentDate, { weekStartsOn: 1 }) <= minDate;
+                    return endOfWeek(currentDate, { weekStartsOn: 1 }) < minDate;
                   } else {
                     return currentDate <= minDate;
                   }
@@ -643,9 +643,9 @@ export default function UserAssignments() {
                 disabled={(() => {
                   const { maxDate } = getNavigationLimits();
                   if (viewMode === 'month') {
-                    return endOfMonth(currentDate) >= maxDate;
+                    return startOfMonth(currentDate) > maxDate;
                   } else if (viewMode === 'week') {
-                    return endOfWeek(currentDate, { weekStartsOn: 1 }) >= maxDate;
+                    return startOfWeek(currentDate, { weekStartsOn: 1 }) > maxDate;
                   } else {
                     return currentDate >= maxDate;
                   }
