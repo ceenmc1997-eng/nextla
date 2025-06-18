@@ -2152,7 +2152,17 @@ export default function TrainerNutrition() {
 
   const assignDietMutation = useMutation({
     mutationFn: async (data: z.infer<typeof assignFormSchema>) => {
+      console.log("🔄 Starting diet assignment with data:", data);
       const userIds = selectedUsers.length > 0 ? selectedUsers : [data.usuarioId];
+      
+      const requestBody = {
+        usuarioIds: userIds,
+        dietaId: data.dietaId,
+        fechaInicio: data.fechaInicio,
+        fechaFin: data.fechaFin
+      };
+      
+      console.log("📤 Sending request body:", requestBody);
       
       const response = await fetch("/api/dietas/asignar", {
         method: "POST",
@@ -2160,19 +2170,18 @@ export default function TrainerNutrition() {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify({
-          usuarioIds: userIds,
-          dietaId: data.dietaId,
-          fechaInicio: data.fechaInicio,
-          fechaFin: data.fechaFin
-        })
+        body: JSON.stringify(requestBody)
       });
       
+      console.log("📥 Response status:", response.status);
+      const responseData = await response.json();
+      console.log("📥 Response data:", responseData);
+      
       if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${response.statusText}`);
+        throw new Error(`Error ${response.status}: ${responseData.message || response.statusText}`);
       }
       
-      return response.json();
+      return responseData;
     },
     onSuccess: (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });

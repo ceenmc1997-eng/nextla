@@ -405,6 +405,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dietas/asignar", requireTrainer, async (req, res) => {
     try {
       const { usuarioIds, dietaId, fechaInicio, fechaFin } = req.body;
+      console.log("Diet assignment attempt - fechaInicio:", fechaInicio, "fechaFin:", fechaFin);
 
       // Soporte para ambos formatos: múltiples usuarios y usuario único
       const userIds = usuarioIds || [req.body.usuarioId];
