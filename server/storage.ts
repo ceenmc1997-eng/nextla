@@ -1042,55 +1042,6 @@ export class MemStorage implements IStorage {
     return result;
   }
 
-  async getRutinasAsignadasUsuario(usuarioId: number): Promise<any[]> {
-    try {
-      const asignaciones = Array.from(this.rutinasAsignadas.values())
-        .filter(a => a.usuarioId === usuarioId && a.activa === true);
-
-      // Enriquecer con datos de rutina completos
-      const rutinasUsuario = asignaciones.map(asignacion => {
-        const rutina = this.rutinas.get(asignacion.rutinaId);
-        
-        if (!rutina) {
-          console.warn(`Rutina ${asignacion.rutinaId} no encontrada para asignación ${asignacion.id}`);
-          return null;
-        }
-
-        return {
-          id: asignacion.id,
-          usuarioId: asignacion.usuarioId,
-          rutinaId: asignacion.rutinaId,
-          entrenadorId: asignacion.entrenadorId,
-          fechaInicio: asignacion.fechaInicio,
-          fechaFin: asignacion.fechaFin,
-          fechaAsignacion: asignacion.fechaAsignacion,
-          activa: asignacion.activa,
-          rutinas: {
-            id: rutina.id,
-            nombre: rutina.nombre,
-            descripcion: rutina.descripcion,
-            objetivo: rutina.objetivo,
-            nivelDificultad: rutina.nivelDificultad,
-            duracionDias: rutina.duracionDias,
-            diasPorSemana: rutina.diasPorSemana,
-            tiempoEstimado: rutina.tiempoEstimado,
-            equipoNecesario: rutina.equipoNecesario,
-            notasAdicionales: rutina.notasAdicionales,
-            ejercicios: rutina.ejercicios,
-            creadoPor: rutina.creadoPor,
-            createdAt: rutina.createdAt
-          }
-        };
-      }).filter(item => item !== null); // Solo incluir si la rutina existe
-
-      console.log(`Usuario ${usuarioId} tiene ${rutinasUsuario.length} rutinas asignadas con datos completos`);
-      return rutinasUsuario;
-    } catch (error) {
-      console.error("Error obteniendo rutinas asignadas del usuario:", error);
-      return [];
-    }
-  }
-
   async eliminarAsignacionesDieta(dietaId: number) {
     try {
       console.log(`Eliminando asignaciones para dieta ${dietaId}`);
