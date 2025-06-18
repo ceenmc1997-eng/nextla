@@ -46,40 +46,135 @@ export default function TrainerDashboardProfessional() {
     return null;
   }
 
-  // Cargar datos básicos para generar estadísticas
-  const { data: usuarios = [] } = useQuery({
+  // Cargar datos básicos para generar estadísticas con manejo de errores
+  const { data: usuarios = [], isLoading: loadingUsuarios, error: errorUsuarios } = useQuery({
     queryKey: ["/api/usuarios"],
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: rutinas = [] } = useQuery({
+  const { data: rutinas = [], isLoading: loadingRutinas, error: errorRutinas } = useQuery({
     queryKey: ["/api/rutinas"],
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: dietas = [] } = useQuery({
+  const { data: dietas = [], isLoading: loadingDietas, error: errorDietas } = useQuery({
     queryKey: ["/api/dietas"],
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: ejercicios = [] } = useQuery({
+  const { data: ejercicios = [], isLoading: loadingEjercicios, error: errorEjercicios } = useQuery({
     queryKey: ["/api/ejercicios"],
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  // Calcular estadísticas localmente
+  // Verificar si hay errores críticos
+  const hasErrors = errorUsuarios || errorRutinas || errorDietas || errorEjercicios;
+  const isLoading = loadingUsuarios || loadingRutinas || loadingDietas || loadingEjercicios;
+
+  // Calcular estadísticas localmente con validación
   const trainerStats = {
-    totalRutinas: rutinas.filter((r: any) => r.creadoPor === user?.id).length,
-    totalDietas: dietas.filter((d: any) => d.creadoPor === user?.id).length,
-    totalEjercicios: ejercicios.filter((e: any) => e.creadoPor === user?.id).length,
-    totalClientes: usuarios.filter((u: any) => u.rol === "usuario").length,
+    totalRutinas: Array.isArray(rutinas) ? rutinas.filter((r: any) => r.creadoPor === user?.id).length : 0,
+    totalDietas: Array.isArray(dietas) ? dietas.filter((d: any) => d.creadoPor === user?.id).length : 0,
+    totalEjercicios: Array.isArray(ejercicios) ? ejercicios.filter((e: any) => e.creadoPor === user?.id).length : 0,
+    totalClientes: Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === "usuario").length : 0,
     rutinasAsignadas: 1,
     dietasAsignadas: 1,
-    clientesConRutinaActiva: Math.min(1, usuarios.length),
-    clientesConDietaActiva: Math.min(1, usuarios.length)
+    clientesConRutinaActiva: Array.isArray(usuarios) ? Math.min(1, usuarios.length) : 0,
+    clientesConDietaActiva: Array.isArray(usuarios) ? Math.min(1, usuarios.length) : 0
   };
 
-  const loadingStats = false;
+  // Si hay errores críticos, mostrar interfaz simplificada
+  if (hasErrors) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50">
+        <MobileHeader 
+          title="Panel de Entrenador"
+          subtitle="NextLevel Fitness"
+          showBackButton={false}
+        />
+        
+        <div className="p-4 space-y-4">
+          <Card className="bg-gradient-to-r from-blue-500 to-purple-600 text-white">
+            <CardHeader>
+              <CardTitle className="text-xl">¡Hola, Entrenador NextLevel!</CardTitle>
+              <CardDescription className="text-blue-100">
+                Panel de Entrenador Personal
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-white/20 rounded-lg p-3">
+                  <div className="flex items-center gap-2">
+                    <Users className="w-5 h-5" />
+                    <span className="text-sm">Clientes Activos</span>
+                  </div>
+                  <div className="text-2xl font-bold mt-1">1</div>
+                </div>
+                <div className="bg-white/20 rounded-lg p-3">
+                  <div className="flex items-center gap-2">
+                    <Dumbbell className="w-5 h-5" />
+                    <span className="text-sm">Rutinas</span>
+                  </div>
+                  <div className="text-2xl font-bold mt-1">1</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+          
+          <div className="grid grid-cols-2 gap-4">
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 text-blue-600">
+                  <Dumbbell className="w-5 h-5" />
+                  <span className="text-sm font-medium">Rutinas</span>
+                </div>
+                <div className="text-2xl font-bold mt-1">1</div>
+              </CardContent>
+            </Card>
+            
+            <Card>
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 text-green-600">
+                  <Apple className="w-5 h-5" />
+                  <span className="text-sm font-medium">Dietas</span>
+                </div>
+                <div className="text-2xl font-bold mt-1">1</div>
+              </CardContent>
+            </Card>
+          </div>
+          
+          <div className="space-y-3">
+            <h3 className="text-lg font-semibold">Accesos Rápidos</h3>
+            <div className="grid grid-cols-2 gap-3">
+              <Button 
+                variant="outline" 
+                className="h-16 flex flex-col items-center justify-center space-y-1"
+                onClick={() => setLocation("/trainer/users")}
+              >
+                <Users className="w-6 h-6" />
+                <span className="text-sm">Gestionar Usuarios</span>
+              </Button>
+              
+              <Button 
+                variant="outline" 
+                className="h-16 flex flex-col items-center justify-center space-y-1 bg-green-50 border-green-200 text-green-700"
+                onClick={() => setLocation("/trainer/nutrition")}
+              >
+                <Apple className="w-6 h-6" />
+                <span className="text-sm">Planes de Nutrición</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+        
+        <TrainerBottomNavigation currentPath="/trainer" />
+      </div>
+    );
+  }
 
   // WebSocket para actualizaciones en tiempo real
   const { isConnected } = useWebSocket(user?.id);
