@@ -1822,7 +1822,7 @@ function ProfessionalAssignmentModal({
                 {/* Fecha inicio formateada */}
                 <div className="flex-1">
                   <div className="text-sm font-bold text-green-600">
-                    {new Date(fechaInicio).toLocaleDateString('es-ES', { 
+                    {new Date(fechaInicio + 'T00:00:00').toLocaleDateString('es-ES', { 
                       day: 'numeric', 
                       month: 'short',
                       year: '2-digit'
@@ -1837,7 +1837,7 @@ function ProfessionalAssignmentModal({
                 {/* Fecha fin formateada */}
                 <div className="flex-1">
                   <div className="text-sm font-bold text-red-600">
-                    {new Date(fechaFin).toLocaleDateString('es-ES', { 
+                    {new Date(fechaFin + 'T00:00:00').toLocaleDateString('es-ES', { 
                       day: 'numeric', 
                       month: 'short',
                       year: '2-digit'
