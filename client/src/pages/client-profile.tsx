@@ -97,7 +97,7 @@ export default function ClientProfilePage() {
             <Skeleton className="h-32 w-full" />
           </div>
         </main>
-        <TrainerBottomNavigation />
+        <TrainerBottomNavigation currentPath="/client-profile" />
       </div>
     );
   }
@@ -117,7 +117,7 @@ export default function ClientProfilePage() {
             </Button>
           </div>
         </main>
-        <TrainerBottomNavigation />
+        <TrainerBottomNavigation currentPath="/client-profile" />
       </div>
     );
   }
@@ -279,7 +279,7 @@ export default function ClientProfilePage() {
                     <Skeleton key={i} className="h-24 w-full" />
                   ))}
                 </div>
-              ) : dietasAsignadas && dietasAsignadas.length > 0 ? (
+              ) : Array.isArray(dietasAsignadas) && dietasAsignadas.length > 0 ? (
                 <div className="space-y-4">
                   {dietasAsignadas.map((asignacion: any) => {
                     const dieta = asignacion.dieta || asignacion;
@@ -385,7 +385,7 @@ export default function ClientProfilePage() {
                     <Skeleton key={i} className="h-24 w-full" />
                   ))}
                 </div>
-              ) : rutinasAsignadas && rutinasAsignadas.length > 0 ? (
+              ) : Array.isArray(rutinasAsignadas) && rutinasAsignadas.length > 0 ? (
                 <div className="space-y-4">
                   {rutinasAsignadas.map((asignacion: any) => {
                     const rutina = asignacion.rutinas || asignacion.rutina || asignacion;
@@ -475,7 +475,7 @@ export default function ClientProfilePage() {
         </section>
       </main>
 
-      <TrainerBottomNavigation />
+      <TrainerBottomNavigation currentPath="/client-profile" />
     </div>
   );
 }
