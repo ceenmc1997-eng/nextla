@@ -73,7 +73,7 @@ export default function ClientProfilePage() {
     }
   });
 
-  // Query para obtener rutinas asignadas
+  // Query para obtener rutinas asignadas (solo activas)
   const { data: userRoutines = [] } = useQuery<any[]>({
     queryKey: ["/api/rutinas/usuario", userId],
     enabled: !!userId,
@@ -81,11 +81,13 @@ export default function ClientProfilePage() {
     queryFn: async () => {
       const response = await fetch(`/api/rutinas/usuario/${userId}`);
       const data = await response.json();
-      return Array.isArray(data) ? data : [];
+      // Filtrar solo las rutinas activas
+      const activeRoutines = Array.isArray(data) ? data.filter((routine: any) => routine.rutina_asignada?.activa === true) : [];
+      return activeRoutines;
     }
   });
 
-  // Query para obtener dietas asignadas
+  // Query para obtener dietas asignadas (solo activas)
   const { data: userDiets = [] } = useQuery<any[]>({
     queryKey: ["/api/dietas/usuario", userId],
     enabled: !!userId,
@@ -93,17 +95,14 @@ export default function ClientProfilePage() {
     queryFn: async () => {
       const response = await fetch(`/api/dietas/usuario/${userId}`);
       const data = await response.json();
-      return Array.isArray(data) ? data : [];
+      // Filtrar solo las dietas activas
+      const activeDiets = Array.isArray(data) ? data.filter((diet: any) => diet.activa === true) : [];
+      return activeDiets;
     }
   });
 
   const handleBack = () => {
     setLocation("/trainer/users");
-  };
-
-  const handleChatWithUser = () => {
-    const conversacionId = `${userId}-${user.id}`;
-    setLocation(`/coach?conversacion=${conversacionId}&cliente=${userId}`);
   };
 
   if (loadingCliente) {
@@ -153,8 +152,12 @@ export default function ClientProfilePage() {
       <main className="pb-20">
         {/* Header del perfil del cliente */}
         <section className="px-4 py-6">
-          <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 rounded-3xl p-6 text-white relative overflow-hidden">
+          <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 rounded-3xl p-6 text-white relative overflow-hidden shadow-2xl">
+            {/* Efectos de fondo */}
             <div className="absolute inset-0 bg-black bg-opacity-10"></div>
+            <div className="absolute top-0 right-0 w-32 h-32 bg-white bg-opacity-10 rounded-full -mr-16 -mt-16"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-white bg-opacity-5 rounded-full -ml-12 -mb-12"></div>
+            
             <div className="relative z-10">
               {/* Botón de regreso */}
               <div className="flex items-center justify-between mb-6">
@@ -162,17 +165,9 @@ export default function ClientProfilePage() {
                   variant="ghost" 
                   size="sm"
                   onClick={handleBack}
-                  className="text-white hover:bg-white/20 p-2"
+                  className="text-white hover:bg-white/20 p-2 backdrop-blur-sm rounded-xl transition-all duration-200"
                 >
                   <ArrowLeft className="w-5 h-5" />
-                </Button>
-                <Button 
-                  variant="ghost" 
-                  size="sm"
-                  onClick={handleChatWithUser}
-                  className="text-white hover:bg-white/20 p-2"
-                >
-                  <MessageCircle className="w-5 h-5" />
                 </Button>
               </div>
 
@@ -235,7 +230,9 @@ export default function ClientProfilePage() {
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-gray-600 block">Peso</span>
-                  <span className="font-medium">{cliente.peso ? `${cliente.peso} kg` : 'No definido'}</span>
+                  <span className="font-medium">
+                    {ultimoProgreso?.peso ? `${ultimoProgreso.peso} kg` : 'No registrado'}
+                  </span>
                 </div>
                 <div>
                   <span className="text-gray-600 block">Altura</span>
@@ -294,7 +291,16 @@ export default function ClientProfilePage() {
                     const dieta = assignment.dieta || assignment;
                     const comidas = dieta.comidas ? (Array.isArray(dieta.comidas) ? dieta.comidas : JSON.parse(dieta.comidas || '[]')) : [];
                     const totalComidas = comidas.length;
-                    const comidasPorDia = totalComidas > 0 ? Math.ceil(totalComidas / (dieta.duracionDias || 15)) : 0;
+                    
+                    // Calcular estadísticas reales de las comidas
+                    const totalCalorias = comidas.reduce((sum: number, comida: any) => sum + (comida.calorias || 0), 0);
+                    const totalProteinas = comidas.reduce((sum: number, comida: any) => sum + (comida.proteinas || 0), 0);
+                    const totalCarbohidratos = comidas.reduce((sum: number, comida: any) => sum + (comida.carbohidratos || 0), 0);
+                    const totalGrasas = comidas.reduce((sum: number, comida: any) => sum + (comida.grasas || 0), 0);
+                    
+                    const diasUnicos = [...new Set(comidas.map((c: any) => c.dia))].length;
+                    const comidasPorDia = diasUnicos > 0 ? Math.ceil(totalComidas / diasUnicos) : 0;
+                    const caloriasPromedioPorDia = diasUnicos > 0 ? Math.round(totalCalorias / diasUnicos) : 0;
                     
                     // Calcular progreso estimado basado en fechas
                     let progressPercentage = 0;
@@ -337,11 +343,11 @@ export default function ClientProfilePage() {
                               <div className="flex items-center gap-4 text-sm">
                                 <span className="flex items-center gap-1">
                                   <Calendar className="w-4 h-4" />
-                                  {dieta.duracionDias || 15} días
+                                  {diasUnicos || dieta.duracionDias || 15} días
                                 </span>
                                 <span className="flex items-center gap-1">
                                   <Target className="w-4 h-4" />
-                                  {dieta.objetivoCaloriasdiarias || 1600} cal/día
+                                  {caloriasPromedioPorDia || dieta.objetivoCaloriasdiarias || 1600} cal/día
                                 </span>
                               </div>
                             </div>
