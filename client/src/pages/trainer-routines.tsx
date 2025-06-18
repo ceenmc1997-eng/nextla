@@ -12,6 +12,7 @@ import { es } from "date-fns/locale";
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { ExerciseModal } from "@/components/ExerciseModal";
+import { RoutinePreview } from "@/components/RoutinePreview";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -1179,6 +1180,10 @@ export default function TrainerRoutines() {
 
   // Estados para selección de días de entrenamiento
   const [selectedTrainingDays, setSelectedTrainingDays] = useState<number[]>([]);
+
+  // Estados para vista previa de rutina
+  const [showRoutinePreview, setShowRoutinePreview] = useState(false);
+  const [selectedRoutineForPreview, setSelectedRoutineForPreview] = useState<Routine | null>(null);
 
   // Función para obtener el nombre del día
   const getDayName = (dayNumber: number) => {
@@ -2876,12 +2881,12 @@ export default function TrainerRoutines() {
                               size="sm"
                               className="flex-1 text-xs h-8"
                               onClick={() => {
-                                setSelectedRoutine(rutina);
-                                setShowCalendarDialog(true);
+                                setSelectedRoutineForPreview(rutina);
+                                setShowRoutinePreview(true);
                               }}
                             >
                               <Eye className="w-3 h-3 mr-1" />
-                              Ver
+                              Vista Previa
                             </Button>
                             <Button
                               variant="outline"
@@ -5443,6 +5448,18 @@ export default function TrainerRoutines() {
           </DialogContent>
         </Dialog>
       </main>
+
+      {/* Modal de Vista Previa de Rutina */}
+      {showRoutinePreview && selectedRoutineForPreview && (
+        <RoutinePreview
+          routine={selectedRoutineForPreview}
+          assignments={asignaciones}
+          onClose={() => {
+            setShowRoutinePreview(false);
+            setSelectedRoutineForPreview(null);
+          }}
+        />
+      )}
 
       <TrainerBottomNavigation currentPath="/trainer/routines" />
     </div>
