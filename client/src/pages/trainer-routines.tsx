@@ -519,9 +519,11 @@ function ProfessionalRoutineAssignmentModal({
                     const daysRemaining = Math.max(0, totalDays - daysPassed);
                     const progressPercentage = totalDays > 0 ? Math.min(100, Math.max(0, (daysPassed / totalDays) * 100)) : 0;
                     
-                    // Calculate completion status from assignment progress data
-                    const completedDays = assignment?.progreso?.diasCompletados || [];
-                    const completionRate = totalDays > 0 ? (completedDays.length / totalDays) * 100 : 0;
+                    // Get real-time completion data from database
+                    const completionStats = assignment?.completionStats || { completedDays: [], completionRate: 0, totalWorkouts: 0 };
+                    const completedDays = completionStats.completedDays || [];
+                    const completionRate = completionStats.completionRate || 0;
+                    const totalWorkouts = completionStats.totalWorkouts || 0;
                     const isCompleted = completionRate >= 80; // Consider 80%+ as "completo"
                     
                     return (
