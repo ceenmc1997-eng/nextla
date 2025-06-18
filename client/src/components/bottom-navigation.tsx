@@ -30,10 +30,10 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-gray-900 mobile-safe-area z-40">
-      <div className="relative flex items-center justify-between px-6 py-3">
+    <nav className="fixed bottom-0 left-0 right-0 bg-black mobile-safe-area z-40">
+      <div className="relative flex items-center justify-between px-8 py-2">
         {/* Left side navigation items */}
-        <div className="flex items-center space-x-8">
+        <div className="flex items-center space-x-12">
           {leftNavItems.map(({ icon: Icon, label, path, action }) => {
             const isActive = currentPath === path;
             return (
@@ -47,47 +47,31 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
                   }
                 }}
                 className={cn(
-                  "flex flex-col items-center space-y-1 transition-all duration-200",
+                  "flex flex-col items-center space-y-1 transition-all duration-200 p-2",
                   isActive 
                     ? "text-white" 
-                    : "text-gray-400 hover:text-gray-300"
+                    : "text-gray-500"
                 )}
               >
-                <Icon className="w-5 h-5" />
-                <span className="text-xs font-medium">{label}</span>
+                <Icon className="w-6 h-6" />
+                <span className="text-xs font-normal">{label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Center button - elevated and professional */}
-        <div className="absolute left-1/2 transform -translate-x-1/2 -translate-y-8">
-          <div className="relative">
-            {/* Outer glow effect */}
-            <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-purple-600 rounded-full blur-md opacity-60 scale-110"></div>
-            
-            {/* Main button */}
-            <button
-              onClick={() => setLocation("/user/assignments")}
-              className="relative bg-gradient-to-br from-purple-500 via-purple-600 to-purple-700 rounded-full p-5 shadow-2xl hover:shadow-purple-500/30 transition-all duration-300 transform hover:scale-105 hover:-translate-y-1 group"
-            >
-              {/* Inner highlight */}
-              <div className="absolute inset-1 bg-gradient-to-br from-white/20 to-transparent rounded-full opacity-80"></div>
-              
-              {/* Icon with subtle animation */}
-              <Plus className="relative w-7 h-7 text-white group-hover:rotate-90 transition-transform duration-300" />
-              
-              {/* Ripple effect on hover */}
-              <div className="absolute inset-0 rounded-full bg-white/10 scale-0 group-hover:scale-110 transition-transform duration-300"></div>
-            </button>
-            
-            {/* Bottom shadow for depth */}
-            <div className="absolute top-6 left-2 right-2 h-3 bg-black/10 rounded-full blur-sm"></div>
-          </div>
+        {/* Center button - exactly like reference */}
+        <div className="absolute left-1/2 transform -translate-x-1/2 -translate-y-4">
+          <button
+            onClick={() => setLocation("/user/assignments")}
+            className="bg-purple-500 rounded-full p-4 shadow-lg transition-all duration-200 hover:bg-purple-600"
+          >
+            <Plus className="w-6 h-6 text-white" />
+          </button>
         </div>
 
         {/* Right side navigation items */}
-        <div className="flex items-center space-x-8">
+        <div className="flex items-center space-x-12">
           {rightNavItems.map(({ icon: Icon, label, path, action }) => {
             const isActive = currentPath === path;
             return (
@@ -101,14 +85,14 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
                   }
                 }}
                 className={cn(
-                  "flex flex-col items-center space-y-1 transition-all duration-200",
+                  "flex flex-col items-center space-y-1 transition-all duration-200 p-2",
                   isActive 
                     ? "text-white" 
-                    : "text-gray-400 hover:text-gray-300"
+                    : "text-gray-500"
                 )}
               >
-                <Icon className="w-5 h-5" />
-                <span className="text-xs font-medium">{label}</span>
+                <Icon className="w-6 h-6" />
+                <span className="text-xs font-normal">{label}</span>
               </button>
             );
           })}
