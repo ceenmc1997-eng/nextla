@@ -2200,40 +2200,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Rutas para usuarios - obtener dietas asignadas
-  app.get("/api/dietas/usuario/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      if (req.user.id !== userId && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-      
-      const todasDietas = await storage.getDietasAsignaciones();
-      const dietas = todasDietas.filter((d: any) => d.usuarioId === userId && d.activa);
-      res.json(dietas);
-    } catch (error) {
-      console.error("Error obteniendo dietas del usuario:", error);
-      res.status(500).json({ message: "Error al obtener dietas" });
-    }
-  });
-
-  // Rutas para usuarios - obtener rutinas asignadas
-  app.get("/api/rutinas/usuario/:userId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      if (req.user.id !== userId && req.user.rol !== "entrenador") {
-        return res.status(403).json({ message: "Acceso denegado" });
-      }
-      
-      const todasRutinas = await storage.getRutinasAsignaciones();
-      const rutinas = todasRutinas.filter((r: any) => r.usuarioId === userId && r.activa);
-      res.json(rutinas);
-    } catch (error) {
-      console.error("Error obteniendo rutinas del usuario:", error);
-      res.status(500).json({ message: "Error al obtener rutinas" });
-    }
-  });
-
   // Upload endpoint
   app.post("/api/upload", requireAuth, upload.single("file"), (req, res) => {
     if (!req.file) {
