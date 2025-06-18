@@ -217,6 +217,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     next();
   };
 
+  // Ruta para obtener usuario por ID
+  app.get("/api/usuarios/:userId", requireTrainer, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      console.log(`Trainer ${req.user.id} requesting user by ID:`, userId);
+      
+      if (!userId || isNaN(userId)) {
+        return res.status(400).json({ message: "ID de usuario inválido" });
+      }
+
+      const usuario = await storage.getUserById(userId);
+      console.log("Usuario encontrado:", usuario);
+      
+      if (!usuario) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      res.json(usuario);
+    } catch (error) {
+      console.error("Error al obtener usuario por ID:", error);
+      res.status(500).json({ message: "Error al obtener usuario" });
+    }
+  });
+
 
 
 

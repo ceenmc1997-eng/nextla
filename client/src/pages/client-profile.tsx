@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useLocation, useParams } from "wouter";
+import { useLocation, useRoute } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import MobileHeader from "@/components/mobile-header";
@@ -34,9 +34,11 @@ import type { User as UserType } from "../../../shared/schema";
 export default function ClientProfilePage() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const params = useParams<{ userId: string }>();
+  const [match, params] = useRoute("/trainer/client/:userId");
   const queryClient = useQueryClient();
-  const userId = parseInt(params.userId || '0');
+  const userId = parseInt(params?.userId || '0');
+
+  console.log("Cliente profile debug:", { match, params, userId });
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -47,11 +49,15 @@ export default function ClientProfilePage() {
   const { data: cliente, isLoading: loadingCliente } = useQuery<UserType | undefined>({
     queryKey: ["/api/usuarios", userId],
     queryFn: async () => {
+      console.log("Buscando usuario con ID:", userId);
       const response = await fetch("/api/usuarios");
       const usuarios = await response.json() as UserType[];
-      return usuarios.find((u: UserType) => u.id === userId);
+      console.log("Usuarios obtenidos:", usuarios);
+      const usuarioEncontrado = usuarios.find((u: UserType) => u.id === userId);
+      console.log("Usuario encontrado:", usuarioEncontrado);
+      return usuarioEncontrado;
     },
-    enabled: !!userId
+    enabled: !!userId && userId > 0
   });
 
   // Query para obtener progreso del cliente
