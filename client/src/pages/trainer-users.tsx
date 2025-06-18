@@ -93,46 +93,32 @@ export default function TrainerUsersPage() {
   });
 
   // Obtener rutinas asignadas del usuario seleccionado
-  const { data: userRoutines = [], refetch: refetchUserRoutines, error: userRoutinesError } = useQuery({
+  const { data: userRoutines = [], refetch: refetchUserRoutines } = useQuery({
     queryKey: ["/api/rutinas/usuario", selectedUserProfile?.id],
     enabled: !!selectedUserProfile?.id,
-    refetchInterval: 3000, // Refrescar cada 3 segundos para mejor tiempo real
+    refetchInterval: 3000,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    staleTime: 0, // Considerar datos como obsoletos inmediatamente
+    staleTime: 0,
     queryFn: async () => {
-      console.log("🔍 MODAL DEBUG: Fetching routines for user:", selectedUserProfile?.id);
-      try {
-        const response = await apiRequest(`/api/rutinas/usuario/${selectedUserProfile?.id}`);
-        console.log("✅ MODAL DEBUG: User routines received:", response);
-        console.log("✅ MODAL DEBUG: Response type:", typeof response, "Array:", Array.isArray(response));
-        return Array.isArray(response) ? response : [];
-      } catch (error) {
-        console.error("❌ MODAL DEBUG: Error fetching user routines:", error);
-        return [];
-      }
+      if (!selectedUserProfile?.id) return [];
+      const response = await apiRequest(`/api/rutinas/usuario/${selectedUserProfile.id}`);
+      return Array.isArray(response) ? response : [];
     }
   });
 
   // Obtener dietas asignadas del usuario seleccionado
-  const { data: userDiets = [], refetch: refetchUserDiets, error: userDietsError } = useQuery({
+  const { data: userDiets = [], refetch: refetchUserDiets } = useQuery({
     queryKey: ["/api/dietas/usuario", selectedUserProfile?.id],
     enabled: !!selectedUserProfile?.id,
-    refetchInterval: 3000, // Refrescar cada 3 segundos para mejor tiempo real
+    refetchInterval: 3000,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    staleTime: 0, // Considerar datos como obsoletos inmediatamente
+    staleTime: 0,
     queryFn: async () => {
-      console.log("🔍 MODAL DEBUG: Fetching diets for user:", selectedUserProfile?.id);
-      try {
-        const response = await apiRequest(`/api/dietas/usuario/${selectedUserProfile?.id}`);
-        console.log("✅ MODAL DEBUG: User diets received:", response);
-        console.log("✅ MODAL DEBUG: Response type:", typeof response, "Array:", Array.isArray(response));
-        return Array.isArray(response) ? response : [];
-      } catch (error) {
-        console.error("❌ MODAL DEBUG: Error fetching user diets:", error);
-        return [];
-      }
+      if (!selectedUserProfile?.id) return [];
+      const response = await apiRequest(`/api/dietas/usuario/${selectedUserProfile.id}`);
+      return Array.isArray(response) ? response : [];
     }
   });
 
@@ -579,16 +565,16 @@ interface UserProfileModalProps {
   onRefreshData?: () => void;
 }
 
-function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, userDiets, onChat, onRefreshData }: UserProfileModalProps) {
+function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, userDiets, onChat }: UserProfileModalProps) {
   if (!user) return null;
 
-  // Calcular estadísticas del progreso igual que en trainer-progress.tsx
+  // Calcular estadísticas del progreso
   const calcularEstadisticasProgreso = (progreso: any[]) => {
-    if (progreso.length === 0) return null;
+    if (!progreso || progreso.length === 0) return null;
 
     const sortedProgress = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
-    const pesoInicial = sortedProgress[0]?.peso;
-    const pesoActual = sortedProgress[sortedProgress.length - 1]?.peso;
+    const pesoInicial = parseFloat(sortedProgress[0]?.peso || '0');
+    const pesoActual = parseFloat(sortedProgress[sortedProgress.length - 1]?.peso || '0');
     const cambioTotal = pesoActual - pesoInicial;
     const ultimaActualizacion = sortedProgress[sortedProgress.length - 1]?.fecha;
 
@@ -781,14 +767,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   </Badge>
                 </div>
 
-                {(() => {
-                  console.log("🔍 MODAL RENDER DEBUG: userDiets data:", userDiets);
-                  console.log("🔍 MODAL RENDER DEBUG: userDiets length:", userDiets?.length);
-                  console.log("🔍 MODAL RENDER DEBUG: userDiets type:", typeof userDiets);
-                  console.log("🔍 MODAL RENDER DEBUG: userDiets is array:", Array.isArray(userDiets));
-                  console.log("🔍 MODAL RENDER DEBUG: userDietsError:", userDietsError);
-                  return null;
-                })()}
+
                 {userDiets && userDiets.length > 0 ? (
                   <div className="space-y-4">
                     {userDiets.map((assignment: any) => {
