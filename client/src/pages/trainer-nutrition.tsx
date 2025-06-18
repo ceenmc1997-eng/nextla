@@ -3468,7 +3468,7 @@ export default function TrainerNutrition() {
       setIsProcessing(true);
       try {
         if (action === 'assign') {
-          // Asignar dieta a usuarios
+          // Asignar dieta a usuarios con fechas específicas
           const promises = userIds.map(async (usuarioId) => {
             const response = await fetch("/api/dietas/asignar", {
               method: "POST",
@@ -3478,7 +3478,9 @@ export default function TrainerNutrition() {
               credentials: "include",
               body: JSON.stringify({
                 usuarioId,
-                dietaId: selectedDiet.id
+                dietaId: selectedDiet.id,
+                fechaInicio,
+                fechaFin
               })
             });
             
