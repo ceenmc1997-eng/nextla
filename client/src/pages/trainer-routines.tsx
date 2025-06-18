@@ -622,73 +622,24 @@ function ProfessionalRoutineAssignmentModal({
         </div>
       </div>
 
-      {/* Configuración de fechas de asignación compacta */}
+      {/* Información de asignación automática */}
       {activeTab === 'assign' && selectedUsers.length > 0 && (
         <div className="bg-white border-t border-gray-200 p-3">
-          <div className="bg-gray-50 rounded-lg p-3">
-            <h3 className="font-semibold text-gray-800 mb-2 text-center text-sm">
-              Fechas de Asignación
+          <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
+            <h3 className="font-semibold text-blue-800 mb-2 text-center text-sm">
+              Asignación Automática
             </h3>
-            <p className="text-xs text-gray-600 text-center mb-3">
+            <p className="text-xs text-blue-600 text-center mb-3">
               {selectedUsers.length} usuario(s) seleccionado(s)
             </p>
-
-            {/* Configuración de fechas mejorada */}
-            <div className="space-y-3 mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
-                <label className="text-sm font-medium text-gray-700">Fecha de Inicio</label>
-              </div>
-              <div className="bg-white rounded-lg border border-gray-300 p-3">
-                <input
-                  type="date"
-                  value={fechaInicio}
-                  min={format(new Date(), 'yyyy-MM-dd')}
-                  onChange={(e) => {
-                    setFechaInicio(e.target.value);
-                    updateAssignmentDates(e.target.value);
-                  }}
-                  className="w-full text-center bg-transparent border-0 text-lg font-medium text-gray-800 focus:outline-none"
-                />
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
-                <label className="text-sm font-medium text-gray-700">Fecha de Fin</label>
-              </div>
-              <div className="bg-white rounded-lg border border-gray-300 p-3">
-                <input
-                  type="date"
-                  value={fechaFin}
-                  min={fechaInicio}
-                  onChange={(e) => setFechaFin(e.target.value)}
-                  className="w-full text-center bg-transparent border-0 text-lg font-medium text-gray-800 focus:outline-none"
-                />
-              </div>
-            </div>
-
-            {/* Estadísticas compactas */}
-            <div className="grid grid-cols-3 gap-3">
-              <div className="text-center bg-white rounded-lg p-3 border">
-                <div className="text-xl font-bold text-blue-600">
-                  {selectedRoutine?.duracionDias || 15}
-                </div>
-                <div className="text-xs text-gray-600">días total</div>
-              </div>
-              <div className="text-center bg-white rounded-lg p-3 border">
-                <div className="text-sm font-bold text-green-600">
-                  {fechaInicio ? format(new Date(fechaInicio + 'T00:00:00'), 'd MMM yy', { locale: es }) : '--'}
-                </div>
-                <div className="text-xs text-gray-600">inicio</div>
-              </div>
-              <div className="text-center bg-white rounded-lg p-3 border">
-                <div className="text-sm font-bold text-red-600">
-                  {fechaFin ? format(new Date(fechaFin + 'T00:00:00'), 'd MMM yy', { locale: es }) : '--'}
-                </div>
-                <div className="text-xs text-gray-600">fin</div>
-              </div>
-            </div>
+            <p className="text-sm text-blue-800 font-medium text-center">
+              La rutina se asignará automáticamente desde hoy
+            </p>
+            <p className="text-xs text-blue-600 text-center mt-1">
+              Duración: {selectedRoutine?.duracionDias || 15} días
+            </p>
           </div>
+
         </div>
       )}
 
