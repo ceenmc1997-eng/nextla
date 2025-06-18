@@ -103,12 +103,7 @@ export default function TrainerUsersPage() {
     queryFn: async () => {
       if (!selectedUserProfile?.id) return [];
       const response = await apiRequest(`/api/rutinas/usuario/${selectedUserProfile.id}`);
-      const allAssignments = Array.isArray(response) ? response : [];
-      // Filtrar solo asignaciones activas con fechas válidas
-      return allAssignments.filter((assignment: any) => {
-        const rutina_asignada = assignment.rutina_asignada || assignment;
-        return rutina_asignada.activa && rutina_asignada.fechaInicio && rutina_asignada.fechaFin;
-      });
+      return Array.isArray(response) ? response : [];
     }
   });
 
@@ -123,11 +118,7 @@ export default function TrainerUsersPage() {
     queryFn: async () => {
       if (!selectedUserProfile?.id) return [];
       const response = await apiRequest(`/api/dietas/usuario/${selectedUserProfile.id}`);
-      const allAssignments = Array.isArray(response) ? response : [];
-      // Filtrar solo asignaciones activas con fechas válidas
-      return allAssignments.filter((assignment: any) => 
-        assignment.activa && assignment.fechaInicio && assignment.fechaFin
-      );
+      return Array.isArray(response) ? response : [];
     }
   });
 
@@ -883,32 +874,28 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                     Planes Nutricionales
                   </h3>
                   <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50">
-                    {userDiets?.filter((assignment: any) => assignment.activa === true).length || 0} activos
+                    {userDiets?.length || 0} activos
                   </Badge>
                 </div>
 
 
                 {userDiets && userDiets.length > 0 ? (
                   <div className="space-y-4">
-                    {userDiets.filter((assignment: any) => assignment.activa === true).map((assignment: any) => {
+                    {userDiets.map((assignment: any) => {
                       const dieta = assignment.dieta || assignment;
                       const comidas = dieta.comidas ? (Array.isArray(dieta.comidas) ? dieta.comidas : JSON.parse(dieta.comidas || '[]')) : [];
                       const totalComidas = comidas.length;
                       const comidasPorDia = totalComidas > 0 ? Math.ceil(totalComidas / (dieta.duracionDias || 15)) : 0;
 
-                      // Calcular progreso real basado en fechas y duración exacta de la dieta
+                      // Calcular progreso estimado basado en fechas
                       let progressPercentage = 0;
                       if (assignment.fechaInicio && assignment.fechaFin) {
                         const startDate = new Date(assignment.fechaInicio);
                         const endDate = new Date(assignment.fechaFin);
                         const currentDate = new Date();
-                        
-                        // Solo calcular progreso si ya comenzó la dieta
-                        if (currentDate >= startDate) {
-                          const totalDuration = endDate.getTime() - startDate.getTime();
-                          const elapsed = currentDate.getTime() - startDate.getTime();
-                          progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
-                        }
+                        const totalDuration = endDate.getTime() - startDate.getTime();
+                        const elapsed = currentDate.getTime() - startDate.getTime();
+                        progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
                       }
 
                       const fechaInicio = assignment.fechaInicio ? new Date(assignment.fechaInicio) : null;
@@ -1011,19 +998,30 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                               </div>
                             </div>
 
-                            {/* Solo días restantes */}
-                            <div className="flex justify-center">
-                              {fechaFin && (
-                                <Badge variant="outline" className="px-3 py-1 text-sm bg-blue-50 border-blue-200 text-blue-700">
-                                  <Clock className="w-4 h-4 mr-2" />
-                                  {(() => {
-                                    const today = new Date();
-                                    const endDate = new Date(fechaFin);
-                                    const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                                    return daysLeft > 0 ? `${daysLeft} días restantes` : 'Plan finalizado';
-                                  })()}
-                                </Badge>
-                              )}
+                            {/* Fechas y estado */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                              <div className="flex items-center gap-2 text-gray-600">
+                                <Calendar className="w-4 h-4 text-green-500" />
+                                <span className="font-medium">Inicio:</span>
+                                <span className="text-gray-900">
+                                  {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', { 
+                                    day: 'numeric', 
+                                    month: 'short', 
+                                    year: 'numeric' 
+                                  }) : 'No definido'}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2 text-gray-600">
+                                <Clock className="w-4 h-4 text-red-500" />
+                                <span className="font-medium">Fin:</span>
+                                <span className="text-gray-900">
+                                  {fechaFin ? fechaFin.toLocaleDateString('es-ES', { 
+                                    day: 'numeric', 
+                                    month: 'short', 
+                                    year: 'numeric' 
+                                  }) : 'No definido'}
+                                </span>
+                              </div>
                             </div>
 
                             {/* Notas adicionales si existen */}
@@ -1068,10 +1066,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                     Rutinas de Entrenamiento
                   </h3>
                   <Badge variant="outline" className="text-blue-600 border-blue-200 bg-blue-50">
-                    {userRoutines?.filter((assignment: any) => {
-                      const rutina_asignada = assignment.rutina_asignada || assignment;
-                      return rutina_asignada.activa === true;
-                    }).length || 0} activas
+                    {userRoutines?.length || 0} activas
                   </Badge>
                 </div>
 
@@ -1082,26 +1077,20 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                       const ejercicios = rutina.ejercicios || [];
                       const totalEjercicios = ejercicios.length;
 
-                      // Extraer fechas de la asignación de rutina correctamente
-                      const rutina_asignada = assignment.rutina_asignada || assignment;
-                      const fechaInicio = rutina_asignada.fechaInicio ? new Date(rutina_asignada.fechaInicio) : null;
-                      const fechaFin = rutina_asignada.fechaFin ? new Date(rutina_asignada.fechaFin) : null;
-
-                      // Calcular progreso real basado en fechas exactas de la asignación
+                      // Calcular progreso estimado basado en fechas
                       let progressPercentage = 0;
-                      if (fechaInicio && fechaFin) {
-                        const startDate = fechaInicio;
-                        const endDate = fechaFin;
+                      if (assignment.fechaInicio && assignment.fechaFin) {
+                        const startDate = new Date(assignment.fechaInicio);
+                        const endDate = new Date(assignment.fechaFin);
                         const currentDate = new Date();
-                        
-                        // Solo calcular progreso si ya comenzó la rutina
-                        if (currentDate >= startDate) {
-                          const totalDuration = endDate.getTime() - startDate.getTime();
-                          const elapsed = currentDate.getTime() - startDate.getTime();
-                          progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
-                        }
+                        const totalDuration = endDate.getTime() - startDate.getTime();
+                        const elapsed = currentDate.getTime() - startDate.getTime();
+                        progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
                       }
-                      const isActive = rutina_asignada.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
+
+                      const fechaInicio = assignment.fechaInicio ? new Date(assignment.fechaInicio) : null;
+                      const fechaFin = assignment.fechaFin ? new Date(assignment.fechaFin) : null;
+                      const isActive = assignment.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
 
                       // Determinar intensidad basada en dificultad
                       const getDifficultyInfo = (nivel: string) => {
@@ -1232,19 +1221,30 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                               </div>
                             </div>
 
-                            {/* Solo días restantes */}
-                            <div className="flex justify-center">
-                              {fechaFin && (
-                                <Badge variant="outline" className="px-3 py-1 text-sm bg-orange-50 border-orange-200 text-orange-700">
-                                  <Clock className="w-4 h-4 mr-2" />
-                                  {(() => {
-                                    const today = new Date();
-                                    const endDate = new Date(fechaFin);
-                                    const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
-                                    return daysLeft > 0 ? `${daysLeft} días restantes` : 'Rutina finalizada';
-                                  })()}
-                                </Badge>
-                              )}
+                            {/* Fechas y estado */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                              <div className="flex items-center gap-2 text-gray-600">
+                                <Calendar className="w-4 h-4 text-blue-500" />
+                                <span className="font-medium">Inicio:</span>
+                                <span className="text-gray-900">
+                                  {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', { 
+                                    day: 'numeric', 
+                                    month: 'short', 
+                                    year: 'numeric' 
+                                  }) : 'No definido'}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-2 text-gray-600">
+                                <Clock className="w-4 h-4 text-red-500" />
+                                <span className="font-medium">Fin:</span>
+                                <span className="text-gray-900">
+                                  {fechaFin ? fechaFin.toLocaleDateString('es-ES', { 
+                                    day: 'numeric', 
+                                    month: 'short', 
+                                    year: 'numeric' 
+                                  }) : 'No definido'}
+                                </span>
+                              </div>
                             </div>
 
                             {/* Notas adicionales si existen */}
