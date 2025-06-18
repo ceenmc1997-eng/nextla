@@ -2208,7 +2208,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Acceso denegado" });
       }
       
-      const dietas = await storage.getDietasAsignadas(userId);
+      const todasDietas = await storage.getDietasAsignaciones();
+      const dietas = todasDietas.filter((d: any) => d.usuarioId === userId && d.activa);
       res.json(dietas);
     } catch (error) {
       console.error("Error obteniendo dietas del usuario:", error);
@@ -2224,7 +2225,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Acceso denegado" });
       }
       
-      const rutinas = await storage.getRutinasAsignadas(userId);
+      const todasRutinas = await storage.getRutinasAsignaciones();
+      const rutinas = todasRutinas.filter((r: any) => r.usuarioId === userId && r.activa);
       res.json(rutinas);
     } catch (error) {
       console.error("Error obteniendo rutinas del usuario:", error);

@@ -97,13 +97,13 @@ export default function Dashboard() {
   });
 
   const { data: dietas = [] } = useQuery({
-    queryKey: ["/api/dietas/usuario", user.id],
+    queryKey: [`/api/dietas/usuario/${user.id}`],
     enabled: !!user.id,
     refetchInterval: 10000
   });
 
   const { data: rutinas = [] } = useQuery({
-    queryKey: ["/api/rutinas/usuario", user.id],
+    queryKey: [`/api/rutinas/usuario/${user.id}`],
     enabled: !!user.id,
     refetchInterval: 10000
   });
