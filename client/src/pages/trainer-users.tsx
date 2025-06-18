@@ -157,6 +157,29 @@ export default function TrainerUsersPage() {
       (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
     );
 
+    // Función para obtener fecha actual en zona horaria de Guadalajara (GMT-6)
+    const getGuadalajaraDate = () => {
+      const now = new Date();
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      return new Date(utc + (-6 * 3600000)); // GMT-6 para Guadalajara
+    };
+
+    // Función para calcular días restantes correctamente
+    const calculateDaysLeft = (endDateString: string) => {
+      const endDate = new Date(endDateString);
+      const nowGuadalajara = getGuadalajaraDate();
+      
+      // Obtener solo la fecha (sin hora) para comparación exacta
+      const todayStart = new Date(nowGuadalajara.getFullYear(), nowGuadalajara.getMonth(), nowGuadalajara.getDate());
+      const endDateStart = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
+      
+      // Calcular diferencia en días
+      const diffTime = endDateStart.getTime() - todayStart.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      
+      return diffDays;
+    };
+
     // Calcular tiempo restante para rutinas
     const routineTimeLeft = userRoutines.length > 0 ? (() => {
       const nearestEnd = userRoutines.reduce((nearest: any, routine: any) => {
@@ -166,10 +189,14 @@ export default function TrainerUsersPage() {
       }, null);
 
       if (nearestEnd) {
-        const endDate = new Date(nearestEnd.fechaFin);
-        const now = new Date();
-        const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-        return daysLeft > 0 ? `${daysLeft} días` : "Vencida";
+        const daysLeft = calculateDaysLeft(nearestEnd.fechaFin);
+        if (daysLeft > 0) {
+          return `${daysLeft} día${daysLeft !== 1 ? 's' : ''}`;
+        } else if (daysLeft === 0) {
+          return "Último día";
+        } else {
+          return "Vencida";
+        }
       }
       return null;
     })() : null;
@@ -183,10 +210,14 @@ export default function TrainerUsersPage() {
       }, null);
 
       if (nearestEnd) {
-        const endDate = new Date(nearestEnd.fechaFin);
-        const now = new Date();
-        const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-        return daysLeft > 0 ? `${daysLeft} días` : "Vencida";
+        const daysLeft = calculateDaysLeft(nearestEnd.fechaFin);
+        if (daysLeft > 0) {
+          return `${daysLeft} día${daysLeft !== 1 ? 's' : ''}`;
+        } else if (daysLeft === 0) {
+          return "Último día";
+        } else {
+          return "Vencida";
+        }
       }
       return null;
     })() : null;
