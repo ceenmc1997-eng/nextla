@@ -1269,6 +1269,18 @@ function ProfessionalAssignmentModal({
     return end.toISOString().split('T')[0];
   });
 
+  // Actualizar fechas cuando cambia la dieta seleccionada
+  useEffect(() => {
+    const today = new Date();
+    const todayStr = today.toISOString().split('T')[0];
+    const end = new Date(today);
+    end.setDate(today.getDate() + (selectedDiet?.duracionDias || 15) - 1);
+    const endStr = end.toISOString().split('T')[0];
+    
+    setFechaInicio(todayStr);
+    setFechaFin(endStr);
+  }, [selectedDiet?.id, selectedDiet?.duracionDias]);
+
   // Obtener usuarios ya asignados a esta dieta
   const usuariosAsignados = asignaciones
     .filter((a: any) => a.dietaId === selectedDiet?.id && a.activa)
