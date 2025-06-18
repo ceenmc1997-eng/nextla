@@ -11,6 +11,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
 
   const navItems = [
     { icon: Home, label: "Inicio", path: "/" },
+    { icon: Dumbbell, label: "Asignaciones", path: "/user/assignments" },
     { icon: TrendingUp, label: "Progreso", path: "/user/progress" }
   ];
 
