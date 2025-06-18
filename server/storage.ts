@@ -2064,10 +2064,58 @@ export class DatabaseStorage implements IStorage {
       .returning();
     return completado;
   }
-  async getProgreso(usuarioId: number): Promise<Progreso[]> { return []; }
-  async createProgreso(progreso: InsertProgreso): Promise<Progreso> { return {} as Progreso; }
-  async updateProgreso(id: number, data: Partial<Progreso>): Promise<Progreso> { return {} as Progreso; }
-  async deleteProgreso(id: number): Promise<void> {}
+  async getProgreso(usuarioId: number): Promise<Progreso[]> {
+    console.log(`Obteniendo progreso para usuario ${usuarioId} desde PostgreSQL`);
+    
+    const progresoRecords = await db
+      .select()
+      .from(progreso)
+      .where(eq(progreso.usuarioId, usuarioId))
+      .orderBy(progreso.fecha);
+    
+    console.log(`Encontrados ${progresoRecords.length} registros de progreso para usuario ${usuarioId}`);
+    return progresoRecords.map(record => ({
+      ...record,
+      peso: parseFloat(record.peso || '0'),
+      porcentajeGrasa: parseFloat(record.porcentajeGrasa || '0'),
+      masaMuscular: parseFloat(record.masa_muscular || '0'),
+      fotos: record.fotos || [],
+      medidas: record.medidas || {}
+    }));
+  }
+
+  async createProgreso(insertProgreso: InsertProgreso): Promise<Progreso> {
+    const [newProgreso] = await db.insert(progreso).values(insertProgreso).returning();
+    return {
+      ...newProgreso,
+      peso: parseFloat(newProgreso.peso || '0'),
+      porcentajeGrasa: parseFloat(newProgreso.porcentajeGrasa || '0'),
+      masaMuscular: parseFloat(newProgreso.masa_muscular || '0'),
+      fotos: newProgreso.fotos || [],
+      medidas: newProgreso.medidas || {}
+    };
+  }
+
+  async updateProgreso(id: number, data: Partial<Progreso>): Promise<Progreso> {
+    const [updatedProgreso] = await db
+      .update(progreso)
+      .set(data)
+      .where(eq(progreso.id, id))
+      .returning();
+    
+    return {
+      ...updatedProgreso,
+      peso: parseFloat(updatedProgreso.peso || '0'),
+      porcentajeGrasa: parseFloat(updatedProgreso.porcentajeGrasa || '0'),
+      masaMuscular: parseFloat(updatedProgreso.masa_muscular || '0'),
+      fotos: updatedProgreso.fotos || [],
+      medidas: updatedProgreso.medidas || {}
+    };
+  }
+
+  async deleteProgreso(id: number): Promise<void> {
+    await db.delete(progreso).where(eq(progreso.id, id));
+  }
   async getMensajes(conversacionId: string, limite?: number, offset?: number): Promise<Mensaje[]> { return []; }
   async getMensajesNoLeidos(usuarioId: number): Promise<Mensaje[]> { return []; }
   async createMensaje(mensaje: InsertMensaje): Promise<Mensaje> { return {} as Mensaje; }
