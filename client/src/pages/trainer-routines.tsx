@@ -1734,7 +1734,15 @@ export default function TrainerRoutines() {
         try {
           console.log("Actualizando fechas de asignaciones automáticamente...");
           await updateRoutineAssignmentDates(editingRoutine?.id, updatedRutina.duracionDias);
+          
+          // Invalidar múltiples consultas para actualización en tiempo real
           queryClient.invalidateQueries({ queryKey: ['/api/rutinas/asignaciones'] });
+          queryClient.invalidateQueries({ queryKey: ['/api/usuarios'] });
+          queryClient.invalidateQueries({ queryKey: ['/api/rutinas'] });
+          
+          // Esperar un poco para que las consultas se actualicen
+          await new Promise(resolve => setTimeout(resolve, 500));
+          
           toast({ 
             title: "¡Rutina actualizada exitosamente!", 
             description: "Los cambios se han guardado y las fechas de asignación se han actualizado automáticamente.",
