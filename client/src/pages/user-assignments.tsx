@@ -499,8 +499,8 @@ export default function UserAssignments() {
 
       <main className="pb-20">
         {/* Header Section with Modern Design inspired by fitness app */}
-        <section className="px-4 py-6">
-          <div className="bg-white rounded-3xl p-6 relative overflow-hidden shadow-2xl">
+        <section className="px-4 pt-4 pb-2">
+          <div className="bg-white rounded-3xl p-4 relative overflow-hidden shadow-2xl">
             {/* Subtle background pattern */}
             <div className="absolute inset-0 opacity-5">
               <div className="absolute top-0 right-0 w-40 h-40 bg-purple-500 rounded-full blur-3xl"></div>
@@ -509,7 +509,7 @@ export default function UserAssignments() {
             
             <div className="relative z-10">
               {/* Header with dumbbell icon */}
-              <div className="flex items-center justify-between mb-8">
+              <div className="flex items-center justify-between mb-4">
                 <div>
                   <p className="text-gray-500 text-sm">Tu progreso diario</p>
                 </div>
@@ -519,7 +519,7 @@ export default function UserAssignments() {
               </div>
 
               {/* Main stats grid with circular progress */}
-              <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="grid grid-cols-2 gap-4 mb-4">
                 {/* Active Routines with circular progress */}
                 <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-4 relative">
                   <div className="flex items-center justify-between mb-3">
@@ -600,7 +600,7 @@ export default function UserAssignments() {
               </div>
 
               {/* Secondary stats row */}
-              <div className="grid grid-cols-3 gap-3 mb-6">
+              <div className="grid grid-cols-3 gap-3 mb-4">
                 {/* Weekly Progress */}
                 <div className="bg-gray-50 rounded-xl p-3 text-center">
                   <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center mx-auto mb-2">
