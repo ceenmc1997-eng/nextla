@@ -33,6 +33,7 @@ export interface IStorage {
   getDietasAsignadasUsuario(usuarioId: number): Promise<any[]>;
   getDietasAsignaciones(): Promise<any[]>;
   asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
+  updateDietaAsignacionFechas(asignacionId: number, fechaInicio: Date, fechaFin: Date): Promise<void>;
 
   // Dietas completadas
   getDietasCompletadas(usuarioId: number): Promise<any[]>;
@@ -1847,6 +1848,20 @@ export class DatabaseStorage implements IStorage {
       .where(eq(dietas.id, dietaId))
       .returning();
     return deletedDieta;
+  }
+
+  async updateDietaAsignacionFechas(asignacionId: number, fechaInicio: Date, fechaFin: Date): Promise<void> {
+    console.log(`Updating diet assignment ${asignacionId} with new dates:`, { fechaInicio, fechaFin });
+    
+    await db
+      .update(dietaAsignada)
+      .set({
+        fechaInicio,
+        fechaFin
+      })
+      .where(eq(dietaAsignada.id, asignacionId));
+    
+    console.log(`Diet assignment ${asignacionId} dates updated successfully`);
   }
 
   async desasignarDieta(usuarioId: number, dietaId: number): Promise<any> {

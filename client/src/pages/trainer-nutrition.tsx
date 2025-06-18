@@ -7128,6 +7128,136 @@ ESTILO DE VIDA:
           </DialogContent>
         </Dialog>
 
+        {/* Modal para modificar fechas de asignaciones */}
+        <Dialog open={showReassignModal} onOpenChange={setShowReassignModal}>
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-lg sm:h-auto sm:max-h-[90vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-2xl m-0" hideCloseButton={true}>
+            <div className="flex flex-col h-full bg-white">
+              {/* Header */}
+              <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-pink-500 p-4 pt-8 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+                <div className="absolute inset-0 opacity-20">
+                  <div className="absolute top-4 right-4 w-16 h-16 bg-white rounded-full blur-3xl"></div>
+                  <div className="absolute bottom-2 left-2 w-12 h-12 bg-pink-200 rounded-full blur-2xl"></div>
+                </div>
+                
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start gap-3 flex-1">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+                        <CalendarIcon className="h-6 w-6 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="text-lg font-bold mb-1">Modificar Fechas</h3>
+                        <p className="text-white/90 text-sm">Actualiza las fechas de la asignación</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setShowReassignModal(false);
+                        setSelectedAssignment(null);
+                      }}
+                      className="w-10 h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200"
+                    >
+                      <X className="w-5 h-5 text-white" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Contenido */}
+              {selectedAssignment && (
+                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50">
+                  <div className="space-y-6 max-w-md mx-auto">
+                    {/* Información actual */}
+                    <div className="bg-white rounded-xl p-4 border border-gray-200">
+                      <h4 className="font-bold text-gray-900 mb-3">Fechas Actuales</h4>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+                          <div className="text-xs text-blue-600 font-medium mb-1">Fecha de Inicio</div>
+                          <div className="text-sm font-bold text-blue-800">
+                            {new Date(selectedAssignment.fechaInicio).toLocaleDateString('es-ES')}
+                          </div>
+                        </div>
+                        <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
+                          <div className="text-xs text-purple-600 font-medium mb-1">Fecha de Fin</div>
+                          <div className="text-sm font-bold text-purple-800">
+                            {new Date(selectedAssignment.fechaFin).toLocaleDateString('es-ES')}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Formulario para nuevas fechas */}
+                    <div className="bg-white rounded-xl p-4 border border-gray-200">
+                      <h4 className="font-bold text-gray-900 mb-4">Nuevas Fechas</h4>
+                      <div className="space-y-4">
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Nueva Fecha de Inicio
+                          </label>
+                          <input
+                            type="date"
+                            value={selectedAssignment.fechaInicio ? new Date(selectedAssignment.fechaInicio).toISOString().split('T')[0] : ''}
+                            onChange={(e) => setSelectedAssignment(prev => ({
+                              ...prev,
+                              fechaInicio: e.target.value
+                            }))}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                          />
+                        </div>
+                        
+                        <div>
+                          <label className="text-sm font-medium text-gray-700 mb-2 block">
+                            Nueva Fecha de Fin
+                          </label>
+                          <input
+                            type="date"
+                            value={selectedAssignment.fechaFin ? new Date(selectedAssignment.fechaFin).toISOString().split('T')[0] : ''}
+                            onChange={(e) => setSelectedAssignment(prev => ({
+                              ...prev,
+                              fechaFin: e.target.value
+                            }))}
+                            className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* Footer con botones */}
+              <div className="flex-shrink-0 bg-white border-t border-gray-200 p-4">
+                <div className="flex gap-3 max-w-md mx-auto">
+                  <button
+                    onClick={() => {
+                      setShowReassignModal(false);
+                      setSelectedAssignment(null);
+                    }}
+                    className="flex-1 px-4 py-3 bg-gray-100 text-gray-700 rounded-xl font-medium hover:bg-gray-200 transition-colors"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (selectedAssignment) {
+                        updateAssignmentDatesMutation.mutate({
+                          asignacionId: selectedAssignment.id,
+                          fechaInicio: selectedAssignment.fechaInicio,
+                          fechaFin: selectedAssignment.fechaFin
+                        });
+                      }
+                    }}
+                    disabled={updateAssignmentDatesMutation.isPending}
+                    className="flex-1 px-4 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium hover:from-purple-600 hover:to-pink-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {updateAssignmentDatesMutation.isPending ? "Actualizando..." : "Guardar Cambios"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
 
       </main>
 

@@ -561,6 +561,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Actualizar fechas de asignación de dieta
+  app.patch("/api/dietas/asignaciones/:asignacionId", requireAuth, async (req, res) => {
+    try {
+      console.log("Trainer auth check - isAuthenticated:", req.isAuthenticated());
+      console.log("Trainer auth check - user role:", req.user?.rol);
+
+      if (req.user?.rol !== "entrenador") {
+        return res.status(403).json({ message: "Solo los entrenadores pueden actualizar fechas de asignaciones" });
+      }
+
+      const { asignacionId } = req.params;
+      const { fechaInicio, fechaFin } = req.body;
+
+      console.log(`Updating assignment ${asignacionId} with dates:`, { fechaInicio, fechaFin });
+
+      // Validar que las fechas sean válidas
+      if (!fechaInicio || !fechaFin) {
+        return res.status(400).json({ message: "Fechas de inicio y fin son requeridas" });
+      }
+
+      const fechaInicioDate = new Date(fechaInicio);
+      const fechaFinDate = new Date(fechaFin);
+
+      if (fechaFinDate <= fechaInicioDate) {
+        return res.status(400).json({ message: "La fecha de fin debe ser posterior a la fecha de inicio" });
+      }
+
+      // Actualizar las fechas de la asignación
+      await storage.updateDietaAsignacionFechas(parseInt(asignacionId), fechaInicioDate, fechaFinDate);
+
+      console.log(`Assignment ${asignacionId} dates updated successfully`);
+      res.json({ message: "Fechas actualizadas exitosamente" });
+    } catch (error) {
+      console.error("Error al actualizar fechas de asignación:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
   // Rutas para dietas completadas
   app.get("/api/dietas/completadas/:userId", requireAuth, async (req, res) => {
     try {
