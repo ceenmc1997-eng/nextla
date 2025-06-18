@@ -1938,15 +1938,18 @@ function ProfessionalAssignmentModal({
                             <button
                               onClick={(e) => {
                                 e.stopPropagation();
-                                // Abrir modal profesional para modificar fechas
-                                setDateModificationData({
+                                // Configurar datos para reasignación con fechas existentes
+                                setModifyingAssignment({
                                   asignacionId: asignacion.id,
+                                  usuarioId: asignacion.usuarioId,
                                   nombreUsuario: usuario.nombre,
                                   fechaInicio: fechaInicio,
                                   fechaFin: fechaFin,
                                   duracionDias: selectedDiet?.duracionDias || 15
                                 });
-                                setShowDateModificationDialog(true);
+                                // Cambiar a pestaña de asignación y preseleccionar usuario
+                                setActiveTab('assign');
+                                setSelectedUsers([asignacion.usuarioId]);
                               }}
                               className="w-full bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white text-sm font-semibold py-3 px-4 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl flex items-center justify-center gap-2 transform hover:scale-[1.02]"
                             >
@@ -2156,10 +2159,10 @@ export default function TrainerNutrition() {
     onConfirm: (aplicarATodos: boolean) => void;
   } | null>(null);
 
-  // Estados para modal de modificación de fechas profesional
-  const [showDateModificationDialog, setShowDateModificationDialog] = useState(false);
-  const [dateModificationData, setDateModificationData] = useState<{
+  // Estados para modificación de fechas a través de reasignación
+  const [modifyingAssignment, setModifyingAssignment] = useState<{
     asignacionId: number;
+    usuarioId: number;
     nombreUsuario: string;
     fechaInicio: Date;
     fechaFin: Date;
@@ -3977,6 +3980,71 @@ export default function TrainerNutrition() {
             </div>
           )}
         </div>
+
+        {/* Sección de fechas de referencia cuando se modifica una asignación */}
+        {modifyingAssignment && (
+          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-2xl p-6 border border-amber-200 shadow-lg">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg">
+                <Info className="h-6 w-6 text-white" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-gray-900 text-lg mb-2">Modificando fechas para {modifyingAssignment.nombreUsuario}</h3>
+                <p className="text-gray-600 text-sm mb-4">
+                  Fechas actuales que se van a reemplazar:
+                </p>
+                
+                {/* Fechas actuales */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                  <div className="bg-white/70 rounded-lg p-4 border border-amber-200">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Calendar className="h-4 w-4 text-green-600" />
+                      <span className="text-sm font-medium text-gray-700">Fecha de inicio actual</span>
+                    </div>
+                    <div className="text-lg font-bold text-gray-900">
+                      {format(modifyingAssignment.fechaInicio, "dd 'de' MMMM, yyyy", { locale: es })}
+                    </div>
+                  </div>
+                  
+                  <div className="bg-white/70 rounded-lg p-4 border border-amber-200">
+                    <div className="flex items-center gap-2 mb-2">
+                      <Calendar className="h-4 w-4 text-red-600" />
+                      <span className="text-sm font-medium text-gray-700">Fecha de fin actual</span>
+                    </div>
+                    <div className="text-lg font-bold text-gray-900">
+                      {format(modifyingAssignment.fechaFin, "dd 'de' MMMM, yyyy", { locale: es })}
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    <span className="text-sm text-blue-800 font-medium">
+                      Duración actual: {modifyingAssignment.duracionDias} días
+                    </span>
+                  </div>
+                </div>
+                
+                {/* Botón para cancelar modificación */}
+                <div className="mt-4 flex gap-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      setModifyingAssignment(null);
+                      setSelectedUsers([]);
+                    }}
+                    className="border-gray-300 text-gray-700 hover:bg-gray-50"
+                  >
+                    <X className="h-4 w-4 mr-2" />
+                    Cancelar modificación
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Lista de usuarios mejorada */}
         <UserList 
