@@ -765,20 +765,79 @@ export class MemStorage implements IStorage {
       }
     }
 
+    // Verificar si la duración cambió para actualizar asignaciones automáticamente
+    const duracionAnterior = dieta.duracionDias;
+    const nuevaDuracion = data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias;
+    
     const updatedDieta: Dieta = {
       ...dieta,
       ...data,
       nombre: data.nombre ? data.nombre.trim() : dieta.nombre,
       descripcion: data.descripcion !== undefined ? (data.descripcion?.trim() || null) : dieta.descripcion,
       objetivoCaloriasdiarias: data.objetivoCaloriasdiarias !== undefined ? data.objetivoCaloriasdiarias : dieta.objetivoCaloriasdiarias,
-      duracionDias: data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias,
+      duracionDias: nuevaDuracion,
       comidas: data.comidas !== undefined ? data.comidas : dieta.comidas,
       notasAdicionales: data.notasAdicionales !== undefined ? data.notasAdicionales : dieta.notasAdicionales
     };
 
     this.dietas.set(dietaId, updatedDieta);
     console.log("Dieta actualizada en storage:", updatedDieta);
+
+    // Si la duración cambió, actualizar automáticamente las fechas de todas las asignaciones activas
+    if (data.duracionDias !== undefined && duracionAnterior !== nuevaDuracion) {
+      console.log(`Duración de dieta ${dietaId} cambió de ${duracionAnterior} a ${nuevaDuracion} días. Actualizando asignaciones...`);
+      await this.actualizarFechasAsignacionesPorCambioDuracion(dietaId, nuevaDuracion);
+    }
+
     return updatedDieta;
+  }
+
+  // Nuevo método para actualizar automáticamente las fechas de asignación cuando cambia la duración de una dieta
+  async actualizarFechasAsignacionesPorCambioDuracion(dietaId: number, nuevaDuracionDias: number): Promise<void> {
+    console.log(`Actualizando fechas de asignaciones para dieta ${dietaId} con nueva duración: ${nuevaDuracionDias} días`);
+    
+    // Obtener todas las asignaciones activas de esta dieta
+    const asignacionesActivas = Array.from(this.dietasAsignadas.values())
+      .filter(asignacion => asignacion.dietaId === dietaId && asignacion.activa === true);
+
+    console.log(`Encontradas ${asignacionesActivas.length} asignaciones activas para actualizar`);
+
+    let asignacionesActualizadas = 0;
+
+    for (const asignacion of asignacionesActivas) {
+      try {
+        const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
+        
+        // Calcular nueva fecha de fin basada en la nueva duración
+        const nuevaFechaFin = new Date(fechaInicio);
+        nuevaFechaFin.setDate(fechaInicio.getDate() + nuevaDuracionDias);
+
+        // Actualizar la asignación
+        const asignacionActualizada = {
+          ...asignacion,
+          fechaFin: nuevaFechaFin
+        };
+
+        this.dietasAsignadas.set(asignacion.id, asignacionActualizada);
+        
+        console.log(`Asignación ${asignacion.id} actualizada: Usuario ${asignacion.usuarioId}, nueva fecha fin: ${nuevaFechaFin.toISOString().split('T')[0]}`);
+        asignacionesActualizadas++;
+
+        // Crear notificación para el usuario sobre el cambio de fechas
+        await this.createNotificacion({
+          usuarioId: asignacion.usuarioId,
+          tipo: "dieta_actualizada",
+          titulo: "Plan nutricional actualizado",
+          mensaje: `Tu plan nutricional ha sido actualizado. Nueva duración: ${nuevaDuracionDias} días (hasta ${nuevaFechaFin.toLocaleDateString('es-ES')})`,
+          leida: false
+        });
+
+      } catch (error) {
+        console.error(`Error actualizando asignación ${asignacion.id}:`, error);
+      }
+    }
+
+    console.log(`Actualizadas ${asignacionesActualizadas} asignaciones automáticamente por cambio de duración`);
   }
 
   async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
@@ -1833,6 +1892,15 @@ export class DatabaseStorage implements IStorage {
   async actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas' | 'notasAdicionales'>>): Promise<Dieta> {
     console.log(`Actualizando dieta ${dietaId} en PostgreSQL con datos:`, data);
     
+    // Primero obtener la dieta actual para verificar si la duración cambió
+    const [dietaActual] = await db.select().from(dietas).where(eq(dietas.id, dietaId));
+    if (!dietaActual) {
+      throw new Error(`Dieta con ID ${dietaId} no encontrada`);
+    }
+
+    const duracionAnterior = dietaActual.duracionDias;
+    const nuevaDuracion = data.duracionDias !== undefined ? data.duracionDias : dietaActual.duracionDias;
+    
     const [updatedDieta] = await db
       .update(dietas)
       .set(data)
@@ -1844,7 +1912,65 @@ export class DatabaseStorage implements IStorage {
     }
     
     console.log('Dieta actualizada exitosamente en PostgreSQL:', updatedDieta);
+
+    // Si la duración cambió, actualizar automáticamente las fechas de todas las asignaciones activas
+    if (data.duracionDias !== undefined && duracionAnterior !== nuevaDuracion) {
+      console.log(`Duración de dieta ${dietaId} cambió de ${duracionAnterior} a ${nuevaDuracion} días. Actualizando asignaciones en PostgreSQL...`);
+      await this.actualizarFechasAsignacionesPorCambioDuracion(dietaId, nuevaDuracion);
+    }
+
     return updatedDieta;
+  }
+
+  // Nuevo método para actualizar automáticamente las fechas de asignación cuando cambia la duración de una dieta (PostgreSQL)
+  async actualizarFechasAsignacionesPorCambioDuracion(dietaId: number, nuevaDuracionDias: number): Promise<void> {
+    console.log(`Actualizando fechas de asignaciones en PostgreSQL para dieta ${dietaId} con nueva duración: ${nuevaDuracionDias} días`);
+    
+    // Obtener todas las asignaciones activas de esta dieta
+    const asignacionesActivas = await db
+      .select()
+      .from(dietaAsignada)
+      .where(and(
+        eq(dietaAsignada.dietaId, dietaId),
+        eq(dietaAsignada.activa, true)
+      ));
+
+    console.log(`Encontradas ${asignacionesActivas.length} asignaciones activas para actualizar en PostgreSQL`);
+
+    let asignacionesActualizadas = 0;
+
+    for (const asignacion of asignacionesActivas) {
+      try {
+        const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
+        
+        // Calcular nueva fecha de fin basada en la nueva duración
+        const nuevaFechaFin = new Date(fechaInicio);
+        nuevaFechaFin.setDate(fechaInicio.getDate() + nuevaDuracionDias);
+
+        // Actualizar la asignación en PostgreSQL
+        await db
+          .update(dietaAsignada)
+          .set({ fechaFin: nuevaFechaFin })
+          .where(eq(dietaAsignada.id, asignacion.id));
+        
+        console.log(`Asignación ${asignacion.id} actualizada en PostgreSQL: Usuario ${asignacion.usuarioId}, nueva fecha fin: ${nuevaFechaFin.toISOString().split('T')[0]}`);
+        asignacionesActualizadas++;
+
+        // Crear notificación para el usuario sobre el cambio de fechas
+        await this.createNotificacion({
+          usuarioId: asignacion.usuarioId,
+          tipo: "dieta_actualizada",
+          titulo: "Plan nutricional actualizado",
+          mensaje: `Tu plan nutricional ha sido actualizado. Nueva duración: ${nuevaDuracionDias} días (hasta ${nuevaFechaFin.toLocaleDateString('es-ES')})`,
+          leida: false
+        });
+
+      } catch (error) {
+        console.error(`Error actualizando asignación ${asignacion.id} en PostgreSQL:`, error);
+      }
+    }
+
+    console.log(`Actualizadas ${asignacionesActualizadas} asignaciones automáticamente por cambio de duración en PostgreSQL`);
   }
 
   async eliminarDieta(dietaId: number): Promise<Dieta | undefined> {
