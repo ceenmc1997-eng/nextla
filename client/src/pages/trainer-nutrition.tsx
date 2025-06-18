@@ -2204,9 +2204,11 @@ export default function TrainerNutrition() {
         fechaFin: ""
       });
     },
-    onError: () => {
+    onError: (error) => {
+      console.error("❌ Diet assignment error:", error);
       toast({ 
         title: "Error al asignar dieta", 
+        description: error instanceof Error ? error.message : "Error desconocido",
         variant: "destructive" 
       });
     }
@@ -6239,39 +6241,16 @@ ESTILO DE VIDA:
               }}
               onAssign={async (userIds) => {
                 try {
-                  const promises = userIds.map(usuarioId =>
-                    fetch("/api/dietas/asignar", {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      credentials: "include",
-                      body: JSON.stringify({ 
-                        usuarioId, 
-                        dietaId: selectedDiet?.id,
-                        fechaInicio: fechaInicio,
-                        fechaFin: fechaFin
-                      })
-                    })
-                  );
-                  await Promise.all(promises);
-                  
-                  toast({
-                    title: "✅ Dieta asignada exitosamente",
-                    description: `La dieta "${selectedDiet?.nombre}" fue asignada a ${userIds.length} usuario(s)`
+                  // Use the properly configured mutation instead of direct fetch
+                  await assignDietMutation.mutateAsync({
+                    usuarioId: userIds[0], // The mutation will handle multiple users via selectedUsers
+                    dietaId: selectedDiet?.id || 0,
+                    fechaInicio: fechaInicio,
+                    fechaFin: fechaFin
                   });
-                  
-                  // Refrescar datos
-                  queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
-                  queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
-                  queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
-                  
-                  setSelectedUsers([]);
-                  setShowAssignDialog(false);
                 } catch (error) {
-                  toast({
-                    title: "❌ Error al asignar dieta",
-                    description: "No se pudo completar la asignación. Intenta nuevamente.",
-                    variant: "destructive"
-                  });
+                  console.error("Assignment error in modal:", error);
+                  // Error handling is already done in the mutation onError
                 }
               }}
               onUnassign={async (userIds) => {
