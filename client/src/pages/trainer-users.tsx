@@ -173,9 +173,9 @@ export default function TrainerUsersPage() {
       const todayStart = new Date(nowGuadalajara.getFullYear(), nowGuadalajara.getMonth(), nowGuadalajara.getDate());
       const endDateStart = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
       
-      // Calcular diferencia en días
+      // Calcular diferencia en días - incluir el día actual
       const diffTime = endDateStart.getTime() - todayStart.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1;
       
       return diffDays;
     };
@@ -189,7 +189,13 @@ export default function TrainerUsersPage() {
         // Usar fechaFin de la asignación para calcular días restantes
         const endDate = activeRoutine.fechaFin || activeRoutine.fecha_fin;
         if (endDate) {
+          console.log('Rutina activa encontrada:', {
+            id: activeRoutine.id,
+            fechaFin: endDate,
+            activa: activeRoutine.activa
+          });
           const daysLeft = calculateDaysLeft(endDate);
+          console.log('Días calculados para rutina:', daysLeft);
           if (daysLeft > 0) {
             return `${daysLeft} día${daysLeft !== 1 ? 's' : ''}`;
           } else if (daysLeft === 0) {
@@ -211,7 +217,13 @@ export default function TrainerUsersPage() {
         // Usar fechaFin de la asignación para calcular días restantes
         const endDate = activeDiet.fechaFin || activeDiet.fecha_fin;
         if (endDate) {
+          console.log('Dieta activa encontrada:', {
+            id: activeDiet.id,
+            fechaFin: endDate,
+            activa: activeDiet.activa
+          });
           const daysLeft = calculateDaysLeft(endDate);
+          console.log('Días calculados para dieta:', daysLeft);
           if (daysLeft > 0) {
             return `${daysLeft} día${daysLeft !== 1 ? 's' : ''}`;
           } else if (daysLeft === 0) {
