@@ -72,17 +72,62 @@ export default function UserAssignments() {
   }
 
   // Queries para obtener datos del usuario
-  const { data: rutinas = [] } = useQuery({
+  const { data: rutinas = [], isLoading: loadingRutinas, error: errorRutinas } = useQuery({
     queryKey: ["/api/rutinas/usuario", user.id],
     enabled: !!user.id,
     refetchInterval: 5000
   });
 
-  const { data: dietas = [] } = useQuery({
+  const { data: dietas = [], isLoading: loadingDietas, error: errorDietas } = useQuery({
     queryKey: ["/api/dietas/usuario", user.id],
     enabled: !!user.id,
     refetchInterval: 5000
   });
+
+  // Mostrar loading state
+  if (loadingRutinas || loadingDietas) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+        <MobileHeader user={user} />
+        <main className="pb-20">
+          <div className="flex items-center justify-center min-h-[50vh]">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                <CalendarDays className="w-8 h-8 text-blue-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-slate-700 mb-2">Cargando asignaciones...</h3>
+              <p className="text-sm text-slate-500">Por favor espera un momento</p>
+            </div>
+          </div>
+        </main>
+        <BottomNavigation currentPath="/user/assignments" />
+      </div>
+    );
+  }
+
+  // Mostrar error state
+  if (errorRutinas || errorDietas) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+        <MobileHeader user={user} />
+        <main className="pb-20">
+          <div className="flex items-center justify-center min-h-[50vh]">
+            <div className="text-center">
+              <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <X className="w-8 h-8 text-red-600" />
+              </div>
+              <h3 className="text-lg font-semibold text-slate-700 mb-2">Error al cargar datos</h3>
+              <p className="text-sm text-slate-500 mb-4">No se pudieron cargar las asignaciones</p>
+              <Button onClick={() => window.location.reload()} variant="outline" size="sm">
+                Intentar de nuevo
+              </Button>
+            </div>
+          </div>
+        </main>
+        <BottomNavigation currentPath="/user/assignments" />
+      </div>
+    );
+  }
 
   // Función para verificar asignaciones de un día específico
   const getDayAssignment = (date: Date): DayAssignment => {
@@ -130,9 +175,7 @@ export default function UserAssignments() {
 
     if (viewMode === 'day') {
       const dayAssignment = getDayAssignment(currentDate);
-      if (dayAssignment.hasRoutine || dayAssignment.hasDiet) {
-        days.push(dayAssignment);
-      }
+      days.push(dayAssignment); // Siempre incluir el día actual para mostrar información
     } else if (viewMode === 'week') {
       const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
       for (let i = 0; i < 7; i++) {
@@ -143,14 +186,19 @@ export default function UserAssignments() {
         }
       }
     } else if (viewMode === 'month') {
-      // Para vista mensual, generar todos los días con asignaciones en el rango
-      let currentDate = minDate;
-      while (currentDate <= maxDate) {
-        const dayAssignment = getDayAssignment(currentDate);
+      // Para vista mensual, generar días en un rango más limitado
+      const monthStart = startOfMonth(currentDate);
+      const monthEnd = endOfMonth(currentDate);
+      const rangeStart = monthStart > minDate ? monthStart : minDate;
+      const rangeEnd = monthEnd < maxDate ? monthEnd : maxDate;
+      
+      let scanDate = rangeStart;
+      while (scanDate <= rangeEnd) {
+        const dayAssignment = getDayAssignment(scanDate);
         if (dayAssignment.hasRoutine || dayAssignment.hasDiet) {
           days.push(dayAssignment);
         }
-        currentDate = addDays(currentDate, 1);
+        scanDate = addDays(scanDate, 1);
       }
     }
 
@@ -277,6 +325,22 @@ export default function UserAssignments() {
 
   const renderDayView = () => {
     const day = calendarDays[0];
+    if (!day) {
+      return (
+        <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
+          <CardContent className="p-8">
+            <div className="text-center">
+              <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <CalendarDays className="w-10 h-10 text-slate-400" />
+              </div>
+              <h4 className="text-lg font-semibold text-slate-700 mb-2">Sin asignaciones</h4>
+              <p className="text-sm text-slate-500">No tienes rutinas o dietas programadas para este día</p>
+            </div>
+          </CardContent>
+        </Card>
+      );
+    }
+    
     return (
       <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
         <CardContent className="p-0">
