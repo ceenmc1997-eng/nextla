@@ -52,8 +52,7 @@ export default function TrainerUsersPage() {
   const [selectedUsers, setSelectedUsers] = useState<number[]>([]);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
   const [assignmentType, setAssignmentType] = useState<"routine" | "diet">("routine");
-  const [showProfileModal, setShowProfileModal] = useState(false);
-  const [selectedUserProfile, setSelectedUserProfile] = useState<UserType | null>(null);
+
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -329,20 +328,8 @@ export default function TrainerUsersPage() {
     }
   };
 
-  const handleViewProfile = async (usuario: UserType) => {
-    setSelectedUserProfile(usuario);
-    setShowProfileModal(true);
-    
-    // Invalidar todas las queries del usuario para forzar refetch
-    queryClient.invalidateQueries({
-      queryKey: ["/api/rutinas/usuario", usuario.id]
-    });
-    queryClient.invalidateQueries({
-      queryKey: ["/api/dietas/usuario", usuario.id]
-    });
-    queryClient.invalidateQueries({
-      queryKey: ["/api/progreso", usuario.id]
-    });
+  const handleViewProfile = (usuario: UserType) => {
+    setLocation(`/client-profile/${usuario.id}`);
   };
 
   const handleChatWithUser = (usuarioId: number) => {
@@ -483,30 +470,7 @@ export default function TrainerUsersPage() {
         </section>
       </main>
 
-      {/* Modal de perfil de usuario */}
-      <UserProfileModal
-        user={selectedUserProfile}
-        isOpen={showProfileModal}
-        onClose={() => {
-          setShowProfileModal(false);
-          setSelectedUserProfile(null);
-        }}
-        userProgress={userProgress}
-        userRoutines={userRoutines}
-        userDiets={userDiets}
-        onChat={() => {
-          setShowProfileModal(false);
-          setSelectedUserProfile(null);
-          setLocation(`/coach?cliente=${selectedUserProfile?.id}`);
-        }}
-        onRefreshData={() => {
-          if (selectedUserProfile?.id) {
-            refetchProgress();
-            refetchUserRoutines();
-            refetchUserDiets();
-          }
-        }}
-      />
+
 
       <TrainerBottomNavigation currentPath="/trainer/users" />
     </div>
