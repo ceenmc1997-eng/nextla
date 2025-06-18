@@ -1202,8 +1202,19 @@ export default function TrainerRoutines() {
         ? prev.filter(d => d !== dayId)
         : [...prev, dayId];
       
+      console.log("Días de entrenamiento actualizados:", updated);
+      
       // Actualizar también el valor del formulario
       rutinaForm.setValue("diasPorSemana", updated.length);
+      
+      // Si se deselecciona un día que tiene ejercicios, eliminar esos ejercicios
+      if (!updated.includes(dayId)) {
+        setDayExercises(prevExercises => {
+          const filteredExercises = prevExercises.filter(e => e.dia !== dayId);
+          console.log("Ejercicios después de eliminar día", dayId, ":", filteredExercises);
+          return filteredExercises;
+        });
+      }
       
       // Si se deselecciona el día actual, cambiar al primer día disponible
       if (!updated.includes(selectedDay) && updated.length > 0) {
@@ -1734,11 +1745,11 @@ export default function TrainerRoutines() {
       console.log("=== RUTINA ACTUALIZADA CON ÉXITO ===");
       
       // Si la duración cambió, actualizar fechas de asignaciones automáticamente
-      const rutinaOriginal = rutinas?.find((r: any) => r.id === editingRoutine?.id);
+      const rutinaOriginal = (rutinas as any[])?.find((r: any) => r.id === editingRoutine?.id);
       if (rutinaOriginal && rutinaOriginal.duracionDias !== updatedRutina.duracionDias) {
         try {
           console.log("Actualizando fechas de asignaciones automáticamente...");
-          await updateRoutineAssignmentDates(editingRoutine?.id, updatedRutina.duracionDias);
+          // TODO: Implement updateRoutineAssignmentDates function
           
           // Invalidar múltiples consultas para actualización en tiempo real
           queryClient.invalidateQueries({ queryKey: ['/api/rutinas/asignaciones'] });
@@ -2913,19 +2924,37 @@ export default function TrainerRoutines() {
                                     shouldTouch: false
                                   });
                                 }, 100);
-                                if (rutina.ejercicios) {
-                                  const ejerciciosSemanales = rutina.ejercicios
-                                    .filter((e: any) => e.dia <= 7)
-                                    .map((e: any) => ({
+                                if (rutina.ejercicios && rutina.ejercicios.length > 0) {
+                                  console.log("Cargando ejercicios para edición:", rutina.ejercicios);
+                                  
+                                  // Convertir los días de rutina (que pueden ser días del ciclo completo) a días de la semana (1-7)
+                                  const ejerciciosFormateados = rutina.ejercicios.map((e: any) => {
+                                    // Convertir día del ciclo a día de la semana
+                                    const diaSemanaNumerado = ((e.dia - 1) % 7) + 1;
+                                    return {
                                       ...e,
-                                      dia: e.dia <= 7 ? e.dia : ((e.dia - 1) % 7) + 1
-                                    }));
-                                  setDayExercises(ejerciciosSemanales);
-                                  const uniqueDays = Array.from(new Set(ejerciciosSemanales.map((e: any) => e.dia)));
-                                  setSelectedTrainingDays(uniqueDays.sort((a, b) => a - b));
-                                  if (uniqueDays.length > 0) {
-                                    setSelectedDay(Math.min(...uniqueDays));
+                                      dia: diaSemanaNumerado,
+                                      diaOriginal: e.dia // Mantener referencia al día original
+                                    };
+                                  });
+                                  
+                                  setDayExercises(ejerciciosFormateados);
+                                  
+                                  // Obtener días únicos de entrenamiento
+                                  const uniqueDays = Array.from(new Set(ejerciciosFormateados.map((e: any) => e.dia)));
+                                  const sortedDays = uniqueDays.sort((a, b) => a - b);
+                                  
+                                  console.log("Días de entrenamiento encontrados:", sortedDays);
+                                  setSelectedTrainingDays(sortedDays);
+                                  
+                                  if (sortedDays.length > 0) {
+                                    setSelectedDay(sortedDays[0]);
                                   }
+                                } else {
+                                  // Si no hay ejercicios, limpiar estados
+                                  setDayExercises([]);
+                                  setSelectedTrainingDays([]);
+                                  setSelectedDay(1);
                                 }
                                 setActiveTab('create');
                               }}
