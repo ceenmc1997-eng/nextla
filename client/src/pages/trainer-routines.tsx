@@ -2759,11 +2759,24 @@ export default function TrainerRoutines() {
                                   notasAdicionales: rutina.notasAdicionales || ""
                                 });
                                 if (rutina.ejercicios) {
-                                  setDayExercises(rutina.ejercicios);
-                                }
-                                if (rutina.ejercicios && rutina.ejercicios.length > 0) {
-                                  const uniqueDays = Array.from(new Set(rutina.ejercicios.map((e: any) => e.dia)));
-                                  setSelectedTrainingDays(uniqueDays);
+                                  // Convertir ejercicios del plan completo (días 1-30) al formato semanal (días 1-7)
+                                  const ejerciciosSemanales = rutina.ejercicios
+                                    .filter((e: any) => e.dia <= 7) // Solo tomar los primeros 7 días como plantilla semanal
+                                    .map((e: any) => ({
+                                      ...e,
+                                      dia: e.dia <= 7 ? e.dia : ((e.dia - 1) % 7) + 1 // Convertir a día de semana
+                                    }));
+                                  
+                                  setDayExercises(ejerciciosSemanales);
+                                  
+                                  // Extraer días únicos de entrenamiento del patrón semanal
+                                  const uniqueDays = Array.from(new Set(ejerciciosSemanales.map((e: any) => e.dia)));
+                                  setSelectedTrainingDays(uniqueDays.sort((a, b) => a - b));
+                                  
+                                  // Establecer el primer día como día seleccionado
+                                  if (uniqueDays.length > 0) {
+                                    setSelectedDay(Math.min(...uniqueDays));
+                                  }
                                 }
                                 setActiveTab('create');
                               }}
