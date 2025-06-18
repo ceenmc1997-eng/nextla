@@ -157,7 +157,7 @@ export default function ClientProfilePage() {
             <div className="absolute inset-0 bg-black bg-opacity-10"></div>
             <div className="absolute top-0 right-0 w-32 h-32 bg-white bg-opacity-10 rounded-full -mr-16 -mt-16"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-white bg-opacity-5 rounded-full -ml-12 -mb-12"></div>
-            
+
             <div className="relative z-10">
               {/* Botón de regreso */}
               <div className="flex items-center justify-between mb-6">
@@ -291,17 +291,17 @@ export default function ClientProfilePage() {
                     const dieta = assignment.dieta || assignment;
                     const comidas = dieta.comidas ? (Array.isArray(dieta.comidas) ? dieta.comidas : JSON.parse(dieta.comidas || '[]')) : [];
                     const totalComidas = comidas.length;
-                    
+
                     // Calcular estadísticas reales de las comidas
                     const totalCalorias = comidas.reduce((sum: number, comida: any) => sum + (comida.calorias || 0), 0);
                     const totalProteinas = comidas.reduce((sum: number, comida: any) => sum + (comida.proteinas || 0), 0);
                     const totalCarbohidratos = comidas.reduce((sum: number, comida: any) => sum + (comida.carbohidratos || 0), 0);
                     const totalGrasas = comidas.reduce((sum: number, comida: any) => sum + (comida.grasas || 0), 0);
-                    
+
                     const diasUnicos = [...new Set(comidas.map((c: any) => c.dia))].length;
                     const comidasPorDia = diasUnicos > 0 ? Math.ceil(totalComidas / diasUnicos) : 0;
                     const caloriasPromedioPorDia = diasUnicos > 0 ? Math.round(totalCalorias / diasUnicos) : 0;
-                    
+
                     // Calcular progreso estimado basado en fechas
                     let progressPercentage = 0;
                     if (assignment.fechaInicio && assignment.fechaFin) {
@@ -501,13 +501,13 @@ export default function ClientProfilePage() {
                     const rutina = assignment.rutina || assignment;
                     const ejercicios = rutina.ejercicios || [];
                     const totalEjercicios = ejercicios.length;
-                    
+
                     // Calcular estadísticas reales de los ejercicios
                     const gruposMusculares = [...new Set(ejercicios.map((ej: any) => ej.grupoMuscular).filter(Boolean))];
                     const totalGruposMusculares = gruposMusculares.length;
                     const ejerciciosConVideo = ejercicios.filter((ej: any) => ej.videoUrl || ej.imagenUrl).length;
                     const porcentajeConMedia = totalEjercicios > 0 ? Math.round((ejerciciosConVideo / totalEjercicios) * 100) : 0;
-                    
+
                     // Calcular progreso estimado basado en fechas
                     let progressPercentage = 0;
                     if (assignment.fechaInicio && assignment.fechaFin) {
@@ -629,8 +629,7 @@ export default function ClientProfilePage() {
                               <Calendar className="w-4 h-4 text-blue-500" />
                               <span className="font-medium">Inicio:</span>
                               <span className="text-gray-900">
-                                {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', { 
-                                  day: 'numeric', 
+                                {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', {                                   day: 'numeric', 
                                   month: 'short', 
                                   year: 'numeric' 
                                 }) : 'No definido'}
