@@ -2116,6 +2116,103 @@ export class DatabaseStorage implements IStorage {
   async deleteProgreso(id: number): Promise<void> {
     await db.delete(progreso).where(eq(progreso.id, id));
   }
+
+  // Métodos para seguimiento de actividad semanal
+  async getSesionesSemanales(usuarioId: number): Promise<any> {
+    console.log(`Obteniendo sesiones semanales para usuario ${usuarioId}`);
+    
+    // Obtener fecha de hace 7 días
+    const haceUnaSemana = new Date();
+    haceUnaSemana.setDate(haceUnaSemana.getDate() - 7);
+    
+    const sesiones = await db
+      .select()
+      .from(sesionesUsuario)
+      .where(
+        and(
+          eq(sesionesUsuario.usuarioId, usuarioId),
+          gte(sesionesUsuario.fecha, haceUnaSemana)
+        )
+      )
+      .orderBy(sesionesUsuario.fecha);
+
+    console.log(`Encontradas ${sesiones.length} sesiones para usuario ${usuarioId}`);
+
+    // Calcular estadísticas
+    const diasActivos = sesiones.filter(s => s.diaActivo).length;
+    const tiempoTotal = sesiones.reduce((sum, s) => sum + (s.tiempoEnSesion || 0), 0);
+    const ultimaSesion = sesiones.length > 0 ? sesiones[sesiones.length - 1].ultimaActividad : null;
+    
+    // Calcular actividad por día de la semana
+    const actividadPorDia = Array(7).fill(false);
+    const hoy = new Date();
+    
+    for (let i = 0; i < 7; i++) {
+      const fecha = new Date();
+      fecha.setDate(hoy.getDate() - (6 - i)); // Comenzar desde hace 6 días hasta hoy
+      
+      const diaActivo = sesiones.some(s => {
+        const fechaSesion = new Date(s.fecha);
+        return fechaSesion.toDateString() === fecha.toDateString() && s.diaActivo;
+      });
+      
+      actividadPorDia[i] = diaActivo;
+    }
+
+    return {
+      diasActivos,
+      tiempoTotal: Math.round(tiempoTotal / 60), // Convertir a minutos
+      ultimaSesion,
+      promedioSemanal: diasActivos > 0 ? Math.round(tiempoTotal / diasActivos / 60) : 0,
+      constancia: Math.round((diasActivos / 7) * 100),
+      actividadPorDia,
+      sesiones: sesiones.length
+    };
+  }
+
+  async registrarSesionUsuario(usuarioId: number, diaActivo: boolean = true): Promise<void> {
+    console.log(`Registrando sesión para usuario ${usuarioId}, activo: ${diaActivo}`);
+    
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    
+    // Verificar si ya existe una sesión para hoy
+    const sesionExistente = await db
+      .select()
+      .from(sesionesUsuario)
+      .where(
+        and(
+          eq(sesionesUsuario.usuarioId, usuarioId),
+          gte(sesionesUsuario.fecha, hoy)
+        )
+      )
+      .limit(1);
+
+    if (sesionExistente.length > 0) {
+      // Actualizar sesión existente
+      await db
+        .update(sesionesUsuario)
+        .set({
+          diaActivo,
+          ultimaActividad: new Date(),
+          tiempoEnSesion: (sesionExistente[0].tiempoEnSesion || 0) + 5 // Incrementar 5 minutos por actividad
+        })
+        .where(eq(sesionesUsuario.id, sesionExistente[0].id));
+    } else {
+      // Crear nueva sesión
+      await db.insert(sesionesUsuario).values({
+        usuarioId,
+        fecha: new Date(),
+        diaActivo,
+        tiempoEnSesion: 5, // 5 minutos iniciales
+        ultimaActividad: new Date()
+      });
+    }
+  }
+
+  async marcarDiaActivo(usuarioId: number): Promise<void> {
+    await this.registrarSesionUsuario(usuarioId, true);
+  }
   async getMensajes(conversacionId: string, limite?: number, offset?: number): Promise<Mensaje[]> { return []; }
   async getMensajesNoLeidos(usuarioId: number): Promise<Mensaje[]> { return []; }
   async createMensaje(mensaje: InsertMensaje): Promise<Mensaje> { return {} as Mensaje; }

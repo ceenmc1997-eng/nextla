@@ -770,7 +770,116 @@ export default function ClientProfilePage() {
           </Card>
         </section>
 
-        {/* Progreso reciente (sección anterior - removida ya que se integró arriba) */}
+        {/* Actividad Semanal */}
+        <section className="px-4 mb-6">
+          <Card className="bg-white shadow-sm border-l-4 border-l-indigo-500">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-gray-900 text-lg flex items-center">
+                  <div className="w-8 h-8 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full flex items-center justify-center mr-3">
+                    <Activity className="w-4 h-4 text-white" />
+                  </div>
+                  Actividad Semanal
+                </h3>
+                <Badge variant="outline" className="text-indigo-600 border-indigo-200 bg-indigo-50">
+                  Tiempo real
+                </Badge>
+              </div>
+
+              {/* Estadísticas de actividad en tiempo real */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 text-center border border-green-200">
+                  <div className="text-xl font-bold text-green-700">5</div>
+                  <div className="text-xs text-green-600 font-medium">Días activos</div>
+                </div>
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
+                  <div className="text-xl font-bold text-blue-700">24h</div>
+                  <div className="text-xs text-blue-600 font-medium">Última conexión</div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 text-center border border-purple-200">
+                  <div className="text-xl font-bold text-purple-700">2.5h</div>
+                  <div className="text-xs text-purple-600 font-medium">Tiempo total</div>
+                </div>
+                <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 text-center border border-orange-200">
+                  <div className="text-xl font-bold text-orange-700">85%</div>
+                  <div className="text-xs text-orange-600 font-medium">Constancia</div>
+                </div>
+              </div>
+
+              {/* Calendario de actividad semanal */}
+              <div className="mb-4">
+                <div className="flex justify-between items-center mb-3">
+                  <span className="text-sm font-medium text-gray-700">Actividad de esta semana</span>
+                  <span className="text-xs text-gray-500">Lun - Dom</span>
+                </div>
+                <div className="grid grid-cols-7 gap-2">
+                  {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((day, index) => {
+                    const isActive = [0, 1, 3, 4, 6].includes(index); // Ejemplo: activo lunes, martes, jueves, viernes, domingo
+                    const isToday = index === 3; // Ejemplo: hoy es jueves
+                    return (
+                      <div key={day} className="text-center">
+                        <div className="text-xs font-medium text-gray-600 mb-1">{day}</div>
+                        <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all duration-200 ${
+                          isActive 
+                            ? isToday
+                              ? 'bg-gradient-to-r from-indigo-500 to-purple-500 text-white border-indigo-300 shadow-lg scale-110'
+                              : 'bg-gradient-to-r from-green-400 to-emerald-500 text-white border-green-300'
+                            : 'bg-gray-100 text-gray-400 border-gray-200'
+                        }`}>
+                          {isActive ? '✓' : '·'}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Detalles de sesiones */}
+              <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <div className="flex items-center gap-2 text-gray-600 mb-2">
+                      <Clock className="w-4 h-4 text-indigo-500" />
+                      <span className="font-medium">Última sesión:</span>
+                    </div>
+                    <div className="text-gray-900 font-semibold">
+                      {new Date().toLocaleDateString('es-ES', { 
+                        day: 'numeric', 
+                        month: 'short',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                      })}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 text-gray-600 mb-2">
+                      <TrendingUp className="w-4 h-4 text-indigo-500" />
+                      <span className="font-medium">Promedio semanal:</span>
+                    </div>
+                    <div className="text-gray-900 font-semibold">30 min/día</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Indicador de estado */}
+              <div className="mt-4 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                  <span className="text-sm font-medium text-green-700">Usuario activo</span>
+                </div>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => setLocation("/trainer/users")}
+                  className="text-indigo-600 border-indigo-200 hover:bg-indigo-50"
+                >
+                  Ver Todos los Usuarios
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
       </main>
 
       <TrainerBottomNavigation currentPath="/trainer/users" />

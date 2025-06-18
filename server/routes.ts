@@ -1340,6 +1340,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Rutas para seguimiento de actividad semanal
+  app.get("/api/sesiones/semana/:usuarioId", requireAuth, async (req, res) => {
+    try {
+      const usuarioId = parseInt(req.params.usuarioId);
+      console.log(`Obteniendo actividad semanal para usuario ${usuarioId}`);
+      const sesiones = await storage.getSesionesSemanales(usuarioId);
+      res.json(sesiones);
+    } catch (error) {
+      console.error("Error al obtener sesiones semanales:", error);
+      res.status(500).json({ message: "Error al obtener sesiones semanales" });
+    }
+  });
+
+  app.post("/api/sesiones/actividad", requireAuth, async (req, res) => {
+    try {
+      if (!req.user) {
+        return res.status(401).json({ message: "Usuario no autenticado" });
+      }
+      
+      await storage.marcarDiaActivo(req.user.id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error al registrar actividad:", error);
+      res.status(500).json({ message: "Error al registrar actividad" });
+    }
+  });
+
   // Ruta para obtener mensajes de una conversación
   app.get("/api/mensajes/:conversacionId", requireAuth, async (req, res) => {
     try {
