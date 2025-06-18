@@ -621,6 +621,41 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0, stats 
               <div className="text-xs text-gray-400">
                 Registrado {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
               </div>
+
+              {/* Estadísticas en tiempo real */}
+              {stats && (
+                <div className="mt-3 pt-3 border-t border-gray-100">
+                  <div className="grid grid-cols-3 gap-2 text-xs">
+                    <div className="text-center">
+                      <div className="flex items-center justify-center mb-1">
+                        <Dumbbell className="w-3 h-3 text-blue-500" />
+                      </div>
+                      <div className="font-semibold text-blue-600">{stats.activeRoutines}</div>
+                      <div className="text-gray-500">Rutinas</div>
+                      {stats.routineTimeLeft && (
+                        <div className="text-xs text-orange-600 font-medium">{stats.routineTimeLeft}</div>
+                      )}
+                    </div>
+                    <div className="text-center">
+                      <div className="flex items-center justify-center mb-1">
+                        <Apple className="w-3 h-3 text-green-500" />
+                      </div>
+                      <div className="font-semibold text-green-600">{stats.activeDiets}</div>
+                      <div className="text-gray-500">Dietas</div>
+                      {stats.dietTimeLeft && (
+                        <div className="text-xs text-orange-600 font-medium">{stats.dietTimeLeft}</div>
+                      )}
+                    </div>
+                    <div className="text-center">
+                      <div className="flex items-center justify-center mb-1">
+                        <Activity className="w-3 h-3 text-purple-500" />
+                      </div>
+                      <div className="font-semibold text-purple-600">{stats.uniqueExercises}</div>
+                      <div className="text-gray-500">Ejercicios</div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
