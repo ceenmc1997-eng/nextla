@@ -3481,25 +3481,24 @@ export default function TrainerNutrition() {
 
     return (
       <div className="space-y-6 max-w-7xl mx-auto">
-        {/* Header mejorado con información de la dieta */}
-        <div className="bg-gradient-to-br from-purple-500 via-blue-500 to-teal-400 rounded-2xl p-6 text-white shadow-xl">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-            <div className="w-16 h-16 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center flex-shrink-0">
-              <Apple className="h-8 w-8 text-white" />
+        {/* Header compacto con información de la dieta */}
+        <div className="bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl p-4 text-white shadow-lg">
+          <div className="flex items-center gap-3">
+            <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-lg flex items-center justify-center flex-shrink-0">
+              <Apple className="h-6 w-6 text-white" />
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-2xl font-bold mb-2">{selectedDiet?.nombre}</h2>
-              <p className="text-white/90 text-sm leading-relaxed line-clamp-2">{selectedDiet?.descripcion}</p>
-              <div className="flex flex-wrap items-center gap-4 mt-3">
-                <div className="bg-white/20 backdrop-blur px-3 py-1 rounded-full">
-                  <span className="text-sm font-medium">{selectedDiet?.objetivoCaloriasdiarias} cal/día</span>
-                </div>
-                <div className="bg-white/20 backdrop-blur px-3 py-1 rounded-full">
-                  <span className="text-sm font-medium">{selectedDiet?.duracionDias} días</span>
-                </div>
-                <div className="bg-white/20 backdrop-blur px-3 py-1 rounded-full">
-                  <span className="text-sm font-medium">{usuariosAsignados.length} usuarios asignados</span>
-                </div>
+              <h2 className="text-lg font-bold mb-1 line-clamp-1">{selectedDiet?.nombre}</h2>
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="bg-white/20 backdrop-blur px-2 py-1 rounded-full">
+                  {selectedDiet?.objetivoCaloriasdiarias} cal/día
+                </span>
+                <span className="bg-white/20 backdrop-blur px-2 py-1 rounded-full">
+                  {selectedDiet?.duracionDias} días
+                </span>
+                <span className="bg-white/20 backdrop-blur px-2 py-1 rounded-full">
+                  {usuariosAsignados.length} asignados
+                </span>
               </div>
             </div>
           </div>
@@ -3954,27 +3953,22 @@ export default function TrainerNutrition() {
         <div className="space-y-3 sm:grid sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 sm:gap-4 sm:space-y-0">
           {usuarios.map((usuario: any) => (
             <div key={usuario.id} className="group">
-              <label 
-                htmlFor={`user-${usuario.id}`} 
-                className={`block p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-300 cursor-pointer ${
+              <div
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (selectedUsers.includes(usuario.id)) {
+                    setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
+                  } else {
+                    setSelectedUsers([...selectedUsers, usuario.id]);
+                  }
+                }}
+                className={`block p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-200 cursor-pointer select-none ${
                   selectedUsers.includes(usuario.id)
                     ? 'border-purple-500 bg-gradient-to-br from-purple-50 to-blue-50 shadow-lg'
                     : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md'
                 }`}
               >
-                <input
-                  type="checkbox"
-                  id={`user-${usuario.id}`}
-                  className="sr-only"
-                  checked={selectedUsers.includes(usuario.id)}
-                  onChange={(e) => {
-                    if (e.target.checked) {
-                      setSelectedUsers([...selectedUsers, usuario.id]);
-                    } else {
-                      setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
-                    }
-                  }}
-                />
                 
                 {/* Header del usuario */}
                 <div className="flex items-start justify-between mb-4">
@@ -4082,7 +4076,7 @@ export default function TrainerNutrition() {
                     </span>
                   </div>
                 </div>
-              </label>
+              </div>
             </div>
           ))}
         </div>
