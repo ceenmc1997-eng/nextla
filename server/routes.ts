@@ -2032,6 +2032,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update user timezone based on location
+  app.post("/api/user/timezone", requireAuth, async (req, res) => {
+    try {
+      const { timezone, pais } = req.body;
+      
+      if (!timezone || !pais) {
+        return res.status(400).json({ message: "Timezone y país son requeridos" });
+      }
+      
+      const updatedUser = await storage.updateUserTimezone(req.user.id, timezone, pais);
+      res.json({ message: "Timezone actualizado exitosamente", user: updatedUser });
+    } catch (error) {
+      console.error("Error updating user timezone:", error);
+      res.status(500).json({ message: "Error al actualizar timezone del usuario" });
+    }
+  });
+
+  // Get automatic diet progress
+  app.get("/api/dietas/:dietaAsignadaId/progreso-automatico", requireAuth, async (req, res) => {
+    try {
+      const dietaAsignadaId = parseInt(req.params.dietaAsignadaId);
+      
+      // Auto-mark meals based on current time
+      await storage.autoMarkMealsCompleted(req.user.id, dietaAsignadaId);
+      
+      // Calculate current progress
+      const progress = await storage.calculateAutomaticMealProgress(req.user.id, dietaAsignadaId);
+      
+      res.json({ progress });
+    } catch (error) {
+      console.error("Error calculating automatic diet progress:", error);
+      res.status(500).json({ message: "Error al calcular progreso automático de la dieta" });
+    }
+  });
+
+  // Mark meal as completed manually
+  app.post("/api/dietas/:dietaAsignadaId/comida-completada", requireAuth, async (req, res) => {
+    try {
+      const dietaAsignadaId = parseInt(req.params.dietaAsignadaId);
+      const { fecha, tipoComida, completada, notas } = req.body;
+      
+      const fechaObj = new Date(fecha);
+      const existingMeal = await storage.getComidaCompletada(req.user.id, dietaAsignadaId, fechaObj, tipoComida);
+      
+      if (existingMeal) {
+        // Update existing meal
+        const updatedMeal = await storage.updateComidaCompletada(existingMeal.id, {
+          completada,
+          horaCompletada: completada ? new Date() : null,
+          notas
+        });
+        res.json({ message: "Comida actualizada exitosamente", meal: updatedMeal });
+      } else {
+        // Create new meal completion record
+        const newMeal = await storage.createComidaCompletada({
+          usuarioId: req.user.id,
+          dietaAsignadaId,
+          fecha: fechaObj,
+          tipoComida,
+          completada,
+          horaCompletada: completada ? new Date() : null,
+          notas
+        });
+        res.json({ message: "Comida registrada exitosamente", meal: newMeal });
+      }
+    } catch (error) {
+      console.error("Error marking meal as completed:", error);
+      res.status(500).json({ message: "Error al marcar comida como completada" });
+    }
+  });
+
   // Upload endpoint
   app.post("/api/upload", requireAuth, upload.single("file"), (req, res) => {
     if (!req.file) {
