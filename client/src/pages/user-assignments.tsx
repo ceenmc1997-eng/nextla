@@ -336,11 +336,20 @@ export default function UserAssignments() {
                 return (
                   <div
                     key={index}
-                    onClick={() => hasAssignments && isWithinAssignmentRange && handleDayClick(day)}
+                    onClick={() => {
+                      // Siempre permitir click en el día actual si tiene asignaciones
+                      if (dayIsToday && hasAssignments) {
+                        handleDayClick(day);
+                      } else if (hasAssignments && isWithinAssignmentRange) {
+                        handleDayClick(day);
+                      }
+                    }}
                     className={`
                       aspect-square rounded-xl text-center relative transition-all duration-300 min-h-[50px] flex flex-col justify-center items-center group overflow-hidden border-2
                       ${dayIsToday 
-                        ? 'bg-gradient-to-br from-white to-gray-50 text-slate-900 shadow-lg cursor-pointer border-blue-400 ring-2 ring-blue-200' 
+                        ? hasAssignments
+                          ? 'bg-gradient-to-br from-white to-gray-50 text-slate-900 shadow-lg cursor-pointer border-blue-400 ring-2 ring-blue-200 hover:shadow-xl hover:scale-105' 
+                          : 'bg-gradient-to-br from-white to-gray-50 text-slate-900 shadow-lg border-blue-400 ring-2 ring-blue-200'
                         : isCurrentMonth 
                           ? isWithinAssignmentRange
                             ? hasAssignments 
