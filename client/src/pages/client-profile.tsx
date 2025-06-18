@@ -47,42 +47,46 @@ export default function ClientProfilePage() {
   const { data: cliente, isLoading: loadingCliente } = useQuery<UserType | undefined>({
     queryKey: ["/api/usuarios", userId],
     queryFn: async () => {
-      const usuarios = await apiRequest("/api/usuarios") as UserType[];
+      const response = await fetch("/api/usuarios");
+      const usuarios = await response.json() as UserType[];
       return usuarios.find((u: UserType) => u.id === userId);
     },
     enabled: !!userId
   });
 
   // Query para obtener progreso del cliente
-  const { data: userProgress = [] } = useQuery({
+  const { data: userProgress = [] } = useQuery<any[]>({
     queryKey: ["/api/progreso", userId],
     enabled: !!userId,
     refetchInterval: 10000,
     queryFn: async () => {
-      const response = await apiRequest(`/api/progreso/${userId}`);
-      return response;
+      const response = await fetch(`/api/progreso/${userId}`);
+      const data = await response.json();
+      return Array.isArray(data) ? data : [];
     }
   });
 
   // Query para obtener rutinas asignadas
-  const { data: userRoutines = [] } = useQuery({
+  const { data: userRoutines = [] } = useQuery<any[]>({
     queryKey: ["/api/rutinas/usuario", userId],
     enabled: !!userId,
     refetchInterval: 2000,
     queryFn: async () => {
-      const response = await apiRequest(`/api/rutinas/usuario/${userId}`);
-      return Array.isArray(response) ? response : [];
+      const response = await fetch(`/api/rutinas/usuario/${userId}`);
+      const data = await response.json();
+      return Array.isArray(data) ? data : [];
     }
   });
 
   // Query para obtener dietas asignadas
-  const { data: userDiets = [] } = useQuery({
+  const { data: userDiets = [] } = useQuery<any[]>({
     queryKey: ["/api/dietas/usuario", userId],
     enabled: !!userId,
     refetchInterval: 2000,
     queryFn: async () => {
-      const response = await apiRequest(`/api/dietas/usuario/${userId}`);
-      return Array.isArray(response) ? response : [];
+      const response = await fetch(`/api/dietas/usuario/${userId}`);
+      const data = await response.json();
+      return Array.isArray(data) ? data : [];
     }
   });
 
@@ -106,7 +110,7 @@ export default function ClientProfilePage() {
             <div className="h-48 bg-gray-200 rounded"></div>
           </div>
         </main>
-        <TrainerBottomNavigation />
+        <TrainerBottomNavigation currentPath="/trainer/users" />
       </div>
     );
   }
@@ -125,7 +129,7 @@ export default function ClientProfilePage() {
             </Button>
           </div>
         </main>
-        <TrainerBottomNavigation />
+        <TrainerBottomNavigation currentPath="/trainer/users" />
       </div>
     );
   }
@@ -696,7 +700,7 @@ export default function ClientProfilePage() {
         )}
       </main>
 
-      <TrainerBottomNavigation />
+      <TrainerBottomNavigation currentPath="/trainer/users" />
     </div>
   );
 }
