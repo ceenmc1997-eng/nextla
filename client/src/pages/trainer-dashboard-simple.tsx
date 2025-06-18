@@ -25,7 +25,6 @@ import {
   AlertCircle,
   ChevronRight,
   Settings,
-  Bell,
   UserPlus,
   PieChart,
   Zap,
@@ -160,15 +159,6 @@ export default function TrainerDashboardSimple() {
                   <p className="text-sm text-blue-200 mt-1">Bienvenido a tu dashboard profesional</p>
                 </div>
                 <div className="flex items-center space-x-3">
-                  <div className="relative">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      className="text-white hover:bg-white hover:bg-opacity-20"
-                    >
-                      <Bell className="w-5 h-5" />
-                    </Button>
-                  </div>
                   <Avatar className="w-12 h-12 border-2 border-white border-opacity-20">
                     <AvatarFallback className="bg-white bg-opacity-20 text-white font-bold">
                       {user.nombre?.charAt(0)?.toUpperCase() || 'E'}
