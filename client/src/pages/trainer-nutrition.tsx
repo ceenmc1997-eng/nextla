@@ -1251,13 +1251,11 @@ function ProfessionalAssignmentModal({
   const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'beginner' | 'advanced'>('all');
   const [showFilters, setShowFilters] = useState(false);
   
-  // Estados para las fechas de asignación
-  const [fechaInicio, setFechaInicio] = useState(() => new Date().toISOString().split('T')[0]);
+  // Estados para las fechas de asignación usando zona horaria de México
+  const [fechaInicio, setFechaInicio] = useState(() => getMexicoDateString(getDateInMexicoTimezone()));
   const [fechaFin, setFechaFin] = useState(() => {
-    const start = new Date();
-    const end = new Date(start);
-    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15) - 1); // Restar 1 para incluir día de inicio
-    return end.toISOString().split('T')[0];
+    const today = getDateInMexicoTimezone();
+    return calculateEndDateMexico(getMexicoDateString(today), selectedDiet?.duracionDias || 15);
   });
 
   // Obtener usuarios ya asignados a esta dieta
@@ -1864,11 +1862,7 @@ function ProfessionalAssignmentModal({
                 {/* Fecha fin formateada */}
                 <div className="flex-1">
                   <div className="text-sm font-bold text-red-600">
-                    {new Date(fechaFin + 'T00:00:00').toLocaleDateString('es-ES', { 
-                      day: 'numeric', 
-                      month: 'short',
-                      year: '2-digit'
-                    })}
+                    {formatMexicoDate(toMexicoDate(fechaFin))}
                   </div>
                   <div className="text-xs text-gray-600 font-medium">fin</div>
                 </div>
