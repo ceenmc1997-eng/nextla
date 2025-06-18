@@ -1427,9 +1427,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Acceso denegado" });
       }
 
-      console.log(`Obteniendo dietas para usuario ${userIdNumber}`);
+      console.log(`Trainer ${req.user.id} requesting diets for user ${userIdNumber}`);
       const dietasAsignadas = await storage.getDietasAsignadasUsuario(userIdNumber);
-      console.log(`Encontradas ${Array.isArray(dietasAsignadas) ? dietasAsignadas.length : 0} dietas para usuario ${userIdNumber}`);
+      console.log(`Found ${Array.isArray(dietasAsignadas) ? dietasAsignadas.length : 0} assigned diets for user ${userIdNumber}`);
+      console.log(`Diet assignments data:`, dietasAsignadas);
 
       res.json(Array.isArray(dietasAsignadas) ? dietasAsignadas : []);
     } catch (error) {
