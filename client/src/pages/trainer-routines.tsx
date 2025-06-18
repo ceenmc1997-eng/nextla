@@ -179,6 +179,27 @@ function ProfessionalRoutineAssignmentModal({
   });
   const { toast } = useToast();
 
+  // Función para actualizar fechas de asignaciones automáticamente cuando cambia la duración de la rutina
+  const updateRoutineAssignmentDates = async (rutinaId: number, newDuracionDias: number) => {
+    try {
+      const response = await fetch(`/api/rutinas/${rutinaId}/actualizar-fechas`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ duracionDias: newDuracionDias }),
+        credentials: 'include'
+      });
+      
+      if (!response.ok) {
+        throw new Error('Error al actualizar fechas de asignaciones');
+      }
+      
+      return response.json();
+    } catch (error) {
+      console.error('Error actualizando fechas de asignaciones:', error);
+      throw error;
+    }
+  };
+
   // Obtener usuarios ya asignados a esta rutina
   const usuariosAsignados = asignaciones
     .filter((a: any) => a.rutinaId === selectedRoutine?.id && a.activa)

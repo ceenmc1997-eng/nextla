@@ -2528,6 +2528,13 @@ export class DatabaseStorage implements IStorage {
   async marcarDiaActivo(usuarioId: number): Promise<void> {
     await this.registrarSesionUsuario(usuarioId, true);
   }
+
+  async updateRutinaAsignacion(id: number, updates: { fechaFin?: Date }): Promise<void> {
+    await db
+      .update(rutinasAsignadas)
+      .set(updates)
+      .where(eq(rutinasAsignadas.id, id));
+  }
   async getMensajes(conversacionId: string, limite?: number, offset?: number): Promise<Mensaje[]> { return []; }
   async getMensajesNoLeidos(usuarioId: number): Promise<Mensaje[]> { return []; }
   async createMensaje(mensaje: InsertMensaje): Promise<Mensaje> { return {} as Mensaje; }

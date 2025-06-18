@@ -1897,6 +1897,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Actualizar fechas de asignaciones automáticamente cuando cambia la duración de la rutina
+  app.put("/api/rutinas/:id/actualizar-fechas", requireTrainer, async (req, res) => {
+    try {
+      const rutinaId = parseInt(req.params.id);
+      const { duracionDias } = req.body;
+
+      if (!duracionDias || (duracionDias !== 15 && duracionDias !== 30)) {
+        return res.status(400).json({ message: "duracionDias debe ser 15 o 30" });
+      }
+
+      // Obtener todas las asignaciones activas de esta rutina
+      const asignaciones = await storage.getRutinaAsignaciones(rutinaId);
+      const asignacionesActivas = asignaciones.filter((a: any) => a.activa);
+
+      let actualizadas = 0;
+      for (const asignacion of asignacionesActivas) {
+        try {
+          // Calcular nueva fecha fin basada en la fecha inicio existente
+          const fechaInicio = new Date(asignacion.fechaInicio);
+          const nuevaFechaFin = new Date(fechaInicio);
+          nuevaFechaFin.setDate(fechaInicio.getDate() + duracionDias - 1);
+
+          // Actualizar la asignación
+          await storage.updateRutinaAsignacion(asignacion.id, {
+            fechaFin: nuevaFechaFin
+          });
+
+          actualizadas++;
+        } catch (error) {
+          console.error(`Error actualizando asignación ${asignacion.id}:`, error);
+        }
+      }
+
+      res.json({ 
+        message: `Fechas actualizadas para ${actualizadas} asignaciones`,
+        actualizadas 
+      });
+    } catch (error) {
+      console.error("Error actualizando fechas de asignaciones:", error);
+      res.status(500).json({ message: "Error al actualizar fechas de asignaciones" });
+    }
+  });
+
   // Obtener rutinas de usuario específico
   app.get("/api/rutinas/usuario/:userId", requireAuth, async (req, res) => {
     try {
