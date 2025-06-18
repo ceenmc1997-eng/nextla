@@ -173,9 +173,9 @@ export default function TrainerUsersPage() {
       const todayStart = new Date(nowGuadalajara.getFullYear(), nowGuadalajara.getMonth(), nowGuadalajara.getDate());
       const endDateStart = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
       
-      // Calcular diferencia en días - incluir el día actual
+      // Calcular diferencia en días sin incluir el día actual en el conteo
       const diffTime = endDateStart.getTime() - todayStart.getTime();
-      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
       
       return diffDays;
     };
