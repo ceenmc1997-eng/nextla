@@ -1939,6 +1939,16 @@ export default function TrainerNutrition() {
     onConfirm: (aplicarATodos: boolean) => void;
   } | null>(null);
 
+  // Estados para modal de reasignación de fechas
+  const [showDateReassignmentDialog, setShowDateReassignmentDialog] = useState(false);
+  const [dateReassignmentData, setDateReassignmentData] = useState<{
+    asignacionId: number;
+    usuarioNombre: string;
+    fechaInicio: Date;
+    fechaFin: Date;
+    duracionDias: number;
+  } | null>(null);
+
 
 
   // Estados para comida actual
