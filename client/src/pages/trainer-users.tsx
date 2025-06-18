@@ -92,11 +92,11 @@ export default function TrainerUsersPage() {
     }
   });
 
-  // Obtener rutinas asignadas del usuario seleccionado
+  // Obtener rutinas asignadas del usuario seleccionado (solo cuando el modal está abierto)
   const { data: userRoutines = [], refetch: refetchUserRoutines } = useQuery({
     queryKey: ["/api/rutinas/usuario", selectedUserProfile?.id],
-    enabled: !!selectedUserProfile?.id,
-    refetchInterval: 3000,
+    enabled: showProfileModal && !!selectedUserProfile?.id,
+    refetchInterval: 2000, // Refrescar cada 2 segundos cuando el modal está abierto
     refetchOnWindowFocus: true,
     refetchOnMount: true,
     staleTime: 0,
@@ -107,11 +107,11 @@ export default function TrainerUsersPage() {
     }
   });
 
-  // Obtener dietas asignadas del usuario seleccionado
+  // Obtener dietas asignadas del usuario seleccionado (solo cuando el modal está abierto)
   const { data: userDiets = [], refetch: refetchUserDiets } = useQuery({
     queryKey: ["/api/dietas/usuario", selectedUserProfile?.id],
-    enabled: !!selectedUserProfile?.id,
-    refetchInterval: 3000,
+    enabled: showProfileModal && !!selectedUserProfile?.id,
+    refetchInterval: 2000, // Refrescar cada 2 segundos cuando el modal está abierto
     refetchOnWindowFocus: true,
     refetchOnMount: true,
     staleTime: 0,
@@ -247,30 +247,17 @@ export default function TrainerUsersPage() {
   const handleViewProfile = async (usuario: UserType) => {
     setSelectedUserProfile(usuario);
     setShowProfileModal(true);
-
-    // Refrescar datos inmediatamente al abrir el modal
-    queryClient.invalidateQueries({
-      queryKey: ["/api/progreso", usuario.id]
-    });
+    
+    // Invalidar todas las queries del usuario para forzar refetch
     queryClient.invalidateQueries({
       queryKey: ["/api/rutinas/usuario", usuario.id]
     });
     queryClient.invalidateQueries({
       queryKey: ["/api/dietas/usuario", usuario.id]
     });
-
-    // Forzar refetch adicional después de un momento
-    setTimeout(() => {
-      queryClient.refetchQueries({
-        queryKey: ["/api/progreso", usuario.id]
-      });
-      queryClient.refetchQueries({
-        queryKey: ["/api/rutinas/usuario", usuario.id]
-      });
-      queryClient.refetchQueries({
-        queryKey: ["/api/dietas/usuario", usuario.id]
-      });
-    }, 200);
+    queryClient.invalidateQueries({
+      queryKey: ["/api/progreso", usuario.id]
+    });
   };
 
   const handleChatWithUser = (usuarioId: number) => {
