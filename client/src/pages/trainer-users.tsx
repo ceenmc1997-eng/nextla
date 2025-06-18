@@ -887,15 +887,19 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                       const totalComidas = comidas.length;
                       const comidasPorDia = totalComidas > 0 ? Math.ceil(totalComidas / (dieta.duracionDias || 15)) : 0;
 
-                      // Calcular progreso estimado basado en fechas
+                      // Calcular progreso real basado en fechas y duración exacta de la dieta
                       let progressPercentage = 0;
                       if (assignment.fechaInicio && assignment.fechaFin) {
                         const startDate = new Date(assignment.fechaInicio);
                         const endDate = new Date(assignment.fechaFin);
                         const currentDate = new Date();
-                        const totalDuration = endDate.getTime() - startDate.getTime();
-                        const elapsed = currentDate.getTime() - startDate.getTime();
-                        progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
+                        
+                        // Solo calcular progreso si ya comenzó la dieta
+                        if (currentDate >= startDate) {
+                          const totalDuration = endDate.getTime() - startDate.getTime();
+                          const elapsed = currentDate.getTime() - startDate.getTime();
+                          progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
+                        }
                       }
 
                       const fechaInicio = assignment.fechaInicio ? new Date(assignment.fechaInicio) : null;
@@ -998,30 +1002,39 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                               </div>
                             </div>
 
-                            {/* Fechas y estado */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                              <div className="flex items-center gap-2 text-gray-600">
-                                <Calendar className="w-4 h-4 text-green-500" />
-                                <span className="font-medium">Inicio:</span>
-                                <span className="text-gray-900">
+                            {/* Fechas con badges pequeños */}
+                            <div className="flex flex-wrap gap-2 items-center">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-medium text-gray-600">Período:</span>
+                                <Badge variant="outline" className="px-2 py-1 text-xs bg-green-50 border-green-200 text-green-700">
+                                  <Calendar className="w-3 h-3 mr-1" />
                                   {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', { 
-                                    day: 'numeric', 
-                                    month: 'short', 
+                                    day: '2-digit', 
+                                    month: '2-digit', 
                                     year: 'numeric' 
-                                  }) : 'No definido'}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2 text-gray-600">
-                                <Clock className="w-4 h-4 text-red-500" />
-                                <span className="font-medium">Fin:</span>
-                                <span className="text-gray-900">
+                                  }) : '--/--/----'}
+                                </Badge>
+                                <span className="text-gray-400">→</span>
+                                <Badge variant="outline" className="px-2 py-1 text-xs bg-red-50 border-red-200 text-red-700">
+                                  <Clock className="w-3 h-3 mr-1" />
                                   {fechaFin ? fechaFin.toLocaleDateString('es-ES', { 
-                                    day: 'numeric', 
-                                    month: 'short', 
+                                    day: '2-digit', 
+                                    month: '2-digit', 
                                     year: 'numeric' 
-                                  }) : 'No definido'}
-                                </span>
+                                  }) : '--/--/----'}
+                                </Badge>
                               </div>
+                              {/* Días restantes */}
+                              {fechaFin && (
+                                <Badge variant="outline" className="px-2 py-1 text-xs bg-blue-50 border-blue-200 text-blue-700">
+                                  {(() => {
+                                    const today = new Date();
+                                    const endDate = new Date(fechaFin);
+                                    const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                                    return daysLeft > 0 ? `${daysLeft} días restantes` : 'Finalizado';
+                                  })()}
+                                </Badge>
+                              )}
                             </div>
 
                             {/* Notas adicionales si existen */}
@@ -1077,15 +1090,19 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                       const ejercicios = rutina.ejercicios || [];
                       const totalEjercicios = ejercicios.length;
 
-                      // Calcular progreso estimado basado en fechas
+                      // Calcular progreso real basado en fechas y duración exacta de la rutina
                       let progressPercentage = 0;
                       if (assignment.fechaInicio && assignment.fechaFin) {
                         const startDate = new Date(assignment.fechaInicio);
                         const endDate = new Date(assignment.fechaFin);
                         const currentDate = new Date();
-                        const totalDuration = endDate.getTime() - startDate.getTime();
-                        const elapsed = currentDate.getTime() - startDate.getTime();
-                        progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
+                        
+                        // Solo calcular progreso si ya comenzó la rutina
+                        if (currentDate >= startDate) {
+                          const totalDuration = endDate.getTime() - startDate.getTime();
+                          const elapsed = currentDate.getTime() - startDate.getTime();
+                          progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
+                        }
                       }
 
                       const fechaInicio = assignment.fechaInicio ? new Date(assignment.fechaInicio) : null;
@@ -1221,30 +1238,39 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                               </div>
                             </div>
 
-                            {/* Fechas y estado */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
-                              <div className="flex items-center gap-2 text-gray-600">
-                                <Calendar className="w-4 h-4 text-blue-500" />
-                                <span className="font-medium">Inicio:</span>
-                                <span className="text-gray-900">
+                            {/* Fechas con badges pequeños */}
+                            <div className="flex flex-wrap gap-2 items-center">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs font-medium text-gray-600">Período:</span>
+                                <Badge variant="outline" className="px-2 py-1 text-xs bg-blue-50 border-blue-200 text-blue-700">
+                                  <Calendar className="w-3 h-3 mr-1" />
                                   {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', { 
-                                    day: 'numeric', 
-                                    month: 'short', 
+                                    day: '2-digit', 
+                                    month: '2-digit', 
                                     year: 'numeric' 
-                                  }) : 'No definido'}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2 text-gray-600">
-                                <Clock className="w-4 h-4 text-red-500" />
-                                <span className="font-medium">Fin:</span>
-                                <span className="text-gray-900">
+                                  }) : '--/--/----'}
+                                </Badge>
+                                <span className="text-gray-400">→</span>
+                                <Badge variant="outline" className="px-2 py-1 text-xs bg-purple-50 border-purple-200 text-purple-700">
+                                  <Clock className="w-3 h-3 mr-1" />
                                   {fechaFin ? fechaFin.toLocaleDateString('es-ES', { 
-                                    day: 'numeric', 
-                                    month: 'short', 
+                                    day: '2-digit', 
+                                    month: '2-digit', 
                                     year: 'numeric' 
-                                  }) : 'No definido'}
-                                </span>
+                                  }) : '--/--/----'}
+                                </Badge>
                               </div>
+                              {/* Días restantes */}
+                              {fechaFin && (
+                                <Badge variant="outline" className="px-2 py-1 text-xs bg-orange-50 border-orange-200 text-orange-700">
+                                  {(() => {
+                                    const today = new Date();
+                                    const endDate = new Date(fechaFin);
+                                    const daysLeft = Math.ceil((endDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+                                    return daysLeft > 0 ? `${daysLeft} días restantes` : 'Finalizado';
+                                  })()}
+                                </Badge>
+                              )}
                             </div>
 
                             {/* Notas adicionales si existen */}
