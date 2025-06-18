@@ -235,10 +235,14 @@ function ProfessionalRoutineAssignmentModal({
 
   // Filtrar usuarios disponibles (no asignados)
   const usuariosDisponibles = usuarios.filter((u: any) => {
-    if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
+    // Verificar que sea un usuario válido
+    if (!u || u.rol !== 'usuario') return false;
     
-    const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         u.email.toLowerCase().includes(searchTerm.toLowerCase());
+    // Verificar que no esté ya asignado a esta rutina específica
+    if (usuariosAsignados.includes(u.id)) return false;
+    
+    const matchesSearch = u.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                         u.email?.toLowerCase().includes(searchTerm.toLowerCase());
     
     if (!matchesSearch) return false;
     
