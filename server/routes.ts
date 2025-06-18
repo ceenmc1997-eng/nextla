@@ -456,11 +456,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
         console.log(`Attempting to assign diet ${dietaId} to user ${usuarioId} by trainer ${req.user.id}`);
 
-        // Desactivar asignaciones anteriores de esta dieta para este usuario
-        const asignacionExistente = await storage.getDietaAsignadaActiva(usuarioId, dietaId);
-        if (asignacionExistente) {
-          await storage.desactivarDietaAsignada(asignacionExistente.id);
-        }
+        // Desactivar TODAS las asignaciones activas anteriores de esta dieta para este usuario
+        await storage.desactivarTodasDietasAsignadas(usuarioId, dietaId);
 
         const asignacion = await storage.asignarDieta({
           usuarioId,

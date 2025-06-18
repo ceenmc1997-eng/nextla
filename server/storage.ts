@@ -113,6 +113,8 @@ export interface IStorage {
 
   desactivarDietaAsignada(asignacionId: number): Promise<any>;
   activarDietaAsignada(asignacionId: number): Promise<any>;
+  desactivarTodasDietasAsignadas(usuarioId: number, dietaId: number): Promise<any>;
+  desactivarTodasRutinasAsignadas(usuarioId: number, rutinaId: number): Promise<any>;
 
   actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta>;
   getDietasAsignaciones(): Promise<any[]>;
