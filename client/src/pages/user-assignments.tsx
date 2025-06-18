@@ -194,27 +194,27 @@ export default function UserAssignments() {
     const day = calendarDays[0];
     return (
       <Card className="bg-white border-0 shadow-lg">
-        <CardContent className="p-6">
-          <div className="text-center mb-6">
-            <h3 className="text-2xl font-bold text-slate-800 mb-2">
+        <CardContent className="p-4">
+          <div className="text-center mb-4">
+            <h3 className="text-xl font-bold text-slate-800 mb-1">
               {format(day.date, "EEEE", { locale: es })}
             </h3>
-            <p className="text-lg text-slate-600">
+            <p className="text-base text-slate-600">
               {format(day.date, "d 'de' MMMM", { locale: es })}
             </p>
           </div>
 
-          <div className="space-y-4">
+          <div className="space-y-3">
             {day.hasRoutine && (
               <Card className="border-blue-200 bg-blue-50 cursor-pointer hover:bg-blue-100 transition-colors" onClick={() => handleDayClick(day)}>
-                <CardContent className="p-4">
+                <CardContent className="p-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
-                      <Dumbbell className="w-6 h-6 text-white" />
+                    <div className="w-10 h-10 bg-blue-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <Dumbbell className="w-5 h-5 text-white" />
                     </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-blue-800">Rutina de Ejercicio</h4>
-                      <p className="text-sm text-blue-600">{day.routineData?.nombre}</p>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-semibold text-blue-800 text-sm">Rutina de Ejercicio</h4>
+                      <p className="text-xs text-blue-600 truncate">{day.routineData?.nombre}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -223,14 +223,14 @@ export default function UserAssignments() {
 
             {day.hasDiet && (
               <Card className="border-green-200 bg-green-50 cursor-pointer hover:bg-green-100 transition-colors" onClick={() => handleDayClick(day)}>
-                <CardContent className="p-4">
+                <CardContent className="p-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
-                      <Apple className="w-6 h-6 text-white" />
+                    <div className="w-10 h-10 bg-green-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <Apple className="w-5 h-5 text-white" />
                     </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-green-800">Plan Nutricional</h4>
-                      <p className="text-sm text-green-600">{day.dietData?.dieta?.nombre || 'Plan personalizado'}</p>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-semibold text-green-800 text-sm">Plan Nutricional</h4>
+                      <p className="text-xs text-green-600 truncate">{day.dietData?.dieta?.nombre || 'Plan personalizado'}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -238,10 +238,10 @@ export default function UserAssignments() {
             )}
 
             {!day.hasRoutine && !day.hasDiet && (
-              <div className="text-center py-12 text-slate-500">
-                <CalendarDays className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                <p className="text-lg font-medium">Sin asignaciones</p>
-                <p className="text-sm">No tienes rutinas o dietas programadas para hoy</p>
+              <div className="text-center py-8 text-slate-500">
+                <CalendarDays className="w-12 h-12 mx-auto mb-3 opacity-50" />
+                <p className="text-base font-medium">Sin asignaciones</p>
+                <p className="text-xs">No tienes rutinas o dietas programadas para hoy</p>
               </div>
             )}
           </div>
@@ -253,11 +253,11 @@ export default function UserAssignments() {
   const renderWeekView = () => {
     return (
       <Card className="bg-white border-0 shadow-lg">
-        <CardContent className="p-4">
+        <CardContent className="p-3">
           {/* Encabezados de días */}
-          <div className="grid grid-cols-7 gap-2 mb-4">
+          <div className="grid grid-cols-7 gap-1 mb-3">
             {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => (
-              <div key={day} className={`text-center py-3 font-semibold text-sm ${
+              <div key={day} className={`text-center py-2 font-semibold text-xs ${
                 index >= 5 ? 'text-orange-600' : 'text-slate-700'
               }`}>
                 {day}
@@ -266,7 +266,7 @@ export default function UserAssignments() {
           </div>
 
           {/* Días de la semana */}
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1">
             {calendarDays.map((day, index) => {
               const dayIsToday = isToday(day.date);
               const hasAssignments = day.hasRoutine || day.hasDiet;
@@ -276,26 +276,26 @@ export default function UserAssignments() {
                   key={index}
                   onClick={() => handleDayClick(day)}
                   className={`
-                    min-h-[120px] p-3 rounded-xl border-2 transition-all duration-200
+                    min-h-[90px] p-2 rounded-lg border transition-all duration-200
                     ${dayIsToday ? 'border-blue-500 bg-blue-50' : 'border-slate-200 bg-slate-50'}
                     ${hasAssignments ? 'cursor-pointer hover:shadow-md hover:border-blue-400' : 'cursor-default'}
                   `}
                 >
-                  <div className={`text-lg font-bold mb-2 ${dayIsToday ? 'text-blue-700' : 'text-slate-800'}`}>
+                  <div className={`text-sm font-bold mb-1 ${dayIsToday ? 'text-blue-700' : 'text-slate-800'}`}>
                     {format(day.date, 'd')}
                   </div>
 
                   <div className="space-y-1">
                     {day.hasRoutine && (
-                      <div className="flex items-center gap-1 text-xs bg-blue-500 text-white px-2 py-1 rounded-full">
-                        <Dumbbell className="w-3 h-3" />
-                        <span>Rutina</span>
+                      <div className="flex items-center justify-center text-[10px] bg-blue-500 text-white px-1 py-0.5 rounded-full">
+                        <Dumbbell className="w-2 h-2 mr-1" />
+                        <span className="hidden xs:inline">Rutina</span>
                       </div>
                     )}
                     {day.hasDiet && (
-                      <div className="flex items-center gap-1 text-xs bg-green-500 text-white px-2 py-1 rounded-full">
-                        <Apple className="w-3 h-3" />
-                        <span>Dieta</span>
+                      <div className="flex items-center justify-center text-[10px] bg-green-500 text-white px-1 py-0.5 rounded-full">
+                        <Apple className="w-2 h-2 mr-1" />
+                        <span className="hidden xs:inline">Dieta</span>
                       </div>
                     )}
                   </div>
@@ -309,15 +309,13 @@ export default function UserAssignments() {
   };
 
   const renderMonthView = () => {
-    const weeksInMonth = Math.ceil(calendarDays.length / 7);
-    
     return (
       <Card className="bg-white border-0 shadow-lg">
-        <CardContent className="p-4">
+        <CardContent className="p-3">
           {/* Encabezados de días */}
-          <div className="grid grid-cols-7 gap-1 mb-3 bg-gradient-to-r from-slate-50 to-blue-50 rounded-lg p-2">
-            {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => (
-              <div key={day} className={`text-center py-2 font-semibold text-sm ${
+          <div className="grid grid-cols-7 gap-0.5 mb-2 bg-gradient-to-r from-slate-50 to-blue-50 rounded-lg p-2">
+            {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => (
+              <div key={day} className={`text-center py-1 font-semibold text-xs ${
                 index >= 5 ? 'text-orange-600' : 'text-slate-700'
               }`}>
                 {day}
@@ -326,7 +324,7 @@ export default function UserAssignments() {
           </div>
 
           {/* Grid del calendario */}
-          <div className="grid grid-cols-7 gap-1">
+          <div className="grid grid-cols-7 gap-0.5">
             {calendarDays.map((day, index) => {
               const dayIsToday = isToday(day.date);
               const isCurrentMonth = isSameMonth(day.date, currentDate);
@@ -337,14 +335,14 @@ export default function UserAssignments() {
                   key={index}
                   onClick={() => handleDayClick(day)}
                   className={`
-                    aspect-square p-2 rounded-lg border text-center relative transition-all duration-200
-                    ${dayIsToday ? 'bg-blue-100 border-blue-400 shadow-md' : 
+                    aspect-square p-1 rounded-md border text-center relative transition-all duration-200 min-h-[40px] flex flex-col justify-between
+                    ${dayIsToday ? 'bg-blue-100 border-blue-400 shadow-sm' : 
                       isCurrentMonth ? 'bg-white border-slate-200' : 'bg-slate-50 border-slate-100'}
-                    ${hasAssignments ? 'cursor-pointer hover:shadow-lg hover:border-blue-400' : 'cursor-default'}
+                    ${hasAssignments ? 'cursor-pointer hover:shadow-md hover:border-blue-400' : 'cursor-default'}
                     ${!isCurrentMonth ? 'opacity-40' : ''}
                   `}
                 >
-                  <div className={`text-sm font-semibold mb-1 ${
+                  <div className={`text-xs font-semibold ${
                     dayIsToday ? 'text-blue-700' : 
                     isCurrentMonth ? 'text-slate-800' : 'text-slate-500'
                   }`}>
@@ -352,12 +350,12 @@ export default function UserAssignments() {
                   </div>
 
                   {/* Indicadores de asignaciones */}
-                  <div className="flex justify-center gap-1">
+                  <div className="flex justify-center gap-0.5 mt-auto">
                     {day.hasRoutine && (
-                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                      <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
                     )}
                     {day.hasDiet && (
-                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
                     )}
                   </div>
                 </div>
@@ -416,36 +414,39 @@ export default function UserAssignments() {
 
         {/* Navigation Controls */}
         <section className="px-4 py-2">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-2">
+          {/* Navigation Header */}
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-1">
               <Button 
                 variant="outline" 
                 size="sm" 
                 onClick={() => navigateCalendar('prev')}
-                className="p-2"
+                className="p-2 h-8"
               >
                 <ChevronLeft className="w-4 h-4" />
               </Button>
-              <h3 className="text-lg font-bold text-slate-800 min-w-[200px] text-center">
+              <h3 className="text-base font-bold text-slate-800 min-w-[180px] text-center px-2">
                 {getViewTitle()}
               </h3>
               <Button 
                 variant="outline" 
                 size="sm" 
                 onClick={() => navigateCalendar('next')}
-                className="p-2"
+                className="p-2 h-8"
               >
                 <ChevronRight className="w-4 h-4" />
               </Button>
             </div>
+          </div>
 
-            {/* View Mode Selector */}
-            <div className="flex gap-1 bg-white rounded-lg p-1 border border-slate-200">
+          {/* View Mode Selector */}
+          <div className="flex justify-center mb-3">
+            <div className="flex gap-1 bg-white rounded-lg p-1 border border-slate-200 shadow-sm">
               <Button
                 variant={viewMode === 'day' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('day')}
-                className="text-xs px-3"
+                className="text-xs px-2 h-7"
               >
                 <List className="w-3 h-3 mr-1" />
                 Día
@@ -454,7 +455,7 @@ export default function UserAssignments() {
                 variant={viewMode === 'week' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('week')}
-                className="text-xs px-3"
+                className="text-xs px-2 h-7"
               >
                 <Grid3X3 className="w-3 h-3 mr-1" />
                 Semana
@@ -463,7 +464,7 @@ export default function UserAssignments() {
                 variant={viewMode === 'month' ? 'default' : 'ghost'}
                 size="sm"
                 onClick={() => setViewMode('month')}
-                className="text-xs px-3"
+                className="text-xs px-2 h-7"
               >
                 <CalendarIcon className="w-3 h-3 mr-1" />
                 Mes
@@ -480,22 +481,22 @@ export default function UserAssignments() {
         </section>
 
         {/* Legend */}
-        <section className="px-4 py-4">
+        <section className="px-4 py-3">
           <Card className="bg-white border-0 shadow-lg">
-            <CardContent className="p-4">
-              <h4 className="text-sm font-semibold text-slate-800 mb-3">Leyenda</h4>
-              <div className="flex items-center gap-6">
+            <CardContent className="p-3">
+              <h4 className="text-xs font-semibold text-slate-800 mb-2">Leyenda</h4>
+              <div className="flex items-center justify-center gap-4">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center">
-                    <Dumbbell className="w-4 h-4 text-white"/>
+                  <div className="w-5 h-5 bg-blue-500 rounded-full flex items-center justify-center">
+                    <Dumbbell className="w-3 h-3 text-white"/>
                   </div>
-                  <span className="text-sm text-slate-600">Rutina de ejercicio</span>
+                  <span className="text-xs text-slate-600">Rutina de ejercicio</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-                   <Apple className="w-4 h-4 text-white"/>
+                  <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                   <Apple className="w-3 h-3 text-white"/>
                   </div>
-                  <span className="text-sm text-slate-600">Plan nutricional</span>
+                  <span className="text-xs text-slate-600">Plan nutricional</span>
                 </div>
               </div>
             </CardContent>
