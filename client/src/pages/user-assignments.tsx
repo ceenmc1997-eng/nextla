@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -46,12 +45,12 @@ interface DayAssignment {
   dietData?: any;
 }
 
-type ViewMode = 'day' | 'week' | 'month';
+type ViewMode = 'month';
 
 export default function UserAssignments() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const [viewMode, setViewMode] = useState<ViewMode>('month');
+  const [viewMode] = useState<'month'>('month');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDay, setSelectedDay] = useState<DayAssignment | null>(null);
   const [showModal, setShowModal] = useState(false);
@@ -127,15 +126,7 @@ export default function UserAssignments() {
   const generateCalendarDays = (): DayAssignment[] => {
     const days: DayAssignment[] = [];
 
-    if (viewMode === 'day') {
-      days.push(getDayAssignment(currentDate));
-    } else if (viewMode === 'week') {
-      const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
-      for (let i = 0; i < 7; i++) {
-        const date = addDays(weekStart, i);
-        days.push(getDayAssignment(date));
-      }
-    } else if (viewMode === 'month') {
+    if (viewMode === 'month') {
       const monthStart = startOfMonth(currentDate);
       const monthEnd = endOfMonth(currentDate);
       const calendarStart = startOfWeek(monthStart, { weekStartsOn: 1 });
@@ -164,10 +155,10 @@ export default function UserAssignments() {
   const getNavigationLimits = () => {
     const today = new Date();
     const minDate = today; // No permitir ir hacia atrás desde hoy
-    
+
     // Calcular fecha máxima basada en asignaciones activas
     let maxAssignmentDate = today;
-    
+
     // Revisar rutinas activas
     rutinas.forEach((rutina: any) => {
       if (rutina.rutina_asignada && rutina.rutina_asignada.activa) {
@@ -203,11 +194,7 @@ export default function UserAssignments() {
     const { minDate, maxDate } = getNavigationLimits();
     let newDate = currentDate;
 
-    if (viewMode === 'day') {
-      newDate = addDays(currentDate, direction === 'next' ? 1 : -1);
-    } else if (viewMode === 'week') {
-      newDate = direction === 'next' ? addWeeks(currentDate, 1) : subWeeks(currentDate, 1);
-    } else if (viewMode === 'month') {
+    if (viewMode === 'month') {
       newDate = direction === 'next' ? addMonths(currentDate, 1) : subMonths(currentDate, 1);
     }
 
@@ -219,30 +206,12 @@ export default function UserAssignments() {
         if (startOfNewMonth <= maxDate) {
           setCurrentDate(newDate);
         }
-      } else if (viewMode === 'week') {
-        const startOfNewWeek = startOfWeek(newDate, { weekStartsOn: 1 });
-        if (startOfNewWeek <= maxDate) {
-          setCurrentDate(newDate);
-        }
-      } else {
-        if (newDate <= maxDate) {
-          setCurrentDate(newDate);
-        }
       }
     } else {
       // Para navegación hacia atrás, verificar que no sea anterior al mes que contiene la fecha mínima
       if (viewMode === 'month') {
         const endOfNewMonth = endOfMonth(newDate);
         if (endOfNewMonth >= minDate) {
-          setCurrentDate(newDate);
-        }
-      } else if (viewMode === 'week') {
-        const endOfNewWeek = endOfWeek(newDate, { weekStartsOn: 1 });
-        if (endOfNewWeek >= minDate) {
-          setCurrentDate(newDate);
-        }
-      } else {
-        if (newDate >= minDate) {
           setCurrentDate(newDate);
         }
       }
@@ -258,183 +227,7 @@ export default function UserAssignments() {
   const { routines: activeRoutines, diets: activeDiets } = getActiveAssignmentsCount();
 
   const getViewTitle = () => {
-    if (viewMode === 'day') {
-      return format(currentDate, "d 'de' MMMM, yyyy", { locale: es });
-    } else if (viewMode === 'week') {
-      const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
-      const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
-      return `${format(weekStart, "d MMM", { locale: es })} - ${format(weekEnd, "d MMM yyyy", { locale: es })}`;
-    } else {
-      return format(currentDate, "MMMM yyyy", { locale: es });
-    }
-  };
-
-  const renderDayView = () => {
-    const day = calendarDays[0];
-    return (
-      <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
-        <CardContent className="p-0">
-          {/* Professional Header */}
-          <div className="bg-gradient-to-r from-slate-50 to-blue-50 px-6 py-5 border-b border-slate-100">
-            <div className="text-center">
-              <h3 className="text-2xl font-bold text-slate-900 mb-1 capitalize">
-                {format(day.date, "EEEE", { locale: es })}
-              </h3>
-              <p className="text-sm text-slate-600 font-medium">
-                {format(day.date, "d 'de' MMMM, yyyy", { locale: es })}
-              </p>
-              {isToday(day.date) && (
-                <Badge className="mt-2 bg-blue-100 text-blue-700 border-blue-200">
-                  Hoy
-                </Badge>
-              )}
-            </div>
-          </div>
-
-          <div className="p-6 space-y-4">
-            {day.hasRoutine && (
-              <Card className="border-0 bg-gradient-to-r from-blue-50 to-cyan-50 cursor-pointer hover:from-blue-100 hover:to-cyan-100 transition-all duration-300 shadow-md hover:shadow-lg" onClick={() => handleDayClick(day)}>
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
-                      <Dumbbell className="w-7 h-7 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-slate-900 text-base mb-1">Rutina de Ejercicio</h4>
-                      <p className="text-sm text-slate-600 truncate mb-2">{day.routineData?.nombre}</p>
-                      <div className="flex items-center gap-4 text-xs">
-                        <div className="flex items-center gap-1 text-blue-600">
-                          <Timer className="w-3 h-3" />
-                          <span className="font-medium">{day.routineData?.duracion || '45'} min</span>
-                        </div>
-                        <div className="flex items-center gap-1 text-blue-600">
-                          <Target className="w-3 h-3" />
-                          <span className="font-medium">{day.routineData?.nivel || 'Intermedio'}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-blue-500">
-                      <PlayCircle className="w-6 h-6" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {day.hasDiet && (
-              <Card className="border-0 bg-gradient-to-r from-emerald-50 to-green-50 cursor-pointer hover:from-emerald-100 hover:to-green-100 transition-all duration-300 shadow-md hover:shadow-lg" onClick={() => handleDayClick(day)}>
-                <CardContent className="p-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
-                      <Apple className="w-7 h-7 text-white" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-slate-900 text-base mb-1">Plan Nutricional</h4>
-                      <p className="text-sm text-slate-600 truncate mb-2">{day.dietData?.dieta?.nombre || 'Plan personalizado'}</p>
-                      <div className="flex items-center gap-4 text-xs">
-                        <div className="flex items-center gap-1 text-emerald-600">
-                          <Flame className="w-3 h-3" />
-                          <span className="font-medium">{day.dietData?.dieta?.caloriasObjetivo || 2000} kcal</span>
-                        </div>
-                        <div className="flex items-center gap-1 text-emerald-600">
-                          <Activity className="w-3 h-3" />
-                          <span className="font-medium">{day.dietData?.dieta?.tipo || 'Equilibrada'}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-emerald-500">
-                      <CheckCircle2 className="w-6 h-6" />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {!day.hasRoutine && !day.hasDiet && (
-              <div className="text-center py-12">
-                <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <CalendarDays className="w-10 h-10 text-slate-400" />
-                </div>
-                <h4 className="text-lg font-semibold text-slate-700 mb-2">Sin asignaciones</h4>
-                <p className="text-sm text-slate-500 max-w-xs mx-auto">No tienes rutinas o dietas programadas para este día</p>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  };
-
-  const renderWeekView = () => {
-    return (
-      <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
-        <CardContent className="p-0">
-          {/* Professional Week Header */}
-          <div className="bg-gradient-to-r from-slate-50 to-blue-50 px-4 py-3 border-b border-slate-100">
-            <div className="grid grid-cols-7 gap-1">
-              {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => (
-                <div key={day} className={`text-center py-2 font-bold text-xs uppercase tracking-wide ${
-                  index >= 5 ? 'text-orange-600' : 'text-slate-700'
-                }`}>
-                  {day}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Enhanced Week Grid */}
-          <div className="p-3">
-            <div className="grid grid-cols-7 gap-2">
-              {calendarDays.map((day, index) => {
-                const dayIsToday = isToday(day.date);
-                const hasAssignments = day.hasRoutine || day.hasDiet;
-
-                return (
-                  <div
-                    key={index}
-                    onClick={() => hasAssignments && handleDayClick(day)}
-                    className={`
-                      min-h-[100px] p-3 rounded-xl border-2 transition-all duration-300 relative
-                      ${dayIsToday 
-                        ? 'border-blue-500 bg-gradient-to-br from-blue-50 to-blue-100 shadow-md' 
-                        : hasAssignments 
-                          ? 'border-slate-200 bg-white hover:shadow-lg hover:border-blue-300 cursor-pointer' 
-                          : 'border-slate-100 bg-slate-50'
-                      }
-                    `}
-                  >
-                    <div className={`text-sm font-bold mb-2 ${
-                      dayIsToday ? 'text-blue-700' : 'text-slate-900'
-                    }`}>
-                      {format(day.date, 'd')}
-                    </div>
-
-                    <div className="space-y-1.5">
-                      {day.hasRoutine && (
-                        <div className="flex items-center justify-center text-[10px] bg-gradient-to-r from-blue-500 to-blue-600 text-white px-2 py-1 rounded-full shadow-sm">
-                          <Dumbbell className="w-2.5 h-2.5 mr-1" />
-                          <span className="font-medium">Rutina</span>
-                        </div>
-                      )}
-                      {day.hasDiet && (
-                        <div className="flex items-center justify-center text-[10px] bg-gradient-to-r from-emerald-500 to-green-600 text-white px-2 py-1 rounded-full shadow-sm">
-                          <Apple className="w-2.5 h-2.5 mr-1" />
-                          <span className="font-medium">Dieta</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {dayIsToday && (
-                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full shadow-md"></div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    );
+    return format(currentDate, "MMMM yyyy", { locale: es });
   };
 
   const renderMonthView = () => {
@@ -442,21 +235,21 @@ export default function UserAssignments() {
     const getCompleteMonthCalendar = () => {
       const monthStart = startOfMonth(currentDate);
       const monthEnd = endOfMonth(currentDate);
-      
+
       // Obtener el primer día de la primera semana del mes
       const calendarStart = startOfWeek(monthStart, { weekStartsOn: 1 });
       // Obtener el último día de la última semana del mes
       const calendarEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
-      
+
       const completeDays: DayAssignment[] = [];
       let currentCalendarDate = calendarStart;
-      
+
       // Generar todos los días del calendario mensual completo
       while (currentCalendarDate <= calendarEnd) {
         completeDays.push(getDayAssignment(currentCalendarDate));
         currentCalendarDate = addDays(currentCalendarDate, 1);
       }
-      
+
       return completeDays;
     };
 
@@ -616,8 +409,6 @@ export default function UserAssignments() {
                   const { minDate } = getNavigationLimits();
                   if (viewMode === 'month') {
                     return endOfMonth(currentDate) < minDate;
-                  } else if (viewMode === 'week') {
-                    return endOfWeek(currentDate, { weekStartsOn: 1 }) < minDate;
                   } else {
                     return currentDate <= minDate;
                   }
@@ -625,16 +416,16 @@ export default function UserAssignments() {
               >
                 <ChevronLeft className="w-5 h-5 text-slate-600" />
               </Button>
-              
+
               <div className="text-center">
                 <h3 className="text-lg font-bold text-slate-900 tracking-tight">
                   {getViewTitle()}
                 </h3>
                 <p className="text-xs text-slate-500 font-medium mt-1">
-                  {viewMode === 'day' ? 'Vista diaria' : viewMode === 'week' ? 'Vista semanal' : 'Vista mensual'}
+                  Vista mensual
                 </p>
               </div>
-              
+
               <Button 
                 variant="ghost" 
                 size="sm" 
@@ -644,8 +435,6 @@ export default function UserAssignments() {
                   const { maxDate } = getNavigationLimits();
                   if (viewMode === 'month') {
                     return startOfMonth(currentDate) > maxDate;
-                  } else if (viewMode === 'week') {
-                    return startOfWeek(currentDate, { weekStartsOn: 1 }) > maxDate;
                   } else {
                     return currentDate >= maxDate;
                   }
@@ -657,45 +446,14 @@ export default function UserAssignments() {
 
             {/* Enhanced View Mode Selector */}
             <div className="flex justify-center">
-              <div className="flex bg-slate-50 rounded-xl p-1 border border-slate-200">
+              <div className="flex bg-slate-100 rounded-lg p-1">
                 <Button
-                  variant={viewMode === 'day' ? 'default' : 'ghost'}
+                  variant="default"
                   size="sm"
-                  onClick={() => setViewMode('day')}
-                  className={`px-4 h-8 rounded-lg text-xs font-medium transition-all duration-200 ${
-                    viewMode === 'day' 
-                      ? 'bg-white shadow-sm text-slate-900 border border-slate-200' 
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-                  }`}
-                >
-                  <List className="w-3 h-3 mr-2" />
-                  Día
-                </Button>
-                <Button
-                  variant={viewMode === 'week' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('week')}
-                  className={`px-4 h-8 rounded-lg text-xs font-medium transition-all duration-200 ${
-                    viewMode === 'week' 
-                      ? 'bg-white shadow-sm text-slate-900 border border-slate-200' 
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-                  }`}
-                >
-                  <Grid3X3 className="w-3 h-3 mr-2" />
-                  Semana
-                </Button>
-                <Button
-                  variant={viewMode === 'month' ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => setViewMode('month')}
-                  className={`px-4 h-8 rounded-lg text-xs font-medium transition-all duration-200 ${
-                    viewMode === 'month' 
-                      ? 'bg-white shadow-sm text-slate-900 border border-slate-200' 
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
-                  }`}
+                  className="px-4 h-8 rounded-lg text-xs font-medium bg-white shadow-sm text-slate-900 border border-slate-200 cursor-default"
                 >
                   <CalendarIcon className="w-3 h-3 mr-2" />
-                  Mes
+                  Vista Mensual
                 </Button>
               </div>
             </div>
@@ -704,9 +462,7 @@ export default function UserAssignments() {
 
         {/* Calendar Views */}
         <section className="px-4">
-          {viewMode === 'day' && renderDayView()}
-          {viewMode === 'week' && renderWeekView()}
-          {viewMode === 'month' && renderMonthView()}
+          {renderMonthView()}
         </section>
 
         {/* Professional Assignment Period Info */}
