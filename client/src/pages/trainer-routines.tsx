@@ -235,14 +235,10 @@ function ProfessionalRoutineAssignmentModal({
 
   // Filtrar usuarios disponibles (no asignados)
   const usuariosDisponibles = usuarios.filter((u: any) => {
-    // Verificar que sea un usuario válido
-    if (!u || u.rol !== 'usuario') return false;
+    if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
     
-    // Verificar que no esté ya asignado a esta rutina específica
-    if (usuariosAsignados.includes(u.id)) return false;
-    
-    const matchesSearch = u.nombre?.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                         u.email?.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                         u.email.toLowerCase().includes(searchTerm.toLowerCase());
     
     if (!matchesSearch) return false;
     
@@ -514,26 +510,14 @@ function ProfessionalRoutineAssignmentModal({
                       a.usuarioId === usuario.id && a.rutinaId === selectedRoutine?.id && a.activa
                     );
                     
-                    // Calculate logical remaining days
+                    // Calculate assignment progress with real-time data
                     const today = new Date();
-                    today.setHours(0, 0, 0, 0); // Reset time to compare dates only
-                    
-                    let daysRemaining = 0;
-                    if (assignment?.fechaFin) {
-                      const endDate = new Date(assignment.fechaFin);
-                      endDate.setHours(0, 0, 0, 0);
-                      const timeDiff = endDate.getTime() - today.getTime();
-                      daysRemaining = Math.max(0, Math.ceil(timeDiff / (1000 * 60 * 60 * 24)));
-                    } else {
-                      // If no end date, calculate from routine duration
-                      const startDate = assignment?.fechaInicio ? new Date(assignment.fechaInicio) : today;
-                      startDate.setHours(0, 0, 0, 0);
-                      const routineDuration = selectedRoutine?.duracionDias || 15;
-                      const endDate = new Date(startDate);
-                      endDate.setDate(startDate.getDate() + routineDuration);
-                      const timeDiff = endDate.getTime() - today.getTime();
-                      daysRemaining = Math.max(0, Math.ceil(timeDiff / (1000 * 60 * 60 * 24)));
-                    }
+                    const startDate = assignment ? new Date(assignment.fechaInicio) : today;
+                    const endDate = assignment ? new Date(assignment.fechaFin) : today;
+                    const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+                    const daysPassed = Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
+                    const daysRemaining = Math.max(0, totalDays - daysPassed);
+                    const progressPercentage = totalDays > 0 ? Math.min(100, Math.max(0, (daysPassed / totalDays) * 100)) : 0;
                     
                     // Get real-time completion data from database
                     const completionStats = assignment?.completionStats || { completedDays: [], completionRate: 0, totalWorkouts: 0 };
@@ -634,7 +618,19 @@ function ProfessionalRoutineAssignmentModal({
                           </div>
                         </div>
 
-
+                        {/* Progress Bar */}
+                        <div className="mb-3">
+                          <div className="flex justify-between items-center mb-1">
+                            <span className="text-sm font-medium text-gray-700">Progreso del plan</span>
+                            <span className="text-sm font-bold text-gray-900">{Math.round(progressPercentage)}%</span>
+                          </div>
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-500"
+                              style={{ width: `${progressPercentage}%` }}
+                            />
+                          </div>
+                        </div>
                       </div>
                     );
                   })
