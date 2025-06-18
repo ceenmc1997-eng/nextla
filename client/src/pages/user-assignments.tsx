@@ -84,6 +84,12 @@ export default function UserAssignments() {
     refetchInterval: 5000
   });
 
+  // Función para formatear objetivos eliminando guiones bajos
+  const formatObjective = (objetivo: string) => {
+    if (!objetivo) return "No especificado";
+    return objetivo.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
   // Función para verificar asignaciones de un día específico
   const getDayAssignment = (date: Date): DayAssignment => {
     const dayAssignment: DayAssignment = {
@@ -629,7 +635,7 @@ export default function UserAssignments() {
                       </div>
                       <div className="flex items-center gap-2 text-sm">
                         <Target className="w-4 h-4 text-blue-600" />
-                        <span>{selectedDay.routineData.nivel || 'Intermedio'}</span>
+                        <span>{selectedDay.routineData.nivel ? formatObjective(selectedDay.routineData.nivel) : 'Intermedio'}</span>
                       </div>
                     </div>
 
@@ -681,7 +687,7 @@ export default function UserAssignments() {
                       </div>
                       <div className="flex items-center gap-2 text-sm">
                         <Activity className="w-4 h-4 text-green-600" />
-                        <span>{selectedDay.dietData.dieta?.tipo || 'Equilibrada'}</span>
+                        <span>{selectedDay.dietData.dieta?.tipo ? formatObjective(selectedDay.dietData.dieta?.tipo) : 'Equilibrada'}</span>
                       </div>
                     </div>
 
