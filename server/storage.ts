@@ -1,7 +1,7 @@
 import { 
   users, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, calendarioEventos, notificaciones, sesionesUsuario,
-  ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado,
+  ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado, rutinaEjercicios,
   type User, type InsertUser,
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
   type Mensaje, type InsertMensaje, type DietaCompletada, type CalendarioEvento,
@@ -1945,27 +1945,169 @@ export class DatabaseStorage implements IStorage {
 
   // Rutinas
   async getRutinas(): Promise<any[]> {
-    const results = await db.select().from(rutinas).where(eq(rutinas.activa, true));
-    return results;
+    console.log("Obteniendo rutinas desde PostgreSQL con ejercicios");
+    
+    const rutinasBase = await db.select().from(rutinas).where(eq(rutinas.activa, true));
+    
+    // Para cada rutina, obtener sus ejercicios
+    const rutinasConEjercicios = await Promise.all(
+      rutinasBase.map(async (rutina) => {
+        const ejerciciosRutina = await db
+          .select({
+            ejercicioId: rutinaEjercicios.ejercicioId,
+            dia: rutinaEjercicios.dia,
+            orden: rutinaEjercicios.orden,
+            series: rutinaEjercicios.series,
+            repeticiones: rutinaEjercicios.repeticiones,
+            peso: rutinaEjercicios.peso,
+            descanso: rutinaEjercicios.descanso,
+            notas: rutinaEjercicios.notas,
+            tiempoEjecucion: rutinaEjercicios.tiempoEjecucion,
+            ejercicio: {
+              id: ejercicios.id,
+              nombre: ejercicios.nombre,
+              descripcion: ejercicios.descripcion,
+              categoria: ejercicios.categoria,
+              equipoNecesario: ejercicios.equipoNecesario,
+              musculosPrimarios: ejercicios.musculosPrimarios,
+              nivelDificultad: ejercicios.nivelDificultad,
+              videoUrl: ejercicios.videoUrl,
+              imagenUrl: ejercicios.imagenUrl
+            }
+          })
+          .from(rutinaEjercicios)
+          .leftJoin(ejercicios, eq(rutinaEjercicios.ejercicioId, ejercicios.id))
+          .where(eq(rutinaEjercicios.rutinaId, rutina.id))
+          .orderBy(rutinaEjercicios.dia, rutinaEjercicios.orden);
+        
+        return {
+          ...rutina,
+          ejercicios: ejerciciosRutina
+        };
+      })
+    );
+    
+    console.log(`Encontradas ${rutinasConEjercicios.length} rutinas con ejercicios cargados`);
+    return rutinasConEjercicios;
   }
 
   async getRutina(id: number): Promise<any | null> {
+    console.log(`Obteniendo rutina ${id} desde PostgreSQL con ejercicios`);
+    
     const [rutina] = await db.select().from(rutinas).where(eq(rutinas.id, id));
-    return rutina || null;
+    if (!rutina) return null;
+    
+    // Obtener ejercicios de esta rutina
+    const ejerciciosRutina = await db
+      .select({
+        ejercicioId: rutinaEjercicios.ejercicioId,
+        dia: rutinaEjercicios.dia,
+        orden: rutinaEjercicios.orden,
+        series: rutinaEjercicios.series,
+        repeticiones: rutinaEjercicios.repeticiones,
+        peso: rutinaEjercicios.peso,
+        descanso: rutinaEjercicios.descanso,
+        notas: rutinaEjercicios.notas,
+        tiempoEjecucion: rutinaEjercicios.tiempoEjecucion,
+        ejercicio: {
+          id: ejercicios.id,
+          nombre: ejercicios.nombre,
+          descripcion: ejercicios.descripcion,
+          categoria: ejercicios.categoria,
+          equipoNecesario: ejercicios.equipoNecesario,
+          musculosPrimarios: ejercicios.musculosPrimarios,
+          nivelDificultad: ejercicios.nivelDificultad,
+          videoUrl: ejercicios.videoUrl,
+          imagenUrl: ejercicios.imagenUrl
+        }
+      })
+      .from(rutinaEjercicios)
+      .leftJoin(ejercicios, eq(rutinaEjercicios.ejercicioId, ejercicios.id))
+      .where(eq(rutinaEjercicios.rutinaId, id))
+      .orderBy(rutinaEjercicios.dia, rutinaEjercicios.orden);
+    
+    return {
+      ...rutina,
+      ejercicios: ejerciciosRutina
+    };
   }
 
   async createRutina(rutinaData: any): Promise<any> {
-    const [newRutina] = await db.insert(rutinas).values(rutinaData).returning();
-    return newRutina;
+    console.log("Creando rutina:", rutinaData);
+    
+    // Separar ejercicios de los datos de rutina
+    const { ejercicios, ...rutinaDataOnly } = rutinaData;
+    
+    // Crear la rutina primero
+    const [newRutina] = await db.insert(rutinas).values(rutinaDataOnly).returning();
+    
+    // Si hay ejercicios, guardarlos en la tabla rutina_ejercicios
+    if (ejercicios && ejercicios.length > 0) {
+      console.log(`Guardando ${ejercicios.length} ejercicios para rutina ${newRutina.id}`);
+      
+      const ejerciciosData = ejercicios.map((ejercicio: any) => ({
+        rutinaId: newRutina.id,
+        ejercicioId: ejercicio.ejercicioId,
+        dia: ejercicio.dia,
+        orden: ejercicio.orden || 1,
+        series: ejercicio.series,
+        repeticiones: ejercicio.repeticiones,
+        peso: ejercicio.peso || null,
+        descanso: ejercicio.descanso || 60,
+        notas: ejercicio.notas || null,
+        tiempoEjecucion: ejercicio.tiempoEjecucion || null
+      }));
+      
+      await db.insert(rutinaEjercicios).values(ejerciciosData);
+      console.log("Ejercicios guardados exitosamente en la base de datos");
+    }
+    
+    // Devolver rutina con ejercicios
+    return { ...newRutina, ejercicios: ejercicios || [] };
   }
 
   async updateRutina(id: number, rutinaData: any): Promise<any> {
+    console.log("Actualizando rutina:", id, rutinaData);
+    
+    // Separar ejercicios de los datos de rutina
+    const { ejercicios, ...rutinaDataOnly } = rutinaData;
+    
+    // Actualizar la rutina
     const [updatedRutina] = await db
       .update(rutinas)
-      .set(rutinaData)
+      .set(rutinaDataOnly)
       .where(eq(rutinas.id, id))
       .returning();
-    return updatedRutina;
+    
+    // Si hay ejercicios, actualizar la tabla rutina_ejercicios
+    if (ejercicios !== undefined) {
+      console.log(`Actualizando ejercicios para rutina ${id}: ${ejercicios.length} ejercicios`);
+      
+      // Primero eliminar ejercicios existentes
+      await db.delete(rutinaEjercicios).where(eq(rutinaEjercicios.rutinaId, id));
+      
+      // Luego insertar los nuevos ejercicios
+      if (ejercicios.length > 0) {
+        const ejerciciosData = ejercicios.map((ejercicio: any) => ({
+          rutinaId: id,
+          ejercicioId: ejercicio.ejercicioId,
+          dia: ejercicio.dia,
+          orden: ejercicio.orden || 1,
+          series: ejercicio.series,
+          repeticiones: ejercicio.repeticiones,
+          peso: ejercicio.peso || null,
+          descanso: ejercicio.descanso || 60,
+          notas: ejercicio.notas || null,
+          tiempoEjecucion: ejercicio.tiempoEjecucion || null
+        }));
+        
+        await db.insert(rutinaEjercicios).values(ejerciciosData);
+        console.log("Ejercicios actualizados exitosamente en la base de datos");
+      }
+    }
+    
+    // Devolver rutina con ejercicios
+    return { ...updatedRutina, ejercicios: ejercicios || [] };
   }
 
   async deleteRutina(id: number): Promise<any> {
