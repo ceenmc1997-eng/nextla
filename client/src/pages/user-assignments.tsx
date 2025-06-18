@@ -418,7 +418,7 @@ export default function UserAssignments() {
 
                     {/* Barra de progreso sutil en la parte inferior para días con asignaciones */}
                     {hasAssignments && isWithinAssignmentRange && (
-                      <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full opacity-60 group-hover:opacity-100 transition-opacity"></div>
+                      <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full opacity-60 group-hover:opacity-100 transition-opacity duration-300"></div>
                     )}
 
                     {/* Tooltip hover mejorado */}
@@ -538,7 +538,7 @@ export default function UserAssignments() {
                   {/* Progress indicator */}
                   <div className="flex items-center gap-2 text-xs text-gray-400">
                     <div className="flex-1 h-1 bg-gray-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-purple-400 rounded-full" style={{ width: '75%' }}></div>
+                      <div className="h-full bg-gradient-to-r from-purple-400 to-purple-500 rounded-full transition-all duration-300" style={{ width: '75%' }}></div>
                     </div>
                     <span>75%</span>
                   </div>
@@ -561,7 +561,7 @@ export default function UserAssignments() {
                   {/* Progress indicator */}
                   <div className="flex items-center gap-2 text-xs text-gray-400">
                     <div className="flex-1 h-1 bg-gray-100 rounded-full overflow-hidden">
-                      <div className="h-full bg-green-400 rounded-full" style={{ width: '80%' }}></div>
+                      <div className="h-full bg-gradient-to-r from-green-400 to-green-500 rounded-full transition-all duration-300" style={{ width: '80%' }}></div>
                     </div>
                     <span>80%</span>
                   </div>
