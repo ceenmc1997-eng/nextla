@@ -3879,13 +3879,14 @@ export default function TrainerNutrition() {
           setSelectedUsers={setSelectedUsers} 
           showAssigned={true}
           showDaysAssigned={true}
+          showReassignButton={true}
         />
       </div>
     );
   }
 
   // Componente para lista de usuarios reutilizable
-  function UserList({ usuarios, selectedUsers, setSelectedUsers, showAssigned, showCompatibility, showDaysAssigned }: any) {
+  function UserList({ usuarios, selectedUsers, setSelectedUsers, showAssigned, showCompatibility, showDaysAssigned, showReassignButton }: any) {
     if (usuarios.length === 0) {
       return (
         <div className="bg-white rounded-2xl p-12 border border-gray-200 text-center shadow-lg">
@@ -3971,19 +3972,23 @@ export default function TrainerNutrition() {
             <div key={usuario.id} className="group">
               <div
                 onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  if (selectedUsers.includes(usuario.id)) {
-                    setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
-                  } else {
-                    setSelectedUsers([...selectedUsers, usuario.id]);
+                  // Solo permitir selección si no se está haciendo clic en el botón de reasignación
+                  if (!(e.target as HTMLElement).closest('button')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (selectedUsers.includes(usuario.id)) {
+                      setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
+                    } else {
+                      setSelectedUsers([...selectedUsers, usuario.id]);
+                    }
                   }
                 }}
-                className={`block p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-200 cursor-pointer select-none ${
+                className={`block p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-150 cursor-pointer select-none touch-manipulation ${
                   selectedUsers.includes(usuario.id)
                     ? 'border-purple-500 bg-gradient-to-br from-purple-50 to-blue-50 shadow-lg'
-                    : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md'
+                    : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md active:scale-[0.98]'
                 }`}
+                style={{ WebkitTapHighlightColor: 'transparent' }}
               >
                 
                 {/* Header del usuario */}
@@ -4083,34 +4088,32 @@ export default function TrainerNutrition() {
                   )}
 
                   {/* Información de asignación y botón de reasignación */}
-                  {showAssigned && (
+                  {showAssigned && usuario.asignacion && (
                     <div className="space-y-3">
                       {/* Información de la asignación */}
-                      {usuario.asignacion && (
-                        <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
-                          <div className="flex items-center gap-2 mb-2">
-                            <Calendar className="h-4 w-4 text-blue-600" />
-                            <span className="text-xs font-medium text-blue-700">Período de asignación</span>
-                          </div>
-                          <div className="text-xs text-blue-600 space-y-1">
-                            <div>Inicio: {new Date(usuario.asignacion.fechaInicio).toLocaleDateString('es-ES')}</div>
-                            <div>Fin: {new Date(usuario.asignacion.fechaFin).toLocaleDateString('es-ES')}</div>
-                            <div className="font-medium">
-                              Progreso del plan: {Math.max(0, Math.min(100, Math.round(
-                                ((new Date().getTime() - new Date(usuario.asignacion.fechaInicio).getTime()) / 
-                                (new Date(usuario.asignacion.fechaFin).getTime() - new Date(usuario.asignacion.fechaInicio).getTime())) * 100
-                              )))}%
-                            </div>
+                      <div className="p-3 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl border border-blue-200">
+                        <div className="flex items-center gap-2 mb-2">
+                          <Calendar className="h-4 w-4 text-blue-600" />
+                          <span className="text-xs font-medium text-blue-700">Período de asignación</span>
+                        </div>
+                        <div className="text-xs text-blue-600 space-y-1">
+                          <div>Inicio: {new Date(usuario.asignacion.fechaInicio).toLocaleDateString('es-ES')}</div>
+                          <div>Fin: {new Date(usuario.asignacion.fechaFin).toLocaleDateString('es-ES')}</div>
+                          <div className="font-medium">
+                            Progreso del plan: {Math.max(0, Math.min(100, Math.round(
+                              ((new Date().getTime() - new Date(usuario.asignacion.fechaInicio).getTime()) / 
+                              (new Date(usuario.asignacion.fechaFin).getTime() - new Date(usuario.asignacion.fechaInicio).getTime())) * 100
+                            )))}%
                           </div>
                         </div>
-                      )}
+                      </div>
 
-                      {/* Botón de reasignación de fechas */}
-                      <button
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          if (usuario.asignacion) {
+                      {/* Botón de reasignación de fechas - Optimizado para móviles */}
+                      {showReassignButton && (
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
                             setDateReassignmentData({
                               asignacionId: usuario.asignacion.id,
                               usuarioNombre: usuario.nombre,
@@ -4119,13 +4122,14 @@ export default function TrainerNutrition() {
                               duracionDias: Math.ceil((new Date(usuario.asignacion.fechaFin).getTime() - new Date(usuario.asignacion.fechaInicio).getTime()) / (1000 * 60 * 60 * 24))
                             });
                             setShowDateReassignmentDialog(true);
-                          }
-                        }}
-                        className="w-full p-2 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white text-xs font-medium rounded-lg transition-all duration-200 flex items-center justify-center gap-2 shadow-sm hover:shadow-md"
-                      >
-                        <Calendar className="h-3 w-3" />
-                        Reasignar fechas
-                      </button>
+                          }}
+                          className="w-full p-4 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 active:from-orange-700 active:to-red-700 text-white text-sm font-bold rounded-xl transition-all duration-150 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl active:scale-95 touch-manipulation select-none"
+                          style={{ WebkitTapHighlightColor: 'transparent' }}
+                        >
+                          <Calendar className="h-5 w-5" />
+                          Reasignar fechas
+                        </button>
+                      )}
                     </div>
                   )}
                 </div>
