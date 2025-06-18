@@ -809,7 +809,7 @@ export default function ClientProfilePage() {
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
                   <div className="text-xl font-bold text-blue-700">
                     {actividadSemanal?.ultimaSesion 
-                      ? formatDistanceToNow(new Date(actividadSemanal.ultimaSesion), { addSuffix: true })
+                      ? new Date(actividadSemanal.ultimaSesion).toLocaleDateString()
                       : 'N/A'
                     }
                   </div>
@@ -834,7 +834,8 @@ export default function ClientProfilePage() {
                 <div className="grid grid-cols-7 gap-2">
                   {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((day, index) => {
                     const isActive = actividadSemanal?.actividadPorDia?.[index] || false;
-                    const isToday = index === new Date().getDay() === 0 ? 6 : new Date().getDay() - 1; // Ajustar domingo
+                    const todayIndex = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1; // Ajustar domingo
+                    const isToday = index === todayIndex;
                     return (
                       <div key={day} className="text-center">
                         <div className="text-xs font-medium text-gray-600 mb-1">{day}</div>
