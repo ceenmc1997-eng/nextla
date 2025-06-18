@@ -715,36 +715,164 @@ export default function UserAssignments() {
                 );
               })()}
 
-              {/* Your Goal Section */}
-              <div className="mt-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-4">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
-                      <Target className="w-4 h-4 text-white" />
+              {/* Assignment Statistics Section */}
+              {(() => {
+                // Calcular estadísticas reales de las asignaciones activas
+                const activeRoutineAssignment = rutinas.find((r: any) => r.rutina_asignada?.activa);
+                const activeDietAssignment = dietas.find((d: any) => d.activa);
+                
+                if (!activeRoutineAssignment && !activeDietAssignment) {
+                  return (
+                    <div className="mt-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4">
+                      <div className="flex items-center justify-center gap-2 text-gray-500">
+                        <Calendar className="w-5 h-5" />
+                        <span className="text-sm font-medium">No hay asignaciones activas</span>
+                      </div>
                     </div>
-                    <span className="text-sm font-medium text-gray-900">Tu meta semanal</span>
+                  );
+                }
+
+                // Calcular días transcurridos y restantes
+                const calculateProgress = (fechaInicio: string, fechaFin: string) => {
+                  const inicio = new Date(fechaInicio);
+                  const fin = new Date(fechaFin);
+                  const hoy = new Date();
+                  
+                  const totalDias = Math.ceil((fin.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24));
+                  const diasTranscurridos = Math.max(0, Math.ceil((hoy.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)));
+                  const diasRestantes = Math.max(0, Math.ceil((fin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
+                  const progreso = Math.min(100, Math.round((diasTranscurridos / totalDias) * 100));
+                  
+                  return { totalDias, diasTranscurridos, diasRestantes, progreso };
+                };
+
+                const stats = [];
+                
+                if (activeRoutineAssignment) {
+                  const routineProgress = calculateProgress(
+                    activeRoutineAssignment.rutina_asignada.fechaInicio,
+                    activeRoutineAssignment.rutina_asignada.fechaFin
+                  );
+                  stats.push({
+                    type: 'routine',
+                    name: activeRoutineAssignment.nombre,
+                    progress: routineProgress,
+                    icon: Dumbbell,
+                    color: 'blue',
+                    exercises: activeRoutineAssignment.ejercicios?.length || 0
+                  });
+                }
+                
+                if (activeDietAssignment) {
+                  const dietProgress = calculateProgress(
+                    activeDietAssignment.fechaInicio,
+                    activeDietAssignment.fechaFin
+                  );
+                  const comidas = activeDietAssignment.dieta?.comidas ? 
+                    (Array.isArray(activeDietAssignment.dieta.comidas) ? 
+                      activeDietAssignment.dieta.comidas : 
+                      JSON.parse(activeDietAssignment.dieta.comidas || '[]')) : [];
+                  
+                  stats.push({
+                    type: 'diet',
+                    name: activeDietAssignment.dieta?.nombre,
+                    progress: dietProgress,
+                    icon: Apple,
+                    color: 'emerald',
+                    meals: comidas.length,
+                    calories: activeDietAssignment.dieta?.caloriasObjetivo || 0
+                  });
+                }
+
+                return (
+                  <div className="mt-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-4">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                        <Activity className="w-4 h-4 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-900">Mis Asignaciones Activas</span>
+                    </div>
+
+                    <div className="space-y-4">
+                      {stats.map((stat, index) => (
+                        <div key={index} className="bg-white/70 rounded-xl p-3">
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                              <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${
+                                stat.color === 'blue' ? 'bg-blue-500' : 'bg-emerald-500'
+                              }`}>
+                                <stat.icon className="w-3 h-3 text-white" />
+                              </div>
+                              <span className="text-xs font-medium text-gray-800 truncate">
+                                {stat.name}
+                              </span>
+                            </div>
+                            <span className="text-xs font-bold text-gray-600">
+                              {stat.progress.progreso}%
+                            </span>
+                          </div>
+
+                          {/* Barra de progreso */}
+                          <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
+                            <div 
+                              className={`h-2 rounded-full transition-all duration-1000 ease-out ${
+                                stat.color === 'blue' ? 'bg-blue-500' : 'bg-emerald-500'
+                              }`}
+                              style={{ width: `${stat.progress.progreso}%` }}
+                            />
+                          </div>
+
+                          {/* Estadísticas específicas */}
+                          <div className="grid grid-cols-3 gap-2 text-xs">
+                            <div className="text-center">
+                              <div className="font-semibold text-gray-800">
+                                {stat.progress.diasTranscurridos}
+                              </div>
+                              <div className="text-gray-500">Días hechos</div>
+                            </div>
+                            <div className="text-center">
+                              <div className="font-semibold text-gray-800">
+                                {stat.progress.diasRestantes}
+                              </div>
+                              <div className="text-gray-500">Restantes</div>
+                            </div>
+                            <div className="text-center">
+                              <div className="font-semibold text-gray-800">
+                                {stat.type === 'routine' ? stat.exercises : stat.meals}
+                              </div>
+                              <div className="text-gray-500">
+                                {stat.type === 'routine' ? 'Ejercicios' : 'Comidas'}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Información adicional para dietas */}
+                          {stat.type === 'diet' && stat.calories > 0 && (
+                            <div className="mt-2 pt-2 border-t border-gray-200">
+                              <div className="flex items-center justify-center gap-1 text-xs">
+                                <Flame className="w-3 h-3 text-orange-500" />
+                                <span className="text-gray-600">
+                                  {stat.calories} kcal objetivo diario
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Motivational message */}
+                    <div className="mt-3 p-2 bg-gradient-to-r from-purple-100 to-blue-100 rounded-lg">
+                      <div className="flex items-center justify-center gap-1 text-xs">
+                        <CheckCircle2 className="w-3 h-3 text-green-500" />
+                        <span className="text-gray-700 font-medium">
+                          {stats.length === 2 ? '¡Plan completo activo!' : '¡Mantén el ritmo!'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                  <span className="text-xs text-gray-500">66%</span>
-                </div>
-                
-                {/* Weekly progress bar */}
-                <div className="flex gap-1 mb-2">
-                  {[1,2,3,4,5,6,7].map((day) => (
-                    <div 
-                      key={day}
-                      className={`flex-1 h-2 rounded-full ${
-                        day <= 4 ? 'bg-purple-500' : 'bg-gray-200'
-                      } transition-colors duration-500`}
-                      style={{ animationDelay: `${day * 100}ms` }}
-                    />
-                  ))}
-                </div>
-                
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-gray-500">4/7 días completos</span>
-                  <span className="text-purple-600 font-medium">¡Sigue así! 🔥</span>
-                </div>
-              </div>
+                );
+              })()}
             </div>
           </div>
         </section>
