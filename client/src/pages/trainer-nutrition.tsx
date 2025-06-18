@@ -6737,7 +6737,6 @@ ESTILO DE VIDA:
                       </div>
                       <div className="flex-1 min-w-0">
                         <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🗑️ Eliminación Permanente</h3>
-                        <p className="text-white/90 text-xs sm:text-sm">Confirmar acción irreversible del sistema</p>
                       </div>
                     </div>
                     <button
@@ -6751,11 +6750,7 @@ ESTILO DE VIDA:
                     </button>
                   </div>
 
-                  <div className="bg-white/15 backdrop-blur-sm rounded-lg sm:rounded-xl p-3 sm:p-4 border border-white/20">
-                    <p className="text-white/95 text-xs sm:text-sm leading-relaxed">
-                      <span className="font-semibold">Acción crítica:</span> Estás a punto de eliminar permanentemente una dieta del sistema. Esta operación no se puede deshacer y afectará a todos los usuarios asignados.
-                    </p>
-                  </div>
+
                 </div>
               </div>
 
@@ -6825,102 +6820,7 @@ ESTILO DE VIDA:
                       </div>
                     </div>
 
-                    {/* Advertencias críticas con diseño profesional */}
-                    <div className="bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-xl p-4 sm:p-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <span className="text-white text-xs font-bold">⚠</span>
-                        </div>
-                        <div className="flex-1">
-                          <h5 className="font-bold text-amber-900 mb-2 text-sm sm:text-base">Advertencias Críticas del Sistema</h5>
-                          <div className="space-y-2 text-amber-800 text-sm">
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-amber-600 rounded-full mt-2 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Eliminación total:</span> Se eliminarán todas las comidas, macronutrientes e instrucciones asociadas</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-amber-600 rounded-full mt-2 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Usuarios afectados:</span> Todos los usuarios asignados perderán acceso inmediato a esta dieta</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-red-600 rounded-full mt-2 flex-shrink-0"></div>
-                              <span className="leading-relaxed font-medium text-red-700">Acción irreversible: Esta operación no se puede deshacer bajo ninguna circunstancia</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
 
-                    {/* Consecuencias técnicas */}
-                    <div className="bg-white rounded-xl p-4 sm:p-6 border border-gray-200 shadow-sm">
-                      <div className="flex items-start gap-3">
-                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center flex-shrink-0">
-                          <span className="text-white text-xs font-bold">🔧</span>
-                        </div>
-                        <div className="flex-1">
-                          <h6 className="font-bold text-gray-900 mb-2 text-sm sm:text-base">Impacto Técnico de la Eliminación</h6>
-                          <div className="space-y-2 text-xs sm:text-sm text-gray-700">
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Se eliminarán <span className="font-medium">todos los registros</span> de la base de datos relacionados con esta dieta</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Las <span className="font-medium">asignaciones de usuarios</span> se desactivarán automáticamente</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed">Los <span className="font-medium">historiales nutricionales</span> asociados pueden verse afectados</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-red-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed font-medium text-red-700">No existe función de papelera o recuperación</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Alternativas sugeridas */}
-                    <div className="bg-gradient-to-r from-green-50 to-teal-50 border border-green-200 rounded-xl p-4 sm:p-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                          <span className="text-white text-xs font-bold">💡</span>
-                        </div>
-                        <div className="flex-1">
-                          <h5 className="font-bold text-green-900 mb-2 text-sm sm:text-base">Alternativas Profesionales</h5>
-                          <div className="space-y-1.5 text-green-800 text-xs sm:text-sm">
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Editar:</span> Modifica la dieta existente en lugar de eliminarla</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Desasignar:</span> Retira la dieta de usuarios específicos sin eliminarla</span>
-                            </div>
-                            <div className="flex items-start gap-2">
-                              <div className="w-1.5 h-1.5 bg-green-600 rounded-full mt-1.5 flex-shrink-0"></div>
-                              <span className="leading-relaxed"><span className="font-medium">Duplicar:</span> Crea una versión modificada manteniendo la original</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Mensaje de decisión obligatoria */}
-                    <div className="bg-gradient-to-r from-red-50 to-pink-50 border-2 border-red-300 rounded-xl p-4 mb-6">
-                      <div className="flex items-start gap-3">
-                        <div className="w-6 h-6 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
-                          <span className="text-white text-xs font-bold">🚨</span>
-                        </div>
-                        <div>
-                          <h5 className="font-bold text-red-900 mb-1">Confirmación Requerida</h5>
-                          <p className="text-red-800 text-sm leading-relaxed">
-                            Esta es tu última oportunidad para reconsiderar. Una vez confirmada, la eliminación será inmediata e irreversible.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
                   </div>
                 </div>
               )}
