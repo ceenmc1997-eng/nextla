@@ -1703,7 +1703,35 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDietasUsuario(usuarioId: number): Promise<any[]> {
-    const asignaciones = await db.select().from(dietaAsignada).where(eq(dietaAsignada.usuarioId, usuarioId));
+    console.log(`Obteniendo dietas asignadas para usuario ${usuarioId}`);
+    
+    const asignaciones = await db
+      .select({
+        id: dietaAsignada.id,
+        usuarioId: dietaAsignada.usuarioId,
+        dietaId: dietaAsignada.dietaId,
+        entrenadorId: dietaAsignada.entrenadorId,
+        fechaInicio: dietaAsignada.fechaInicio,
+        fechaFin: dietaAsignada.fechaFin,
+        fechaAsignacion: dietaAsignada.fechaAsignacion,
+        activa: dietaAsignada.activa,
+        dieta: {
+          id: dietas.id,
+          nombre: dietas.nombre,
+          descripcion: dietas.descripcion,
+          objetivoCaloriasdiarias: dietas.objetivoCaloriasdiarias,
+          duracionDias: dietas.duracionDias,
+          notasAdicionales: dietas.notasAdicionales,
+          comidas: dietas.comidas,
+          creadoPor: dietas.creadoPor,
+          createdAt: dietas.createdAt
+        }
+      })
+      .from(dietaAsignada)
+      .innerJoin(dietas, eq(dietaAsignada.dietaId, dietas.id))
+      .where(eq(dietaAsignada.usuarioId, usuarioId));
+
+    console.log(`Encontradas ${asignaciones.length} asignaciones de dietas para usuario ${usuarioId}`);
     return asignaciones;
   }
 
