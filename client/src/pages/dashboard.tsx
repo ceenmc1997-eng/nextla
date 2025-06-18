@@ -29,7 +29,15 @@ import {
   ChevronRight,
   ArrowUp,
   ArrowDown,
-  Minus
+  Minus,
+  Users,
+  Timer,
+  Flame,
+  Weight,
+  PlayCircle,
+  PauseCircle,
+  Settings,
+  Sparkles
 } from "lucide-react";
 import { es } from "date-fns/locale";
 import { Line } from "react-chartjs-2";
@@ -44,6 +52,7 @@ import {
   Legend,
   Filler,
 } from "chart.js";
+import { useWebSocket } from "@/hooks/use-websocket";
 
 ChartJS.register(
   CategoryScale,
@@ -59,6 +68,18 @@ ChartJS.register(
 export default function Dashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
+  const [realTimeStats, setRealTimeStats] = useState({
+    sesionesCompletadas: 0,
+    tiempoTotalEntrenamiento: 0,
+    caloriasQuemadas: 0,
+    progresoSemanal: 0,
+    rachaActual: 0,
+    objetivosCompletos: 0
+  });
+
+  // WebSocket para datos en tiempo real
+  const { isConnected, lastMessage } = useWebSocket(user?.id);
 
   if (!user) {
     setLocation("/auth");
@@ -75,24 +96,96 @@ export default function Dashboard() {
     return null;
   }
 
-  // Queries para obtener datos del usuario
+  // Queries para obtener datos del usuario con refetch más frecuente
   const { data: progreso = [] } = useQuery({
     queryKey: [`/api/progreso/${user.id}`],
     enabled: !!user.id,
-    refetchInterval: 30000
+    refetchInterval: 5000 // Actualización cada 5 segundos
   });
 
   const { data: dietas = [] } = useQuery({
     queryKey: ["/api/dietas/usuario", user.id],
     enabled: !!user.id,
-    refetchInterval: 10000
+    refetchInterval: 5000
   });
 
   const { data: rutinas = [] } = useQuery({
     queryKey: ["/api/rutinas/usuario", user.id],
     enabled: !!user.id,
-    refetchInterval: 10000
+    refetchInterval: 5000
   });
+
+  // Query para estadísticas del dashboard en tiempo real
+  const { data: dashboardStats } = useQuery({
+    queryKey: ["/api/dashboard/user-stats", user.id],
+    enabled: !!user.id,
+    refetchInterval: 3000, // Cada 3 segundos para datos más frescos
+    retry: 1
+  });
+
+  // Efecto para manejar mensajes del WebSocket
+  useEffect(() => {
+    if (lastMessage) {
+      try {
+        const data = JSON.parse(lastMessage.data);
+        if (data.type === 'user_stats_update') {
+          setRealTimeStats(prev => ({
+            ...prev,
+            ...data.stats
+          }));
+          // Invalidar queries para refrescar datos
+          queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
+          queryClient.invalidateQueries({ queryKey: ["/api/dashboard/user-stats", user.id] });
+        }
+      } catch (error) {
+        console.error('Error parsing WebSocket message:', error);
+      }
+    }
+  }, [lastMessage, queryClient, user.id]);
+
+  // Actualizar estadísticas en tiempo real basadas en datos reales
+  useEffect(() => {
+    if (progreso.length > 0 || dashboardStats) {
+      const today = new Date();
+      const currentWeek = new Date();
+      currentWeek.setDate(currentWeek.getDate() - currentWeek.getDay());
+      
+      // Calcular sesiones de esta semana
+      const sesionesSemanales = progreso.filter((p: any) => {
+        const fechaProgreso = new Date(p.fecha);
+        return fechaProgreso >= currentWeek;
+      }).length;
+
+      // Calcular racha actual (días consecutivos con actividad)
+      let rachaActual = 0;
+      if (progreso.length > 0) {
+        const progresoOrdenado = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
+        let fechaActual = new Date();
+        fechaActual.setHours(0, 0, 0, 0);
+        
+        for (const p of progresoOrdenado) {
+          const fechaProgreso = new Date(p.fecha);
+          fechaProgreso.setHours(0, 0, 0, 0);
+          
+          if (fechaProgreso.getTime() === fechaActual.getTime()) {
+            rachaActual++;
+            fechaActual.setDate(fechaActual.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+      }
+
+      setRealTimeStats({
+        sesionesCompletadas: sesionesSemanales,
+        tiempoTotalEntrenamiento: dashboardStats?.tiempoTotal || (sesionesSemanales * 45), // Estimado 45 min por sesión
+        caloriasQuemadas: dashboardStats?.calorias || (sesionesSemanales * 350), // Estimado 350 cal por sesión
+        progresoSemanal: Math.min(100, (sesionesSemanales / (user.entrenamientosPorSemana || 3)) * 100),
+        rachaActual,
+        objetivosCompletos: dashboardStats?.objetivosCompletos || Math.min(rachaActual, 7)
+      });
+    }
+  }, [progreso, dashboardStats, user.entrenamientosPorSemana]);
 
   // Calcular métricas del usuario
   const getMetricas = () => {
@@ -216,15 +309,20 @@ export default function Dashboard() {
       <MobileHeader user={user} />
 
       <main className="pb-20">
-        {/* Hero Section Motivacional */}
+        {/* Hero Section con Estadísticas en Tiempo Real */}
         <section className="px-4 py-6">
           <div className="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 rounded-3xl p-6 text-white relative overflow-hidden shadow-2xl border border-white/10">
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex-1 space-y-2 pr-4">
-                  <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent leading-tight">
-                    {getGreeting()}, {user.nombre.split(' ')[0]}! 
-                  </h1>
+                  <div className="flex items-center gap-2">
+                    <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent leading-tight">
+                      {getGreeting()}, {user.nombre.split(' ')[0]}! 
+                    </h1>
+                    {isConnected && (
+                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Conectado en tiempo real"></div>
+                    )}
+                  </div>
                   <p className="text-blue-100/90 text-sm font-medium leading-relaxed max-w-xs">
                     {getMotivationalMessage()}
                   </p>
@@ -233,6 +331,15 @@ export default function Dashboard() {
                       Última actividad: {formatDistanceToNow(metricas.ultimaActividad, { addSuffix: true, locale: es })}
                     </p>
                   )}
+                  {/* Indicador de racha actual */}
+                  {realTimeStats.rachaActual > 0 && (
+                    <div className="flex items-center gap-2 mt-2">
+                      <Flame className="w-4 h-4 text-orange-400" />
+                      <span className="text-orange-300 text-sm font-medium">
+                        Racha de {realTimeStats.rachaActual} día{realTimeStats.rachaActual > 1 ? 's' : ''}
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex-shrink-0 text-center">
                   <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center mb-2 shadow-lg transform rotate-3 hover:rotate-0 transition-transform duration-300 mx-auto">
@@ -240,57 +347,65 @@ export default function Dashboard() {
                   </div>
                   <div className="text-xs text-blue-200 font-medium mb-1">Nivel</div>
                   <div className="text-sm font-bold text-yellow-300">
-                    {metricas.registrosProgreso > 5 ? "Avanzado" : metricas.registrosProgreso > 0 ? "Activo" : "Principiante"}
+                    {metricas.registrosProgreso > 10 ? "Experto" : metricas.registrosProgreso > 5 ? "Avanzado" : metricas.registrosProgreso > 0 ? "Activo" : "Principiante"}
                   </div>
                 </div>
               </div>
 
-              {/* Estadísticas rápidas mejoradas */}
+              {/* KPIs en Tiempo Real */}
+              <div className="grid grid-cols-2 gap-4 mb-4">
+                <div className="bg-white bg-opacity-20 rounded-xl p-4 backdrop-blur-sm">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white bg-opacity-30 rounded-lg flex items-center justify-center">
+                      <PlayCircle className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm opacity-90">Sesiones Semanales</p>
+                      <p className="text-xl font-bold">{realTimeStats.sesionesCompletadas}</p>
+                      <p className="text-xs opacity-75">de {user.entrenamientosPorSemana || 3} planeadas</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white bg-opacity-20 rounded-xl p-4 backdrop-blur-sm">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 bg-white bg-opacity-30 rounded-lg flex items-center justify-center">
+                      <Timer className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="text-sm opacity-90">Tiempo Activo</p>
+                      <p className="text-xl font-bold">{Math.floor(realTimeStats.tiempoTotalEntrenamiento / 60)}h {realTimeStats.tiempoTotalEntrenamiento % 60}m</p>
+                      <p className="text-xs opacity-75">esta semana</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Estadísticas detalladas mejoradas */}
               <div className="grid grid-cols-3 gap-3">
                 <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
-                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <Apple className="w-6 h-6 text-white" />
+                  <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-red-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <Flame className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2">{metricas.dietasActivas}</div>
-                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Planes Nutricionales</div>
+                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.caloriasQuemadas}</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Calorías Quemadas</div>
                 </div>
 
                 <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <Dumbbell className="w-6 h-6 text-white" />
+                    <Target className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2">{metricas.rutinasActivas}</div>
-                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Rutinas Activas</div>
+                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.progresoSemanal.toFixed(0)}%</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Progreso Semanal</div>
                 </div>
 
-                {metricas.pesoActual && (
-                  <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
-                    <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-violet-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                      {metricas.tendenciaPeso === 'aumento' && <ArrowUp className="w-6 h-6 text-white" />}
-                      {metricas.tendenciaPeso === 'disminucion' && <ArrowDown className="w-6 h-6 text-white" />}
-                      {metricas.tendenciaPeso === 'mantenimiento' && <Minus className="w-6 h-6 text-white" />}
-                    </div>
-                    <div className="text-xl font-bold leading-tight mb-2">{metricas.pesoActual}kg</div>
-                    <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">
-                      {metricas.cambiopeso !== 0 && (
-                        <span className={metricas.cambiopeso < 0 ? "text-emerald-300" : "text-amber-300"}>
-                          {metricas.cambiopeso > 0 ? "+" : ""}{metricas.cambiopeso.toFixed(1)}kg
-                        </span>
-                      )}
-                      {metricas.cambiopeso === 0 && "Peso actual"}
-                    </div>
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                    <Award className="w-6 h-6 text-white" />
                   </div>
-                )}
-
-                {!metricas.pesoActual && (
-                  <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
-                    <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-violet-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                      <Star className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="text-xl font-bold leading-tight mb-2">{metricas.registrosProgreso}</div>
-                    <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Registros</div>
-                  </div>
-                )}
+                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.objetivosCompletos}</div>
+                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Objetivos Logrados</div>
+                </div>
               </div>
             </div>
 
@@ -299,6 +414,95 @@ export default function Dashboard() {
             <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-gradient-to-tr from-purple-500/20 to-transparent rounded-full blur-2xl"></div>
             <div className="absolute top-1/2 right-8 w-2 h-2 bg-white/30 rounded-full animate-pulse"></div>
             <div className="absolute top-1/3 right-16 w-1 h-1 bg-white/50 rounded-full animate-pulse delay-1000"></div>
+          </div>
+        </section>
+
+        {/* Estadísticas Principales en Tiempo Real */}
+        <section className="px-4 py-4">
+          <div className="flex items-center mb-6">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center mr-4 flex-shrink-0 shadow-lg">
+              <BarChart3 className="w-5 h-5 text-white" />
+            </div>
+            <h3 className="text-xl font-bold text-slate-800 leading-tight">Estadísticas en Tiempo Real</h3>
+            {isConnected && (
+              <Badge className="ml-auto bg-green-100 text-green-700 border-green-200">
+                <div className="w-2 h-2 bg-green-500 rounded-full mr-1 animate-pulse"></div>
+                En vivo
+              </Badge>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <Card className="bg-white shadow-sm hover:shadow-lg transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Entrenamientos</p>
+                    <p className="text-2xl font-bold text-blue-600">{realTimeStats.sesionesCompletadas}</p>
+                    <p className="text-xs text-green-600 flex items-center mt-1">
+                      <TrendingUp className="w-3 h-3 mr-1" />
+                      {realTimeStats.progresoSemanal > 50 ? 'En buen ritmo' : 'Puedes mejorar'}
+                    </p>
+                  </div>
+                  <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
+                    <Dumbbell className="h-6 w-6 text-blue-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white shadow-sm hover:shadow-lg transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Planes Activos</p>
+                    <p className="text-2xl font-bold text-green-600">{metricas.dietasActivas + metricas.rutinasActivas}</p>
+                    <p className="text-xs text-green-600 flex items-center mt-1">
+                      <CheckCircle2 className="w-3 h-3 mr-1" />
+                      {metricas.dietasActivas} dietas + {metricas.rutinasActivas} rutinas
+                    </p>
+                  </div>
+                  <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center">
+                    <Apple className="h-6 w-6 text-green-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white shadow-sm hover:shadow-lg transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Calorías Quemadas</p>
+                    <p className="text-2xl font-bold text-orange-600">{realTimeStats.caloriasQuemadas}</p>
+                    <p className="text-xs text-orange-600 flex items-center mt-1">
+                      <Flame className="w-3 h-3 mr-1" />
+                      esta semana
+                    </p>
+                  </div>
+                  <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
+                    <Flame className="h-6 w-6 text-orange-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-white shadow-sm hover:shadow-lg transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="text-sm text-muted-foreground">Racha Actual</p>
+                    <p className="text-2xl font-bold text-purple-600">{realTimeStats.rachaActual}</p>
+                    <p className="text-xs text-purple-600 flex items-center mt-1">
+                      <Star className="w-3 h-3 mr-1" />
+                      días consecutivos
+                    </p>
+                  </div>
+                  <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
+                    <Trophy className="h-6 w-6 text-purple-600" />
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </section>
 
