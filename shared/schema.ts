@@ -355,7 +355,7 @@ export const insertRutinaSchema = createInsertSchema(rutinas).omit({
 }).extend({
   nombre: z.string().min(1, "El nombre es requerido").max(100, "El nombre es muy largo"),
   descripcion: z.string().optional(),
-  objetivo: z.enum(["fuerza", "hipertrofia", "resistencia", "perdida_peso", "general"], {
+  objetivo: z.enum(["fuerza", "hipertrofia", "resistencia", "perdida_peso", "general", "tonificacion"], {
     errorMap: () => ({ message: "Objetivo inválido" })
   }),
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"], {
