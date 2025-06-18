@@ -640,13 +640,13 @@ function ProfessionalRoutineAssignmentModal({
               {selectedUsers.length} usuario(s) seleccionado(s)
             </p>
 
-            {/* Configuración de fechas en línea */}
-            <div className="grid grid-cols-2 gap-3 mb-3">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                  <label className="text-xs font-medium text-gray-700">Fecha de Inicio</label>
-                </div>
+            {/* Configuración de fechas mejorada */}
+            <div className="space-y-3 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                <label className="text-sm font-medium text-gray-700">Fecha de Inicio</label>
+              </div>
+              <div className="bg-white rounded-lg border border-gray-300 p-3">
                 <input
                   type="date"
                   value={fechaInicio}
@@ -655,42 +655,42 @@ function ProfessionalRoutineAssignmentModal({
                     setFechaInicio(e.target.value);
                     updateAssignmentDates();
                   }}
-                  className="w-full text-center bg-white border border-gray-300 rounded-md p-2 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-center bg-transparent border-0 text-lg font-medium text-gray-800 focus:outline-none"
                 />
               </div>
 
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                  <label className="text-xs font-medium text-gray-700">Fecha de Fin</label>
-                </div>
+              <div className="flex items-center gap-3">
+                <div className="w-3 h-3 bg-red-500 rounded-full"></div>
+                <label className="text-sm font-medium text-gray-700">Fecha de Fin</label>
+              </div>
+              <div className="bg-white rounded-lg border border-gray-300 p-3">
                 <input
                   type="date"
                   value={fechaFin}
                   min={fechaInicio}
                   onChange={(e) => setFechaFin(e.target.value)}
-                  className="w-full text-center bg-white border border-gray-300 rounded-md p-2 text-sm font-medium text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full text-center bg-transparent border-0 text-lg font-medium text-gray-800 focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Estadísticas compactas */}
-            <div className="grid grid-cols-3 gap-2">
-              <div className="text-center bg-white rounded-md p-2 border">
-                <div className="text-lg font-bold text-blue-600">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="text-center bg-white rounded-lg p-3 border">
+                <div className="text-xl font-bold text-blue-600">
                   {selectedRoutine?.duracionDias || 15}
                 </div>
                 <div className="text-xs text-gray-600">días total</div>
               </div>
-              <div className="text-center bg-white rounded-md p-2 border">
+              <div className="text-center bg-white rounded-lg p-3 border">
                 <div className="text-sm font-bold text-green-600">
-                  {format(new Date(fechaInicio), 'd MMM yy', { locale: es })}
+                  {fechaInicio ? format(new Date(fechaInicio), 'd MMM yy', { locale: es }) : '--'}
                 </div>
                 <div className="text-xs text-gray-600">inicio</div>
               </div>
-              <div className="text-center bg-white rounded-md p-2 border">
+              <div className="text-center bg-white rounded-lg p-3 border">
                 <div className="text-sm font-bold text-red-600">
-                  {format(new Date(fechaFin), 'd MMM yy', { locale: es })}
+                  {fechaFin ? format(new Date(fechaFin), 'd MMM yy', { locale: es }) : '--'}
                 </div>
                 <div className="text-xs text-gray-600">fin</div>
               </div>
