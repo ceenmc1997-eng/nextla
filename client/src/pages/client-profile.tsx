@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, useRoute } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -164,7 +164,17 @@ export default function ClientProfilePage() {
   const planActivo = userDiets.length > 0 || userRoutines.length > 0;
 
   // Calcular estadísticas de actividad semanal reales
-  const actividadSemanal = useMemo(() => {
+  const actividadSemanal = React.useMemo(() => {
+    if (!userProgress || userProgress.length === 0) {
+      return {
+        diasActivos: 0,
+        ultimaSesion: null,
+        tiempoTotal: 0,
+        constancia: 0,
+        actividadPorDia: Array(7).fill(false)
+      };
+    }
+
     const ahora = new Date();
     const haceUnaSemana = new Date(ahora.getTime() - 7 * 24 * 60 * 60 * 1000);
     
@@ -178,13 +188,13 @@ export default function ClientProfilePage() {
     const diasActivos = progresoSemanal.length;
     
     // Última sesión (último registro de progreso)
-    const ultimaSesion = ultimoProgreso ? new Date(ultimoProgreso.fecha) : null;
+    const ultimaSesion = ultimoProgreso ? ultimoProgreso.fecha : null;
     
-    // Tiempo total estimado (días activos * 30 min promedio)
-    const tiempoTotal = Math.round(diasActivos * 0.5); // 30 min = 0.5 horas
+    // Tiempo total estimado (días activos * 45 min promedio)
+    const tiempoTotal = Math.round(diasActivos * 0.75); // 45 min = 0.75 horas
     
     // Constancia (días activos / 7 días * 100)
-    const constancia = Math.round((diasActivos / 7) * 100);
+    const constancia = Math.min(100, Math.round((diasActivos / 7) * 100));
     
     // Actividad por día de la semana (últimos 7 días)
     const actividadPorDia = Array(7).fill(false);
@@ -895,7 +905,10 @@ export default function ClientProfilePage() {
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
                   <div className="text-xl font-bold text-blue-700">
                     {actividadSemanal?.ultimaSesion 
-                      ? new Date(actividadSemanal.ultimaSesion).toLocaleDateString()
+                      ? new Date(actividadSemanal.ultimaSesion).toLocaleDateString('es-ES', { 
+                          day: 'numeric', 
+                          month: 'short'
+                        })
                       : 'N/A'
                     }
                   </div>
@@ -949,14 +962,12 @@ export default function ClientProfilePage() {
                       <span className="font-medium">Última sesión:</span>
                     </div>
                     <div className="text-gray-900 font-semibold">
-                      {actividadSemanal.ultimaSesion
-                        ? actividadSemanal.ultimaSesion.toLocaleDateString('es-ES', { 
+                      {actividadSemanal?.ultimaSesion
+                        ? new Date(actividadSemanal.ultimaSesion).toLocaleDateString('es-ES', { 
                             day: 'numeric', 
-                            month: 'short',
-                            hour: '2-digit',
-                            minute: '2-digit'
+                            month: 'short'
                           })
-                        : 'Sin actividad reciente'
+                        : 'Sin actividad'
                       }
                     </div>
                   </div>
