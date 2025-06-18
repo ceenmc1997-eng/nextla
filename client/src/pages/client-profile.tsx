@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, useRoute } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -117,19 +117,7 @@ export default function ClientProfilePage() {
     }
   });
 
-  // Query para obtener actividad semanal del usuario
-  const { data: actividadSemanal } = useQuery<any>({
-    queryKey: ["/api/sesiones/semana", userId],
-    enabled: !!userId,
-    refetchInterval: 30000, // Actualizar cada 30 segundos para datos en tiempo real
-    queryFn: async () => {
-      const response = await fetch(`/api/sesiones/semana/${userId}`);
-      if (!response.ok) {
-        throw new Error('Error fetching weekly activity');
-      }
-      return response.json();
-    }
-  });
+
 
   const handleBack = () => {
     setLocation("/trainer/users");
@@ -174,6 +162,65 @@ export default function ClientProfilePage() {
   const ultimoProgreso = userProgress[userProgress.length - 1];
   const registroCompletado = cliente.registroCompleto;
   const planActivo = userDiets.length > 0 || userRoutines.length > 0;
+
+  // Calcular estadísticas de actividad semanal reales
+  const actividadSemanal = React.useMemo(() => {
+    if (!userProgress || userProgress.length === 0) {
+      return {
+        diasActivos: 0,
+        ultimaSesion: null,
+        tiempoTotal: 0,
+        constancia: 0,
+        actividadPorDia: Array(7).fill(false)
+      };
+    }
+
+    const ahora = new Date();
+    const haceUnaSemana = new Date(ahora.getTime() - 7 * 24 * 60 * 60 * 1000);
+    
+    // Progreso reciente (última semana)
+    const progresoSemanal = userProgress.filter(p => {
+      const fechaProgreso = new Date(p.fecha);
+      return fechaProgreso >= haceUnaSemana;
+    });
+    
+    // Días con actividad reciente
+    const diasActivos = progresoSemanal.length;
+    
+    // Última sesión (último registro de progreso)
+    const ultimaSesion = ultimoProgreso ? ultimoProgreso.fecha : null;
+    
+    // Tiempo total estimado (días activos * 45 min promedio)
+    const tiempoTotal = Math.round(diasActivos * 0.75); // 45 min = 0.75 horas
+    
+    // Constancia (días activos / 7 días * 100)
+    const constancia = Math.min(100, Math.round((diasActivos / 7) * 100));
+    
+    // Actividad por día de la semana (últimos 7 días)
+    const actividadPorDia = Array(7).fill(false);
+    const inicioSemana = new Date(ahora);
+    inicioSemana.setDate(ahora.getDate() - ahora.getDay() + 1); // Lunes de esta semana
+    
+    for (let i = 0; i < 7; i++) {
+      const diaActual = new Date(inicioSemana);
+      diaActual.setDate(inicioSemana.getDate() + i);
+      
+      const tieneActividad = userProgress.some(p => {
+        const fechaProgreso = new Date(p.fecha);
+        return fechaProgreso.toDateString() === diaActual.toDateString();
+      });
+      
+      actividadPorDia[i] = tieneActividad;
+    }
+    
+    return {
+      diasActivos,
+      ultimaSesion,
+      tiempoTotal,
+      constancia,
+      actividadPorDia
+    };
+  }, [userProgress, ultimoProgreso]);
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -858,7 +905,10 @@ export default function ClientProfilePage() {
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
                   <div className="text-xl font-bold text-blue-700">
                     {actividadSemanal?.ultimaSesion 
-                      ? new Date(actividadSemanal.ultimaSesion).toLocaleDateString()
+                      ? new Date(actividadSemanal.ultimaSesion).toLocaleDateString('es-ES', { 
+                          day: 'numeric', 
+                          month: 'short'
+                        })
                       : 'N/A'
                     }
                   </div>
@@ -912,12 +962,13 @@ export default function ClientProfilePage() {
                       <span className="font-medium">Última sesión:</span>
                     </div>
                     <div className="text-gray-900 font-semibold">
-                      {new Date().toLocaleDateString('es-ES', { 
-                        day: 'numeric', 
-                        month: 'short',
-                        hour: '2-digit',
-                        minute: '2-digit'
-                      })}
+                      {actividadSemanal?.ultimaSesion
+                        ? new Date(actividadSemanal.ultimaSesion).toLocaleDateString('es-ES', { 
+                            day: 'numeric', 
+                            month: 'short'
+                          })
+                        : 'Sin actividad'
+                      }
                     </div>
                   </div>
                   <div>

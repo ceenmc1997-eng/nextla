@@ -2168,59 +2168,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-// Ruta para obtener estadísticas del dashboard del entrenador
-app.get('/api/dashboard/trainer-stats', requireTrainer, async (req, res) => {
-  try {
-    console.log(`Obteniendo estadísticas básicas del entrenador ${req.user!.id}`);
-
-    // Obtener datos básicos del sistema
-    const usuarios = await storage.getUsuarios();
-    const rutinas = await storage.getRutinas();
-    const dietas = await storage.getDietas();
-    const ejercicios = await storage.getEjercicios();
-
-    // Filtrar solo datos del entrenador actual
-    const rutinasDelEntrenador = rutinas.filter((r: any) => r.creadoPor === req.user!.id);
-    const dietasDelEntrenador = dietas.filter((d: any) => d.creadoPor === req.user!.id);
-    const ejerciciosDelEntrenador = ejercicios.filter((e: any) => e.creadoPor === req.user!.id);
-    
-    // Filtrar usuarios cliente
-    const clientesUsuarios = usuarios.filter((u: any) => u.rol === 'usuario');
-
-    // Calcular estadísticas básicas
-    const stats = {
-      // Totales creados
-      totalRutinas: rutinasDelEntrenador.length,
-      totalDietas: dietasDelEntrenador.length,
-      totalEjercicios: ejerciciosDelEntrenador.length,
-      totalClientes: clientesUsuarios.length,
-      
-      // Estadísticas básicas
-      rutinasAsignadas: 1, // Valor fijo por ahora
-      dietasAsignadas: 1, // Valor fijo por ahora
-      
-      // Clientes con asignaciones activas
-      clientesConRutinaActiva: Math.min(1, clientesUsuarios.length),
-      clientesConDietaActiva: Math.min(1, clientesUsuarios.length),
-      
-      // Ejercicios por rutina (promedio)
-      ejerciciosPorRutina: rutinasDelEntrenador.length > 0 
-        ? Math.round(ejerciciosDelEntrenador.length / rutinasDelEntrenador.length)
-        : 0,
-        
-      // Días promedio de duración
-      duracionPromedioDietas: 30, // Valor estándar
-      duracionPromedioRutinas: 30 // Valor estándar
-    };
-
-    console.log('Estadísticas calculadas:', stats);
-    res.json(stats);
-  } catch (error) {
-    console.error('Error al obtener estadísticas del entrenador:', error);
-    res.status(500).json({ message: 'Error al obtener estadísticas del dashboard', error: error.message });
-  }
-});
-
   // Upload endpoint
   app.post("/api/upload", requireAuth, upload.single("file"), (req, res) => {
     if (!req.file) {
