@@ -6730,24 +6730,23 @@ ESTILO DE VIDA:
         <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
           <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-2xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-3xl m-0" hideCloseButton={true}>
             <div className="flex flex-col h-full w-full bg-white">
-              {/* Header con gradiente profesional optimizado para móviles */}
-              <div className="bg-gradient-to-br from-red-600 via-red-500 to-pink-500 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
-                {/* Efectos decorativos de fondo */}
-                <div className="absolute inset-0 opacity-20">
-                  <div className="absolute top-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-full blur-3xl"></div>
-                  <div className="absolute bottom-2 left-2 w-12 h-12 sm:w-16 sm:h-16 bg-pink-200 rounded-full blur-2xl"></div>
-                  <div className="absolute top-1/2 left-1/3 w-6 h-6 sm:w-8 sm:h-8 bg-red-200 rounded-full blur-xl"></div>
+              {/* Header profesional moderno inspirado en la imagen */}
+              <div className="bg-gradient-to-r from-red-500 to-red-600 p-4 pt-8 sm:p-5 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+                {/* Patrón de fondo sutil y elegante */}
+                <div className="absolute inset-0 opacity-10">
+                  <div className="absolute top-4 right-4 w-16 h-16 bg-white rounded-full blur-2xl"></div>
+                  <div className="absolute bottom-4 left-4 w-12 h-12 bg-red-200 rounded-full blur-xl"></div>
                 </div>
 
-                {/* Contenido del header con botón de cerrar */}
+                {/* Contenido del header moderno */}
                 <div className="relative z-10">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-start gap-3 sm:gap-4 flex-1 min-w-0">
-                      <div className="w-10 h-10 sm:w-14 sm:h-14 bg-white/20 backdrop-blur-sm rounded-xl sm:rounded-2xl flex items-center justify-center flex-shrink-0">
-                        <Trash2 className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
+                        <Trash2 className="h-6 w-6 text-white" />
                       </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg sm:text-xl font-bold mb-1 leading-tight">🗑️ Eliminación Permanente</h3>
+                      <div>
+                        <h3 className="text-xl font-bold text-white mb-0">Eliminación Permanente</h3>
                       </div>
                     </div>
                     <button
@@ -6755,91 +6754,82 @@ ESTILO DE VIDA:
                         setShowDeleteDialog(false);
                         setSelectedDiet(null);
                       }}
-                      className="w-8 h-8 sm:w-10 sm:h-10 bg-white/10 backdrop-blur hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 ml-2"
+                      className="w-10 h-10 bg-white/20 backdrop-blur hover:bg-white/30 rounded-xl flex items-center justify-center transition-all duration-200 shadow-md"
                     >
-                      <X className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                      <X className="w-5 h-5 text-white" />
                     </button>
                   </div>
-
-
                 </div>
               </div>
 
               {selectedDiet && (
-                <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-gray-50 min-h-0" style={{
+                <div className="flex-1 overflow-y-auto p-4 sm:p-5 bg-gray-50 min-h-0" style={{
                   WebkitOverflowScrolling: 'touch',
                   overscrollBehavior: 'contain'
                 }}>
-                  <div className="space-y-4 sm:space-y-6 max-w-4xl mx-auto">
-                    {/* Información de la dieta a eliminar con diseño atractivo */}
-                    <div className="bg-white rounded-xl p-4 sm:p-6 border border-red-200 shadow-sm">
-                      <div className="flex items-start gap-3 sm:gap-4 mb-4">
-                        <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-red-500 to-pink-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                          <ChefHat className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="font-bold text-gray-900 text-lg sm:text-xl mb-1 leading-tight">{selectedDiet.nombre}</h4>
-                          <p className="text-red-600 text-sm font-medium mb-2">📋 Dieta seleccionada para eliminación</p>
-                          <p className="text-gray-600 text-sm leading-relaxed line-clamp-3">{selectedDiet.descripcion}</p>
-                        </div>
-                      </div>
-
-                      {/* Métricas de la dieta */}
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4 mb-4">
-                        <div className="bg-red-50 rounded-lg p-3 text-center border border-red-100">
-                          <div className="text-lg sm:text-xl font-bold text-red-600">{selectedDiet.objetivoCaloriasdiarias}</div>
-                          <div className="text-red-500 text-xs font-medium">cal/día objetivo</div>
-                        </div>
-                        <div className="bg-orange-50 rounded-lg p-3 text-center border border-orange-100">
-                          <div className="text-lg sm:text-xl font-bold text-orange-600">
-                            {selectedDiet.comidas ? 
-                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
-                               JSON.parse(selectedDiet.comidas || '[]').length) : 0}
-                          </div>
-                          <div className="text-orange-500 text-xs font-medium">comidas programadas</div>
-                        </div>
-                        <div className="bg-purple-50 rounded-lg p-3 text-center border border-purple-100 col-span-2 sm:col-span-1">
-                          <div className="text-lg sm:text-xl font-bold text-purple-600">
-                            {new Set(
-                              selectedDiet.comidas ?
-                                (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas :
-                                 JSON.parse(selectedDiet.comidas || '[]')).map((c: any) => c.dia) : []
-                            ).size}
-                          </div>
-                          <div className="text-purple-500 text-xs font-medium">días programados</div>
-                        </div>
-                      </div>
-
-                      {/* Información adicional */}
-                      <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-                        <div className="text-sm text-gray-700 space-y-1">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">ID de la dieta:</span>
-                            <span className="text-gray-600">#{selectedDiet.id}</span>
-                          </div>
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">Fecha de creación:</span>
-                            <span className="text-gray-600">
-                              {new Date(selectedDiet.createdAt).toLocaleDateString('es-ES', {
-                                day: 'numeric',
-                                month: 'short',
-                                year: 'numeric'
-                              })}
-                            </span>
-                          </div>
+                  <div className="space-y-4 max-w-md mx-auto">
+                    {/* Alerta principal de eliminación */}
+                    <div className="bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg">
+                      <div className="flex items-start">
+                        <AlertTriangle className="h-5 w-5 text-red-500 mt-0.5 mr-3 flex-shrink-0" />
+                        <div>
+                          <h4 className="text-red-800 font-semibold text-sm mb-1">Acción Irreversible</h4>
+                          <p className="text-red-700 text-sm leading-relaxed">
+                            Esta dieta será eliminada permanentemente del sistema y no se puede recuperar.
+                          </p>
                         </div>
                       </div>
                     </div>
 
+                    {/* Información de la dieta */}
+                    <div className="bg-white rounded-lg p-4 border shadow-sm">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
+                          <ChefHat className="h-5 w-5 text-red-600" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-semibold text-gray-900 truncate">{selectedDiet.nombre}</h4>
+                          <p className="text-gray-500 text-sm">Plan nutricional</p>
+                        </div>
+                      </div>
 
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Calorías objetivo:</span>
+                          <span className="font-medium">{selectedDiet.objetivoCaloriasdiarias} cal/día</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Comidas programadas:</span>
+                          <span className="font-medium">
+                            {selectedDiet.comidas ? 
+                              (Array.isArray(selectedDiet.comidas) ? selectedDiet.comidas.length :
+                               JSON.parse(selectedDiet.comidas || '[]').length) : 0}
+                          </span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-gray-600">Duración:</span>
+                          <span className="font-medium">{selectedDiet.duracionDias || 7} días</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Alerta de confirmación */}
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                      <div className="flex items-center">
+                        <Shield className="h-4 w-4 text-yellow-600 mr-2 flex-shrink-0" />
+                        <p className="text-yellow-800 text-sm font-medium">
+                          Confirma que deseas eliminar esta dieta permanentemente
+                        </p>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
 
-              {/* Footer con botones de acción profesionales */}
-              <div className="bg-white border-t border-gray-200 p-4 sm:p-6 flex-shrink-0 shadow-lg">
-                <div className="max-w-4xl mx-auto">
-                  <div className="flex flex-col sm:flex-row gap-3">
+              {/* Footer con botones modernos y profesionales */}
+              <div className="bg-white border-t border-gray-200 p-4 flex-shrink-0">
+                <div className="max-w-md mx-auto space-y-3">
+                  <div className="flex gap-3">
                     {/* Botón Cancelar */}
                     <button
                       type="button"
@@ -6847,10 +6837,10 @@ ESTILO DE VIDA:
                         setShowDeleteDialog(false);
                         setSelectedDiet(null);
                       }}
-                      className="flex-1 py-3 sm:py-4 px-4 sm:px-6 border-2 border-gray-300 text-gray-700 rounded-lg sm:rounded-xl font-medium hover:bg-gray-50 hover:border-gray-400 transition-all duration-200 flex items-center justify-center gap-2 min-h-[48px] touch-manipulation"
+                      className="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-all duration-200 flex items-center justify-center gap-2"
                     >
-                      <X className="h-4 w-4 sm:h-5 sm:w-5" />
-                      <span className="text-sm sm:text-base">Cancelar Operación</span>
+                      <X className="h-4 w-4" />
+                      <span>Cancelar</span>
                     </button>
 
                     {/* Botón Eliminar */}
@@ -6862,27 +6852,20 @@ ESTILO DE VIDA:
                         }
                       }}
                       disabled={deleteDietMutation.isPending}
-                      className="flex-1 py-3 sm:py-4 px-4 sm:px-6 bg-gradient-to-r from-red-500 to-pink-600 hover:from-red-600 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg sm:rounded-xl font-medium transition-all duration-200 flex items-center justify-center gap-2 min-h-[48px] shadow-lg hover:shadow-xl touch-manipulation"
+                      className="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2"
                     >
                       {deleteDietMutation.isPending ? (
                         <>
-                          <div className="animate-spin w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full"></div>
-                          <span className="text-sm sm:text-base">Eliminando...</span>
+                          <div className="animate-spin w-4 h-4 border-2 border-white border-t-transparent rounded-full"></div>
+                          <span>Eliminando...</span>
                         </>
                       ) : (
                         <>
-                          <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
-                          <span className="text-sm sm:text-base">Eliminar Definitivamente</span>
+                          <Trash2 className="h-4 w-4" />
+                          <span>Eliminar</span>
                         </>
                       )}
                     </button>
-                  </div>
-
-                  {/* Nota final de seguridad */}
-                  <div className="mt-3 text-center">
-                    <p className="text-xs text-gray-500">
-                      🔐 Esta acción requiere confirmación doble por seguridad del sistema
-                    </p>
                   </div>
                 </div>
               </div>
