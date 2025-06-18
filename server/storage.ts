@@ -2684,6 +2684,7 @@ export class DatabaseStorage implements IStorage {
   }
   async getMensajes(conversacionId: string, limite?: number, offset?: number): Promise<Mensaje[]> { return []; }
   async getMensajesNoLeidos(usuarioId: number): Promise<Mensaje[]> { return []; }
+  async getMensajesNoLeidosCount(usuarioId: number): Promise<number> { return 0; }
   async createMensaje(mensaje: InsertMensaje): Promise<Mensaje> { return {} as Mensaje; }
   async marcarMensajeComoLeido(mensajeId: number): Promise<void> {}
   async marcarTodosMensajesComoLeidos(conversacionId: string, usuarioId: number): Promise<void> {}

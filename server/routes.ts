@@ -1441,8 +1441,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "No autorizado" });
       }
 
-      const count = await storage.getMensajesNoLeidosCount(userId);
-      res.json({ count });
+      // Chat system disabled for users - return 0 count
+      res.json({ count: 0 });
     } catch (error) {
       console.error("Error obteniendo conteo de mensajes no leídos:", error);
       res.status(500).json({ message: "Error al obtener conteo" });
