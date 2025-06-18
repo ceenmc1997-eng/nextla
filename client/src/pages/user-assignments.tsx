@@ -629,23 +629,91 @@ export default function UserAssignments() {
                 </div>
               </div>
 
-              {/* Today's Goal Section */}
-              <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-4 text-white">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 bg-yellow-500 rounded-xl flex items-center justify-center">
-                      <PlayCircle className="w-5 h-5 text-gray-900" />
+              {/* Today's Goal Section - Dynamic based on actual assignments */}
+              {(() => {
+                const today = new Date();
+                const todayAssignment = getDayAssignment(today);
+                const hasAnyAssignment = todayAssignment.hasRoutine || todayAssignment.hasDiet;
+
+                if (!hasAnyAssignment) {
+                  return (
+                    <div className="bg-gradient-to-r from-gray-700 to-gray-600 rounded-2xl p-4 text-white">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gray-500 rounded-xl flex items-center justify-center">
+                            <Calendar className="w-5 h-5 text-gray-300" />
+                          </div>
+                          <div>
+                            <div className="font-bold text-sm">Hoy</div>
+                            <div className="text-xs text-gray-300">No hay asignaciones</div>
+                          </div>
+                        </div>
+                        <div className="bg-white bg-opacity-10 rounded-lg px-3 py-1">
+                          <span className="text-xs font-medium text-gray-400">Descanso</span>
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <div className="font-bold text-sm">Hoy</div>
-                      <div className="text-xs text-gray-300">45 min workout</div>
+                  );
+                }
+
+                const primaryAssignment = todayAssignment.hasRoutine ? 'routine' : 'diet';
+                const primaryData = todayAssignment.hasRoutine ? todayAssignment.routineData : todayAssignment.dietData;
+                
+                return (
+                  <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-4 text-white">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                          todayAssignment.hasRoutine && todayAssignment.hasDiet 
+                            ? 'bg-gradient-to-br from-purple-500 to-pink-500' 
+                            : todayAssignment.hasRoutine 
+                              ? 'bg-blue-500' 
+                              : 'bg-emerald-500'
+                        }`}>
+                          {todayAssignment.hasRoutine && todayAssignment.hasDiet ? (
+                            <Target className="w-5 h-5 text-white" />
+                          ) : todayAssignment.hasRoutine ? (
+                            <Dumbbell className="w-5 h-5 text-white" />
+                          ) : (
+                            <Apple className="w-5 h-5 text-white" />
+                          )}
+                        </div>
+                        <div>
+                          <div className="font-bold text-sm">Hoy</div>
+                          <div className="text-xs text-gray-300">
+                            {todayAssignment.hasRoutine && todayAssignment.hasDiet 
+                              ? 'Rutina + Dieta programada'
+                              : todayAssignment.hasRoutine 
+                                ? `${primaryData?.nombre || 'Rutina programada'}`
+                                : `${primaryData?.dieta?.nombre || 'Plan nutricional'}`
+                            }
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleDayClick(todayAssignment)}
+                        className="bg-white bg-opacity-20 rounded-lg px-3 py-1 hover:bg-opacity-30 transition-all duration-200"
+                      >
+                        <span className="text-xs font-medium">Comenzar</span>
+                      </button>
                     </div>
+                    
+                    {/* Indicadores adicionales si tiene ambas asignaciones */}
+                    {todayAssignment.hasRoutine && todayAssignment.hasDiet && (
+                      <div className="flex gap-2 mt-3 pt-3 border-t border-white/10">
+                        <div className="flex items-center gap-1.5 text-xs">
+                          <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                          <span className="text-gray-300">Rutina</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-xs">
+                          <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
+                          <span className="text-gray-300">Dieta</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div className="bg-white bg-opacity-20 rounded-lg px-3 py-1">
-                    <span className="text-xs font-medium">Comenzar</span>
-                  </div>
-                </div>
-              </div>
+                );
+              })()}
 
               {/* Your Goal Section */}
               <div className="mt-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-4">
