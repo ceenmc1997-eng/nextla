@@ -417,11 +417,129 @@ export default function Dashboard() {
           </div>
         </section>
 
-        
+        {/* Estadísticas Avanzadas */}
+        <section className="px-4 py-4">
+          <h3 className="text-lg font-bold text-slate-800 mb-4">Métricas Avanzadas</h3>
+          
+          <div className="grid grid-cols-2 gap-4">
+            {/* Distribución - Rutinas vs Dietas */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <Clock className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <span className="text-sm font-medium text-blue-600">Distribución</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-600">Rutinas vs Dietas</p>
+                  <div className="flex items-center gap-2">
+                    <div className="flex-1 bg-slate-200 rounded-full h-2">
+                      <div 
+                        className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all duration-500"
+                        style={{ 
+                          width: `${metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 
+                            ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas || 1)) * 100 
+                            : 50}%` 
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-slate-500">{metricas.rutinasActivas}R / {metricas.dietasActivas}D</p>
+                </div>
+              </CardContent>
+            </Card>
 
-        
+            {/* Eficiencia - Tasa de Asignación */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
+                    <Star className="w-4 h-4 text-yellow-600" />
+                  </div>
+                  <span className="text-sm font-medium text-yellow-600">Eficiencia</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-600">Tasa de Asignación</p>
+                  <p className="text-2xl font-bold text-slate-900">
+                    {metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 ? '100%' : '0%'}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'planes asignados' : 'sin planes activos'}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
 
-        
+            {/* Actividad - Clientes Activos */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                    <Zap className="w-4 h-4 text-green-600" />
+                  </div>
+                  <span className="text-sm font-medium text-green-600">Actividad</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-600">Registro Completo</p>
+                  <p className="text-2xl font-bold text-slate-900">
+                    {metricas.registrosProgreso > 0 ? '100%' : '0%'}
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    {metricas.registrosProgreso > 0 ? 'con seguimiento activo' : 'sin registros'}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Actividad - Asignaciones Activas */}
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                    <Activity className="w-4 h-4 text-red-600" />
+                  </div>
+                  <span className="text-sm font-medium text-red-600">Actividad</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-600">Asignaciones Activas</p>
+                  <p className="text-2xl font-bold text-slate-900">{metricas.rutinasActivas + metricas.dietasActivas}</p>
+                  <p className="text-xs text-slate-500">planes activos totales</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Estadísticas de Progreso Rápido */}
+          {metricas.registrosProgreso > 0 && (
+            <div className="mt-6">
+              <h4 className="text-md font-semibold text-slate-800 mb-3">Accesos Rápidos</h4>
+              <div className="grid grid-cols-2 gap-4">
+                {/* Progreso Personal */}
+                <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 border-0 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer" onClick={() => setLocation("/user/progress")}>
+                  <CardContent className="p-4 text-center">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                      <BarChart3 className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-800">Mi Progreso</p>
+                    <p className="text-xs text-slate-600 mt-1">{metricas.registrosProgreso} registros</p>
+                  </CardContent>
+                </Card>
+
+                {/* Nutrición */}
+                <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-0 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer" onClick={() => setLocation("/user/nutrition")}>
+                  <CardContent className="p-4 text-center">
+                    <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
+                      <Apple className="w-6 h-6 text-white" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-800">Nutrición</p>
+                    <p className="text-xs text-slate-600 mt-1">{metricas.dietasActivas} plan{metricas.dietasActivas !== 1 ? 'es' : ''} activo{metricas.dietasActivas !== 1 ? 's' : ''}</p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          )}
+        </section>
 
         {/* Call to action si no tiene registros */}
         {metricas.registrosProgreso === 0 && (
