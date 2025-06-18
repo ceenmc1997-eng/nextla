@@ -995,7 +995,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/usuarios", requireTrainer, async (req, res) => {
     try {
       const usuarios = await storage.getUsuarios();
-      res.json(usuarios);
+      
+      // Enriquecer con información de última conexión
+      const usuariosConConexion = usuarios.map(usuario => ({
+        ...usuario,
+        ultimaConexion: userStatus.get(usuario.id)?.lastSeen || usuario.createdAt
+      }));
+      
+      res.json(usuariosConConexion);
     } catch (error) {
       res.status(500).json({ message: "Error al obtener usuarios" });
     }

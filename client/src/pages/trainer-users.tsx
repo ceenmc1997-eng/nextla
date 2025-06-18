@@ -191,20 +191,28 @@ export default function TrainerUsersPage() {
       return null;
     })() : null;
 
-    // Contar ejercicios únicos de todas las rutinas activas
-    const uniqueExercises = new Set();
-    userRoutines.forEach((routine: any) => {
-      if (routine.rutina?.ejercicios) {
-        routine.rutina.ejercicios.forEach((exercise: any) => {
-          uniqueExercises.add(exercise.ejercicioId);
-        });
+    // Obtener usuario para calcular última conexión
+    const usuario = usuarios.find((u: any) => u.id === usuarioId);
+    const lastConnection = usuario?.ultimaConexion ? (() => {
+      const lastConnectionDate = new Date(usuario.ultimaConexion);
+      const now = new Date();
+      const diffInHours = Math.floor((now.getTime() - lastConnectionDate.getTime()) / (1000 * 60 * 60));
+      
+      if (diffInHours < 1) {
+        const diffInMinutes = Math.floor((now.getTime() - lastConnectionDate.getTime()) / (1000 * 60));
+        return diffInMinutes < 1 ? 'Ahora' : `${diffInMinutes}m`;
+      } else if (diffInHours < 24) {
+        return `${diffInHours}h`;
+      } else {
+        const diffInDays = Math.floor(diffInHours / 24);
+        return `${diffInDays}d`;
       }
-    });
+    })() : 'Nunca';
 
     return {
       activeRoutines: userRoutines.length,
       activeDiets: userDiets.length,
-      uniqueExercises: uniqueExercises.size,
+      lastConnection,
       routineTimeLeft,
       dietTimeLeft
     };
@@ -513,7 +521,7 @@ interface UserCardProps {
   stats?: {
     activeRoutines: number;
     activeDiets: number;
-    uniqueExercises: number;
+    lastConnection: string;
     routineTimeLeft: string | null;
     dietTimeLeft: string | null;
   };
@@ -625,33 +633,37 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0, stats 
               {/* Estadísticas en tiempo real */}
               {stats && (
                 <div className="mt-3 pt-3 border-t border-gray-100">
-                  <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div className="text-center">
+                  <div className="grid grid-cols-3 gap-3 text-xs">
+                    <div className="text-center px-2 py-1 bg-blue-50 rounded-lg border border-blue-200">
                       <div className="flex items-center justify-center mb-1">
                         <Dumbbell className="w-3 h-3 text-blue-500" />
                       </div>
                       <div className="font-semibold text-blue-600">{stats.activeRoutines}</div>
-                      <div className="text-gray-500">Rutinas</div>
+                      <div className="text-gray-500 text-xs">Rutinas</div>
                       {stats.routineTimeLeft && (
                         <div className="text-xs text-orange-600 font-medium">{stats.routineTimeLeft}</div>
                       )}
                     </div>
-                    <div className="text-center">
+                    
+                    <div className="text-center px-2 py-1 bg-green-50 rounded-lg border border-green-200">
                       <div className="flex items-center justify-center mb-1">
                         <Apple className="w-3 h-3 text-green-500" />
                       </div>
                       <div className="font-semibold text-green-600">{stats.activeDiets}</div>
-                      <div className="text-gray-500">Dietas</div>
+                      <div className="text-gray-500 text-xs">Dietas</div>
                       {stats.dietTimeLeft && (
                         <div className="text-xs text-orange-600 font-medium">{stats.dietTimeLeft}</div>
                       )}
                     </div>
-                    <div className="text-center">
+                    
+                    <div className="text-center px-2 py-1 bg-purple-50 rounded-lg border border-purple-200">
                       <div className="flex items-center justify-center mb-1">
-                        <Activity className="w-3 h-3 text-purple-500" />
+                        <Clock className="w-3 h-3 text-purple-500" />
                       </div>
-                      <div className="font-semibold text-purple-600">{stats.uniqueExercises}</div>
-                      <div className="text-gray-500">Ejercicios</div>
+                      <div className="font-semibold text-purple-600 text-xs">
+                        {stats.lastConnection || 'Nunca'}
+                      </div>
+                      <div className="text-gray-500 text-xs">Última conexión</div>
                     </div>
                   </div>
                 </div>
