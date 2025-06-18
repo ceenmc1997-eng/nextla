@@ -48,12 +48,14 @@ import {
   CheckCircle,
   Check,
   BarChart,
+  Eye,
   X,
   MoreVertical,
   ChevronUp,
   ChevronDown,
   GripVertical,
-  Eye
+  Settings,
+  BarChart3
 } from "lucide-react";
 
 // Esquemas de validación
@@ -1218,30 +1220,672 @@ export default function TrainerRoutines() {
   const [routineSearchTerm, setRoutineSearchTerm] = useState("");
   const [exerciseFilterBy, setExerciseFilterBy] = useState<'all' | 'strength' | 'cardio' | 'flexibility'>('all');
   const [routineFilterBy, setRoutineFilterBy] = useState<'all' | 'fuerza' | 'cardio' | 'hipertrofia'>('all');
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 bg-gradient-to-r from-green-400 to-green-500 rounded-full"></div>
-                    <span className="text-gray-600 font-medium">Con ejercicios</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 bg-gray-300 rounded-full"></div>
-                    <span className="text-gray-600 font-medium">Descanso</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <div className="w-3 h-3 bg-gradient-to-r from-purple-400 to-purple-500 rounded-full"></div>
-                    <span className="text-gray-600 font-medium">Seleccionado</span>
-                  </div>
-                </div>
+
+  // Queries para datos
+  const { data: ejercicios = [], isLoading: isLoadingEjercicios } = useQuery({
+    queryKey: ['/api/ejercicios'],
+    queryFn: () => fetch('/api/ejercicios').then(res => res.json())
+  });
+
+  const { data: rutinas = [], isLoading: isLoadingRutinas } = useQuery({
+    queryKey: ['/api/rutinas'],
+    queryFn: () => fetch('/api/rutinas').then(res => res.json())
+  });
+
+  const { data: usuarios = [] } = useQuery({
+    queryKey: ['/api/usuarios'],
+    queryFn: () => fetch('/api/usuarios').then(res => res.json())
+  });
+
+  const { data: asignaciones = [] } = useQuery({
+    queryKey: ['/api/rutinas/asignaciones'],
+    queryFn: () => fetch('/api/rutinas/asignaciones').then(res => res.json())
+  });
+
+  // Mutations
+  const createEjercicioMutation = useMutation({
+    mutationFn: async (data: EjercicioForm) => {
+      const formData = new FormData();
+      
+      // Agregar datos del ejercicio
+      formData.append('nombre', data.nombre);
+      formData.append('descripcion', data.descripcion || '');
+      formData.append('categoria', data.categoria);
+      formData.append('tipoEjercicio', data.tipoEjercicio);
+      formData.append('instrucciones', data.instrucciones || '');
+      formData.append('nivelDificultad', data.nivelDificultad);
+      
+      // Agregar archivo multimedia si existe
+      if (data.mediaFile) {
+        formData.append('mediaFile', data.mediaFile);
+        if (data.mediaType) {
+          formData.append('mediaType', data.mediaType);
+        }
+        if (data.videoDuration) {
+          formData.append('videoDuration', data.videoDuration.toString());
+        }
+      }
+      
+      const response = await fetch('/api/ejercicios', {
+        method: 'POST',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error al crear ejercicio');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/ejercicios'] });
+      setShowExerciseDialog(false);
+      toast({
+        title: "Ejercicio creado",
+        description: "El ejercicio ha sido creado exitosamente"
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const updateEjercicioMutation = useMutation({
+    mutationFn: async (data: EjercicioForm & { id: number }) => {
+      const formData = new FormData();
+      
+      formData.append('nombre', data.nombre);
+      formData.append('descripcion', data.descripcion || '');
+      formData.append('categoria', data.categoria);
+      formData.append('tipoEjercicio', data.tipoEjercicio);
+      formData.append('instrucciones', data.instrucciones || '');
+      formData.append('nivelDificultad', data.nivelDificultad);
+      
+      if (data.mediaFile) {
+        formData.append('mediaFile', data.mediaFile);
+        if (data.mediaType) {
+          formData.append('mediaType', data.mediaType);
+        }
+        if (data.videoDuration) {
+          formData.append('videoDuration', data.videoDuration.toString());
+        }
+      }
+      
+      const response = await fetch(`/api/ejercicios/${data.id}`, {
+        method: 'PUT',
+        body: formData
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Error al actualizar ejercicio');
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/ejercicios'] });
+      setShowExerciseDialog(false);
+      setSelectedExercise(null);
+      toast({
+        title: "Ejercicio actualizado",
+        description: "El ejercicio ha sido actualizado exitosamente"
+      });
+    }
+  });
+
+  const deleteEjercicioMutation = useMutation({
+    mutationFn: (id: number) => fetch(`/api/ejercicios/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/ejercicios'] });
+      toast({
+        title: "Ejercicio eliminado",
+        description: "El ejercicio ha sido eliminado correctamente"
+      });
+    }
+  });
+
+  const createRutinaMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await fetch('/api/rutinas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Error al crear rutina');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rutinas'] });
+      setShowCreateDialog(false);
+      toast({
+        title: "Rutina creada",
+        description: "La rutina ha sido creada exitosamente"
+      });
+    }
+  });
+
+  const updateRutinaMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await fetch(`/api/rutinas/${data.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!response.ok) throw new Error('Error al actualizar rutina');
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rutinas'] });
+      setShowEditDialog(false);
+      setSelectedRoutine(null);
+      toast({
+        title: "Rutina actualizada",
+        description: "La rutina ha sido actualizada exitosamente"
+      });
+    }
+  });
+
+  const deleteRutinaMutation = useMutation({
+    mutationFn: (id: number) => fetch(`/api/rutinas/${id}`, { method: 'DELETE' }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/rutinas'] });
+      toast({
+        title: "Rutina eliminada",
+        description: "La rutina ha sido eliminada correctamente"
+      });
+    }
+  });
+
+  // Funciones de utilidad
+  const handleEditExercise = (ejercicio: Exercise) => {
+    setSelectedExercise(ejercicio);
+    setShowExerciseDialog(true);
+  };
+
+  const handleViewExercise = (ejercicio: Exercise) => {
+    setSelectedExercise(ejercicio);
+    setShowViewExerciseDialog(true);
+  };
+
+  const handleViewRoutine = (rutina: Routine) => {
+    setSelectedRoutine(rutina);
+    setShowDetailsDialog(true);
+  };
+
+  // Filtrar datos
+  const filteredRutinas = (rutinas as Routine[]).filter((rutina: Routine) => {
+    const matchesSearch = rutina.nombre.toLowerCase().includes(routineSearchTerm.toLowerCase()) ||
+                         rutina.descripcion?.toLowerCase().includes(routineSearchTerm.toLowerCase());
+    
+    const matchesFilter = routineFilterBy === 'all' || rutina.objetivo === routineFilterBy;
+    
+    return matchesSearch && matchesFilter;
+  });
+
+  const filteredEjercicios = (ejercicios as Exercise[]).filter((ejercicio: Exercise) => {
+    const matchesSearch = ejercicio.nombre.toLowerCase().includes(exerciseSearchTerm.toLowerCase()) ||
+                         ejercicio.descripcion?.toLowerCase().includes(exerciseSearchTerm.toLowerCase());
+    
+    const matchesFilter = exerciseFilterBy === 'all' || 
+                         (exerciseFilterBy === 'strength' && ejercicio.tipoEjercicio === 'fuerza') ||
+                         (exerciseFilterBy === 'cardio' && ejercicio.tipoEjercicio === 'cardio') ||
+                         (exerciseFilterBy === 'flexibility' && ejercicio.tipoEjercicio === 'flexibilidad');
+    
+    return matchesSearch && matchesFilter;
+  });
+
+  return (
+    <div className="flex flex-col h-full w-full bg-gradient-to-br from-gray-50 to-blue-50 overflow-hidden">
+      {/* Header */}
+      <div className="bg-gradient-to-br from-green-600 via-blue-700 to-teal-800 p-2 text-white relative overflow-hidden flex-shrink-0">
+        <div className="absolute inset-0">
+          <div className="absolute top-0 right-0 w-16 h-16 sm:w-32 sm:h-32 bg-gradient-to-br from-white/15 to-transparent rounded-full blur-2xl sm:blur-3xl transform translate-x-4 sm:translate-x-8 -translate-y-4 sm:-translate-y-8"></div>
+          <div className="absolute bottom-0 left-0 w-12 h-12 sm:w-24 sm:h-24 bg-gradient-to-tr from-cyan-400/20 to-transparent rounded-full blur-xl sm:blur-2xl transform -translate-x-2 sm:-translate-x-4 translate-y-2 sm:translate-y-4"></div>
+        </div>
+
+        <div className="relative z-10">
+          <div className="flex items-start justify-between mb-2 sm:mb-4">
+            <div className="flex items-start gap-2 sm:gap-4 flex-1 min-w-0">
+              <div className="w-8 h-8 sm:w-12 sm:h-12 bg-gradient-to-br from-white/25 to-white/10 backdrop-blur-sm rounded-lg sm:rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg border border-white/20">
+                <Dumbbell className="h-4 w-4 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h1 className="text-base sm:text-xl font-bold mb-1 sm:mb-2 leading-tight text-white">
+                  Gestión de Rutinas
+                </h1>
+                <p className="text-white/80 text-xs sm:text-sm leading-tight">
+                  Crear, editar y asignar rutinas de entrenamiento personalizadas
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Navegación por pestañas */}
+          <div className="flex bg-white/10 rounded-lg p-1 backdrop-blur-sm border border-white/20">
+            <button
+              onClick={() => setCurrentTab("exercises")}
+              className={`flex-1 px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 ${
+                currentTab === "exercises"
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-white/80 hover:text-white hover:bg-white/10"
+              }`}
+            >
+              💪 Ejercicios
+            </button>
+            <button
+              onClick={() => setCurrentTab("routines")}
+              className={`flex-1 px-3 py-2 text-xs sm:text-sm font-medium rounded-md transition-all duration-200 ${
+                currentTab === "routines"
+                  ? "bg-white text-gray-900 shadow-sm"
+                  : "text-white/80 hover:text-white hover:bg-white/10"
+              }`}
+            >
+              📋 Rutinas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Contenido principal */}
+      <main className="flex-1 overflow-hidden">
+        {currentTab === "exercises" && (
+          <div className="h-full p-4 space-y-4">
+            {/* Header de ejercicios con búsqueda */}
+            <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+              <div className="flex-1">
+                <input
+                  type="text"
+                  placeholder="Buscar ejercicios..."
+                  value={exerciseSearchTerm}
+                  onChange={(e) => setExerciseSearchTerm(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+              <div className="flex gap-2">
+                <select
+                  value={exerciseFilterBy}
+                  onChange={(e) => setExerciseFilterBy(e.target.value as any)}
+                  className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                >
+                  <option value="all">Todos los tipos</option>
+                  <option value="strength">Fuerza</option>
+                  <option value="cardio">Cardio</option>
+                  <option value="flexibility">Flexibilidad</option>
+                </select>
+                <Button
+                  onClick={() => setShowExerciseDialog(true)}
+                  className="bg-gradient-to-r from-purple-600 to-teal-600 hover:from-purple-700 hover:to-teal-700"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Crear Ejercicio
+                </Button>
               </div>
             </div>
 
-            <div className="p-3 sm:p-4">
-              {/* Headers de días de la semana */}
-              <div className="grid grid-cols-7 gap-2 mb-3 bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-2">
-                {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((dayName, index) => (
-                  <div key={dayName} className={`text-center py-2 text-xs sm:text-sm font-semibold ${
-                    index >= 5 ? 'text-orange-600' : 'text-gray-700'
-                  }`}>
-                    {dayName}
+            {/* Lista de ejercicios */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[calc(100vh-200px)] overflow-y-auto">
+              {isLoadingEjercicios ? (
+                Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="bg-white rounded-lg border border-gray-200 p-4 animate-pulse">
+                    <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                    <div className="h-3 bg-gray-200 rounded mb-2"></div>
+                    <div className="h-3 bg-gray-200 rounded w-2/3"></div>
+                  </div>
+                ))
+              ) : (
+                filteredEjercicios.map((ejercicio: Exercise, index: number) => (
+                  <div
+                    key={ejercicio.id}
+                    className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow"
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <h3 className="font-semibold text-gray-900 truncate">{ejercicio.nombre}</h3>
+                      <div className="flex gap-1">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleViewExercise(ejercicio)}
+                        >
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleEditExercise(ejercicio)}
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-2 line-clamp-2">
+                      {ejercicio.descripcion}
+                    </p>
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-full">
+                        {ejercicio.categoria}
+                      </span>
+                      <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full">
+                        {ejercicio.nivelDificultad}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+
+        {currentTab === "routines" && (
+          <div className="h-full p-4 space-y-4">
+            {/* Header de rutinas con búsqueda */}
+            <div className="flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+              <div className="flex-1">
+                <input
+                  type="text"
+                  placeholder="Buscar rutinas..."
+                  value={routineSearchTerm}
+                  onChange={(e) => setRoutineSearchTerm(e.target.value)}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+              <div className="flex gap-2">
+                <select
+                  value={routineFilterBy}
+                  onChange={(e) => setRoutineFilterBy(e.target.value as any)}
+                  className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500"
+                >
+                  <option value="all">Todos los objetivos</option>
+                  <option value="fuerza">Fuerza</option>
+                  <option value="cardio">Cardio</option>
+                  <option value="hipertrofia">Hipertrofia</option>
+                </select>
+                <Button
+                  onClick={() => setShowCreateDialog(true)}
+                  className="bg-gradient-to-r from-purple-600 to-teal-600 hover:from-purple-700 hover:to-teal-700"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Crear Rutina
+                </Button>
+              </div>
+            </div>
+
+            {/* Lista de rutinas */}
+            <div className="space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto">
+              {isLoadingRutinas ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="bg-white rounded-lg border border-gray-200 p-6 animate-pulse">
+                    <div className="h-6 bg-gray-200 rounded mb-4"></div>
+                    <div className="grid grid-cols-4 gap-4 mb-4">
+                      <div className="h-12 bg-gray-200 rounded"></div>
+                      <div className="h-12 bg-gray-200 rounded"></div>
+                      <div className="h-12 bg-gray-200 rounded"></div>
+                      <div className="h-12 bg-gray-200 rounded"></div>
+                    </div>
+                    <div className="h-10 bg-gray-200 rounded"></div>
+                  </div>
+                ))
+              ) : (
+                filteredRutinas.map((rutina: Routine) => (
+                  <div
+                    key={rutina.id}
+                    className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-lg transition-all duration-300"
+                  >
+                    {/* Header de la rutina */}
+                    <div className="bg-gradient-to-r from-purple-600 to-teal-600 text-white p-4 rounded-lg mb-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <h3 className="text-lg font-bold mb-1">{rutina.nombre}</h3>
+                          <p className="text-purple-100 text-sm line-clamp-2">
+                            {rutina.descripcion}
+                          </p>
+                        </div>
+                        <Badge className="bg-white/20 text-white border-white/30">
+                          {rutina.objetivo}
+                        </Badge>
+                      </div>
+                    </div>
+
+                    {/* Estadísticas en grid */}
+                    <div className="grid grid-cols-4 gap-4 mb-4">
+                      <div className="text-center p-3 bg-purple-50 rounded-lg border border-purple-200">
+                        <div className="text-xl font-bold text-purple-600">{rutina.duracionDias}</div>
+                        <div className="text-purple-500 text-xs font-medium">días total</div>
+                      </div>
+                      <div className="text-center p-3 bg-green-50 rounded-lg border border-green-200">
+                        <div className="text-xl font-bold text-green-600">{rutina.ejercicios?.length || 0}</div>
+                        <div className="text-green-500 text-xs font-medium">ejercicios</div>
+                      </div>
+                      <div className="text-center p-3 bg-blue-50 rounded-lg border border-blue-200">
+                        <div className="text-xl font-bold text-blue-600">{rutina.diasPorSemana}</div>
+                        <div className="text-blue-500 text-xs font-medium">días base</div>
+                      </div>
+                      <div className="text-center p-3 bg-orange-50 rounded-lg border border-orange-200">
+                        <div className="text-xl font-bold text-orange-600">{rutina.tiempoEstimado}</div>
+                        <div className="text-orange-500 text-xs font-medium">min estimados</div>
+                      </div>
+                    </div>
+
+                    {/* Botones de acción */}
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleViewRoutine(rutina)}
+                        className="flex-1"
+                      >
+                        <Eye className="h-4 w-4 mr-2" />
+                        Ver Detalles
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedRoutine(rutina);
+                          setShowEditDialog(true);
+                        }}
+                      >
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedRoutine(rutina);
+                          setShowAssignDialog(true);
+                        }}
+                        className="bg-purple-50 text-purple-600 border-purple-200"
+                      >
+                        <Users className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedRoutineForDelete(rutina);
+                          setShowDeleteDialog(true);
+                        }}
+                        className="text-red-600 border-red-200 hover:bg-red-50"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* Dialog para ver detalles de rutina - Mismo diseño que el modal de dietas */}
+      <Dialog open={showDetailsDialog} onOpenChange={setShowDetailsDialog}>
+        <DialogContent className="w-full h-full max-w-none max-h-none p-0 gap-0 overflow-hidden border-0 rounded-none sm:max-w-7xl sm:max-h-[95vh] sm:border sm:rounded-lg" hideCloseButton={true}>
+          {selectedRoutine && (
+            <div className="flex flex-col h-full bg-white">
+              {/* Header móvil optimizado */}
+              <div className="bg-gradient-to-br from-purple-600 via-purple-500 to-teal-400 text-white relative overflow-hidden flex-shrink-0">
+                {/* Patrón de fondo decorativo */}
+                <div className="absolute inset-0 opacity-10">
+                  <div className="absolute top-2 left-2 w-20 h-20 sm:w-32 sm:h-32 bg-white rounded-full blur-3xl"></div>
+                  <div className="absolute bottom-4 right-4 w-16 h-16 sm:w-24 sm:h-24 bg-teal-200 rounded-full blur-2xl"></div>
+                  <div className="absolute top-1/2 left-1/3 w-12 h-12 sm:w-16 sm:h-16 bg-purple-200 rounded-full blur-xl"></div>
+                </div>
+
+                <div className="relative z-10 p-3 pt-10 sm:p-4 sm:pt-6">
+                  {/* Header con botón de cerrar prominente en móvil */}
+                  <div className="flex items-start justify-between mb-3">
+                    <div className="flex items-start gap-3 flex-1 min-w-0 pr-4">
+                      <div className="w-12 h-12 sm:w-16 sm:h-16 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center flex-shrink-0">
+                        <Dumbbell className="h-6 w-6 sm:h-8 sm:w-8 text-white" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <h2 className="text-base sm:text-xl font-bold mb-1 leading-tight truncate">
+                          {selectedRoutine.nombre}
+                        </h2>
+                        <p className="text-white/90 text-xs sm:text-sm leading-tight break-words pr-2 line-clamp-2">
+                          {selectedRoutine.descripcion && selectedRoutine.descripcion.length > 80 
+                            ? selectedRoutine.descripcion.substring(0, 80) + "..." 
+                            : selectedRoutine.descripcion
+                          }
+                        </p>
+                      </div>
+                    </div>
+                    {/* Botón de cerrar más grande y visible en móvil */}
+                    <button
+                      onClick={() => setShowDetailsDialog(false)}
+                      className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur hover:bg-white/30 rounded-full flex items-center justify-center transition-all duration-200 flex-shrink-0 shadow-lg"
+                    >
+                      <X className="w-6 h-6 sm:w-7 sm:h-7 text-white" />
+                    </button>
+                  </div>
+
+                  {/* Badges informativos móvil */}
+                  <div className="flex flex-wrap gap-1.5 mb-3">
+                    <div className="bg-white/20 backdrop-blur px-2 py-1 rounded-full text-xs font-medium border border-white/20">
+                      📅 {selectedRoutine.duracionDias || 7}d
+                    </div>
+                    <div className="bg-white/20 backdrop-blur px-2 py-1 rounded-full text-xs font-medium border border-white/20">
+                      {selectedRoutine.objetivo}
+                    </div>
+                    <div className="bg-white/20 backdrop-blur px-2 py-1 rounded-full text-xs font-medium border border-white/20">
+                      🏋️ {selectedRoutine.ejercicios?.length || 0} ejercicios
+                    </div>
+                  </div>
+
+                  {/* Métricas principales compactas */}
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                    <div className="bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                        <Target className="h-3 w-3 text-white" />
+                      </div>
+                      <div className="text-sm font-bold text-white">
+                        {selectedRoutine.duracionDias}
+                      </div>
+                      <div className="text-white/80 text-xs">Días</div>
+                    </div>
+
+                    <div className="bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                        <Activity className="h-3 w-3 text-white" />
+                      </div>
+                      <div className="text-sm font-bold text-white">
+                        {selectedRoutine.diasPorSemana}
+                      </div>
+                      <div className="text-white/80 text-xs">D/semana</div>
+                    </div>
+
+                    <div className="bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                        <Clock className="h-3 w-3 text-white" />
+                      </div>
+                      <div className="text-sm font-bold text-white">
+                        {selectedRoutine.tiempoEstimado}
+                      </div>
+                      <div className="text-white/80 text-xs">min</div>
+                    </div>
+
+                    {/* Métricas adicionales solo en desktop */}
+                    <div className="hidden sm:block bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                        <Dumbbell className="h-3 w-3 text-white" />
+                      </div>
+                      <div className="text-sm font-bold text-white">
+                        {selectedRoutine.ejercicios?.length || 0}
+                      </div>
+                      <div className="text-white/80 text-xs">Ejercicios</div>
+                    </div>
+
+                    <div className="hidden sm:block bg-white/15 backdrop-blur rounded-lg p-2 text-center border border-white/20">
+                      <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-1">
+                        <TrendingUp className="h-3 w-3 text-white" />
+                      </div>
+                      <div className="text-sm font-bold text-white">
+                        {selectedRoutine.nivelDificultad}
+                      </div>
+                      <div className="text-white/80 text-xs">Nivel</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Contenido principal adaptado para móvil */}
+              <div className="flex-1 overflow-hidden bg-gray-50">
+                <Tabs defaultValue="weekly" className="h-full flex flex-col">
+                  {/* Navegación de pestañas optimizada para móvil */}
+                  <div className="border-b bg-white px-4 py-3 flex-shrink-0">
+                    <TabsList className="grid w-full grid-cols-3 h-12">
+                      <TabsTrigger value="weekly" className="flex flex-col items-center gap-1 text-xs font-medium px-2">
+                        <Activity className="h-4 w-4" />
+                        <span>Semanal</span>
+                      </TabsTrigger>
+                      <TabsTrigger value="calendar" className="flex flex-col items-center gap-1 text-xs font-medium px-2">
+                        <Calendar className="h-4 w-4" />
+                        <span>Calendario</span>
+                      </TabsTrigger>
+                      <TabsTrigger value="detailed" className="flex flex-col items-center gap-1 text-xs font-medium px-2">
+                        <Eye className="h-4 w-4" />
+                        <span>Detallado</span>
+                      </TabsTrigger>
+                    </TabsList>
+                  </div>
+
+                  {/* Contenido de pestañas con scroll optimizado para móvil */}
+                  <div className="flex-1 overflow-y-auto" style={{
+                    WebkitOverflowScrolling: 'touch',
+                    overscrollBehavior: 'contain'
+                  }}>
+                    {/* Vista Semanal - Vista principal para móvil */}
+                    <TabsContent value="weekly" className="p-4 pb-6 mt-0 h-full">
+                      <RoutineWeeklyView selectedRoutine={selectedRoutine} />
+                    </TabsContent>
+
+                    {/* Vista Calendario */}
+                    <TabsContent value="calendar" className="p-4 pb-6 mt-0 h-full">
+                      <RoutineCalendarView selectedRoutine={selectedRoutine} />
+                    </TabsContent>
+
+                    {/* Vista Detallada */}
+                    <TabsContent value="detailed" className="p-4 pb-6 mt-0 h-full">
+                      <RoutineDetailedView selectedRoutine={selectedRoutine} />
+                    </TabsContent>
+                  </div>
+                </Tabs>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <TrainerBottomNavigation currentPath="/trainer/routines" />
+    </div>
+  );
+}
                   </div>
                 ))}
               </div>
