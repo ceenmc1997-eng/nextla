@@ -2228,6 +2228,46 @@ export default function TrainerNutrition() {
     }
   });
 
+  // Mutación para actualizar fechas de asignaciones
+  const updateAssignmentDatesMutation = useMutation({
+    mutationFn: async (data: { asignacionId: number; fechaInicio: string; fechaFin: string }) => {
+      const response = await fetch(`/api/dietas/asignaciones/${data.asignacionId}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          fechaInicio: data.fechaInicio,
+          fechaFin: data.fechaFin
+        })
+      });
+      
+      if (!response.ok) {
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
+      }
+      
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      
+      toast({ 
+        title: "Fechas actualizadas", 
+        description: "Las fechas de la asignación se han actualizado correctamente"
+      });
+      
+      setShowReassignModal(false);
+      setSelectedAssignment(null);
+    },
+    onError: () => {
+      toast({ 
+        title: "Error al actualizar fechas", 
+        variant: "destructive" 
+      });
+    }
+  });
+
   // Assignment handlers
   const handleAssignDiet = async (data: { usuarioId: number; dietaId: number; fechaInicio: string; fechaFin: string }) => {
     try {
@@ -3650,7 +3690,7 @@ export default function TrainerNutrition() {
         </div>
 
         {/* Contenido según tab activo */}
-        {activeTab === 'assign' ? (
+        {activeTab === 'assign' && (
           <UserAssignSection 
             usuarios={usuariosDisponibles}
             selectedUsers={selectedUsers}
@@ -3659,7 +3699,9 @@ export default function TrainerNutrition() {
             isProcessing={isProcessing}
             selectedDiet={selectedDiet}
           />
-        ) : (
+        )}
+        
+        {activeTab === 'manage' && (
           <UserManageSection 
             usuarios={usuariosConDieta}
             selectedUsers={selectedUsers}
@@ -3667,6 +3709,18 @@ export default function TrainerNutrition() {
             onAssign={handleAction}
             isProcessing={isProcessing}
             selectedDiet={selectedDiet}
+          />
+        )}
+        
+        {activeTab === 'reassign' && (
+          <UserReassignSection 
+            selectedDiet={selectedDiet}
+            asignaciones={asignaciones}
+            usuarios={usuarios}
+            onUpdateDates={(asignacionId, fechaInicio, fechaFin) => {
+              setSelectedAssignment({ id: asignacionId, fechaInicio, fechaFin });
+              setShowReassignModal(true);
+            }}
           />
         )}
       </div>
@@ -4108,6 +4162,179 @@ export default function TrainerNutrition() {
                     </span>
                   </div>
                 </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  // Componente para reasignar fechas de usuarios ya asignados
+  function UserReassignSection({ selectedDiet, asignaciones, usuarios, onUpdateDates }: any) {
+    if (!selectedDiet) {
+      return (
+        <div className="bg-white rounded-2xl p-12 border border-gray-200 text-center shadow-lg">
+          <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CalendarIcon className="w-10 h-10 text-gray-400" />
+          </div>
+          <h3 className="font-bold text-gray-900 mb-3 text-xl">Selecciona una dieta</h3>
+          <p className="text-gray-600 text-sm leading-relaxed max-w-md mx-auto">
+            Primero selecciona una dieta para ver los usuarios asignados y poder modificar las fechas de sus asignaciones.
+          </p>
+        </div>
+      );
+    }
+
+    // Filtrar asignaciones activas para la dieta seleccionada
+    const asignacionesActivas = asignaciones.filter((a: any) => 
+      a.dietaId === selectedDiet.id && a.activa
+    );
+
+    // Obtener usuarios con asignaciones activas
+    const usuariosAsignados = usuarios.filter((u: any) => 
+      asignacionesActivas.some((a: any) => a.usuarioId === u.id)
+    ).map((u: any) => {
+      const asignacion = asignacionesActivas.find((a: any) => a.usuarioId === u.id);
+      return {
+        ...u,
+        asignacion,
+        diasTranscurridos: asignacion ? Math.floor((new Date().getTime() - new Date(asignacion.fechaInicio).getTime()) / (1000 * 60 * 60 * 24)) : 0,
+        diasRestantes: asignacion ? Math.max(0, selectedDiet.duracionDias - Math.floor((new Date().getTime() - new Date(asignacion.fechaInicio).getTime()) / (1000 * 60 * 60 * 24))) : 0
+      };
+    });
+
+    if (usuariosAsignados.length === 0) {
+      return (
+        <div className="bg-white rounded-2xl p-12 border border-gray-200 text-center shadow-lg">
+          <div className="w-20 h-20 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6">
+            <Users className="w-10 h-10 text-gray-400" />
+          </div>
+          <h3 className="font-bold text-gray-900 mb-3 text-xl">No hay usuarios asignados</h3>
+          <p className="text-gray-600 text-sm leading-relaxed max-w-md mx-auto">
+            Esta dieta no tiene usuarios asignados actualmente. Los usuarios aparecerán aquí una vez que sean asignados desde la pestaña "Asignar".
+          </p>
+          <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl border border-blue-200">
+            <p className="text-xs text-blue-700 font-medium">
+              💡 Tip: Usa la pestaña "Asignar" para agregar usuarios a esta dieta
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-6">
+        {/* Header con información */}
+        <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl p-6 border border-purple-200 shadow-lg">
+          <div className="flex items-center gap-4">
+            <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
+              <CalendarIcon className="h-6 w-6 text-white" />
+            </div>
+            <div>
+              <h3 className="font-bold text-gray-900 text-xl mb-1">Reasignación de Fechas</h3>
+              <p className="text-gray-600 text-sm leading-relaxed">
+                Modifica las fechas de inicio y fin para usuarios ya asignados a esta dieta.
+              </p>
+              <div className="flex items-center gap-4 mt-2 text-sm">
+                <div className="font-medium text-purple-700">
+                  {usuariosAsignados.length} usuarios asignados
+                </div>
+                <div className="text-gray-500">
+                  Duración: {selectedDiet.duracionDias} días
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Lista de usuarios asignados */}
+        <div className="grid gap-4">
+          {usuariosAsignados.map((usuario: any) => (
+            <div 
+              key={usuario.id} 
+              className="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200"
+            >
+              <div className="flex items-start justify-between">
+                <div className="flex items-start gap-4 flex-1">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                    {usuario.nombre.charAt(0).toUpperCase()}
+                  </div>
+                  
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="font-bold text-gray-900 text-lg">{usuario.nombre}</h4>
+                      <span className="px-2 py-1 bg-green-100 text-green-700 rounded-lg text-xs font-medium">
+                        Activo
+                      </span>
+                    </div>
+                    
+                    <p className="text-gray-600 text-sm mb-3">{usuario.email}</p>
+                    
+                    {/* Información de fechas actuales */}
+                    <div className="grid grid-cols-2 gap-4 mb-4">
+                      <div className="bg-blue-50 rounded-xl p-3 border border-blue-200">
+                        <div className="text-xs text-blue-600 font-medium mb-1">Fecha de Inicio</div>
+                        <div className="text-sm font-bold text-blue-800">
+                          {new Date(usuario.asignacion.fechaInicio).toLocaleDateString('es-ES', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
+                        </div>
+                      </div>
+                      
+                      <div className="bg-purple-50 rounded-xl p-3 border border-purple-200">
+                        <div className="text-xs text-purple-600 font-medium mb-1">Fecha de Fin</div>
+                        <div className="text-sm font-bold text-purple-800">
+                          {new Date(usuario.asignacion.fechaFin).toLocaleDateString('es-ES', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric'
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Progreso */}
+                    <div className="bg-gray-50 rounded-xl p-3 border border-gray-200">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-xs text-gray-600 font-medium">Progreso</span>
+                        <span className="text-xs text-gray-700 font-bold">
+                          {usuario.diasTranscurridos} / {selectedDiet.duracionDias} días
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-200 rounded-full h-2">
+                        <div 
+                          className="bg-gradient-to-r from-blue-500 to-purple-500 h-2 rounded-full transition-all duration-300"
+                          style={{ 
+                            width: `${Math.min(100, (usuario.diasTranscurridos / selectedDiet.duracionDias) * 100)}%` 
+                          }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between mt-2 text-xs">
+                        <span className="text-green-600 font-medium">
+                          {usuario.diasTranscurridos} días completados
+                        </span>
+                        <span className="text-gray-500">
+                          {usuario.diasRestantes} días restantes
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Botón para modificar fechas */}
+                <button
+                  onClick={() => onUpdateDates(
+                    usuario.asignacion.id,
+                    usuario.asignacion.fechaInicio,
+                    usuario.asignacion.fechaFin
+                  )}
+                  className="ml-4 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl font-medium text-sm hover:from-purple-600 hover:to-pink-600 transition-all duration-200 shadow-lg hover:shadow-xl"
+                >
+                  Modificar Fechas
+                </button>
               </div>
             </div>
           ))}
