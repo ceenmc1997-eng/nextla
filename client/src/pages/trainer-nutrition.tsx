@@ -1337,13 +1337,16 @@ function ProfessionalAssignmentModal({
   const { toast } = useToast();
 
   const handleFechaInicioChange = (newFechaInicio: string) => {
+    console.log('🔧 handleFechaInicioChange called with:', newFechaInicio);
     setFechaInicio(newFechaInicio);
     
     // Calcular automáticamente la fecha fin basada en la duración de la dieta
     const start = new Date(newFechaInicio);
     const end = new Date(start);
     end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15) - 1);
-    setFechaFin(end.toISOString().split('T')[0]);
+    const endDateStr = end.toISOString().split('T')[0];
+    console.log('🔧 Setting fechaFin to:', endDateStr);
+    setFechaFin(endDateStr);
   };
 
   const handleAssign = async () => {
@@ -3482,14 +3485,15 @@ export default function TrainerNutrition() {
         if (action === 'assign') {
           // Debug: Log las fechas que se están enviando
           console.log('🔍 Fechas antes de enviar:', { fechaInicio, fechaFin });
+          console.log('🔍 selectedDiet:', selectedDiet);
           
           // Asignar dieta a usuarios con fechas específicas
           const promises = userIds.map(async (usuarioId) => {
             const requestBody = {
               usuarioId,
               dietaId: selectedDiet.id,
-              fechaInicio,
-              fechaFin
+              fechaInicio: fechaInicio,
+              fechaFin: fechaFin
             };
             
             console.log('📤 Enviando al backend:', requestBody);
