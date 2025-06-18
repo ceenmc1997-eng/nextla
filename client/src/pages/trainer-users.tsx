@@ -133,6 +133,83 @@ export default function TrainerUsersPage() {
     refetchInterval: 5000, // Actualizar cada 5 segundos
   });
 
+  // Query para obtener todas las asignaciones de rutinas (para estadísticas en tiempo real)
+  const { data: allRoutineAssignments = [] } = useQuery({
+    queryKey: ["/api/rutinas/asignaciones"],
+    enabled: !!user,
+    refetchInterval: 15000, // Actualizar cada 15 segundos
+  });
+
+  // Query para obtener todas las asignaciones de dietas (para estadísticas en tiempo real)
+  const { data: allDietAssignments = [] } = useQuery({
+    queryKey: ["/api/dietas/asignaciones"],
+    enabled: !!user,
+    refetchInterval: 15000, // Actualizar cada 15 segundos
+  });
+
+  // Función para obtener estadísticas de un usuario
+  const getUserStats = (usuarioId: number) => {
+    const userRoutines = allRoutineAssignments.filter(
+      (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
+    );
+    
+    const userDiets = allDietAssignments.filter(
+      (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
+    );
+
+    // Calcular tiempo restante para rutinas
+    const routineTimeLeft = userRoutines.length > 0 ? (() => {
+      const nearestEnd = userRoutines.reduce((nearest: any, routine: any) => {
+        const endDate = new Date(routine.fechaFin);
+        const nearestDate = nearest ? new Date(nearest.fechaFin) : null;
+        return !nearestDate || endDate < nearestDate ? routine : nearest;
+      }, null);
+      
+      if (nearestEnd) {
+        const endDate = new Date(nearestEnd.fechaFin);
+        const now = new Date();
+        const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        return daysLeft > 0 ? `${daysLeft} días` : "Vencida";
+      }
+      return null;
+    })() : null;
+
+    // Calcular tiempo restante para dietas
+    const dietTimeLeft = userDiets.length > 0 ? (() => {
+      const nearestEnd = userDiets.reduce((nearest: any, diet: any) => {
+        const endDate = new Date(diet.fechaFin);
+        const nearestDate = nearest ? new Date(nearest.fechaFin) : null;
+        return !nearestDate || endDate < nearestDate ? diet : nearest;
+      }, null);
+      
+      if (nearestEnd) {
+        const endDate = new Date(nearestEnd.fechaFin);
+        const now = new Date();
+        const daysLeft = Math.ceil((endDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        return daysLeft > 0 ? `${daysLeft} días` : "Vencida";
+      }
+      return null;
+    })() : null;
+
+    // Contar ejercicios únicos de todas las rutinas activas
+    const uniqueExercises = new Set();
+    userRoutines.forEach((routine: any) => {
+      if (routine.rutina?.ejercicios) {
+        routine.rutina.ejercicios.forEach((exercise: any) => {
+          uniqueExercises.add(exercise.ejercicioId);
+        });
+      }
+    });
+
+    return {
+      activeRoutines: userRoutines.length,
+      activeDiets: userDiets.length,
+      uniqueExercises: uniqueExercises.size,
+      routineTimeLeft,
+      dietTimeLeft
+    };
+  };
+
   // Filtrar usuarios (solo mostrar usuarios, no entrenadores)
   const filteredUsers = usuarios.filter(usuario => {
     if (usuario.rol === "entrenador") return false;
@@ -368,15 +445,19 @@ export default function TrainerUsersPage() {
             </div>
           ) : filteredUsers.length > 0 ? (
             <div className="space-y-3">
-              {filteredUsers.map((usuario) => (
-                <UserCard
-                  key={usuario.id}
-                  user={usuario}
-                  onViewProfile={() => handleViewProfile(usuario)}
-                  onChatWithUser={handleChatWithUser}
-                  unreadCount={unreadMessagesData[usuario.id] || 0}
-                />
-              ))}
+              {filteredUsers.map((usuario) => {
+                const userStats = getUserStats(usuario.id);
+                return (
+                  <UserCard
+                    key={usuario.id}
+                    user={usuario}
+                    onViewProfile={() => handleViewProfile(usuario)}
+                    onChatWithUser={handleChatWithUser}
+                    unreadCount={unreadMessagesData[usuario.id] || 0}
+                    stats={userStats}
+                  />
+                );
+              })}
             </div>
           ) : (
             <Card className="bg-white shadow-sm border border-gray-100">
@@ -429,9 +510,16 @@ interface UserCardProps {
   onViewProfile: () => void;
   onChatWithUser: (userId: number) => void;
   unreadCount?: number;
+  stats?: {
+    activeRoutines: number;
+    activeDiets: number;
+    uniqueExercises: number;
+    routineTimeLeft: string | null;
+    dietTimeLeft: string | null;
+  };
 }
 
-function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0 }: UserCardProps) {
+function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0, stats }: UserCardProps) {
   const getStatusBadge = () => {
     if (user.registroCompleto) {
       return (
