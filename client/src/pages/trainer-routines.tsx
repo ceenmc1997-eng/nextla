@@ -46,6 +46,7 @@ import {
   User,
   CheckCircle2,
   CheckCircle,
+  Check,
   BarChart,
   X,
   MoreVertical,
@@ -2814,12 +2815,9 @@ export default function TrainerRoutines() {
                             <Button
                               variant="outline"
                               size="sm"
+                              className="border border-gray-200 hover:border-orange-400 hover:bg-orange-50 text-xs"
                               onClick={() => {
                                 setEditingRoutine(rutina);
-                                
-                                // Ensure all fields are properly loaded from database
-                                console.log("=== LOADING ROUTINE FOR EDIT ===");
-                                console.log("Full routine data:", rutina);
                                 
                                 // Reset form with explicit values
                                 const formData = {
@@ -2834,9 +2832,6 @@ export default function TrainerRoutines() {
                                   notasAdicionales: rutina.notasAdicionales || ""
                                 };
                                 
-                                console.log("Setting form data:", formData);
-                                console.log("Duration value from DB:", rutina.duracionDias);
-                                
                                 rutinaForm.reset(formData);
                                 
                                 // Force set duration value to ensure it's properly applied
@@ -2846,10 +2841,7 @@ export default function TrainerRoutines() {
                                     shouldDirty: false,
                                     shouldTouch: false
                                   });
-                                  console.log("Duration value after force set:", rutinaForm.getValues("duracionDias"));
                                 }, 100);
-                                
-                                console.log("Form values after reset:", rutinaForm.getValues());
                                 if (rutina.ejercicios) {
                                   // Convertir ejercicios del plan completo (días 1-30) al formato semanal (días 1-7)
                                   const ejerciciosSemanales = rutina.ejercicios
