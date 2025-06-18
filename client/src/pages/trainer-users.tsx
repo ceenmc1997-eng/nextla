@@ -1099,11 +1099,16 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                       const ejercicios = rutina.ejercicios || [];
                       const totalEjercicios = ejercicios.length;
 
-                      // Calcular progreso real basado en fechas y duración exacta de la rutina
+                      // Extraer fechas de la asignación de rutina correctamente
+                      const rutina_asignada = assignment.rutina_asignada || assignment;
+                      const fechaInicio = rutina_asignada.fechaInicio ? new Date(rutina_asignada.fechaInicio) : null;
+                      const fechaFin = rutina_asignada.fechaFin ? new Date(rutina_asignada.fechaFin) : null;
+
+                      // Calcular progreso real basado en fechas exactas de la asignación
                       let progressPercentage = 0;
-                      if (assignment.fechaInicio && assignment.fechaFin) {
-                        const startDate = new Date(assignment.fechaInicio);
-                        const endDate = new Date(assignment.fechaFin);
+                      if (fechaInicio && fechaFin) {
+                        const startDate = fechaInicio;
+                        const endDate = fechaFin;
                         const currentDate = new Date();
                         
                         // Solo calcular progreso si ya comenzó la rutina
@@ -1113,9 +1118,6 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                           progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
                         }
                       }
-
-                      const fechaInicio = assignment.fechaInicio ? new Date(assignment.fechaInicio) : null;
-                      const fechaFin = assignment.fechaFin ? new Date(assignment.fechaFin) : null;
                       const isActive = assignment.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
 
                       // Determinar intensidad basada en dificultad
