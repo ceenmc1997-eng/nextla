@@ -1132,7 +1132,7 @@ export default function TrainerRoutines() {
   const queryClient = useQueryClient();
 
   // Estados principales
-  const [activeTab, setActiveTab] = useState<'exercises' | 'routines' | 'create' | 'assignments'>('exercises');
+  const [activeTab, setActiveTab] = useState<'exercises' | 'routines' | 'create' | 'assignments' | 'create-exercise'>('exercises');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showCalendarDialog, setShowCalendarDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
