@@ -2660,6 +2660,14 @@ export default function TrainerRoutines() {
                     </Button>
                   </div>
 
+                  {/* Contenedor con scroll para la lista de rutinas */}
+                  <div className="max-h-[calc(100vh-320px)] overflow-y-auto pr-2 space-y-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100 hover:scrollbar-thumb-gray-400"
+                       style={{
+                         scrollbarWidth: 'thin',
+                         scrollbarColor: '#CBD5E0 #F7FAFC'
+                       }}>
+                    {/* Lista de rutinas */}
+
                   {filteredRutinas.map((rutina: Routine, index: number) => {
                     // Calcular usuarios asignados
                     const usuariosAsignados = (asignaciones as any[])
@@ -2895,6 +2903,7 @@ export default function TrainerRoutines() {
                       </div>
                     );
                   })}
+                  </div>
                 </div>
               )}
             </div>
