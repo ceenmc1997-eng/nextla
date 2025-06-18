@@ -164,7 +164,7 @@ export default function TrainerUsersPage() {
       return new Date(utc + (-6 * 3600000)); // GMT-6 para Guadalajara
     };
 
-    // Función para calcular días restantes correctamente
+    // Función para calcular días restantes correctamente - unificada con otros módulos
     const calculateDaysLeft = (endDateString: string) => {
       const endDate = new Date(endDateString);
       const nowGuadalajara = getGuadalajaraDate();
@@ -173,9 +173,9 @@ export default function TrainerUsersPage() {
       const todayStart = new Date(nowGuadalajara.getFullYear(), nowGuadalajara.getMonth(), nowGuadalajara.getDate());
       const endDateStart = new Date(endDate.getFullYear(), endDate.getMonth(), endDate.getDate());
       
-      // Calcular diferencia en días
+      // Calcular diferencia en días - corregido para mostrar días exactos restantes
       const diffTime = endDateStart.getTime() - todayStart.getTime();
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      const diffDays = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
       
       return diffDays;
     };
