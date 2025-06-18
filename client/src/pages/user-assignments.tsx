@@ -87,11 +87,17 @@ export default function UserAssignments() {
   const getDayAssignment = (date: Date): DayAssignment => {
     const dayAssignment: DayAssignment = {
       date,
-            hasRoutine: false,
+      hasRoutine: false,
       hasDiet: false,
       routineData: null,
       dietData: null
     };
+
+    // Obtener el día de la semana (0 = domingo, 1 = lunes, ..., 6 = sábado)
+    const dayOfWeek = date.getDay();
+    
+    // Convertir a formato que usa el sistema (1 = lunes, 2 = martes, ..., 7 = domingo)
+    const systemDayOfWeek = dayOfWeek === 0 ? 7 : dayOfWeek;
 
     // Verificar rutinas
     rutinas.forEach((rutina: any) => {
@@ -99,9 +105,17 @@ export default function UserAssignments() {
         const fechaInicio = new Date(rutina.rutina_asignada.fechaInicio);
         const fechaFin = new Date(rutina.rutina_asignada.fechaFin);
 
+        // Verificar si la fecha está en el rango de asignación
         if (date >= fechaInicio && date <= fechaFin) {
-          dayAssignment.hasRoutine = true;
-          dayAssignment.routineData = rutina;
+          // Verificar si este día específico tiene ejercicios asignados
+          const hasExerciseForDay = rutina.ejercicios && rutina.ejercicios.some((ejercicio: any) => {
+            return ejercicio.diaRutina === systemDayOfWeek;
+          });
+
+          if (hasExerciseForDay) {
+            dayAssignment.hasRoutine = true;
+            dayAssignment.routineData = rutina;
+          }
         }
       }
     });
@@ -112,9 +126,30 @@ export default function UserAssignments() {
         const fechaInicio = new Date(dieta.fechaInicio);
         const fechaFin = new Date(dieta.fechaFin);
 
+        // Verificar si la fecha está en el rango de asignación
         if (date >= fechaInicio && date <= fechaFin) {
-          dayAssignment.hasDiet = true;
-          dayAssignment.dietData = dieta;
+          // Verificar si este día específico tiene comidas asignadas
+          let hasMealForDay = false;
+          
+          if (dieta.dieta && dieta.dieta.comidas) {
+            try {
+              const comidas = Array.isArray(dieta.dieta.comidas) ? 
+                dieta.dieta.comidas : 
+                JSON.parse(dieta.dieta.comidas || '[]');
+              
+              hasMealForDay = comidas.some((comida: any) => {
+                return comida.dia === systemDayOfWeek;
+              });
+            } catch (error) {
+              console.error('Error parsing comidas:', error);
+              hasMealForDay = false;
+            }
+          }
+
+          if (hasMealForDay) {
+            dayAssignment.hasDiet = true;
+            dayAssignment.dietData = dieta;
+          }
         }
       }
     });
