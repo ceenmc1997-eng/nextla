@@ -1981,6 +1981,18 @@ export class DatabaseStorage implements IStorage {
     return results;
   }
 
+  async getRutinaAsignadaActiva(usuarioId: number, rutinaId: number): Promise<any> {
+    const [asignacion] = await db
+      .select()
+      .from(rutinaAsignada)
+      .where(and(
+        eq(rutinaAsignada.usuarioId, usuarioId),
+        eq(rutinaAsignada.rutinaId, rutinaId),
+        eq(rutinaAsignada.activa, true)
+      ));
+    return asignacion || null;
+  }
+
   async desasignarRutina(usuarioId: number, rutinaId: number): Promise<any> {
     const [updatedAsignacion] = await db
       .update(rutinaAsignada)
