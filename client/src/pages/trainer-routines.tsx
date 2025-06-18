@@ -2871,7 +2871,7 @@ export default function TrainerRoutines() {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="flex-1 text-xs text-red-600 hover:bg-red-50"
+                              className="flex-1 text-xs h-8 text-red-600 hover:bg-red-50"
                               onClick={() => {
                                 if (confirm("¿Estás seguro de que quieres eliminar esta rutina?")) {
                                   deleteRutinaMutation.mutate(rutina.id);
@@ -2883,9 +2883,9 @@ export default function TrainerRoutines() {
                             </Button>
                           </div>
 
-                          {/* Assign button - matching diet style */}
+                          {/* Botón de asignar compacto */}
                           <Button
-                            className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-3 rounded-xl"
+                            className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white font-semibold py-2 rounded-xl mt-3 h-9"
                             onClick={() => {
                               setSelectedRoutine(rutina);
                               setShowAssignDialog(true);
@@ -2895,8 +2895,8 @@ export default function TrainerRoutines() {
                             Asignar a Usuarios
                           </Button>
 
-                          {/* Date info */}
-                          <div className="flex justify-between items-center mt-4 text-xs text-gray-400">
+                          {/* Información de fecha compacta */}
+                          <div className="flex justify-between items-center mt-2 text-xs text-gray-400">
                             <span>{new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}</span>
                             <span>ID: {rutina.id}</span>
                           </div>
