@@ -52,7 +52,6 @@ export interface IStorage {
   getRutinasAsignaciones(): Promise<any[]>;
   getRutinasUsuario(usuarioId: number): Promise<any[]>;
   desasignarRutina(usuarioId: number, rutinaId: number): Promise<any>;
-  desactivarRutinaAsignada(asignacionId: number): Promise<any>;
   completarEjercicio(usuarioId: number, rutinaAsignadaId: number, ejercicioId: number, datosEjecucion: any): Promise<any>;
 
   // Progreso
@@ -1593,27 +1592,6 @@ export class MemStorage implements IStorage {
       return asignacionToUpdate;
     } catch (error) {
       console.error("Error desasignando rutina:", error);
-      throw error;
-    }
-  }
-
-  async desactivarRutinaAsignada(asignacionId: number) {
-    try {
-      const asignacion = this.rutinasAsignadas.get(asignacionId);
-      
-      if (!asignacion) {
-        console.warn(`No se encontró asignación con ID ${asignacionId}`);
-        throw new Error("Asignación de rutina no encontrada");
-      }
-
-      asignacion.activa = false;
-      asignacion.fechaDesasignacion = new Date();
-      this.rutinasAsignadas.set(asignacionId, asignacion);
-
-      console.log(`Asignación de rutina ${asignacionId} desactivada`);
-      return asignacion;
-    } catch (error) {
-      console.error("Error desactivando asignación de rutina:", error);
       throw error;
     }
   }
