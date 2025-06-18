@@ -73,7 +73,7 @@ const ejercicioSchema = z.object({
 const rutinaSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
   descripcion: z.string().optional(),
-  objetivo: z.enum(["fuerza", "hipertrofia", "resistencia", "perdida_peso", "general"]),
+  objetivo: z.enum(["fuerza", "hipertrofia", "tonificacion", "resistencia", "perdida_peso", "general"]),
   nivelDificultad: z.enum(["principiante", "intermedio", "avanzado"]),
   duracionDias: z.number().refine((val) => val === 15 || val === 30, {
     message: "La duración debe ser 15 o 30 días"
@@ -2811,17 +2811,24 @@ export default function TrainerRoutines() {
                               size="sm"
                               onClick={() => {
                                 setEditingRoutine(rutina);
+                                
+                                // Ensure all fields are properly loaded from database
+                                console.log("=== LOADING ROUTINE FOR EDIT ===");
+                                console.log("Full routine data:", rutina);
+                                
                                 rutinaForm.reset({
-                                  nombre: rutina.nombre,
+                                  nombre: rutina.nombre || "",
                                   descripcion: rutina.descripcion || "",
-                                  objetivo: rutina.objetivo as any,
-                                  nivelDificultad: rutina.nivelDificultad as any,
-                                  duracionDias: (rutina.duracionDias === 15 || rutina.duracionDias === 30) ? rutina.duracionDias : 15,
-                                  diasPorSemana: rutina.diasPorSemana,
-                                  tiempoEstimado: rutina.tiempoEstimado,
+                                  objetivo: rutina.objetivo || "general",
+                                  nivelDificultad: rutina.nivelDificultad || "principiante",
+                                  duracionDias: rutina.duracionDias || 15,
+                                  diasPorSemana: rutina.diasPorSemana || 3,
+                                  tiempoEstimado: rutina.tiempoEstimado || 45,
                                   equipoNecesario: rutina.equipoNecesario || [],
                                   notasAdicionales: rutina.notasAdicionales || ""
                                 });
+                                
+                                console.log("Form values after reset:", rutinaForm.getValues());
                                 if (rutina.ejercicios) {
                                   // Convertir ejercicios del plan completo (días 1-30) al formato semanal (días 1-7)
                                   const ejerciciosSemanales = rutina.ejercicios
@@ -3644,6 +3651,7 @@ export default function TrainerRoutines() {
                                   <SelectContent>
                                     <SelectItem value="fuerza">Fuerza</SelectItem>
                                     <SelectItem value="hipertrofia">Hipertrofia</SelectItem>
+                                    <SelectItem value="tonificacion">Tonificación</SelectItem>
                                     <SelectItem value="resistencia">Resistencia</SelectItem>
                                     <SelectItem value="perdida_peso">Pérdida de peso</SelectItem>
                                     <SelectItem value="general">General</SelectItem>
