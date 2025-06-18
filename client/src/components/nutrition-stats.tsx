@@ -16,7 +16,19 @@ interface NutritionStatsProps {
 export default function NutritionStats({ userId, dietaAsignadaId, dieta, isActive }: NutritionStatsProps) {
   const { data: stats, isLoading, error } = useQuery({
     queryKey: ["/api/nutrition/stats", userId, dietaAsignadaId],
-    queryFn: () => apiRequest(`/api/nutrition/stats/${userId}/${dietaAsignadaId}`),
+    queryFn: async () => {
+      const response = await apiRequest(`/api/nutrition/stats/${userId}/${dietaAsignadaId}`);
+      return response as {
+        caloriasPorDia: number;
+        proteinasPorDia: number;
+        carbohidratosPorDia: number;
+        grasasPorDia: number;
+        porcentajeProgreso: number;
+        comidasCompletadas: number;
+        totalComidasPlan: number;
+        diasConActividad: number;
+      };
+    },
     enabled: !!userId && !!dietaAsignadaId
   });
 
