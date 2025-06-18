@@ -1,6 +1,7 @@
 import { 
   users, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, calendarioEventos, notificaciones, sesionesUsuario,
+  ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado,
   type User, type InsertUser,
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
   type Mensaje, type InsertMensaje, type DietaCompletada, type CalendarioEvento,
@@ -1812,23 +1813,199 @@ export class DatabaseStorage implements IStorage {
     return updatedDieta;
   }
 
+  async eliminarDieta(dietaId: number): Promise<Dieta | undefined> {
+    const [deletedDieta] = await db
+      .delete(dietas)
+      .where(eq(dietas.id, dietaId))
+      .returning();
+    return deletedDieta;
+  }
+
+  async desasignarDieta(usuarioId: number, dietaId: number): Promise<any> {
+    const [updatedAsignacion] = await db
+      .update(dietaAsignada)
+      .set({ activa: false })
+      .where(and(
+        eq(dietaAsignada.usuarioId, usuarioId),
+        eq(dietaAsignada.dietaId, dietaId),
+        eq(dietaAsignada.activa, true)
+      ))
+      .returning();
+    return updatedAsignacion;
+  }
+
+  async eliminarAsignacionesDieta(dietaId: number): Promise<any> {
+    const deletedAsignaciones = await db
+      .delete(dietaAsignada)
+      .where(eq(dietaAsignada.dietaId, dietaId))
+      .returning();
+    return deletedAsignaciones;
+  }
+
+  async desactivarDietaAsignada(asignacionId: number): Promise<any> {
+    const [updatedAsignacion] = await db
+      .update(dietaAsignada)
+      .set({ activa: false })
+      .where(eq(dietaAsignada.id, asignacionId))
+      .returning();
+    return updatedAsignacion;
+  }
+
+  async activarDietaAsignada(asignacionId: number): Promise<any> {
+    const [updatedAsignacion] = await db
+      .update(dietaAsignada)
+      .set({ activa: true })
+      .where(eq(dietaAsignada.id, asignacionId))
+      .returning();
+    return updatedAsignacion;
+  }
+
   // Placeholder methods for other interfaces - will use memory storage for now
   async getDietasCompletadas(usuarioId: number): Promise<any[]> { return []; }
   async marcarDietaCompletada(data: any): Promise<any> { return {}; }
-  async getEjercicios(): Promise<any[]> { return []; }
-  async getEjercicio(id: number): Promise<any | null> { return null; }
-  async createEjercicio(ejercicioData: any): Promise<any> { return {}; }
-  async updateEjercicio(id: number, ejercicioData: any): Promise<any> { return {}; }
-  async deleteEjercicio(id: number): Promise<any> { return {}; }
-  async getRutinas(): Promise<any[]> { return []; }
-  async getRutina(id: number): Promise<any | null> { return null; }
-  async createRutina(rutinaData: any): Promise<any> { return {}; }
-  async updateRutina(id: number, rutinaData: any): Promise<any> { return {}; }
-  async deleteRutina(id: number): Promise<any> { return {}; }
-  async asignarRutina(asignacionData: any): Promise<any> { return {}; }
-  async getRutinasAsignaciones(): Promise<any[]> { return []; }
-  async getRutinasAsignadasUsuario(usuarioId: number): Promise<any[]> { return []; }
-  async marcarEjercicioCompletado(data: any): Promise<any> { return {}; }
+  // Ejercicios  
+  async getEjercicios(): Promise<any[]> {
+    const results = await db.select().from(ejercicios).where(eq(ejercicios.activo, true));
+    return results;
+  }
+
+  async getEjercicio(id: number): Promise<any | null> {
+    const [ejercicio] = await db.select().from(ejercicios).where(eq(ejercicios.id, id));
+    return ejercicio || null;
+  }
+
+  async createEjercicio(ejercicioData: any): Promise<any> {
+    const [newEjercicio] = await db.insert(ejercicios).values(ejercicioData).returning();
+    return newEjercicio;
+  }
+
+  async updateEjercicio(id: number, ejercicioData: any): Promise<any> {
+    const [updatedEjercicio] = await db
+      .update(ejercicios)
+      .set(ejercicioData)
+      .where(eq(ejercicios.id, id))
+      .returning();
+    return updatedEjercicio;
+  }
+
+  async deleteEjercicio(id: number): Promise<any> {
+    const [deletedEjercicio] = await db
+      .update(ejercicios)
+      .set({ activo: false })
+      .where(eq(ejercicios.id, id))
+      .returning();
+    return deletedEjercicio;
+  }
+
+  // Rutinas
+  async getRutinas(): Promise<any[]> {
+    const results = await db.select().from(rutinas).where(eq(rutinas.activa, true));
+    return results;
+  }
+
+  async getRutina(id: number): Promise<any | null> {
+    const [rutina] = await db.select().from(rutinas).where(eq(rutinas.id, id));
+    return rutina || null;
+  }
+
+  async createRutina(rutinaData: any): Promise<any> {
+    const [newRutina] = await db.insert(rutinas).values(rutinaData).returning();
+    return newRutina;
+  }
+
+  async updateRutina(id: number, rutinaData: any): Promise<any> {
+    const [updatedRutina] = await db
+      .update(rutinas)
+      .set(rutinaData)
+      .where(eq(rutinas.id, id))
+      .returning();
+    return updatedRutina;
+  }
+
+  async deleteRutina(id: number): Promise<any> {
+    const [deletedRutina] = await db
+      .update(rutinas)
+      .set({ activa: false })
+      .where(eq(rutinas.id, id))
+      .returning();
+    return deletedRutina;
+  }
+
+  // Asignación de rutinas
+  async asignarRutina(asignacionData: any): Promise<any> {
+    const [newAsignacion] = await db.insert(rutinaAsignada).values(asignacionData).returning();
+    return newAsignacion;
+  }
+
+  async getRutinasAsignaciones(): Promise<any[]> {
+    const results = await db
+      .select({
+        id: rutinaAsignada.id,
+        usuarioId: rutinaAsignada.usuarioId,
+        rutinaId: rutinaAsignada.rutinaId,
+        entrenadorId: rutinaAsignada.entrenadorId,
+        fechaInicio: rutinaAsignada.fechaInicio,
+        fechaFin: rutinaAsignada.fechaFin,
+        fechaAsignacion: rutinaAsignada.fechaAsignacion,
+        activa: rutinaAsignada.activa,
+        usuario: {
+          id: users.id,
+          nombre: users.nombre,
+          email: users.email
+        },
+        rutina: {
+          id: rutinas.id,
+          nombre: rutinas.nombre,
+          descripcion: rutinas.descripcion,
+          objetivo: rutinas.objetivo,
+          duracionDias: rutinas.duracionDias
+        }
+      })
+      .from(rutinaAsignada)
+      .leftJoin(users, eq(rutinaAsignada.usuarioId, users.id))
+      .leftJoin(rutinas, eq(rutinaAsignada.rutinaId, rutinas.id))
+      .where(eq(rutinaAsignada.activa, true));
+    
+    return results;
+  }
+
+  async getRutinasUsuario(usuarioId: number): Promise<any[]> {
+    const results = await db
+      .select()
+      .from(rutinaAsignada)
+      .leftJoin(rutinas, eq(rutinaAsignada.rutinaId, rutinas.id))
+      .where(and(
+        eq(rutinaAsignada.usuarioId, usuarioId),
+        eq(rutinaAsignada.activa, true)
+      ));
+    return results;
+  }
+
+  async desasignarRutina(usuarioId: number, rutinaId: number): Promise<any> {
+    const [updatedAsignacion] = await db
+      .update(rutinaAsignada)
+      .set({ activa: false })
+      .where(and(
+        eq(rutinaAsignada.usuarioId, usuarioId),
+        eq(rutinaAsignada.rutinaId, rutinaId),
+        eq(rutinaAsignada.activa, true)
+      ))
+      .returning();
+    return updatedAsignacion;
+  }
+
+  async completarEjercicio(usuarioId: number, rutinaAsignadaId: number, ejercicioId: number, datosEjecucion: any): Promise<any> {
+    const [completado] = await db
+      .insert(entrenamientoCompletado)
+      .values({
+        usuarioId,
+        rutinaAsignadaId,
+        ejercicioId,
+        ...datosEjecucion
+      })
+      .returning();
+    return completado;
+  }
   async getProgreso(usuarioId: number): Promise<Progreso[]> { return []; }
   async createProgreso(progreso: InsertProgreso): Promise<Progreso> { return {} as Progreso; }
   async updateProgreso(id: number, data: Partial<Progreso>): Promise<Progreso> { return {} as Progreso; }
