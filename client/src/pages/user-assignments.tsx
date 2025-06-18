@@ -331,25 +331,44 @@ export default function UserAssignments() {
                 const { minDate, maxDate } = getNavigationLimits();
                 const isWithinAssignmentRange = day.date >= minDate && day.date <= maxDate;
 
+                const today = new Date();
+                const isPastDay = day.date < startOfDay(today);
+
                 return (
                   <div
                     key={index}
                     onClick={() => hasAssignments && isWithinAssignmentRange && handleDayClick(day)}
                     className={`
-                      aspect-square rounded-xl text-center relative transition-all duration-300 min-h-[50px] flex flex-col justify-center items-center group cursor-pointer
+                      aspect-square rounded-lg text-center relative transition-all duration-300 min-h-[50px] flex flex-col justify-center items-center group overflow-hidden
                       ${dayIsToday 
-                        ? 'bg-white text-slate-900 shadow-lg' 
+                        ? 'bg-white text-slate-900 shadow-lg cursor-pointer' 
                         : isCurrentMonth 
                           ? isWithinAssignmentRange
                             ? hasAssignments 
-                              ? 'bg-slate-800 hover:bg-slate-700 border border-slate-700' 
-                              : 'bg-slate-800/50 border border-slate-700/50'
-                            : 'bg-slate-800/30 border border-slate-700/30 opacity-50'
-                          : 'bg-slate-800/20 border border-slate-700/20 opacity-30'
+                              ? 'bg-slate-800 hover:bg-slate-700 cursor-pointer' 
+                              : 'bg-slate-800/50'
+                            : 'bg-slate-800/30 opacity-50'
+                          : 'bg-slate-800/20 opacity-30'
                       }
                     `}
                   >
-                    <div className={`text-sm font-bold mb-1 ${
+                    {/* Patrón diagonal para días pasados */}
+                    {isPastDay && isCurrentMonth && (
+                      <div 
+                        className="absolute inset-0 opacity-20"
+                        style={{
+                          backgroundImage: `repeating-linear-gradient(
+                            45deg,
+                            transparent,
+                            transparent 2px,
+                            rgba(148, 163, 184, 0.3) 2px,
+                            rgba(148, 163, 184, 0.3) 4px
+                          )`
+                        }}
+                      />
+                    )}
+
+                    <div className={`text-sm font-bold mb-1 relative z-10 ${
                       dayIsToday ? 'text-slate-900' : 
                       isCurrentMonth 
                         ? isWithinAssignmentRange ? 'text-white' : 'text-slate-500'
@@ -359,7 +378,7 @@ export default function UserAssignments() {
                     </div>
 
                     {/* Indicadores de asignaciones mejorados */}
-                    <div className="flex justify-center gap-1">
+                    <div className="flex justify-center gap-1 relative z-10">
                       {day.hasRoutine && (
                         <div className="w-2 h-2 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
                       )}
@@ -370,7 +389,7 @@ export default function UserAssignments() {
 
                     {/* Indicador de día especial */}
                     {hasAssignments && day.hasRoutine && day.hasDiet && (
-                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-br from-purple-400 to-purple-500 rounded-full shadow-md"></div>
+                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-br from-purple-400 to-purple-500 rounded-full shadow-md z-10"></div>
                     )}
                   </div>
                 );
