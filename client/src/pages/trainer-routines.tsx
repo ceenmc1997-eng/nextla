@@ -269,8 +269,9 @@ function ProfessionalRoutineAssignmentModal({
   );
 
   // Update end date when start date or routine changes
-  const updateAssignmentDates = () => {
-    const start = new Date(fechaInicio);
+  const updateAssignmentDates = (startDate?: string) => {
+    const startDateToUse = startDate || fechaInicio;
+    const start = new Date(startDateToUse);
     const end = new Date(start);
     end.setDate(start.getDate() + (selectedRoutine?.duracionDias || 15) - 1); // Restar 1 para incluir día de inicio
     setFechaFin(end.toISOString().split('T')[0]);
@@ -660,7 +661,7 @@ function ProfessionalRoutineAssignmentModal({
                   min={format(new Date(), 'yyyy-MM-dd')}
                   onChange={(e) => {
                     setFechaInicio(e.target.value);
-                    updateAssignmentDates();
+                    updateAssignmentDates(e.target.value);
                   }}
                   className="w-full text-center bg-transparent border-0 text-lg font-medium text-gray-800 focus:outline-none"
                 />
@@ -691,13 +692,13 @@ function ProfessionalRoutineAssignmentModal({
               </div>
               <div className="text-center bg-white rounded-lg p-3 border">
                 <div className="text-sm font-bold text-green-600">
-                  {fechaInicio ? format(new Date(fechaInicio), 'd MMM yy', { locale: es }) : '--'}
+                  {fechaInicio ? format(new Date(fechaInicio + 'T00:00:00'), 'd MMM yy', { locale: es }) : '--'}
                 </div>
                 <div className="text-xs text-gray-600">inicio</div>
               </div>
               <div className="text-center bg-white rounded-lg p-3 border">
                 <div className="text-sm font-bold text-red-600">
-                  {fechaFin ? format(new Date(fechaFin), 'd MMM yy', { locale: es }) : '--'}
+                  {fechaFin ? format(new Date(fechaFin + 'T00:00:00'), 'd MMM yy', { locale: es }) : '--'}
                 </div>
                 <div className="text-xs text-gray-600">fin</div>
               </div>
