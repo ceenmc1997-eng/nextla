@@ -438,36 +438,29 @@ export default function UserAssignments() {
   };
 
   const renderMonthView = () => {
-    // Optimizar días del calendario para mostrar solo los relevantes
-    const optimizedCalendarDays = (() => {
-      const { minDate, maxDate } = getNavigationLimits();
+    // Mostrar calendario mensual completo con todas las semanas
+    const getCompleteMonthCalendar = () => {
       const monthStart = startOfMonth(currentDate);
       const monthEnd = endOfMonth(currentDate);
       
-      // Calcular el rango efectivo dentro del mes actual
-      const effectiveStart = monthStart < minDate ? minDate : monthStart;
-      const effectiveEnd = monthEnd > maxDate ? maxDate : monthEnd;
+      // Obtener el primer día de la primera semana del mes
+      const calendarStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+      // Obtener el último día de la última semana del mes
+      const calendarEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
       
-      // Si estamos mostrando un mes que está completamente fuera del rango, usar el rango completo
-      if (effectiveStart > effectiveEnd) {
-        return calendarDays.filter(day => day.date >= minDate && day.date <= maxDate);
-      }
-      
-      // Encontrar el inicio de semana para el rango efectivo
-      const calendarStart = startOfWeek(effectiveStart, { weekStartsOn: 1 });
-      // Encontrar el final de semana para el rango efectivo
-      const calendarEnd = endOfWeek(effectiveEnd, { weekStartsOn: 1 });
-      
-      const optimizedDays: DayAssignment[] = [];
+      const completeDays: DayAssignment[] = [];
       let currentCalendarDate = calendarStart;
       
+      // Generar todos los días del calendario mensual completo
       while (currentCalendarDate <= calendarEnd) {
-        optimizedDays.push(getDayAssignment(currentCalendarDate));
+        completeDays.push(getDayAssignment(currentCalendarDate));
         currentCalendarDate = addDays(currentCalendarDate, 1);
       }
       
-      return optimizedDays;
-    })();
+      return completeDays;
+    };
+
+    const completeMonthDays = getCompleteMonthCalendar();
 
     return (
       <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
@@ -485,10 +478,10 @@ export default function UserAssignments() {
             </div>
           </div>
 
-          {/* Enhanced Month Grid - Optimizado */}
+          {/* Enhanced Month Grid - Completo */}
           <div className="p-3">
             <div className="grid grid-cols-7 gap-1.5">
-              {optimizedCalendarDays.map((day, index) => {
+              {completeMonthDays.map((day, index) => {
                 const dayIsToday = isToday(day.date);
                 const isCurrentMonth = isSameMonth(day.date, currentDate);
                 const hasAssignments = day.hasRoutine || day.hasDiet;
@@ -498,24 +491,26 @@ export default function UserAssignments() {
                 return (
                   <div
                     key={index}
-                    onClick={() => hasAssignments && handleDayClick(day)}
+                    onClick={() => hasAssignments && isWithinAssignmentRange && handleDayClick(day)}
                     className={`
                       aspect-square p-2 rounded-xl border-2 text-center relative transition-all duration-300 min-h-[45px] flex flex-col justify-between group
                       ${dayIsToday 
                         ? 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-500 shadow-md' 
-                        : isCurrentMonth && isWithinAssignmentRange
-                          ? hasAssignments 
-                            ? 'bg-white border-slate-200 hover:shadow-lg hover:border-blue-300 cursor-pointer' 
-                            : 'bg-white border-slate-100'
-                          : !isWithinAssignmentRange
-                            ? 'bg-slate-50 border-slate-100 opacity-20'
-                            : 'bg-slate-50 border-slate-100 opacity-40'
+                        : isCurrentMonth 
+                          ? isWithinAssignmentRange
+                            ? hasAssignments 
+                              ? 'bg-white border-slate-200 hover:shadow-lg hover:border-blue-300 cursor-pointer' 
+                              : 'bg-white border-slate-100'
+                            : 'bg-slate-50 border-slate-100 opacity-30'
+                          : 'bg-slate-50 border-slate-100 opacity-20'
                       }
                     `}
                   >
                     <div className={`text-xs font-bold ${
                       dayIsToday ? 'text-blue-700' : 
-                      isCurrentMonth && isWithinAssignmentRange ? 'text-slate-900' : 'text-slate-400'
+                      isCurrentMonth 
+                        ? isWithinAssignmentRange ? 'text-slate-900' : 'text-slate-400'
+                        : 'text-slate-300'
                     }`}>
                       {format(day.date, 'd')}
                     </div>
