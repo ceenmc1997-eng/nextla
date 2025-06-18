@@ -6769,6 +6769,29 @@ ESTILO DE VIDA:
                   overscrollBehavior: 'contain'
                 }}>
                   <div className="p-6">
+                    {/* Alerta de advertencia sobre las consecuencias */}
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-amber-800 text-sm mb-1">Atención: Eliminación permanente</h4>
+                          <p className="text-amber-700 text-xs leading-relaxed">
+                            Al eliminar esta dieta se realizarán las siguientes acciones <strong>irreversibles</strong>:
+                          </p>
+                          <ul className="text-amber-700 text-xs mt-2 space-y-1 ml-2">
+                            <li>• Se eliminarán <strong>todas las asignaciones</strong> a usuarios</li>
+                            <li>• Se perderán <strong>todos los registros de progreso</strong> relacionados</li>
+                            <li>• Los usuarios <strong>no podrán acceder</strong> a esta dieta</li>
+                            <li>• La información <strong>no se puede recuperar</strong></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Información principal de la dieta */}
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                       {/* Header de la dieta con icono */}

@@ -5208,30 +5208,38 @@ export default function TrainerRoutines() {
 
         {/* Modal profesional de confirmación de eliminación de rutina */}
         <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-          <DialogContent className="max-w-md mx-auto bg-white rounded-2xl border-0 shadow-2xl p-0 overflow-hidden">
-            <div className="flex flex-col h-full max-h-[90vh]">
-              {/* Header con gradiente rojo profesional */}
-              <div className="bg-gradient-to-r from-red-500 to-red-600 p-4 text-white relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-br from-red-400/20 to-transparent"></div>
-                <div className="relative flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center backdrop-blur-sm">
-                      <Trash2 className="h-4 w-4 text-white" />
+          <DialogContent className="w-full max-w-[100vw] h-full max-h-[100vh] sm:w-[95vw] sm:max-w-lg sm:h-auto sm:max-h-[90vh] p-0 gap-0 overflow-hidden border-0 shadow-2xl rounded-none sm:rounded-2xl m-0" hideCloseButton={true}>
+            <div className="flex flex-col h-full w-full bg-white">
+              {/* Header profesional con gradiente sutil */}
+              <div className="bg-gradient-to-r from-red-500 to-red-600 p-4 pt-8 sm:p-6 sm:pt-6 text-white relative overflow-hidden flex-shrink-0">
+                {/* Efectos decorativos minimalistas */}
+                <div className="absolute inset-0 opacity-10">
+                  <div className="absolute top-4 right-4 w-20 h-20 bg-white rounded-full blur-2xl"></div>
+                  <div className="absolute bottom-0 left-0 w-16 h-16 bg-red-200 rounded-full blur-xl"></div>
+                </div>
+
+                {/* Header limpio y profesional */}
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-3 flex-1">
+                      <div className="w-12 h-12 bg-white/15 backdrop-blur rounded-xl flex items-center justify-center">
+                        <Trash2 className="h-6 w-6 text-white" />
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold">Eliminar Rutina</h3>
+                        <p className="text-red-100 text-sm opacity-90">Confirmar eliminación permanente</p>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-lg font-bold">Eliminar Rutina</h3>
-                      <p className="text-red-100 text-sm">Confirmación requerida</p>
-                    </div>
+                    <button
+                      onClick={() => {
+                        setShowDeleteDialog(false);
+                        setSelectedRoutineForDelete(null);
+                      }}
+                      className="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-colors"
+                    >
+                      <X className="w-5 h-5 text-white" />
+                    </button>
                   </div>
-                  <button
-                    onClick={() => {
-                      setShowDeleteDialog(false);
-                      setSelectedRoutineForDelete(null);
-                    }}
-                    className="w-8 h-8 rounded-lg bg-white/20 hover:bg-white/30 flex items-center justify-center transition-colors backdrop-blur-sm"
-                  >
-                    <X className="h-4 w-4 text-white" />
-                  </button>
                 </div>
               </div>
 
@@ -5241,6 +5249,29 @@ export default function TrainerRoutines() {
                   overscrollBehavior: 'contain'
                 }}>
                   <div className="p-6">
+                    {/* Alerta de advertencia sobre las consecuencias */}
+                    <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 bg-amber-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                          <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                          </svg>
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-semibold text-amber-800 text-sm mb-1">Atención: Eliminación permanente</h4>
+                          <p className="text-amber-700 text-xs leading-relaxed">
+                            Al eliminar esta rutina se realizarán las siguientes acciones <strong>irreversibles</strong>:
+                          </p>
+                          <ul className="text-amber-700 text-xs mt-2 space-y-1 ml-2">
+                            <li>• Se eliminarán <strong>todas las asignaciones</strong> a usuarios</li>
+                            <li>• Se perderán <strong>todos los registros de progreso</strong> relacionados</li>
+                            <li>• Los usuarios <strong>no podrán acceder</strong> a esta rutina</li>
+                            <li>• La información <strong>no se puede recuperar</strong></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+
                     {/* Información principal de la rutina */}
                     <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
                       {/* Header de la rutina con icono */}
