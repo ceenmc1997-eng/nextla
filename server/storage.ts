@@ -2158,6 +2158,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getRutinasUsuario(usuarioId: number): Promise<any[]> {
+    console.log(`Obteniendo rutinas para usuario ${usuarioId} con ejercicios`);
+    
     const results = await db
       .select()
       .from(rutinaAsignada)
@@ -2166,7 +2168,52 @@ export class DatabaseStorage implements IStorage {
         eq(rutinaAsignada.usuarioId, usuarioId),
         eq(rutinaAsignada.activa, true)
       ));
-    return results;
+    
+    // Para cada rutina asignada, obtener sus ejercicios
+    const rutinasConEjercicios = await Promise.all(
+      results.map(async (result) => {
+        if (!result.rutinas?.id) return result;
+        
+        const ejerciciosRutina = await db
+          .select({
+            ejercicioId: rutinaEjercicios.ejercicioId,
+            dia: rutinaEjercicios.dia,
+            orden: rutinaEjercicios.orden,
+            series: rutinaEjercicios.series,
+            repeticiones: rutinaEjercicios.repeticiones,
+            peso: rutinaEjercicios.peso,
+            descanso: rutinaEjercicios.descanso,
+            notas: rutinaEjercicios.notas,
+            tiempoEjecucion: rutinaEjercicios.tiempoEjecucion,
+            ejercicio: {
+              id: ejercicios.id,
+              nombre: ejercicios.nombre,
+              descripcion: ejercicios.descripcion,
+              categoria: ejercicios.categoria,
+              equipoNecesario: ejercicios.equipoNecesario,
+              musculosPrimarios: ejercicios.musculosPrimarios,
+              nivelDificultad: ejercicios.nivelDificultad,
+              videoUrl: ejercicios.videoUrl,
+              imagenUrl: ejercicios.imagenUrl
+            }
+          })
+          .from(rutinaEjercicios)
+          .leftJoin(ejercicios, eq(rutinaEjercicios.ejercicioId, ejercicios.id))
+          .where(eq(rutinaEjercicios.rutinaId, result.rutinas.id))
+          .orderBy(rutinaEjercicios.dia, rutinaEjercicios.orden);
+        
+        return {
+          ...result,
+          rutinas: {
+            ...result.rutinas,
+            ejercicios: ejerciciosRutina
+          }
+        };
+      })
+    );
+    
+    console.log(`Encontradas ${rutinasConEjercicios.length} rutinas para usuario ${usuarioId} con ejercicios cargados`);
+    return rutinasConEjercicios;
   }
 
   async getRutinaAsignadaActiva(usuarioId: number, rutinaId: number): Promise<any> {

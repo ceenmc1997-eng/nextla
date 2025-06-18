@@ -81,8 +81,24 @@ export default function ClientProfilePage() {
     queryFn: async () => {
       const response = await fetch(`/api/rutinas/usuario/${userId}`);
       const data = await response.json();
-      // Filtrar solo las rutinas activas
-      const activeRoutines = Array.isArray(data) ? data.filter((routine: any) => routine.rutina_asignada?.activa === true) : [];
+      console.log("Rutinas raw data:", data);
+      // La estructura de datos de la base de datos es diferente: rutina_asignada + rutinas como objetos separados
+      const activeRoutines = Array.isArray(data) ? data.filter((item: any) => {
+        // item.rutina_asignada.activa debe ser true
+        return item.rutina_asignada?.activa === true;
+      }).map((item: any) => ({
+        // Mapear la estructura para que sea compatible con el frontend
+        id: item.rutina_asignada.id,
+        usuarioId: item.rutina_asignada.usuarioId,
+        rutinaId: item.rutina_asignada.rutinaId,
+        entrenadorId: item.rutina_asignada.entrenadorId,
+        fechaInicio: item.rutina_asignada.fechaInicio,
+        fechaFin: item.rutina_asignada.fechaFin,
+        fechaAsignacion: item.rutina_asignada.fechaAsignacion,
+        activa: item.rutina_asignada.activa,
+        rutina: item.rutinas, // Los datos de la rutina vienen en item.rutinas
+      })) : [];
+      console.log("Rutinas filtradas y mapeadas:", activeRoutines);
       return activeRoutines;
     }
   });
