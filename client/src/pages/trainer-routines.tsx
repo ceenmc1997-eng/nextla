@@ -2816,7 +2816,8 @@ export default function TrainerRoutines() {
                                 console.log("=== LOADING ROUTINE FOR EDIT ===");
                                 console.log("Full routine data:", rutina);
                                 
-                                rutinaForm.reset({
+                                // Reset form with explicit values
+                                const formData = {
                                   nombre: rutina.nombre || "",
                                   descripcion: rutina.descripcion || "",
                                   objetivo: rutina.objetivo || "general",
@@ -2826,7 +2827,22 @@ export default function TrainerRoutines() {
                                   tiempoEstimado: rutina.tiempoEstimado || 45,
                                   equipoNecesario: rutina.equipoNecesario || [],
                                   notasAdicionales: rutina.notasAdicionales || ""
-                                });
+                                };
+                                
+                                console.log("Setting form data:", formData);
+                                console.log("Duration value from DB:", rutina.duracionDias);
+                                
+                                rutinaForm.reset(formData);
+                                
+                                // Force set duration value to ensure it's properly applied
+                                setTimeout(() => {
+                                  rutinaForm.setValue("duracionDias", rutina.duracionDias || 15, {
+                                    shouldValidate: true,
+                                    shouldDirty: false,
+                                    shouldTouch: false
+                                  });
+                                  console.log("Duration value after force set:", rutinaForm.getValues("duracionDias"));
+                                }, 100);
                                 
                                 console.log("Form values after reset:", rutinaForm.getValues());
                                 if (rutina.ejercicios) {
@@ -3747,6 +3763,10 @@ export default function TrainerRoutines() {
                                       ? "border-blue-500 bg-gradient-to-br from-blue-50 to-indigo-50 text-blue-700 shadow-lg scale-105"
                                       : "border-gray-200 bg-white text-gray-700 hover:border-blue-300 hover:shadow-md"
                                   }`}
+                                  onMouseEnter={() => {
+                                    console.log("Duration field value:", field.value);
+                                    console.log("Current form values:", rutinaForm.getValues());
+                                  }}
                                 >
                                   <div className="text-center">
                                     <div className="text-2xl sm:text-3xl font-bold mb-1">15</div>
