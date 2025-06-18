@@ -1118,7 +1118,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                           progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
                         }
                       }
-                      const isActive = assignment.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
+                      const isActive = rutina_asignada.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
 
                       // Determinar intensidad basada en dificultad
                       const getDifficultyInfo = (nivel: string) => {
