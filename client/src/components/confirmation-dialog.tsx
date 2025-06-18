@@ -35,7 +35,7 @@ export default function ConfirmationDialog({
   onConfirm,
   title,
   description,
-  confirmText = "Confirmar",
+  confirmText = "Eliminar Definitivamente",
   cancelText = "Cancelar Operación",
   variant = "destructive",
   isLoading = false,
@@ -128,30 +128,32 @@ export default function ConfirmationDialog({
           <div className="flex-1 p-4 sm:p-6 space-y-6 overflow-y-auto">
             {/* Detalles del elemento si se proporcionan */}
             {itemDetails && (
-              <div className="bg-gray-50 rounded-2xl p-4 sm:p-5 border border-gray-200/60 shadow-sm">
+              <div className="bg-gradient-to-br from-gray-50 to-gray-100/50 rounded-2xl p-4 sm:p-5 border border-gray-200/60 shadow-sm">
                 <div className="flex items-start gap-4">
-                  <div className={`w-12 h-12 ${config.iconBg} rounded-xl flex items-center justify-center flex-shrink-0`}>
-                    <div className="w-6 h-6 bg-white rounded-lg"></div>
+                  <div className={`w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-red-100 to-pink-100 rounded-xl flex items-center justify-center flex-shrink-0 border border-red-200/40`}>
+                    <div className="w-6 h-6 bg-gradient-to-br from-red-500 to-pink-500 rounded-lg flex items-center justify-center">
+                      <span className="text-white text-xs font-bold">🍽️</span>
+                    </div>
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-gray-900 text-lg sm:text-xl mb-1 truncate">
+                    <h3 className="font-bold text-gray-900 text-lg sm:text-xl mb-1 truncate">
                       {itemDetails.name}
                     </h3>
                     {itemDetails.subtitle && (
-                      <p className="text-gray-600 text-sm mb-3">
-                        {itemDetails.subtitle}
+                      <p className="text-gray-600 text-sm mb-3 font-medium">
+                        ☑️ {itemDetails.subtitle}
                       </p>
                     )}
                     
                     {/* Metadata en cards compactas */}
                     {itemDetails.metadata && itemDetails.metadata.length > 0 && (
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
                         {itemDetails.metadata.map((item, index) => (
-                          <div key={index} className="bg-white rounded-xl p-3 border border-gray-200/40 shadow-sm">
-                            <div className={`text-2xl sm:text-3xl font-bold ${item.color || config.accentColor} mb-1`}>
+                          <div key={index} className="bg-white rounded-xl p-3 border border-gray-200/40 shadow-md hover:shadow-lg transition-shadow">
+                            <div className={`text-xl sm:text-2xl font-bold ${item.color || config.accentColor} mb-1`}>
                               {item.value}
                             </div>
-                            <div className="text-xs sm:text-sm text-gray-600 font-medium">
+                            <div className="text-xs text-gray-600 font-medium">
                               {item.label}
                             </div>
                           </div>
@@ -164,17 +166,17 @@ export default function ConfirmationDialog({
             )}
 
             {/* Alerta de seguridad */}
-            <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/60 rounded-xl p-4 shadow-sm">
+            <div className="bg-gradient-to-r from-red-50 via-orange-50 to-amber-50 border-2 border-red-200/60 rounded-xl p-4 shadow-lg">
               <div className="flex items-start gap-3">
-                <div className="w-8 h-8 bg-gradient-to-r from-amber-500 to-orange-500 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
+                <div className="w-8 h-8 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center shadow-md flex-shrink-0">
                   <Shield className="h-4 w-4 text-white" />
                 </div>
                 <div className="flex-1">
-                  <div className="text-amber-800 font-semibold text-sm mb-1">
+                  <div className="text-red-800 font-bold text-sm mb-1">
                     🔒 Esta acción requiere confirmación doble por seguridad del sistema
                   </div>
-                  <div className="text-amber-700 text-xs">
-                    Los cambios no se pueden deshacer automáticamente
+                  <div className="text-red-700 text-xs font-medium">
+                    ⚠️ Los cambios no se pueden deshacer automáticamente
                   </div>
                 </div>
               </div>
