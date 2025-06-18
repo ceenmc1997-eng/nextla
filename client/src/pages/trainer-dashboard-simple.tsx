@@ -61,70 +61,112 @@ export default function TrainerDashboardSimple() {
     return null;
   }
 
-  // Queries para datos en tiempo real del dashboard
-  const { data: usuarios = [] } = useQuery({
+  // Queries para datos en tiempo real del dashboard con manejo de errores
+  const { data: usuarios = [], isError: usuariosError, error: usuariosErrorMsg } = useQuery({
     queryKey: ["/api/usuarios"],
     refetchInterval: 5000,
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: rutinas = [] } = useQuery({
+  const { data: rutinas = [], isError: rutinasError, error: rutinasErrorMsg } = useQuery({
     queryKey: ["/api/rutinas"],
     refetchInterval: 5000,
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: ejercicios = [] } = useQuery({
+  const { data: ejercicios = [], isError: ejerciciosError, error: ejerciciosErrorMsg } = useQuery({
     queryKey: ["/api/ejercicios"],
     refetchInterval: 5000,
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: categorias = [] } = useQuery({
+  const { data: categorias = [], isError: categoriasError, error: categoriasErrorMsg } = useQuery({
     queryKey: ["/api/categorias"],
     refetchInterval: 5000,
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: dietas = [] } = useQuery({
+  const { data: dietas = [], isError: dietasError, error: dietasErrorMsg } = useQuery({
     queryKey: ["/api/dietas"],
     refetchInterval: 5000,
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: rutinasAsignadas = [] } = useQuery({
+  const { data: rutinasAsignadas = [], isError: rutinasAsignadasError, error: rutinasAsignadasErrorMsg } = useQuery({
     queryKey: ["/api/rutinas-asignadas"],
     refetchInterval: 5000,
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
 
-  const { data: dietasAsignadas = [] } = useQuery({
+  const { data: dietasAsignadas = [], isError: dietasAsignadasError, error: dietasAsignadasErrorMsg } = useQuery({
     queryKey: ["/api/dietas-asignadas"],
     refetchInterval: 5000,
-    enabled: !!user && user.rol === "entrenador"
+    enabled: !!user && user.rol === "entrenador",
+    retry: 1
   });
+
+  // Log errors when they occur
+  useEffect(() => {
+    if (usuariosError) console.error("Error fetching usuarios:", usuariosErrorMsg);
+  }, [usuariosError, usuariosErrorMsg]);
+
+  useEffect(() => {
+    if (rutinasError) console.error("Error fetching rutinas:", rutinasErrorMsg);
+  }, [rutinasError, rutinasErrorMsg]);
+
+  useEffect(() => {
+    if (ejerciciosError) console.error("Error fetching ejercicios:", ejerciciosErrorMsg);
+  }, [ejerciciosError, ejerciciosErrorMsg]);
+
+  useEffect(() => {
+    if (categoriasError) console.error("Error fetching categorias:", categoriasErrorMsg);
+  }, [categoriasError, categoriasErrorMsg]);
+
+  useEffect(() => {
+    if (dietasError) console.error("Error fetching dietas:", dietasErrorMsg);
+  }, [dietasError, dietasErrorMsg]);
+
+  useEffect(() => {
+    if (rutinasAsignadasError) console.error("Error fetching rutinas asignadas:", rutinasAsignadasErrorMsg);
+  }, [rutinasAsignadasError, rutinasAsignadasErrorMsg]);
+
+  useEffect(() => {
+    if (dietasAsignadasError) console.error("Error fetching dietas asignadas:", dietasAsignadasErrorMsg);
+  }, [dietasAsignadasError, dietasAsignadasErrorMsg]);
 
   
 
-  // Calcular datos reales
+  // Calcular datos reales solo con información activa
   const clientesActivos = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario' && u.registroCompleto) : [];
   const clientesPendientes = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario' && !u.registroCompleto) : [];
-  const rutinasActivasAsignadas = Array.isArray(rutinasAsignadas) ? rutinasAsignadas.filter((r: any) => r.activa) : [];
-  const dietasActivasAsignadas = Array.isArray(dietasAsignadas) ? dietasAsignadas.filter((d: any) => d.activa) : [];
+  
+  // Las asignaciones ya vienen filtradas como activas desde el backend
+  const rutinasActivasAsignadas = Array.isArray(rutinasAsignadas) ? rutinasAsignadas : [];
+  const dietasActivasAsignadas = Array.isArray(dietasAsignadas) ? dietasAsignadas : [];
 
-  // Actualizar estadísticas en tiempo real
+  // Actualizar estadísticas en tiempo real solo con datos verificados
   useEffect(() => {
-    setRealTimeStats({
-      rutinasCreadas: Array.isArray(rutinas) ? rutinas.length : 0,
-      dietasCreadas: Array.isArray(dietas) ? dietas.length : 0,
-      ejerciciosTotal: Array.isArray(ejercicios) ? ejercicios.length : 0,
-      clientesActivos: clientesActivos.length,
-      clientesPendientes: clientesPendientes.length,
-      rutinasAsignadas: rutinasActivasAsignadas.length,
-      dietasAsignadas: dietasActivasAsignadas.length,
-      categoriasTotal: Array.isArray(categorias) ? categorias.length : 0
-    });
-  }, [usuarios, rutinas, ejercicios, categorias, dietas, rutinasAsignadas, dietasAsignadas]);
+    try {
+      setRealTimeStats({
+        rutinasCreadas: Array.isArray(rutinas) ? rutinas.length : 0,
+        dietasCreadas: Array.isArray(dietas) ? dietas.length : 0,
+        ejerciciosTotal: Array.isArray(ejercicios) ? ejercicios.length : 0,
+        clientesActivos: clientesActivos.length,
+        clientesPendientes: clientesPendientes.length,
+        rutinasAsignadas: rutinasActivasAsignadas.length,
+        dietasAsignadas: dietasActivasAsignadas.length,
+        categoriasTotal: Array.isArray(categorias) ? categorias.length : 0
+      });
+    } catch (error) {
+      console.error("Error updating real-time stats:", error);
+    }
+  }, [usuarios, rutinas, ejercicios, categorias, dietas, rutinasAsignadas, dietasAsignadas, clientesActivos.length, rutinasActivasAsignadas.length, dietasActivasAsignadas.length]);
 
   // Efecto para manejar mensajes del WebSocket
   useEffect(() => {
