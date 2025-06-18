@@ -813,7 +813,7 @@ export class MemStorage implements IStorage {
         
         // Calcular nueva fecha de fin basada en la nueva duración
         const nuevaFechaFin = new Date(fechaInicio);
-        nuevaFechaFin.setDate(fechaInicio.getDate() + nuevaDuracionDias);
+        nuevaFechaFin.setDate(fechaInicio.getDate() + nuevaDuracionDias - 1);
 
         // Actualizar la asignación
         const asignacionActualizada = {
@@ -1948,7 +1948,7 @@ export class DatabaseStorage implements IStorage {
         
         // Calcular nueva fecha de fin basada en la nueva duración
         const nuevaFechaFin = new Date(fechaInicio);
-        nuevaFechaFin.setDate(fechaInicio.getDate() + nuevaDuracionDias);
+        nuevaFechaFin.setDate(fechaInicio.getDate() + nuevaDuracionDias - 1);
 
         // Actualizar la asignación en PostgreSQL
         await db
