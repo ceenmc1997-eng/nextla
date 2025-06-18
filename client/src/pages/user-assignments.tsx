@@ -495,232 +495,89 @@ export default function UserAssignments() {
       <MobileHeader user={user} />
 
       <main className="pb-20">
-        {/* Header Section Mejorado */}
+        {/* Header Section */}
         <section className="px-4 py-6">
-          <div className="bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 rounded-3xl p-6 relative overflow-hidden border border-slate-700/50 shadow-2xl">
-            {/* Efectos de fondo avanzados */}
-            <div className="absolute inset-0">
-              {/* Gradientes animados */}
-              <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-blue-500/30 via-purple-500/20 to-transparent rounded-full blur-3xl animate-pulse"></div>
-              <div className="absolute bottom-0 left-0 w-48 h-48 bg-gradient-to-tr from-purple-500/20 via-blue-500/15 to-transparent rounded-full blur-2xl animate-pulse delay-1000"></div>
-              <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-gradient-to-r from-cyan-400/10 to-blue-400/10 rounded-full blur-xl animate-ping"></div>
-              
-              {/* Partículas flotantes */}
-              <div className="absolute top-8 right-12 w-2 h-2 bg-blue-400/60 rounded-full animate-bounce delay-300"></div>
-              <div className="absolute top-16 right-24 w-1 h-1 bg-purple-400/60 rounded-full animate-bounce delay-700"></div>
-              <div className="absolute bottom-12 left-16 w-1.5 h-1.5 bg-cyan-400/60 rounded-full animate-bounce delay-1000"></div>
-              <div className="absolute bottom-20 left-32 w-1 h-1 bg-blue-300/60 rounded-full animate-bounce delay-1500"></div>
-              
-              {/* Grid pattern sutil */}
-              <div className="absolute inset-0 opacity-5">
-                <div className="grid grid-cols-12 h-full">
-                  {[...Array(12)].map((_, i) => (
-                    <div key={i} className="border-r border-white/20"></div>
-                  ))}
-                </div>
-              </div>
+          <div className="bg-gradient-to-br from-gray-50 to-purple-50 rounded-3xl p-6 relative overflow-hidden border border-gray-100 shadow-sm">
+            {/* Subtle background pattern */}
+            <div className="absolute inset-0 opacity-30">
+              <div className="absolute top-8 right-8 w-32 h-32 bg-purple-200 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-8 left-8 w-24 h-24 bg-blue-200 rounded-full blur-2xl"></div>
             </div>
             
             <div className="relative z-10">
-              {/* Header superior con información del usuario */}
+              {/* Title with options menu */}
               <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-4">
-                  <div className="relative">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl flex items-center justify-center shadow-lg">
-                      <CalendarIcon className="w-6 h-6 text-white" />
+                <h1 className="text-2xl font-bold text-gray-900">Mis asignaciones</h1>
+                <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">
+                  <Grid3X3 className="w-5 h-5" />
+                </Button>
+              </div>
+
+              {/* Stats Cards */}
+              <div className="grid grid-cols-2 gap-4">
+                {/* Rutinas Card */}
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                      <Dumbbell className="w-6 h-6 text-purple-600" />
                     </div>
-                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-400 rounded-full border-2 border-slate-900 animate-pulse"></div>
+                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600 h-8 w-8 p-0">
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
                   </div>
-                  <div>
-                    <h1 className="text-2xl font-bold text-white bg-gradient-to-r from-white to-blue-200 bg-clip-text text-transparent">
-                      Mis Asignaciones
-                    </h1>
-                    <p className="text-blue-200/80 text-sm">
-                      {format(new Date(), "EEEE, d 'de' MMMM", { locale: es })}
-                    </p>
+                  <div className="mb-1">
+                    <div className="text-2xl font-bold text-gray-900">{activeRoutines}</div>
+                    <div className="text-sm text-gray-500">Rutinas activas</div>
+                  </div>
+                  {/* Progress indicator */}
+                  <div className="flex items-center gap-2 text-xs text-gray-400">
+                    <div className="flex-1 h-1 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-purple-400 rounded-full" style={{ width: '75%' }}></div>
+                    </div>
+                    <span>75%</span>
                   </div>
                 </div>
-                
+
+                {/* Dietas Card */}
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                      <Apple className="w-6 h-6 text-green-600" />
+                    </div>
+                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600 h-8 w-8 p-0">
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <div className="mb-1">
+                    <div className="text-2xl font-bold text-gray-900">{activeDiets}</div>
+                    <div className="text-sm text-gray-500">Planes nutricionales</div>
+                  </div>
+                  {/* Progress indicator */}
+                  <div className="flex items-center gap-2 text-xs text-gray-400">
+                    <div className="flex-1 h-1 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-green-400 rounded-full" style={{ width: '80%' }}></div>
+                    </div>
+                    <span>80%</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Action */}
+              <div className="mt-4 flex items-center justify-between bg-white/70 backdrop-blur-sm rounded-xl p-3 border border-gray-100">
                 <div className="flex items-center gap-3">
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="text-blue-200 hover:text-white hover:bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl transition-all duration-300 group"
-                  >
-                    <Settings className="w-4 h-4 group-hover:rotate-90 transition-transform duration-300" />
-                  </Button>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="text-blue-200 hover:text-white hover:bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl transition-all duration-300"
-                  >
-                    <MoreHorizontal className="w-4 h-4" />
-                  </Button>
+                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                    <CalendarDays className="w-4 h-4 text-blue-600" />
+                  </div>
+                  <span className="text-sm font-medium text-gray-700">Progreso semanal</span>
                 </div>
-              </div>
-
-              {/* Métricas principales con animaciones */}
-              <div className="grid grid-cols-2 gap-4 mb-6">
-                {/* Rutinas Card Mejorado */}
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 shadow-xl hover:bg-white/15 transition-all duration-500 group hover:scale-105 hover:shadow-2xl">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="relative">
-                      <div className="w-14 h-14 bg-gradient-to-br from-purple-400 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                        <Dumbbell className="w-7 h-7 text-white group-hover:rotate-12 transition-transform duration-300" />
-                      </div>
-                      <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
-                        <Sparkles className="w-3 h-3 text-white" />
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end">
-                      <div className="text-xs text-blue-200/70 mb-1">Activas</div>
-                      <div className="text-2xl font-bold text-white">
-                        {activeRoutines}
-                      </div>
-                      <div className="text-xs text-purple-300 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        +12% sem.
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <div>
-                      <div className="text-sm font-medium text-white mb-2">Rutinas de Ejercicio</div>
-                      <div className="text-xs text-blue-200/80">Progreso semanal</div>
-                    </div>
-                    
-                    {/* Barra de progreso avanzada */}
-                    <div className="relative">
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-2 bg-white/20 rounded-full overflow-hidden relative">
-                          <div 
-                            className="h-full bg-gradient-to-r from-purple-400 to-purple-500 rounded-full relative overflow-hidden transition-all duration-1000 ease-out"
-                            style={{ width: `${Math.min(100, (activeRoutines / Math.max(1, activeRoutines + activeDiets)) * 100)}%` }}
-                          >
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse"></div>
-                          </div>
-                        </div>
-                        <span className="text-xs font-bold text-purple-300">
-                          {Math.round((activeRoutines / Math.max(1, activeRoutines + activeDiets)) * 100)}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Dietas Card Mejorado */}
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl p-5 border border-white/20 shadow-xl hover:bg-white/15 transition-all duration-500 group hover:scale-105 hover:shadow-2xl">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="relative">
-                      <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-green-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-                        <Apple className="w-7 h-7 text-white group-hover:rotate-12 transition-transform duration-300" />
-                      </div>
-                      <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center">
-                        <Flame className="w-3 h-3 text-white" />
-                      </div>
-                    </div>
-                    <div className="flex flex-col items-end">
-                      <div className="text-xs text-blue-200/70 mb-1">Planes</div>
-                      <div className="text-2xl font-bold text-white">
-                        {activeDiets}
-                      </div>
-                      <div className="text-xs text-emerald-300 flex items-center gap-1">
-                        <TrendingUp className="w-3 h-3" />
-                        +8% sem.
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <div>
-                      <div className="text-sm font-medium text-white mb-2">Planes Nutricionales</div>
-                      <div className="text-xs text-blue-200/80">Adherencia actual</div>
-                    </div>
-                    
-                    {/* Barra de progreso avanzada */}
-                    <div className="relative">
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 h-2 bg-white/20 rounded-full overflow-hidden relative">
-                          <div 
-                            className="h-full bg-gradient-to-r from-emerald-400 to-green-500 rounded-full relative overflow-hidden transition-all duration-1000 ease-out"
-                            style={{ width: `${Math.min(100, (activeDiets / Math.max(1, activeRoutines + activeDiets)) * 100)}%` }}
-                          >
-                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent animate-pulse"></div>
-                          </div>
-                        </div>
-                        <span className="text-xs font-bold text-emerald-300">
-                          {Math.round((activeDiets / Math.max(1, activeRoutines + activeDiets)) * 100)}%
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Panel de resumen avanzado */}
-              <div className="bg-white/5 backdrop-blur-md rounded-2xl p-4 border border-white/10 shadow-xl">
-                <div className="grid grid-cols-3 gap-4">
-                  {/* Progreso General */}
-                  <div className="text-center">
-                    <div className="relative mx-auto w-16 h-16 mb-3">
-                      <svg className="w-16 h-16 transform -rotate-90" viewBox="0 0 64 64">
-                        <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="4"/>
-                        <circle 
-                          cx="32" 
-                          cy="32" 
-                          r="28" 
-                          fill="none" 
-                          stroke="url(#progressGradient)" 
-                          strokeWidth="4" 
-                          strokeDasharray={`${((activeRoutines + activeDiets) / Math.max(1, (activeRoutines + activeDiets + 2))) * 175.9} 175.9`}
-                          strokeLinecap="round"
-                          className="transition-all duration-1000 ease-out"
-                        />
-                        <defs>
-                          <linearGradient id="progressGradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#60A5FA" />
-                            <stop offset="100%" stopColor="#A78BFA" />
-                          </linearGradient>
-                        </defs>
-                      </svg>
-                      <div className="absolute inset-0 flex items-center justify-center">
-                        <div className="text-xs font-bold text-white">
-                          {Math.round(((activeRoutines + activeDiets) / Math.max(1, (activeRoutines + activeDiets + 2))) * 100)}%
-                        </div>
-                      </div>
-                    </div>
-                    <div className="text-xs font-medium text-white mb-1">Progreso Global</div>
-                    <div className="text-xs text-blue-200/70">Esta semana</div>
-                  </div>
-
-                  {/* Próxima Sesión */}
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                      <Clock className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="text-xs font-medium text-white mb-1">Próxima Sesión</div>
-                    <div className="text-xs text-cyan-300">Hoy 16:30</div>
-                  </div>
-
-                  {/* Racha Actual */}
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                      <Flame className="w-6 h-6 text-white" />
-                    </div>
-                    <div className="text-xs font-medium text-white mb-1">Racha Actual</div>
-                    <div className="text-xs text-orange-300">7 días</div>
-                  </div>
-                </div>
-
-                {/* Indicador de tiempo real */}
-                <div className="mt-4 pt-4 border-t border-white/10">
-                  <div className="flex items-center justify-center gap-2 text-xs text-blue-200/80">
-                    <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                    <span>Sincronizado en tiempo real</span>
-                    <div className="text-xs text-blue-300/60">
-                      {format(new Date(), "HH:mm")}
-                    </div>
+                <div className="flex items-center gap-2">
+                  <div className="text-sm font-bold text-gray-900">66%</div>
+                  <div className="w-8 h-8 relative">
+                    <svg className="w-8 h-8 transform -rotate-90" viewBox="0 0 32 32">
+                      <circle cx="16" cy="16" r="12" fill="none" stroke="#f3f4f6" strokeWidth="3"/>
+                      <circle cx="16" cy="16" r="12" fill="none" stroke="#3b82f6" strokeWidth="3" 
+                        strokeDasharray={`${66 * 0.75} ${100 * 0.75}`} strokeLinecap="round"/>
+                    </svg>
                   </div>
                 </div>
               </div>
