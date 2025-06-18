@@ -46,9 +46,7 @@ export default function TrainerDashboardSimple() {
     clientesPendientes: 0,
     rutinasAsignadas: 0,
     dietasAsignadas: 0,
-    categoriasTotal: 0,
-    sesionesCompletadas: 0,
-    progresoPromedio: 0
+    categoriasTotal: 0
   });
 
   // WebSocket para datos en tiempo real
@@ -107,18 +105,13 @@ export default function TrainerDashboardSimple() {
     enabled: !!user && user.rol === "entrenador"
   });
 
-  const { data: sesiones = [] } = useQuery({
-    queryKey: ["/api/sesiones"],
-    refetchInterval: 5000,
-    enabled: !!user && user.rol === "entrenador"
-  });
+  
 
   // Calcular datos reales
   const clientesActivos = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario' && u.registroCompleto) : [];
   const clientesPendientes = Array.isArray(usuarios) ? usuarios.filter((u: any) => u.rol === 'usuario' && !u.registroCompleto) : [];
   const rutinasActivasAsignadas = Array.isArray(rutinasAsignadas) ? rutinasAsignadas.filter((r: any) => r.activa) : [];
   const dietasActivasAsignadas = Array.isArray(dietasAsignadas) ? dietasAsignadas.filter((d: any) => d.activa) : [];
-  const sesionesCompletadas = Array.isArray(sesiones) ? sesiones.filter((s: any) => s.completada) : [];
 
   // Actualizar estadísticas en tiempo real
   useEffect(() => {
@@ -130,11 +123,9 @@ export default function TrainerDashboardSimple() {
       clientesPendientes: clientesPendientes.length,
       rutinasAsignadas: rutinasActivasAsignadas.length,
       dietasAsignadas: dietasActivasAsignadas.length,
-      categoriasTotal: Array.isArray(categorias) ? categorias.length : 0,
-      sesionesCompletadas: sesionesCompletadas.length,
-      progresoPromedio: sesionesCompletadas.length > 0 ? Math.round((sesionesCompletadas.length / (Array.isArray(sesiones) ? sesiones.length : 1)) * 100) : 0
+      categoriasTotal: Array.isArray(categorias) ? categorias.length : 0
     });
-  }, [usuarios, rutinas, ejercicios, categorias, dietas, rutinasAsignadas, dietasAsignadas, sesiones]);
+  }, [usuarios, rutinas, ejercicios, categorias, dietas, rutinasAsignadas, dietasAsignadas]);
 
   // Efecto para manejar mensajes del WebSocket
   useEffect(() => {
@@ -277,23 +268,7 @@ export default function TrainerDashboardSimple() {
               </CardContent>
             </Card>
 
-            <Card className="bg-white shadow-sm">
-              <CardContent className="p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Progreso</p>
-                    <p className="text-2xl font-bold text-orange-600">{realTimeStats.progresoPromedio}%</p>
-                    <p className="text-xs text-orange-600 flex items-center mt-1">
-                      <CheckCircle className="w-3 h-3 mr-1" />
-                      {realTimeStats.sesionesCompletadas} sesiones
-                    </p>
-                  </div>
-                  <div className="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center">
-                    <BarChart3 className="h-6 w-6 text-orange-600" />
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+            
           </div>
         </section>
 
@@ -447,7 +422,7 @@ export default function TrainerDashboardSimple() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-3 gap-4 text-center">
+              <div className="grid grid-cols-2 gap-4 text-center">
                 <div>
                   <p className="text-2xl font-bold text-blue-600">{realTimeStats.rutinasAsignadas}</p>
                   <p className="text-xs text-gray-500">Rutinas Asignadas</p>
@@ -455,10 +430,6 @@ export default function TrainerDashboardSimple() {
                 <div>
                   <p className="text-2xl font-bold text-green-600">{realTimeStats.dietasAsignadas}</p>
                   <p className="text-xs text-gray-500">Dietas Activas</p>
-                </div>
-                <div>
-                  <p className="text-2xl font-bold text-purple-600">{realTimeStats.sesionesCompletadas}</p>
-                  <p className="text-xs text-gray-500">Sesiones Completadas</p>
                 </div>
               </div>
             </CardContent>
