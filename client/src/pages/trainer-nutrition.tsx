@@ -1336,18 +1336,7 @@ function ProfessionalAssignmentModal({
   // Función para recalcular fecha fin cuando cambia fecha inicio
   const { toast } = useToast();
 
-  const handleFechaInicioChange = (newFechaInicio: string) => {
-    console.log('🔧 handleFechaInicioChange called with:', newFechaInicio);
-    setFechaInicio(newFechaInicio);
-    
-    // Calcular automáticamente la fecha fin basada en la duración de la dieta
-    const start = new Date(newFechaInicio);
-    const end = new Date(start);
-    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15) - 1);
-    const endDateStr = end.toISOString().split('T')[0];
-    console.log('🔧 Setting fechaFin to:', endDateStr);
-    setFechaFin(endDateStr);
-  };
+  // Sistema de fechas automático - no requiere input manual
 
   const handleAssign = async () => {
     if (selectedUsers.length === 0) {
@@ -1818,8 +1807,8 @@ function ProfessionalAssignmentModal({
         </div>
       </div>
 
-      {/* Sección de fechas para asignación - Diseño mejorado y responsive */}
-      {activeTab === 'assign' && selectedUsers.length > 0 && (
+      {/* Información automática de fechas */}
+      {activeTab === 'assign' && selectedUsers.length > 0 && false && (
         <div className="bg-gradient-to-br from-blue-50 to-purple-50 border-t border-blue-200 flex-shrink-0 p-3">
           {/* Header de la sección */}
           <div className="text-center mb-3">
@@ -3483,9 +3472,7 @@ export default function TrainerNutrition() {
       setIsProcessing(true);
       try {
         if (action === 'assign') {
-          // Debug: Log las fechas que se están enviando
-          console.log('🔍 Fechas antes de enviar:', { fechaInicio, fechaFin });
-          console.log('🔍 selectedDiet:', selectedDiet);
+          // Sistema de asignación automática de fechas
           
           // Asignar dieta a usuarios con fechas específicas
           const promises = userIds.map(async (usuarioId) => {

@@ -406,8 +406,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { usuarioIds, dietaId, fechaInicio, fechaFin } = req.body;
       
-      // Debug: Log las fechas recibidas del frontend
-      console.log('🔍 Backend recibió fechas:', { fechaInicio, fechaFin });
+      // Sistema automático de asignación de fechas
 
       // Soporte para ambos formatos: múltiples usuarios y usuario único
       const userIds = usuarioIds || [req.body.usuarioId];
