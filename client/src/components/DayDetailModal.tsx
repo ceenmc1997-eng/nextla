@@ -1,4 +1,5 @@
-import { useState, useRef, useMemo } from "react";
+
+import { useState, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -71,40 +72,32 @@ export function DayDetailModal({
     return dayOfWeek === 0 ? 7 : dayOfWeek; // Convertir domingo de 0 a 7
   };
 
-  // Obtener el día de la semana del día seleccionado
-  const selectedDayOfWeek = useMemo(() => {
-    if (!selectedDay?.date) return null;
-    const dayOfWeek = selectedDay.date.getDay();
-    // Convertir a formato que usa el sistema (1 = lunes, 2 = martes, ..., 7 = domingo)
-    return dayOfWeek === 0 ? 7 : dayOfWeek;
-  }, [selectedDay]);
+  // Filtrar ejercicios del día específico
+  const getExercisesForDay = () => {
+    if (!selectedDay.routineData?.ejercicios) return [];
+    const dayNumber = getDayOfWeek(selectedDay.date);
+    return selectedDay.routineData.ejercicios.filter((ejercicio: any) => ejercicio.dia === dayNumber);
+  };
 
-  // Filtrar ejercicios del día seleccionado específico
-  const dayExercises = useMemo(() => {
-    if (!selectedDay?.routineData?.ejercicios || !selectedDayOfWeek) return [];
-
-    return selectedDay.routineData.ejercicios.filter((ejercicio: any) => {
-      return ejercicio.diaRutina === selectedDayOfWeek;
-    });
-  }, [selectedDay, selectedDayOfWeek]);
-
-  // Filtrar comidas del día seleccionado específico
-  const dayMeals = useMemo(() => {
-    if (!selectedDay?.dietData?.dieta?.comidas || !selectedDayOfWeek) return [];
-
+  // Obtener comidas del día
+  const getMealsForDay = () => {
+    if (!selectedDay.dietData?.dieta?.comidas) return [];
+    
     try {
-      const comidas = Array.isArray(selectedDay.dietData.dieta.comidas) ? 
-        selectedDay.dietData.dieta.comidas : 
-        JSON.parse(selectedDay.dietData.dieta.comidas || '[]');
-
-      return comidas.filter((comida: any) => {
-        return comida.dia === selectedDayOfWeek;
-      });
+      const comidas = Array.isArray(selectedDay.dietData.dieta.comidas) 
+        ? selectedDay.dietData.dieta.comidas 
+        : JSON.parse(selectedDay.dietData.dieta.comidas || '[]');
+      
+      const dayNumber = getDayOfWeek(selectedDay.date);
+      return comidas.filter((comida: any) => comida.dia === dayNumber);
     } catch (error) {
-      console.error('Error parsing comidas:', error);
+      console.error('Error parsing meals:', error);
       return [];
     }
-  }, [selectedDay, selectedDayOfWeek]);
+  };
+
+  const exercisesForDay = getExercisesForDay();
+  const mealsForDay = getMealsForDay();
 
   const renderDietTab = () => (
     <div className="space-y-6 p-1">
@@ -153,22 +146,22 @@ export function DayDetailModal({
                 </div>
                 <div>
                   <p className="text-xs font-medium text-blue-600 uppercase tracking-wide">Comidas</p>
-                  <p className="font-bold text-blue-900 text-lg">{dayMeals.length}</p>
+                  <p className="font-bold text-blue-900 text-lg">{mealsForDay.length}</p>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Lista de comidas del día */}
-          {dayMeals.length > 0 ? (
+          {mealsForDay.length > 0 ? (
             <div className="space-y-4">
               <h4 className="font-bold text-gray-900 text-lg flex items-center gap-2">
                 <Utensils className="w-5 h-5 text-emerald-600" />
                 Comidas Programadas
               </h4>
-
+              
               <div className="space-y-3">
-                {dayMeals.map((comida: any, index: number) => (
+                {mealsForDay.map((comida: any, index: number) => (
                   <Card key={index} className="border-l-4 border-l-emerald-500">
                     <CardContent className="p-4">
                       <div className="flex items-start gap-4">
@@ -179,7 +172,7 @@ export function DayDetailModal({
                           <h5 className="font-bold text-gray-900 mb-2">
                             {comida.tipoComida || comida.nombre || `Comida ${index + 1}`}
                           </h5>
-
+                          
                           {comida.descripcion && (
                             <p className="text-sm text-gray-600 mb-3 leading-relaxed">
                               {comida.descripcion}
@@ -335,7 +328,7 @@ export function DayDetailModal({
                 </div>
                 <div>
                   <p className="text-xs font-medium text-purple-600 uppercase tracking-wide">Ejercicios</p>
-                  <p className="font-bold text-purple-900 text-lg">{dayExercises.length}</p>
+                  <p className="font-bold text-purple-900 text-lg">{exercisesForDay.length}</p>
                 </div>
               </div>
             </div>
@@ -356,18 +349,18 @@ export function DayDetailModal({
           </div>
 
           {/* Lista de ejercicios del día */}
-          {dayExercises.length > 0 ? (
+          {exercisesForDay.length > 0 ? (
             <div className="space-y-4">
               <h4 className="font-bold text-gray-900 text-lg flex items-center gap-2">
                 <Dumbbell className="w-5 h-5 text-purple-600" />
                 Ejercicios Programados
               </h4>
-
+              
               <div className="space-y-4">
-                {dayExercises.map((ejercicioRutina: any, index: number) => {
+                {exercisesForDay.map((ejercicioRutina: any, index: number) => {
                   const ejercicio = ejercicioRutina.ejercicio;
                   const exerciseId = `exercise-${ejercicio?.id || index}`;
-
+                  
                   return (
                     <Card key={index} className="border-l-4 border-l-purple-500">
                       <CardContent className="p-4">
@@ -381,7 +374,7 @@ export function DayDetailModal({
                               <h5 className="font-bold text-gray-900 text-lg mb-2">
                                 {ejercicio?.nombre || 'Ejercicio sin nombre'}
                               </h5>
-
+                              
                               {ejercicio?.descripcion && (
                                 <p className="text-sm text-gray-600 mb-3 leading-relaxed">
                                   {ejercicio.descripcion}
@@ -452,7 +445,7 @@ export function DayDetailModal({
                                 )}
                                 Demostración
                               </h6>
-
+                              
                               {ejercicio.videoUrl ? (
                                 <div className="relative bg-black rounded-lg overflow-hidden">
                                   <video
@@ -653,7 +646,7 @@ export function DayDetailModal({
                         Plan Nutricional
                       </div>
                       <div className="text-xs opacity-75">
-                        {selectedDay.hasDiet ? dayMeals.length + ' comidas' : 'No disponible'}
+                        {selectedDay.hasDiet ? mealsForDay.length + ' comidas' : 'No disponible'}
                       </div>
                     </div>
                   </div>
@@ -680,7 +673,7 @@ export function DayDetailModal({
                         Rutina de Ejercicio
                       </div>
                       <div className="text-xs opacity-75">
-                        {selectedDay.hasRoutine ? dayExercises.length + ' ejercicios' : 'No disponible'}
+                        {selectedDay.hasRoutine ? exercisesForDay.length + ' ejercicios' : 'No disponible'}
                       </div>
                     </div>
                   </div>
