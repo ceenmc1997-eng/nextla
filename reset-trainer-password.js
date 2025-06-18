@@ -1,8 +1,8 @@
 
-const { scrypt, randomBytes } = require("crypto");
-const { promisify } = require("util");
-const Database = require("better-sqlite3");
-const path = require("path");
+import { scrypt, randomBytes } from "crypto";
+import { promisify } from "util";
+import Database from "better-sqlite3";
+import path from "path";
 
 const scryptAsync = promisify(scrypt);
 
