@@ -1223,7 +1223,7 @@ function ProfessionalAssignmentModal({
   const [fechaFin, setFechaFin] = useState(() => {
     const start = new Date();
     const end = new Date(start);
-    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15));
+    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15) - 1); // Restar 1 para incluir día de inicio
     return end.toISOString().split('T')[0];
   });
 
@@ -1288,7 +1288,7 @@ function ProfessionalAssignmentModal({
     // Calcular automáticamente la fecha fin basada en la duración de la dieta
     const start = new Date(newFechaInicio);
     const end = new Date(start);
-    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15));
+    end.setDate(start.getDate() + (selectedDiet?.duracionDias || 15) - 1); // Restar 1 para incluir día de inicio
     setFechaFin(end.toISOString().split('T')[0]);
   };
 
