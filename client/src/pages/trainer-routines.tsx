@@ -510,7 +510,7 @@ function ProfessionalRoutineAssignmentModal({
                       a.usuarioId === usuario.id && a.rutinaId === selectedRoutine?.id && a.activa
                     );
                     
-                    // Calculate assignment progress
+                    // Calculate assignment progress with real-time data
                     const today = new Date();
                     const startDate = assignment ? new Date(assignment.fechaInicio) : today;
                     const endDate = assignment ? new Date(assignment.fechaFin) : today;
@@ -518,6 +518,11 @@ function ProfessionalRoutineAssignmentModal({
                     const daysPassed = Math.ceil((today.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24));
                     const daysRemaining = Math.max(0, totalDays - daysPassed);
                     const progressPercentage = totalDays > 0 ? Math.min(100, Math.max(0, (daysPassed / totalDays) * 100)) : 0;
+                    
+                    // Calculate completion status from assignment progress data
+                    const completedDays = assignment?.progreso?.diasCompletados || [];
+                    const completionRate = totalDays > 0 ? (completedDays.length / totalDays) * 100 : 0;
+                    const isCompleted = completionRate >= 80; // Consider 80%+ as "completo"
                     
                     return (
                       <div
@@ -546,56 +551,68 @@ function ProfessionalRoutineAssignmentModal({
                             <p className="text-sm text-gray-600">{usuario.email}</p>
                           </div>
                           
-                          <div className="bg-green-100 px-3 py-1 rounded-full">
-                            <span className="text-sm font-semibold text-green-700">
-                              {daysRemaining} días restantes
-                            </span>
-                            <div className="text-xs text-gray-600 text-center">
-                              completo
+                          <div className="bg-blue-100 px-3 py-2 rounded-full text-center min-w-[90px]">
+                            <div className="text-lg font-bold text-blue-700">
+                              {daysRemaining}
                             </div>
+                            <div className="text-xs text-blue-600 leading-tight">
+                              días restantes
+                            </div>
+                            {isCompleted && (
+                              <div className="text-xs text-green-600 font-medium mt-1">
+                                completo
+                              </div>
+                            )}
                           </div>
                         </div>
 
-                        {/* Assignment Details */}
-                        <div className="grid grid-cols-2 gap-4 mb-4">
-                          {/* Assignment Period */}
-                          <div>
-                            <div className="flex items-center gap-2 mb-2">
-                              <Calendar className="h-4 w-4 text-red-500" />
-                              <span className="text-sm font-medium text-gray-700">Período de asignación</span>
-                            </div>
-                            <div className="space-y-1">
-                              <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                <span className="text-xs text-gray-600">
-                                  Inicio: {assignment ? new Date(assignment.fechaInicio).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : 'N/A'}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                <span className="text-xs text-gray-600">
-                                  Fin: {assignment ? new Date(assignment.fechaFin).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' }) : 'N/A'}
-                                </span>
-                              </div>
-                            </div>
+                        {/* Statistics Grid - 4 columns with contained boxes */}
+                        <div className="grid grid-cols-4 gap-2 mb-4">
+                          <div className="bg-gray-100 px-2 py-2 rounded-lg text-center border border-gray-200">
+                            <div className="text-sm font-bold text-gray-900">{totalDays}</div>
+                            <div className="text-xs text-gray-600 leading-tight">días total</div>
                           </div>
+                          <div className="bg-gray-100 px-2 py-2 rounded-lg text-center border border-gray-200">
+                            <div className="text-sm font-bold text-gray-900">{selectedRoutine?.ejercicios?.length || 0}</div>
+                            <div className="text-xs text-gray-600 leading-tight">ejercicios</div>
+                          </div>
+                          <div className="bg-gray-100 px-2 py-2 rounded-lg text-center border border-gray-200">
+                            <div className="text-sm font-bold text-gray-900">{selectedRoutine?.diasPorSemana || 0}</div>
+                            <div className="text-xs text-gray-600 leading-tight">días base</div>
+                          </div>
+                          <div className="bg-gray-100 px-2 py-2 rounded-lg text-center border border-gray-200">
+                            <div className="text-sm font-bold text-purple-600">{Math.round(completionRate)}%</div>
+                            <div className="text-xs text-gray-600 leading-tight">completud</div>
+                          </div>
+                        </div>
 
-                          {/* Progress Stats */}
-                          <div>
-                            <div className="flex items-center gap-2 mb-2">
-                              <BarChart3 className="h-4 w-4 text-blue-500" />
-                              <span className="text-sm font-medium text-gray-700">Progreso</span>
-                            </div>
-                            <div className="space-y-1">
-                              <div className="flex justify-between text-xs">
-                                <span className="text-gray-600">Días transcurridos:</span>
-                                <span className="font-medium text-blue-600">{Math.max(0, daysPassed)}</span>
+                        {/* Weekly Progress Indicators */}
+                        <div className="flex justify-center gap-1 mb-4">
+                          {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((day, index) => {
+                            const isCompletedDay = completedDays.includes(index + 1);
+                            return (
+                              <div 
+                                key={day}
+                                className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium ${
+                                  isCompletedDay 
+                                    ? 'bg-green-500 text-white' 
+                                    : 'bg-gray-200 text-gray-600'
+                                }`}
+                              >
+                                {day}
                               </div>
-                              <div className="flex justify-between text-xs">
-                                <span className="text-gray-600">Días restantes:</span>
-                                <span className="font-medium text-green-600">{daysRemaining}</span>
-                              </div>
-                            </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* Assignment Period - Compact Display */}
+                        <div className="bg-gray-50 px-3 py-2 rounded-lg mb-3">
+                          <div className="text-xs text-gray-600 mb-1">Período de asignación</div>
+                          <div className="text-sm font-medium text-gray-900">
+                            {assignment?.fechaInicio && assignment?.fechaFin 
+                              ? `${format(new Date(assignment.fechaInicio), 'dd/MM')} - ${format(new Date(assignment.fechaFin), 'dd/MM/yyyy')}`
+                              : 'Sin fechas definidas'
+                            }
                           </div>
                         </div>
 
