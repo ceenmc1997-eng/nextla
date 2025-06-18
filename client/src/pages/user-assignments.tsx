@@ -9,13 +9,7 @@ import BottomNavigation from "@/components/bottom-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogClose
-} from "@/components/ui/dialog";
+import { DayDetailModal } from "@/components/DayDetailModal";
 import { 
   Calendar,
   ChevronLeft,
@@ -767,123 +761,12 @@ export default function UserAssignments() {
         </section>
       </main>
 
-      {/* Modal de Vista Previa */}
-      <Dialog open={showModal} onOpenChange={setShowModal}>
-        <DialogContent className="max-w-md mx-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Calendar className="w-5 h-5 text-blue-600" />
-              {selectedDay && format(selectedDay.date, "d 'de' MMMM, yyyy", { locale: es })}
-            </DialogTitle>
-          </DialogHeader>
-
-          {selectedDay && (
-            <div className="space-y-4">
-              {/* Rutina del día */}
-              {selectedDay.hasRoutine && selectedDay.routineData && (
-                <Card className="border-blue-200 bg-blue-50">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-2 text-blue-800">
-                      <Dumbbell className="w-5 h-5" />
-                      Rutina de Ejercicio
-                    </CardTitle>
-                  </CardHeader>Statistics cards from header are removed and today's goal with assignment sections are moved up.                  <CardContent className="space-y-3">
-                    <div>
-                      <h4 className="font-semibold text-slate-800 mb-1">
-                        {selectedDay.routineData.nombre}
-                      </h4>
-                      <p className="text-sm text-slate-600 mb-2">
-                        {selectedDay.routineData.descripcion}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Timer className="w-4 h-4 text-blue-600" />
-                        <span>{selectedDay.routineData.duracion || '45'} min</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <Target className="w-4 h-4 text-blue-600" />
-                        <span>{selectedDay.routineData.nivel ? formatObjective(selectedDay.routineData.nivel) : 'Intermedio'}</span>
-                      </div>
-                    </div>
-
-                    {selectedDay.routineData.ejercicios && selectedDay.routineData.ejercicios.length > 0 && (
-                      <div>
-                        <p className="text-sm font-medium text-slate-700 mb-2">Ejercicios:</p>
-                        <div className="space-y-1">
-                          {selectedDay.routineData.ejercicios.slice(0, 3).map((ejercicio: any, index: number) => (
-                            <div key={index} className="flex items-center gap-2 text-sm text-slate-600">
-                              <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                              <span>{ejercicio.nombre}</span>
-                            </div>
-                          ))}
-                          {selectedDay.routineData.ejercicios.length > 3 && (
-                            <div className="text-xs text-blue-600 font-medium">
-                              +{selectedDay.routineData.ejercicios.length - 3} ejercicios más
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Dieta del día */}
-              {selectedDay.hasDiet && selectedDay.dietData && (
-                <Card className="border-green-200 bg-green-50">
-                  <CardHeader className="pb-3">
-                    <CardTitle className="flex items-center gap-2 text-green-800">
-                      <Apple className="w-5 h-5" />
-                      Plan Nutricional
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div>
-                      <h4 className="font-semibold text-slate-800 mb-1">
-                        {selectedDay.dietData.dieta?.nombre || 'Plan Nutricional'}
-                      </h4>
-                      <p className="text-sm text-slate-600 mb-2">
-                        {selectedDay.dietData.dieta?.descripcion || 'Plan personalizado de alimentación'}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Flame className="w-4 h-4 text-green-600" />
-                        <span>{selectedDay.dietData.dieta?.caloriasObjetivo || 2000} kcal</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-sm">
-                        <Activity className="w-4 h-4 text-green-600" />
-                        <span>{selectedDay.dietData.dieta?.tipo ? formatObjective(selectedDay.dietData.dieta?.tipo) : 'Equilibrada'}</span>
-                      </div>
-                    </div>
-
-                    {selectedDay.dietData.fechaInicio && selectedDay.dietData.fechaFin && (
-                      <div className="bg-white/70 rounded-lg p-3">
-                        <p className="text-xs text-slate-600 mb-1">Período activo:</p>
-                        <p className="text-sm font-medium text-slate-800">
-                          {format(new Date(selectedDay.dietData.fechaInicio), "d MMM", { locale: es })} - {format(new Date(selectedDay.dietData.fechaFin), "d MMM yyyy", { locale: es })}
-                        </p>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-
-              <div className="pt-2">
-                <Button
-                  onClick={() => setShowModal(false)}
-                  className="w-full bg-slate-600 hover:bg-slate-700"
-                >
-                  Cerrar
-                </Button>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* Modal de Vista Previa Completa */}
+      <DayDetailModal
+        open={showModal}
+        onOpenChange={setShowModal}
+        selectedDay={selectedDay}
+      />
 
       <BottomNavigation currentPath="/user/assignments" />
     </div>
