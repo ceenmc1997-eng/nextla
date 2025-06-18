@@ -1277,24 +1277,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Ruta para obtener estadísticas reales de progreso nutricional
-  app.get("/api/nutrition/stats/:userId/:dietaAsignadaId", requireAuth, async (req, res) => {
-    try {
-      const userId = parseInt(req.params.userId);
-      const dietaAsignadaId = parseInt(req.params.dietaAsignadaId);
-      
-      if (isNaN(userId) || isNaN(dietaAsignadaId)) {
-        return res.status(400).json({ message: "IDs inválidos" });
-      }
-
-      const stats = await storage.getNutritionProgressStats(userId, dietaAsignadaId);
-      res.json(stats);
-    } catch (error) {
-      console.error("Error al obtener estadísticas nutricionales:", error);
-      res.status(500).json({ message: "Error al obtener estadísticas nutricionales" });
-    }
-  });
-
   // Rutas de notificaciones
   app.get("/api/notificaciones", requireAuth, async (req, res) => {
     try {
