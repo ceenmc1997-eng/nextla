@@ -2171,7 +2171,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 // Ruta para obtener estadísticas del dashboard del entrenador
 app.get('/api/dashboard/trainer-stats', requireTrainer, async (req, res) => {
   try {
-    console.log(`Obteniendo estadísticas básicas del entrenador ${req.user.id}`);
+    console.log(`Obteniendo estadísticas básicas del entrenador ${req.user!.id}`);
 
     // Obtener datos básicos del sistema
     const usuarios = await storage.getUsuarios();
@@ -2180,9 +2180,9 @@ app.get('/api/dashboard/trainer-stats', requireTrainer, async (req, res) => {
     const ejercicios = await storage.getEjercicios();
 
     // Filtrar solo datos del entrenador actual
-    const rutinasDelEntrenador = rutinas.filter((r: any) => r.creadoPor === req.user.id);
-    const dietasDelEntrenador = dietas.filter((d: any) => d.creadoPor === req.user.id);
-    const ejerciciosDelEntrenador = ejercicios.filter((e: any) => e.creadoPor === req.user.id);
+    const rutinasDelEntrenador = rutinas.filter((r: any) => r.creadoPor === req.user!.id);
+    const dietasDelEntrenador = dietas.filter((d: any) => d.creadoPor === req.user!.id);
+    const ejerciciosDelEntrenador = ejercicios.filter((e: any) => e.creadoPor === req.user!.id);
     
     // Filtrar usuarios cliente
     const clientesUsuarios = usuarios.filter((u: any) => u.rol === 'usuario');
