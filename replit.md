@@ -131,6 +131,7 @@ Preferred communication style: Simple, everyday language.
 ## Changelog
 
 Changelog:
+- June 18, 2025: Successfully migrated from memory storage to PostgreSQL database for persistent diet data storage - created DatabaseStorage class, pushed schema to database, and implemented comprehensive test diet "Plan Nutricional de Prueba Permanente" that survives server restarts and maintains client profile modal functionality with real-time assignment data
 - June 17, 2025: Completely redesigned routine assignment modal with ultracompact design - reduced header padding, minimalist statistics display, single-line date configuration, compressed navigation tabs, and optimized content spacing to eliminate scroll issues and create professional mobile-first experience
 - June 17, 2025: Optimized routine assignment modal for mobile with scrollable content, compact date configuration (start/end dates side-by-side), sticky footer buttons, and improved space utilization to prevent content cutoff on small screens
 - June 17, 2025: Successfully implemented complete diet and routine assignment system with backend method fixes, ensuring client profile modals display assigned plans with real data integration and proper visualization
