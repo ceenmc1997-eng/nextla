@@ -404,8 +404,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Asignar dieta a usuario
   app.post("/api/dietas/asignar", requireTrainer, async (req, res) => {
     try {
-      const { usuarioIds, dietaId, fechaInicio, fechaFin } = req.body;
-      console.log("Diet assignment attempt - fechaInicio:", fechaInicio, "fechaFin:", fechaFin);
+      const { usuarioIds, dietaId, fechaInicio } = req.body;
 
       // Soporte para ambos formatos: múltiples usuarios y usuario único
       const userIds = usuarioIds || [req.body.usuarioId];
@@ -421,9 +420,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "Dieta no encontrada" });
       }
 
-      // Usar las fechas exactas proporcionadas desde el frontend
+      // Calcular fechas automáticamente
       const startDate = fechaInicio ? new Date(fechaInicio) : new Date();
-      const endDate = fechaFin ? new Date(fechaFin) : new Date(startDate.getTime() + (dieta.duracionDias - 1) * 24 * 60 * 60 * 1000);
+      const endDate = new Date(startDate);
+      endDate.setDate(startDate.getDate() + (dieta.duracionDias || 30));
 
       const asignaciones = [];
 

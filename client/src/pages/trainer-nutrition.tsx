@@ -2152,17 +2152,7 @@ export default function TrainerNutrition() {
 
   const assignDietMutation = useMutation({
     mutationFn: async (data: z.infer<typeof assignFormSchema>) => {
-      console.log("🔄 Starting diet assignment with data:", data);
       const userIds = selectedUsers.length > 0 ? selectedUsers : [data.usuarioId];
-      
-      const requestBody = {
-        usuarioIds: userIds,
-        dietaId: data.dietaId,
-        fechaInicio: data.fechaInicio,
-        fechaFin: data.fechaFin
-      };
-      
-      console.log("📤 Sending request body:", requestBody);
       
       const response = await fetch("/api/dietas/asignar", {
         method: "POST",
@@ -2170,18 +2160,19 @@ export default function TrainerNutrition() {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify(requestBody)
+        body: JSON.stringify({
+          usuarioIds: userIds,
+          dietaId: data.dietaId,
+          fechaInicio: data.fechaInicio,
+          fechaFin: data.fechaFin
+        })
       });
       
-      console.log("📥 Response status:", response.status);
-      const responseData = await response.json();
-      console.log("📥 Response data:", responseData);
-      
       if (!response.ok) {
-        throw new Error(`Error ${response.status}: ${responseData.message || response.statusText}`);
+        throw new Error(`Error ${response.status}: ${response.statusText}`);
       }
       
-      return responseData;
+      return response.json();
     },
     onSuccess: (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
@@ -2204,11 +2195,9 @@ export default function TrainerNutrition() {
         fechaFin: ""
       });
     },
-    onError: (error) => {
-      console.error("❌ Diet assignment error:", error);
+    onError: () => {
       toast({ 
         title: "Error al asignar dieta", 
-        description: error instanceof Error ? error.message : "Error desconocido",
         variant: "destructive" 
       });
     }
@@ -3447,9 +3436,7 @@ export default function TrainerNutrition() {
               credentials: "include",
               body: JSON.stringify({
                 usuarioId,
-                dietaId: selectedDiet.id,
-                fechaInicio: fechaInicio,
-                fechaFin: fechaFin
+                dietaId: selectedDiet.id
               })
             });
             
@@ -6241,16 +6228,34 @@ ESTILO DE VIDA:
               }}
               onAssign={async (userIds) => {
                 try {
-                  // Use the properly configured mutation instead of direct fetch
-                  await assignDietMutation.mutateAsync({
-                    usuarioId: userIds[0], // The mutation will handle multiple users via selectedUsers
-                    dietaId: selectedDiet?.id || 0,
-                    fechaInicio: fechaInicio,
-                    fechaFin: fechaFin
+                  const promises = userIds.map(usuarioId =>
+                    fetch("/api/dietas/asignar", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      credentials: "include",
+                      body: JSON.stringify({ usuarioId, dietaId: selectedDiet?.id })
+                    })
+                  );
+                  await Promise.all(promises);
+                  
+                  toast({
+                    title: "✅ Dieta asignada exitosamente",
+                    description: `La dieta "${selectedDiet?.nombre}" fue asignada a ${userIds.length} usuario(s)`
                   });
+                  
+                  // Refrescar datos
+                  queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+                  queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+                  
+                  setSelectedUsers([]);
+                  setShowAssignDialog(false);
                 } catch (error) {
-                  console.error("Assignment error in modal:", error);
-                  // Error handling is already done in the mutation onError
+                  toast({
+                    title: "❌ Error al asignar dieta",
+                    description: "No se pudo completar la asignación. Intenta nuevamente.",
+                    variant: "destructive"
+                  });
                 }
               }}
               onUnassign={async (userIds) => {
