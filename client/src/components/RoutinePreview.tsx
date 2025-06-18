@@ -46,12 +46,10 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
       const dayOfWeek = date.getDay(); // 0=domingo, 1=lunes, ..., 6=sábado
       const dayNumber = dayOfWeek === 0 ? 7 : dayOfWeek; // Convertir a formato 1=lunes, 7=domingo
       
-      // Buscar ejercicios que correspondan a este día de la semana
+      // Buscar ejercicios que correspondan exactamente a este día del plan
       const exercisesForDay = routine.ejercicios?.filter((e: any) => {
-        // Convertir el día del ejercicio (día del plan) al día de la semana
-        // e.dia representa días del plan (1, 8, 15, etc.), necesitamos el día de la semana
-        const exerciseDayOfWeek = ((e.dia - 1) % 7) + 1; // Convertir a día de semana (1=lunes, 7=domingo)
-        return exerciseDayOfWeek === dayNumber;
+        // Ahora e.dia representa el día exacto configurado por el trainer (1=lunes, 2=martes, etc.)
+        return e.dia === dayNumber;
       }) || [];
 
       days.push({

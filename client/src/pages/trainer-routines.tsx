@@ -2080,36 +2080,30 @@ export default function TrainerRoutines() {
       return;
     }
 
-    // Generar plan completo según duración seleccionada
-    const ejerciciosCompletos = generarPlanCompletoEjercicios(dayExercises, data.duracionDias);
-
-    console.log("Ejercicios completos generados:", ejerciciosCompletos.length);
+    // Para rutinas, usar solo los ejercicios configurados manualmente por el trainer
+    console.log("Ejercicios configurados por el trainer:", dayExercises.length);
     console.log("Datos finales de la rutina:", {
       ...data,
-      ejercicios: ejerciciosCompletos
+      ejercicios: dayExercises
     });
 
-    // Mostrar toast informativo sobre el plan generado
+    // Mostrar toast informativo
     toast({
       title: "✅ Rutina lista para crear",
-      description: `Plan de ${data.duracionDias} días con ${ejerciciosCompletos.length} ejercicios distribuidos. ${
-        data.duracionDias === 15 ? 'Plan semanal repetido por 2 semanas completas + 1 día.' : 
-        data.duracionDias === 30 ? 'Plan semanal repetido por 4 semanas completas + 2 días.' : 
-        'Plan semanal básico.'
-      }`
+      description: `Rutina de ${data.duracionDias} días con ${dayExercises.length} ejercicios configurados.`
     });
 
     if (editingRoutine) {
       console.log("Actualizando rutina existente:", editingRoutine.id);
       updateRutinaMutation.mutate({
         ...data,
-        ejercicios: ejerciciosCompletos
+        ejercicios: dayExercises
       });
     } else {
       console.log("Creando nueva rutina");
       createRutinaMutation.mutate({
         ...data,
-        ejercicios: ejerciciosCompletos
+        ejercicios: dayExercises
       });
     }
   };
