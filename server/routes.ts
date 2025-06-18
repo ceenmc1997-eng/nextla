@@ -1486,6 +1486,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Obtener dietas asignadas a un usuario específico
+  app.get("/api/dietas/usuario/:userId", requireTrainer, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const dietas = await storage.getDietasAsignadasUsuario(parseInt(userId));
+      res.json(dietas);
+    } catch (error) {
+      console.error("Error al obtener dietas del usuario:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Obtener rutinas asignadas a un usuario específico
+  app.get("/api/rutinas/usuario/:userId", requireTrainer, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const rutinas = await storage.getRutinasAsignadasUsuario(parseInt(userId));
+      res.json(rutinas);
+    } catch (error) {
+      console.error("Error al obtener rutinas del usuario:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
   // Eliminar una dieta
   app.delete("/api/dietas/:dietaId", requireTrainer, async (req, res) => {
     try {
