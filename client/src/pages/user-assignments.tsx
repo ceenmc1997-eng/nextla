@@ -498,7 +498,468 @@ export default function UserAssignments() {
       <MobileHeader user={user} />
 
       <main className="pb-20">
-        
+        {/* Header Section con Estadísticas Reales */}
+        <section className="px-4 pt-4 pb-2">
+          <div className="bg-white rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-gray-100">
+            {/* Efectos de fondo animados */}
+            <div className="absolute inset-0 opacity-[0.03]">
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-purple-500 rounded-full animate-pulse"></div>
+              <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
+              <div className="absolute top-1/2 right-1/4 w-16 h-16 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '2s' }}></div>
+            </div>
+            
+            <div className="relative z-10">
+              {/* Estadísticas principales con efectos mejorados */}
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                {/* Rutinas Activas */}
+                <div className="bg-gradient-to-br from-purple-50/80 via-purple-50/60 to-purple-100/80 rounded-2xl p-5 relative border border-purple-100/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-[1.02] group">
+                  {/* Efecto de brillo en hover */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl"></div>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-purple-300/50 transition-all duration-300">
+                      <Dumbbell className="w-6 h-6 text-white" />
+                    </div>
+                    <div className="relative w-14 h-14">
+                      {/* Círculo de fondo */}
+                      <svg className="w-14 h-14 transform -rotate-90" viewBox="0 0 40 40">
+                        <circle 
+                          cx="20" 
+                          cy="20" 
+                          r="16" 
+                          fill="none" 
+                          stroke="#e5e7eb" 
+                          strokeWidth="2.5"
+                        />
+                        <circle 
+                          cx="20" 
+                          cy="20" 
+                          r="16" 
+                          fill="none" 
+                          stroke="url(#purpleGradient)" 
+                          strokeWidth="2.5" 
+                          strokeDasharray={`${activeRoutines > 0 ? (activeRoutines / Math.max(activeRoutines, 1)) * 100 : 0} 100`} 
+                          strokeLinecap="round"
+                          className="transition-all duration-1500 ease-out"
+                          style={{ filter: 'drop-shadow(0 0 2px rgba(139, 92, 246, 0.3))' }}
+                        />
+                        <defs>
+                          <linearGradient id="purpleGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#8b5cf6" />
+                            <stop offset="100%" stopColor="#a855f7" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-sm font-bold text-purple-600">{activeRoutines}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-2xl font-bold text-gray-900 group-hover:text-purple-700 transition-colors duration-300">{activeRoutines}</div>
+                    <div className="text-sm text-purple-600 font-medium">Rutinas Activas</div>
+                    {activeRoutines > 0 && (
+                      <div className="text-xs text-purple-500/70">En progreso</div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Dietas Activas */}
+                <div className="bg-gradient-to-br from-emerald-50/80 via-emerald-50/60 to-emerald-100/80 rounded-2xl p-5 relative border border-emerald-100/50 backdrop-blur-sm shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-[1.02] group">
+                  {/* Efecto de brillo en hover */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl"></div>
+                  
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg group-hover:shadow-emerald-300/50 transition-all duration-300">
+                      <Apple className="w-6 h-6 text-white" />
+                    </div>
+                    <div className="relative w-14 h-14">
+                      <svg className="w-14 h-14 transform -rotate-90" viewBox="0 0 40 40">
+                        <circle 
+                          cx="20" 
+                          cy="20" 
+                          r="16" 
+                          fill="none" 
+                          stroke="#e5e7eb" 
+                          strokeWidth="2.5"
+                        />
+                        <circle 
+                          cx="20" 
+                          cy="20" 
+                          r="16" 
+                          fill="none" 
+                          stroke="url(#emeraldGradient)" 
+                          strokeWidth="2.5" 
+                          strokeDasharray={`${activeDiets > 0 ? (activeDiets / Math.max(activeDiets, 1)) * 100 : 0} 100`} 
+                          strokeLinecap="round"
+                          className="transition-all duration-1500 ease-out"
+                          style={{ filter: 'drop-shadow(0 0 2px rgba(16, 185, 129, 0.3))' }}
+                        />
+                        <defs>
+                          <linearGradient id="emeraldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stopColor="#10b981" />
+                            <stop offset="100%" stopColor="#059669" />
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <span className="text-sm font-bold text-emerald-600">{activeDiets}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-2xl font-bold text-gray-900 group-hover:text-emerald-700 transition-colors duration-300">{activeDiets}</div>
+                    <div className="text-sm text-emerald-600 font-medium">Planes Nutricionales</div>
+                    {activeDiets > 0 && (
+                      <div className="text-xs text-emerald-500/70">Activos</div>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Estadísticas secundarias mejoradas */}
+              {(() => {
+                // Calcular estadísticas reales basadas en las asignaciones
+                const calculateWeeklyProgress = () => {
+                  const today = new Date();
+                  const startOfWeek = new Date(today);
+                  startOfWeek.setDate(today.getDate() - today.getDay());
+                  
+                  let totalDaysWithAssignments = 0;
+                  let completedDays = 0;
+                  
+                  for (let i = 0; i < 7; i++) {
+                    const checkDate = new Date(startOfWeek);
+                    checkDate.setDate(startOfWeek.getDate() + i);
+                    const dayAssignment = getDayAssignment(checkDate);
+                    
+                    if (dayAssignment.hasRoutine || dayAssignment.hasDiet) {
+                      totalDaysWithAssignments++;
+                      if (checkDate <= today) {
+                        completedDays++;
+                      }
+                    }
+                  }
+                  
+                  return totalDaysWithAssignments > 0 ? Math.round((completedDays / totalDaysWithAssignments) * 100) : 0;
+                };
+
+                const calculateActiveStreak = () => {
+                  const today = new Date();
+                  let streak = 0;
+                  let checkDate = new Date(today);
+                  
+                  while (streak < 30) { // Máximo 30 días hacia atrás
+                    const dayAssignment = getDayAssignment(checkDate);
+                    if (dayAssignment.hasRoutine || dayAssignment.hasDiet) {
+                      streak++;
+                    } else {
+                      break;
+                    }
+                    checkDate.setDate(checkDate.getDate() - 1);
+                  }
+                  
+                  return streak;
+                };
+
+                const calculateTotalExercises = () => {
+                  let totalExercises = 0;
+                  rutinas.forEach((rutina: any) => {
+                    if (rutina.rutina_asignada?.activa && Array.isArray(rutina.ejercicios)) {
+                      totalExercises += rutina.ejercicios.length;
+                    }
+                  });
+                  return totalExercises;
+                };
+
+                const weeklyProgress = calculateWeeklyProgress();
+                const activeStreak = calculateActiveStreak();
+                const totalExercises = calculateTotalExercises();
+
+                return (
+                  <div className="grid grid-cols-3 gap-4">
+                    {/* Progreso Semanal */}
+                    <div className="bg-gradient-to-br from-blue-50/70 to-blue-100/70 rounded-xl p-4 text-center border border-blue-100/50 backdrop-blur-sm hover:shadow-lg transition-all duration-300 hover:scale-105 group">
+                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-md group-hover:shadow-blue-300/50 transition-all duration-300">
+                        <Target className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="text-xl font-bold text-gray-900 mb-1">{weeklyProgress}%</div>
+                      <div className="text-xs text-blue-600 font-medium">Progreso Semanal</div>
+                    </div>
+
+                    {/* Racha Activa */}
+                    <div className="bg-gradient-to-br from-orange-50/70 to-orange-100/70 rounded-xl p-4 text-center border border-orange-100/50 backdrop-blur-sm hover:shadow-lg transition-all duration-300 hover:scale-105 group">
+                      <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-md group-hover:shadow-orange-300/50 transition-all duration-300">
+                        <Flame className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="text-xl font-bold text-gray-900 mb-1">{activeStreak}</div>
+                      <div className="text-xs text-orange-600 font-medium">Días Consecutivos</div>
+                    </div>
+
+                    {/* Total Ejercicios */}
+                    <div className="bg-gradient-to-br from-green-50/70 to-green-100/70 rounded-xl p-4 text-center border border-green-100/50 backdrop-blur-sm hover:shadow-lg transition-all duration-300 hover:scale-105 group">
+                      <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mx-auto mb-3 shadow-md group-hover:shadow-green-300/50 transition-all duration-300">
+                        <CheckCircle2 className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="text-xl font-bold text-gray-900 mb-1">{totalExercises}</div>
+                      <div className="text-xs text-green-600 font-medium">Ejercicios Disponibles</div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Today's Goal Section - Dynamic based on actual assignments */}
+              {(() => {
+                const today = new Date();
+                const todayAssignment = getDayAssignment(today);
+                const hasAnyAssignment = todayAssignment.hasRoutine || todayAssignment.hasDiet;
+
+                if (!hasAnyAssignment) {
+                  return (
+                    <div className="bg-gradient-to-r from-gray-700 to-gray-600 rounded-2xl p-4 text-white">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gray-500 rounded-xl flex items-center justify-center">
+                            <Calendar className="w-5 h-5 text-gray-300" />
+                          </div>
+                          <div>
+                            <div className="font-bold text-sm">Hoy</div>
+                            <div className="text-xs text-gray-300">No hay asignaciones</div>
+                          </div>
+                        </div>
+                        <div className="bg-white bg-opacity-10 rounded-lg px-3 py-1">
+                          <span className="text-xs font-medium text-gray-400">Descanso</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const primaryAssignment = todayAssignment.hasRoutine ? 'routine' : 'diet';
+                const primaryData = todayAssignment.hasRoutine ? todayAssignment.routineData : todayAssignment.dietData;
+                
+                return (
+                  <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-4 text-white">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                          todayAssignment.hasRoutine && todayAssignment.hasDiet 
+                            ? 'bg-gradient-to-br from-purple-500 to-pink-500' 
+                            : todayAssignment.hasRoutine 
+                              ? 'bg-blue-500' 
+                              : 'bg-emerald-500'
+                        }`}>
+                          {todayAssignment.hasRoutine && todayAssignment.hasDiet ? (
+                            <Target className="w-5 h-5 text-white" />
+                          ) : todayAssignment.hasRoutine ? (
+                            <Dumbbell className="w-5 h-5 text-white" />
+                          ) : (
+                            <Apple className="w-5 h-5 text-white" />
+                          )}
+                        </div>
+                        <div>
+                          <div className="font-bold text-sm">Hoy</div>
+                          <div className="text-xs text-gray-300">
+                            {todayAssignment.hasRoutine && todayAssignment.hasDiet 
+                              ? 'Rutina + Dieta programada'
+                              : todayAssignment.hasRoutine 
+                                ? `${primaryData?.nombre || 'Rutina programada'}`
+                                : `${primaryData?.dieta?.nombre || 'Plan nutricional'}`
+                            }
+                          </div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleDayClick(todayAssignment)}
+                        className="bg-white bg-opacity-20 rounded-lg px-3 py-1 hover:bg-opacity-30 transition-all duration-200"
+                      >
+                        <span className="text-xs font-medium">Comenzar</span>
+                      </button>
+                    </div>
+                    
+                    {/* Indicadores adicionales si tiene ambas asignaciones */}
+                    {todayAssignment.hasRoutine && todayAssignment.hasDiet && (
+                      <div className="flex gap-2 mt-3 pt-3 border-t border-white/10">
+                        <div className="flex items-center gap-1.5 text-xs">
+                          <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                          <span className="text-gray-300">Rutina</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-xs">
+                          <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
+                          <span className="text-gray-300">Dieta</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* Assignment Statistics Section */}
+              {(() => {
+                // Calcular estadísticas reales de las asignaciones activas
+                const activeRoutineAssignment = rutinas.find((r: any) => r.rutina_asignada?.activa);
+                const activeDietAssignment = dietas.find((d: any) => d.activa);
+                
+                if (!activeRoutineAssignment && !activeDietAssignment) {
+                  return (
+                    <div className="mt-4 bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl p-4">
+                      <div className="flex items-center justify-center gap-2 text-gray-500">
+                        <Calendar className="w-5 h-5" />
+                        <span className="text-sm font-medium">No hay asignaciones activas</span>
+                      </div>
+                    </div>
+                  );
+                }
+
+                // Calcular días transcurridos y restantes
+                const calculateProgress = (fechaInicio: string, fechaFin: string) => {
+                  const inicio = new Date(fechaInicio);
+                  const fin = new Date(fechaFin);
+                  const hoy = new Date();
+                  
+                  const totalDias = Math.ceil((fin.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24));
+                  const diasTranscurridos = Math.max(0, Math.ceil((hoy.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)));
+                  const diasRestantes = Math.max(0, Math.ceil((fin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
+                  const progreso = Math.min(100, Math.round((diasTranscurridos / totalDias) * 100));
+                  
+                  return { totalDias, diasTranscurridos, diasRestantes, progreso };
+                };
+
+                const stats = [];
+                
+                if (activeRoutineAssignment) {
+                  const routineProgress = calculateProgress(
+                    activeRoutineAssignment.rutina_asignada.fechaInicio,
+                    activeRoutineAssignment.rutina_asignada.fechaFin
+                  );
+                  
+                  // Calcular el número real de ejercicios desde la rutina
+                  const totalEjercicios = Array.isArray(activeRoutineAssignment.ejercicios) ? 
+                    activeRoutineAssignment.ejercicios.length : 0;
+                  
+                  stats.push({
+                    type: 'routine',
+                    name: activeRoutineAssignment.nombre,
+                    progress: routineProgress,
+                    icon: Dumbbell,
+                    color: 'blue',
+                    exercises: totalEjercicios
+                  });
+                }
+                
+                if (activeDietAssignment) {
+                  const dietProgress = calculateProgress(
+                    activeDietAssignment.fechaInicio,
+                    activeDietAssignment.fechaFin
+                  );
+                  
+                  // Calcular el número real de comidas desde la dieta
+                  let totalComidas = 0;
+                  if (activeDietAssignment.dieta?.comidas) {
+                    try {
+                      const comidasData = Array.isArray(activeDietAssignment.dieta.comidas) ? 
+                        activeDietAssignment.dieta.comidas : 
+                        JSON.parse(activeDietAssignment.dieta.comidas || '[]');
+                      totalComidas = comidasData.length;
+                    } catch (error) {
+                      console.error('Error parsing comidas:', error);
+                      totalComidas = 0;
+                    }
+                  }
+                  
+                  stats.push({
+                    type: 'diet',
+                    name: activeDietAssignment.dieta?.nombre,
+                    progress: dietProgress,
+                    icon: Apple,
+                    color: 'emerald',
+                    meals: totalComidas,
+                    calories: activeDietAssignment.dieta?.caloriasObjetivo || activeDietAssignment.dieta?.objetivoCaloriasdiarias || 0
+                  });
+                }
+
+                return (
+                  <div className="mt-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-4">
+                    <div className="flex items-center gap-2 mb-4">
+                      <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                        <Activity className="w-4 h-4 text-white" />
+                      </div>
+                      <span className="text-sm font-medium text-gray-900">Mis Asignaciones Activas</span>
+                    </div>
+
+                    <div className="space-y-4">
+                      {stats.map((stat, index) => (
+                        <div key={index} className="bg-white/70 rounded-xl p-3">
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                              <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${
+                                stat.color === 'blue' ? 'bg-blue-500' : 'bg-emerald-500'
+                              }`}>
+                                <stat.icon className="w-3 h-3 text-white" />
+                              </div>
+                              <span className="text-xs font-medium text-gray-800 truncate">
+                                {stat.name}
+                              </span>
+                            </div>
+                            <span className="text-xs font-bold text-gray-600">
+                              {stat.progress.progreso}%
+                            </span>
+                          </div>
+
+                          {/* Barra de progreso */}
+                          <div className="w-full bg-gray-200 rounded-full h-2 mb-2">
+                            <div 
+                              className={`h-2 rounded-full transition-all duration-1000 ease-out ${
+                                stat.color === 'blue' ? 'bg-blue-500' : 'bg-emerald-500'
+                              }`}
+                              style={{ width: `${stat.progress.progreso}%` }}
+                            />
+                          </div>
+
+                          {/* Estadísticas específicas */}
+                          <div className="grid grid-cols-3 gap-2 text-xs">
+                            <div className="text-center">
+                              <div className="font-semibold text-gray-800">
+                                {stat.progress.diasTranscurridos}
+                              </div>
+                              <div className="text-gray-500">Días hechos</div>
+                            </div>
+                            <div className="text-center">
+                              <div className="font-semibold text-gray-800">
+                                {stat.progress.diasRestantes}
+                              </div>
+                              <div className="text-gray-500">Restantes</div>
+                            </div>
+                            <div className="text-center">
+                              <div className="font-semibold text-gray-800">
+                                {stat.type === 'routine' ? stat.exercises : stat.meals}
+                              </div>
+                              <div className="text-gray-500">
+                                {stat.type === 'routine' ? 'Ejercicios' : 'Comidas'}
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Información adicional para dietas */}
+                          {stat.type === 'diet' && stat.calories > 0 && (
+                            <div className="mt-2 pt-2 border-t border-gray-200">
+                              <div className="flex items-center justify-center gap-1 text-xs">
+                                <Flame className="w-3 h-3 text-orange-500" />
+                                <span className="text-gray-600">
+                                  {stat.calories} kcal objetivo diario
+                                </span>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </section>
 
         {/* Calendar Section */}
         <section className="px-4">
