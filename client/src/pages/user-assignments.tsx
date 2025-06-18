@@ -416,10 +416,7 @@ export default function UserAssignments() {
                       </div>
                     )}
 
-                    {/* Barra de progreso sutil en la parte inferior para días con asignaciones */}
-                    {hasAssignments && isWithinAssignmentRange && (
-                      <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full opacity-60 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    )}
+                    
 
                     {/* Tooltip hover mejorado */}
                     {hasAssignments && (
