@@ -339,57 +339,102 @@ export default function UserAssignments() {
                     key={index}
                     onClick={() => hasAssignments && isWithinAssignmentRange && handleDayClick(day)}
                     className={`
-                      aspect-square rounded-lg text-center relative transition-all duration-300 min-h-[50px] flex flex-col justify-center items-center group overflow-hidden
+                      aspect-square rounded-xl text-center relative transition-all duration-300 min-h-[50px] flex flex-col justify-center items-center group overflow-hidden border-2
                       ${dayIsToday 
-                        ? 'bg-white text-slate-900 shadow-lg cursor-pointer' 
+                        ? 'bg-gradient-to-br from-white to-gray-50 text-slate-900 shadow-lg cursor-pointer border-blue-400 ring-2 ring-blue-200' 
                         : isCurrentMonth 
                           ? isWithinAssignmentRange
                             ? hasAssignments 
-                              ? 'bg-slate-800 hover:bg-slate-700 cursor-pointer' 
-                              : 'bg-slate-800/50'
-                            : 'bg-slate-800/30 opacity-50'
-                          : 'bg-slate-800/20 opacity-30'
+                              ? 'bg-gradient-to-br from-slate-800 to-slate-750 hover:from-slate-700 hover:to-slate-650 cursor-pointer border-slate-600 hover:border-slate-500 hover:shadow-lg transform hover:-translate-y-1' 
+                              : 'bg-gradient-to-br from-slate-800/50 to-slate-800/40 border-slate-700/30'
+                            : 'bg-gradient-to-br from-slate-800/30 to-slate-800/20 opacity-50 border-slate-700/20'
+                          : 'bg-gradient-to-br from-slate-800/20 to-slate-800/10 opacity-30 border-slate-700/10'
                       }
                     `}
                   >
-                    {/* Patrón diagonal para días pasados */}
+                    {/* Brillo sutil en hover */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
+
+                    {/* Patrón diagonal mejorado para días pasados */}
                     {isPastDay && isCurrentMonth && (
                       <div 
-                        className="absolute inset-0 opacity-20"
+                        className="absolute inset-0 opacity-25 rounded-xl"
                         style={{
                           backgroundImage: `repeating-linear-gradient(
                             45deg,
                             transparent,
-                            transparent 2px,
-                            rgba(148, 163, 184, 0.3) 2px,
-                            rgba(148, 163, 184, 0.3) 4px
+                            transparent 3px,
+                            rgba(148, 163, 184, 0.4) 3px,
+                            rgba(148, 163, 184, 0.4) 5px
                           )`
                         }}
                       />
                     )}
 
-                    <div className={`text-sm font-bold mb-1 relative z-10 ${
+                    {/* Efecto de resplandor para día actual */}
+                    {dayIsToday && (
+                      <div className="absolute -inset-2 bg-blue-400/20 rounded-2xl blur-md animate-pulse"></div>
+                    )}
+
+                    <div className={`text-sm font-bold mb-1 relative z-10 transition-colors duration-200 ${
                       dayIsToday ? 'text-slate-900' : 
                       isCurrentMonth 
-                        ? isWithinAssignmentRange ? 'text-white' : 'text-slate-500'
+                        ? isWithinAssignmentRange ? 'text-white group-hover:text-blue-200' : 'text-slate-500'
                         : 'text-slate-600'
                     }`}>
                       {format(day.date, 'd')}
                     </div>
 
-                    {/* Indicadores de asignaciones mejorados */}
-                    <div className="flex justify-center gap-1 relative z-10">
+                    {/* Indicadores de asignaciones mejorados con animación */}
+                    <div className="flex justify-center gap-1.5 relative z-10">
                       {day.hasRoutine && (
-                        <div className="w-2 h-2 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
+                        <div className="relative">
+                          <div className="w-2.5 h-2.5 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full shadow-md group-hover:scale-125 transition-all duration-300 group-hover:shadow-blue-400/50"></div>
+                          {/* Pulso para indicadores activos */}
+                          <div className="absolute inset-0 w-2.5 h-2.5 bg-blue-400 rounded-full animate-ping opacity-20"></div>
+                        </div>
                       )}
                       {day.hasDiet && (
-                        <div className="w-2 h-2 bg-gradient-to-br from-emerald-400 to-green-500 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
+                        <div className="relative">
+                          <div className="w-2.5 h-2.5 bg-gradient-to-br from-emerald-400 to-green-600 rounded-full shadow-md group-hover:scale-125 transition-all duration-300 group-hover:shadow-emerald-400/50"></div>
+                          <div className="absolute inset-0 w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping opacity-20"></div>
+                        </div>
                       )}
                     </div>
 
-                    {/* Indicador de día especial */}
+                    {/* Indicador de día especial mejorado */}
                     {hasAssignments && day.hasRoutine && day.hasDiet && (
-                      <div className="absolute -top-1 -right-1 w-3 h-3 bg-gradient-to-br from-purple-400 to-purple-500 rounded-full shadow-md z-10"></div>
+                      <div className="absolute -top-1 -right-1 z-20">
+                        <div className="w-4 h-4 bg-gradient-to-br from-purple-400 via-pink-400 to-purple-600 rounded-full shadow-lg border-2 border-white/20"></div>
+                        <div className="absolute inset-0 w-4 h-4 bg-purple-400 rounded-full animate-ping opacity-30"></div>
+                      </div>
+                    )}
+
+                    {/* Barra de progreso sutil en la parte inferior para días con asignaciones */}
+                    {hasAssignments && isWithinAssignmentRange && (
+                      <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 w-6 h-0.5 bg-gradient-to-r from-blue-400 to-emerald-400 rounded-full opacity-60 group-hover:opacity-100 transition-opacity"></div>
+                    )}
+
+                    {/* Tooltip hover mejorado */}
+                    {hasAssignments && (
+                      <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-all duration-200 delay-300 bg-slate-900/95 backdrop-blur-sm text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-30 border border-slate-700/50 shadow-xl">
+                        <div className="flex items-center gap-2">
+                          {day.hasRoutine && (
+                            <div className="flex items-center gap-1">
+                              <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
+                              <span>Rutina</span>
+                            </div>
+                          )}
+                          {day.hasDiet && (
+                            <div className="flex items-center gap-1">
+                              <div className="w-2 h-2 bg-emerald-400 rounded-full"></div>
+                              <span>Dieta</span>
+                            </div>
+                          )}
+                        </div>
+                        {/* Flecha del tooltip */}
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900/95"></div>
+                      </div>
                     )}
                   </div>
                 );
@@ -397,22 +442,46 @@ export default function UserAssignments() {
             </div>
           </div>
 
-          {/* Leyenda integrada en el calendario */}
+          {/* Leyenda integrada en el calendario mejorada */}
           <div className="px-6 pb-6">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="flex items-center gap-3 p-4 bg-slate-800/50 rounded-xl border border-slate-700/50">
-                <div className="w-4 h-4 bg-gradient-to-br from-blue-400 to-blue-500 rounded-full shadow-md"></div>
+            <div className="grid grid-cols-3 gap-3">
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-br from-slate-800/60 to-slate-800/40 rounded-xl border border-slate-700/50 hover:border-blue-400/30 transition-all duration-300 hover:bg-slate-800/70">
+                <div className="relative">
+                  <div className="w-4 h-4 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full shadow-lg"></div>
+                  <div className="absolute inset-0 w-4 h-4 bg-blue-400 rounded-full animate-ping opacity-20"></div>
+                </div>
                 <div>
                   <div className="text-xs font-bold text-white">Rutinas</div>
                   <div className="text-[10px] text-slate-400">Ejercicio</div>
                 </div>
               </div>
-              <div className="flex items-center gap-3 p-4 bg-slate-800/50 rounded-xl border border-slate-700/50">
-                <div className="w-4 h-4 bg-gradient-to-br from-emerald-400 to-green-500 rounded-full shadow-md"></div>
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-br from-slate-800/60 to-slate-800/40 rounded-xl border border-slate-700/50 hover:border-emerald-400/30 transition-all duration-300 hover:bg-slate-800/70">
+                <div className="relative">
+                  <div className="w-4 h-4 bg-gradient-to-br from-emerald-400 to-green-600 rounded-full shadow-lg"></div>
+                  <div className="absolute inset-0 w-4 h-4 bg-emerald-400 rounded-full animate-ping opacity-20"></div>
+                </div>
                 <div>
                   <div className="text-xs font-bold text-white">Dietas</div>
                   <div className="text-[10px] text-slate-400">Nutrición</div>
                 </div>
+              </div>
+              <div className="flex items-center gap-3 p-4 bg-gradient-to-br from-slate-800/60 to-slate-800/40 rounded-xl border border-slate-700/50 hover:border-purple-400/30 transition-all duration-300 hover:bg-slate-800/70">
+                <div className="relative">
+                  <div className="w-4 h-4 bg-gradient-to-br from-purple-400 via-pink-400 to-purple-600 rounded-full shadow-lg"></div>
+                  <div className="absolute inset-0 w-4 h-4 bg-purple-400 rounded-full animate-ping opacity-20"></div>
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white">Completo</div>
+                  <div className="text-[10px] text-slate-400">Todo</div>
+                </div>
+              </div>
+            </div>
+            
+            {/* Información adicional */}
+            <div className="mt-4 p-3 bg-gradient-to-r from-slate-800/30 to-slate-700/30 rounded-lg border border-slate-600/30">
+              <div className="flex items-center justify-center gap-2 text-xs text-slate-300">
+                <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                <span>Toca cualquier día con asignaciones para ver detalles</span>
               </div>
             </div>
           </div>
