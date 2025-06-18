@@ -379,10 +379,10 @@ export default function TrainerDashboardSimple() {
             <Button 
               variant="outline" 
               className="h-20 flex flex-col space-y-2 bg-white shadow-sm hover:shadow-md transition-all"
-              onClick={() => setLocation("/trainer/progress")}
+              onClick={() => setLocation("/trainer/assignments")}
             >
               <BarChart3 className="h-6 w-6 text-orange-600" />
-              <span className="text-sm font-medium">Progreso</span>
+              <span className="text-sm font-medium">Asignaciones</span>
             </Button>
           </div>
         </section>
