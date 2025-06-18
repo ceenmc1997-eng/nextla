@@ -153,6 +153,10 @@ export default function TrainerDashboardSimple() {
   // Actualizar estadísticas en tiempo real solo con datos verificados
   useEffect(() => {
     try {
+      // Calcular categorías únicas basándose en ejercicios existentes
+      const categoriasUnicas = Array.isArray(ejercicios) ? 
+        new Set(ejercicios.filter((ej: any) => ej.categoria && ej.categoria.trim() !== '').map((ej: any) => ej.categoria)).size : 0;
+      
       setRealTimeStats({
         rutinasCreadas: Array.isArray(rutinas) ? rutinas.length : 0,
         dietasCreadas: Array.isArray(dietas) ? dietas.length : 0,
@@ -161,7 +165,7 @@ export default function TrainerDashboardSimple() {
         clientesPendientes: clientesPendientes.length,
         rutinasAsignadas: rutinasActivasAsignadas.length,
         dietasAsignadas: dietasActivasAsignadas.length,
-        categoriasTotal: Array.isArray(categorias) ? categorias.length : 0
+        categoriasTotal: categoriasUnicas > 0 ? categoriasUnicas : (Array.isArray(categorias) ? categorias.length : 0)
       });
     } catch (error) {
       console.error("Error updating real-time stats:", error);
@@ -290,7 +294,7 @@ export default function TrainerDashboardSimple() {
                     <p className="text-2xl font-bold text-purple-600">{realTimeStats.ejerciciosTotal}</p>
                     <p className="text-xs text-purple-600 flex items-center mt-1">
                       <Activity className="w-3 h-3 mr-1" />
-                      en {realTimeStats.categoriasTotal} categorías
+                      biblioteca activa
                     </p>
                   </div>
                   <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center">
