@@ -109,28 +109,18 @@ export default function TrainerUsersPage() {
   });
 
   // Obtener dietas asignadas del usuario seleccionado
-  const { data: userDiets = [], refetch: refetchUserDiets, isLoading: isLoadingUserDiets, error: userDietsError } = useQuery({
+  const { data: userDiets = [], refetch: refetchUserDiets } = useQuery({
     queryKey: ["/api/dietas/usuario", selectedUserProfile?.id],
     enabled: !!selectedUserProfile?.id,
-    refetchInterval: 5000, // Refrescar cada 5 segundos
+    refetchInterval: 3000, // Refrescar cada 3 segundos para mejor tiempo real
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    staleTime: 2000, // Mantener datos frescos por 2 segundos
-    gcTime: 10000, // Mantener en cache por 10 segundos
-    retry: 3, // Reintentar hasta 3 veces en caso de error
-    retryDelay: attemptIndex => Math.min(1000 * 2 ** attemptIndex, 30000),
+    staleTime: 0, // Considerar datos como obsoletos inmediatamente
     queryFn: async () => {
       console.log("Fetching diets for user:", selectedUserProfile?.id);
       const response = await apiRequest(`/api/dietas/usuario/${selectedUserProfile?.id}`);
       console.log("User diets received:", response);
-      
-      // Asegurar que siempre devolvemos un array válido
-      if (!response) return [];
-      if (Array.isArray(response)) return response;
-      if (typeof response === 'object' && response.data && Array.isArray(response.data)) return response.data;
-      
-      console.warn("Unexpected response format for user diets:", response);
-      return [];
+      return Array.isArray(response) ? response : [];
     }
   });
 
@@ -779,27 +769,7 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   </Badge>
                 </div>
 
-                {isLoadingUserDiets ? (
-                  <div className="space-y-4">
-                    {[1, 2].map((i) => (
-                      <div key={i} className="animate-pulse">
-                        <div className="bg-gray-200 rounded-xl h-48"></div>
-                      </div>
-                    ))}
-                  </div>
-                ) : userDietsError ? (
-                  <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-center">
-                    <p className="text-red-600 font-medium">Error al cargar las dietas asignadas</p>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="mt-2"
-                      onClick={() => refetchUserDiets()}
-                    >
-                      Reintentar
-                    </Button>
-                  </div>
-                ) : userDiets && userDiets.length > 0 ? (
+                {userDiets && userDiets.length > 0 ? (
                   <div className="space-y-4">
                     {userDiets.map((assignment: any) => {
                       const dieta = assignment.dieta || assignment;
