@@ -2935,7 +2935,7 @@ export default function TrainerRoutines() {
                                   setDayExercises(ejerciciosPrimeraSemana);
                                   
                                   // Obtener días únicos de entrenamiento de la primera semana
-                                  const uniqueDays = [...new Set(ejerciciosPrimeraSemana.map((e: any) => e.dia))];
+                                  const uniqueDays = Array.from(new Set(ejerciciosPrimeraSemana.map((e: any) => e.dia)));
                                   const sortedDays = uniqueDays.sort((a, b) => a - b);
                                   
                                   console.log("Días de entrenamiento encontrados:", sortedDays);
