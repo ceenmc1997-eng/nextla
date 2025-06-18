@@ -438,116 +438,101 @@ export default function UserAssignments() {
   };
 
   const renderMonthView = () => {
-    // Mostrar solo días con asignaciones en el mes actual
-    const getMonthDaysWithAssignments = () => {
+    // Mostrar calendario mensual completo con todas las semanas
+    const getCompleteMonthCalendar = () => {
       const monthStart = startOfMonth(currentDate);
       const monthEnd = endOfMonth(currentDate);
-      const { minDate, maxDate } = getNavigationLimits();
       
-      const daysWithAssignments: DayAssignment[] = [];
-      let currentDate = monthStart;
+      // Obtener el primer día de la primera semana del mes
+      const calendarStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+      // Obtener el último día de la última semana del mes
+      const calendarEnd = endOfWeek(monthEnd, { weekStartsOn: 1 });
       
-      // Generar solo los días del mes actual que tienen asignaciones
-      while (currentDate <= monthEnd) {
-        const dayAssignment = getDayAssignment(currentDate);
-        const isWithinRange = currentDate >= minDate && currentDate <= maxDate;
-        
-        // Solo agregar días que tienen asignaciones y están en el rango permitido
-        if ((dayAssignment.hasRoutine || dayAssignment.hasDiet) && isWithinRange) {
-          daysWithAssignments.push(dayAssignment);
-        }
-        
-        currentDate = addDays(currentDate, 1);
+      const completeDays: DayAssignment[] = [];
+      let currentCalendarDate = calendarStart;
+      
+      // Generar todos los días del calendario mensual completo
+      while (currentCalendarDate <= calendarEnd) {
+        completeDays.push(getDayAssignment(currentCalendarDate));
+        currentCalendarDate = addDays(currentCalendarDate, 1);
       }
       
-      return daysWithAssignments;
+      return completeDays;
     };
 
-    const monthDaysWithAssignments = getMonthDaysWithAssignments();
+    const completeMonthDays = getCompleteMonthCalendar();
 
     return (
       <Card className="bg-white border-0 shadow-xl rounded-2xl overflow-hidden">
         <CardContent className="p-0">
-          {monthDaysWithAssignments.length === 0 ? (
-            // Mensaje cuando no hay asignaciones en el mes
-            <div className="p-8 text-center">
-              <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <CalendarDays className="w-10 h-10 text-slate-400" />
-              </div>
-              <h4 className="text-lg font-semibold text-slate-700 mb-2">Sin asignaciones este mes</h4>
-              <p className="text-sm text-slate-500">No hay rutinas o dietas programadas para {format(currentDate, "MMMM yyyy", { locale: es })}</p>
+          {/* Professional Month Header */}
+          <div className="bg-gradient-to-r from-slate-50 to-blue-50 px-4 py-3 border-b border-slate-100">
+            <div className="grid grid-cols-7 gap-1">
+              {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((day, index) => (
+                <div key={day} className={`text-center py-2 font-bold text-xs uppercase tracking-wider ${
+                  index >= 5 ? 'text-orange-600' : 'text-slate-700'
+                }`}>
+                  {day}
+                </div>
+              ))}
             </div>
-          ) : (
-            <>
-              {/* Header optimizado */}
-              <div className="bg-gradient-to-r from-slate-50 to-blue-50 px-4 py-3 border-b border-slate-100">
-                <div className="text-center">
-                  <h3 className="text-lg font-bold text-slate-900 mb-1">
-                    {format(currentDate, "MMMM yyyy", { locale: es })}
-                  </h3>
-                  <p className="text-xs text-slate-600">
-                    {monthDaysWithAssignments.length} días con asignaciones
-                  </p>
-                </div>
-              </div>
+          </div>
 
-              {/* Grid optimizado - Solo días con asignaciones */}
-              <div className="p-4">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  {monthDaysWithAssignments.map((day, index) => {
-                    const dayIsToday = isToday(day.date);
-                    const hasAssignments = day.hasRoutine || day.hasDiet;
+          {/* Enhanced Month Grid - Completo */}
+          <div className="p-3">
+            <div className="grid grid-cols-7 gap-1.5">
+              {completeMonthDays.map((day, index) => {
+                const dayIsToday = isToday(day.date);
+                const isCurrentMonth = isSameMonth(day.date, currentDate);
+                const hasAssignments = day.hasRoutine || day.hasDiet;
+                const { minDate, maxDate } = getNavigationLimits();
+                const isWithinAssignmentRange = day.date >= minDate && day.date <= maxDate;
 
-                    return (
-                      <div
-                        key={index}
-                        onClick={() => hasAssignments && handleDayClick(day)}
-                        className={`
-                          p-4 rounded-xl border-2 transition-all duration-300 cursor-pointer group relative
-                          ${dayIsToday 
-                            ? 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-500 shadow-md' 
-                            : 'bg-white border-slate-200 hover:shadow-lg hover:border-blue-300'
-                          }
-                        `}
-                      >
-                        {/* Día y fecha */}
-                        <div className="text-center mb-3">
-                          <div className={`text-lg font-bold mb-1 ${
-                            dayIsToday ? 'text-blue-700' : 'text-slate-900'
-                          }`}>
-                            {format(day.date, 'd')}
-                          </div>
-                          <div className="text-xs text-slate-600 font-medium capitalize">
-                            {format(day.date, "EEEE", { locale: es })}
-                          </div>
-                        </div>
+                return (
+                  <div
+                    key={index}
+                    onClick={() => hasAssignments && isWithinAssignmentRange && handleDayClick(day)}
+                    className={`
+                      aspect-square p-2 rounded-xl border-2 text-center relative transition-all duration-300 min-h-[45px] flex flex-col justify-between group
+                      ${dayIsToday 
+                        ? 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-500 shadow-md' 
+                        : isCurrentMonth 
+                          ? isWithinAssignmentRange
+                            ? hasAssignments 
+                              ? 'bg-white border-slate-200 hover:shadow-lg hover:border-blue-300 cursor-pointer' 
+                              : 'bg-white border-slate-100'
+                            : 'bg-slate-50 border-slate-100 opacity-30'
+                          : 'bg-slate-50 border-slate-100 opacity-20'
+                      }
+                    `}
+                  >
+                    <div className={`text-xs font-bold ${
+                      dayIsToday ? 'text-blue-700' : 
+                      isCurrentMonth 
+                        ? isWithinAssignmentRange ? 'text-slate-900' : 'text-slate-400'
+                        : 'text-slate-300'
+                    }`}>
+                      {format(day.date, 'd')}
+                    </div>
 
-                        {/* Indicadores de asignaciones */}
-                        <div className="space-y-2">
-                          {day.hasRoutine && (
-                            <div className="flex items-center gap-2 text-xs bg-gradient-to-r from-blue-500 to-blue-600 text-white px-2 py-1.5 rounded-lg shadow-sm">
-                              <Dumbbell className="w-3 h-3" />
-                              <span className="font-medium">Rutina</span>
-                            </div>
-                          )}
-                          {day.hasDiet && (
-                            <div className="flex items-center gap-2 text-xs bg-gradient-to-r from-emerald-500 to-green-600 text-white px-2 py-1.5 rounded-lg shadow-sm">
-                              <Apple className="w-3 h-3" />
-                              <span className="font-medium">Dieta</span>
-                            </div>
-                          )}
-                        </div>
+                    {/* Enhanced Assignment Indicators */}
+                    <div className="flex justify-center gap-1 mt-auto">
+                      {day.hasRoutine && (
+                        <div className="w-2 h-2 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
+                      )}
+                      {day.hasDiet && (
+                        <div className="w-2 h-2 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full shadow-sm group-hover:scale-110 transition-transform"></div>
+                      )}
+                    </div>
 
-                        {dayIsToday && (
-                          <div className="absolute -top-1 -right-1 w-3 h-3 bg-blue-500 rounded-full shadow-md"></div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </>
-          )}
+                    {dayIsToday && (
+                      <div className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-blue-500 rounded-full shadow-md"></div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </CardContent>
       </Card>
     );
