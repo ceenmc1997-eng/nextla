@@ -514,35 +514,24 @@ function ProfessionalRoutineAssignmentModal({
                             : 'border-gray-200 hover:border-purple-300'
                         }`}
                       >
-                        {/* Usuario Header */}
-                        <div className="flex items-center gap-3 mb-4">
-                          <div className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
-                            isSelected
-                              ? 'bg-red-500 border-red-500'
-                              : 'border-gray-300'
-                          }`} />
-                          
-                          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-green-500 to-blue-500 flex items-center justify-center text-white font-bold relative">
+                        {/* Header con avatar y badge de días restantes */}
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
                             {usuario.nombre.charAt(0).toUpperCase()}
-                            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-white flex items-center justify-center">
-                              <CheckCircle className="h-2 w-2 text-white" />
-                            </div>
                           </div>
                           
                           <div className="flex-1">
-                            <h4 className="font-bold text-gray-900">{usuario.nombre}</h4>
+                            <h3 className="font-semibold text-gray-900">{usuario.nombre}</h3>
                             <p className="text-sm text-gray-600">{usuario.email}</p>
                           </div>
                           
-                          <div className="flex items-center gap-1 bg-green-100 px-2 py-1 rounded-full">
-                            <CheckCircle className="h-3 w-3 text-green-600" />
-                            <span className="text-xs font-medium text-green-700">
+                          <div className="bg-green-100 px-3 py-1 rounded-full">
+                            <span className="text-sm font-semibold text-green-700">
                               {daysRemaining} días restantes
                             </span>
-                          </div>
-                          
-                          <div className="text-right">
-                            <div className="text-sm font-medium text-gray-600">{Math.round(progressPercentage)}% completado</div>
+                            <div className="text-xs text-gray-600 text-center">
+                              completo
+                            </div>
                           </div>
                         </div>
 
@@ -1712,14 +1701,38 @@ export default function TrainerRoutines() {
       console.log("Rutina actualizada exitosamente:", result);
       return result;
     },
-    onSuccess: () => {
+    onSuccess: async (updatedRutina) => {
       console.log("=== RUTINA ACTUALIZADA CON ÉXITO ===");
+      
+      // Si la duración cambió, actualizar fechas de asignaciones automáticamente
+      const rutinaOriginal = rutinas?.find((r: any) => r.id === editingRoutine?.id);
+      if (rutinaOriginal && rutinaOriginal.duracionDias !== updatedRutina.duracionDias) {
+        try {
+          console.log("Actualizando fechas de asignaciones automáticamente...");
+          await updateRoutineAssignmentDates(editingRoutine?.id, updatedRutina.duracionDias);
+          queryClient.invalidateQueries({ queryKey: ['/api/rutinas/asignaciones'] });
+          toast({ 
+            title: "¡Rutina actualizada exitosamente!", 
+            description: "Los cambios se han guardado y las fechas de asignación se han actualizado automáticamente.",
+            duration: 5000
+          });
+        } catch (error) {
+          console.error("Error actualizando fechas de asignaciones:", error);
+          toast({ 
+            title: "¡Rutina actualizada exitosamente!", 
+            description: "Los cambios se han guardado correctamente.",
+            duration: 5000
+          });
+        }
+      } else {
+        toast({ 
+          title: "¡Rutina actualizada exitosamente!", 
+          description: "Los cambios se han guardado correctamente.",
+          duration: 5000
+        });
+      }
+      
       queryClient.invalidateQueries({ queryKey: ["/api/rutinas"] });
-      toast({ 
-        title: "¡Rutina actualizada exitosamente!", 
-        description: "Los cambios se han guardado correctamente.",
-        duration: 5000
-      });
       
       // Limpiar formulario y estados
       rutinaForm.reset({
