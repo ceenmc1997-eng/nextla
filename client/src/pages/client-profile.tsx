@@ -371,27 +371,27 @@ export default function ClientProfilePage() {
                           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
                             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
                               <div className="text-xl font-bold text-blue-700">
-                                {dieta.objetivoCaloriasdiarias || 1600}
+                                {caloriasPromedioPorDia || 0}
                               </div>
-                              <div className="text-xs text-blue-600 font-medium">Calorías diarias</div>
+                              <div className="text-xs text-blue-600 font-medium">Cal/día real</div>
                             </div>
-                            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 text-center border border-purple-200">
-                              <div className="text-xl font-bold text-purple-700">
-                                {comidasPorDia || 3}
+                            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 text-center border border-green-200">
+                              <div className="text-xl font-bold text-green-700">
+                                {Math.round(totalProteinas / (diasUnicos || 1))}g
                               </div>
-                              <div className="text-xs text-purple-600 font-medium">Comidas/día</div>
+                              <div className="text-xs text-green-600 font-medium">Proteínas/día</div>
                             </div>
                             <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 text-center border border-orange-200">
                               <div className="text-xl font-bold text-orange-700">
-                                {Math.ceil((dieta.duracionDias || 15) / 7)}
+                                {Math.round(totalCarbohidratos / (diasUnicos || 1))}g
                               </div>
-                              <div className="text-xs text-orange-600 font-medium">Semanas</div>
+                              <div className="text-xs text-orange-600 font-medium">Carbos/día</div>
                             </div>
-                            <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 text-center border border-teal-200">
-                              <div className="text-xl font-bold text-teal-700">
-                                {totalComidas}
+                            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 text-center border border-purple-200">
+                              <div className="text-xl font-bold text-purple-700">
+                                {Math.round(totalGrasas / (diasUnicos || 1))}g
                               </div>
-                              <div className="text-xs text-teal-600 font-medium">Recetas totales</div>
+                              <div className="text-xs text-purple-600 font-medium">Grasas/día</div>
                             </div>
                           </div>
 
@@ -502,6 +502,12 @@ export default function ClientProfilePage() {
                     const ejercicios = rutina.ejercicios || [];
                     const totalEjercicios = ejercicios.length;
                     
+                    // Calcular estadísticas reales de los ejercicios
+                    const gruposMusculares = [...new Set(ejercicios.map((ej: any) => ej.grupoMuscular).filter(Boolean))];
+                    const totalGruposMusculares = gruposMusculares.length;
+                    const ejerciciosConVideo = ejercicios.filter((ej: any) => ej.videoUrl || ej.imagenUrl).length;
+                    const porcentajeConMedia = totalEjercicios > 0 ? Math.round((ejerciciosConVideo / totalEjercicios) * 100) : 0;
+                    
                     // Calcular progreso estimado basado en fechas
                     let progressPercentage = 0;
                     if (assignment.fechaInicio && assignment.fechaFin) {
@@ -580,18 +586,22 @@ export default function ClientProfilePage() {
 
                         {/* Estadísticas de la rutina */}
                         <div className="p-4">
-                          <div className="grid grid-cols-3 gap-3 mb-4">
+                          <div className="grid grid-cols-4 gap-3 mb-4">
                             <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
                               <div className="text-xl font-bold text-blue-700">{totalEjercicios}</div>
                               <div className="text-xs text-blue-600 font-medium">Ejercicios</div>
                             </div>
+                            <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3 text-center border border-green-200">
+                              <div className="text-xl font-bold text-green-700">{totalGruposMusculares}</div>
+                              <div className="text-xs text-green-600 font-medium">Músculos</div>
+                            </div>
+                            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 text-center border border-purple-200">
+                              <div className="text-xl font-bold text-purple-700">{porcentajeConMedia}%</div>
+                              <div className="text-xs text-purple-600 font-medium">Con media</div>
+                            </div>
                             <div className={`bg-gradient-to-br ${difficultyInfo.bg} rounded-lg p-3 text-center border ${difficultyInfo.border}`}>
                               <div className={`text-xl font-bold ${difficultyInfo.color}`}>{difficultyInfo.text}</div>
                               <div className={`text-xs font-medium ${difficultyInfo.color}`}>Intensidad</div>
-                            </div>
-                            <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 text-center border border-teal-200">
-                              <div className="text-xl font-bold text-teal-700">{rutina.duracionDias || 30}</div>
-                              <div className="text-xs text-teal-600 font-medium">Días</div>
                             </div>
                           </div>
 
