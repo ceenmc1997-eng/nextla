@@ -1997,6 +1997,38 @@ export class DatabaseStorage implements IStorage {
     console.log(`Actualizadas ${asignacionesActualizadas} asignaciones automáticamente por cambio de duración en PostgreSQL`);
   }
 
+  async desactivarTodasDietasAsignadas(usuarioId: number, dietaId: number): Promise<any> {
+    console.log(`Desactivando todas las asignaciones activas de dieta ${dietaId} para usuario ${usuarioId}`);
+    
+    const result = await db
+      .update(dietaAsignada)
+      .set({ activa: false })
+      .where(and(
+        eq(dietaAsignada.usuarioId, usuarioId),
+        eq(dietaAsignada.dietaId, dietaId),
+        eq(dietaAsignada.activa, true)
+      ));
+    
+    console.log(`Desactivadas todas las asignaciones previas de dieta ${dietaId} para usuario ${usuarioId}`);
+    return result;
+  }
+
+  async desactivarTodasRutinasAsignadas(usuarioId: number, rutinaId: number): Promise<any> {
+    console.log(`Desactivando todas las asignaciones activas de rutina ${rutinaId} para usuario ${usuarioId}`);
+    
+    const result = await db
+      .update(rutinaAsignada)
+      .set({ activa: false })
+      .where(and(
+        eq(rutinaAsignada.usuarioId, usuarioId),
+        eq(rutinaAsignada.rutinaId, rutinaId),
+        eq(rutinaAsignada.activa, true)
+      ));
+    
+    console.log(`Desactivadas todas las asignaciones previas de rutina ${rutinaId} para usuario ${usuarioId}`);
+    return result;
+  }
+
   async eliminarDieta(dietaId: number): Promise<Dieta | undefined> {
     const [deletedDieta] = await db
       .delete(dietas)

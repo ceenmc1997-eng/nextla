@@ -1922,11 +1922,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           continue;
         }
 
-        // Desactivar asignaciones anteriores de esta rutina para este usuario
-        const asignacionExistente = await storage.getRutinaAsignadaActiva(usuarioId, rutinaId);
-        if (asignacionExistente) {
-          await storage.desactivarRutinaAsignada(asignacionExistente.id);
-        }
+        // Desactivar TODAS las asignaciones activas anteriores de esta rutina para este usuario
+        await storage.desactivarTodasRutinasAsignadas(usuarioId, rutinaId);
 
         const asignacion = await storage.asignarRutina({
           usuarioId,
