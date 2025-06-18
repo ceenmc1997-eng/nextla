@@ -2022,8 +2022,11 @@ export default function TrainerNutrition() {
       return response.json();
     },
     enabled: !!user && user.rol === "entrenador",
-    staleTime: 30 * 1000,
-    retry: 2
+    staleTime: 0, // Sin cache - siempre refrescar para mostrar cambios inmediatamente
+    gcTime: 1 * 60 * 1000, // 1 minuto
+    retry: 2,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true
   });
 
   // Schema específico para el formulario (sin el campo comidas requerido)
@@ -2542,9 +2545,17 @@ export default function TrainerNutrition() {
         title: "✅ Dieta actualizada",
         description: "La dieta ha sido actualizada exitosamente"
       });
-      // Invalidar y refrescar la cache de dietas
+      
+      // Invalidar y refrescar todas las queries relacionadas inmediatamente
       queryClient.invalidateQueries({ queryKey: ["/api/dietas"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+      
+      // Refrescar datos inmediatamente para mostrar cambios
       queryClient.refetchQueries({ queryKey: ["/api/dietas"] });
+      queryClient.refetchQueries({ queryKey: ["/api/dietas/asignaciones"] });
+      queryClient.refetchQueries({ queryKey: ["/api/usuarios"] });
+      
       // Resetear formulario completamente incluyendo el modo de edición
       resetForm(true);
     },
