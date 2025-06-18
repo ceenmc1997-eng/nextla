@@ -429,7 +429,6 @@ function ProfessionalRoutineAssignmentModal({
                   </div>
                 ) : (
                   usuariosDisponibles.map((usuario: any) => {
-                    const compatibility = calcularCompatibilidad(usuario);
                     const isSelected = selectedUsers.includes(usuario.id);
                     
                     return (
@@ -442,58 +441,27 @@ function ProfessionalRoutineAssignmentModal({
                             setSelectedUsers([...selectedUsers, usuario.id]);
                           }
                         }}
-                        className={`bg-white rounded-xl border-2 p-4 cursor-pointer transition-all duration-300 hover:shadow-lg transform hover:-translate-y-1 ${
+                        className={`bg-white rounded-xl border p-4 cursor-pointer transition-all duration-200 ${
                           isSelected
-                            ? 'border-green-400 bg-gradient-to-r from-green-50 to-blue-50 shadow-md'
-                            : 'border-gray-200 hover:border-green-300'
+                            ? 'border-blue-400 bg-blue-50'
+                            : 'border-gray-200'
                         }`}
                       >
-                        <div className="flex items-center gap-4">
-                          <div className={`w-3 h-3 rounded-full border-2 transition-all duration-300 ${
-                            isSelected
-                              ? 'bg-green-500 border-green-500'
-                              : 'border-gray-300 hover:border-green-400'
-                          }`} />
-                          
-                          <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg ${
-                            isSelected
-                              ? 'bg-gradient-to-br from-green-500 to-blue-500'
-                              : 'bg-gradient-to-br from-gray-400 to-gray-600'
+                        <div className="flex items-center gap-3">
+                          <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold ${
+                            isSelected ? 'bg-blue-500' : 'bg-green-500'
                           }`}>
                             {usuario.nombre.charAt(0).toUpperCase()}
                           </div>
                           
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-start justify-between mb-2">
-                              <div>
-                                <h4 className="font-semibold text-gray-900 truncate">{usuario.nombre}</h4>
-                                <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
-                              </div>
-                              
-                              <div className="flex items-center gap-1">
-                                {Array.from({ length: 5 }, (_, i) => (
-                                  <div
-                                    key={i}
-                                    className={`w-2 h-2 rounded-full ${
-                                      i < compatibility ? 'bg-green-400' : 'bg-gray-200'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                            </div>
-                            
-                            <div className="flex flex-wrap gap-2">
-                              <Badge variant="outline" className="text-xs">
-                                {getObjectiveIcon(usuario.objetivo)} {usuario.objetivo}
-                              </Badge>
-                              <Badge variant="outline" className="text-xs">
-                                {usuario.experiencia}
-                              </Badge>
-                              <Badge variant="outline" className={`text-xs ${getActivityColor(usuario.nivelActividad)}`}>
-                                {usuario.nivelActividad}
-                              </Badge>
-                            </div>
+                          <div className="flex-1">
+                            <h4 className="font-semibold text-gray-900">{usuario.nombre}</h4>
+                            <p className="text-sm text-gray-600">{usuario.email}</p>
                           </div>
+
+                          {isSelected && (
+                            <CheckCircle className="h-5 w-5 text-blue-500" />
+                          )}
                         </div>
                       </div>
                     );
