@@ -87,19 +87,27 @@ export default function UserAssignments() {
   const getDayAssignment = (date: Date): DayAssignment => {
     const dayAssignment: DayAssignment = {
       date,
-            hasRoutine: false,
+      hasRoutine: false,
       hasDiet: false,
       routineData: null,
       dietData: null
     };
 
+    // Normalizar fecha para comparación (sin hora)
+    const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+
     // Verificar rutinas
     rutinas.forEach((rutina: any) => {
       if (rutina.rutina_asignada && rutina.rutina_asignada.activa) {
+        // Extraer fechas desde el formato correcto de la API
         const fechaInicio = new Date(rutina.rutina_asignada.fechaInicio);
         const fechaFin = new Date(rutina.rutina_asignada.fechaFin);
+        
+        // Normalizar fechas de rutina (sin hora)
+        const inicioOnly = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth(), fechaInicio.getDate());
+        const finOnly = new Date(fechaFin.getFullYear(), fechaFin.getMonth(), fechaFin.getDate());
 
-        if (date >= fechaInicio && date <= fechaFin) {
+        if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
           dayAssignment.hasRoutine = true;
           dayAssignment.routineData = rutina;
         }
@@ -109,10 +117,15 @@ export default function UserAssignments() {
     // Verificar dietas
     dietas.forEach((dieta: any) => {
       if (dieta.activa) {
+        // Extraer fechas desde el formato correcto de la API
         const fechaInicio = new Date(dieta.fechaInicio);
         const fechaFin = new Date(dieta.fechaFin);
+        
+        // Normalizar fechas de dieta (sin hora)
+        const inicioOnly = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth(), fechaInicio.getDate());
+        const finOnly = new Date(fechaFin.getFullYear(), fechaFin.getMonth(), fechaFin.getDate());
 
-        if (date >= fechaInicio && date <= fechaFin) {
+        if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
           dayAssignment.hasDiet = true;
           dayAssignment.dietData = dieta;
         }
