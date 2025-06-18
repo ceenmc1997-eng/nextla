@@ -25,7 +25,6 @@ interface RoutinePreviewProps {
 
 export function RoutinePreview({ routine, assignments, onClose }: RoutinePreviewProps) {
   const [currentTab, setCurrentTab] = useState<"overview" | "calendar">("overview");
-  const [currentWeek, setCurrentWeek] = useState(0);
   
   // Calcular estadísticas con datos reales
   const activeAssignments = assignments.filter(a => a.rutinaId === routine.id && a.activa);
@@ -33,40 +32,39 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
   const totalExercises = routine.ejercicios?.length || 0;
   const activeDays = new Set(routine.ejercicios?.map((e: any) => e.dia) || []).size;
 
-  // Generar calendario semanal con datos reales
-  const generateWeekCalendar = (weekOffset: number = 0) => {
+  // Generar calendario completo para toda la duración de la rutina (15 o 30 días)
+  const generateFullCalendar = () => {
     const today = new Date();
-    const currentDay = today.getDay(); // 0=domingo, 1=lunes, ..., 6=sábado
-    const mondayOffset = currentDay === 0 ? -6 : 1 - currentDay; // Calcular offset al lunes
-    const startDate = addDays(today, mondayOffset + (weekOffset * 7)); // Lunes de la semana
+    const duration = routine.duracionDias || 30; // 15 o 30 días
     const days = [];
     
-    for (let i = 0; i < 7; i++) {
-      const date = addDays(startDate, i);
+    for (let i = 0; i < duration; i++) {
+      const date = addDays(today, i);
       const dayOfWeek = date.getDay(); // 0=domingo, 1=lunes, ..., 6=sábado
       const dayNumber = dayOfWeek === 0 ? 7 : dayOfWeek; // Convertir a formato 1=lunes, 7=domingo
       
       // Buscar ejercicios que correspondan exactamente a este día del plan
       const exercisesForDay = routine.ejercicios?.filter((e: any) => {
-        // Ahora e.dia representa el día exacto configurado por el trainer (1=lunes, 2=martes, etc.)
         return e.dia === dayNumber;
       }) || [];
 
       days.push({
         date,
-        dayNumber,
+        dayNumber: i + 1, // Día del plan (1, 2, 3, ...)
+        dayOfWeek: dayNumber, // Día de la semana (1=lunes, 7=domingo)
         hasExercise: exercisesForDay.length > 0,
         exercisesCount: exercisesForDay.length,
         exercises: exercisesForDay,
         dayName: ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'][dayOfWeek],
-        isToday: format(date, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd')
+        isToday: format(date, 'yyyy-MM-dd') === format(new Date(), 'yyyy-MM-dd'),
+        isWeekend: dayOfWeek === 0 || dayOfWeek === 6
       });
     }
     
     return days;
   };
 
-  const weekDays = generateWeekCalendar(currentWeek);
+  const allDays = generateFullCalendar();
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 z-50 flex flex-col">
@@ -248,69 +246,127 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
           {currentTab === "calendar" && (
             <div className="p-4 space-y-6">
               
-              {/* Navegación semanal mejorada */}
-              <div className="flex items-center justify-between bg-gray-50 rounded-xl p-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentWeek(currentWeek - 1)}
-                  className="h-10 w-10 p-0 rounded-lg"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </Button>
-                
-                <div className="text-center">
-                  <div className="text-sm font-bold text-gray-900">
-                    {format(weekDays[0].date, 'dd MMM', { locale: es })} - {format(weekDays[6].date, 'dd MMM yyyy', { locale: es })}
-                  </div>
-                  <div className="text-xs text-gray-500">Semana de entrenamiento</div>
-                </div>
-                
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setCurrentWeek(currentWeek + 1)}
-                  className="h-10 w-10 p-0 rounded-lg"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </Button>
-              </div>
-
-              {/* Calendario semanal optimizado */}
-              <div className="bg-white rounded-xl border border-gray-200 p-4">
-                <h3 className="font-bold text-gray-900 mb-4 text-center">Calendario de Entrenamientos</h3>
-                <div className="grid grid-cols-7 gap-1 sm:gap-2">
-                  {weekDays.map((day, index) => (
-                    <div
-                      key={index}
-                      className={`
-                        w-full h-16 sm:h-20 rounded-lg border-2 p-1 sm:p-2 flex flex-col items-center justify-center text-center transition-all
-                        ${day.hasExercise 
-                          ? 'border-purple-400 bg-gradient-to-br from-purple-50 to-purple-100 shadow-md' 
-                          : 'border-gray-300 bg-gray-50'}
-                        ${day.isToday ? 'ring-2 ring-blue-400' : ''}
-                      `}
-                    >
-                      <div className="text-xs font-semibold text-gray-600 mb-1 leading-none">
-                        {day.dayName}
-                      </div>
-                      <div className={`text-sm sm:text-base font-bold leading-none ${day.isToday ? 'text-blue-600' : day.hasExercise ? 'text-purple-700' : 'text-gray-900'}`}>
-                        {format(day.date, 'd')}
-                      </div>
-                      {day.hasExercise && (
-                        <div className="text-xs text-purple-600 mt-1 font-medium bg-purple-200 px-1 py-0.5 rounded-full leading-none">
-                          {day.exercisesCount} ej.
-                        </div>
-                      )}
+              {/* Header del cronograma */}
+              <Card>
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                      <Calendar className="h-4 w-4 text-purple-600" />
                     </div>
-                  ))}
-                </div>
-              </div>
+                    <div>
+                      <h3 className="font-bold text-lg">Cronograma del Plan</h3>
+                      <p className="text-sm text-gray-600">
+                        {format(allDays[0]?.date || new Date(), 'dd MMM', { locale: es })} - {format(allDays[allDays.length - 1]?.date || new Date(), 'dd MMM yyyy', { locale: es })} • {routine.duracionDias || 30} días
+                      </p>
+                    </div>
+                  </div>
+                  
+                  {/* Leyenda */}
+                  <div className="flex items-center gap-4 text-xs">
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-purple-100 border-2 border-purple-300 rounded"></div>
+                      <span className="text-gray-600">Con entrenamientos</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-gray-100 border-2 border-gray-300 rounded"></div>
+                      <span className="text-gray-600">Descanso</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="w-3 h-3 bg-orange-100 border-2 border-orange-300 rounded"></div>
+                      <span className="text-gray-600">Fin de semana</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Calendario completo en grilla */}
+              <Card>
+                <CardContent className="p-4">
+                  {/* Headers de días de la semana */}
+                  <div className="grid grid-cols-7 gap-2 mb-3">
+                    {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => (
+                      <div key={day} className={`
+                        text-center text-xs font-medium py-2 
+                        ${index >= 5 ? 'text-orange-600' : 'text-gray-600'}
+                      `}>
+                        {day}
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Grilla de días */}
+                  <div className="grid grid-cols-7 gap-2">
+                    {/* Días vacíos al inicio para alinear el primer día con su día de la semana */}
+                    {Array.from({ length: ((allDays[0]?.date?.getDay() || 1) + 6) % 7 }, (_, i) => (
+                      <div key={`empty-${i}`} className="aspect-square"></div>
+                    ))}
+                    
+                    {/* Días del plan */}
+                    {allDays.map((day, index) => (
+                      <div key={index} className={`
+                        relative aspect-square rounded-lg border-2 transition-all duration-200 cursor-pointer
+                        ${day.hasExercise 
+                          ? 'bg-purple-100 border-purple-300 hover:bg-purple-200' 
+                          : day.isWeekend 
+                            ? 'bg-orange-50 border-orange-200 hover:bg-orange-100'
+                            : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                        }
+                        ${day.isToday ? 'ring-2 ring-purple-400 ring-offset-1' : ''}
+                      `}>
+                        <div className="absolute inset-0 flex flex-col items-center justify-center p-1">
+                          {/* Número del día del plan */}
+                          <div className={`
+                            text-xs font-bold mb-1
+                            ${day.hasExercise ? 'text-purple-700' : 
+                              day.isWeekend ? 'text-orange-600' : 'text-gray-500'}
+                          `}>
+                            {day.dayNumber}
+                          </div>
+                          
+                          {/* Fecha del calendario */}
+                          <div className="text-xs text-gray-400 mb-1">
+                            {format(day.date, 'd')}
+                          </div>
+                          
+                          {/* Indicador de ejercicios */}
+                          {day.hasExercise && (
+                            <div className="w-2 h-2 bg-purple-600 rounded-full"></div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  
+                  {/* Resumen estadístico */}
+                  <div className="mt-4 pt-4 border-t border-gray-200">
+                    <div className="grid grid-cols-3 gap-4 text-center">
+                      <div>
+                        <div className="text-lg font-bold text-purple-600">
+                          {allDays.filter(d => d.hasExercise).length}
+                        </div>
+                        <div className="text-xs text-gray-600">Días con entrenamiento</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-gray-600">
+                          {allDays.filter(d => !d.hasExercise && !d.isWeekend).length}
+                        </div>
+                        <div className="text-xs text-gray-600">Días de descanso</div>
+                      </div>
+                      <div>
+                        <div className="text-lg font-bold text-orange-600">
+                          {allDays.filter(d => d.isWeekend).length}
+                        </div>
+                        <div className="text-xs text-gray-600">Fines de semana</div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
 
               {/* Lista de ejercicios organizada por días */}
               <div className="space-y-4">
                 <h3 className="font-bold text-gray-900 text-lg">Ejercicios por Día</h3>
-                {weekDays.filter(day => day.hasExercise).map((day, dayIndex) => (
+                {allDays.filter(day => day.hasExercise).map((day, dayIndex) => (
                   <Card key={dayIndex} className="border-l-4 border-l-purple-500">
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3 mb-4">
@@ -355,11 +411,11 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
                   </Card>
                 ))}
                 
-                {weekDays.filter(day => day.hasExercise).length === 0 && (
+                {allDays.filter(day => day.hasExercise).length === 0 && (
                   <div className="text-center py-8">
                     <Calendar className="h-12 w-12 text-gray-400 mx-auto mb-3" />
                     <p className="text-gray-500 text-sm">
-                      No hay ejercicios programados para esta semana
+                      No hay ejercicios programados en esta rutina
                     </p>
                   </div>
                 )}
