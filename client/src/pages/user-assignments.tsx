@@ -497,60 +497,91 @@ export default function UserAssignments() {
       <main className="pb-20">
         {/* Header Section */}
         <section className="px-4 py-6">
-          <div className="bg-gradient-to-br from-slate-900 via-purple-900 to-indigo-900 rounded-3xl p-6 text-white relative overflow-hidden shadow-2xl">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 via-purple-600/20 to-transparent"></div>
+          <div className="bg-gradient-to-br from-gray-50 to-purple-50 rounded-3xl p-6 relative overflow-hidden border border-gray-100 shadow-sm">
+            {/* Subtle background pattern */}
+            <div className="absolute inset-0 opacity-30">
+              <div className="absolute top-8 right-8 w-32 h-32 bg-purple-200 rounded-full blur-3xl"></div>
+              <div className="absolute bottom-8 left-8 w-24 h-24 bg-blue-200 rounded-full blur-2xl"></div>
+            </div>
+            
             <div className="relative z-10">
-              <div className="flex items-start justify-between mb-6">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-white/10 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/20">
-                    <CalendarDays className="w-7 h-7 text-white" />
+              {/* Title with options menu */}
+              <div className="flex items-center justify-between mb-6">
+                <h1 className="text-2xl font-bold text-gray-900">Mis asignaciones</h1>
+                <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">
+                  <Grid3X3 className="w-5 h-5" />
+                </Button>
+              </div>
+
+              {/* Stats Cards */}
+              <div className="grid grid-cols-2 gap-4">
+                {/* Rutinas Card */}
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                      <Dumbbell className="w-6 h-6 text-purple-600" />
+                    </div>
+                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600 h-8 w-8 p-0">
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
                   </div>
-                  <div>
-                    <h1 className="text-2xl font-bold tracking-tight">Mis Asignaciones</h1>
-                    <p className="text-white/70 text-sm font-medium">Calendario de rutinas y dietas</p>
+                  <div className="mb-1">
+                    <div className="text-2xl font-bold text-gray-900">{activeRoutines}</div>
+                    <div className="text-sm text-gray-500">Rutinas activas</div>
+                  </div>
+                  {/* Progress indicator */}
+                  <div className="flex items-center gap-2 text-xs text-gray-400">
+                    <div className="flex-1 h-1 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-purple-400 rounded-full" style={{ width: '75%' }}></div>
+                    </div>
+                    <span>75%</span>
+                  </div>
+                </div>
+
+                {/* Dietas Card */}
+                <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                      <Apple className="w-6 h-6 text-green-600" />
+                    </div>
+                    <Button variant="ghost" size="sm" className="text-gray-400 hover:text-gray-600 h-8 w-8 p-0">
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <div className="mb-1">
+                    <div className="text-2xl font-bold text-gray-900">{activeDiets}</div>
+                    <div className="text-sm text-gray-500">Planes nutricionales</div>
+                  </div>
+                  {/* Progress indicator */}
+                  <div className="flex items-center gap-2 text-xs text-gray-400">
+                    <div className="flex-1 h-1 bg-gray-100 rounded-full overflow-hidden">
+                      <div className="h-full bg-green-400 rounded-full" style={{ width: '80%' }}></div>
+                    </div>
+                    <span>80%</span>
                   </div>
                 </div>
               </div>
 
-              {/* Professional Stats Grid */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:bg-white/10 transition-all duration-300">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
-                      <Dumbbell className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                      <div className="text-2xl font-bold text-white">{activeRoutines}</div>
-                      <div className="text-xs text-white/60 uppercase tracking-wide font-semibold">Rutinas</div>
-                    </div>
+              {/* Quick Action */}
+              <div className="mt-4 flex items-center justify-between bg-white/70 backdrop-blur-sm rounded-xl p-3 border border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                    <CalendarDays className="w-4 h-4 text-blue-600" />
                   </div>
-                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full w-3/4"></div>
-                  </div>
+                  <span className="text-sm font-medium text-gray-700">Progreso semanal</span>
                 </div>
-
-                <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-5 border border-white/10 hover:bg-white/10 transition-all duration-300">
-                  <div className="flex items-center gap-3 mb-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl flex items-center justify-center shadow-lg">
-                      <Apple className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                      <div className="text-2xl font-bold text-white">{activeDiets}</div>
-                      <div className="text-xs text-white/60 uppercase tracking-wide font-semibold">Dietas</div>
-                    </div>
-                  </div>
-                  <div className="h-1 bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-emerald-400 to-green-400 rounded-full w-4/5"></div>
+                <div className="flex items-center gap-2">
+                  <div className="text-sm font-bold text-gray-900">66%</div>
+                  <div className="w-8 h-8 relative">
+                    <svg className="w-8 h-8 transform -rotate-90" viewBox="0 0 32 32">
+                      <circle cx="16" cy="16" r="12" fill="none" stroke="#f3f4f6" strokeWidth="3"/>
+                      <circle cx="16" cy="16" r="12" fill="none" stroke="#3b82f6" strokeWidth="3" 
+                        strokeDasharray={`${66 * 0.75} ${100 * 0.75}`} strokeLinecap="round"/>
+                    </svg>
                   </div>
                 </div>
               </div>
             </div>
-
-            {/* Enhanced decorative elements */}
-            <div className="absolute -top-24 -right-24 w-48 h-48 bg-gradient-to-br from-blue-500/30 to-transparent rounded-full blur-3xl"></div>
-            <div className="absolute -bottom-16 -left-16 w-40 h-40 bg-gradient-to-tr from-purple-500/30 to-transparent rounded-full blur-3xl"></div>
-            <div className="absolute top-20 right-10 w-24 h-24 bg-gradient-to-br from-cyan-400/20 to-transparent rounded-full blur-2xl"></div>
-            <div className="absolute bottom-16 left-16 w-20 h-20 bg-gradient-to-br from-emerald-400/20 to-transparent rounded-full blur-2xl"></div>
           </div>
         </section>
 
