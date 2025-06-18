@@ -180,43 +180,45 @@ export default function TrainerUsersPage() {
       return diffDays;
     };
 
-    // Calcular tiempo restante para rutinas
+    // Calcular tiempo restante para rutinas basado en fechas de asignación
     const routineTimeLeft = userRoutines.length > 0 ? (() => {
-      const nearestEnd = userRoutines.reduce((nearest: any, routine: any) => {
-        const endDate = new Date(routine.fechaFin);
-        const nearestDate = nearest ? new Date(nearest.fechaFin) : null;
-        return !nearestDate || endDate < nearestDate ? routine : nearest;
-      }, null);
-
-      if (nearestEnd) {
-        const daysLeft = calculateDaysLeft(nearestEnd.fechaFin);
-        if (daysLeft > 0) {
-          return `${daysLeft} día${daysLeft !== 1 ? 's' : ''}`;
-        } else if (daysLeft === 0) {
-          return "Último día";
-        } else {
-          return "Vencida";
+      // Buscar la asignación activa más próxima a vencer
+      const activeRoutine = userRoutines.find((assignment: any) => assignment.activa);
+      
+      if (activeRoutine) {
+        // Usar fechaFin de la asignación para calcular días restantes
+        const endDate = activeRoutine.fechaFin || activeRoutine.fecha_fin;
+        if (endDate) {
+          const daysLeft = calculateDaysLeft(endDate);
+          if (daysLeft > 0) {
+            return `${daysLeft} día${daysLeft !== 1 ? 's' : ''}`;
+          } else if (daysLeft === 0) {
+            return "Último día";
+          } else {
+            return "Vencida";
+          }
         }
       }
       return null;
     })() : null;
 
-    // Calcular tiempo restante para dietas
+    // Calcular tiempo restante para dietas basado en fechas de asignación
     const dietTimeLeft = userDiets.length > 0 ? (() => {
-      const nearestEnd = userDiets.reduce((nearest: any, diet: any) => {
-        const endDate = new Date(diet.fechaFin);
-        const nearestDate = nearest ? new Date(nearest.fechaFin) : null;
-        return !nearestDate || endDate < nearestDate ? diet : nearest;
-      }, null);
-
-      if (nearestEnd) {
-        const daysLeft = calculateDaysLeft(nearestEnd.fechaFin);
-        if (daysLeft > 0) {
-          return `${daysLeft} día${daysLeft !== 1 ? 's' : ''}`;
-        } else if (daysLeft === 0) {
-          return "Último día";
-        } else {
-          return "Vencida";
+      // Buscar la asignación activa más próxima a vencer
+      const activeDiet = userDiets.find((assignment: any) => assignment.activa);
+      
+      if (activeDiet) {
+        // Usar fechaFin de la asignación para calcular días restantes
+        const endDate = activeDiet.fechaFin || activeDiet.fecha_fin;
+        if (endDate) {
+          const daysLeft = calculateDaysLeft(endDate);
+          if (daysLeft > 0) {
+            return `${daysLeft} día${daysLeft !== 1 ? 's' : ''}`;
+          } else if (daysLeft === 0) {
+            return "Último día";
+          } else {
+            return "Vencida";
+          }
         }
       }
       return null;
