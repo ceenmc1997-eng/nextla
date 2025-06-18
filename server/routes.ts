@@ -1763,8 +1763,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const rutinaId = parseInt(req.params.id);
       console.log("Actualizando rutina:", rutinaId, req.body);
 
-      const rutina = await storage.updateRutina(rutinaId, req.body);
-      res.json(rutina);
+      // Obtener la rutina actual para comparar duración
+      const rutinaActual = await storage.getRutina(rutinaId);
+      if (!rutinaActual) {
+        return res.status(404).json({ message: "Rutina no encontrada" });
+      }
+
+      const updateData = req.body;
+      const rutina = await storage.updateRutina(rutinaId, updateData);
+
+      // Verificar si cambió la duración para actualizar fechas automáticamente
+      if (rutinaActual.duracionDias !== updateData.duracionDias) {
+        console.log(`🔄 Duración cambió de ${rutinaActual.duracionDias} a ${updateData.duracionDias} días`);
+        
+        // Obtener todas las asignaciones activas de esta rutina
+        const asignacionesActivas = await storage.getRutinasAsignaciones();
+        const asignacionesRutina = asignacionesActivas.filter(
+          (asignacion: any) => asignacion.rutinaId === rutinaId && asignacion.activa === true
+        );
+        
+        console.log(`📋 Actualizando ${asignacionesRutina.length} asignaciones activas`);
+        
+        // Actualizar cada asignación con la nueva duración
+        for (const asignacion of asignacionesRutina) {
+          const fechaInicio = new Date(asignacion.fechaInicio);
+          const fechaFin = new Date(fechaInicio);
+          fechaFin.setDate(fechaInicio.getDate() + updateData.duracionDias - 1);
+          
+          console.log(`📅 Asignación ${asignacion.id}: ${fechaInicio.toISOString().split('T')[0]} → ${fechaFin.toISOString().split('T')[0]}`);
+          
+          await storage.actualizarFechasAsignacionRutina(asignacion.id, {
+            fechaInicio: fechaInicio,
+            fechaFin: fechaFin
+          });
+        }
+        
+        console.log("✅ Todas las fechas de asignación actualizadas");
+      }
+
+      console.log("Rutina actualizada exitosamente:", rutina);
+      res.json({ message: "Rutina actualizada exitosamente", rutina });
     } catch (error) {
       console.error("Error actualizando rutina:", error);
       res.status(500).json({ message: "Error al actualizar rutina" });

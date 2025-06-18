@@ -120,6 +120,9 @@ export interface IStorage {
 
   getDietaAsignadaActiva(usuarioId: number, dietaId: number): Promise<any>;
 
+  // Actualizar fechas de asignación de rutina
+  actualizarFechasAsignacionRutina(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any>;
+
   // Autenticación
   authenticateUser(email: string, password: string): Promise<User | null>;
 }
@@ -1272,6 +1275,22 @@ export class MemStorage implements IStorage {
     return asignacion;
   }
 
+  async actualizarFechasAsignacionRutina(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any> {
+    const asignacion = this.rutinasAsignadas.get(asignacionId);
+    if (!asignacion) {
+      throw new Error("Asignación de rutina no encontrada");
+    }
+
+    asignacion.fechaInicio = fechas.fechaInicio;
+    asignacion.fechaFin = fechas.fechaFin;
+    asignacion.fechaActualizacion = new Date();
+    
+    this.rutinasAsignadas.set(asignacionId, asignacion);
+    console.log(`Fechas de asignación de rutina ${asignacionId} actualizadas: ${fechas.fechaInicio.toISOString().split('T')[0]} → ${fechas.fechaFin.toISOString().split('T')[0]}`);
+    
+    return asignacion;
+  }
+
   // === FUNCIONES PARA EJERCICIOS ===
   private ejercicios: Map<number, any>;
   private rutinas: Map<number, any>;
@@ -2300,6 +2319,23 @@ export class DatabaseStorage implements IStorage {
       .where(eq(rutinaAsignada.activa, true));
     
     return results;
+  }
+
+  async actualizarFechasAsignacionRutina(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any> {
+    console.log(`Actualizando fechas de asignación de rutina ${asignacionId} en PostgreSQL`);
+    
+    const [updatedAsignacion] = await db
+      .update(rutinaAsignada)
+      .set({ 
+        fechaInicio: fechas.fechaInicio,
+        fechaFin: fechas.fechaFin
+      })
+      .where(eq(rutinaAsignada.id, asignacionId))
+      .returning();
+    
+    console.log(`Fechas de asignación de rutina ${asignacionId} actualizadas en PostgreSQL: ${fechas.fechaInicio.toISOString().split('T')[0]} → ${fechas.fechaFin.toISOString().split('T')[0]}`);
+    
+    return updatedAsignacion;
   }
 
   async getRutinasUsuario(usuarioId: number): Promise<any[]> {
