@@ -1,0 +1,702 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/use-auth";
+import { useLocation, useParams } from "wouter";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import MobileHeader from "@/components/mobile-header";
+import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { 
+  ArrowLeft,
+  User,
+  Mail,
+  Phone,
+  Calendar,
+  Target,
+  Award,
+  Activity,
+  TrendingUp,
+  Clock,
+  Apple,
+  Dumbbell,
+  Eye,
+  AlertCircle,
+  MessageCircle,
+  ChevronRight
+} from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { es } from "date-fns/locale";
+import type { User as UserType } from "../../../shared/schema";
+
+export default function ClientProfilePage() {
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
+  const params = useParams<{ userId: string }>();
+  const queryClient = useQueryClient();
+  const userId = parseInt(params.userId || '0');
+
+  if (!user || user.rol !== "entrenador") {
+    setLocation("/auth");
+    return null;
+  }
+
+  // Query para obtener información del cliente
+  const { data: cliente, isLoading: loadingCliente } = useQuery<UserType | undefined>({
+    queryKey: ["/api/usuarios", userId],
+    queryFn: async () => {
+      const usuarios = await apiRequest("/api/usuarios") as UserType[];
+      return usuarios.find((u: UserType) => u.id === userId);
+    },
+    enabled: !!userId
+  });
+
+  // Query para obtener progreso del cliente
+  const { data: userProgress = [] } = useQuery({
+    queryKey: ["/api/progreso", userId],
+    enabled: !!userId,
+    refetchInterval: 10000,
+    queryFn: async () => {
+      const response = await apiRequest(`/api/progreso/${userId}`);
+      return response;
+    }
+  });
+
+  // Query para obtener rutinas asignadas
+  const { data: userRoutines = [] } = useQuery({
+    queryKey: ["/api/rutinas/usuario", userId],
+    enabled: !!userId,
+    refetchInterval: 2000,
+    queryFn: async () => {
+      const response = await apiRequest(`/api/rutinas/usuario/${userId}`);
+      return Array.isArray(response) ? response : [];
+    }
+  });
+
+  // Query para obtener dietas asignadas
+  const { data: userDiets = [] } = useQuery({
+    queryKey: ["/api/dietas/usuario", userId],
+    enabled: !!userId,
+    refetchInterval: 2000,
+    queryFn: async () => {
+      const response = await apiRequest(`/api/dietas/usuario/${userId}`);
+      return Array.isArray(response) ? response : [];
+    }
+  });
+
+  const handleBack = () => {
+    setLocation("/trainer/users");
+  };
+
+  const handleChatWithUser = () => {
+    const conversacionId = `${userId}-${user.id}`;
+    setLocation(`/coach?conversacion=${conversacionId}&cliente=${userId}`);
+  };
+
+  if (loadingCliente) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <MobileHeader user={user} />
+        <main className="pb-20 px-4 py-6">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+            <div className="h-32 bg-gray-200 rounded"></div>
+            <div className="h-48 bg-gray-200 rounded"></div>
+          </div>
+        </main>
+        <TrainerBottomNavigation />
+      </div>
+    );
+  }
+
+  if (!cliente) {
+    return (
+      <div className="min-h-screen bg-gray-50">
+        <MobileHeader user={user} />
+        <main className="pb-20 px-4 py-6">
+          <div className="text-center py-12">
+            <h2 className="text-xl font-bold text-gray-700 mb-2">Cliente no encontrado</h2>
+            <p className="text-gray-500 mb-4">No se pudo cargar la información del cliente</p>
+            <Button onClick={handleBack} variant="outline">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Volver a clientes
+            </Button>
+          </div>
+        </main>
+        <TrainerBottomNavigation />
+      </div>
+    );
+  }
+
+  // Calcular estadísticas básicas
+  const ultimoProgreso = userProgress[userProgress.length - 1];
+  const registroCompletado = cliente.registroCompleto;
+  const planActivo = userDiets.length > 0 || userRoutines.length > 0;
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <MobileHeader user={user} />
+
+      <main className="pb-20">
+        {/* Header del perfil del cliente */}
+        <section className="px-4 py-6">
+          <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 rounded-3xl p-6 text-white relative overflow-hidden">
+            <div className="absolute inset-0 bg-black bg-opacity-10"></div>
+            <div className="relative z-10">
+              {/* Botón de regreso */}
+              <div className="flex items-center justify-between mb-6">
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={handleBack}
+                  className="text-white hover:bg-white/20 p-2"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={handleChatWithUser}
+                  className="text-white hover:bg-white/20 p-2"
+                >
+                  <MessageCircle className="w-5 h-5" />
+                </Button>
+              </div>
+
+              {/* Información del cliente */}
+              <div className="flex items-start space-x-4 mb-6">
+                <Avatar className="w-20 h-20 bg-white/20 border-2 border-white/30">
+                  <AvatarFallback className="text-2xl font-bold text-white bg-transparent">
+                    {cliente.nombre?.charAt(0).toUpperCase() || 'U'}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="flex-1 min-w-0">
+                  <h1 className="text-2xl font-bold mb-1 truncate">{cliente.nombre}</h1>
+                  <p className="text-blue-100 text-sm mb-2">{cliente.email}</p>
+                  <div className="flex items-center gap-2 text-sm">
+                    <span className="flex items-center gap-1">
+                      <Calendar className="w-4 h-4" />
+                      {cliente.edad} años
+                    </span>
+                    {cliente.telefono && (
+                      <span className="flex items-center gap-1">
+                        <Phone className="w-4 h-4" />
+                        {cliente.telefono}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Estado del registro */}
+              <div className="flex items-center justify-between">
+                <Badge className={`${
+                  registroCompletado 
+                    ? 'bg-green-500/20 text-green-100 border-green-400/30' 
+                    : 'bg-yellow-500/20 text-yellow-100 border-yellow-400/30'
+                }`}>
+                  {registroCompletado ? 'Registro Completo' : 'Pendiente de Completar'}
+                </Badge>
+                <Badge className={`${
+                  planActivo 
+                    ? 'bg-blue-500/20 text-blue-100 border-blue-400/30' 
+                    : 'bg-gray-500/20 text-gray-100 border-gray-400/30'
+                }`}>
+                  {planActivo ? 'Con Planes Asignados' : 'Sin Planes'}
+                </Badge>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Información personal */}
+        <section className="px-4 mb-6">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center text-lg">
+                <User className="w-5 h-5 mr-2 text-blue-600" />
+                Información Personal
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-gray-600 block">Peso</span>
+                  <span className="font-medium">{cliente.peso ? `${cliente.peso} kg` : 'No definido'}</span>
+                </div>
+                <div>
+                  <span className="text-gray-600 block">Altura</span>
+                  <span className="font-medium">{cliente.altura ? `${cliente.altura} cm` : 'No definido'}</span>
+                </div>
+                <div>
+                  <span className="text-gray-600 block">Nivel de Actividad</span>
+                  <span className="font-medium capitalize">{cliente.nivelActividad || 'No definido'}</span>
+                </div>
+                <div>
+                  <span className="text-gray-600 block">Objetivo</span>
+                  <span className="font-medium capitalize">{cliente.objetivo?.replace('_', ' ') || 'No definido'}</span>
+                </div>
+                <div>
+                  <span className="text-gray-600 block">Experiencia</span>
+                  <span className="font-medium capitalize">{cliente.experiencia || 'No definido'}</span>
+                </div>
+                <div>
+                  <span className="text-gray-600 block">Entrenamientos/Semana</span>
+                  <span className="font-medium">{cliente.entrenamientosPorSemana || 'No definido'}</span>
+                </div>
+              </div>
+
+              {cliente.lesiones && (
+                <div className="mt-4 p-3 bg-gradient-to-r from-orange-50 to-red-50 rounded-xl border border-orange-200">
+                  <div className="flex items-center gap-2 mb-1">
+                    <AlertCircle className="h-4 w-4 text-orange-600" />
+                    <span className="text-xs font-medium text-orange-700">Lesiones reportadas</span>
+                  </div>
+                  <p className="text-xs text-orange-600">{cliente.lesiones}</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Planes Nutricionales */}
+        <section className="px-4 mb-6">
+          <Card className="bg-white shadow-sm border-l-4 border-l-green-500">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-gray-900 text-lg flex items-center">
+                  <div className="w-8 h-8 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center mr-3">
+                    <Apple className="w-4 h-4 text-white" />
+                  </div>
+                  Planes Nutricionales
+                </h3>
+                <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50">
+                  {userDiets?.length || 0} activos
+                </Badge>
+              </div>
+
+              {userDiets && userDiets.length > 0 ? (
+                <div className="space-y-4">
+                  {userDiets.map((assignment: any) => {
+                    const dieta = assignment.dieta || assignment;
+                    const comidas = dieta.comidas ? (Array.isArray(dieta.comidas) ? dieta.comidas : JSON.parse(dieta.comidas || '[]')) : [];
+                    const totalComidas = comidas.length;
+                    const comidasPorDia = totalComidas > 0 ? Math.ceil(totalComidas / (dieta.duracionDias || 15)) : 0;
+                    
+                    // Calcular progreso estimado basado en fechas
+                    let progressPercentage = 0;
+                    if (assignment.fechaInicio && assignment.fechaFin) {
+                      const startDate = new Date(assignment.fechaInicio);
+                      const endDate = new Date(assignment.fechaFin);
+                      const currentDate = new Date();
+                      const totalDuration = endDate.getTime() - startDate.getTime();
+                      const elapsed = currentDate.getTime() - startDate.getTime();
+                      progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
+                    }
+
+                    const fechaInicio = assignment.fechaInicio ? new Date(assignment.fechaInicio) : null;
+                    const fechaFin = assignment.fechaFin ? new Date(assignment.fechaFin) : null;
+                    const isActive = assignment.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
+
+                    return (
+                      <div 
+                        key={assignment.id} 
+                        className={`relative overflow-hidden rounded-xl border-2 transition-all duration-300 ${
+                          isActive 
+                            ? 'border-green-400 bg-gradient-to-br from-green-50 via-white to-emerald-50 shadow-lg' 
+                            : 'border-gray-200 bg-gradient-to-br from-gray-50 to-white shadow-sm'
+                        }`}
+                      >
+                        {/* Header con gradiente */}
+                        <div className={`p-4 bg-gradient-to-r ${
+                          isActive 
+                            ? 'from-green-500 to-emerald-600' 
+                            : 'from-gray-400 to-gray-500'
+                        }`}>
+                          <div className="flex items-start justify-between text-white">
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-lg mb-1 truncate">
+                                {dieta.nombre || 'Plan Nutricional'}
+                              </h4>
+                              <p className="text-white/90 text-sm mb-2 line-clamp-2">
+                                {dieta.descripcion || 'Plan nutricional personalizado diseñado para alcanzar objetivos específicos'}
+                              </p>
+                              <div className="flex items-center gap-4 text-sm">
+                                <span className="flex items-center gap-1">
+                                  <Calendar className="w-4 h-4" />
+                                  {dieta.duracionDias || 15} días
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <Target className="w-4 h-4" />
+                                  {dieta.objetivoCaloriasdiarias || 1600} cal/día
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-2 flex-shrink-0 ml-4">
+                              <Badge className={`text-xs font-semibold ${
+                                isActive 
+                                  ? 'bg-white/20 text-white border-white/30' 
+                                  : 'bg-white/20 text-white border-white/30'
+                              }`}>
+                                {isActive ? 'ACTIVO' : 'INACTIVO'}
+                              </Badge>
+                              <div className="text-right text-xs text-white/80">
+                                {progressPercentage}% completado
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Estadísticas detalladas */}
+                        <div className="p-4">
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+                            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
+                              <div className="text-xl font-bold text-blue-700">
+                                {dieta.objetivoCaloriasdiarias || 1600}
+                              </div>
+                              <div className="text-xs text-blue-600 font-medium">Calorías diarias</div>
+                            </div>
+                            <div className="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-3 text-center border border-purple-200">
+                              <div className="text-xl font-bold text-purple-700">
+                                {comidasPorDia || 3}
+                              </div>
+                              <div className="text-xs text-purple-600 font-medium">Comidas/día</div>
+                            </div>
+                            <div className="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-3 text-center border border-orange-200">
+                              <div className="text-xl font-bold text-orange-700">
+                                {Math.ceil((dieta.duracionDias || 15) / 7)}
+                              </div>
+                              <div className="text-xs text-orange-600 font-medium">Semanas</div>
+                            </div>
+                            <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 text-center border border-teal-200">
+                              <div className="text-xl font-bold text-teal-700">
+                                {totalComidas}
+                              </div>
+                              <div className="text-xs text-teal-600 font-medium">Recetas totales</div>
+                            </div>
+                          </div>
+
+                          {/* Barra de progreso */}
+                          <div className="mb-4">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-sm font-medium text-gray-700">Progreso del plan</span>
+                              <span className="text-sm font-bold text-gray-900">{progressPercentage}%</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div 
+                                className={`h-2 rounded-full transition-all duration-500 ${
+                                  progressPercentage > 80 ? 'bg-gradient-to-r from-green-500 to-emerald-500' :
+                                  progressPercentage > 50 ? 'bg-gradient-to-r from-yellow-400 to-orange-500' :
+                                  'bg-gradient-to-r from-blue-400 to-blue-500'
+                                }`}
+                                style={{ width: `${progressPercentage}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Fechas y estado */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div className="flex items-center gap-2 text-gray-600">
+                              <Calendar className="w-4 h-4 text-green-500" />
+                              <span className="font-medium">Inicio:</span>
+                              <span className="text-gray-900">
+                                {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', { 
+                                  day: 'numeric', 
+                                  month: 'short', 
+                                  year: 'numeric' 
+                                }) : 'No definido'}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 text-gray-600">
+                              <Clock className="w-4 h-4 text-red-500" />
+                              <span className="font-medium">Fin:</span>
+                              <span className="text-gray-900">
+                                {fechaFin ? fechaFin.toLocaleDateString('es-ES', { 
+                                  day: 'numeric', 
+                                  month: 'short', 
+                                  year: 'numeric' 
+                                }) : 'No definido'}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Notas adicionales si existen */}
+                          {dieta.notasAdicionales && (
+                            <div className="mt-3 p-3 bg-gray-50 rounded-lg border">
+                              <div className="flex items-start gap-2">
+                                <Eye className="w-4 h-4 text-gray-500 mt-0.5 flex-shrink-0" />
+                                <div>
+                                  <div className="text-xs font-medium text-gray-600 mb-1">Notas del entrenador:</div>
+                                  <div className="text-sm text-gray-700">{dieta.notasAdicionales}</div>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-green-50 rounded-xl border-2 border-dashed border-gray-300">
+                  <div className="w-16 h-16 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Apple className="w-8 h-8 text-green-500" />
+                  </div>
+                  <h4 className="text-lg font-semibold text-gray-700 mb-2">Sin planes nutricionales</h4>
+                  <p className="text-gray-500 text-sm max-w-sm mx-auto mb-4">
+                    Este usuario no tiene dietas asignadas actualmente. Puedes asignar un plan desde la sección de nutrición.
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setLocation("/trainer/nutrition")}
+                    className="text-green-600 border-green-200 hover:bg-green-50"
+                  >
+                    Asignar Plan Nutricional
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Rutinas de Entrenamiento */}
+        <section className="px-4 mb-6">
+          <Card className="bg-white shadow-sm border-l-4 border-l-blue-500">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-gray-900 text-lg flex items-center">
+                  <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center mr-3">
+                    <Dumbbell className="w-4 h-4 text-white" />
+                  </div>
+                  Rutinas de Entrenamiento
+                </h3>
+                <Badge variant="outline" className="text-blue-600 border-blue-200 bg-blue-50">
+                  {userRoutines?.length || 0} activas
+                </Badge>
+              </div>
+
+              {userRoutines && userRoutines.length > 0 ? (
+                <div className="space-y-4">
+                  {userRoutines.map((assignment: any) => {
+                    const rutina = assignment.rutina || assignment;
+                    const ejercicios = rutina.ejercicios || [];
+                    const totalEjercicios = ejercicios.length;
+                    
+                    // Calcular progreso estimado basado en fechas
+                    let progressPercentage = 0;
+                    if (assignment.fechaInicio && assignment.fechaFin) {
+                      const startDate = new Date(assignment.fechaInicio);
+                      const endDate = new Date(assignment.fechaFin);
+                      const currentDate = new Date();
+                      const totalDuration = endDate.getTime() - startDate.getTime();
+                      const elapsed = currentDate.getTime() - startDate.getTime();
+                      progressPercentage = Math.max(0, Math.min(100, Math.round((elapsed / totalDuration) * 100)));
+                    }
+
+                    const fechaInicio = assignment.fechaInicio ? new Date(assignment.fechaInicio) : null;
+                    const fechaFin = assignment.fechaFin ? new Date(assignment.fechaFin) : null;
+                    const isActive = assignment.activa && fechaInicio && fechaFin && new Date() >= fechaInicio && new Date() <= fechaFin;
+
+                    // Determinar intensidad basada en dificultad
+                    const getDifficultyInfo = (nivel: string) => {
+                      switch (nivel) {
+                        case 'principiante': return { text: 'Básica', color: 'text-green-700', bg: 'from-green-50 to-green-100', border: 'border-green-200' };
+                        case 'intermedio': return { text: 'Media', color: 'text-yellow-700', bg: 'from-yellow-50 to-yellow-100', border: 'border-yellow-200' };
+                        case 'avanzado': return { text: 'Alta', color: 'text-red-700', bg: 'from-red-50 to-red-100', border: 'border-red-200' };
+                        default: return { text: 'Media', color: 'text-blue-700', bg: 'from-blue-50 to-blue-100', border: 'border-blue-200' };
+                      }
+                    };
+
+                    const difficultyInfo = getDifficultyInfo(rutina.nivelDificultad);
+
+                    return (
+                      <div 
+                        key={assignment.id} 
+                        className={`relative overflow-hidden rounded-xl border-2 transition-all duration-300 ${
+                          isActive 
+                            ? 'border-blue-400 bg-gradient-to-br from-blue-50 via-white to-purple-50 shadow-lg' 
+                            : 'border-gray-200 bg-gradient-to-br from-gray-50 to-white shadow-sm'
+                        }`}
+                      >
+                        {/* Header con gradiente */}
+                        <div className={`p-4 bg-gradient-to-r ${
+                          isActive 
+                            ? 'from-blue-500 to-purple-600' 
+                            : 'from-gray-400 to-gray-500'
+                        }`}>
+                          <div className="flex items-start justify-between text-white">
+                            <div className="flex-1 min-w-0">
+                              <h4 className="font-bold text-lg mb-1 truncate">
+                                {rutina.nombre || 'Rutina de Entrenamiento'}
+                              </h4>
+                              <p className="text-white/90 text-sm mb-2 line-clamp-2">
+                                {rutina.descripcion || 'Rutina de entrenamiento personalizada para alcanzar objetivos específicos'}
+                              </p>
+                              <div className="flex items-center gap-4 text-sm">
+                                <span className="flex items-center gap-1">
+                                  <Activity className="w-4 h-4" />
+                                  {totalEjercicios} ejercicios
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <Award className="w-4 h-4" />
+                                  {difficultyInfo.text}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex flex-col items-end gap-2 flex-shrink-0 ml-4">
+                              <Badge className={`text-xs font-semibold ${
+                                isActive 
+                                  ? 'bg-white/20 text-white border-white/30' 
+                                  : 'bg-white/20 text-white border-white/30'
+                              }`}>
+                                {isActive ? 'ACTIVA' : 'INACTIVA'}
+                              </Badge>
+                              <div className="text-right text-xs text-white/80">
+                                {progressPercentage}% completado
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Estadísticas de la rutina */}
+                        <div className="p-4">
+                          <div className="grid grid-cols-3 gap-3 mb-4">
+                            <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3 text-center border border-blue-200">
+                              <div className="text-xl font-bold text-blue-700">{totalEjercicios}</div>
+                              <div className="text-xs text-blue-600 font-medium">Ejercicios</div>
+                            </div>
+                            <div className={`bg-gradient-to-br ${difficultyInfo.bg} rounded-lg p-3 text-center border ${difficultyInfo.border}`}>
+                              <div className={`text-xl font-bold ${difficultyInfo.color}`}>{difficultyInfo.text}</div>
+                              <div className={`text-xs font-medium ${difficultyInfo.color}`}>Intensidad</div>
+                            </div>
+                            <div className="bg-gradient-to-br from-teal-50 to-teal-100 rounded-lg p-3 text-center border border-teal-200">
+                              <div className="text-xl font-bold text-teal-700">{rutina.duracionDias || 30}</div>
+                              <div className="text-xs text-teal-600 font-medium">Días</div>
+                            </div>
+                          </div>
+
+                          {/* Barra de progreso */}
+                          <div className="mb-4">
+                            <div className="flex justify-between items-center mb-2">
+                              <span className="text-sm font-medium text-gray-700">Progreso de la rutina</span>
+                              <span className="text-sm font-bold text-gray-900">{progressPercentage}%</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div 
+                                className={`h-2 rounded-full transition-all duration-500 ${
+                                  progressPercentage > 80 ? 'bg-gradient-to-r from-blue-500 to-purple-500' :
+                                  progressPercentage > 50 ? 'bg-gradient-to-r from-yellow-400 to-orange-500' :
+                                  'bg-gradient-to-r from-blue-400 to-blue-500'
+                                }`}
+                                style={{ width: `${progressPercentage}%` }}
+                              />
+                            </div>
+                          </div>
+
+                          {/* Fechas */}
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                            <div className="flex items-center gap-2 text-gray-600">
+                              <Calendar className="w-4 h-4 text-blue-500" />
+                              <span className="font-medium">Inicio:</span>
+                              <span className="text-gray-900">
+                                {fechaInicio ? fechaInicio.toLocaleDateString('es-ES', { 
+                                  day: 'numeric', 
+                                  month: 'short', 
+                                  year: 'numeric' 
+                                }) : 'No definido'}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-2 text-gray-600">
+                              <Clock className="w-4 h-4 text-red-500" />
+                              <span className="font-medium">Fin:</span>
+                              <span className="text-gray-900">
+                                {fechaFin ? fechaFin.toLocaleDateString('es-ES', { 
+                                  day: 'numeric', 
+                                  month: 'short', 
+                                  year: 'numeric' 
+                                }) : 'No definido'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-blue-50 rounded-xl border-2 border-dashed border-gray-300">
+                  <div className="w-16 h-16 bg-gradient-to-r from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Dumbbell className="w-8 h-8 text-blue-500" />
+                  </div>
+                  <h4 className="text-lg font-semibold text-gray-700 mb-2">Sin rutinas de entrenamiento</h4>
+                  <p className="text-gray-500 text-sm max-w-sm mx-auto mb-4">
+                    Este usuario no tiene rutinas asignadas actualmente. Puedes asignar una rutina desde la sección de entrenamientos.
+                  </p>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setLocation("/trainer/routines")}
+                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                  >
+                    Asignar Rutina
+                    <ChevronRight className="w-4 h-4 ml-2" />
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </section>
+
+        {/* Progreso reciente */}
+        {ultimoProgreso && (
+          <section className="px-4 mb-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <TrendingUp className="w-5 h-5 mr-2 text-green-600" />
+                  Último Progreso Registrado
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div>
+                    <span className="text-gray-600 block">Peso</span>
+                    <span className="font-medium">{ultimoProgreso.peso} kg</span>
+                  </div>
+                  <div>
+                    <span className="text-gray-600 block">Fecha</span>
+                    <span className="font-medium">
+                      {new Date(ultimoProgreso.fecha).toLocaleDateString('es-ES')}
+                    </span>
+                  </div>
+                  {ultimoProgreso.porcentajeGrasa && (
+                    <div>
+                      <span className="text-gray-600 block">% Grasa Corporal</span>
+                      <span className="font-medium">{ultimoProgreso.porcentajeGrasa}%</span>
+                    </div>
+                  )}
+                  {ultimoProgreso.masaMuscular && (
+                    <div>
+                      <span className="text-gray-600 block">Masa Muscular</span>
+                      <span className="font-medium">{ultimoProgreso.masaMuscular} kg</span>
+                    </div>
+                  )}
+                </div>
+                {ultimoProgreso.notas && (
+                  <div className="mt-3 p-3 bg-gray-50 rounded-lg">
+                    <span className="text-xs font-medium text-gray-600 block mb-1">Notas:</span>
+                    <span className="text-sm text-gray-700">{ultimoProgreso.notas}</span>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </section>
+        )}
+      </main>
+
+      <TrainerBottomNavigation />
+    </div>
+  );
+}

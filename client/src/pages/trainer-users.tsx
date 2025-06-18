@@ -329,20 +329,9 @@ export default function TrainerUsersPage() {
     }
   };
 
-  const handleViewProfile = async (usuario: UserType) => {
-    setSelectedUserProfile(usuario);
-    setShowProfileModal(true);
-    
-    // Invalidar todas las queries del usuario para forzar refetch
-    queryClient.invalidateQueries({
-      queryKey: ["/api/rutinas/usuario", usuario.id]
-    });
-    queryClient.invalidateQueries({
-      queryKey: ["/api/dietas/usuario", usuario.id]
-    });
-    queryClient.invalidateQueries({
-      queryKey: ["/api/progreso", usuario.id]
-    });
+  const handleViewProfile = (usuario: UserType) => {
+    // Navegar a la página de perfil del cliente
+    setLocation(`/trainer/client/${usuario.id}`);
   };
 
   const handleChatWithUser = (usuarioId: number) => {
