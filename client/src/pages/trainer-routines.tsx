@@ -2699,161 +2699,95 @@ export default function TrainerRoutines() {
                     return (
                       <div
                         key={rutina.id}
-                        className="bg-white rounded-2xl shadow-sm border border-gray-200/50 overflow-hidden hover:shadow-lg transition-all duration-300"
+                        className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-200"
                       >
-                        {/* Header estilo dietas con gradiente azul-morado */}
-                        <div className={`${objectiveStyle.bg} p-6 text-white relative`}>
-                          <div className="flex items-start justify-between">
-                            <div className="flex-1">
-                              <h3 className="text-xl font-bold mb-1">{rutina.nombre}</h3>
-                              <div className="flex items-center gap-2 mb-4">
-                                <div className="bg-white/20 px-2 py-1 rounded text-xs font-medium">
-                                  📋 {rutina.objetivo === 'fuerza' ? 'Fuerza Muscular' : 
-                                       rutina.objetivo === 'tonificacion' ? 'Tonificación' :
-                                       rutina.objetivo === 'hipertrofia' ? 'Hipertrofia' :
-                                       rutina.objetivo === 'resistencia' ? 'Resistencia' :
-                                       rutina.objetivo === 'perdida_peso' ? 'Pérdida de Peso' : 'Entrenamiento'}
-                                </div>
+                        {/* Header with gradient and icon */}
+                        <div className={`${objectiveStyle.bg} p-4 text-white relative`}>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+                                <span className="text-xl">{objectiveStyle.icon}</span>
                               </div>
-                              
-                              {/* Stats grid en el header estilo dietas */}
-                              <div className="grid grid-cols-4 gap-4">
-                                <div className="text-center">
-                                  <div className="text-2xl font-bold">{totalEjercicios}</div>
-                                  <div className="text-xs text-white/80">ejercicios</div>
-                                </div>
-                                <div className="text-center">
-                                  <div className="text-2xl font-bold">{diasConEjercicios}</div>
-                                  <div className="text-xs text-white/80">días activos</div>
-                                </div>
-                                <div className="text-center">
-                                  <div className="text-2xl font-bold">{diasConEjercicios}/{rutina.duracionDias}</div>
-                                  <div className="text-xs text-white/80">días base</div>
-                                </div>
-                                <div className="text-center">
-                                  <div className="text-2xl font-bold">{Math.round((diasConEjercicios/rutina.duracionDias)*100)}%</div>
-                                  <div className="text-xs text-white/80">completo</div>
-                                </div>
+                              <div>
+                                <h3 className="font-bold text-lg">{rutina.nombre}</h3>
+                                <p className="text-white/90 text-sm">{rutina.descripcion}</p>
                               </div>
                             </div>
-                            <div className="flex flex-col items-end">
-                              <div className="bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm">
-                                <span className="text-sm font-semibold">{rutina.duracionDias}</span>
+                            {usuariosAsignados.length > 0 && (
+                              <div className="bg-white/20 backdrop-blur rounded-full px-3 py-1 flex items-center gap-1">
+                                <Users className="w-4 h-4" />
+                                <span className="text-sm font-bold">{usuariosAsignados.length}</span>
                               </div>
-                              <span className="text-xs text-white/80 mt-1">días</span>
-                            </div>
+                            )}
                           </div>
                         </div>
 
-                        {/* Content section estilo dietas */}
-                        <div className="p-6">
-                          <p className="text-gray-600 mb-4">{rutina.descripcion}</p>
-                          
-                          {/* Segunda fila de stats estilo dietas */}
-                          <div className="grid grid-cols-4 gap-4 mb-6">
-                            <div className="text-center">
-                              <div className="text-lg font-semibold text-gray-900">
-                                {Math.round(totalEjercicios/diasConEjercicios) || 0}
+                        {/* Content section */}
+                        <div className="p-4">
+                          {/* Stats grid with modern styling */}
+                          <div className="grid grid-cols-2 gap-3 mb-4">
+                            <div className={`p-3 rounded-xl text-center ${objectiveStyle.badgeColor}`}>
+                              <div className="text-xs text-gray-500 font-medium mb-1">Objetivo</div>
+                              <div className="text-sm font-bold">
+                                {rutina.objetivo === 'tonificacion' ? 'TONIFICACIÓN' : 
+                                 rutina.objetivo === 'perdida_peso' ? 'PÉRDIDA DE PESO' :
+                                 rutina.objetivo.toUpperCase()}
                               </div>
-                              <div className="text-xs text-gray-500">ej promedio</div>
                             </div>
-                            <div className="text-center">
-                              <div className="text-lg font-semibold text-gray-900">
-                                {rutina.dificultad === 'principiante' ? '45%' : 
-                                 rutina.dificultad === 'intermedio' ? '70%' : '90%'}
-                              </div>
-                              <div className="text-xs text-gray-500">intensidad</div>
+                            <div className={`p-3 rounded-xl text-center ${
+                              rutina.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700' :
+                              rutina.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700' :
+                              'bg-red-50 text-red-700'
+                            }`}>
+                              <div className="text-xs text-gray-500 font-medium mb-1">Nivel</div>
+                              <div className="text-sm font-bold">{rutina.nivelDificultad.toUpperCase()}</div>
                             </div>
-                            <div className="text-center">
-                              <div className="text-lg font-semibold text-gray-900">{usuariosAsignados.length}</div>
-                              <div className="text-xs text-gray-500">usuarios</div>
+                            <div className="p-3 rounded-xl text-center bg-gray-50 text-gray-700">
+                              <div className="text-xs text-gray-500 font-medium mb-1">Duración</div>
+                              <div className="text-sm font-bold">{rutina.duracionDias} DÍAS</div>
                             </div>
-                            <div className="text-center">
-                              <div className="text-lg font-semibold text-gray-900">
-                                {Math.ceil(rutina.duracionDias/7)} sem
-                              </div>
-                              <div className="text-xs text-gray-500">duración</div>
+                            <div className="p-3 rounded-xl text-center bg-gray-50 text-gray-700">
+                              <div className="text-xs text-gray-500 font-medium mb-1">Tiempo</div>
+                              <div className="text-sm font-bold">{rutina.tiempoEstimado} MIN</div>
                             </div>
                           </div>
 
-                          {/* Calendario visual compacto */}
-                          <div className="flex justify-center mb-6">
-                            <div className="flex gap-1">
-                              {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((dia, index) => {
-                                const tieneDia = rutina.ejercicios?.some(e => e.dia === index + 1);
-                                return (
-                                  <div 
-                                    key={dia}
-                                    className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium ${
-                                      tieneDia 
-                                        ? rutina.objetivo === 'fuerza' 
-                                          ? 'bg-blue-100 text-blue-700 border-2 border-blue-200'
-                                          : rutina.objetivo === 'tonificacion'
-                                          ? 'bg-pink-100 text-pink-700 border-2 border-pink-200'
-                                          : 'bg-purple-100 text-purple-700 border-2 border-purple-200'
-                                        : 'bg-gray-100 text-gray-400'
-                                    }`}
+                          {/* Users training section */}
+                          {usuariosAsignados.length > 0 && (
+                            <div className="bg-green-50 rounded-xl p-3 mb-4 border border-green-100">
+                              <div className="flex items-center gap-2 mb-2">
+                                <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                                  <Check className="w-3 h-3 text-white" />
+                                </div>
+                                <span className="text-sm font-semibold text-green-800">
+                                  {usuariosAsignados.length} usuario{usuariosAsignados.length !== 1 ? 's' : ''} entrenando
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap gap-1">
+                                {usuariosAsignados.slice(0, 2).map((usuario: any) => (
+                                  <div
+                                    key={usuario.id}
+                                    className="flex items-center gap-2 bg-white rounded-lg px-2 py-1 text-xs border border-green-200"
                                   >
-                                    {dia}
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          </div>
-
-                          {/* Miembros asignados estilo dietas */}
-                          <div className="mb-6">
-                            <div className="flex items-center justify-between mb-2">
-                              <span className="text-sm font-medium text-gray-700">Miembros asignados:</span>
-                              <span className="text-sm text-gray-500">{usuariosAsignados.length} usuarios</span>
-                            </div>
-                            {usuariosAsignados.length > 0 ? (
-                              <div className="flex items-center gap-2">
-                                {usuariosAsignados.slice(0, 3).map((usuario: any) => (
-                                  <div key={usuario.id} className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                                    {usuario.nombre?.charAt(0)?.toUpperCase()}
+                                    <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-white font-bold">
+                                      {usuario.nombre.charAt(0).toUpperCase()}
+                                    </div>
+                                    <span className="font-medium text-green-700">
+                                      {usuario.nombre.split(' ')[0]}
+                                    </span>
                                   </div>
                                 ))}
-                                {usuariosAsignados.length > 3 && (
-                                  <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center text-gray-600 text-xs font-bold">
-                                    +{usuariosAsignados.length - 3}
+                                {usuariosAsignados.length > 2 && (
+                                  <div className="flex items-center justify-center bg-green-100 rounded-lg px-2 py-1 text-xs">
+                                    <span className="font-bold text-green-600">+{usuariosAsignados.length - 2}</span>
                                   </div>
                                 )}
                               </div>
-                            ) : (
-                              <div className="text-sm text-gray-400">Sin asignaciones</div>
-                            )}
-                          </div>
+                            </div>
+                          )}
 
-                          {/* Tags de características estilo dietas */}
-                          <div className="flex flex-wrap gap-2 mb-6">
-                            <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                              rutina.objetivo === 'fuerza' 
-                                ? 'bg-blue-100 text-blue-800' 
-                                : rutina.objetivo === 'tonificacion'
-                                ? 'bg-pink-100 text-pink-800'
-                                : rutina.objetivo === 'hipertrofia'
-                                ? 'bg-purple-100 text-purple-800'
-                                : rutina.objetivo === 'resistencia'
-                                ? 'bg-green-100 text-green-800'
-                                : 'bg-orange-100 text-orange-800'
-                            }`}>
-                              📋 {rutina.objetivo === 'fuerza' ? 'Fuerza' : 
-                                   rutina.objetivo === 'tonificacion' ? 'Tonificación' :
-                                   rutina.objetivo === 'hipertrofia' ? 'Hipertrofia' :
-                                   rutina.objetivo === 'resistencia' ? 'Resistencia' :
-                                   rutina.objetivo === 'perdida_peso' ? 'Pérdida de Peso' : 'Entrenamiento'} ({rutina.duracionDias}d)
-                            </div>
-                            <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-medium">
-                              📊 Lista
-                            </div>
-                            <div className="bg-gray-100 text-gray-700 px-3 py-1 rounded-full text-xs font-medium">
-                              {Math.ceil(rutina.duracionDias/7)} semanas + {rutina.duracionDias % 7} día{rutina.duracionDias % 7 !== 1 ? 's' : ''}
-                            </div>
-                          </div>
-
-                          {/* Botones de acción estilo dietas */}
-                          <div className="flex gap-3 mb-4">
+                          {/* Action buttons */}
+                          <div className="grid grid-cols-3 gap-2">
                             <Button
                               variant="outline"
                               size="sm"
@@ -2861,13 +2795,27 @@ export default function TrainerRoutines() {
                                 setSelectedRoutine(rutina);
                                 setShowCalendarDialog(true);
                               }}
-                              className="flex-1 bg-white border border-gray-300 hover:border-gray-400 hover:bg-gray-50 text-gray-700"
+                              className="border border-gray-200 hover:border-blue-400 hover:bg-blue-50 text-xs"
                             >
-                              👁️ Ver
+                              <Calendar className="w-3 h-3 mr-1" />
+                              Calendario
                             </Button>
                             <Button
                               variant="outline"
                               size="sm"
+                              onClick={() => {
+                                setSelectedRoutine(rutina);
+                                setShowAssignDialog(true);
+                              }}
+                              className="border border-gray-200 hover:border-green-400 hover:bg-green-50 text-xs"
+                            >
+                              <Users className="w-3 h-3 mr-1" />
+                              Asignar
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="border border-gray-200 hover:border-orange-400 hover:bg-orange-50 text-xs"
                               onClick={() => {
                                 setEditingRoutine(rutina);
                                 
