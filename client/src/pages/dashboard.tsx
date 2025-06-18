@@ -510,35 +510,7 @@ export default function Dashboard() {
             </Card>
           </div>
 
-          {/* Estadísticas de Progreso Rápido */}
-          {metricas.registrosProgreso > 0 && (
-            <div className="mt-6">
-              <h4 className="text-md font-semibold text-slate-800 mb-3">Accesos Rápidos</h4>
-              <div className="grid grid-cols-2 gap-4">
-                {/* Progreso Personal */}
-                <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 border-0 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer" onClick={() => setLocation("/user/progress")}>
-                  <CardContent className="p-4 text-center">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                      <BarChart3 className="w-6 h-6 text-white" />
-                    </div>
-                    <p className="text-sm font-semibold text-slate-800">Mi Progreso</p>
-                    <p className="text-xs text-slate-600 mt-1">{metricas.registrosProgreso} registros</p>
-                  </CardContent>
-                </Card>
-
-                {/* Nutrición */}
-                <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-0 shadow-lg hover:shadow-xl transition-all duration-300 cursor-pointer" onClick={() => setLocation("/user/nutrition")}>
-                  <CardContent className="p-4 text-center">
-                    <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                      <Apple className="w-6 h-6 text-white" />
-                    </div>
-                    <p className="text-sm font-semibold text-slate-800">Nutrición</p>
-                    <p className="text-xs text-slate-600 mt-1">{metricas.dietasActivas} plan{metricas.dietasActivas !== 1 ? 'es' : ''} activo{metricas.dietasActivas !== 1 ? 's' : ''}</p>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
-          )}
+          
         </section>
 
         {/* Call to action si no tiene registros */}
