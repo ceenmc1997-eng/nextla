@@ -2086,7 +2086,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("=== DATOS PREPARADOS PARA ACTUALIZACIÓN ===");
       console.log("Update data:", updateData);
 
+      // Obtener la dieta original para comparar duración
+      const dietaOriginal = await storage.getDieta(parseInt(dietaId));
+      
       const updatedDieta = await storage.actualizarDieta(parseInt(dietaId), updateData);
+
+      // Si cambió la duración, actualizar fechas de asignaciones activas
+      if (dietaOriginal && updateData.duracionDias && dietaOriginal.duracionDias !== updateData.duracionDias) {
+        console.log(`🔄 Duración cambió de ${dietaOriginal.duracionDias} a ${updateData.duracionDias} días`);
+        
+        // Obtener todas las asignaciones activas de esta dieta
+        const asignaciones = await storage.getDietasAsignaciones();
+        const asignacionesActivas = asignaciones.filter((a: any) => 
+          a.dietaId === parseInt(dietaId) && a.activa
+        );
+        
+        console.log(`📋 Actualizando ${asignacionesActivas.length} asignaciones activas`);
+        
+        // Actualizar cada asignación con la nueva duración
+        for (const asignacion of asignacionesActivas) {
+          const fechaInicio = new Date(asignacion.fechaInicio);
+          const fechaFin = new Date(fechaInicio);
+          fechaFin.setDate(fechaInicio.getDate() + updateData.duracionDias - 1);
+          
+          console.log(`📅 Asignación ${asignacion.id}: ${fechaInicio.toISOString().split('T')[0]} → ${fechaFin.toISOString().split('T')[0]}`);
+          
+          await storage.updateDietaAsignacion(asignacion.id, {
+            fechaFin: fechaFin.toISOString()
+          });
+        }
+        
+        console.log("✅ Todas las fechas de asignación actualizadas");
+      }
 
       console.log("Dieta actualizada exitosamente:", updatedDieta);
 
