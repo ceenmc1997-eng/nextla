@@ -405,6 +405,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dietas/asignar", requireTrainer, async (req, res) => {
     try {
       const { usuarioIds, dietaId, fechaInicio, fechaFin } = req.body;
+      
+      // Debug: Log las fechas recibidas del frontend
+      console.log('🔍 Backend recibió fechas:', { fechaInicio, fechaFin });
 
       // Soporte para ambos formatos: múltiples usuarios y usuario único
       const userIds = usuarioIds || [req.body.usuarioId];
@@ -427,6 +430,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         calculatedEnd.setDate(startDate.getDate() + (dieta.duracionDias || 15) - 1);
         return calculatedEnd;
       })();
+      
+      console.log('🔍 Fechas procesadas por backend:', { 
+        startDate: startDate.toISOString(), 
+        endDate: endDate.toISOString() 
+      });
 
       const asignaciones = [];
 

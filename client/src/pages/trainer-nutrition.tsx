@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -3480,20 +3480,27 @@ export default function TrainerNutrition() {
       setIsProcessing(true);
       try {
         if (action === 'assign') {
+          // Debug: Log las fechas que se están enviando
+          console.log('🔍 Fechas antes de enviar:', { fechaInicio, fechaFin });
+          
           // Asignar dieta a usuarios con fechas específicas
           const promises = userIds.map(async (usuarioId) => {
+            const requestBody = {
+              usuarioId,
+              dietaId: selectedDiet.id,
+              fechaInicio,
+              fechaFin
+            };
+            
+            console.log('📤 Enviando al backend:', requestBody);
+            
             const response = await fetch("/api/dietas/asignar", {
               method: "POST",
               headers: {
                 "Content-Type": "application/json",
               },
               credentials: "include",
-              body: JSON.stringify({
-                usuarioId,
-                dietaId: selectedDiet.id,
-                fechaInicio,
-                fechaFin
-              })
+              body: JSON.stringify(requestBody)
             });
             
             if (!response.ok) {
