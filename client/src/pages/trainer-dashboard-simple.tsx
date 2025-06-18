@@ -402,16 +402,16 @@ export default function TrainerDashboardSimple() {
           </section>
         )}
 
-        {/* Resumen de Hoy - Datos Reales */}
+        {/* Resumen de Actividad - Estadísticas Reales Activas */}
         <section className="px-4 py-4">
           <Card className="bg-white shadow-sm">
             <CardHeader>
               <CardTitle className="text-lg flex items-center">
                 <Clock className="w-5 h-5 mr-2 text-blue-600" />
-                Resumen de Actividad
+                Resumen de Actividad Real
               </CardTitle>
               <CardDescription className="text-sm text-gray-600">
-                Estadísticas en tiempo real de tu actividad como entrenador
+                Estadísticas en tiempo real de contenido activo asignado
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -421,10 +421,10 @@ export default function TrainerDashboardSimple() {
                     <Dumbbell className="w-4 h-4 text-blue-600" />
                   </div>
                   <p className="text-2xl font-bold text-blue-600">{realTimeStats.rutinasAsignadas}</p>
-                  <p className="text-xs text-gray-500">Rutinas Activas</p>
+                  <p className="text-xs text-gray-500">Rutinas en Ejecución</p>
                   <p className="text-xs text-blue-600 mt-1">
-                    {realTimeStats.rutinasCreadas > 0 ? 
-                      Math.round((realTimeStats.rutinasAsignadas / realTimeStats.rutinasCreadas) * 100) : 0}% utilización
+                    {realTimeStats.clientesActivos > 0 ? 
+                      Math.round((realTimeStats.rutinasAsignadas / realTimeStats.clientesActivos) * 100) : 0}% cobertura
                   </p>
                 </div>
                 <div className="text-center p-3 bg-green-50 rounded-lg border border-green-200">
@@ -432,25 +432,31 @@ export default function TrainerDashboardSimple() {
                     <Apple className="w-4 h-4 text-green-600" />
                   </div>
                   <p className="text-2xl font-bold text-green-600">{realTimeStats.dietasAsignadas}</p>
-                  <p className="text-xs text-gray-500">Dietas Activas</p>
+                  <p className="text-xs text-gray-500">Planes Nutricionales Activos</p>
                   <p className="text-xs text-green-600 mt-1">
-                    {realTimeStats.dietasCreadas > 0 ? 
-                      Math.round((realTimeStats.dietasAsignadas / realTimeStats.dietasCreadas) * 100) : 0}% utilización
+                    {realTimeStats.clientesActivos > 0 ? 
+                      Math.round((realTimeStats.dietasAsignadas / realTimeStats.clientesActivos) * 100) : 0}% cobertura
                   </p>
                 </div>
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
-                <div className="text-center p-2 bg-gray-50 rounded-lg">
-                  <p className="text-lg font-bold text-gray-900">{realTimeStats.clientesActivos}</p>
-                  <p className="text-xs text-gray-500">Clientes Activos</p>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="text-center p-2 bg-purple-50 rounded-lg border border-purple-200">
+                  <p className="text-lg font-bold text-purple-600">{realTimeStats.clientesActivos}</p>
+                  <p className="text-xs text-gray-500">Clientes con Seguimiento</p>
                 </div>
-                <div className="text-center p-2 bg-gray-50 rounded-lg">
-                  <p className="text-lg font-bold text-gray-900">
-                    {Math.round(((realTimeStats.rutinasAsignadas + realTimeStats.dietasAsignadas) / 
-                      Math.max(realTimeStats.clientesActivos, 1)) * 100)}%
+                <div className="text-center p-2 bg-orange-50 rounded-lg border border-orange-200">
+                  <p className="text-lg font-bold text-orange-600">
+                    {realTimeStats.rutinasAsignadas + realTimeStats.dietasAsignadas}
                   </p>
-                  <p className="text-xs text-gray-500">Cobertura Total</p>
+                  <p className="text-xs text-gray-500">Planes Activos Total</p>
+                </div>
+                <div className="text-center p-2 bg-indigo-50 rounded-lg border border-indigo-200">
+                  <p className="text-lg font-bold text-indigo-600">
+                    {realTimeStats.clientesActivos > 0 ? 
+                      ((realTimeStats.rutinasAsignadas + realTimeStats.dietasAsignadas) / realTimeStats.clientesActivos).toFixed(1) : '0'}
+                  </p>
+                  <p className="text-xs text-gray-500">Planes por Cliente</p>
                 </div>
               </div>
             </CardContent>
@@ -462,112 +468,126 @@ export default function TrainerDashboardSimple() {
           <h3 className="text-lg font-semibold mb-4 text-gray-900">Análisis de Contenido</h3>
           <div className="space-y-4">
             
-            {/* Métricas de Ejercicios */}
+            {/* Métricas de Ejercicios Activos */}
             <Card className="bg-white shadow-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-md flex items-center">
                   <Target className="w-4 h-4 mr-2 text-purple-600" />
-                  Biblioteca de Ejercicios
+                  Biblioteca de Ejercicios Activos
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="text-center p-2 bg-purple-50 rounded-lg border border-purple-200">
                     <p className="text-xl font-bold text-purple-600">{realTimeStats.ejerciciosTotal}</p>
-                    <p className="text-xs text-gray-500">Total Ejercicios</p>
+                    <p className="text-xs text-gray-500">Ejercicios Disponibles</p>
+                    <p className="text-xs text-purple-600 mt-1">en uso activo</p>
                   </div>
                   <div className="text-center p-2 bg-purple-50 rounded-lg border border-purple-200">
                     <p className="text-xl font-bold text-purple-600">{realTimeStats.categoriasTotal}</p>
-                    <p className="text-xs text-gray-500">Categorías Activas</p>
+                    <p className="text-xs text-gray-500">Categorías con Contenido</p>
+                    <p className="text-xs text-purple-600 mt-1">activas</p>
                   </div>
                   <div className="text-center p-2 bg-purple-50 rounded-lg border border-purple-200">
                     <p className="text-xl font-bold text-purple-600">
-                      {realTimeStats.categoriasTotal > 0 && realTimeStats.ejerciciosTotal > 0 ? 
-                        Math.round(realTimeStats.ejerciciosTotal / realTimeStats.categoriasTotal) : 0}
+                      {realTimeStats.rutinasAsignadas > 0 && realTimeStats.ejerciciosTotal > 0 ? 
+                        Math.round((realTimeStats.ejerciciosTotal / realTimeStats.rutinasAsignadas) * 10) / 10 : 0}
                     </p>
-                    <p className="text-xs text-gray-500">Ejercicios/Cat.</p>
+                    <p className="text-xs text-gray-500">Ejercicios/Rutina</p>
                   </div>
                 </div>
                 
                 <div className="mt-3 pt-3 border-t border-gray-100">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Cobertura por categoría</span>
+                    <span className="text-gray-600">Diversidad de contenido activo</span>
                     <div className="flex items-center">
                       <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
                         <div 
                           className="bg-purple-600 h-2 rounded-full" 
                           style={{ 
-                            width: `${realTimeStats.categoriasTotal > 0 && realTimeStats.ejerciciosTotal > 0 ? 
-                              Math.min(100, (realTimeStats.ejerciciosTotal / realTimeStats.categoriasTotal / 10) * 100) : 0}%` 
+                            width: `${realTimeStats.categoriasTotal > 0 ? 
+                              Math.min(100, (realTimeStats.categoriasTotal / 8) * 100) : 0}%` 
                           }}
                         ></div>
                       </div>
                       <span className="text-purple-600 font-medium">
-                        {realTimeStats.categoriasTotal > 0 && realTimeStats.ejerciciosTotal > 0 ? 
-                          Math.min(100, Math.round((realTimeStats.ejerciciosTotal / realTimeStats.categoriasTotal / 10) * 100)) : 0}%
+                        {realTimeStats.categoriasTotal > 0 ? 
+                          Math.min(100, Math.round((realTimeStats.categoriasTotal / 8) * 100)) : 0}%
                       </span>
                     </div>
                   </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    Uso efectivo: {realTimeStats.rutinasAsignadas} rutinas con {realTimeStats.ejerciciosTotal} ejercicios
+                  </p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Métricas de Dietas */}
+            {/* Métricas de Gestión Nutricional Activa */}
             <Card className="bg-white shadow-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-md flex items-center">
                   <Apple className="w-4 h-4 mr-2 text-green-600" />
-                  Gestión Nutricional
+                  Gestión Nutricional Activa
                 </CardTitle>
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="text-center p-2 bg-green-50 rounded-lg border border-green-200">
-                    <p className="text-xl font-bold text-green-600">{realTimeStats.dietasCreadas}</p>
-                    <p className="text-xs text-gray-500">Planes Creados</p>
-                  </div>
-                  <div className="text-center p-2 bg-green-50 rounded-lg border border-green-200">
                     <p className="text-xl font-bold text-green-600">{realTimeStats.dietasAsignadas}</p>
-                    <p className="text-xs text-gray-500">En Seguimiento</p>
+                    <p className="text-xs text-gray-500">Planes en Ejecución</p>
+                    <p className="text-xs text-green-600 mt-1">activos ahora</p>
                   </div>
                   <div className="text-center p-2 bg-green-50 rounded-lg border border-green-200">
                     <p className="text-xl font-bold text-green-600">
-                      {realTimeStats.dietasCreadas > 0 ? 
-                        Math.round((realTimeStats.dietasAsignadas / realTimeStats.dietasCreadas) * 100) : 0}%
+                      {realTimeStats.clientesActivos > 0 ? 
+                        Math.round((realTimeStats.dietasAsignadas / realTimeStats.clientesActivos) * 100) : 0}%
                     </p>
-                    <p className="text-xs text-gray-500">Eficacia</p>
+                    <p className="text-xs text-gray-500">Cobertura Nutricional</p>
+                    <p className="text-xs text-green-600 mt-1">clientes activos</p>
+                  </div>
+                  <div className="text-center p-2 bg-green-50 rounded-lg border border-green-200">
+                    <p className="text-xl font-bold text-green-600">
+                      {realTimeStats.dietasAsignadas > 0 ? 
+                        Math.round((realTimeStats.clientesActivos / realTimeStats.dietasAsignadas) * 10) / 10 : 0}
+                    </p>
+                    <p className="text-xs text-gray-500">Clientes/Plan</p>
+                    <p className="text-xs text-green-600 mt-1">ratio activo</p>
                   </div>
                 </div>
 
                 <div className="mt-3 pt-3 border-t border-gray-100">
                   <div className="flex items-center justify-between text-sm">
-                    <span className="text-gray-600">Adherencia nutricional</span>
+                    <span className="text-gray-600">Efectividad del seguimiento</span>
                     <div className="flex items-center">
                       <div className="w-16 bg-gray-200 rounded-full h-2 mr-2">
                         <div 
                           className="bg-green-600 h-2 rounded-full" 
                           style={{ 
-                            width: `${realTimeStats.dietasCreadas > 0 ? 
-                              (realTimeStats.dietasAsignadas / realTimeStats.dietasCreadas) * 100 : 0}%` 
+                            width: `${realTimeStats.clientesActivos > 0 ? 
+                              Math.min(100, (realTimeStats.dietasAsignadas / realTimeStats.clientesActivos) * 100) : 0}%` 
                           }}
                         ></div>
                       </div>
                       <span className="text-green-600 font-medium">
-                        {realTimeStats.dietasCreadas > 0 ? 
-                          Math.round((realTimeStats.dietasAsignadas / realTimeStats.dietasCreadas) * 100) : 0}%
+                        {realTimeStats.clientesActivos > 0 ? 
+                          Math.min(100, Math.round((realTimeStats.dietasAsignadas / realTimeStats.clientesActivos) * 100)) : 0}%
                       </span>
                     </div>
                   </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    {realTimeStats.dietasAsignadas} planes nutricionales monitoreando {realTimeStats.clientesActivos} clientes
+                  </p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Métricas de Rendimiento */}
+            {/* Indicadores de Rendimiento Activo */}
             <Card className="bg-white shadow-sm">
               <CardHeader className="pb-3">
                 <CardTitle className="text-md flex items-center">
                   <Award className="w-4 h-4 mr-2 text-orange-600" />
-                  Indicadores de Rendimiento
+                  Indicadores de Rendimiento Activo
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -575,27 +595,43 @@ export default function TrainerDashboardSimple() {
                   <div className="flex items-center justify-between p-2 bg-orange-50 rounded-lg border border-orange-200">
                     <div className="flex items-center">
                       <Activity className="w-4 h-4 text-orange-600 mr-2" />
-                      <span className="text-sm font-medium text-gray-700">Ratio Contenido/Cliente</span>
+                      <span className="text-sm font-medium text-gray-700">Eficiencia de Asignación</span>
                     </div>
                     <div className="text-right">
                       <p className="text-lg font-bold text-orange-600">
-                        {realTimeStats.clientesActivos > 0 ? 
-                          ((realTimeStats.rutinasCreadas + realTimeStats.dietasCreadas) / realTimeStats.clientesActivos).toFixed(1) : 0}
+                        {(realTimeStats.rutinasCreadas + realTimeStats.dietasCreadas) > 0 ? 
+                          Math.round(((realTimeStats.rutinasAsignadas + realTimeStats.dietasAsignadas) / 
+                            (realTimeStats.rutinasCreadas + realTimeStats.dietasCreadas)) * 100) : 0}%
                       </p>
-                      <p className="text-xs text-gray-500">planes por cliente</p>
+                      <p className="text-xs text-gray-500">contenido en uso</p>
                     </div>
                   </div>
 
                   <div className="flex items-center justify-between p-2 bg-blue-50 rounded-lg border border-blue-200">
                     <div className="flex items-center">
                       <TrendingUp className="w-4 h-4 text-blue-600 mr-2" />
-                      <span className="text-sm font-medium text-gray-700">Productividad Total</span>
+                      <span className="text-sm font-medium text-gray-700">Intensidad de Seguimiento</span>
                     </div>
                     <div className="text-right">
                       <p className="text-lg font-bold text-blue-600">
-                        {realTimeStats.rutinasCreadas + realTimeStats.dietasCreadas + realTimeStats.ejerciciosTotal}
+                        {realTimeStats.clientesActivos > 0 ? 
+                          ((realTimeStats.rutinasAsignadas + realTimeStats.dietasAsignadas) / realTimeStats.clientesActivos).toFixed(1) : '0.0'}
                       </p>
-                      <p className="text-xs text-gray-500">elementos creados</p>
+                      <p className="text-xs text-gray-500">planes activos/cliente</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between p-2 bg-purple-50 rounded-lg border border-purple-200">
+                    <div className="flex items-center">
+                      <Target className="w-4 h-4 text-purple-600 mr-2" />
+                      <span className="text-sm font-medium text-gray-700">Factor de Utilización</span>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-lg font-bold text-purple-600">
+                        {realTimeStats.ejerciciosTotal > 0 && realTimeStats.rutinasAsignadas > 0 ? 
+                          Math.round((realTimeStats.rutinasAsignadas / (realTimeStats.ejerciciosTotal / 10)) * 100) : 0}%
+                      </p>
+                      <p className="text-xs text-gray-500">aprovechamiento biblioteca</p>
                     </div>
                   </div>
                 </div>
