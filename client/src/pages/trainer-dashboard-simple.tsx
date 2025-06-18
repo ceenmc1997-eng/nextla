@@ -396,10 +396,10 @@ export default function TrainerDashboardSimple() {
             <Button 
               variant="outline" 
               className="h-20 flex flex-col space-y-2 bg-white shadow-sm hover:shadow-md transition-all"
-              onClick={() => setLocation("/trainer/dietas")}
+              onClick={() => setLocation("/trainer/nutrition")}
             >
               <Apple className="h-6 w-6 text-green-600" />
-              <span className="text-sm font-medium">Planes de Nutrición</span>
+              <span className="text-sm font-medium">Dietas</span>
             </Button>
 
             <Button 
