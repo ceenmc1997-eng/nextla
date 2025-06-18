@@ -2647,34 +2647,39 @@ export default function TrainerRoutines() {
                     const getObjectiveStyle = (objetivo: string) => {
                       const styles: { [key: string]: { bg: string, badgeColor: string, icon: string } } = {
                         'fuerza': { 
-                          bg: 'bg-gradient-to-br from-blue-500 to-indigo-600', 
-                          badgeColor: 'bg-blue-100 text-blue-700 border-blue-200',
+                          bg: 'bg-gradient-to-br from-blue-600 to-blue-700', 
+                          badgeColor: 'bg-blue-50 text-blue-700',
                           icon: '💪' 
                         },
                         'hipertrofia': { 
-                          bg: 'bg-gradient-to-br from-purple-500 to-violet-600', 
-                          badgeColor: 'bg-purple-100 text-purple-700 border-purple-200',
+                          bg: 'bg-gradient-to-br from-purple-600 to-purple-700', 
+                          badgeColor: 'bg-purple-50 text-purple-700',
                           icon: '🏗️' 
                         },
+                        'tonificacion': { 
+                          bg: 'bg-gradient-to-br from-pink-600 to-pink-700', 
+                          badgeColor: 'bg-pink-50 text-pink-700',
+                          icon: '✨' 
+                        },
                         'resistencia': { 
-                          bg: 'bg-gradient-to-br from-green-500 to-emerald-600', 
-                          badgeColor: 'bg-green-100 text-green-700 border-green-200',
+                          bg: 'bg-gradient-to-br from-green-600 to-green-700', 
+                          badgeColor: 'bg-green-50 text-green-700',
                           icon: '🏃' 
                         },
                         'perdida_peso': { 
-                          bg: 'bg-gradient-to-br from-orange-500 to-red-600', 
-                          badgeColor: 'bg-orange-100 text-orange-700 border-orange-200',
+                          bg: 'bg-gradient-to-br from-orange-600 to-red-600', 
+                          badgeColor: 'bg-orange-50 text-orange-700',
                           icon: '🔥' 
                         },
                         'general': { 
-                          bg: 'bg-gradient-to-br from-indigo-500 to-blue-600', 
-                          badgeColor: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+                          bg: 'bg-gradient-to-br from-gray-600 to-gray-700', 
+                          badgeColor: 'bg-gray-50 text-gray-700',
                           icon: '⚡' 
                         }
                       };
                       return styles[objetivo] || { 
-                        bg: 'bg-gradient-to-br from-gray-500 to-slate-600', 
-                        badgeColor: 'bg-gray-100 text-gray-700 border-gray-200',
+                        bg: 'bg-gradient-to-br from-gray-600 to-gray-700', 
+                        badgeColor: 'bg-gray-50 text-gray-700',
                         icon: '🎯' 
                       };
                     };
@@ -2693,95 +2698,95 @@ export default function TrainerRoutines() {
                     return (
                       <div
                         key={rutina.id}
-                        className="bg-gradient-to-r from-white to-gray-50/50 rounded-2xl border border-gray-200/60 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden"
-                        style={{
-                          animationDelay: `${index * 50}ms`,
-                          animation: 'fadeInUp 0.4s ease-out forwards'
-                        }}
+                        className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-all duration-200"
                       >
-                        {/* Header Card con gradiente */}
-                        <div className={`${objectiveStyle.bg} p-4 text-white relative overflow-hidden`}>
-                          <div className="absolute inset-0 bg-black/10"></div>
-                          <div className="relative z-10 flex items-center gap-3">
-                            <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
-                              <span className="text-xl">{objectiveStyle.icon}</span>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <h3 className="font-bold text-lg leading-tight truncate">{rutina.nombre}</h3>
-                              <p className="text-white/90 text-sm line-clamp-1">{rutina.descripcion}</p>
+                        {/* Header with gradient and icon */}
+                        <div className={`${objectiveStyle.bg} p-4 text-white relative`}>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
+                                <span className="text-xl">{objectiveStyle.icon}</span>
+                              </div>
+                              <div>
+                                <h3 className="font-bold text-lg">{rutina.nombre}</h3>
+                                <p className="text-white/90 text-sm">{rutina.descripcion}</p>
+                              </div>
                             </div>
                             {usuariosAsignados.length > 0 && (
-                              <div className="bg-white/20 backdrop-blur rounded-full px-3 py-1 flex items-center gap-1 flex-shrink-0">
-                                <Users className="w-3 h-3" />
-                                <span className="text-xs font-bold">{usuariosAsignados.length}</span>
+                              <div className="bg-white/20 backdrop-blur rounded-full px-3 py-1 flex items-center gap-1">
+                                <Users className="w-4 h-4" />
+                                <span className="text-sm font-bold">{usuariosAsignados.length}</span>
                               </div>
                             )}
                           </div>
                         </div>
 
-                        {/* Content Card */}
-                        <div className="p-4 space-y-4">
-                          {/* Métricas optimizadas para móvil */}
-                          <div className="grid grid-cols-2 gap-3">
-                            <div className={`p-3 rounded-xl border text-center ${objectiveStyle.badgeColor} shadow-sm`}>
-                              <div className="text-xs font-medium opacity-80 mb-1">Objetivo</div>
-                              <div className="text-sm font-bold leading-tight">{rutina.objetivo.replace('_', ' ').toUpperCase()}</div>
+                        {/* Content section */}
+                        <div className="p-4">
+                          {/* Stats grid with modern styling */}
+                          <div className="grid grid-cols-2 gap-3 mb-4">
+                            <div className={`p-3 rounded-xl text-center ${objectiveStyle.badgeColor}`}>
+                              <div className="text-xs text-gray-500 font-medium mb-1">Objetivo</div>
+                              <div className="text-sm font-bold">
+                                {rutina.objetivo === 'tonificacion' ? 'TONIFICACIÓN' : 
+                                 rutina.objetivo === 'perdida_peso' ? 'PÉRDIDA DE PESO' :
+                                 rutina.objetivo.toUpperCase()}
+                              </div>
                             </div>
-                            <div className={`p-3 rounded-xl border text-center shadow-sm ${
-                              rutina.nivelDificultad === 'principiante' ? 'bg-green-100 text-green-700 border-green-200' :
-                              rutina.nivelDificultad === 'intermedio' ? 'bg-yellow-100 text-yellow-700 border-yellow-200' :
-                              'bg-red-100 text-red-700 border-red-200'
+                            <div className={`p-3 rounded-xl text-center ${
+                              rutina.nivelDificultad === 'principiante' ? 'bg-green-50 text-green-700' :
+                              rutina.nivelDificultad === 'intermedio' ? 'bg-yellow-50 text-yellow-700' :
+                              'bg-red-50 text-red-700'
                             }`}>
-                              <div className="text-xs font-medium opacity-80 mb-1">Nivel</div>
-                              <div className="text-sm font-bold leading-tight">{rutina.nivelDificultad.toUpperCase()}</div>
+                              <div className="text-xs text-gray-500 font-medium mb-1">Nivel</div>
+                              <div className="text-sm font-bold">{rutina.nivelDificultad.toUpperCase()}</div>
                             </div>
-                            <div className="p-3 rounded-xl border text-center bg-gray-100 text-gray-700 border-gray-200 shadow-sm">
-                              <div className="text-xs font-medium opacity-80 mb-1">Duración</div>
-                              <div className="text-sm font-bold leading-tight">{rutina.duracionDias} DÍAS</div>
+                            <div className="p-3 rounded-xl text-center bg-gray-50 text-gray-700">
+                              <div className="text-xs text-gray-500 font-medium mb-1">Duración</div>
+                              <div className="text-sm font-bold">{rutina.duracionDias} DÍAS</div>
                             </div>
-                            <div className="p-3 rounded-xl border text-center bg-gray-100 text-gray-700 border-gray-200 shadow-sm">
-                              <div className="text-xs font-medium opacity-80 mb-1">Tiempo</div>
-                              <div className="text-sm font-bold leading-tight">{rutina.tiempoEstimado} MIN</div>
+                            <div className="p-3 rounded-xl text-center bg-gray-50 text-gray-700">
+                              <div className="text-xs text-gray-500 font-medium mb-1">Tiempo</div>
+                              <div className="text-sm font-bold">{rutina.tiempoEstimado} MIN</div>
                             </div>
                           </div>
 
-                          {/* Usuarios asignados en diseño compacto */}
+                          {/* Users training section */}
                           {usuariosAsignados.length > 0 && (
-                            <div className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-3 border border-green-200">
-                              <div className="flex items-center justify-between mb-2">
-                                <span className="text-sm font-bold text-green-800">
+                            <div className="bg-green-50 rounded-xl p-3 mb-4 border border-green-100">
+                              <div className="flex items-center gap-2 mb-2">
+                                <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
+                                  <Check className="w-3 h-3 text-white" />
+                                </div>
+                                <span className="text-sm font-semibold text-green-800">
                                   {usuariosAsignados.length} usuario{usuariosAsignados.length !== 1 ? 's' : ''} entrenando
                                 </span>
-                                <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center">
-                                  <Users className="w-3 h-3 text-white" />
-                                </div>
                               </div>
                               <div className="flex flex-wrap gap-1">
-                                {usuariosAsignados.slice(0, 3).map((usuario: any) => (
+                                {usuariosAsignados.slice(0, 2).map((usuario: any) => (
                                   <div
                                     key={usuario.id}
-                                    className="flex items-center gap-1 bg-white rounded-full px-2 py-1 border border-green-200 text-xs"
-                                    title={`${usuario.nombre} - ${usuario.email}`}
+                                    className="flex items-center gap-2 bg-white rounded-lg px-2 py-1 text-xs border border-green-200"
                                   >
-                                    <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                    <div className="w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-white font-bold">
                                       {usuario.nombre.charAt(0).toUpperCase()}
                                     </div>
-                                    <span className="font-medium text-green-700 truncate max-w-16">
+                                    <span className="font-medium text-green-700">
                                       {usuario.nombre.split(' ')[0]}
                                     </span>
                                   </div>
                                 ))}
-                                {usuariosAsignados.length > 3 && (
-                                  <div className="flex items-center justify-center w-6 h-6 bg-green-100 rounded-full border border-green-200">
-                                    <span className="text-xs font-bold text-green-600">+{usuariosAsignados.length - 3}</span>
+                                {usuariosAsignados.length > 2 && (
+                                  <div className="flex items-center justify-center bg-green-100 rounded-lg px-2 py-1 text-xs">
+                                    <span className="font-bold text-green-600">+{usuariosAsignados.length - 2}</span>
                                   </div>
                                 )}
                               </div>
                             </div>
                           )}
 
-                          {/* Botones de acción optimizados para móvil */}
-                          <div className="flex gap-2 flex-wrap">
+                          {/* Action buttons */}
+                          <div className="grid grid-cols-3 gap-2">
                             <Button
                               variant="outline"
                               size="sm"
@@ -2789,7 +2794,7 @@ export default function TrainerRoutines() {
                                 setSelectedRoutine(rutina);
                                 setShowCalendarDialog(true);
                               }}
-                              className="flex-1 sm:flex-none bg-white border border-gray-300 hover:border-blue-400 hover:bg-blue-50 transition-all duration-200 text-xs font-semibold"
+                              className="border border-gray-200 hover:border-blue-400 hover:bg-blue-50 text-xs"
                             >
                               <Calendar className="w-3 h-3 mr-1" />
                               Calendario
@@ -2801,7 +2806,7 @@ export default function TrainerRoutines() {
                                 setSelectedRoutine(rutina);
                                 setShowAssignDialog(true);
                               }}
-                              className="flex-1 sm:flex-none bg-white border border-gray-300 hover:border-green-400 hover:bg-green-50 transition-all duration-200 text-xs font-semibold"
+                              className="border border-gray-200 hover:border-green-400 hover:bg-green-50 text-xs"
                             >
                               <Users className="w-3 h-3 mr-1" />
                               Asignar
