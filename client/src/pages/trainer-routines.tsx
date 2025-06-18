@@ -1146,7 +1146,7 @@ export default function TrainerRoutines() {
   const queryClient = useQueryClient();
 
   // Estados principales
-  const [activeTab, setActiveTab] = useState<'exercises' | 'routines' | 'create' | 'assignments'>('exercises');
+  const [activeTab, setActiveTab] = useState<'exercises' | 'routines' | 'create' | 'assignments' | 'create-exercise'>('exercises');
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [showCalendarDialog, setShowCalendarDialog] = useState(false);
   const [showAssignDialog, setShowAssignDialog] = useState(false);
@@ -2908,44 +2908,41 @@ export default function TrainerRoutines() {
                                 const formData = {
                                   nombre: rutina.nombre || "",
                                   descripcion: rutina.descripcion || "",
-                                  objetivo: rutina.objetivo || "general",
-                                  nivelDificultad: rutina.nivelDificultad || "principiante",
-                                  duracionDias: rutina.duracionDias || 15,
+                                  objetivo: (rutina.objetivo || "general") as "fuerza" | "hipertrofia" | "tonificacion" | "resistencia" | "perdida_peso" | "general",
+                                  nivelDificultad: (rutina.nivelDificultad || "principiante") as "principiante" | "intermedio" | "avanzado",
+                                  duracionDias: (rutina.duracionDias || 15) as 15 | 30,
                                   diasPorSemana: rutina.diasPorSemana || 3,
                                   tiempoEstimado: rutina.tiempoEstimado || 45,
                                   equipoNecesario: rutina.equipoNecesario || [],
                                   notasAdicionales: rutina.notasAdicionales || ""
                                 };
                                 rutinaForm.reset(formData);
+                                console.log("Formulario reseteado con datos:", formData);
                                 setTimeout(() => {
-                                  rutinaForm.setValue("duracionDias", rutina.duracionDias || 15, {
+                                  rutinaForm.setValue("duracionDias", (rutina.duracionDias || 15) as 15 | 30, {
                                     shouldValidate: true,
                                     shouldDirty: false,
                                     shouldTouch: false
                                   });
                                 }, 100);
+                                // Cargar ejercicios de la rutina si existen
                                 if (rutina.ejercicios && rutina.ejercicios.length > 0) {
                                   console.log("Cargando ejercicios para edición:", rutina.ejercicios);
                                   
-                                  // Convertir los días de rutina (que pueden ser días del ciclo completo) a días de la semana (1-7)
-                                  const ejerciciosFormateados = rutina.ejercicios.map((e: any) => {
-                                    // Convertir día del ciclo a día de la semana
-                                    const diaSemanaNumerado = ((e.dia - 1) % 7) + 1;
-                                    return {
-                                      ...e,
-                                      dia: diaSemanaNumerado,
-                                      diaOriginal: e.dia // Mantener referencia al día original
-                                    };
-                                  });
+                                  // Filtrar ejercicios solo de la primera semana (días 1-7) para el editor
+                                  const ejerciciosPrimeraSemana = rutina.ejercicios.filter((e: any) => e.dia <= 7);
                                   
-                                  setDayExercises(ejerciciosFormateados);
+                                  setDayExercises(ejerciciosPrimeraSemana);
                                   
-                                  // Obtener días únicos de entrenamiento
-                                  const uniqueDays = Array.from(new Set(ejerciciosFormateados.map((e: any) => e.dia)));
+                                  // Obtener días únicos de entrenamiento de la primera semana
+                                  const uniqueDays = [...new Set(ejerciciosPrimeraSemana.map((e: any) => e.dia))];
                                   const sortedDays = uniqueDays.sort((a, b) => a - b);
                                   
                                   console.log("Días de entrenamiento encontrados:", sortedDays);
                                   setSelectedTrainingDays(sortedDays);
+                                  
+                                  // Actualizar el valor del formulario
+                                  rutinaForm.setValue("diasPorSemana", sortedDays.length);
                                   
                                   if (sortedDays.length > 0) {
                                     setSelectedDay(sortedDays[0]);
@@ -2955,6 +2952,7 @@ export default function TrainerRoutines() {
                                   setDayExercises([]);
                                   setSelectedTrainingDays([]);
                                   setSelectedDay(1);
+                                  rutinaForm.setValue("diasPorSemana", 0);
                                 }
                                 setActiveTab('create');
                               }}
