@@ -610,7 +610,12 @@ function ProfessionalRoutineAssignmentModal({
                           <div className="text-xs text-gray-600 mb-1">Período de asignación</div>
                           <div className="text-sm font-medium text-gray-900">
                             {assignment?.fechaInicio && assignment?.fechaFin 
-                              ? `${format(new Date(assignment.fechaInicio), 'dd/MM')} - ${format(new Date(assignment.fechaFin), 'dd/MM/yyyy')}`
+                              ? (() => {
+                                  // Parse dates and adjust for timezone to show correct local date
+                                  const startDate = new Date(assignment.fechaInicio + 'T00:00:00');
+                                  const endDate = new Date(assignment.fechaFin + 'T00:00:00');
+                                  return `${startDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit' })} - ${endDate.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}`;
+                                })()
                               : 'Sin fechas definidas'
                             }
                           </div>

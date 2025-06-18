@@ -1854,8 +1854,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Calcular fechas automáticamente usando timezone de Guadalajara, México
-      const guadalajaraDate = new Date().toLocaleString("en-US", {timeZone: "America/Mexico_City"});
-      const startDate = fechaInicio ? new Date(fechaInicio) : new Date(guadalajaraDate);
+      const now = new Date();
+      const guadalajaraOffset = -6; // GMT-6 para Guadalajara
+      const guadalajaraTime = new Date(now.getTime() + (guadalajaraOffset * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000));
+      
+      const startDate = fechaInicio ? new Date(fechaInicio) : new Date(guadalajaraTime.getFullYear(), guadalajaraTime.getMonth(), guadalajaraTime.getDate());
       const endDate = fechaFin ? new Date(fechaFin) : (() => {
         const calculatedEndDate = new Date(startDate);
         calculatedEndDate.setDate(startDate.getDate() + (rutina.duracionDias || 15) - 1);
