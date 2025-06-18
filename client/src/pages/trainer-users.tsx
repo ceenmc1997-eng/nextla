@@ -103,7 +103,12 @@ export default function TrainerUsersPage() {
     queryFn: async () => {
       if (!selectedUserProfile?.id) return [];
       const response = await apiRequest(`/api/rutinas/usuario/${selectedUserProfile.id}`);
-      return Array.isArray(response) ? response : [];
+      const allAssignments = Array.isArray(response) ? response : [];
+      // Filtrar solo asignaciones activas con fechas válidas
+      return allAssignments.filter((assignment: any) => {
+        const rutina_asignada = assignment.rutina_asignada || assignment;
+        return rutina_asignada.activa && rutina_asignada.fechaInicio && rutina_asignada.fechaFin;
+      });
     }
   });
 
@@ -118,7 +123,11 @@ export default function TrainerUsersPage() {
     queryFn: async () => {
       if (!selectedUserProfile?.id) return [];
       const response = await apiRequest(`/api/dietas/usuario/${selectedUserProfile.id}`);
-      return Array.isArray(response) ? response : [];
+      const allAssignments = Array.isArray(response) ? response : [];
+      // Filtrar solo asignaciones activas con fechas válidas
+      return allAssignments.filter((assignment: any) => 
+        assignment.activa && assignment.fechaInicio && assignment.fechaFin
+      );
     }
   });
 
