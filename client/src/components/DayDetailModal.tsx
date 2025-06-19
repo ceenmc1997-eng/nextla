@@ -846,43 +846,140 @@ export function DayDetailModal({
             </div>
 
             {/* Exercise List */}
-            <div className="space-y-3">
-              <h3 className="text-lg font-bold text-gray-900 mb-3">Ejercicios del día</h3>
+            <div className="space-y-4">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-lg flex items-center justify-center">
+                  <Dumbbell className="w-4 h-4 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900">Ejercicios del día</h3>
+              </div>
+              
               {exercisesForDay.map((ejercicio: any, index: number) => (
-                <div key={index} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <span className="text-white font-bold text-sm">{index + 1}</span>
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-gray-900 mb-2">{ejercicio.nombre}</h4>
+                <div key={index} className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 group hover:shadow-xl transition-all duration-300">
+                  {/* Exercise Header */}
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg">
+                        <span className="text-white font-bold text-lg">{index + 1}</span>
+                      </div>
                       
-                      {ejercicio.descripcion && (
-                        <p className="text-gray-600 text-sm mb-3 leading-relaxed">{ejercicio.descripcion}</p>
-                      )}
-
-                      {/* Exercise Stats */}
-                      <div className="grid grid-cols-4 gap-2 text-xs">
-                        <div className="text-center p-2 bg-purple-50 rounded-lg">
-                          <div className="font-bold text-purple-600">{ejercicio.series}</div>
-                          <div className="text-purple-700">Series</div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h4 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
+                            {ejercicio.nombre}
+                          </h4>
+                          {ejercicio.categoria && (
+                            <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs">
+                              {ejercicio.categoria}
+                            </Badge>
+                          )}
                         </div>
-                        <div className="text-center p-2 bg-emerald-50 rounded-lg">
-                          <div className="font-bold text-emerald-600">{ejercicio.repeticiones}</div>
-                          <div className="text-emerald-700">Reps</div>
-                        </div>
-                        <div className="text-center p-2 bg-blue-50 rounded-lg">
-                          <div className="font-bold text-blue-600">{ejercicio.peso || '-'}</div>
-                          <div className="text-blue-700">Peso</div>
-                        </div>
-                        <div className="text-center p-2 bg-orange-50 rounded-lg">
-                          <div className="font-bold text-orange-600">{ejercicio.descanso ? `${ejercicio.descanso}s` : '-'}</div>
-                          <div className="text-orange-700">Descanso</div>
-                        </div>
+                        
+                        {ejercicio.descripcion && (
+                          <p className="text-gray-600 text-sm leading-relaxed mb-3">
+                            {ejercicio.descripcion}
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>
+
+                  {/* Media Section */}
+                  {(ejercicio.imagenUrl || ejercicio.videoUrl) && (
+                    <div className="mb-4 bg-gray-50 rounded-2xl p-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                          {ejercicio.videoUrl ? (
+                            <VideoIcon className="w-3 h-3 text-white" />
+                          ) : (
+                            <ImageIcon className="w-3 h-3 text-white" />
+                          )}
+                        </div>
+                        <span className="text-sm font-semibold text-gray-700">Demostración</span>
+                      </div>
+                      
+                      {ejercicio.videoUrl ? (
+                        <div className="relative">
+                          <video
+                            ref={(el) => {
+                              if (el) videoRefs.current[`${ejercicio.id}-${index}`] = el;
+                            }}
+                            className="w-full h-48 object-cover rounded-xl bg-black"
+                            poster={ejercicio.imagenUrl}
+                            onPlay={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.id}-${index}`]: true }))}
+                            onPause={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.id}-${index}`]: false }))}
+                            controls
+                          >
+                            <source src={ejercicio.videoUrl} type="video/mp4" />
+                            Tu navegador no soporta videos.
+                          </video>
+                          
+                          <div className="absolute top-3 left-3">
+                            <Badge className="bg-black/70 text-white text-xs">
+                              Video demo
+                            </Badge>
+                          </div>
+                        </div>
+                      ) : ejercicio.imagenUrl ? (
+                        <div className="relative">
+                          <img
+                            src={ejercicio.imagenUrl}
+                            alt={ejercicio.nombre}
+                            className="w-full h-48 object-cover rounded-xl"
+                          />
+                          <div className="absolute top-3 left-3">
+                            <Badge className="bg-black/70 text-white text-xs">
+                              Imagen
+                            </Badge>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+
+                  {/* Exercise Configuration */}
+                  <div className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-2xl p-4 mb-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Target className="w-5 h-5 text-purple-600" />
+                      <span className="text-sm font-bold text-gray-900 uppercase tracking-wide">Configuración</span>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-white rounded-xl p-3 text-center border border-purple-100">
+                        <div className="text-2xl font-bold text-purple-600 mb-1">{ejercicio.series}</div>
+                        <div className="text-xs font-semibold text-purple-700 uppercase tracking-wide">Series</div>
+                      </div>
+                      <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
+                        <div className="text-2xl font-bold text-emerald-600 mb-1">{ejercicio.repeticiones}</div>
+                        <div className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Repeticiones</div>
+                      </div>
+                      {ejercicio.peso && (
+                        <div className="bg-white rounded-xl p-3 text-center border border-blue-100">
+                          <div className="text-2xl font-bold text-blue-600 mb-1">{ejercicio.peso}</div>
+                          <div className="text-xs font-semibold text-blue-700 uppercase tracking-wide">Peso</div>
+                        </div>
+                      )}
+                      {ejercicio.descanso && (
+                        <div className="bg-white rounded-xl p-3 text-center border border-orange-100">
+                          <div className="text-2xl font-bold text-orange-600 mb-1">{ejercicio.descanso}s</div>
+                          <div className="text-xs font-semibold text-orange-700 uppercase tracking-wide">Descanso</div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Exercise Notes */}
+                  {ejercicio.notas && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4">
+                      <div className="flex items-start gap-3">
+                        <Info className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <h5 className="text-sm font-bold text-amber-800 mb-1">Notas del entrenador</h5>
+                          <p className="text-sm text-amber-700 leading-relaxed">{ejercicio.notas}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
