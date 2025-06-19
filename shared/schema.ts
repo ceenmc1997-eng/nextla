@@ -83,37 +83,7 @@ export const progreso = pgTable("progreso", {
     cadera?: string;
     brazo?: string;
     muslo?: string;
-  }>(),
-  lesiones: json("lesiones").$type<Array<{
-    tipo: string;
-    descripcion: string;
-    gravedad: "leve" | "moderada" | "severa";
-    fechaInicio: string;
-    fechaEstimadaRecuperacion?: string;
-    tratamiento?: string;
-    activa: boolean;
-  }>>()
-});
-
-// Nueva tabla para historial detallado de lesiones
-export const historialesLesiones = pgTable("historiales_lesiones", {
-  id: serial("id").primaryKey(),
-  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
-  tipo: text("tipo").notNull(), // "muscular", "articular", "tendon", "ligamento", etc.
-  zona: text("zona").notNull(), // "hombro", "rodilla", "espalda", etc.
-  descripcion: text("descripcion").notNull(),
-  gravedad: text("gravedad").notNull(), // "leve", "moderada", "severa"
-  fechaInicio: timestamp("fecha_inicio").notNull(),
-  fechaFin: timestamp("fecha_fin"),
-  fechaEstimadaRecuperacion: timestamp("fecha_estimada_recuperacion"),
-  tratamiento: text("tratamiento"),
-  medicamentos: text("medicamentos"),
-  ejerciciosRehabilitacion: json("ejercicios_rehabilitacion").$type<string[]>(),
-  dolorNivel: integer("dolor_nivel"), // 1-10 escala
-  activa: boolean("activa").default(true),
-  notas: text("notas"),
-  creadoPor: integer("creado_por").references(() => users.id), // trainer o usuario
-  createdAt: timestamp("created_at").defaultNow()
+  }>()
 });
 
 export const mensajes = pgTable("mensajes", {
@@ -324,46 +294,7 @@ export const insertProgresoSchema = z.object({
     cadera: z.string().optional().nullable(),
     brazo: z.string().optional().nullable(),
     muslo: z.string().optional().nullable()
-  }).optional().nullable(),
-  lesiones: z.array(z.object({
-    tipo: z.string(),
-    descripcion: z.string(),
-    gravedad: z.enum(["leve", "moderada", "severa"]),
-    fechaInicio: z.string(),
-    fechaEstimadaRecuperacion: z.string().optional(),
-    tratamiento: z.string().optional(),
-    activa: z.boolean()
-  })).optional().default([])
-});
-
-export const insertHistorialLesionSchema = createInsertSchema(historialesLesiones).omit({
-  id: true,
-  createdAt: true
-}).extend({
-  tipo: z.string().min(1, "El tipo de lesión es requerido"),
-  zona: z.string().min(1, "La zona afectada es requerida"),
-  descripcion: z.string().min(1, "La descripción es requerida"),
-  gravedad: z.enum(["leve", "moderada", "severa"]),
-  fechaInicio: z.union([z.string(), z.date()]).transform((val) => {
-    if (typeof val === 'string') {
-      return new Date(val);
-    }
-    return val;
-  }),
-  fechaFin: z.union([z.string(), z.date()]).optional().nullable().transform((val) => {
-    if (typeof val === 'string') {
-      return new Date(val);
-    }
-    return val;
-  }),
-  fechaEstimadaRecuperacion: z.union([z.string(), z.date()]).optional().nullable().transform((val) => {
-    if (typeof val === 'string') {
-      return new Date(val);
-    }
-    return val;
-  }),
-  dolorNivel: z.number().min(1).max(10).optional().nullable(),
-  ejerciciosRehabilitacion: z.array(z.string()).optional().default([])
+  }).optional().nullable()
 });
 
 export const insertMensajeSchema = createInsertSchema(mensajes).omit({
@@ -513,6 +444,3 @@ export type InsertRutina = z.infer<typeof insertRutinaSchema>;
 
 export type RutinaEjercicio = typeof rutinaEjercicios.$inferSelect;
 export type RutinaAsignada = typeof rutinaAsignada.$inferSelect;
-
-export type HistorialLesion = typeof historialesLesiones.$inferSelect;
-export type InsertHistorialLesion = z.infer<typeof insertHistorialLesionSchema>;
