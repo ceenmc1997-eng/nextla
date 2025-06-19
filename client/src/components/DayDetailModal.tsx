@@ -117,7 +117,7 @@ export function DayDetailModal({
               </div>
 
               <h2 className="text-3xl font-bold mb-3 tracking-wide">
-                {selectedDay.dietData?.dieta?.nombre || 'Plan Nutricional Premium'}
+                {selectedDay.dietData?.dieta?.nombre || 'Plan Nutricional'}
               </h2>
               <p className="text-emerald-100 text-lg mb-4">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM", { locale: es })}
