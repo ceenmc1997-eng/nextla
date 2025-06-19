@@ -1,8 +1,10 @@
+
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow } from "date-fns";
+import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -262,7 +264,7 @@ export default function Dashboard() {
       const pesoInicial = parseFloat(progresoOrdenado[0].peso);
       const pesoActual = parseFloat(progresoOrdenado[progresoOrdenado.length - 1].peso);
       const cambioTotal = pesoActual - pesoInicial;
-
+      
       return {
         cambioTotal: cambioTotal.toFixed(1),
         tendencia: cambioTotal > 0.5 ? 'aumento' : cambioTotal < -0.5 ? 'disminucion' : 'estable',
@@ -281,7 +283,7 @@ export default function Dashboard() {
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-500/20 to-cyan-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '4s' }}></div>
-
+        
         {/* Partículas flotantes */}
         <div className="absolute top-20 left-20 w-2 h-2 bg-white/30 rounded-full animate-bounce"></div>
         <div className="absolute top-40 right-32 w-1 h-1 bg-purple-400/50 rounded-full animate-pulse"></div>
@@ -290,79 +292,69 @@ export default function Dashboard() {
         <div className="absolute bottom-60 right-20 w-2 h-2 bg-emerald-400/40 rounded-full animate-bounce" style={{ animationDelay: '3s' }}></div>
       </div>
 
+      <MobileHeader user={user} />
+
       <main className="pb-20 relative z-10">
         {/* Header Principal VIP */}
-        <section className="px-4 pt-6 pb-6">
-          <div className="bg-gradient-to-br from-white/15 via-white/8 to-white/5 backdrop-blur-xl rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-white/25 vip-glassmorphism">
-            {/* Efectos de glassmorphism mejorados */}
-            <div className="absolute inset-0 bg-gradient-to-br from-white/12 to-transparent rounded-3xl"></div>
-            <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/15 via-transparent to-cyan-500/15 rounded-3xl"></div>
-
-            {/* Brillo superior mejorado */}
-            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent"></div>
-            <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"></div>
-
+        <section className="px-4 pt-4 pb-6">
+          <div className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-white/20">
+            {/* Efectos de glassmorphism */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-3xl"></div>
+            <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 via-transparent to-cyan-500/10 rounded-3xl"></div>
+            
+            {/* Brillo superior */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+            
             <div className="relative z-10">
-              {/* Avatar y saludo principal */}
-              <div className="flex items-center gap-4 mb-6">
-                <div className="relative">
-                  <Avatar className="w-16 h-16 border-2 border-white/30 shadow-2xl">
-                    <AvatarFallback className="bg-gradient-to-br from-purple-500 to-blue-600 text-white text-xl font-bold">
-                      {user.nombre.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  {isConnected && (
-                    <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-400 rounded-full border-2 border-white shadow-lg animate-pulse">
-                      <div className="w-2 h-2 bg-white rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></div>
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
-                    <h1 className="text-2xl font-bold text-white leading-tight drop-shadow-lg vip-text-glow">
-                      {getGreeting()}, {user.nombre.split(' ')[0]}!
+              <div className="flex items-start justify-between mb-6">
+                <div className="flex-1 space-y-3 pr-4">
+                  <div className="flex items-center gap-3">
+                    <h1 className="text-2xl font-bold text-white leading-tight drop-shadow-lg">
+                      {getGreeting()}, {user.nombre.split(' ')[0]}! 
                     </h1>
-                    <Crown className="w-6 h-6 text-yellow-400 animate-pulse drop-shadow-lg vip-particle-float" />
+                    {isConnected && (
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse shadow-lg shadow-emerald-400/50"></div>
+                        <span className="text-emerald-300 text-xs font-medium">En vivo</span>
+                      </div>
+                    )}
+                    <Crown className="w-6 h-6 text-yellow-400 animate-pulse drop-shadow-lg" />
                   </div>
-                  <p className="text-white/90 text-sm font-medium leading-relaxed drop-shadow vip-text-contrast">
+                  <p className="text-white/90 text-sm font-medium leading-relaxed max-w-xs drop-shadow">
                     {getMotivationalMessage()}
                   </p>
                   {metricas.ultimaActividad && (
-                    <p className="text-white/70 text-xs mt-1">
+                    <p className="text-white/70 text-xs">
                       Última actividad: {formatDistanceToNow(metricas.ultimaActividad, { addSuffix: true, locale: es })}
                     </p>
                   )}
+                  {/* Indicador de racha VIP */}
+                  {realTimeStats.rachaActual > 0 && (
+                    <div className="flex items-center gap-2 mt-2 bg-gradient-to-r from-orange-500/20 to-red-500/20 backdrop-blur-sm rounded-full px-3 py-1 border border-orange-400/30">
+                      <Flame className="w-4 h-4 text-orange-400 animate-pulse" />
+                      <span className="text-orange-300 text-sm font-medium">
+                        Racha de {realTimeStats.rachaActual} día{realTimeStats.rachaActual > 1 ? 's' : ''}
+                      </span>
+                      <Sparkles className="w-3 h-3 text-yellow-400 animate-spin" />
+                    </div>
+                  )}
                 </div>
-              </div>
-
-              {/* Indicador de racha y nivel VIP */}
-              <div className="flex items-center justify-between mb-6">
-                {realTimeStats.rachaActual > 0 && (
-                  <div className="flex items-center gap-2 bg-gradient-to-r from-orange-500/25 to-red-500/25 backdrop-blur-sm rounded-full px-4 py-2 border border-orange-400/40 vip-glow-pulse">
-                    <Flame className="w-5 h-5 text-orange-400 animate-pulse" />
-                    <span className="text-orange-200 text-sm font-semibold">
-                      Racha de {realTimeStats.rachaActual} día{realTimeStats.rachaActual > 1 ? 's' : ''}
-                    </span>
-                    <Sparkles className="w-4 h-4 text-yellow-400 animate-spin" />
-                  </div>
-                )}
-
-                <div className="flex items-center gap-3">
-                  <div className="text-right">
-                    <div className="text-xs text-white/70 font-medium mb-1">Nivel VIP</div>
-                    <div className="text-sm font-bold bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 bg-clip-text text-transparent vip-text-glow">
-                      {metricas.registrosProgreso > 10 ? "Leyenda" : metricas.registrosProgreso > 5 ? "Élite" : metricas.registrosProgreso > 0 ? "Pro" : "Novato"}
-                    </div>
-                    <div className="flex justify-center mt-1">
-                      {Array.from({ length: Math.min(5, Math.floor(metricas.registrosProgreso / 2) + 1) }).map((_, i) => (
-                        <Star key={i} className="w-2 h-2 text-yellow-400 fill-current animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
-                      ))}
-                    </div>
-                  </div>
+                <div className="flex-shrink-0 text-center">
                   <div className="relative">
-                    <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 rounded-2xl flex items-center justify-center shadow-2xl transform hover:scale-110 transition-all duration-500 border border-yellow-400/40 vip-multicolor-glow">
-                      <Trophy className="w-8 h-8 text-white drop-shadow-lg animate-pulse vip-icon-depth" />
+                    <div className="w-20 h-20 bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 rounded-3xl flex items-center justify-center mb-3 shadow-2xl transform rotate-3 hover:rotate-0 transition-all duration-500 mx-auto border border-yellow-400/30 hover:scale-110">
+                      <Trophy className="w-9 h-9 text-white drop-shadow-lg animate-pulse" />
                     </div>
+                    {/* Anillo de brillo */}
+                    <div className="absolute -inset-2 bg-gradient-to-r from-yellow-400/20 via-orange-500/20 to-red-500/20 rounded-3xl blur-md animate-pulse"></div>
+                  </div>
+                  <div className="text-xs text-white/70 font-medium mb-1">Nivel VIP</div>
+                  <div className="text-sm font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
+                    {metricas.registrosProgreso > 10 ? "Leyenda" : metricas.registrosProgreso > 5 ? "Élite" : metricas.registrosProgreso > 0 ? "Pro" : "Novato"}
+                  </div>
+                  <div className="flex justify-center mt-1">
+                    {Array.from({ length: Math.min(5, Math.floor(metricas.registrosProgreso / 2) + 1) }).map((_, i) => (
+                      <Star key={i} className="w-2 h-2 text-yellow-400 fill-current animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
+                    ))}
                   </div>
                 </div>
               </div>
@@ -439,7 +431,7 @@ export default function Dashboard() {
               <h3 className="text-lg font-bold text-white drop-shadow-lg">Análisis de Progreso VIP</h3>
               <div className="flex-1 h-px bg-gradient-to-r from-cyan-400/50 to-transparent"></div>
             </div>
-
+            
             <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-2xl hover:shadow-cyan-500/20 transition-all duration-500 hover:scale-[1.02]">
               <CardContent className="p-6">
                 <div className="flex items-center gap-4 mb-4">
@@ -472,7 +464,7 @@ export default function Dashboard() {
                     <div className="text-xs text-white/60">{tendenciaPeso.porcentaje}% cambio</div>
                   </div>
                 </div>
-
+                
                 <div className="bg-gradient-to-r from-white/10 to-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/20">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-white/80">Progreso desde el primer registro</span>
@@ -484,64 +476,97 @@ export default function Dashboard() {
           </section>
         )}
 
-        {/* Métricas VIP Avanzadas */}
+        {/* Métricas Avanzadas VIP */}
         <section className="px-4 py-4">
+          <div className="flex items-center gap-3 mb-4">
+            <Gem className="w-5 h-5 text-purple-400 animate-pulse" />
+            <h3 className="text-lg font-bold text-white drop-shadow-lg">Métricas VIP Avanzadas</h3>
+            <div className="flex-1 h-px bg-gradient-to-r from-purple-400/50 to-transparent"></div>
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             {/* Distribución */}
-            <Card className="bg-gradient-to-br from-purple-600/80 via-purple-700/70 to-purple-800/80 backdrop-blur-xl border border-purple-400/30 shadow-2xl rounded-3xl vip-card-premium">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-2xl flex items-center justify-center shadow-xl">
-                    <Apple className="w-6 h-6 text-white drop-shadow-lg" />
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105 vip-card-premium">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-xl flex items-center justify-center shadow-xl border border-blue-300/50 vip-glow-pulse">
+                    <Clock className="w-6 h-6 text-white drop-shadow-lg" />
                   </div>
                   <div className="flex-1">
-                    <span className="text-sm font-bold text-white drop-shadow">Distribución de</span>
-                    <p className="text-xs text-cyan-200">Dietas</p>
+                    <span className="text-sm font-bold text-white drop-shadow">Distribución</span>
+                    <p className="text-xs text-blue-200">Entrenamientos vs Dietas</p>
                   </div>
                 </div>
-
-                <div className="text-center mb-2">
-                  <div className="text-xs text-white/70 mb-1">0%</div>
-                  <div className="flex items-center text-sm text-white/90">
-                    <Eye className="w-4 h-4 mr-1" />
-                    <span className="font-medium">{metricas.dietasActivas}</span>
-                    <span className="mx-2">📊</span>
-                    <span className="font-medium">{metricas.rutinasActivas}</span>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 bg-white/20 rounded-full h-3 overflow-hidden shadow-inner border border-white/30">
+                      <div 
+                        className="bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-500 h-3 rounded-full transition-all duration-1000 shadow-lg vip-shimmer"
+                        style={{ 
+                          width: `${metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 
+                            ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas)) * 100 
+                            : 50}%` 
+                        }}
+                      ></div>
+                    </div>
+                    <span className="text-xs font-bold text-white drop-shadow">
+                      {Math.round(metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 
+                        ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas)) * 100 
+                        : 50)}%
+                    </span>
                   </div>
-                  <div className="text-xs text-white/70 mt-1">Entrenamientos | Dietas</div>
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-blue-200 font-medium">
+                      <Dumbbell className="w-3 h-3 inline mr-1" />
+                      {metricas.rutinasActivas} Entrenamientos
+                    </span>
+                    <span className="text-purple-200 font-medium">
+                      <Apple className="w-3 h-3 inline mr-1" />
+                      {metricas.dietasActivas} Dietas
+                    </span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Consistencia */}
-            <Card className="bg-gradient-to-br from-purple-600/80 via-purple-700/70 to-purple-800/80 backdrop-blur-xl border border-purple-400/30 shadow-2xl rounded-3xl vip-card-premium">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-2xl flex items-center justify-center shadow-xl">
-                    <CheckCircle2 className="w-6 h-6 text-white drop-shadow-lg" />
+            {/* Actividad */}
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-green-500/20 transition-all duration-300 hover:scale-105 vip-card-premium">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center shadow-xl border border-green-300/50 vip-glow-pulse">
+                    <Zap className="w-6 h-6 text-white animate-pulse drop-shadow-lg" />
                   </div>
                   <div className="flex-1">
-                    <span className="text-sm font-bold text-white drop-shadow">Consistencia</span>
+                    <span className="text-sm font-bold text-white drop-shadow">Actividad</span>
+                    <p className="text-xs text-green-200">Racha y Consistencia</p>
                   </div>
                 </div>
-
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-white mb-2 vip-text-glow">
-                    {realTimeStats.rachaActual}
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-white drop-shadow-lg vip-text-glow">
+                      {realTimeStats.rachaActual}
+                    </p>
+                    <p className="text-xs text-green-200 font-medium">
+                      {realTimeStats.rachaActual === 1 ? 'día consecutivo' : 
+                       realTimeStats.rachaActual > 1 ? 'días consecutivos' : 'sin actividad reciente'}
+                    </p>
                   </div>
-                  <div className="text-xs text-white/70">
-                    {realTimeStats.rachaActual === 0 ? 'sin actividad reciente' : 
-                     realTimeStats.rachaActual === 1 ? 'día consecutivo' : 'días consecutivos'}
-                  </div>
+                  {realTimeStats.rachaActual > 0 && (
+                    <div className="flex justify-center">
+                      {Array.from({ length: Math.min(5, realTimeStats.rachaActual) }).map((_, i) => (
+                        <Flame key={i} className="w-4 h-4 text-orange-400 animate-pulse mx-0.5" style={{ animationDelay: `${i * 0.2}s` }} />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
 
             {/* Planes Activos */}
-            <Card className="bg-gradient-to-br from-purple-600/80 via-purple-700/70 to-purple-800/80 backdrop-blur-xl border border-purple-400/30 shadow-2xl rounded-3xl vip-card-premium">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center shadow-xl">
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-yellow-500/20 transition-all duration-300 hover:scale-105 vip-card-premium">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center shadow-xl border border-yellow-300/50 vip-glow-pulse">
                     <Star className="w-6 h-6 text-white vip-particle-float drop-shadow-lg" />
                   </div>
                   <div className="flex-1">
@@ -549,22 +574,23 @@ export default function Dashboard() {
                     <p className="text-xs text-yellow-200">Programas Asignados</p>
                   </div>
                 </div>
-
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-white mb-2 vip-text-glow">
-                    {metricas.rutinasActivas + metricas.dietasActivas}
-```text
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-white drop-shadow-lg vip-text-glow">
+                      {metricas.rutinasActivas + metricas.dietasActivas}
+                    </p>
+                    <p className="text-xs text-yellow-200 font-medium">
+                      {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'planes en ejecución' : 'sin asignaciones activas'}
+                    </p>
                   </div>
-                  <div className="text-xs text-white/70">
-                    {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'planes en ejecución' : 'sin asignaciones activas'}
-                  </div>
-
                   {(metricas.rutinasActivas + metricas.dietasActivas) > 0 && (
-                    <div className="mt-3 flex items-center justify-center gap-2">
-                      <span className="text-xs text-green-200">Estado:</span>
-                      <div className="flex items-center gap-1">
-                        <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
-                        <span className="text-xs font-bold text-white">Activo</span>
+                    <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 backdrop-blur-sm rounded-lg p-2 border border-yellow-400/30">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-yellow-200">Estado:</span>
+                        <span className="font-bold text-white flex items-center gap-1">
+                          <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                          Activo
+                        </span>
                       </div>
                     </div>
                   )}
@@ -572,11 +598,11 @@ export default function Dashboard() {
               </CardContent>
             </Card>
 
-            {/* Registros */}
-            <Card className="bg-gradient-to-br from-purple-600/80 via-purple-700/70 to-purple-800/80 backdrop-blur-xl border border-purple-400/30 shadow-2xl rounded-3xl vip-card-premium">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-pink-500 rounded-2xl flex items-center justify-center shadow-xl">
+            {/* Registros de Progreso */}
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-red-500/20 transition-all duration-300 hover:scale-105 vip-card-premium">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-pink-500 rounded-xl flex items-center justify-center shadow-xl border border-red-300/50 vip-glow-pulse">
                     <Activity className="w-6 h-6 text-white animate-pulse drop-shadow-lg" />
                   </div>
                   <div className="flex-1">
@@ -584,15 +610,26 @@ export default function Dashboard() {
                     <p className="text-xs text-red-200">Mediciones Guardadas</p>
                   </div>
                 </div>
-
-                <div className="text-center">
-                  <div className="text-4xl font-bold text-white mb-2 vip-text-glow">
-                    {metricas.registrosProgreso}
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-white drop-shadow-lg vip-text-glow">
+                      {metricas.registrosProgreso}
+                    </p>
+                    <p className="text-xs text-red-200 font-medium">
+                      {metricas.registrosProgreso === 1 ? 'medición realizada' :
+                       metricas.registrosProgreso > 1 ? 'mediciones realizadas' : 'sin mediciones'}
+                    </p>
                   </div>
-                  <div className="text-xs text-white/70">
-                    {metricas.registrosProgreso === 0 ? 'sin mediciones' :
-                     metricas.registrosProgreso === 1 ? 'medición realizada' : 'mediciones realizadas'}
-                  </div>
+                  {metricas.registrosProgreso > 0 && (
+                    <div className="bg-gradient-to-r from-red-500/20 to-pink-500/20 backdrop-blur-sm rounded-lg p-2 border border-red-400/30">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-red-200">Frecuencia:</span>
+                        <span className="font-bold text-white">
+                          {metricas.registrosProgreso > 5 ? 'Alta' : metricas.registrosProgreso > 2 ? 'Media' : 'Baja'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
