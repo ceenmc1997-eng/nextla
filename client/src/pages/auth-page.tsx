@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, registerSchema, type LoginData, type RegisterData } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft } from "lucide-react";
-import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750369372378.jpg";
+import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750369726647.jpg";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
@@ -123,14 +123,16 @@ export default function AuthPage() {
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
           backgroundImage: `url(${imagePath})`,
-          filter: 'brightness(0.3)',
+          filter: 'brightness(0.4)',
           backgroundSize: 'cover',
-          backgroundPosition: 'center center'
+          backgroundPosition: 'center center',
+          width: '100%',
+          height: '100%'
         }}
       />
       
       {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
+      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/90" />
       
       {/* Content */}
       <div className="relative z-10 flex-1 flex flex-col justify-center px-6 py-8">
