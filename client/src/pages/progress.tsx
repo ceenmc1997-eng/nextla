@@ -344,20 +344,33 @@ export default function Progress() {
                 Registrar
               </Button>
             </DialogTrigger>
-            <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-white m-0">
-              {/* Header del modal con gradiente */}
-              <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 pb-4">
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-3 text-xl font-bold">
-                    <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-                      <Scale className="w-5 h-5" />
-                    </div>
-{editingProgreso ? "Editar Progreso" : "Nuevo Registro"}
-                  </DialogTitle>
-                  <DialogDescription className="text-purple-100 mt-2">
-                    {editingProgreso ? "Modifica los datos de tu registro de progreso" : "Registra tus mediciones actuales para hacer seguimiento de tu evolución"}
-                  </DialogDescription>
-                </DialogHeader>
+            <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-gradient-to-br from-slate-50 to-gray-100 m-0">
+              {/* Header del modal estilo gym profesional */}
+              <div className="relative bg-gradient-to-br from-orange-500 via-red-500 to-pink-600 text-white p-6 pb-8 shadow-2xl">
+                <div className="absolute inset-0 bg-black/10"></div>
+                <div className="relative z-10">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-3 text-2xl font-black tracking-tight">
+                      <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
+                        {editingProgreso ? <Edit className="w-6 h-6" /> : <Scale className="w-6 h-6" />}
+                      </div>
+                      <div>
+                        <div className="text-2xl font-black">
+                          {editingProgreso ? "EDITAR PROGRESO" : "NUEVO REGISTRO"}
+                        </div>
+                        <div className="text-orange-100 text-sm font-medium tracking-wide">
+                          {editingProgreso ? "MODIFICAR MEDICIÓN" : "REGISTRAR MEDICIÓN"}
+                        </div>
+                      </div>
+                    </DialogTitle>
+                    <DialogDescription className="text-orange-100 mt-3 text-base font-medium">
+                      {editingProgreso ? "Actualiza los datos de tu registro de progreso físico" : "Registra tus mediciones actuales para seguimiento profesional"}
+                    </DialogDescription>
+                  </DialogHeader>
+                </div>
+                {/* Decorative elements */}
+                <div className="absolute top-4 right-4 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
+                <div className="absolute bottom-2 left-8 w-16 h-16 bg-white/5 rounded-full blur-lg"></div>
               </div>
 
               {/* Contenido scrolleable */}
@@ -366,11 +379,15 @@ export default function Progress() {
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
                     {/* Sección: Peso (Requerido) */}
-                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Scale className="w-5 h-5 text-blue-600" />
-                        <span className="font-semibold text-blue-900">Peso Corporal</span>
-                        <Badge className="bg-red-100 text-red-700 text-xs">Requerido</Badge>
+                    <div className="bg-gradient-to-br from-red-50 via-orange-50 to-red-100 rounded-2xl p-5 border-2 border-red-200 shadow-lg">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg">
+                          <Scale className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <span className="font-black text-red-900 text-lg tracking-tight">PESO CORPORAL</span>
+                          <Badge className="bg-red-500 text-white text-xs font-bold ml-2 px-2 py-1">REQUERIDO</Badge>
+                        </div>
                       </div>
                       <FormField
                         control={form.control}
@@ -382,7 +399,7 @@ export default function Progress() {
                                 type="number"
                                 step="0.1"
                                 placeholder="70.5"
-                                className="text-lg font-semibold text-center h-12 bg-white border-blue-300 focus:border-blue-500"
+                                className="text-xl font-black text-center h-14 bg-white border-2 border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-200 rounded-xl shadow-inner"
                                 {...field}
                               />
                             </FormControl>
@@ -394,11 +411,15 @@ export default function Progress() {
                     </div>
 
                     {/* Sección: Composición Corporal */}
-                    <div className="bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl p-4 border border-green-200">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Activity className="w-5 h-5 text-green-600" />
-                        <span className="font-semibold text-green-900">Composición Corporal</span>
-                        <Badge variant="outline" className="text-xs">Opcional</Badge>
+                    <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 rounded-2xl p-5 border-2 border-blue-200 shadow-lg">
+                      <div className="flex items-center gap-3 mb-4">
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
+                          <Activity className="w-5 h-5 text-white" />
+                        </div>
+                        <div>
+                          <span className="font-black text-blue-900 text-lg tracking-tight">COMPOSICIÓN CORPORAL</span>
+                          <Badge variant="outline" className="text-xs font-bold ml-2 border-blue-400 text-blue-700">OPCIONAL</Badge>
+                        </div>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <FormField
@@ -577,25 +598,38 @@ export default function Progress() {
                 </Form>
               </div>
 
-              {/* Footer fijo */}
-              <div className="p-6 pt-4 bg-gray-50 border-t">
+              {/* Footer fijo con diseño gym profesional */}
+              <div className="p-6 pt-4 bg-gradient-to-r from-gray-900 via-slate-800 to-gray-900 border-t-4 border-orange-500">
                 <Button 
                   onClick={form.handleSubmit(onSubmit)}
                   disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
-                  className="w-full h-12 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg"
+                  className="w-full h-16 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white font-black text-xl tracking-wider rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-200 border-2 border-white/20"
                 >
                   {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
                     <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      {editingProgreso ? "Actualizando..." : "Guardando registro..."}
+                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white mr-3"></div>
+                      <span className="font-black text-lg tracking-wide">
+                        {editingProgreso ? "ACTUALIZANDO..." : "GUARDANDO..."}
+                      </span>
                     </>
                   ) : (
                     <>
-                      <Save className="w-5 h-5 mr-2" />
-                      {editingProgreso ? "Actualizar Progreso" : "Guardar Progreso"}
+                      <div className="w-8 h-8 bg-white/20 rounded-xl flex items-center justify-center mr-3">
+                        <Save className="w-5 h-5" />
+                      </div>
+                      <span className="font-black text-lg tracking-wide">
+                        {editingProgreso ? "ACTUALIZAR PROGRESO" : "GUARDAR PROGRESO"}
+                      </span>
                     </>
                   )}
                 </Button>
+                
+                {/* Elementos decorativos */}
+                <div className="flex justify-center mt-3 space-x-2">
+                  <div className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></div>
+                  <div className="w-2 h-2 bg-red-400 rounded-full animate-pulse delay-100"></div>
+                  <div className="w-2 h-2 bg-pink-400 rounded-full animate-pulse delay-200"></div>
+                </div>
               </div>
             </DialogContent>
           </Dialog>
