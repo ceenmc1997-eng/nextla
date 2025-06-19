@@ -31,9 +31,9 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 bg-black mobile-safe-area z-40">
-      <div className="relative flex items-center justify-between px-6 py-3">
+      <div className="relative flex items-center justify-center px-6 py-4">
         {/* Left side navigation items */}
-        <div className="flex items-center space-x-8">
+        <div className="absolute left-6 flex items-center space-x-8">
           {leftNavItems.map(({ icon: Icon, label, path, action }) => {
             const isActive = currentPath === path;
             return (
@@ -47,7 +47,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
                   }
                 }}
                 className={cn(
-                  "flex flex-col items-center space-y-1 transition-colors duration-200 min-w-[64px]",
+                  "flex flex-col items-center space-y-1 transition-colors duration-200 min-w-[60px]",
                   isActive 
                     ? "text-white" 
                     : "text-gray-400 hover:text-gray-300"
@@ -61,17 +61,17 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
         </div>
 
         {/* Center button - exactly like reference image */}
-        <div className="absolute left-1/2 transform -translate-x-1/2 -translate-y-3">
+        <div className="flex items-center justify-center -mt-2">
           <button
             onClick={() => setLocation("/user/assignments")}
-            className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-full p-3 shadow-lg transition-all duration-200 hover:shadow-xl hover:scale-105"
+            className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-full w-14 h-14 flex items-center justify-center shadow-xl transition-all duration-200 hover:shadow-2xl hover:scale-105"
           >
             <Plus className="w-7 h-7 text-white stroke-[2.5]" />
           </button>
         </div>
 
         {/* Right side navigation items */}
-        <div className="flex items-center space-x-8">
+        <div className="absolute right-6 flex items-center space-x-8">
           {rightNavItems.map(({ icon: Icon, label, path, action }) => {
             const isActive = currentPath === path;
             return (
@@ -85,7 +85,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
                   }
                 }}
                 className={cn(
-                  "flex flex-col items-center space-y-1 transition-colors duration-200 min-w-[64px]",
+                  "flex flex-col items-center space-y-1 transition-colors duration-200 min-w-[60px]",
                   isActive 
                     ? "text-white" 
                     : "text-gray-400 hover:text-gray-300"
