@@ -487,47 +487,49 @@ export default function Progress() {
                 {puedeAgregarNuevoRegistro() ? 'Registrar' : `Esperar ${getDiasRestantesParaNuevoRegistro()}d`}
               </Button>
             </DialogTrigger>
-            <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-white overflow-hidden">
+            <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-white overflow-hidden flex flex-col">
               {/* Header moderno y profesional */}
-              <div className="relative bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white">
+              <div className="relative bg-gradient-to-r from-blue-600 via-blue-700 to-indigo-700 text-white flex-shrink-0">
                 <div className="absolute inset-0 bg-black/5"></div>
-                <div className="relative z-10 px-6 py-8">
-                  <DialogHeader>
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center backdrop-blur-sm border border-white/20">
-                          <Scale className="w-6 h-6 text-white" />
-                        </div>
-                        <div>
-                          <DialogTitle className="text-xl font-bold text-white mb-1">
-                            {editingProgreso ? "Editar Progreso" : "Nuevo Registro"}
-                          </DialogTitle>
-                          <DialogDescription className="text-blue-100 text-sm">
-                            {editingProgreso ? "Actualiza tu información" : "Registra tu progreso actual"}
-                          </DialogDescription>
-                        </div>
+                <div className="relative z-10 px-4 py-6 safe-area-top">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3 flex-1 min-w-0">
+                      <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center backdrop-blur-sm border border-white/20 flex-shrink-0">
+                        <Scale className="w-5 h-5 text-white" />
                       </div>
-                      <DialogClose asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-8 w-8 p-0 text-white hover:bg-white/10 rounded-full"
-                        >
-                          <X className="w-4 h-4" />
-                        </Button>
-                      </DialogClose>
+                      <div className="flex-1 min-w-0">
+                        <h1 className="text-lg font-bold text-white mb-1 truncate">
+                          {editingProgreso ? "Editar Progreso" : "Nuevo Registro"}
+                        </h1>
+                        <p className="text-blue-100 text-sm truncate">
+                          {editingProgreso ? "Actualiza tu información" : "Registra tu progreso actual"}
+                        </p>
+                      </div>
                     </div>
-                  </DialogHeader>
+                    <DialogClose asChild>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-10 w-10 p-0 text-white hover:bg-white/10 rounded-xl flex-shrink-0 ml-2"
+                      >
+                        <X className="w-5 h-5" />
+                      </Button>
+                    </DialogClose>
+                  </div>
                 </div>
                 
                 {/* Decorative wave */}
-                <div className="absolute bottom-0 left-0 right-0 h-4 bg-white" style={{
-                  clipPath: 'polygon(0 100%, 100% 100%, 100% 0, 0 80%)'
+                <div className="absolute bottom-0 left-0 right-0 h-3 bg-gray-50" style={{
+                  clipPath: 'polygon(0 100%, 100% 100%, 100% 0, 0 70%)'
                 }}></div>
               </div>
 
               {/* Contenido del formulario */}
-              <div className="flex-1 overflow-y-auto bg-gray-50">
+              <div className="flex-1 overflow-y-auto bg-gray-50 touch-scroll"
+                   style={{
+                     WebkitOverflowScrolling: 'touch',
+                     overscrollBehavior: 'contain'
+                   }}>
                 <Form {...form}>
                   <form id="progress-form" onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
                     
@@ -826,31 +828,21 @@ export default function Progress() {
                       />
                     </div>
 
-                    {/* Espaciado adicional para los botones */}
-                    <div className="h-20"></div>
+                    {/* Espaciado adicional para evitar que el contenido se oculte detrás de los botones */}
+                    <div className="h-24 pb-safe"></div>
 
                   </form>
                 </Form>
               </div>
 
               {/* Botones de acción fijos en la parte inferior */}
-              <div className="sticky bottom-0 bg-white border-t border-gray-200 p-4 shadow-lg">
-                <div className="flex gap-3">
-                  <DialogClose asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="flex-1 h-12 border-gray-300 text-gray-700 hover:bg-gray-50 rounded-xl font-medium transition-all duration-200"
-                    >
-                      Cancelar
-                    </Button>
-                  </DialogClose>
-
+              <div className="sticky bottom-0 bg-white border-t border-gray-200 shadow-lg flex-shrink-0 safe-area-bottom">
+                <div className="p-4 space-y-3">
                   <Button 
                     type="submit"
                     form="progress-form"
                     disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
-                    className="flex-[2] h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold shadow-lg transition-all duration-200 transform hover:scale-[1.02]"
+                    className="w-full h-12 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl font-semibold shadow-lg transition-all duration-200 touch-manipulation"
                   >
                     {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
                       <>
@@ -864,6 +856,16 @@ export default function Progress() {
                       </>
                     )}
                   </Button>
+
+                  <DialogClose asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full h-12 border-gray-300 text-gray-700 hover:bg-gray-50 rounded-xl font-medium transition-all duration-200 touch-manipulation"
+                    >
+                      Cancelar
+                    </Button>
+                  </DialogClose>
                 </div>
               </div>
 

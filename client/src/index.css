@@ -447,19 +447,48 @@
 
 /* Mejorar scroll en móviles */
 @media (max-width: 640px) {
-  .mobile-scroll {
+  .mobile-scroll,
+  .touch-scroll {
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch !important;
     overscroll-behavior: contain !important;
     touch-action: pan-y !important;
+    scroll-behavior: smooth !important;
   }
 
   /* Optimizaciones específicas para diálogos móviles */
   [data-radix-dialog-content] {
     height: 100vh !important;
+    height: 100dvh !important;
     max-height: 100vh !important;
+    max-height: 100dvh !important;
     display: flex !important;
     flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  /* Safe area para dispositivos con notch */
+  .safe-area-top {
+    padding-top: max(env(safe-area-inset-top), 1rem) !important;
+  }
+
+  .safe-area-bottom {
+    padding-bottom: max(env(safe-area-inset-bottom), 1rem) !important;
+  }
+
+  /* Asegurar que los botones tengan tamaño táctil adecuado */
+  .touch-manipulation {
+    touch-action: manipulation !important;
+    -webkit-tap-highlight-color: transparent !important;
+    min-height: 44px !important;
+  }
+
+  /* Modal de progreso específico */
+  .progress-modal-content {
+    flex: 1 !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !importportant;
   }
 
   [data-radix-dialog-content] .flex-1.overflow-y-auto {
