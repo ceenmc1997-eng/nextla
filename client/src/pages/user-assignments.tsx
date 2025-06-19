@@ -102,7 +102,7 @@ export default function UserAssignments() {
     // Normalizar fecha para comparación (sin hora)
     const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-    // Verificar rutinas - la estructura de la API devuelve un array con objetos que tienen rutina_asignada y rutinas
+    // Verificar rutinas activas asignadas al usuario
     rutinas.forEach((rutinaResult: any) => {
       const asignacion = rutinaResult.rutina_asignada;
       const rutina = rutinaResult.rutinas;
@@ -121,20 +121,9 @@ export default function UserAssignments() {
           const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
           const diaDelPlan = diasTranscurridos + 1;
           
-          // Verificar si hay ejercicios asignados para este día del plan
-          let tieneEjercicios = false;
-          
-          try {
-            // Los ejercicios vienen directamente como array en rutina.ejercicios
-            const ejercicios = rutina.ejercicios || [];
-            
-            // Verificar si hay ejercicios para este día específico del plan
-            tieneEjercicios = ejercicios.some((ejercicio: any) => ejercicio.dia === diaDelPlan);
-            
-            console.log(`Día ${diaDelPlan} (${format(dateOnly, 'dd/MM/yyyy')}): ${tieneEjercicios ? 'SÍ' : 'NO'} tiene ejercicios`);
-          } catch (error) {
-            console.error('Error checking routine exercises:', error);
-          }
+          // Obtener los ejercicios de la rutina y verificar si este día tiene ejercicios
+          const ejercicios = rutina.ejercicios || [];
+          const tieneEjercicios = ejercicios.some((ejercicio: any) => ejercicio.dia === diaDelPlan);
           
           if (tieneEjercicios) {
             dayAssignment.hasRoutine = true;
@@ -144,7 +133,7 @@ export default function UserAssignments() {
       }
     });
 
-    // Verificar dietas - la API devuelve directamente las asignaciones con la estructura plana
+    // Verificar dietas activas asignadas al usuario
     dietas.forEach((dietaAsignacion: any) => {
       if (dietaAsignacion.activa && dietaAsignacion.dieta) {
         const fechaInicio = new Date(dietaAsignacion.fechaInicio);
@@ -160,11 +149,8 @@ export default function UserAssignments() {
           const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
           const diaDelPlan = diasTranscurridos + 1;
           
-          // Verificar si hay comidas asignadas para este día del plan
-          let tieneComidas = false;
-          
+          // Obtener las comidas de la dieta y verificar si este día tiene comidas
           try {
-            // Las comidas vienen como string JSON en dieta.comidas
             const comidasRaw = dietaAsignacion.dieta.comidas;
             let comidas = [];
             
@@ -176,19 +162,15 @@ export default function UserAssignments() {
               }
             }
             
-            // Verificar si hay comidas para este día específico del plan
-            tieneComidas = comidas.some((comida: any) => comida.dia === diaDelPlan);
+            // Verificar si hay comidas programadas para este día específico del plan
+            const tieneComidas = comidas.some((comida: any) => comida.dia === diaDelPlan);
             
-            console.log(`Día ${diaDelPlan} (${format(dateOnly, 'dd/MM/yyyy')}): ${tieneComidas ? 'SÍ' : 'NO'} tiene comidas`);
+            if (tieneComidas) {
+              dayAssignment.hasDiet = true;
+              dayAssignment.dietData = dietaAsignacion;
+            }
           } catch (error) {
             console.error('Error parsing diet meals:', error);
-            // En caso de error, mostrar la dieta para todos los días del rango
-            tieneComidas = true;
-          }
-          
-          if (tieneComidas) {
-            dayAssignment.hasDiet = true;
-            dayAssignment.dietData = dietaAsignacion;
           }
         }
       }
