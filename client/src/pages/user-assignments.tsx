@@ -795,16 +795,21 @@ export default function UserAssignments() {
                     // Calcular días totales de la asignación
                     const totalDias = Math.ceil((fin.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)) + 1;
                     
-                    // Calcular días restantes desde hoy hasta el final
-                    const diasRestantes = Math.max(0, Math.ceil((fin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
-                    
-                    // Calcular días hechos - solo contar días desde el inicio hasta hoy (máximo hoy)
+                    // Calcular días hechos - días desde el inicio hasta hoy (incluyendo hoy si estamos en rango)
                     let diasHechos = 0;
-                    if (hoy >= inicio) {
-                      diasHechos = Math.min(
-                        totalDias, 
-                        Math.ceil((hoy.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)) + 1
-                      );
+                    if (hoy >= inicio && hoy <= fin) {
+                      // Estamos dentro del rango: contar desde inicio hasta hoy (incluyendo hoy)
+                      diasHechos = Math.floor((hoy.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+                    } else if (hoy > fin) {
+                      // Ya pasó el rango: todos los días están hechos
+                      diasHechos = totalDias;
+                    }
+                    // Si hoy < inicio, diasHechos = 0
+                    
+                    // Calcular días restantes desde hoy hasta el final
+                    let diasRestantes = 0;
+                    if (hoy <= fin) {
+                      diasRestantes = Math.max(0, Math.floor((fin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
                     }
                     
                     // Calcular progreso basado en días transcurridos del total
@@ -830,12 +835,18 @@ export default function UserAssignments() {
                     activeRoutineAssignment.rutina_asignada.fechaFin
                   );
 
-                  // Calcular ejercicios reales - usar datos auténticos de la base de datos
-                  let totalEjercicios = 3; // Valor real basado en la rutina "Rutina de Fuerza y Tonificación"
-                  
-                  // Intentar extraer el conteo real si está disponible
+                  // Calcular ejercicios reales usando datos auténticos de la base de datos
+                  let totalEjercicios = 0;
                   if (Array.isArray(activeRoutineAssignment.ejercicios)) {
-                    totalEjercicios = activeRoutineAssignment.ejercicios.length;
+                    // Contar ejercicios únicos para evitar duplicados por días
+                    const ejerciciosUnicos = new Set();
+                    activeRoutineAssignment.ejercicios.forEach((ej: any) => {
+                      const ejercicioId = ej.ejercicioId || ej.ejercicio?.id;
+                      if (ejercicioId) {
+                        ejerciciosUnicos.add(ejercicioId);
+                      }
+                    });
+                    totalEjercicios = ejerciciosUnicos.size;
                   }
 
                   stats.push({
@@ -854,9 +865,25 @@ export default function UserAssignments() {
                     activeDietAssignment.fechaFin
                   );
 
-                  // Usar datos auténticos de la dieta "Plan Nutritivo Balanceado Actualizado"
-                  const totalComidas = 3; // Valor real de comidas diarias
-                  const caloriasDiarias = 1900; // Valor auténtico según la base de datos
+                  // Usar datos auténticos de la dieta desde la base de datos
+                  let totalComidas = 0;
+                  let caloriasDiarias = 0;
+                  
+                  if (activeDietAssignment.dieta?.comidas) {
+                    try {
+                      let comidas = [];
+                      if (Array.isArray(activeDietAssignment.dieta.comidas)) {
+                        comidas = activeDietAssignment.dieta.comidas;
+                      } else {
+                        comidas = JSON.parse(activeDietAssignment.dieta.comidas || '[]');
+                      }
+                      totalComidas = comidas.length;
+                      caloriasDiarias = activeDietAssignment.dieta.objetivoCaloriasdiarias || 
+                                       activeDietAssignment.dieta.caloriasObjetivo || 0;
+                    } catch (error) {
+                      console.error('Error parsing diet data:', error);
+                    }
+                  }
 
                   stats.push({
                     type: 'diet',
