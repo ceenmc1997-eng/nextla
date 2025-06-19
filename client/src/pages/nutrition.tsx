@@ -683,6 +683,190 @@ export default function NutritionPage() {
       </main>
 
       <BottomNavigation currentPath={currentPath} />
+
+      {/* Modal del día seleccionado - Diseño profesional */}
+      <Dialog open={showDayModal} onOpenChange={setShowDayModal}>
+        <DialogContent className="max-w-md max-h-[95vh] overflow-hidden p-0 bg-white rounded-2xl">
+          {selectedDayDetails && (
+            <>
+              {/* Header oscuro con fecha y status */}
+              <div className="bg-slate-800 p-6 text-white relative">
+                <button 
+                  onClick={() => setShowDayModal(false)}
+                  className="absolute top-4 left-4 w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center hover:bg-white/30 transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                
+                <div className="text-center mb-4">
+                  <h2 className="text-lg font-semibold">
+                    {format(selectedDayDetails.date, 'EEEE, dd \'de\' MMMM, yyyy', { locale: es })}
+                  </h2>
+                  <p className="text-white/70 text-sm mt-1">Plan completo del día</p>
+                </div>
+
+                {/* Badges de disponibilidad */}
+                <div className="flex gap-2 justify-center">
+                  {selectedDayDetails.comidas.length > 0 && (
+                    <div className="flex items-center gap-2 bg-green-600 px-3 py-1.5 rounded-full text-sm">
+                      <Clock className="w-4 h-4" />
+                      <span>Dieta disponible</span>
+                    </div>
+                  )}
+                  {selectedDayDetails.ejercicios.length > 0 && (
+                    <div className="flex items-center gap-2 bg-purple-600 px-3 py-1.5 rounded-full text-sm">
+                      <Dumbbell className="w-4 h-4" />
+                      <span>Rutina disponible</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Contenido principal */}
+              <div className="flex-1 overflow-y-auto">
+                {/* Cards de resumen */}
+                <div className="p-4 grid grid-cols-2 gap-3">
+                  {selectedDayDetails.comidas.length > 0 && (
+                    <div className="bg-green-50 rounded-2xl p-4 border border-green-100">
+                      <div className="flex items-center justify-center w-10 h-10 bg-green-500 rounded-xl mx-auto mb-2">
+                        <Apple className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="text-center">
+                        <h3 className="font-bold text-slate-900">Plan Nutricional</h3>
+                        <p className="text-sm text-green-600">{selectedDayDetails.comidas.length} comidas</p>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {selectedDayDetails.ejercicios.length > 0 && (
+                    <div className="bg-purple-50 rounded-2xl p-4 border border-purple-100">
+                      <div className="flex items-center justify-center w-10 h-10 bg-purple-500 rounded-xl mx-auto mb-2">
+                        <Dumbbell className="w-5 h-5 text-white" />
+                      </div>
+                      <div className="text-center">
+                        <h3 className="font-bold text-slate-900">Rutina de Ejercicio</h3>
+                        <p className="text-sm text-purple-600">{selectedDayDetails.ejercicios.length} ejercicios</p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Plan nutricional detallado */}
+                {selectedDayDetails.comidas.length > 0 && (
+                  <div className="px-4 pb-4">
+                    {/* Header del plan con icono verde */}
+                    <div className="flex items-center justify-center mb-4">
+                      <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center relative">
+                        <Apple className="w-8 h-8 text-white" />
+                        <div className="absolute -bottom-1 -right-1 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center">
+                          <Heart className="w-3 h-3 text-white" />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="text-center mb-6">
+                      <h2 className="text-xl font-bold text-slate-900">Plan Nutritivo Balanceado Actualizado</h2>
+                      <p className="text-slate-600 text-sm">
+                        Plan para {format(selectedDayDetails.date, 'EEEE, dd \'de\' MMMM', { locale: es })}
+                      </p>
+                    </div>
+
+                    {/* Stats cards */}
+                    <div className="grid grid-cols-2 gap-3 mb-6">
+                      <div className="bg-green-50 rounded-xl p-3 border border-green-100">
+                        <div className="flex items-center gap-2 mb-1">
+                          <div className="w-6 h-6 bg-green-500 rounded-lg flex items-center justify-center">
+                            <Target className="w-3 h-3 text-white" />
+                          </div>
+                          <span className="text-xs font-medium text-green-700">CALORÍAS</span>
+                        </div>
+                        <div className="text-2xl font-bold text-slate-900">{selectedDayDetails.totalCalorias}</div>
+                      </div>
+                      
+                      <div className="bg-blue-50 rounded-xl p-3 border border-blue-100">
+                        <div className="flex items-center gap-2 mb-1">
+                          <div className="w-6 h-6 bg-blue-500 rounded-lg flex items-center justify-center">
+                            <Utensils className="w-3 h-3 text-white" />
+                          </div>
+                          <span className="text-xs font-medium text-blue-700">COMIDAS</span>
+                        </div>
+                        <div className="text-2xl font-bold text-slate-900">{selectedDayDetails.comidas.length}</div>
+                      </div>
+                    </div>
+
+                    {/* Lista de comidas */}
+                    <div className="space-y-3">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Utensils className="w-5 h-5 text-slate-700" />
+                        <h3 className="font-bold text-slate-900">Comidas Programadas</h3>
+                      </div>
+
+                      {selectedDayDetails.comidas.map((comida: Comida, index: number) => (
+                        <div key={index} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
+                          <div className="flex items-start gap-3">
+                            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-xl">
+                              🍽️
+                            </div>
+                            <div className="flex-1">
+                              <h4 className="font-bold text-slate-900 mb-1">{comida.nombre}</h4>
+                              <div className="flex items-center gap-4 text-sm mb-3">
+                                <span className="flex items-center gap-1">
+                                  <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                                  <span className="font-semibold text-slate-700">{comida.calorias} cal</span>
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                                  <span className="text-slate-600">{comida.proteinas}g proteína</span>
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-4 text-sm">
+                                <span className="flex items-center gap-1">
+                                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                  <span className="text-slate-600">{comida.carbohidratos}g carbos</span>
+                                </span>
+                                <span className="flex items-center gap-1">
+                                  <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
+                                  <span className="text-slate-600">{comida.grasas}g grasas</span>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Plan de ejercicios si existe */}
+                {selectedDayDetails.ejercicios.length > 0 && (
+                  <div className="px-4 pb-6 border-t border-slate-100 mt-6 pt-6">
+                    <div className="flex items-center gap-2 mb-4">
+                      <Dumbbell className="w-5 h-5 text-purple-600" />
+                      <h3 className="font-bold text-slate-900">Rutina de Ejercicios</h3>
+                    </div>
+                    
+                    <div className="space-y-3">
+                      {selectedDayDetails.ejercicios.map((ejercicio: Ejercicio, index: number) => (
+                        <div key={index} className="bg-purple-50 rounded-xl p-3 border border-purple-100">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <h4 className="font-semibold text-slate-900">{ejercicio.nombre}</h4>
+                              <p className="text-sm text-slate-600">{ejercicio.categoria}</p>
+                            </div>
+                            <Button size="sm" variant="ghost" className="text-purple-600">
+                              <Eye className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
