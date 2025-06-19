@@ -486,88 +486,150 @@ export default function Dashboard() {
 
           <div className="grid grid-cols-2 gap-4">
             {/* Distribución */}
-            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105">
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105 vip-card-premium">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg border border-blue-300/50">
-                    <Clock className="w-5 h-5 text-white" />
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-xl flex items-center justify-center shadow-xl border border-blue-300/50 vip-glow-pulse">
+                    <Clock className="w-6 h-6 text-white drop-shadow-lg" />
                   </div>
-                  <span className="text-sm font-medium text-blue-300">Distribución</span>
+                  <div className="flex-1">
+                    <span className="text-sm font-bold text-white drop-shadow">Distribución</span>
+                    <p className="text-xs text-blue-200">Entrenamientos vs Dietas</p>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-xs text-white/70">Entrenamientos vs Dietas</p>
-                  <div className="flex items-center gap-2">
-                    <div className="flex-1 bg-white/20 rounded-full h-3 overflow-hidden">
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex-1 bg-white/20 rounded-full h-3 overflow-hidden shadow-inner border border-white/30">
                       <div 
-                        className="bg-gradient-to-r from-blue-400 to-purple-500 h-3 rounded-full transition-all duration-1000 shadow-lg"
+                        className="bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-500 h-3 rounded-full transition-all duration-1000 shadow-lg vip-shimmer"
                         style={{ 
                           width: `${metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 
                             ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas)) * 100 
-                            : 0}%` 
+                            : 50}%` 
                         }}
                       ></div>
                     </div>
+                    <span className="text-xs font-bold text-white drop-shadow">
+                      {Math.round(metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 
+                        ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas)) * 100 
+                        : 50)}%
+                    </span>
                   </div>
-                  <p className="text-xs text-white/60">{metricas.rutinasActivas} Entrenamientos / {metricas.dietasActivas} Dietas</p>
+                  <div className="flex justify-between items-center text-xs">
+                    <span className="text-blue-200 font-medium">
+                      <Dumbbell className="w-3 h-3 inline mr-1" />
+                      {metricas.rutinasActivas} Entrenamientos
+                    </span>
+                    <span className="text-purple-200 font-medium">
+                      <Apple className="w-3 h-3 inline mr-1" />
+                      {metricas.dietasActivas} Dietas
+                    </span>
+                  </div>
                 </div>
               </CardContent>
             </Card>
 
             {/* Actividad */}
-            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-green-500/20 transition-all duration-300 hover:scale-105">
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-green-500/20 transition-all duration-300 hover:scale-105 vip-card-premium">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg border border-green-300/50">
-                    <Zap className="w-5 h-5 text-white animate-pulse" />
+                  <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center shadow-xl border border-green-300/50 vip-glow-pulse">
+                    <Zap className="w-6 h-6 text-white animate-pulse drop-shadow-lg" />
                   </div>
-                  <span className="text-sm font-medium text-green-300">Actividad</span>
+                  <div className="flex-1">
+                    <span className="text-sm font-bold text-white drop-shadow">Actividad</span>
+                    <p className="text-xs text-green-200">Racha y Consistencia</p>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-xs text-white/70">Racha Actual</p>
-                  <p className="text-2xl font-bold text-white drop-shadow">
-                    {realTimeStats.rachaActual}
-                  </p>
-                  <p className="text-xs text-white/60">
-                    {realTimeStats.rachaActual > 0 ? `días consecutivos` : 'sin actividad reciente'}
-                  </p>
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-white drop-shadow-lg vip-text-glow">
+                      {realTimeStats.rachaActual}
+                    </p>
+                    <p className="text-xs text-green-200 font-medium">
+                      {realTimeStats.rachaActual === 1 ? 'día consecutivo' : 
+                       realTimeStats.rachaActual > 1 ? 'días consecutivos' : 'sin actividad reciente'}
+                    </p>
+                  </div>
+                  {realTimeStats.rachaActual > 0 && (
+                    <div className="flex justify-center">
+                      {Array.from({ length: Math.min(5, realTimeStats.rachaActual) }).map((_, i) => (
+                        <Flame key={i} className="w-4 h-4 text-orange-400 animate-pulse mx-0.5" style={{ animationDelay: `${i * 0.2}s` }} />
+                      ))}
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
 
-            {/* Tasa Asignación */}
-            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-yellow-500/20 transition-all duration-300 hover:scale-105">
+            {/* Planes Activos */}
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-yellow-500/20 transition-all duration-300 hover:scale-105 vip-card-premium">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg border border-yellow-300/50">
-                    <Star className="w-5 h-5 text-white animate-spin" />
+                  <div className="w-12 h-12 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center shadow-xl border border-yellow-300/50 vip-glow-pulse">
+                    <Star className="w-6 h-6 text-white vip-particle-float drop-shadow-lg" />
                   </div>
-                  <span className="text-sm font-medium text-yellow-300">Planes Activos</span>
+                  <div className="flex-1">
+                    <span className="text-sm font-bold text-white drop-shadow">Planes Activos</span>
+                    <p className="text-xs text-yellow-200">Programas Asignados</p>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-xs text-white/70">Total Asignados</p>
-                  <p className="text-2xl font-bold text-white drop-shadow">
-                    {metricas.rutinasActivas + metricas.dietasActivas}
-                  </p>
-                  <p className="text-xs text-white/60">
-                    {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'en tiempo real' : 'sin asignaciones'}
-                  </p>
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-white drop-shadow-lg vip-text-glow">
+                      {metricas.rutinasActivas + metricas.dietasActivas}
+                    </p>
+                    <p className="text-xs text-yellow-200 font-medium">
+                      {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'planes en ejecución' : 'sin asignaciones activas'}
+                    </p>
+                  </div>
+                  {(metricas.rutinasActivas + metricas.dietasActivas) > 0 && (
+                    <div className="bg-gradient-to-r from-yellow-500/20 to-orange-500/20 backdrop-blur-sm rounded-lg p-2 border border-yellow-400/30">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-yellow-200">Estado:</span>
+                        <span className="font-bold text-white flex items-center gap-1">
+                          <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                          Activo
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
 
-            {/* Registros */}
-            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-red-500/20 transition-all duration-300 hover:scale-105">
+            {/* Registros de Progreso */}
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-red-500/20 transition-all duration-300 hover:scale-105 vip-card-premium">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-10 h-10 bg-gradient-to-br from-red-400 to-pink-500 rounded-xl flex items-center justify-center shadow-lg border border-red-300/50">
-                    <Activity className="w-5 h-5 text-white animate-pulse" />
+                  <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-pink-500 rounded-xl flex items-center justify-center shadow-xl border border-red-300/50 vip-glow-pulse">
+                    <Activity className="w-6 h-6 text-white animate-pulse drop-shadow-lg" />
                   </div>
-                  <span className="text-sm font-medium text-red-300">Registros</span>
+                  <div className="flex-1">
+                    <span className="text-sm font-bold text-white drop-shadow">Registros</span>
+                    <p className="text-xs text-red-200">Mediciones Guardadas</p>
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <p className="text-xs text-white/70">Total Progreso</p>
-                  <p className="text-2xl font-bold text-white drop-shadow">{metricas.registrosProgreso}</p>
-                  <p className="text-xs text-white/60">mediciones guardadas</p>
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <p className="text-3xl font-bold text-white drop-shadow-lg vip-text-glow">
+                      {metricas.registrosProgreso}
+                    </p>
+                    <p className="text-xs text-red-200 font-medium">
+                      {metricas.registrosProgreso === 1 ? 'medición realizada' :
+                       metricas.registrosProgreso > 1 ? 'mediciones realizadas' : 'sin mediciones'}
+                    </p>
+                  </div>
+                  {metricas.registrosProgreso > 0 && (
+                    <div className="bg-gradient-to-r from-red-500/20 to-pink-500/20 backdrop-blur-sm rounded-lg p-2 border border-red-400/30">
+                      <div className="flex justify-between text-xs">
+                        <span className="text-red-200">Frecuencia:</span>
+                        <span className="font-bold text-white">
+                          {metricas.registrosProgreso > 5 ? 'Alta' : metricas.registrosProgreso > 2 ? 'Media' : 'Baja'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
