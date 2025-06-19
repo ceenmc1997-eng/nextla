@@ -1194,29 +1194,31 @@ export default function Progress() {
                                 <span className="text-sm font-bold">{index + 1}</span>
                               </div>
                               <div>
+                                {(() => {
+                                  // Verificar si el registro está incompleto
+                                  const isIncomplete = !registro.porcentajeGrasa && !registro.masaMuscular && 
+                                                      (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
+                                                      !registro.notas;
+                                  if (isIncomplete) {
+                                    return (
+                                      <div className="mb-1">
+                                        <span className="inline-block bg-yellow-400/90 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full tracking-wider">
+                                          INCOMPLETO
+                                        </span>
+                                      </div>
+                                    );
+                                  }
+                                  return (
+                                    <div className="mb-1">
+                                      <span className="inline-block bg-green-400/90 text-green-900 text-xs font-bold px-2 py-0.5 rounded-full tracking-wider">
+                                        COMPLETO
+                                      </span>
+                                    </div>
+                                  );
+                                })()}
                                 <div className="text-lg font-bold">{registro.peso}kg</div>
                                 <div className="text-blue-100 text-xs">Peso corporal</div>
                               </div>
-                              {(() => {
-                                // Verificar si el registro está incompleto
-                                const isIncomplete = !registro.porcentajeGrasa && !registro.masaMuscular && 
-                                                    (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
-                                                    !registro.notas;
-                                if (isIncomplete) {
-                                  return (
-                                    <div className="ml-2 flex items-center gap-1">
-                                      <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
-                                      <span className="text-xs text-yellow-200 font-medium">Incompleto</span>
-                                    </div>
-                                  );
-                                }
-                                return (
-                                  <div className="ml-2 flex items-center gap-1">
-                                    <div className="w-2 h-2 bg-green-400 rounded-full"></div>
-                                    <span className="text-xs text-green-200 font-medium">Completo</span>
-                                  </div>
-                                );
-                              })()}
                             </div>
                             <div className="flex items-center gap-2">
                               <div className="text-right mr-2">
