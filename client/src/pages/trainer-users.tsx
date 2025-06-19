@@ -797,6 +797,12 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                 <div className="flex items-center space-x-2">
                   <h4 className="font-semibold text-gray-900 truncate text-base">{user.nombre}</h4>
                   {getStatusBadge()}
+                  {user.lesiones && user.lesiones.trim() && (
+                    <Badge className="bg-amber-100 text-amber-700 border-amber-200 font-medium text-xs">
+                      <ShieldAlert className="w-3 h-3 mr-1" />
+                      Limitaciones
+                    </Badge>
+                  )}
                   {isNewUser() && (
                     <Badge className="bg-green-500 text-white text-xs px-1 py-0">NUEVO</Badge>
                   )}

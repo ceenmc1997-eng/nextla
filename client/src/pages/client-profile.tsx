@@ -306,6 +306,28 @@ export default function ClientProfilePage() {
                 </div>
               </div>
 
+              {/* Información médica - Lesiones y Limitaciones */}
+              {cliente.lesiones && cliente.lesiones.trim() && (
+                <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                  <div className="flex items-start gap-3">
+                    <div className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                      <AlertCircle className="w-4 h-4 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-amber-800 mb-2 flex items-center gap-2">
+                        <ShieldAlert className="w-4 h-4" />
+                        Lesiones y Limitaciones Médicas
+                      </h4>
+                      <p className="text-amber-700 text-sm leading-relaxed">
+                        {cliente.lesiones}
+                      </p>
+                      <div className="mt-2 text-xs text-amber-600 bg-amber-100 px-3 py-2 rounded-lg">
+                        <strong>Importante:</strong> Considerar estas limitaciones al diseñar rutinas y ejercicios.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
             </CardContent>
           </Card>
