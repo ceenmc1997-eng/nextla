@@ -126,33 +126,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      console.log("Starting logout process...");
       await apiRequest("POST", "/api/logout");
     },
     onSuccess: () => {
-      console.log("Logout successful - clearing all client data");
-      
-      // Limpiar todos los datos del usuario en el caché
       queryClient.setQueryData(["/api/user"], null);
-      
-      // Invalidar y limpiar todo el caché de queries
-      queryClient.clear();
-      
-      // Limpiar localStorage si hay datos almacenados
-      try {
-        localStorage.removeItem('onboarding-completed');
-        localStorage.removeItem('auth-token');
-        // Limpiar cualquier otro dato de sesión local
-      } catch (error) {
-        console.warn("Error clearing localStorage:", error);
-      }
-      
-      console.log("Client cleanup complete - user will be redirected");
     },
     onError: (error: Error) => {
-      console.error("Logout error:", error);
       toast({
-        title: "Error al cerrar sesión",
+        title: "Logout failed",
         description: error.message,
         variant: "destructive",
       });

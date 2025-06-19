@@ -227,26 +227,9 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/logout", (req, res, next) => {
-    console.log('Logout request received');
-    
     req.logout((err) => {
-      if (err) {
-        console.error('Logout error:', err);
-        return next(err);
-      }
-      
-      // Destruir completamente la sesión
-      req.session.destroy((destroyErr) => {
-        if (destroyErr) {
-          console.error('Session destroy error:', destroyErr);
-          return res.status(500).json({ message: "Error al cerrar sesión" });
-        }
-        
-        // Limpiar la cookie de sesión
-        res.clearCookie('connect.sid');
-        console.log('Logout successful - session destroyed and cookie cleared');
-        res.status(200).json({ message: "Sesión cerrada exitosamente" });
-      });
+      if (err) return next(err);
+      res.sendStatus(200);
     });
   });
 
