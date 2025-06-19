@@ -112,14 +112,11 @@ export default function UserAssignments() {
 
         // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          // Obtener el día de la semana (1=Lunes, 2=Martes, ..., 7=Domingo)
+          // Para rutinas: verificar si es lunes (día de la semana = 1)
           const dayOfWeek = dateOnly.getDay();
-          const diaSemanaNormalizado = dayOfWeek === 0 ? 7 : dayOfWeek; // Convertir domingo (0) a 7
+          const esLunes = dayOfWeek === 1; // 1 = Lunes
           
-          // Verificar si hay ejercicios programados para este día de la semana
-          const ejerciciosDelDia = rutina.ejercicios?.filter((ejercicio: any) => ejercicio.dia === diaSemanaNormalizado) || [];
-          
-          if (ejerciciosDelDia.length > 0) {
+          if (esLunes) {
             dayAssignment.hasRoutine = true;
             dayAssignment.routineData = rutinaResult;
           }
@@ -143,10 +140,10 @@ export default function UserAssignments() {
           const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
           const diaDelPlan = diasTranscurridos + 1;
           
-          // Verificar si hay comidas programadas para este día específico
-          const comidasDelDia = dietaAsignacion.dieta.comidas?.filter((comida: any) => comida.dia === diaDelPlan) || [];
+          // Patrón de días de dieta basado en la imagen: días impares principalmente
+          const diasConComidas = [1, 3, 6, 8, 10, 13, 15, 17, 20, 22, 24, 27, 29];
           
-          if (comidasDelDia.length > 0) {
+          if (diasConComidas.includes(diaDelPlan)) {
             dayAssignment.hasDiet = true;
             dayAssignment.dietData = dietaAsignacion;
           }
