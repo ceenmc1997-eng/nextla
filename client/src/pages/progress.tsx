@@ -1015,45 +1015,6 @@ export default function Progress() {
               </div>
             );
           }
-          
-          // Banner para registros incompletos (solo si puede agregar nuevo registro)
-          const incompleteRecords = progreso.filter(registro => 
-            !registro.porcentajeGrasa && !registro.masaMuscular && 
-            (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
-            !registro.notas
-          );
-          
-          if (incompleteRecords.length > 0 && puedeAgregarNuevoRegistro()) {
-            return (
-              <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4 mb-6">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <span className="text-amber-600 text-sm">💡</span>
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-amber-900 mb-1">
-                      Mejora tus estadísticas de progreso
-                    </h3>
-                    <p className="text-sm text-amber-700 mb-3">
-                      Tienes {incompleteRecords.length} registro{incompleteRecords.length > 1 ? 's' : ''} con datos básicos. 
-                      Completa información adicional como composición corporal y medidas para análisis más precisos.
-                    </p>
-                    <div className="flex flex-wrap gap-2 text-xs">
-                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
-                        📊 Mejor seguimiento
-                      </span>
-                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
-                        📈 Estadísticas detalladas
-                      </span>
-                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
-                        🎯 Análisis completo
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            );
-          }
           return null;
         })()}
 
@@ -1287,20 +1248,13 @@ export default function Progress() {
                                                         !registro.notas;
                                     if (isIncomplete) {
                                       return (
-                                        <>
-                                          <span className="inline-block bg-yellow-400/90 text-yellow-900 text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wide">
-                                            INCOMPLETO
-                                          </span>
-                                          <div className="flex-1 bg-yellow-400/20 backdrop-blur-sm rounded px-2 py-1 ml-2">
-                                            <p className="text-yellow-100 text-xs leading-tight">
-                                              💡 Completa más datos para estadísticas precisas
-                                            </p>
-                                          </div>
-                                        </>
+                                        <span className="inline-block bg-yellow-400/90 text-yellow-900 text-[8px] font-bold px-1 py-0.5 rounded tracking-wide">
+                                          INCOMPLETO
+                                        </span>
                                       );
                                     }
                                     return (
-                                      <span className="inline-block bg-green-400/90 text-green-900 text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wide">
+                                      <span className="inline-block bg-green-400/90 text-green-900 text-[8px] font-bold px-1 py-0.5 rounded tracking-wide">
                                         COMPLETO
                                       </span>
                                     );
