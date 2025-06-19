@@ -971,20 +971,7 @@ export function DayDetailModal({
                     </div>
                   </div>
 
-                  {/* Exercise Instructions - ABOVE everything */}
-                  {ejercicio.ejercicio?.instrucciones && (
-                    <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
-                          <BookOpen className="w-3 h-3 text-white" />
-                        </div>
-                        <span className="text-sm font-bold text-blue-800 uppercase tracking-wide">Instrucciones Paso a Paso</span>
-                      </div>
-                      <p className="text-blue-700 text-sm leading-relaxed whitespace-pre-line">
-                        {ejercicio.ejercicio.instrucciones}
-                      </p>
-                    </div>
-                  )}
+                  
 
                   {/* Media Section */}
                   {(ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url || ejercicio.ejercicio?.videoUrl || ejercicio.video_url) && (
@@ -1112,8 +1099,20 @@ export function DayDetailModal({
                     </div>
                   )}
 
-                  
-
+                  {/* Exercise Instructions - BELOW trainer notes */}
+                  {ejercicio.ejercicio?.instrucciones && (
+                    <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                          <BookOpen className="w-3 h-3 text-white" />
+                        </div>
+                        <span className="text-sm font-bold text-blue-800 uppercase tracking-wide">Instrucciones Paso a Paso</span>
+                      </div>
+                      <p className="text-blue-700 text-sm leading-relaxed whitespace-pre-line">
+                        {ejercicio.ejercicio.instrucciones}
+                      </p>
+                    </div>
+                  )}
 
                 </div>
               ))}
