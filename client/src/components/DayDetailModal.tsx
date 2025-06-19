@@ -130,32 +130,42 @@ export function DayDetailModal({
             </div>
           </div>
 
-          {/* Status Cards - Professional Design */}
+          {/* Enhanced Professional Status Cards */}
           <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50">
-            {/* Plan Nutricional Card */}
-            <div className="bg-emerald-600 rounded-2xl p-4 text-white relative overflow-hidden">
-              <div className="absolute top-2 left-2">
-                <Apple className="w-6 h-6 text-white" />
-              </div>
-              <div className="text-center pt-4">
-                <h3 className="text-sm font-semibold mb-1">Plan</h3>
-                <h3 className="text-sm font-semibold mb-1">Nutricional</h3>
-                <p className="text-xs opacity-90">{mealsForDay.length} comidas</p>
+            {/* Premium Plan Nutricional Card */}
+            <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl p-4 text-white relative overflow-hidden shadow-lg">
+              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
+              <div className="relative">
+                <div className="flex items-center justify-center mb-3">
+                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                    <Apple className="w-6 h-6 text-white" />
+                  </div>
+                </div>
+                <div className="text-center">
+                  <h3 className="text-sm font-bold mb-1">Plan</h3>
+                  <h3 className="text-sm font-bold mb-2">Nutricional</h3>
+                  <p className="text-xs text-emerald-100 font-medium">{mealsForDay.length} comidas</p>
+                </div>
               </div>
             </div>
 
-            {/* Sin Rutina Card (if no routine) */}
-            <div className="bg-slate-600 rounded-2xl p-4 text-white relative overflow-hidden">
-              <div className="absolute top-2 left-2">
-                <Dumbbell className="w-6 h-6 text-white opacity-60" />
-              </div>
-              <div className="text-center pt-4">
-                <h3 className="text-sm font-semibold mb-1">
-                  {selectedDay.hasRoutine ? 'Con Rutina' : 'Sin Rutina'}
-                </h3>
-                <p className="text-xs opacity-90">
-                  {selectedDay.hasRoutine ? 'disponible' : 'No disponible'}
-                </p>
+            {/* Enhanced Routine Status Card */}
+            <div className={`${selectedDay.hasRoutine ? 'bg-gradient-to-br from-purple-500 to-purple-600' : 'bg-gradient-to-br from-slate-500 to-slate-600'} rounded-2xl p-4 text-white relative overflow-hidden shadow-lg`}>
+              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
+              <div className="relative">
+                <div className="flex items-center justify-center mb-3">
+                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                    <Dumbbell className={`w-6 h-6 text-white ${!selectedDay.hasRoutine ? 'opacity-60' : ''}`} />
+                  </div>
+                </div>
+                <div className="text-center">
+                  <h3 className="text-sm font-bold mb-1">
+                    {selectedDay.hasRoutine ? 'Con Rutina' : 'Sin Rutina'}
+                  </h3>
+                  <p className={`text-xs font-medium ${selectedDay.hasRoutine ? 'text-purple-100' : 'text-slate-200'}`}>
+                    {selectedDay.hasRoutine ? 'disponible' : 'no asignada'}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
