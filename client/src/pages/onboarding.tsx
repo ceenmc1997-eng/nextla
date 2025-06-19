@@ -30,7 +30,7 @@ const slides = [
     title: "Alcanza tus Metas",
     subtitle: "Tu transformación empieza aquí", 
     description: "Con seguimiento personalizado y herramientas profesionales, transformarás tu cuerpo y alcanzarás la mejor versión de ti mismo.",
-    features: ["Seguimiento 24/7", "Soporte experto", "Resultados garantizados"],
+    features: ["Seguimiento 24/7", "Método científico", "Resultados garantizados"],
     bgGradient: "from-slate-900 via-purple-900 to-violet-900",
     accentColor: "from-purple-400 to-pink-400",
     bgImage: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=800&fit=crop&crop=center"
@@ -122,20 +122,47 @@ export default function OnboardingPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
       </div>
 
-      {/* Animated particles */}
+      {/* Enhanced animated particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(20)].map((_, i) => (
+        {[...Array(25)].map((_, i) => (
           <div
             key={i}
-            className="absolute w-2 h-2 bg-white/20 rounded-full animate-pulse"
+            className={`absolute rounded-full animate-pulse ${
+              i % 3 === 0 ? 'w-3 h-3 bg-white/30' : 
+              i % 3 === 1 ? 'w-2 h-2 bg-cyan-400/20' : 
+              'w-1 h-1 bg-purple-400/40'
+            }`}
             style={{
               left: `${Math.random() * 100}%`,
               top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 3}s`,
-              animationDuration: `${2 + Math.random() * 3}s`
+              animationDelay: `${Math.random() * 4}s`,
+              animationDuration: `${3 + Math.random() * 4}s`
             }}
           />
         ))}
+      </div>
+
+      {/* Floating gradient orbs */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div 
+          className="absolute w-96 h-96 rounded-full blur-3xl opacity-20 animate-pulse"
+          style={{
+            background: `linear-gradient(45deg, ${currentSlideData.accentColor.replace('from-', '').replace('to-', ', ')})`,
+            top: '10%',
+            left: '20%',
+            animationDuration: '4s'
+          }}
+        />
+        <div 
+          className="absolute w-80 h-80 rounded-full blur-3xl opacity-15 animate-pulse"
+          style={{
+            background: `linear-gradient(135deg, ${currentSlideData.accentColor.replace('from-', '').replace('to-', ', ')})`,
+            bottom: '20%',
+            right: '15%',
+            animationDelay: '2s',
+            animationDuration: '5s'
+          }}
+        />
       </div>
 
       {/* Main content */}
@@ -176,52 +203,117 @@ export default function OnboardingPage() {
         {/* Main content area */}
         <div className="flex-1 flex items-center justify-center px-6 py-4 pb-8 overflow-y-auto">
           <div className="w-full max-w-sm mx-auto text-center">
-            {/* Icon with glow effect */}
+            {/* Icon with ultra-professional glow effect */}
             <div className="mb-6 flex justify-center">
-              <div className={`relative p-5 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} shadow-2xl backdrop-blur-sm`}>
-                <currentSlideData.icon className="w-14 h-14 text-white" />
-                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-50 blur-xl scale-110`} />
+              <div 
+                className={`relative p-5 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} shadow-2xl backdrop-blur-sm transform transition-all duration-700 hover:scale-110`}
+                key={`icon-${currentSlide}`}
+                style={{ 
+                  animation: 'scaleIn 0.8s ease-out forwards, float 4s ease-in-out infinite',
+                  animationDelay: '0.1s',
+                  opacity: 0,
+                  transform: 'scale(0.9)'
+                }}
+              >
+                <currentSlideData.icon className="w-14 h-14 text-white transform transition-transform duration-500 hover:rotate-12 relative z-10" />
+                
+                {/* Multiple layered glow effects */}
+                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-60 blur-lg scale-110 animate-pulse`} 
+                     style={{ animationDuration: '2s' }} />
+                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-40 blur-xl scale-125 animate-pulse`} 
+                     style={{ animationDuration: '3s', animationDelay: '0.5s' }} />
+                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-20 blur-2xl scale-150 animate-pulse`} 
+                     style={{ animationDuration: '4s', animationDelay: '1s' }} />
+                
+                {/* Rotating ring effect */}
+                <div className="absolute inset-0 rounded-3xl border-2 border-white/20 animate-spin" 
+                     style={{ animationDuration: '8s' }} />
               </div>
             </div>
 
-            {/* Title and subtitle */}
+            {/* Title and subtitle with staggered animations */}
             <div className="mb-5 space-y-2">
-              <h2 className="text-2xl font-black tracking-tight leading-tight">
+              <h2 
+                className="text-2xl font-black tracking-tight leading-tight transform transition-all duration-1000"
+                key={`title-${currentSlide}`}
+                style={{ 
+                  animation: 'slideInFromLeft 0.8s ease-out forwards',
+                  animationDelay: '0.3s',
+                  opacity: 0,
+                  transform: 'translateX(-30px)'
+                }}
+              >
                 <span className={`bg-gradient-to-r ${currentSlideData.accentColor} bg-clip-text text-transparent`}>
                   {currentSlideData.title}
                 </span>
               </h2>
-              <p className="text-base font-light text-white/90 tracking-wide">
+              <p 
+                className="text-base font-light text-white/90 tracking-wide transform transition-all duration-1000"
+                key={`subtitle-${currentSlide}`}
+                style={{ 
+                  animation: 'slideInFromRight 0.8s ease-out forwards',
+                  animationDelay: '0.5s',
+                  opacity: 0,
+                  transform: 'translateX(30px)'
+                }}
+              >
                 {currentSlideData.subtitle}
               </p>
             </div>
 
-            {/* Description */}
-            <p className="text-sm text-white/80 leading-relaxed mb-6 px-1">
+            {/* Description with fade animation */}
+            <p 
+              className="text-sm text-white/80 leading-relaxed mb-6 px-1 transform transition-all duration-1000"
+              key={`description-${currentSlide}`}
+              style={{ 
+                animation: 'fadeInUp 0.8s ease-out forwards',
+                animationDelay: '0.7s',
+                opacity: 0,
+                transform: 'translateY(20px)'
+              }}
+            >
               {currentSlideData.description}
             </p>
 
-            {/* Features */}
+            {/* Features with staggered animations */}
             <div className="space-y-2 mb-8">
               {currentSlideData.features.map((feature, index) => (
                 <div
-                  key={index}
-                  className="flex items-center justify-center space-x-2 bg-white/10 backdrop-blur-sm rounded-xl py-3 px-4 border border-white/20"
+                  key={`${currentSlide}-feature-${index}`}
+                  className="flex items-center justify-center space-x-2 bg-white/10 backdrop-blur-sm rounded-xl py-3 px-4 border border-white/20 transform transition-all duration-1000 hover:scale-105 hover:bg-white/20"
+                  style={{ 
+                    animation: 'scaleIn 0.6s ease-out forwards',
+                    animationDelay: `${0.9 + index * 0.1}s`,
+                    opacity: 0,
+                    transform: 'scale(0.9)'
+                  }}
                 >
-                  <Star className="w-4 h-4 text-yellow-400 flex-shrink-0" />
+                  <Star className="w-4 h-4 text-yellow-400 flex-shrink-0 animate-pulse" />
                   <span className="text-sm font-medium">{feature}</span>
                 </div>
               ))}
             </div>
 
-            {/* CTA Button */}
+            {/* CTA Button with enhanced animations */}
             <div className="mb-4">
               <Button
                 onClick={handleGetStarted}
                 size="lg"
-                className={`w-full py-4 text-base font-bold rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]`}
+                className={`w-full py-4 text-base font-bold rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] relative overflow-hidden`}
+                key={`cta-${currentSlide}`}
+                style={{ 
+                  animation: 'scaleIn 0.8s ease-out forwards, float 3s ease-in-out infinite',
+                  animationDelay: '1.2s',
+                  opacity: 0,
+                  transform: 'scale(0.9)'
+                }}
               >
-                Comenzar Ahora
+                <span className="relative z-10">
+                  Comenzar Ahora
+                </span>
+                {/* Animated background shine effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-pulse" 
+                     style={{ animationDuration: '2s', animationDelay: '2s' }} />
               </Button>
             </div>
           </div>
