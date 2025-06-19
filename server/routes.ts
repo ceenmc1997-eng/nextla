@@ -2293,68 +2293,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Rutas para historial de onboarding por IP
-  app.get("/api/onboarding/check", async (req, res) => {
-    try {
-      const clientIp = req.ip || req.connection.remoteAddress || req.socket.remoteAddress || 
-                      (req.connection as any)?.socket?.remoteAddress || '127.0.0.1';
-      
-      const history = await storage.checkOnboardingHistory(clientIp);
-      
-      if (!history) {
-        return res.json({ shouldShowOnboarding: true, isInGracePeriod: false });
-      }
 
-      const now = new Date();
-      const isInGracePeriod = history.graceEndTime && now < history.graceEndTime;
-      const shouldShowOnboarding = !history.hasCompleted && !isInGracePeriod;
-
-      res.json({
-        shouldShowOnboarding,
-        isInGracePeriod,
-        graceEndTime: history.graceEndTime,
-        hasCompleted: history.hasCompleted
-      });
-    } catch (error) {
-      console.error("Error checking onboarding history:", error);
-      res.status(500).json({ error: "Error interno del servidor" });
-    }
-  });
-
-  app.post("/api/onboarding/start-grace", async (req, res) => {
-    try {
-      const clientIp = req.ip || req.connection.remoteAddress || req.socket.remoteAddress || 
-                      (req.connection as any)?.socket?.remoteAddress || '127.0.0.1';
-      
-      // Calcular tiempo de gracia de 25 segundos
-      const graceEndTime = new Date(Date.now() + 25000);
-      
-      await storage.createOnboardingAccess(clientIp, graceEndTime);
-
-      res.json({ 
-        success: true, 
-        graceEndTime,
-        gracePeriodSeconds: 25
-      });
-    } catch (error) {
-      console.error("Error starting grace period:", error);
-      res.status(500).json({ error: "Error interno del servidor" });
-    }
-  });
-
-  app.post("/api/onboarding/complete", async (req, res) => {
-    try {
-      const clientIp = req.ip || req.connection.remoteAddress || req.socket.remoteAddress || 
-                      (req.connection as any)?.socket?.remoteAddress || '127.0.0.1';
-      
-      await storage.updateOnboardingCompletion(clientIp, true);
-
-      res.json({ success: true });
-    } catch (error) {
-      console.error("Error completing onboarding:", error);
-      res.status(500).json({ error: "Error interno del servidor" });
-    }
-  });
 
   return httpServer;
 }

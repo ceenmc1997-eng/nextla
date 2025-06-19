@@ -8,6 +8,12 @@ import { insertUserSchema, User as SelectUser, InsertUser } from "@shared/schema
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
+// Complete onboarding when user successfully logs in
+const completeOnboarding = () => {
+  localStorage.setItem('fitness_onboarding_completed', 'true');
+  localStorage.removeItem('fitness_onboarding_grace_end');
+};
+
 type AuthContextType = {
   user: SelectUser | null;
   isLoading: boolean;
@@ -96,6 +102,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       console.log("Setting user data in query cache:", user);
       queryClient.setQueryData(["/api/user"], user);
       queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      completeOnboarding(); // Mark onboarding as completed after successful login
     },
     onError: (error: Error) => {
       console.error("Login mutation error:", error);
@@ -114,6 +121,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: (user: SelectUser) => {
       queryClient.setQueryData(["/api/user"], user);
+      completeOnboarding(); // Mark onboarding as completed after successful registration
     },
     onError: (error: Error) => {
       toast({

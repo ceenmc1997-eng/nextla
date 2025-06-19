@@ -2788,37 +2788,7 @@ export class DatabaseStorage implements IStorage {
   async marcarNotificacionLeida(notificacionId: number): Promise<void> {}
   async deleteNotificacion(notificacionId: number): Promise<void> {}
 
-  // Historial de onboarding por IP
-  async checkOnboardingHistory(ipAddress: string): Promise<OnboardingHistory | null> {
-    const result = await db
-      .select()
-      .from(onboardingHistory)
-      .where(eq(onboardingHistory.ipAddress, ipAddress))
-      .orderBy(desc(onboardingHistory.accessTime))
-      .limit(1);
-    
-    return result[0] || null;
-  }
 
-  async createOnboardingAccess(ipAddress: string, graceEndTime: Date): Promise<OnboardingHistory> {
-    const [result] = await db
-      .insert(onboardingHistory)
-      .values({
-        ipAddress,
-        graceEndTime,
-        hasCompleted: false
-      })
-      .returning();
-    
-    return result;
-  }
-
-  async updateOnboardingCompletion(ipAddress: string, hasCompleted: boolean): Promise<void> {
-    await db
-      .update(onboardingHistory)
-      .set({ hasCompleted })
-      .where(eq(onboardingHistory.ipAddress, ipAddress));
-  }
 }
 
 // Create mixed storage - database for diets, memory for other features

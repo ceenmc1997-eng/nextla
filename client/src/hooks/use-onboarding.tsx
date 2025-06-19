@@ -1,106 +1,92 @@
 import { useState, useEffect } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-interface OnboardingState {
-  shouldShowOnboarding: boolean;
-  isInGracePeriod: boolean;
-  graceTimeLeft: number;
-}
-
-interface OnboardingResponse {
-  shouldShowOnboarding: boolean;
-  isInGracePeriod: boolean;
-  graceEndTime?: string;
-  hasCompleted: boolean;
-}
+const ONBOARDING_KEY = 'fitness_onboarding_completed';
+const GRACE_KEY = 'fitness_onboarding_grace_end';
 
 export function useOnboarding() {
+  const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
+  const [isInGracePeriod, setIsInGracePeriod] = useState(false);
   const [graceTimeLeft, setGraceTimeLeft] = useState(0);
-  const queryClient = useQueryClient();
 
-  // Consultar estado del onboarding
-  const { data: onboardingData, isLoading } = useQuery<OnboardingResponse>({
-    queryKey: ['/api/onboarding/check'],
-    refetchInterval: 1000, // Verificar cada segundo
-  });
-
-  // Iniciar período de gracia
-  const startGraceMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch('/api/onboarding/start-grace', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/onboarding/check'] });
-    }
-  });
-
-  // Completar onboarding
-  const completeMutation = useMutation({
-    mutationFn: async () => {
-      const response = await fetch('/api/onboarding/complete', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
-      });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/onboarding/check'] });
-    }
-  });
-
-  // Calcular tiempo restante del período de gracia
   useEffect(() => {
-    if (onboardingData?.isInGracePeriod && onboardingData.graceEndTime) {
-      const graceEnd = new Date(onboardingData.graceEndTime).getTime();
-      const now = Date.now();
-      const timeLeft = Math.max(0, Math.floor((graceEnd - now) / 1000));
-      setGraceTimeLeft(timeLeft);
+    // Verificar si el onboarding ya fue completado
+    const completed = localStorage.getItem(ONBOARDING_KEY) === 'true';
+    const graceEndStr = localStorage.getItem(GRACE_KEY);
+    
+    if (completed) {
+      setHasSeenOnboarding(true);
+      setIsInGracePeriod(false);
+      return;
+    }
 
-      if (timeLeft > 0) {
+    if (graceEndStr) {
+      const graceEnd = new Date(graceEndStr).getTime();
+      const now = Date.now();
+      
+      if (now < graceEnd) {
+        // Está en período de gracia
+        setIsInGracePeriod(true);
+        setHasSeenOnboarding(true);
+        
+        const timeLeft = Math.max(0, Math.floor((graceEnd - now) / 1000));
+        setGraceTimeLeft(timeLeft);
+
+        // Timer para actualizar el tiempo restante
         const timer = setInterval(() => {
           const newTimeLeft = Math.max(0, Math.floor((graceEnd - Date.now()) / 1000));
           setGraceTimeLeft(newTimeLeft);
           
           if (newTimeLeft === 0) {
+            setIsInGracePeriod(false);
+            setHasSeenOnboarding(false);
+            localStorage.removeItem(GRACE_KEY);
             clearInterval(timer);
-            queryClient.invalidateQueries({ queryKey: ['/api/onboarding/check'] });
           }
         }, 1000);
 
         return () => clearInterval(timer);
+      } else {
+        // El período de gracia expiró
+        localStorage.removeItem(GRACE_KEY);
+        setIsInGracePeriod(false);
+        setHasSeenOnboarding(false);
       }
     }
-  }, [onboardingData, queryClient]);
+  }, []);
 
   const markOnboardingComplete = () => {
-    startGraceMutation.mutate();
+    // Iniciar período de gracia de 25 segundos
+    const graceEnd = new Date(Date.now() + 25000);
+    localStorage.setItem(GRACE_KEY, graceEnd.toISOString());
+    setIsInGracePeriod(true);
+    setHasSeenOnboarding(true);
+    setGraceTimeLeft(25);
+  };
+
+  const completeOnboarding = () => {
+    // Marcar como completado permanentemente
+    localStorage.setItem(ONBOARDING_KEY, 'true');
+    localStorage.removeItem(GRACE_KEY);
+    setHasSeenOnboarding(true);
+    setIsInGracePeriod(false);
   };
 
   const resetOnboarding = () => {
-    queryClient.invalidateQueries({ queryKey: ['/api/onboarding/check'] });
+    // Limpiar todo el estado del onboarding
+    localStorage.removeItem(ONBOARDING_KEY);
+    localStorage.removeItem(GRACE_KEY);
+    setHasSeenOnboarding(false);
+    setIsInGracePeriod(false);
+    setGraceTimeLeft(0);
   };
 
-  if (isLoading) {
-    return {
-      hasSeenOnboarding: false,
-      shouldShowOnboarding: false,
-      isInGracePeriod: false,
-      graceTimeLeft: 0,
-      markOnboardingComplete,
-      resetOnboarding
-    };
-  }
-
   return {
-    hasSeenOnboarding: !onboardingData?.shouldShowOnboarding,
-    shouldShowOnboarding: onboardingData?.shouldShowOnboarding ?? true,
-    isInGracePeriod: onboardingData?.isInGracePeriod ?? false,
+    hasSeenOnboarding,
+    shouldShowOnboarding: !hasSeenOnboarding && !isInGracePeriod,
+    isInGracePeriod,
     graceTimeLeft,
     markOnboardingComplete,
+    completeOnboarding,
     resetOnboarding
   };
 }
