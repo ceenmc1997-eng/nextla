@@ -888,7 +888,7 @@ export function DayDetailModal({
                   <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-2">
                     <Dumbbell className="w-4 h-4 text-white" />
                   </div>
-                  <div className="text-2xl font-bold text-purple-600 mb-1">{exercisesForDay.length}</div>
+                  <div className="text-2xl font-bold text-purple-600 mb-1">{Array.isArray(exercisesForDay) ? exercisesForDay.length : 0}</div>
                   <div className="text-xs font-semibold text-purple-700 uppercase tracking-wide">Ejercicios</div>
                 </div>
                 <div className="text-center p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl border border-emerald-200">
@@ -896,7 +896,10 @@ export function DayDetailModal({
                     <Repeat className="w-4 h-4 text-white" />
                   </div>
                   <div className="text-2xl font-bold text-emerald-600 mb-1">
-                    {ejercicios.reduce((total: number, ex: any) => total + (parseInt(ex.series) || 0), 0)}
+                    {Array.isArray(ejercicios) ? ejercicios.reduce((total: number, ex: any) => {
+                      const series = ex?.series || ex?.serie;
+                      return total + (parseInt(String(series)) || 0);
+                    }, 0) : 0}
                   </div>
                   <div className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Series totales</div>
                 </div>
@@ -905,10 +908,17 @@ export function DayDetailModal({
                     <Flame className="w-4 h-4 text-white" />
                   </div>
                   <div className="text-2xl font-bold text-orange-600 mb-1">
-                    {ejercicios.reduce((total: number, ex: any) => {
-                      const reps = ex.repeticiones ? ex.repeticiones.split('-').map((r: string) => parseInt(r.trim())).reduce((a: number, b: number) => a + b, 0) : 0;
-                      return total + reps;
-                    }, 0)}
+                    {Array.isArray(ejercicios) ? ejercicios.reduce((total: number, ex: any) => {
+                      const repeticiones = ex?.repeticiones || ex?.repeticion;
+                      if (!repeticiones) return total;
+                      
+                      try {
+                        const reps = String(repeticiones).split('-').map((r: string) => parseInt(r.trim()) || 0).reduce((a: number, b: number) => a + b, 0);
+                        return total + reps;
+                      } catch {
+                        return total + (parseInt(String(repeticiones)) || 0);
+                      }
+                    }, 0) : 0}
                   </div>
                   <div className="text-xs font-semibold text-orange-700 uppercase tracking-wide">Repeticiones</div>
                 </div>
@@ -943,7 +953,7 @@ export function DayDetailModal({
                 <h3 className="text-xl font-bold text-gray-900">Ejercicios del día</h3>
               </div>
               
-              {exercisesForDay.map((ejercicio: any, index: number) => (
+              {Array.isArray(exercisesForDay) ? exercisesForDay.map((ejercicio: any, index: number) => (
                 <div key={index} className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 group hover:shadow-xl transition-all duration-300">
                   {/* Exercise Header */}
                   <div className="flex items-start justify-between mb-4">
@@ -957,11 +967,14 @@ export function DayDetailModal({
                           <h4 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
                             {ejercicio.ejercicio?.nombre || ejercicio.nombre || 'Ejercicio sin nombre'}
                           </h4>
-                          {(ejercicio.ejercicio?.categoria || ejercicio.categoria) && (
-                            <Badge variant="secondary" className="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-0.5">
-                              {(ejercicio.ejercicio?.categoria || ejercicio.categoria).toUpperCase()}
-                            </Badge>
-                          )}
+                          {(() => {
+                            const categoria = ejercicio.ejercicio?.categoria || ejercicio.categoria;
+                            return categoria ? (
+                              <Badge variant="secondary" className="bg-purple-100 text-purple-800 text-xs font-bold px-2 py-0.5">
+                                {String(categoria).toUpperCase()}
+                              </Badge>
+                            ) : null;
+                          })()}
                         </div>
                         
                         {(ejercicio.ejercicio?.descripcion || ejercicio.descripcion) && (
@@ -1100,26 +1113,34 @@ export function DayDetailModal({
                   </div>
 
                   {/* Step-by-step Instructions */}
-                  {(ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones) && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-4">
-                      <div className="flex items-start gap-3">
-                        <BookOpen className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <h5 className="text-sm font-bold text-blue-800 mb-3">Instrucciones paso a paso</h5>
-                          <div className="text-sm text-blue-700 leading-relaxed space-y-2">
-                            {(ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones).split(/\s+\d+\.\s+/).filter(Boolean).map((step: string, index: number) => (
-                              <div key={index} className="flex items-start gap-2">
-                                <span className="text-xs font-bold text-blue-600 bg-blue-100 rounded-full w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5">
-                                  {index + 1}
-                                </span>
-                                <span className="text-sm">{step.trim()}</span>
-                              </div>
-                            ))}
+                  {(() => {
+                    const instrucciones = ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones;
+                    if (!instrucciones || typeof instrucciones !== 'string') return null;
+                    
+                    const steps = instrucciones.split(/\s*\d+\.\s+/).filter(Boolean);
+                    if (steps.length === 0) return null;
+                    
+                    return (
+                      <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-4">
+                        <div className="flex items-start gap-3">
+                          <BookOpen className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <h5 className="text-sm font-bold text-blue-800 mb-3">Instrucciones paso a paso</h5>
+                            <div className="text-sm text-blue-700 leading-relaxed space-y-2">
+                              {steps.map((step: string, index: number) => (
+                                <div key={index} className="flex items-start gap-2">
+                                  <span className="text-xs font-bold text-blue-600 bg-blue-100 rounded-full w-5 h-5 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                    {index + 1}
+                                  </span>
+                                  <span className="text-sm">{step.trim()}</span>
+                                </div>
+                              ))}
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
 
                   {/* Exercise Notes */}
                   {ejercicio.notas && (
@@ -1136,7 +1157,11 @@ export function DayDetailModal({
 
 
                 </div>
-              ))}
+              )) : (
+                <div className="text-center py-8">
+                  <div className="text-gray-500">No hay ejercicios disponibles para este día</div>
+                </div>
+              )}
 
 
             </div>
