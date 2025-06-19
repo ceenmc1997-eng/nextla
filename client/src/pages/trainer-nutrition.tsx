@@ -1566,16 +1566,9 @@ function ProfessionalAssignmentModal({
         )}
       </div>
 
-      {/* Contenido principal con scroll mejorado */}
-      <div className="flex-1 min-h-0 relative overflow-hidden">
-        <div 
-          className="absolute inset-0 overflow-y-auto"
-          style={{
-            WebkitOverflowScrolling: 'touch',
-            overscrollBehavior: 'contain',
-            touchAction: 'pan-y'
-          }}
-        >
+      {/* Contenido principal sin scroll anidado */}
+      <div className="flex-1 relative">
+        <div>
           <div className="p-2">
             {activeTab === 'assign' ? (
               usuariosDisponibles.length > 0 ? (
@@ -4495,11 +4488,8 @@ export default function TrainerNutrition() {
                     </div>
                   </div>
 
-                  {/* Lista de dietas compacta con scroll */}
-                  <div className="space-y-3 max-h-[70vh] overflow-y-auto" style={{
-                    WebkitOverflowScrolling: 'touch',
-                    overscrollBehavior: 'contain'
-                  }}>
+                  {/* Lista de dietas con scroll natural */}
+                  <div className="space-y-3">
                     {dietas.map((dieta: any) => {
                       const comidas = Array.isArray(dieta.comidas) ? dieta.comidas                      : 
                                      typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
@@ -5001,13 +4991,9 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Contenido con diseño móvil moderno y scroll habilitado */}
-              <div className="flex-1 overflow-y-auto bg-white min-h-0 relative" style={{ 
-                WebkitOverflowScrolling: 'touch',
-                overscrollBehavior: 'contain',
-                touchAction: 'pan-y'
-              }}>
-                <div className="p-4 pb-24 min-h-full">
+              {/* Contenido con diseño móvil moderno sin scroll anidado */}
+              <div className="flex-1 bg-white relative">
+                <div className="p-4 pb-24">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)}>
                       {/* Step 1: Información básica con diseño móvil moderno */}
