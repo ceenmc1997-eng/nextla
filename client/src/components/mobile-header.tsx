@@ -50,17 +50,7 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
           </div>
         </div>
 
-        <div className="flex items-center space-x-3">
-          <Button 
-            variant="ghost" 
-            className="relative h-10 w-10 rounded-full bg-red-50 hover:bg-red-100 transition-colors"
-            onClick={handleLogout}
-            title="Cerrar sesión"
-            disabled={logoutMutation.isPending}
-          >
-            <Power className="w-5 h-5 text-red-600" />
-          </Button>
-        </div>
+        {/* Removed logout button - now in bottom navigation */}
       </div>
     </header>
   );
