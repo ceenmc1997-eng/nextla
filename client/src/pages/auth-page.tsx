@@ -28,13 +28,25 @@ export default function AuthPage() {
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
+  // Redirigir usuarios autenticados
+  useEffect(() => {
+    if (user) {
+      if (user.rol === "entrenador") {
+        setLocation("/trainer/dashboard");
+      } else {
+        setLocation("/client/dashboard");
+      }
+      return;
+    }
+  }, [user, setLocation]);
+
   // Verificar si ha visto el onboarding
   useEffect(() => {
-    if (!hasSeenOnboarding) {
+    if (!user && !hasSeenOnboarding) {
       setLocation("/onboarding");
       return;
     }
-  }, [hasSeenOnboarding, setLocation]);
+  }, [user, hasSeenOnboarding, setLocation]);
 
   // Configurar timeout de 15 segundos para regresar al onboarding
   useEffect(() => {

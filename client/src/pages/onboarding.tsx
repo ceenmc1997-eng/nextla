@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target, Star, Users, Trophy, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { useOnboarding } from "@/hooks/use-onboarding";
+import { useAuth } from "@/hooks/use-auth";
 import imagePath from "@assets/Imagen de WhatsApp 2025-06-19 a las 16.18.09_f3a57df6_1750371490621.jpg";
 
 const slides = [
@@ -43,6 +44,19 @@ export default function OnboardingPage() {
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [, setLocation] = useLocation();
   const { markOnboardingComplete } = useOnboarding();
+  const { user } = useAuth();
+
+  // Redirigir usuarios autenticados
+  useEffect(() => {
+    if (user) {
+      if (user.rol === "entrenador") {
+        setLocation("/trainer/dashboard");
+      } else {
+        setLocation("/client/dashboard");
+      }
+      return;
+    }
+  }, [user, setLocation]);
   
   // Touch handling for mobile swipe gestures
   const [touchStart, setTouchStart] = useState(0);
