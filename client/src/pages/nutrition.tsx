@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { format } from "date-fns";
+import { format, addDays, startOfWeek, getDay } from "date-fns";
 import { es } from "date-fns/locale";
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { 
   Apple, 
   Target, 
@@ -22,7 +23,12 @@ import {
   Award,
   ChevronRight,
   AlertCircle,
-  Heart
+  Heart,
+  X,
+  Play,
+  Dumbbell,
+  Eye,
+  Info
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -68,12 +74,42 @@ interface DietaCompletada {
   notas?: string;
 }
 
+interface Ejercicio {
+  id: number;
+  nombre: string;
+  descripcion?: string;
+  instrucciones?: string;
+  categoria?: string;
+  grupoMuscular?: string;
+  multimedia?: string;
+  equipoNecesario?: string;
+  nivelDificultad?: string;
+  tipoEjercicio?: string;
+  creadoPor?: number;
+}
+
+interface DayDetails {
+  date: Date;
+  dayNumber: number;
+  dayName: string;
+  comidas: Comida[];
+  ejercicios: Ejercicio[];
+  totalCalorias: number;
+  totalProteinas: number;
+  totalCarbohidratos: number;
+  totalGrasas: number;
+  isWeekend: boolean;
+}
+
 export default function NutritionPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   const [currentPath] = useLocation();
+  const [selectedDayDetails, setSelectedDayDetails] = useState<DayDetails | null>(null);
+  const [showDayModal, setShowDayModal] = useState(false);
+  const [previewExercise, setPreviewExercise] = useState<Ejercicio | null>(null);
 
   if (!user) {
     setLocation("/auth");
@@ -91,6 +127,17 @@ export default function NutritionPage() {
       return response.json();
     },
     refetchInterval: 10000
+  });
+
+  const { data: rutinas = [] } = useQuery({
+    queryKey: ["/api/rutinas/usuario", user.id],
+    queryFn: async () => {
+      const response = await fetch("/api/rutinas/usuario", {
+        credentials: "include"
+      });
+      if (!response.ok) return [];
+      return response.json();
+    }
   });
 
   const { data: dietasCompletadas = [] } = useQuery({
@@ -143,6 +190,103 @@ export default function NutritionPage() {
       dietaAsignadaId: dietaAsignada.id,
       notas: `Plan ${dietaAsignada.dieta.nombre} completado exitosamente`
     });
+  };
+
+  // Función para generar calendario del día seleccionado
+  const getDayDetails = (dietaAsignada: DietaAsignada, dayNumber: number): DayDetails | null => {
+    if (!dietaAsignada.fechaInicio) return null;
+    
+    const startDate = new Date(dietaAsignada.fechaInicio);
+    const selectedDate = addDays(startDate, dayNumber - 1);
+    
+    // Obtener día de la semana (1 = Lunes, 7 = Domingo)
+    const dayOfWeek = getDay(selectedDate) === 0 ? 7 : getDay(selectedDate);
+    
+    // Filtrar comidas del día
+    const comidasDelDia = (dietaAsignada.dieta.comidas || []).filter((comida: Comida) => {
+      const comidaDia = parseInt(comida.dia || '1');
+      return comidaDia === dayOfWeek;
+    });
+
+    // Obtener ejercicios del día si hay rutina activa
+    let ejerciciosDelDia: Ejercicio[] = [];
+    const rutinaActiva = rutinas.find((r: any) => r.rutina_asignada?.activa);
+    if (rutinaActiva && rutinaActiva.ejercicios) {
+      ejerciciosDelDia = rutinaActiva.ejercicios.filter((ej: any) => {
+        return ej.dia === dayOfWeek;
+      });
+    }
+
+    // Calcular totales nutricionales
+    const totalCalorias = comidasDelDia.reduce((sum: number, comida: Comida) => sum + comida.calorias, 0);
+    const totalProteinas = comidasDelDia.reduce((sum: number, comida: Comida) => sum + comida.proteinas, 0);
+    const totalCarbohidratos = comidasDelDia.reduce((sum: number, comida: Comida) => sum + comida.carbohidratos, 0);
+    const totalGrasas = comidasDelDia.reduce((sum: number, comida: Comida) => sum + comida.grasas, 0);
+
+    const dayNames = ['', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    
+    return {
+      date: selectedDate,
+      dayNumber,
+      dayName: dayNames[dayOfWeek],
+      comidas: comidasDelDia,
+      ejercicios: ejerciciosDelDia,
+      totalCalorias,
+      totalProteinas,
+      totalCarbohidratos,
+      totalGrasas,
+      isWeekend: dayOfWeek >= 6
+    };
+  };
+
+  // Función para generar días del calendario
+  const generateCalendarDays = (dietaAsignada: DietaAsignada) => {
+    if (!dietaAsignada.fechaInicio || !dietaAsignada.fechaFin) return [];
+    
+    const startDate = new Date(dietaAsignada.fechaInicio);
+    const endDate = new Date(dietaAsignada.fechaFin);
+    const today = new Date();
+    
+    const totalDays = Math.ceil((endDate.getTime() - startDate.getTime()) / (1000 * 3600 * 24)) + 1;
+    const days = [];
+    
+    for (let i = 1; i <= totalDays; i++) {
+      const currentDate = addDays(startDate, i - 1);
+      const dayOfWeek = getDay(currentDate) === 0 ? 7 : getDay(currentDate);
+      
+      // Verificar si hay comidas o ejercicios para este día
+      const hasDiet = (dietaAsignada.dieta.comidas || []).some((comida: Comida) => {
+        const comidaDia = parseInt(comida.dia || '1');
+        return comidaDia === dayOfWeek;
+      });
+      
+      const rutinaActiva = rutinas.find((r: any) => r.rutina_asignada?.activa);
+      const hasWorkout = rutinaActiva && rutinaActiva.ejercicios?.some((ej: any) => ej.dia === dayOfWeek);
+      
+      const isPast = currentDate < today;
+      const isToday = currentDate.toDateString() === today.toDateString();
+      
+      days.push({
+        dayNumber: i,
+        date: currentDate,
+        dayOfWeek,
+        hasDiet,
+        hasWorkout,
+        isPast,
+        isToday,
+        isClickable: hasDiet || hasWorkout
+      });
+    }
+    
+    return days;
+  };
+
+  const handleDayClick = (dietaAsignada: DietaAsignada, dayNumber: number) => {
+    const dayDetails = getDayDetails(dietaAsignada, dayNumber);
+    if (dayDetails && (dayDetails.comidas.length > 0 || dayDetails.ejercicios.length > 0)) {
+      setSelectedDayDetails(dayDetails);
+      setShowDayModal(true);
+    }
   };
 
   // Calcular estadísticas nutricionales
@@ -230,20 +374,20 @@ export default function NutritionPage() {
         </div>
 
         {/* Contenido principal */}
-        <Tabs defaultValue="activas" className="space-y-6">
+        <Tabs defaultValue="calendario" className="space-y-6">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="activas" className="flex items-center gap-2">
-              <Apple className="w-4 h-4" />
-              Planes Activos
+            <TabsTrigger value="calendario" className="flex items-center gap-2">
+              <Calendar className="w-4 h-4" />
+              Calendario
             </TabsTrigger>
             <TabsTrigger value="historial" className="flex items-center gap-2">
-              <Calendar className="w-4 h-4" />
+              <Award className="w-4 h-4" />
               Historial
             </TabsTrigger>
           </TabsList>
 
-          {/* Planes activos */}
-          <TabsContent value="activas">
+          {/* Calendario de dietas */}
+          <TabsContent value="calendario">
             {dietas.filter((d: DietaAsignada) => d.activa).length === 0 ? (
               <Card className="p-8 text-center">
                 <div className="w-16 h-16 bg-gradient-to-br from-green-100 to-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -266,24 +410,17 @@ export default function NutritionPage() {
                 {dietas
                   .filter((dietaAsignada: DietaAsignada) => dietaAsignada.activa)
                   .map((dietaAsignada: DietaAsignada) => {
+                    const calendarDays = generateCalendarDays(dietaAsignada);
                     const comidas = dietaAsignada.dieta.comidas || [];
-                    const totalCalorias = comidas.reduce((sum: number, comida: Comida) => sum + comida.calorias, 0);
-                    const totalProteinas = comidas.reduce((sum: number, comida: Comida) => sum + comida.proteinas, 0);
-                    const totalCarbohidratos = comidas.reduce((sum: number, comida: Comida) => sum + comida.carbohidratos, 0);
-                    const totalGrasas = comidas.reduce((sum: number, comida: Comida) => sum + comida.grasas, 0);
-
+                    
                     // Calcular días restantes
                     let diasRestantes = 0;
                     if (dietaAsignada.fechaFin) {
                       const today = new Date();
                       const fechaFin = new Date(dietaAsignada.fechaFin);
                       const diff = fechaFin.getTime() - today.getTime();
-                      diasRestantes = Math.ceil(diff / (1000 * 3600 * 24));
+                      diasRestantes = Math.max(0, Math.ceil(diff / (1000 * 3600 * 24)));
                     }
-
-                    const progress = dietaAsignada.dieta.objetivoCaloriasdiarias > 0 
-                      ? Math.min((totalCalorias / dietaAsignada.dieta.objetivoCaloriasdiarias) * 100, 100)
-                      : 0;
 
                     return (
                       <Card key={dietaAsignada.id} className="overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300">
@@ -302,7 +439,7 @@ export default function NutritionPage() {
                                 </span>
                                 <span className="flex items-center gap-1">
                                   <Utensils className="w-4 h-4" />
-                                  {comidas.length} comidas
+                                  {comidas.length} comidas base
                                 </span>
                               </div>
                             </div>
@@ -321,103 +458,75 @@ export default function NutritionPage() {
                         </div>
 
                         <CardContent className="p-6">
-                          {/* Resumen nutricional */}
-                          <div className="grid grid-cols-4 gap-4 mb-6">
-                            <div className="text-center bg-blue-50 rounded-lg p-3 border border-blue-200">
-                              <div className="text-lg font-bold text-blue-700">{totalCalorias}</div>
-                              <div className="text-xs text-blue-600">Calorías totales</div>
+                          {/* Leyenda del calendario */}
+                          <div className="flex items-center justify-center gap-6 mb-4 p-3 bg-slate-50 rounded-lg">
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                              <span className="text-xs text-slate-600">Dieta</span>
                             </div>
-                            <div className="text-center bg-green-50 rounded-lg p-3 border border-green-200">
-                              <div className="text-lg font-bold text-green-700">{totalProteinas}g</div>
-                              <div className="text-xs text-green-600">Proteínas</div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                              <span className="text-xs text-slate-600">Ejercicios</span>
                             </div>
-                            <div className="text-center bg-orange-50 rounded-lg p-3 border border-orange-200">
-                              <div className="text-lg font-bold text-orange-700">{totalCarbohidratos}g</div>
-                              <div className="text-xs text-orange-600">Carbohidratos</div>
-                            </div>
-                            <div className="text-center bg-purple-50 rounded-lg p-3 border border-purple-200">
-                              <div className="text-lg font-bold text-purple-700">{totalGrasas}g</div>
-                              <div className="text-xs text-purple-600">Grasas</div>
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+                              <span className="text-xs text-slate-600">Combinado</span>
                             </div>
                           </div>
 
-                          {/* Progreso hacia objetivo calórico */}
-                          <div className="mb-6">
-                            <div className="flex justify-between items-center mb-2">
-                              <span className="text-sm font-medium text-slate-700">Progreso calórico</span>
-                              <span className="text-sm font-bold text-slate-900">{progress.toFixed(0)}%</span>
-                            </div>
-                            <Progress value={progress} className="h-2" />
-                            <div className="flex justify-between text-xs text-slate-500 mt-1">
-                              <span>{totalCalorias} cal</span>
-                              <span>Objetivo: {dietaAsignada.dieta.objetivoCaloriasdiarias} cal</span>
-                            </div>
-                          </div>
-
-                          {/* Lista de comidas */}
-                          <div className="space-y-3 mb-6">
-                            <h4 className="font-semibold text-slate-900 flex items-center gap-2">
-                              <Utensils className="w-4 h-4 text-green-600" />
-                              Plan de Comidas
-                            </h4>
-                            {comidas.map((comida: Comida, index: number) => (
-                              <div key={index} className="bg-slate-50 rounded-lg p-4 border border-slate-200">
-                                <div className="flex items-center justify-between mb-2">
-                                  <div className="flex items-center gap-2">
-                                    <h5 className="font-medium text-slate-900">{comida.nombre}</h5>
-                                    {comida.horario && (
-                                      <Badge variant="outline" className="text-xs">
-                                        <Clock className="w-3 h-3 mr-1" />
-                                        {comida.horario}
-                                      </Badge>
-                                    )}
-                                  </div>
-                                  <span className="text-sm font-bold text-slate-700">{comida.calorias} cal</span>
-                                </div>
-                                {comida.descripcion && (
-                                  <p className="text-sm text-slate-600 mb-2">{comida.descripcion}</p>
-                                )}
-                                <div className="flex gap-4 text-xs text-slate-500">
-                                  <span>{comida.proteinas}g proteínas</span>
-                                  <span>{comida.carbohidratos}g carbohidratos</span>
-                                  <span>{comida.grasas}g grasas</span>
-                                </div>
+                          {/* Calendario de días */}
+                          <div className="grid grid-cols-7 gap-2 mb-4">
+                            {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((day) => (
+                              <div key={day} className="text-center text-xs font-semibold text-slate-600 p-2">
+                                {day}
                               </div>
                             ))}
+                            
+                            {calendarDays.map((day: any) => {
+                              const hasContent = day.hasDiet || day.hasWorkout;
+                              const dayBgColor = day.hasDiet && day.hasWorkout 
+                                ? 'bg-purple-500' 
+                                : day.hasDiet 
+                                  ? 'bg-green-500' 
+                                  : day.hasWorkout 
+                                    ? 'bg-blue-500' 
+                                    : 'bg-slate-200';
+                              
+                              const dayTextColor = hasContent ? 'text-white' : 'text-slate-600';
+                              
+                              return (
+                                <button
+                                  key={day.dayNumber}
+                                  onClick={() => hasContent ? handleDayClick(dietaAsignada, day.dayNumber) : null}
+                                  disabled={!hasContent}
+                                  className={`
+                                    aspect-square p-2 rounded-lg text-sm font-medium transition-all duration-200
+                                    ${dayBgColor} ${dayTextColor}
+                                    ${hasContent 
+                                      ? 'hover:scale-105 hover:shadow-md cursor-pointer' 
+                                      : 'cursor-not-allowed opacity-50'
+                                    }
+                                    ${day.isToday ? 'ring-2 ring-yellow-400' : ''}
+                                    ${day.isPast && hasContent ? 'opacity-75' : ''}
+                                  `}
+                                >
+                                  <div className="text-center">
+                                    <div className="font-bold">{day.dayNumber}</div>
+                                    {hasContent && (
+                                      <div className="text-xs mt-1">
+                                        {day.hasDiet && day.hasWorkout ? '●●' : '●'}
+                                      </div>
+                                    )}
+                                  </div>
+                                </button>
+                              );
+                            })}
                           </div>
 
-                          {/* Notas adicionales del entrenador */}
-                          {dietaAsignada.dieta.notasAdicionales && (
-                            <div className="bg-blue-50 rounded-lg p-4 border border-blue-200 mb-6">
-                              <div className="flex items-start gap-2">
-                                <AlertCircle className="w-4 h-4 text-blue-600 mt-0.5" />
-                                <div>
-                                  <div className="text-sm font-medium text-blue-800 mb-1">Notas del entrenador:</div>
-                                  <div className="text-sm text-blue-700">{dietaAsignada.dieta.notasAdicionales}</div>
-                                </div>
-                              </div>
-                            </div>
-                          )}
-
-                          {/* Botón para completar */}
-                          <div className="flex justify-end">
-                            <Button 
-                              onClick={() => marcarDietaCompletada(dietaAsignada)}
-                              disabled={completarDietaMutation.isPending}
-                              className="bg-gradient-to-r from-green-600 to-emerald-600 text-white"
-                            >
-                              {completarDietaMutation.isPending ? (
-                                <>
-                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                                  Completando...
-                                </>
-                              ) : (
-                                <>
-                                  <CheckCircle className="w-4 h-4 mr-2" />
-                                  Marcar como Completado
-                                </>
-                              )}
-                            </Button>
+                          {/* Información adicional */}
+                          <div className="text-center text-sm text-slate-600 bg-blue-50 rounded-lg p-3">
+                            <Info className="w-4 h-4 inline mr-1" />
+                            Toca cualquier día marcado para ver los detalles de tu dieta y ejercicios
                           </div>
                         </CardContent>
                       </Card>
