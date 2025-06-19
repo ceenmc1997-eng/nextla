@@ -1768,7 +1768,7 @@ export class MemStorage implements IStorage {
 
 // DatabaseStorage implementation for persistent data
 export class DatabaseStorage implements IStorage {
-  sessionStore: any;
+  sessionStore: session.SessionStore;
 
   constructor() {
     this.sessionStore = new MemoryStore({
@@ -2788,6 +2788,42 @@ export class DatabaseStorage implements IStorage {
   async marcarNotificacionLeida(notificacionId: number): Promise<void> {}
   async deleteNotificacion(notificacionId: number): Promise<void> {}
 
+  // Autenticación de usuarios
+  async authenticateUser(email: string, password: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+    
+    if (!user) {
+      return null;
+    }
+
+    // Verificar password (asumiendo que está hasheado)
+    if (user.password !== password) {
+      return null;
+    }
+
+    return user;
+  }
+
+  // Crear nuevo usuario
+  async createUser(userData: InsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .returning();
+    return user;
+  }
+
+  // Obtener usuario por email
+  async getUserByEmail(email: string): Promise<User | null> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+    return user || null;
+  }
 
 }
 

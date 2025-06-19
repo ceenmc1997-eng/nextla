@@ -1199,52 +1199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Routine functionality removed - nutrition-only focus
 
-  // Authentication route modification to track session and active days
-  app.post("/api/auth/login", async (req: any, res) => {
-    const { email, password } = req.body;
-
-    try {
-      const user = await storage.authenticateUser(email, password);
-      if (!user) {
-        return res.status(401).json({ message: "Credenciales inválidas" });
-      }
-
-      req.login(user, async (err: any) => {
-        if (err) {
-          console.error("Login error:", err);
-          return res.status(500).json({ message: "Error al iniciar sesión" });
-        }
-
-        // Crear notificación de login
-        await storage.createNotificacion({
-          usuarioId: user.id,
-          tipo: "login",
-          titulo: "¡Bienvenido de vuelta!",
-          mensaje: "Has iniciado sesión exitosamente en tu cuenta",
-          leida: false
-        });
-
-        // Registrar sesión de usuario
-        await storage.registrarSesionUsuario(user.id);
-
-        // Programar marcar día activo después de 1 minuto
-        setTimeout(async () => {
-          try {
-            await storage.marcarDiaActivo(user.id);
-            console.log(`Día marcado como activo para usuario ${user.id}`);
-          } catch (error) {
-            console.error(`Error marcando día activo para usuario ${user.id}:`, error);
-          }
-        }, 60000); // 60 segundos
-
-        console.log(`Authentication successful for user: ${email}`);
-        res.json({ id: user.id, email: user.email, nombre: user.nombre, rol: user.rol, planMembresia: user.planMembresia, registroCompleto: user.registroCompleto });
-      });
-    } catch (error) {
-      console.error("Authentication error:", error);
-      res.status(500).json({ message: "Error al autenticar usuario" });
-    }
-  });
+  // Authentication routes are handled in auth.ts
 
   const httpServer = createServer(app);
 
