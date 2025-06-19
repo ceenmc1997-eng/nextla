@@ -159,8 +159,13 @@ export default function TrainerUsersPage() {
       const hoy = new Date();
       hoy.setHours(0, 0, 0, 0); // Normalizar hora para comparación exacta
       
-      // Corregir cálculo de días restantes - eliminar el +1 extra que causaba el error
-      const diasRestantes = Math.max(0, Math.ceil((fechaFinAsignacion.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
+      // Normalizar fecha de fin también para comparación precisa
+      const fechaFin = new Date(fechaFinAsignacion);
+      fechaFin.setHours(0, 0, 0, 0);
+      
+      // Calcular diferencia en días - corregir el cálculo para que coincida con la duración real
+      const diferenciaMilisegundos = fechaFin.getTime() - hoy.getTime();
+      const diasRestantes = Math.max(0, Math.floor(diferenciaMilisegundos / (1000 * 60 * 60 * 24)));
       
       return diasRestantes;
     };
