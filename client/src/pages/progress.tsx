@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -165,18 +164,18 @@ export default function Progress() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
-      
+
       // Close modal and reset state immediately
       setDialogOpen(false);
       setEditingProgreso(null);
       form.reset();
-      
+
       // Verificar si el registro está incompleto y mostrar notificación apropiada
       const formData = form.getValues();
       const isIncomplete = !formData.porcentajeGrasa && !formData.masaMuscular && 
                           (!formData.medidas || Object.values(formData.medidas).every(v => !v)) && 
                           !formData.notas;
-      
+
       if (isIncomplete) {
         toast({ 
           title: "✅ Progreso registrado", 
@@ -232,12 +231,12 @@ export default function Progress() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
-      
+
       // Close modal and reset state immediately
       setDialogOpen(false);
       setEditingProgreso(null);
       form.reset();
-      
+
       // Show success message
       toast({ 
         title: "¡Progreso actualizado!", 
@@ -299,9 +298,9 @@ export default function Progress() {
     console.log("- masa_muscular:", record.masa_muscular);
     console.log("- notas:", record.notas);
     console.log("- medidas:", record.medidas);
-    
+
     setEditingProgreso(record);
-    
+
     // Preparar datos para el formulario con conversión segura
     const formData = {
       peso: record.peso ? String(record.peso) : "",
@@ -316,17 +315,17 @@ export default function Progress() {
         muslo: record.medidas?.muslo ? String(record.medidas.muslo) : ""
       }
     };
-    
+
     console.log("Datos preparados para formulario:", formData);
-    
+
     // Abrir modal primero
     setDialogOpen(true);
-    
+
     // Usar setTimeout para asegurar que el formulario se ha renderizado
     setTimeout(() => {
       console.log("Aplicando valores al formulario...");
       form.reset(formData);
-      
+
       // Verificar que los valores se aplicaron
       const currentValues = form.getValues();
       console.log("Valores actuales del formulario después del reset:", currentValues);
@@ -351,11 +350,11 @@ export default function Progress() {
   const puedeAgregarNuevoRegistro = () => {
     const ultimoRegistro = getRegistroMasReciente();
     if (!ultimoRegistro) return true; // Si no hay registros, puede agregar
-    
+
     const fechaUltimoRegistro = new Date(ultimoRegistro.fecha);
     const fechaActual = new Date();
     const diasTranscurridos = Math.floor((fechaActual.getTime() - fechaUltimoRegistro.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return diasTranscurridos >= 15;
   };
 
@@ -372,11 +371,11 @@ export default function Progress() {
   const getDiasRestantesParaNuevoRegistro = () => {
     const ultimoRegistro = getRegistroMasReciente();
     if (!ultimoRegistro) return 0;
-    
+
     const fechaUltimoRegistro = new Date(ultimoRegistro.fecha);
     const fechaActual = new Date();
     const diasTranscurridos = Math.floor((fechaActual.getTime() - fechaUltimoRegistro.getTime()) / (1000 * 60 * 60 * 24));
-    
+
     return Math.max(0, 15 - diasTranscurridos);
   };
 
@@ -419,7 +418,7 @@ export default function Progress() {
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-500/20 to-cyan-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '4s' }}></div>
-        
+
         {/* Partículas flotantes */}
         <div className="absolute top-20 left-20 w-2 h-2 bg-white/30 rounded-full animate-bounce"></div>
         <div className="absolute top-40 right-32 w-1 h-1 bg-purple-400/50 rounded-full animate-pulse"></div>
@@ -435,7 +434,7 @@ export default function Progress() {
         {/* Efectos de fondo del header */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-black/20"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/10 via-transparent to-transparent"></div>
-        
+
         {/* Elementos decorativos animados */}
         <div className="absolute top-4 right-8 w-16 h-16 bg-white/10 rounded-full blur-xl animate-pulse"></div>
         <div className="absolute bottom-4 left-8 w-12 h-12 bg-cyan-400/20 rounded-full blur-lg animate-pulse" style={{ animationDelay: '1s' }}></div>
@@ -452,7 +451,7 @@ export default function Progress() {
                 {/* Anillo de brillo */}
                 <div className="absolute -inset-2 bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-pink-500/20 rounded-2xl blur-md animate-pulse"></div>
               </div>
-              
+
               <div>
                 <h1 className="text-3xl font-black tracking-tight mb-2 bg-gradient-to-r from-white via-cyan-100 to-white bg-clip-text text-transparent drop-shadow-2xl">
                   MI PROGRESO VIP
@@ -462,7 +461,7 @@ export default function Progress() {
                 </p>
               </div>
             </div>
-            
+
             {/* Barra de progreso VIP */}
             <div className="flex items-center gap-3 mb-4">
               <div className="flex-1 h-2 bg-white/20 rounded-full overflow-hidden backdrop-blur-sm">
@@ -473,7 +472,7 @@ export default function Progress() {
               </span>
             </div>
           </div>
-          
+
           <Dialog open={dialogOpen} onOpenChange={(open) => {
             setDialogOpen(open);
             if (!open) {
@@ -513,7 +512,7 @@ export default function Progress() {
                     });
                     return;
                   }
-                  
+
                   // Asegurar que el formulario esté limpio para nuevo registro
                   setEditingProgreso(null);
                   form.reset({
@@ -674,7 +673,7 @@ export default function Progress() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={form.control}
                           name="masaMuscular"
@@ -704,7 +703,7 @@ export default function Progress() {
                         <span className="font-semibold text-purple-900">Medidas Corporales</span>
                         <Badge variant="outline" className="text-xs">Opcional</Badge>
                       </div>
-                      
+
                       <div className="grid grid-cols-2 gap-3">
                         <FormField
                           control={form.control}
@@ -724,7 +723,7 @@ export default function Progress() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={form.control}
                           name="medidas.pecho"
@@ -743,7 +742,7 @@ export default function Progress() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={form.control}
                           name="medidas.cintura"
@@ -762,7 +761,7 @@ export default function Progress() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={form.control}
                           name="medidas.cadera"
@@ -781,7 +780,7 @@ export default function Progress() {
                             </FormItem>
                           )}
                         />
-                        
+
                         <FormField
                           control={form.control}
                           name="medidas.muslo"
@@ -845,7 +844,7 @@ export default function Progress() {
           <div className="absolute inset-0 bg-gradient-to-br from-purple-50/50 via-transparent to-cyan-50/50"></div>
           <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-200/20 to-transparent rounded-full blur-2xl"></div>
           <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-cyan-200/20 to-transparent rounded-full blur-xl"></div>
-          
+
           <div className="relative z-10 flex items-center gap-4 mb-8">
             <div className="relative">
               <div className="w-14 h-14 bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-2xl transform hover:scale-110 transition-all duration-300 border border-white/30">
@@ -1008,7 +1007,7 @@ export default function Progress() {
           if (!puedeAgregarNuevoRegistro() && progreso.length > 0) {
             const diasRestantes = getDiasRestantesParaNuevoRegistro();
             const ultimoRegistro = getRegistroMasReciente();
-            
+
             return (
               <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mb-6">
                 <div className="flex items-start gap-3">
@@ -1039,14 +1038,14 @@ export default function Progress() {
               </div>
             );
           }
-          
+
           // Banner para registros incompletos (solo si puede agregar nuevo registro)
           const incompleteRecords = progreso.filter(registro => 
             !registro.porcentajeGrasa && !registro.masaMuscular && 
             (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
             !registro.notas
           );
-          
+
           if (incompleteRecords.length > 0 && puedeAgregarNuevoRegistro()) {
             return (
               <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4 mb-6">
@@ -1086,7 +1085,7 @@ export default function Progress() {
           {/* Efectos de fondo */}
           <div className="absolute inset-0 bg-gradient-to-br from-slate-50/50 via-transparent to-purple-50/30"></div>
           <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-purple-200/10 to-transparent rounded-full blur-3xl"></div>
-          
+
           <Tabs defaultValue="historial" className="relative z-10 h-full">
             <div className="border-b border-gradient-to-r from-purple-200/30 via-slate-200/30 to-cyan-200/30 px-8 py-6 bg-gradient-to-r from-slate-50/50 via-white/80 to-purple-50/50 backdrop-blur-sm">
               <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-slate-100/80 via-white/90 to-purple-100/80 p-2 rounded-2xl shadow-inner border border-white/50 backdrop-blur-sm">
@@ -1294,17 +1293,28 @@ export default function Progress() {
             {/* Historial detallado - Optimizado para móvil */}
             <TabsContent value="historial" className="p-0 m-0">
               {progreso.length > 0 ? (
-                <div className="h-[500px] overflow-y-auto px-6 py-4 space-y-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                
+                {/* Contenido scrolleable mejorado */}
+                <div className="h-[520px] overflow-y-auto px-4 py-4 space-y-3 scrollbar-thin scrollbar-thumb-purple-300 scrollbar-track-purple-100">
                   {progreso
                     .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
                     .map((registro, index) => (
-                      <div key={index} className="bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
-                        {/* Header del registro con gradiente */}
-                        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-3">
-                          <div className="flex items-center justify-between">
+                      <div key={index} className="bg-gradient-to-br from-white via-white to-purple-50/30 rounded-2xl border-2 border-purple-200/50 shadow-lg hover:shadow-purple-500/20 transition-all duration-300 overflow-hidden hover:scale-[1.02] hover:-translate-y-1">
+                        {/* Header del registro con gradiente VIP mejorado */}
+                        <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white px-4 py-4 relative overflow-hidden">
+                          {/* Efectos de fondo del header */}
+                          <div className="absolute inset-0 bg-gradient-to-r from-black/10 via-transparent to-white/10"></div>
+                          <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full blur-2xl animate-pulse"></div>
+                          <div className="absolute bottom-0 left-0 w-16 h-16 bg-white/5 rounded-full blur-xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+
+                          <div className="relative z-10 flex items-center justify-between">
                             <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-                                <span className="text-sm font-bold">{index + 1}</span>
+                              <div className="relative">
+                                <div className="w-10 h-10 bg-gradient-to-br from-white/20 via-white/10 to-transparent backdrop-blur-sm rounded-xl flex items-center justify-center shadow-xl border border-white/30">
+                                  <span className="text-sm font-black tracking-wide">{index + 1}</span>
+                                </div>
+                                {/* Anillo de brillo */}
+                                <div className="absolute -inset-1 bg-gradient-to-r from-cyan-400/30 via-purple-400/30 to-pink-400/30 rounded-xl blur-sm animate-pulse"></div>
                               </div>
                               <div>
                                 {(() => {
@@ -1314,76 +1324,76 @@ export default function Progress() {
                                                       !registro.notas;
                                   if (isIncomplete) {
                                     return (
-                                      <div className="mb-1">
-                                        <span className="inline-block bg-yellow-400/90 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full tracking-wider">
-                                          INCOMPLETO
+                                      <div className="mb-2">
+                                        <span className="inline-block bg-gradient-to-r from-amber-400 to-orange-500 text-white text-xs font-black px-3 py-1 rounded-full tracking-wider shadow-lg border border-white/30 backdrop-blur-sm">
+                                          ⚠️ INCOMPLETO
                                         </span>
                                       </div>
                                     );
                                   }
                                   return (
-                                    <div className="mb-1">
-                                      <span className="inline-block bg-green-400/90 text-green-900 text-xs font-bold px-2 py-0.5 rounded-full tracking-wider">
-                                        COMPLETO
+                                    <div className="mb-2">
+                                      <span className="inline-block bg-gradient-to-r from-emerald-400 to-green-500 text-white text-xs font-black px-3 py-1 rounded-full tracking-wider shadow-lg border border-white/30 backdrop-blur-sm">
+                                        ✅ COMPLETO
                                       </span>
                                     </div>
                                   );
                                 })()}
-                                <div className="text-lg font-bold">{registro.peso}kg</div>
-                                <div className="text-blue-100 text-xs">Peso corporal</div>
+                                <div className="text-xl font-black tracking-tight drop-shadow-lg">{registro.peso}kg</div>
+                                <div className="text-cyan-100 text-xs font-medium tracking-wide">💎 Peso corporal VIP</div>
                               </div>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-3">
                               <div className="text-right mr-2">
-                                <div className="text-sm font-medium">
+                                <div className="text-sm font-bold tracking-wide drop-shadow-lg">
                                   {format(new Date(registro.fecha), 'dd/MM/yyyy', { locale: es })}
                                 </div>
-                                <div className="text-blue-100 text-xs">
+                                <div className="text-cyan-100 text-xs font-medium capitalize tracking-wider">
                                   {format(new Date(registro.fecha), 'EEEE', { locale: es })}
                                 </div>
                               </div>
-                              <div className="flex gap-1">
+                              <div className="flex gap-2">
                                 {puedeEditarRegistro(registro) ? (
                                   <Button
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => handleEdit(registro)}
-                                    className="h-8 w-8 p-0 bg-white/10 hover:bg-white/20 text-white"
+                                    className="h-9 w-9 p-0 bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow-lg hover:scale-110 transition-all duration-200 rounded-xl"
                                     title="Editar registro más reciente"
                                   >
-                                    <Edit className="w-3 h-3" />
+                                    <Edit className="w-4 h-4" />
                                   </Button>
                                 ) : (
                                   <Button
                                     size="sm"
                                     variant="ghost"
                                     disabled
-                                    className="h-8 w-8 p-0 bg-white/5 text-white/40 cursor-not-allowed"
+                                    className="h-9 w-9 p-0 bg-white/10 text-white/50 cursor-not-allowed border border-white/20 backdrop-blur-sm rounded-xl"
                                     title="Solo puedes editar el registro más reciente"
                                   >
-                                    <Edit className="w-3 h-3" />
+                                    <Edit className="w-4 h-4" />
                                   </Button>
                                 )}
-                                
+
                                 {puedeEliminarRegistro(registro) ? (
                                   <Button
                                     size="sm"
                                     variant="ghost"
                                     onClick={() => handleDelete(registro.id)}
-                                    className="h-8 w-8 p-0 bg-white/10 hover:bg-red-400/20 text-white hover:text-red-100"
+                                    className="h-9 w-9 p-0 bg-white/20 hover:bg-red-400/30 text-white hover:text-red-100 border border-white/30 backdrop-blur-sm shadow-lg hover:scale-110 transition-all duration-200 rounded-xl"
                                     title="Eliminar registro más reciente"
                                   >
-                                    <Trash2 className="w-3 h-3" />
+                                    <Trash2 className="w-4 h-4" />
                                   </Button>
                                 ) : (
                                   <Button
                                     size="sm"
                                     variant="ghost"
                                     disabled
-                                    className="h-8 w-8 p-0 bg-white/5 text-white/40 cursor-not-allowed"
+                                    className="h-9 w-9 p-0 bg-white/10 text-white/50 cursor-not-allowed border border-white/20 backdrop-blur-sm rounded-xl"
                                     title="Solo puedes eliminar el registro más reciente"
                                   >
-                                    <Trash2 className="w-3 h-3" />
+                                    <Trash2 className="w-4 h-4" />
                                   </Button>
                                 )}
                               </div>
@@ -1391,61 +1401,79 @@ export default function Progress() {
                           </div>
                         </div>
 
-                        {/* Contenido del registro */}
-                        <div className="p-4 space-y-4">
-                          {/* Composición corporal */}
+                        {/* Contenido del registro VIP mejorado */}
+                        <div className="p-5 space-y-4 bg-gradient-to-br from-white via-slate-50/50 to-purple-50/30">
+                          {/* Composición corporal VIP */}
                           {(registro.porcentajeGrasa || registro.masa_muscular) && (
-                            <div className="grid grid-cols-2 gap-3">
+                            <div className="grid grid-cols-2 gap-4">
                               {registro.porcentajeGrasa && (
-                                <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-lg p-3 border border-orange-200">
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                                    <span className="text-xs font-medium text-orange-700">% Grasa</span>
+                                <div className="relative bg-gradient-to-br from-orange-100 via-red-50 to-orange-100 rounded-2xl p-4 border-2 border-orange-300/50 shadow-lg hover:shadow-orange-500/30 transition-all duration-300 overflow-hidden">
+                                  <div className="absolute top-0 right-0 w-12 h-12 bg-orange-400/20 rounded-full blur-xl animate-pulse"></div>
+                                  <div className="relative z-10">
+                                    <div className="flex items-center gap-2 mb-2">
+                                      <div className="w-3 h-3 bg-gradient-to-r from-orange-500 to-red-500 rounded-full shadow-lg animate-pulse"></div>
+                                      <span className="text-xs font-bold text-orange-700 tracking-wide uppercase">% Grasa</span>
+                                    </div>
+                                    <div className="text-2xl font-black text-orange-900 tracking-tight">{registro.porcentajeGrasa}%</div>
                                   </div>
-                                  <div className="text-lg font-bold text-orange-900">{registro.porcentajeGrasa}%</div>
                                 </div>
                               )}
                               {registro.masa_muscular && (
-                                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
-                                  <div className="flex items-center gap-2 mb-1">
-                                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                    <span className="text-xs font-medium text-green-700">Masa Muscular</span>
+                                <div className="relative bg-gradient-to-br from-emerald-100 via-green-50 to-emerald-100 rounded-2xl p-4 border-2 border-emerald-300/50 shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 overflow-hidden">
+                                  <div className="absolute top-0 right-0 w-12 h-12 bg-emerald-400/20 rounded-full blur-xl animate-pulse"></div>
+                                  <div className="relative z-10">
+                                    <div className="flex items-center gap-2 mb-2">
+                                      <div className="w-3 h-3 bg-gradient-to-r from-emerald-500 to-green-500 rounded-full shadow-lg animate-pulse"></div>
+                                      <span className="text-xs font-bold text-emerald-700 tracking-wide uppercase">Masa Muscular</span>
+                                    </div>
+                                    <div className="text-2xl font-black text-emerald-900 tracking-tight">{registro.masa_muscular}kg</div>
                                   </div>
-                                  <div className="text-lg font-bold text-green-900">{registro.masa_muscular}kg</div>
                                 </div>
                               )}
                             </div>
                           )}
 
-                          {/* Medidas corporales */}
+                          {/* Medidas corporales VIP */}
                           {registro.medidas && Object.values(registro.medidas).some(v => v !== null) && (
-                            <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                              <div className="flex items-center gap-2 mb-3">
-                                <Ruler className="w-4 h-4 text-purple-600" />
-                                <span className="text-sm font-medium text-purple-700">Medidas corporales</span>
-                              </div>
-                              <div className="grid grid-cols-3 gap-2">
-                                {Object.entries(registro.medidas).map(([medida, valor]) => {
-                                  if (valor === null) return null;
-                                  return (
-                                    <div key={medida} className="bg-white rounded p-2 text-center border border-purple-100">
-                                      <div className="text-xs text-purple-600 capitalize mb-1">{medida}</div>
-                                      <div className="text-sm font-bold text-purple-900">{valor}cm</div>
-                                    </div>
-                                  );
-                                })}
+                            <div className="relative bg-gradient-to-br from-purple-100 via-indigo-50 to-purple-100 rounded-2xl p-4 border-2 border-purple-300/50 shadow-lg hover:shadow-purple-500/30 transition-all duration-300 overflow-hidden">
+                              <div className="absolute top-0 right-0 w-16 h-16 bg-purple-400/20 rounded-full blur-xl animate-pulse"></div>
+                              <div className="relative z-10">
+                                <div className="flex items-center gap-3 mb-4">
+                                  <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
+                                    <Ruler className="w-4 h-4 text-white" />
+                                  </div>
+                                  <span className="text-sm font-black text-purple-900 tracking-wide uppercase">Medidas Corporales VIP</span>
+                                </div>
+                                <div className="grid grid-cols-3 gap-3">
+                                  {Object.entries(registro.medidas).map(([medida, valor]) => {
+                                    if (valor === null) return null;
+                                    return (
+                                      <div key={medida} className="bg-white/80 backdrop-blur-sm rounded-xl p-3 text-center border border-purple-200/50 shadow-md hover:shadow-lg transition-all duration-200 hover:scale-105">
+                                        <div className="text-xs text-purple-600 capitalize mb-2 font-bold tracking-wide">{medida}</div>
+                                        <div className="text-lg font-black text-purple-900 tracking-tight">{valor}cm</div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
                               </div>
                             </div>
                           )}
 
-                          {/* Notas */}
+                          {/* Notas VIP */}
                           {registro.notas && (
-                            <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                              <div className="flex items-center gap-2 mb-2">
-                                <Edit className="w-4 h-4 text-blue-600" />
-                                <span className="text-sm font-medium text-blue-700">Notas</span>
+                            <div className="relative bg-gradient-to-br from-blue-100 via-cyan-50 to-blue-100 rounded-2xl p-4 border-2 border-blue-300/50 shadow-lg hover:shadow-blue-500/30 transition-all duration-300 overflow-hidden">
+                              <div className="absolute top-0 right-0 w-16 h-16 bg-blue-400/20 rounded-full blur-xl animate-pulse"></div>
+                              <div className="relative z-10">
+                                <div className="flex items-center gap-3 mb-3">
+                                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
+                                    <Edit className="w-4 h-4 text-white" />
+                                  </div>
+                                  <span className="text-sm font-black text-blue-900 tracking-wide uppercase">Notas VIP</span>
+                                </div>
+                                <div className="bg-white/80 backdrop-blur-sm rounded-xl p-4 border border-blue-200/50 shadow-inner">
+                                  <p className="text-sm text-blue-800 leading-relaxed font-medium">{registro.notas}</p>
+                                </div>
                               </div>
-                              <p className="text-sm text-blue-800 leading-relaxed">{registro.notas}</p>
                             </div>
                           )}
                         </div>
