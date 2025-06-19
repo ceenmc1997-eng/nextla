@@ -140,17 +140,19 @@ export default function UserAssignments() {
     return null;
   }
 
-  // Queries para obtener datos del usuario
+  // Queries para obtener datos del usuario con actualización automática
   const { data: rutinas = [] } = useQuery({
     queryKey: ["/api/rutinas/usuario", user.id],
     enabled: !!user.id,
-    refetchInterval: 5000
+    refetchInterval: 30000, // Actualizar cada 30 segundos
+    staleTime: 10000 // Considerar datos obsoletos después de 10 segundos
   });
 
   const { data: dietas = [] } = useQuery({
     queryKey: ["/api/dietas/usuario", user.id],
     enabled: !!user.id,
-    refetchInterval: 5000
+    refetchInterval: 30000, // Actualizar cada 30 segundos
+    staleTime: 10000 // Considerar datos obsoletos después de 10 segundos
   });
 
   // Función para formatear objetivos eliminando guiones bajos
@@ -798,34 +800,44 @@ export default function UserAssignments() {
                   );
                 }
 
-                // Calcular días transcurridos y restantes usando zona horaria de Guadalajara
+                // Calcular días transcurridos y restantes con lógica simplificada y precisa
                 const calculateProgress = (fechaInicio: string, fechaFin: string) => {
                   try {
-                    // Parsear fechas de forma más robusta
+                    // Parsear fechas de forma robusta
                     const inicioStr = fechaInicio.includes('T') ? fechaInicio.split('T')[0] : fechaInicio;
                     const finStr = fechaFin.includes('T') ? fechaFin.split('T')[0] : fechaFin;
                     
-                    const inicio = new Date(inicioStr + 'T00:00:00');
-                    const fin = new Date(finStr + 'T23:59:59');
+                    const inicio = new Date(inicioStr);
+                    const fin = new Date(finStr);
                     
-                    // Fecha actual en Guadalajara (GMT-6)
-                    const ahora = new Date();
-                    const offsetGuadalajara = -6 * 60; // GMT-6 en minutos
-                    const offsetLocal = ahora.getTimezoneOffset();
-                    const ajusteGuadalajara = (offsetLocal - offsetGuadalajara) * 60 * 1000;
-                    const guadalajaraHoy = new Date(ahora.getTime() + ajusteGuadalajara);
-                    const hoyNormalizado = new Date(guadalajaraHoy.getFullYear(), guadalajaraHoy.getMonth(), guadalajaraHoy.getDate());
-
+                    // Fecha actual normalizada
+                    const hoy = new Date();
+                    hoy.setHours(0, 0, 0, 0);
+                    
+                    // Calcular días totales de la asignación
                     const totalDias = Math.ceil((fin.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)) + 1;
-                    const diasTranscurridos = Math.max(0, Math.ceil((hoyNormalizado.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)));
-                    const diasRestantes = Math.max(0, Math.ceil((fin.getTime() - hoyNormalizado.getTime()) / (1000 * 60 * 60 * 24)));
-                    const progreso = totalDias > 0 ? Math.min(100, Math.round((diasTranscurridos / totalDias) * 100)) : 0;
+                    
+                    // Calcular días restantes desde hoy hasta el final
+                    const diasRestantes = Math.max(0, Math.ceil((fin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
+                    
+                    // Calcular días hechos - solo contar días desde el inicio hasta hoy (máximo hoy)
+                    let diasHechos = 0;
+                    if (hoy >= inicio) {
+                      diasHechos = Math.min(
+                        totalDias, 
+                        Math.ceil((hoy.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)) + 1
+                      );
+                    }
+                    
+                    // Calcular progreso basado en días transcurridos del total
+                    const progreso = totalDias > 0 ? Math.min(100, Math.round((diasHechos / totalDias) * 100)) : 0;
 
-                    console.log('Cálculo de progreso:', {
-                      inicioStr, finStr, totalDias, diasTranscurridos, diasRestantes, progreso
+                    console.log('Cálculo de progreso actualizado:', {
+                      inicioStr, finStr, totalDias, diasHechos, diasRestantes, progreso,
+                      fechaHoy: hoy.toISOString().split('T')[0]
                     });
 
-                    return { totalDias, diasTranscurridos, diasRestantes, progreso };
+                    return { totalDias, diasTranscurridos: diasHechos, diasRestantes, progreso };
                   } catch (error) {
                     console.error('Error calculando progreso:', error);
                     return { totalDias: 0, diasTranscurridos: 0, diasRestantes: 0, progreso: 0 };
