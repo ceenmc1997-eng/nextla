@@ -9,17 +9,6 @@ import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
 import { z } from "zod";
-import { db } from "./db";
-import { eq, desc, and, gte, lte, inArray, isNull, or } from "drizzle-orm";
-
-// Health check endpoint
-app.get("/api/health", (req, res) => {
-  res.json({ 
-    status: "ok", 
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
-  });
-});
 
 // Función para verificar y desactivar asignaciones expiradas
 async function checkExpiredAssignments() {
@@ -233,14 +222,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = parseInt(req.params.userId);
       console.log(`Trainer ${req.user.id} requesting user by ID:`, userId);
-
+      
       if (!userId || isNaN(userId)) {
         return res.status(400).json({ message: "ID de usuario inválido" });
       }
 
       const usuario = await storage.getUserById(userId);
       console.log("Usuario encontrado:", usuario);
-
+      
       if (!usuario) {
         return res.status(404).json({ message: "Usuario no encontrado" });
       }
@@ -292,23 +281,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`=== GET /api/dietas/usuario/${req.params.userId} ===`);
       console.log("Request user:", req.user);
       console.log("Request params:", req.params);
-
+      
       const userId = parseInt(req.params.userId);
       if (isNaN(userId)) {
         console.log("Invalid userId:", req.params.userId);
         return res.status(400).json({ message: "ID de usuario inválido" });
       }
-
+      
       if (req.user.id !== userId && req.user.rol !== "entrenador") {
         console.log(`Access denied: user ${req.user.id} (${req.user.rol}) trying to access data for user ${userId}`);
         return res.status(403).json({ message: "Acceso denegado" });
       }
-
+      
       console.log(`Obteniendo dietas asignadas para usuario ${userId}`);
       const dietasAsignadas = await storage.getDietasAsignadasUsuario(userId);
       console.log(`Encontradas ${Array.isArray(dietasAsignadas) ? dietasAsignadas.length : 0} dietas asignadas para usuario ${userId}`);
       console.log("Dietas asignadas data:", dietasAsignadas);
-
+      
       res.json(Array.isArray(dietasAsignadas) ? dietasAsignadas : []);
     } catch (error) {
       console.error("Error al obtener dietas del usuario:", error);
@@ -431,7 +420,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/dietas/asignar", requireTrainer, async (req, res) => {
     try {
       const { usuarioIds, dietaId, fechaInicio, fechaFin } = req.body;
-
+      
       // Sistema automático de asignación de fechas
 
       // Soporte para ambos formatos: múltiples usuarios y usuario único
@@ -452,7 +441,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const now = new Date();
       const guadalajaraOffset = -6; // GMT-6 para Guadalajara
       const guadalajaraTime = new Date(now.getTime() + (guadalajaraOffset * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000));
-
+      
       const startDate = fechaInicio ? new Date(fechaInicio) : new Date(guadalajaraTime.getFullYear(), guadalajaraTime.getMonth(), guadalajaraTime.getDate());
       const endDate = fechaFin ? new Date(fechaFin) : (() => {
         const calculatedEnd = new Date(startDate);
@@ -460,7 +449,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         calculatedEnd.setDate(startDate.getDate() + (dieta.duracionDias || 15) - 1);
         return calculatedEnd;
       })();
-
+      
       console.log('🔍 Fechas procesadas por backend:', { 
         startDate: startDate.toISOString(), 
         endDate: endDate.toISOString() 
@@ -580,7 +569,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-
+  
 
   // Eliminar una asignacion de dieta
   app.delete("/api/dietas/asignar", requireAuth, async (req, res) => {
@@ -1057,13 +1046,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/usuarios", requireTrainer, async (req, res) => {
     try {
       const usuarios = await storage.getUsuarios();
-
+      
       // Enriquecer con información de última conexión
       const usuariosConConexion = usuarios.map(usuario => ({
         ...usuario,
         ultimaConexion: userStatus.get(usuario.id)?.lastSeen || usuario.createdAt
       }));
-
+      
       res.json(usuariosConConexion);
     } catch (error) {
       res.status(500).json({ message: "Error al obtener usuarios" });
@@ -1396,7 +1385,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!req.user) {
         return res.status(401).json({ message: "Usuario no autenticado" });
       }
-
+      
       await storage.marcarDiaActivo(req.user.id);
       res.json({ success: true });
     } catch (error) {
@@ -1563,7 +1552,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Eliminar una dieta asignada
   app.delete("/api/dietas/asignacion/:asignacionId", requireAuth, async (req, res) => {
-    Adding health check endpoint and keeping rest of the routes and functionalities intact.```text
     try {
       const { asignacionId } = req.params;
 
@@ -1799,29 +1787,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Verificar si cambió la duración para actualizar fechas automáticamente
       if (rutinaActual.duracionDias !== updateData.duracionDias) {
         console.log(`🔄 Duración cambió de ${rutinaActual.duracionDias} a ${updateData.duracionDias} días`);
-
+        
         // Obtener todas las asignaciones activas de esta rutina
         const asignacionesActivas = await storage.getRutinasAsignaciones();
         const asignacionesRutina = asignacionesActivas.filter(
           (asignacion: any) => asignacion.rutinaId === rutinaId && asignacion.activa === true
         );
-
+        
         console.log(`📋 Actualizando ${asignacionesRutina.length} asignaciones activas`);
-
+        
         // Actualizar cada asignación con la nueva duración
         for (const asignacion of asignacionesRutina) {
           const fechaInicio = new Date(asignacion.fechaInicio);
           const fechaFin = new Date(fechaInicio);
           fechaFin.setDate(fechaInicio.getDate() + updateData.duracionDias - 1);
-
+          
           console.log(`📅 Asignación ${asignacion.id}: ${fechaInicio.toISOString().split('T')[0]} → ${fechaFin.toISOString().split('T')[0]}`);
-
+          
           await storage.actualizarFechasAsignacionRutina(asignacion.id, {
             fechaInicio: fechaInicio,
             fechaFin: fechaFin
           });
         }
-
+        
         console.log("✅ Todas las fechas de asignación actualizadas");
       }
 
@@ -1930,8 +1918,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // === RUTAS PARA ASIGNACIÓN DE RUTINAS ===
-
   // Asignar rutina a usuario
   app.post("/api/rutinas/asignar", requireTrainer, async (req, res) => {
     try {
@@ -1952,7 +1938,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const now = new Date();
       const guadalajaraOffset = -6; // GMT-6 para Guadalajara
       const guadalajaraTime = new Date(now.getTime() + (guadalajaraOffset * 60 * 60 * 1000) + (now.getTimezoneOffset() * 60 * 1000));
-
+      
       const startDate = fechaInicio ? new Date(fechaInicio) : new Date(guadalajaraTime.getFullYear(), guadalajaraTime.getMonth(), guadalajaraTime.getDate());
       const endDate = fechaFin ? new Date(fechaFin) : (() => {
         const calculatedEndDate = new Date(startDate);
@@ -2060,11 +2046,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (req.user.id !== userId && req.user.rol !== "entrenador") {
         return res.status(403).json({ message: "Acceso denegado" });
       }
-
+      
       console.log(`Obteniendo rutinas para usuario ${userId}`);
       const rutinas = await storage.getRutinasUsuario(userId);
       console.log(`Encontradas ${Array.isArray(rutinas) ? rutinas.length : 0} rutinas para usuario ${userId}`);
-
+      
       res.json(Array.isArray(rutinas) ? rutinas : []);
     } catch (error) {
       console.error("Error al obtener rutinas del usuario:", error);
@@ -2166,35 +2152,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Obtener la dieta original para comparar duración
       const dietaOriginal = await storage.getDieta(parseInt(dietaId));
-
+      
       const updatedDieta = await storage.actualizarDieta(parseInt(dietaId), updateData);
 
       // Si cambió la duración, actualizar fechas de asignaciones activas
       if (dietaOriginal && updateData.duracionDias && dietaOriginal.duracionDias !== updateData.duracionDias) {
         console.log(`🔄 Duración cambió de ${dietaOriginal.duracionDias} a ${updateData.duracionDias} días`);
-
+        
         // Obtener todas las asignaciones activas de esta dieta
         const asignaciones = await storage.getDietasAsignaciones();
         const asignacionesActivas = asignaciones.filter((a: any) => 
           a.dietaId === parseInt(dietaId) && a.activa
         );
-
+        
         console.log(`📋 Actualizando ${asignacionesActivas.length} asignaciones activas`);
-
+        
         // Actualizar cada asignación con la nueva duración
         for (const asignacion of asignacionesActivas) {
           const fechaInicio = new Date(asignacion.fechaInicio);
           const fechaFin = new Date(fechaInicio);
           fechaFin.setDate(fechaInicio.getDate() + updateData.duracionDias - 1);
-
+          
           console.log(`📅 Asignación ${asignacion.id}: ${fechaInicio.toISOString().split('T')[0]} → ${fechaFin.toISOString().split('T')[0]}`);
-
+          
           await storage.actualizarFechasAsignacionDieta(asignacion.id, {
             fechaInicio: fechaInicio,
             fechaFin: fechaFin
           });
         }
-
+        
         console.log("✅ Todas las fechas de asignación actualizadas");
       }
 
