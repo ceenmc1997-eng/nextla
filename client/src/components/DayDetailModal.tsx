@@ -899,14 +899,8 @@ export function DayDetailModal({
                 <h3 className="text-xl font-bold text-gray-900">Ejercicios del día</h3>
               </div>
               
-              {exercisesForDay.map((ejercicio: any, index: number) => {
-                console.log('DEBUG - Ejercicio data:', ejercicio);
-                return (
+              {exercisesForDay.map((ejercicio: any, index: number) => (
                 <div key={index} className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 group hover:shadow-xl transition-all duration-300">
-                  {/* DEBUG INFO */}
-                  <div className="bg-red-100 p-2 mb-4 text-xs">
-                    <strong>DEBUG:</strong> nombre={ejercicio.nombre}, descripcion={ejercicio.descripcion}, video_url={ejercicio.video_url}, imagen_url={ejercicio.imagen_url}
-                  </div>
                   
                   {/* Exercise Header */}
                   <div className="flex items-start justify-between mb-4">
@@ -1068,6 +1062,7 @@ export function DayDetailModal({
                   </div>
                 </div>
               ))}
+            </div>
 
               {/* Workout Completion Section */}
               <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 mt-6">
