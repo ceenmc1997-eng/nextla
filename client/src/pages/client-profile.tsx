@@ -307,27 +307,49 @@ export default function ClientProfilePage() {
               </div>
 
               {/* Información médica - Lesiones y Limitaciones */}
-              {cliente.lesiones && cliente.lesiones.trim() && (
-                <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
-                      <AlertCircle className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-amber-800 mb-2 flex items-center gap-2">
-                        <ShieldAlert className="w-4 h-4" />
-                        Lesiones y Limitaciones Médicas
-                      </h4>
-                      <p className="text-amber-700 text-sm leading-relaxed">
-                        {cliente.lesiones}
-                      </p>
-                      <div className="mt-2 text-xs text-amber-600 bg-amber-100 px-3 py-2 rounded-lg">
-                        <strong>Importante:</strong> Considerar estas limitaciones al diseñar rutinas y ejercicios.
+              <div className="mt-6">
+                {cliente.lesiones && cliente.lesiones.trim() ? (
+                  <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 bg-amber-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                        <AlertCircle className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-amber-800 mb-2 flex items-center gap-2">
+                          <ShieldAlert className="w-4 h-4" />
+                          Lesiones y Limitaciones Médicas
+                        </h4>
+                        <p className="text-amber-700 text-sm leading-relaxed">
+                          {cliente.lesiones}
+                        </p>
+                        <div className="mt-2 text-xs text-amber-600 bg-amber-100 px-3 py-2 rounded-lg">
+                          <strong>Importante:</strong> Considerar estas limitaciones al diseñar rutinas y ejercicios.
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="p-4 bg-green-50 border border-green-200 rounded-xl">
+                    <div className="flex items-start gap-3">
+                      <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0 mt-1">
+                        <CheckCircle className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-green-800 mb-2 flex items-center gap-2">
+                          <ShieldAlert className="w-4 h-4" />
+                          Estado Médico
+                        </h4>
+                        <p className="text-green-700 text-sm leading-relaxed">
+                          El cliente no ha registrado lesiones o limitaciones médicas específicas.
+                        </p>
+                        <div className="mt-2 text-xs text-green-600 bg-green-100 px-3 py-2 rounded-lg">
+                          <strong>Nota:</strong> Siempre consultar sobre el estado físico antes de iniciar rutinas intensas.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
 
             </CardContent>
           </Card>
