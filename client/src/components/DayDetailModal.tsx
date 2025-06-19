@@ -649,7 +649,8 @@ export function DayDetailModal({
               <TabsContent value="routine" className="m-0 h-full">
                 <div className="h-full overflow-y-auto pb-16" style={{ 
                   WebkitOverflowScrolling: 'touch',
-                  overscrollBehavior: 'contain'
+                  overscrollBehavior: 'contain',
+                  maxHeight: 'calc(100vh - 180px)'
                 }}>
                   {renderRoutineTab()}
                 </div>
