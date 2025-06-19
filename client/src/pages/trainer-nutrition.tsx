@@ -4202,16 +4202,7 @@ export default function TrainerNutrition() {
                     )}
                   </div>
 
-                  {/* Información adicional */}
-                  {usuario.lesiones && (
-                    <div className="p-3 bg-gradient-to-r from-orange-50 to-red-50 rounded-xl border border-orange-200">
-                      <div className="flex items-center gap-2 mb-1">
-                        <AlertCircle className="h-4 w-4 text-orange-600" />
-                        <span className="text-xs font-medium text-orange-700">Lesiones reportadas</span>
-                      </div>
-                      <p className="text-xs text-orange-600 line-clamp-2">{usuario.lesiones}</p>
-                    </div>
-                  )}
+
 
                   {/* Información de asignación y botón de reasignación */}
                   {showAssigned && usuario.asignacion && (
