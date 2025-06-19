@@ -528,21 +528,6 @@ export function DayDetailModal({
                         </div>
                       </div>
 
-                      {/* Preparation Instructions */}
-                      {comida.instrucciones && (
-                        <div className="mb-4">
-                          <div className="flex items-center gap-2 mb-3">
-                            <ChefHat className="w-4 h-4 text-purple-600" />
-                            <h4 className="font-semibold text-gray-900 text-sm">Instrucciones de preparación</h4>
-                          </div>
-                          <div className="bg-purple-50 rounded-xl p-3">
-                            <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">
-                              {comida.instrucciones}
-                            </p>
-                          </div>
-                        </div>
-                      )}
-
                       {/* Enhanced Ingredients Section */}
                       {((comida.ingredientes && Array.isArray(comida.ingredientes) && comida.ingredientes.length > 0) || 
                         (comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0) || 
@@ -572,6 +557,21 @@ export function DayDetailModal({
                             ) : (
                               <p className="text-emerald-800 text-sm leading-relaxed">{comida.ingredientes}</p>
                             )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Preparation Instructions */}
+                      {comida.instrucciones && (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <ChefHat className="w-4 h-4 text-purple-600" />
+                            <h4 className="font-semibold text-gray-900 text-sm">Instrucciones de preparación</h4>
+                          </div>
+                          <div className="bg-purple-50 rounded-xl p-3">
+                            <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">
+                              {comida.instrucciones}
+                            </p>
                           </div>
                         </div>
                       )}
