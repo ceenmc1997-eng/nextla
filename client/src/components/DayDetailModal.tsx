@@ -872,13 +872,13 @@ export function DayDetailModal({
 
           {/* Routine Content */}
           <div className="bg-gray-50 px-4 py-6">
-            {/* Enhanced Summary Stats with Progress */}
+            {/* Enhanced Summary Stats with Real-Time Progress */}
             <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 mb-6">
               <div className="text-center mb-4">
                 <h3 className="text-lg font-bold text-gray-900 mb-2">Resumen del entrenamiento</h3>
                 <div className="flex items-center justify-center gap-2 text-sm text-gray-600">
                   <Clock className="w-4 h-4" />
-                  <span>Estimado: 45-60 minutos</span>
+                  <span>Estimado: {exercisesForDay.length * 8}-{exercisesForDay.length * 12} minutos</span>
                 </div>
               </div>
               
@@ -888,7 +888,9 @@ export function DayDetailModal({
                     <Dumbbell className="w-4 h-4 text-white" />
                   </div>
                   <div className="text-2xl font-bold text-purple-600 mb-1">{exercisesForDay.length}</div>
-                  <div className="text-xs font-semibold text-purple-700 uppercase tracking-wide">Ejercicios</div>
+                  <div className="text-xs font-semibold text-purple-700 uppercase tracking-wide">
+                    {exercisesForDay.length === 1 ? 'Ejercicio' : 'Ejercicios'}
+                  </div>
                 </div>
                 <div className="text-center p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl border border-emerald-200">
                   <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-2">
@@ -897,7 +899,7 @@ export function DayDetailModal({
                   <div className="text-2xl font-bold text-emerald-600 mb-1">
                     {exercisesForDay.reduce((total: number, ex: any) => total + (parseInt(ex.series) || 0), 0)}
                   </div>
-                  <div className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Series totales</div>
+                  <div className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Series Totales</div>
                 </div>
                 <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl border border-orange-200">
                   <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-2">
@@ -954,8 +956,8 @@ export function DayDetailModal({
                             {ejercicio.ejercicio?.nombre || ejercicio.nombre || 'Ejercicio sin nombre'}
                           </h4>
                           {(ejercicio.ejercicio?.categoria || ejercicio.categoria) && (
-                            <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs">
-                              {ejercicio.ejercicio?.categoria || ejercicio.categoria}
+                            <Badge className="bg-purple-600 text-white text-xs font-bold uppercase px-2 py-1">
+                              {(ejercicio.ejercicio?.categoria || ejercicio.categoria).toUpperCase()}
                             </Badge>
                           )}
                         </div>
@@ -969,16 +971,16 @@ export function DayDetailModal({
                     </div>
                   </div>
 
-                  {/* Exercise Instructions */}
+                  {/* Exercise Instructions - Paso a Paso */}
                   {(ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones) && (
-                    <div className="mb-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl border border-purple-200">
+                    <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200">
                       <div className="flex items-center gap-2 mb-3">
-                        <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                        <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
                           <BookOpen className="w-3 h-3 text-white" />
                         </div>
-                        <span className="text-sm font-bold text-purple-800 uppercase tracking-wide">Instrucciones</span>
+                        <span className="text-sm font-bold text-blue-800 uppercase tracking-wide">Instrucciones Paso a Paso</span>
                       </div>
-                      <p className="text-purple-700 text-sm leading-relaxed">
+                      <p className="text-blue-700 text-sm leading-relaxed whitespace-pre-line">
                         {ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones}
                       </p>
                     </div>
@@ -995,7 +997,7 @@ export function DayDetailModal({
                             <ImageIcon className="w-3 h-3 text-white" />
                           )}
                         </div>
-                        <span className="text-sm font-semibold text-gray-700">Demostración</span>
+                        <span className="text-sm font-semibold text-gray-700">Media</span>
                       </div>
                       
                       {(ejercicio.ejercicio?.videoUrl || ejercicio.video_url) ? (
@@ -1068,7 +1070,7 @@ export function DayDetailModal({
                   <div className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-2xl p-4 mb-4">
                     <div className="flex items-center gap-2 mb-3">
                       <Target className="w-5 h-5 text-purple-600" />
-                      <span className="text-sm font-bold text-gray-900 uppercase tracking-wide">Configuración</span>
+                      <span className="text-sm font-bold text-gray-900 uppercase tracking-wide">Entrenamiento</span>
                     </div>
                     
                     <div className="grid grid-cols-2 gap-3">
