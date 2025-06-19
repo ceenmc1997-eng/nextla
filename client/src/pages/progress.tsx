@@ -331,7 +331,13 @@ export default function Progress() {
             </p>
           </div>
           
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <Dialog open={dialogOpen} onOpenChange={(open) => {
+            setDialogOpen(open);
+            if (!open) {
+              setEditingProgreso(null);
+              form.reset();
+            }
+          }}>
             <DialogTrigger asChild>
               <Button className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow-lg">
                 <Plus className="w-4 h-4 mr-2" />
@@ -575,18 +581,18 @@ export default function Progress() {
               <div className="p-6 pt-4 bg-gray-50 border-t">
                 <Button 
                   onClick={form.handleSubmit(onSubmit)}
-                  disabled={createProgresoMutation.isPending}
+                  disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
                   className="w-full h-12 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg"
                 >
-                  {createProgresoMutation.isPending ? (
+                  {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
                     <>
                       <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                      Guardando registro...
+                      {editingProgreso ? "Actualizando..." : "Guardando registro..."}
                     </>
                   ) : (
                     <>
                       <Save className="w-5 h-5 mr-2" />
-                      Guardar Progreso
+                      {editingProgreso ? "Actualizar Progreso" : "Guardar Progreso"}
                     </>
                   )}
                 </Button>

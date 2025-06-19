@@ -2549,11 +2549,22 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async updateProgreso(id: number, data: Partial<Progreso>): Promise<Progreso> {
+  async updateProgreso(id: number, userId: number, data: InsertProgreso): Promise<Progreso> {
+    // Verificar que el progreso pertenece al usuario
+    const existingProgreso = await db
+      .select()
+      .from(progreso)
+      .where(and(eq(progreso.id, id), eq(progreso.usuarioId, userId)))
+      .limit(1);
+
+    if (existingProgreso.length === 0) {
+      throw new Error("Progreso no encontrado o no tienes permisos para modificarlo");
+    }
+
     const [updatedProgreso] = await db
       .update(progreso)
       .set(data)
-      .where(eq(progreso.id, id))
+      .where(and(eq(progreso.id, id), eq(progreso.usuarioId, userId)))
       .returning();
     
     return {
@@ -2566,8 +2577,31 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async deleteProgreso(id: number): Promise<void> {
-    await db.delete(progreso).where(eq(progreso.id, id));
+  async deleteProgreso(id: number, userId: number): Promise<Progreso | undefined> {
+    // Verificar que el progreso pertenece al usuario
+    const existingProgreso = await db
+      .select()
+      .from(progreso)
+      .where(and(eq(progreso.id, id), eq(progreso.usuarioId, userId)))
+      .limit(1);
+
+    if (existingProgreso.length === 0) {
+      return undefined;
+    }
+
+    const [deletedProgreso] = await db
+      .delete(progreso)
+      .where(and(eq(progreso.id, id), eq(progreso.usuarioId, userId)))
+      .returning();
+
+    return {
+      ...deletedProgreso,
+      peso: parseFloat(deletedProgreso.peso || '0'),
+      porcentajeGrasa: parseFloat(deletedProgreso.porcentajeGrasa || '0'),
+      masaMuscular: parseFloat(deletedProgreso.masa_muscular || '0'),
+      fotos: deletedProgreso.fotos || [],
+      medidas: deletedProgreso.medidas || {}
+    };
   }
 
   // Métodos para seguimiento de actividad semanal
