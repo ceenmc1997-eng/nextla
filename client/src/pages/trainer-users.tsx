@@ -35,7 +35,8 @@ import {
   User,
   Zap,
   Eye,
-  X
+  X,
+  Trash2
 } from "lucide-react";
 import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 import { formatDistanceToNow } from "date-fns";
@@ -570,72 +571,155 @@ export default function TrainerUsersPage() {
         }}
       />
 
-      {/* Dialog de confirmación para eliminar usuario */}
+      {/* Dialog de confirmación para eliminar usuario - Full screen en móviles */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="w-[90vw] max-w-md mx-auto">
-          <DialogHeader>
-            <DialogTitle className="text-red-600 font-bold">
+        <DialogContent className="fixed inset-0 h-full w-full max-w-none rounded-none border-0 p-0 md:relative md:inset-auto md:h-auto md:w-[90vw] md:max-w-lg md:rounded-lg md:border md:p-6">
+          {/* Header móvil */}
+          <div className="flex items-center justify-between bg-red-600 p-4 md:hidden">
+            <div className="flex items-center space-x-3">
+              <AlertCircle className="w-6 h-6 text-white" />
+              <h2 className="text-lg font-bold text-white">Eliminar Usuario</h2>
+            </div>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setShowDeleteDialog(false);
+                setUserToDelete(null);
+                setDeleteConfirmText("");
+              }}
+              className="text-white hover:bg-red-700 h-8 w-8 p-0"
+            >
+              <X className="w-5 h-5" />
+            </Button>
+          </div>
+
+          {/* Header desktop */}
+          <DialogHeader className="hidden md:block">
+            <DialogTitle className="text-red-600 font-bold text-xl">
               Eliminar Cuenta de Usuario
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4">
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <div className="flex items-start space-x-3">
-                <div className="flex-shrink-0">
-                  <AlertCircle className="w-5 h-5 text-red-500 mt-0.5" />
+
+          {/* Contenido principal */}
+          <div className="flex-1 overflow-y-auto p-4 md:p-0">
+            <div className="space-y-6">
+              {/* Información del usuario */}
+              <div className="bg-gradient-to-r from-red-50 to-red-100 border-l-4 border-red-500 p-4 rounded-lg">
+                <div className="flex items-start space-x-3">
+                  <div className="flex-shrink-0">
+                    <Avatar className="w-12 h-12">
+                      <AvatarFallback className="bg-red-200 text-red-700 font-bold">
+                        {userToDelete?.nombre?.charAt(0) || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-bold text-red-900 text-lg">
+                      {userToDelete?.nombre}
+                    </h3>
+                    <p className="text-red-700 text-sm">{userToDelete?.email}</p>
+                    <div className="mt-2 text-xs text-red-600">
+                      Registrado {userToDelete?.createdAt && formatDistanceToNow(new Date(userToDelete.createdAt), { addSuffix: true, locale: es })}
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-semibold text-red-800 mb-1">
-                    ¡Acción Irreversible!
-                  </h4>
-                  <p className="text-sm text-red-700">
-                    Esta acción eliminará permanentemente la cuenta de{" "}
-                    <span className="font-semibold">{userToDelete?.nombre}</span> y todos sus datos asociados:
-                  </p>
-                  <ul className="text-sm text-red-700 mt-2 space-y-1">
-                    <li>• Progreso y mediciones</li>
-                    <li>• Rutinas y dietas asignadas</li>
-                    <li>• Historial de mensajes</li>
-                    <li>• Todos los datos del perfil</li>
-                  </ul>
+              </div>
+
+              {/* Advertencia */}
+              <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div className="flex items-start space-x-3">
+                  <div className="flex-shrink-0">
+                    <AlertCircle className="w-6 h-6 text-red-500" />
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="font-bold text-red-800 text-lg mb-2">
+                      ¡Acción Irreversible!
+                    </h4>
+                    <p className="text-red-700 mb-3">
+                      Esta acción eliminará permanentemente toda la información y datos del usuario:
+                    </p>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                      <div className="flex items-center space-x-2 text-sm text-red-700">
+                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                        <span>Progreso y mediciones</span>
+                      </div>
+                      <div className="flex items-center space-x-2 text-sm text-red-700">
+                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                        <span>Rutinas asignadas</span>
+                      </div>
+                      <div className="flex items-center space-x-2 text-sm text-red-700">
+                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                        <span>Dietas personalizadas</span>
+                      </div>
+                      <div className="flex items-center space-x-2 text-sm text-red-700">
+                        <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                        <span>Historial completo</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Campo de confirmación */}
+              <div className="space-y-3">
+                <label className="block text-sm font-medium text-gray-900">
+                  Para confirmar la eliminación, escribe exactamente:
+                </label>
+                <div className="bg-gray-100 p-3 rounded-lg border">
+                  <code className="text-red-600 font-bold text-lg">eliminar cuenta</code>
+                </div>
+                <Input
+                  type="text"
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  placeholder="Escribe la frase exacta aquí..."
+                  className="w-full text-center font-mono text-lg p-4 border-2 focus:border-red-500"
+                  autoComplete="off"
+                />
+                <div className="text-xs text-gray-500 text-center">
+                  {deleteConfirmText.toLowerCase() === "eliminar cuenta" ? (
+                    <span className="text-green-600 font-medium">✓ Frase correcta</span>
+                  ) : (
+                    <span>Escribe la frase exacta para continuar</span>
+                  )}
                 </div>
               </div>
             </div>
+          </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
-                Para confirmar, escribe exactamente: <span className="font-bold text-red-600">eliminar cuenta</span>
-              </label>
-              <Input
-                type="text"
-                value={deleteConfirmText}
-                onChange={(e) => setDeleteConfirmText(e.target.value)}
-                placeholder="Escribe 'eliminar cuenta' para confirmar"
-                className="w-full"
-              />
-            </div>
-
-            <div className="flex space-x-3 pt-4">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setShowDeleteDialog(false);
-                  setUserToDelete(null);
-                  setDeleteConfirmText("");
-                }}
-                className="flex-1"
-              >
-                Cancelar
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={confirmDeleteUser}
-                disabled={deleteConfirmText.toLowerCase() !== "eliminar cuenta" || deleteUserMutation.isPending}
-                className="flex-1"
-              >
-                {deleteUserMutation.isPending ? "Eliminando..." : "Eliminar Cuenta"}
-              </Button>
-            </div>
+          {/* Botones de acción */}
+          <div className="border-t bg-gray-50 p-4 space-y-3 md:space-y-0 md:flex md:space-x-3 md:bg-transparent md:border-t-0 md:pt-6">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setShowDeleteDialog(false);
+                setUserToDelete(null);
+                setDeleteConfirmText("");
+              }}
+              className="w-full md:flex-1 font-medium py-3"
+              disabled={deleteUserMutation.isPending}
+            >
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDeleteUser}
+              disabled={deleteConfirmText.toLowerCase() !== "eliminar cuenta" || deleteUserMutation.isPending}
+              className="w-full md:flex-1 bg-red-600 hover:bg-red-700 font-medium py-3"
+            >
+              {deleteUserMutation.isPending ? (
+                <>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                  Eliminando...
+                </>
+              ) : (
+                <>
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Eliminar Cuenta Permanentemente
+                </>
+              )}
+            </Button>
           </div>
         </DialogContent>
       </Dialog>
@@ -803,34 +887,17 @@ function UserCard({ user, onViewProfile, onChatWithUser, onDeleteUser, unreadCou
               )}
 
               {/* Botones de acción */}
-              <div className="mt-3 pt-3 border-t border-gray-100">
+              <div className="mt-4 pt-3 border-t border-gray-100">
                 <div className="flex space-x-2">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onChatWithUser(user.id);
-                    }}
-                    className="flex-1"
-                  >
-                    <MessageCircle className="w-3 h-3 mr-1" />
-                    Chat
-                    {unreadCount > 0 && (
-                      <Badge className="ml-1 bg-red-500 text-white text-xs px-1 py-0">
-                        {unreadCount}
-                      </Badge>
-                    )}
-                  </Button>
                   <Button
                     size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
                       onViewProfile();
                     }}
-                    className="flex-1"
+                    className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg shadow-sm transition-colors"
                   >
-                    <Eye className="w-3 h-3 mr-1" />
+                    <Eye className="w-4 h-4 mr-2" />
                     Ver Perfil
                   </Button>
                   <Button
@@ -840,9 +907,9 @@ function UserCard({ user, onViewProfile, onChatWithUser, onDeleteUser, unreadCou
                       e.stopPropagation();
                       onDeleteUser(user);
                     }}
-                    className="px-2"
+                    className="bg-red-600 hover:bg-red-700 text-white font-medium py-2.5 px-4 rounded-lg shadow-sm transition-colors"
                   >
-                    <X className="w-3 h-3" />
+                    <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
