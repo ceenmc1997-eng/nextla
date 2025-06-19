@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target } from "lucide-react";
 import { useLocation } from "wouter";
+import { useOnboarding } from "@/hooks/use-onboarding";
 
 const slides = [
   {
@@ -37,6 +38,7 @@ export default function OnboardingPage() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [, setLocation] = useLocation();
+  const { markOnboardingComplete } = useOnboarding();
 
   useEffect(() => {
     if (!isAutoPlaying) return;
@@ -64,6 +66,7 @@ export default function OnboardingPage() {
   };
 
   const handleGetStarted = () => {
+    markOnboardingComplete();
     setLocation("/auth");
   };
 

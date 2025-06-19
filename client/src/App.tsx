@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
+import { OnboardingProvider } from "@/hooks/use-onboarding";
 import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
@@ -25,8 +26,18 @@ import UserAssignments from "./pages/user-assignments";
 
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
+import { useOnboarding } from "@/hooks/use-onboarding";
+import { useLocation } from "wouter";
 
 function Router() {
+  const { hasSeenOnboarding } = useOnboarding();
+  const [location] = useLocation();
+
+  // Si no ha visto el onboarding y no está en la página de onboarding, forzar onboarding
+  if (!hasSeenOnboarding && location !== "/onboarding") {
+    return <OnboardingPage />;
+  }
+
   return (
     <Switch>
       <Route path="/onboarding" component={OnboardingPage} />
@@ -35,7 +46,7 @@ function Router() {
       <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
 
       <Route path="/">
-        <OnboardingPage />
+        <RoleRedirect />
       </Route>
 
       <ProtectedRoute path="/user/dashboard" component={Dashboard} />
@@ -123,14 +134,16 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <ErrorBoundary>
-            <Router />
-          </ErrorBoundary>
-        </TooltipProvider>
-      </AuthProvider>
+      <OnboardingProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <ErrorBoundary>
+              <Router />
+            </ErrorBoundary>
+          </TooltipProvider>
+        </AuthProvider>
+      </OnboardingProvider>
     </QueryClientProvider>
   );
 }
