@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target, Star, Users, Tro
 import { useLocation } from "wouter";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { useAuth } from "@/hooks/use-auth";
-import imagePath from "@assets/Imagen de WhatsApp 2025-06-19 a las 16.18.09_f3a57df6_1750371490621.jpg";
 
 const slides = [
   {
@@ -14,8 +13,7 @@ const slides = [
     description: "Rutinas personalizadas diseñadas por entrenadores profesionales. Progresa de forma constante con entrenamientos que se adaptan a tu evolución personal.",
     features: ["Rutinas exclusivas", "Progreso medible", "Acompañamiento profesional"],
     bgGradient: "from-slate-900 via-indigo-900 to-slate-900",
-    accentColor: "from-pink-400 to-pink-600",
-    bgImage: imagePath
+    accentColor: "from-pink-400 to-pink-600"
   },
   {
     icon: Utensils,
@@ -24,8 +22,7 @@ const slides = [
     description: "Planes nutricionales balanceados y profesionales, diseñados para complementar tu entrenamiento y maximizar tus resultados.",
     features: ["Planes personalizados", "Seguimiento nutricional", "Resultados garantizados"],
     bgGradient: "from-slate-900 via-indigo-900 to-slate-900",
-    accentColor: "from-pink-400 to-pink-600",
-    bgImage: imagePath
+    accentColor: "from-pink-400 to-pink-600"
   },
   {
     icon: Target,
@@ -34,8 +31,7 @@ const slides = [
     description: "Con seguimiento personalizado y herramientas profesionales, transformarás tu cuerpo y alcanzarás la mejor versión de ti mismo.",
     features: ["Seguimiento 24/7", "Coaching personalizado", "Comunidad exclusiva"],
     bgGradient: "from-slate-900 via-indigo-900 to-slate-900",
-    accentColor: "from-pink-400 to-pink-600",
-    bgImage: imagePath
+    accentColor: "from-pink-400 to-pink-600"
   }
 ];
 
@@ -126,17 +122,9 @@ export default function OnboardingPage() {
       {/* Base background color */}
       <div className="absolute inset-0 bg-slate-900 z-0" />
       
-      {/* Fitness background image - consistent with login */}
+      {/* Dynamic gradient background */}
       <div 
-        className="absolute inset-0 z-5 transition-all duration-1000 ease-in-out"
-        style={{
-          backgroundImage: `url(${currentSlideData.bgImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center center',
-          backgroundRepeat: 'no-repeat',
-          backgroundAttachment: 'fixed',
-          transform: `scale(${1.0 + currentSlide * 0.02})`
-        }}
+        className={`absolute inset-0 z-5 transition-all duration-1000 ease-in-out bg-gradient-to-br ${currentSlideData.bgGradient}`}
       />
       
       {/* Gradient overlay for readability - matching login style */}

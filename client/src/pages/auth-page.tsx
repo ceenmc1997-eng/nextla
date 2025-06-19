@@ -11,7 +11,6 @@ import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft, ArrowRight, Target, Activity, Dumbbell, Calendar } from "lucide-react";
-import imagePath from "@assets/Imagen de WhatsApp 2025-06-19 a las 16.18.09_f3a57df6_1750371490621.jpg";
 import { z } from "zod";
 
 type ExtendedUserData = z.infer<typeof extendedUserSchema>;
@@ -170,17 +169,8 @@ export default function AuthPage() {
       {/* Base background color */}
       <div className="absolute inset-0 bg-slate-900 z-0" />
       
-      {/* Fitness background image */}
-      <div 
-        className="absolute inset-0 z-5"
-        style={{
-          backgroundImage: `url(${imagePath})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center center',
-          backgroundRepeat: 'no-repeat',
-          backgroundAttachment: 'fixed'
-        }}
-      />
+      {/* Professional gradient background */}
+      <div className="absolute inset-0 z-5 bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900" />
       
       {/* Gradient overlay for readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-black/85 z-10" />
