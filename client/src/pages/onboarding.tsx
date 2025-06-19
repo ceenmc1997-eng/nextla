@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target, Star, Users, Trophy, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { useOnboarding } from "@/hooks/use-onboarding";
-import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750370219220.jpg";
+import imagePath from "@assets/Imagen de WhatsApp 2025-06-19 a las 16.18.09_f3a57df6_1750371490621.jpg";
 
 const slides = [
   {
