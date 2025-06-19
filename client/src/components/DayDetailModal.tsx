@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -50,6 +50,71 @@ export function DayDetailModal({
   const [activeTab, setActiveTab] = useState("diet");
   const [playingVideos, setPlayingVideos] = useState<{ [key: string]: boolean }>({});
   const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
+  const [currentTime, setCurrentTime] = useState(new Date());
+
+  // Real-time clock update
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  // Get contextual meal message based on current time
+  const getMealTimeMessage = () => {
+    const hour = currentTime.getHours();
+    
+    if (hour >= 6 && hour < 10) {
+      return {
+        message: "Es hora del desayuno",
+        emoji: "🌅",
+        color: "from-orange-500 to-yellow-500",
+        bgColor: "bg-orange-50",
+        textColor: "text-orange-700"
+      };
+    } else if (hour >= 10 && hour < 12) {
+      return {
+        message: "Hora de hidratarte",
+        emoji: "💧",
+        color: "from-blue-500 to-cyan-500",
+        bgColor: "bg-blue-50",
+        textColor: "text-blue-700"
+      };
+    } else if (hour >= 12 && hour < 15) {
+      return {
+        message: "Es hora del almuerzo",
+        emoji: "🍽️",
+        color: "from-emerald-500 to-green-500",
+        bgColor: "bg-emerald-50",
+        textColor: "text-emerald-700"
+      };
+    } else if (hour >= 15 && hour < 18) {
+      return {
+        message: "Hora de la merienda",
+        emoji: "🥨",
+        color: "from-purple-500 to-pink-500",
+        bgColor: "bg-purple-50",
+        textColor: "text-purple-700"
+      };
+    } else if (hour >= 18 && hour < 22) {
+      return {
+        message: "Es hora de cenar",
+        emoji: "🌙",
+        color: "from-indigo-500 to-purple-500",
+        bgColor: "bg-indigo-50",
+        textColor: "text-indigo-700"
+      };
+    } else {
+      return {
+        message: "Hora de descansar",
+        emoji: "😴",
+        color: "from-slate-500 to-gray-500",
+        bgColor: "bg-slate-50",
+        textColor: "text-slate-700"
+      };
+    }
+  };
 
   if (!selectedDay) return null;
 
@@ -151,6 +216,53 @@ export function DayDetailModal({
               )}
             </div>
           </div>
+
+          {/* Professional Real-Time Clock Header with Meal Context */}
+          {(() => {
+            const mealTime = getMealTimeMessage();
+            return (
+              <div className={`relative overflow-hidden bg-gradient-to-r ${mealTime.color} px-6 py-4 text-white`}>
+                <div className="absolute inset-0 bg-black/10"></div>
+                
+                {/* Animated Background Elements */}
+                <div className="absolute top-2 left-4 w-1 h-1 bg-white/30 rounded-full animate-pulse"></div>
+                <div className="absolute bottom-3 right-6 w-2 h-2 bg-white/20 rounded-full animate-bounce"></div>
+                <div className="absolute top-4 right-12 w-1 h-1 bg-white/40 rounded-full animate-ping"></div>
+                
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-transform duration-300 hover:scale-110">
+                        <Clock className="w-6 h-6 text-white animate-pulse" />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-white/30 rounded-full flex items-center justify-center">
+                        <span className="text-xs animate-bounce">{mealTime.emoji}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col">
+                      <div className="text-lg font-bold text-white mb-1 tracking-wide">
+                        {currentTime.toLocaleTimeString('es-MX', { 
+                          hour: '2-digit', 
+                          minute: '2-digit',
+                          hour12: true 
+                        })}
+                      </div>
+                      <div className="text-sm text-white/90 font-medium">
+                        {mealTime.message}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className={`${mealTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
+                    <span className={`text-xs font-semibold ${mealTime.textColor}`}>
+                      AHORA
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Professional Status Badges with Enhanced Animations */}
           <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50">
@@ -454,6 +566,53 @@ export function DayDetailModal({
             </div>
           </div>
 
+          {/* Professional Real-Time Clock Header with Meal Context */}
+          {(() => {
+            const mealTime = getMealTimeMessage();
+            return (
+              <div className={`relative overflow-hidden bg-gradient-to-r ${mealTime.color} px-6 py-4 text-white`}>
+                <div className="absolute inset-0 bg-black/10"></div>
+                
+                {/* Animated Background Elements */}
+                <div className="absolute top-2 left-4 w-1 h-1 bg-white/30 rounded-full animate-pulse"></div>
+                <div className="absolute bottom-3 right-6 w-2 h-2 bg-white/20 rounded-full animate-bounce"></div>
+                <div className="absolute top-4 right-12 w-1 h-1 bg-white/40 rounded-full animate-ping"></div>
+                
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-transform duration-300 hover:scale-110">
+                        <Clock className="w-6 h-6 text-white animate-pulse" />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-white/30 rounded-full flex items-center justify-center">
+                        <span className="text-xs animate-bounce">{mealTime.emoji}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col">
+                      <div className="text-lg font-bold text-white mb-1 tracking-wide">
+                        {currentTime.toLocaleTimeString('es-MX', { 
+                          hour: '2-digit', 
+                          minute: '2-digit',
+                          hour12: true 
+                        })}
+                      </div>
+                      <div className="text-sm text-white/90 font-medium">
+                        {mealTime.message}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className={`${mealTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
+                    <span className={`text-xs font-semibold ${mealTime.textColor}`}>
+                      AHORA
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
           {/* Enhanced No Diet Message */}
           <div className="bg-gray-50 px-4 py-8">
             <div className="bg-white rounded-3xl p-8 shadow-lg border border-gray-100 text-center">
@@ -520,6 +679,53 @@ export function DayDetailModal({
               </div>
             </div>
           </div>
+
+          {/* Professional Real-Time Clock Header with Meal Context */}
+          {(() => {
+            const mealTime = getMealTimeMessage();
+            return (
+              <div className={`relative overflow-hidden bg-gradient-to-r ${mealTime.color} px-6 py-4 text-white`}>
+                <div className="absolute inset-0 bg-black/10"></div>
+                
+                {/* Animated Background Elements */}
+                <div className="absolute top-2 left-4 w-1 h-1 bg-white/30 rounded-full animate-pulse"></div>
+                <div className="absolute bottom-3 right-6 w-2 h-2 bg-white/20 rounded-full animate-bounce"></div>
+                <div className="absolute top-4 right-12 w-1 h-1 bg-white/40 rounded-full animate-ping"></div>
+                
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-transform duration-300 hover:scale-110">
+                        <Clock className="w-6 h-6 text-white animate-pulse" />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-white/30 rounded-full flex items-center justify-center">
+                        <span className="text-xs animate-bounce">{mealTime.emoji}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col">
+                      <div className="text-lg font-bold text-white mb-1 tracking-wide">
+                        {currentTime.toLocaleTimeString('es-MX', { 
+                          hour: '2-digit', 
+                          minute: '2-digit',
+                          hour12: true 
+                        })}
+                      </div>
+                      <div className="text-sm text-white/90 font-medium">
+                        {mealTime.message}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className={`${mealTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
+                    <span className={`text-xs font-semibold ${mealTime.textColor}`}>
+                      AHORA
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Routine Content */}
           <div className="bg-gray-50 px-4 py-6">
@@ -620,6 +826,53 @@ export function DayDetailModal({
               </div>
             </div>
           </div>
+
+          {/* Professional Real-Time Clock Header with Meal Context */}
+          {(() => {
+            const mealTime = getMealTimeMessage();
+            return (
+              <div className={`relative overflow-hidden bg-gradient-to-r ${mealTime.color} px-6 py-4 text-white`}>
+                <div className="absolute inset-0 bg-black/10"></div>
+                
+                {/* Animated Background Elements */}
+                <div className="absolute top-2 left-4 w-1 h-1 bg-white/30 rounded-full animate-pulse"></div>
+                <div className="absolute bottom-3 right-6 w-2 h-2 bg-white/20 rounded-full animate-bounce"></div>
+                <div className="absolute top-4 right-12 w-1 h-1 bg-white/40 rounded-full animate-ping"></div>
+                
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-transform duration-300 hover:scale-110">
+                        <Clock className="w-6 h-6 text-white animate-pulse" />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-white/30 rounded-full flex items-center justify-center">
+                        <span className="text-xs animate-bounce">{mealTime.emoji}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col">
+                      <div className="text-lg font-bold text-white mb-1 tracking-wide">
+                        {currentTime.toLocaleTimeString('es-MX', { 
+                          hour: '2-digit', 
+                          minute: '2-digit',
+                          hour12: true 
+                        })}
+                      </div>
+                      <div className="text-sm text-white/90 font-medium">
+                        {mealTime.message}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className={`${mealTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
+                    <span className={`text-xs font-semibold ${mealTime.textColor}`}>
+                      AHORA
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Enhanced Rest Day Content */}
           <div className="bg-gray-50 px-4 py-8">
