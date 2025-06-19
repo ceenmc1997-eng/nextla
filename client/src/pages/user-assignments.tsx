@@ -343,11 +343,11 @@ export default function UserAssignments() {
               </Button>
             </div>
 
-            {/* Header de días de la semana */}
+            {/* Header de días de la semana - empezando en lunes */}
             <div className="grid grid-cols-7 gap-1 mb-4">
-              {['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map((day, index) => (
+              {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day, index) => (
                 <div key={day} className={`text-center py-3 text-xs font-bold uppercase tracking-wider ${
-                  index === 0 || index === 6 ? 'text-purple-400' : 'text-slate-400'
+                  index === 5 || index === 6 ? 'text-purple-400' : 'text-slate-400'
                 }`}>
                   {day}
                 </div>
