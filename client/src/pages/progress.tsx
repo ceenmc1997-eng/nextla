@@ -413,17 +413,65 @@ export default function Progress() {
   const estadisticas = getEstadisticas();
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800 relative overflow-hidden pb-20">
+      {/* Efectos de fondo animados VIP */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-500/20 to-cyan-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '4s' }}></div>
+        
+        {/* Partículas flotantes */}
+        <div className="absolute top-20 left-20 w-2 h-2 bg-white/30 rounded-full animate-bounce"></div>
+        <div className="absolute top-40 right-32 w-1 h-1 bg-purple-400/50 rounded-full animate-pulse"></div>
+        <div className="absolute bottom-32 left-16 w-3 h-3 bg-cyan-400/40 rounded-full animate-ping"></div>
+        <div className="absolute top-60 left-1/3 w-1 h-1 bg-pink-400/60 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute bottom-60 right-20 w-2 h-2 bg-emerald-400/40 rounded-full animate-bounce" style={{ animationDelay: '3s' }}></div>
+      </div>
+
       <MobileHeader user={user} />
 
-      {/* Header profesional con gradiente */}
-      <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white px-4 py-8">
-        <div className="flex items-center justify-between">
+      {/* Header profesional VIP con efectos */}
+      <div className="relative bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-600 text-white px-4 py-12 overflow-hidden">
+        {/* Efectos de fondo del header */}
+        <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-black/20"></div>
+        <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/10 via-transparent to-transparent"></div>
+        
+        {/* Elementos decorativos animados */}
+        <div className="absolute top-4 right-8 w-16 h-16 bg-white/10 rounded-full blur-xl animate-pulse"></div>
+        <div className="absolute bottom-4 left-8 w-12 h-12 bg-cyan-400/20 rounded-full blur-lg animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-1/2 right-1/4 w-8 h-8 bg-purple-400/30 rounded-full blur-md animate-pulse" style={{ animationDelay: '2s' }}></div>
+
+        <div className="relative z-10 flex items-center justify-between">
           <div className="flex-1">
-            <h1 className="text-2xl font-bold mb-2">Mi Progreso</h1>
-            <p className="text-blue-100 text-sm">
-              Registra y visualiza tu evolución física
-            </p>
+            <div className="flex items-center gap-4 mb-4">
+              {/* Icono profesional con efectos */}
+              <div className="relative">
+                <div className="w-16 h-16 bg-gradient-to-br from-white/20 via-white/10 to-transparent backdrop-blur-sm rounded-2xl border border-white/30 shadow-2xl flex items-center justify-center transform hover:scale-110 transition-all duration-300">
+                  <BarChart3 className="w-8 h-8 text-white drop-shadow-lg animate-pulse" />
+                </div>
+                {/* Anillo de brillo */}
+                <div className="absolute -inset-2 bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-pink-500/20 rounded-2xl blur-md animate-pulse"></div>
+              </div>
+              
+              <div>
+                <h1 className="text-3xl font-black tracking-tight mb-2 bg-gradient-to-r from-white via-cyan-100 to-white bg-clip-text text-transparent drop-shadow-2xl">
+                  MI PROGRESO VIP
+                </h1>
+                <p className="text-cyan-100 text-base font-medium tracking-wide drop-shadow-lg">
+                  🚀 Registra y visualiza tu evolución física profesional
+                </p>
+              </div>
+            </div>
+            
+            {/* Barra de progreso VIP */}
+            <div className="flex items-center gap-3 mb-4">
+              <div className="flex-1 h-2 bg-white/20 rounded-full overflow-hidden backdrop-blur-sm">
+                <div className="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg" style={{ width: `${Math.min(100, (progreso.length * 20))}%` }}></div>
+              </div>
+              <span className="text-xs font-bold text-white/90 bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm border border-white/30">
+                {progreso.length} registros
+              </span>
+            </div>
           </div>
           
           <Dialog open={dialogOpen} onOpenChange={(open) => {
@@ -789,92 +837,153 @@ export default function Progress() {
         </div>
       </div>
 
-      <main className="px-4 py-6 -mt-4">
+      <main className="relative z-10 px-4 py-6 -mt-8">
 
-        {/* Tarjeta de estadísticas principal */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-white" />
+        {/* Tarjeta de estadísticas principal VIP */}
+        <div className="relative bg-gradient-to-br from-white/95 via-white/90 to-white/85 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 p-8 mb-8 hover:shadow-purple-500/20 transition-all duration-500 hover:scale-[1.02] overflow-hidden">
+          {/* Efectos de fondo de la tarjeta */}
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-50/50 via-transparent to-cyan-50/50"></div>
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-200/20 to-transparent rounded-full blur-2xl"></div>
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-cyan-200/20 to-transparent rounded-full blur-xl"></div>
+          
+          <div className="relative z-10 flex items-center gap-4 mb-8">
+            <div className="relative">
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-2xl transform hover:scale-110 transition-all duration-300 border border-white/30">
+                <BarChart3 className="w-7 h-7 text-white drop-shadow-lg animate-pulse" />
+              </div>
+              {/* Anillo de brillo */}
+              <div className="absolute -inset-2 bg-gradient-to-r from-purple-400/30 via-indigo-400/30 to-cyan-400/30 rounded-2xl blur-md animate-pulse"></div>
             </div>
             <div>
-              <h2 className="font-bold text-gray-900 text-lg">Resumen de Progreso</h2>
-              <p className="text-gray-500 text-sm">Tu evolución hasta ahora</p>
+              <h2 className="font-black text-2xl bg-gradient-to-r from-purple-900 via-indigo-900 to-cyan-900 bg-clip-text text-transparent tracking-tight">
+                RESUMEN PROFESIONAL
+              </h2>
+              <p className="text-slate-600 text-sm font-medium tracking-wide">
+                💎 Tu evolución de élite hasta ahora
+              </p>
             </div>
           </div>
 
           {estadisticas ? (
-            <div className="grid grid-cols-2 gap-4">
-              {/* Peso actual */}
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
-                <div className="flex items-center justify-between mb-2">
-                  <Scale className="w-5 h-5 text-blue-600" />
-                  <Badge className="bg-blue-100 text-blue-700 text-xs">Actual</Badge>
+            <div className="relative grid grid-cols-2 gap-6">
+              {/* Peso actual VIP */}
+              <div className="relative bg-gradient-to-br from-blue-500/10 via-cyan-500/5 to-blue-600/10 backdrop-blur-sm rounded-2xl p-5 border-2 border-blue-300/30 shadow-xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-50/50 to-cyan-50/30"></div>
+                <div className="absolute top-0 right-0 w-16 h-16 bg-blue-400/20 rounded-full blur-xl animate-pulse"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <Scale className="w-4 h-4 text-white" />
+                    </div>
+                    <Badge className="bg-blue-500/20 text-blue-700 text-xs font-bold px-3 py-1 rounded-full border border-blue-300/50 backdrop-blur-sm">
+                      ACTUAL
+                    </Badge>
+                  </div>
+                  <div className="text-3xl font-black text-blue-900 mb-2 tracking-tight">{estadisticas.pesoActual}kg</div>
+                  <div className="text-xs text-blue-600 font-medium uppercase tracking-wider">Peso corporal</div>
                 </div>
-                <div className="text-2xl font-bold text-blue-900 mb-1">{estadisticas.pesoActual}kg</div>
-                <div className="text-xs text-blue-600">Peso corporal</div>
               </div>
 
-              {/* Cambio total */}
-              <div className={`rounded-xl p-4 border ${
+              {/* Cambio total VIP */}
+              <div className={`relative backdrop-blur-sm rounded-2xl p-5 border-2 shadow-xl transition-all duration-300 hover:scale-105 overflow-hidden ${
                 estadisticas.cambioTotal > 0 
-                  ? 'bg-gradient-to-br from-orange-50 to-red-100 border-orange-200' 
+                  ? 'bg-gradient-to-br from-orange-500/10 via-red-500/5 to-orange-600/10 border-orange-300/30 hover:shadow-orange-500/20' 
                   : estadisticas.cambioTotal < 0 
-                    ? 'bg-gradient-to-br from-green-50 to-emerald-100 border-green-200' 
-                    : 'bg-gradient-to-br from-gray-50 to-gray-100 border-gray-200'
+                    ? 'bg-gradient-to-br from-green-500/10 via-emerald-500/5 to-green-600/10 border-green-300/30 hover:shadow-green-500/20' 
+                    : 'bg-gradient-to-br from-gray-500/10 via-slate-500/5 to-gray-600/10 border-gray-300/30 hover:shadow-gray-500/20'
               }`}>
-                <div className="flex items-center justify-between mb-2">
-                  {estadisticas.cambioTotal > 0 && <TrendingUp className="w-5 h-5 text-orange-600" />}
-                  {estadisticas.cambioTotal < 0 && <TrendingDown className="w-5 h-5 text-green-600" />}
-                  {estadisticas.cambioTotal === 0 && <Target className="w-5 h-5 text-gray-600" />}
-                  <Badge className={`text-xs ${
+                <div className={`absolute inset-0 ${
+                  estadisticas.cambioTotal > 0 
+                    ? 'bg-gradient-to-br from-orange-50/50 to-red-50/30' 
+                    : estadisticas.cambioTotal < 0 
+                      ? 'bg-gradient-to-br from-green-50/50 to-emerald-50/30' 
+                      : 'bg-gradient-to-br from-gray-50/50 to-slate-50/30'
+                }`}></div>
+                <div className={`absolute top-0 right-0 w-16 h-16 rounded-full blur-xl animate-pulse ${
+                  estadisticas.cambioTotal > 0 
+                    ? 'bg-orange-400/20' 
+                    : estadisticas.cambioTotal < 0 
+                      ? 'bg-green-400/20' 
+                      : 'bg-gray-400/20'
+                }`}></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-lg ${
+                      estadisticas.cambioTotal > 0 
+                        ? 'bg-gradient-to-br from-orange-500 to-red-500' 
+                        : estadisticas.cambioTotal < 0 
+                          ? 'bg-gradient-to-br from-green-500 to-emerald-500' 
+                          : 'bg-gradient-to-br from-gray-500 to-slate-500'
+                    }`}>
+                      {estadisticas.cambioTotal > 0 && <TrendingUp className="w-4 h-4 text-white" />}
+                      {estadisticas.cambioTotal < 0 && <TrendingDown className="w-4 h-4 text-white" />}
+                      {estadisticas.cambioTotal === 0 && <Target className="w-4 h-4 text-white" />}
+                    </div>
+                    <Badge className={`text-xs font-bold px-3 py-1 rounded-full backdrop-blur-sm ${
+                      estadisticas.cambioTotal > 0 
+                        ? 'bg-orange-500/20 text-orange-700 border border-orange-300/50' 
+                        : estadisticas.cambioTotal < 0 
+                          ? 'bg-green-500/20 text-green-700 border border-green-300/50' 
+                          : 'bg-gray-500/20 text-gray-700 border border-gray-300/50'
+                    }`}>
+                      {estadisticas.cambioTotal > 0 ? 'AUMENTO' : estadisticas.cambioTotal < 0 ? 'PÉRDIDA' : 'ESTABLE'}
+                    </Badge>
+                  </div>
+                  <div className={`text-3xl font-black mb-2 tracking-tight ${
                     estadisticas.cambioTotal > 0 
-                      ? 'bg-orange-100 text-orange-700' 
+                      ? 'text-orange-900' 
                       : estadisticas.cambioTotal < 0 
-                        ? 'bg-green-100 text-green-700' 
-                        : 'bg-gray-100 text-gray-700'
+                        ? 'text-green-900' 
+                        : 'text-gray-900'
                   }`}>
-                    {estadisticas.cambioTotal > 0 ? 'Aumento' : estadisticas.cambioTotal < 0 ? 'Pérdida' : 'Estable'}
-                  </Badge>
-                </div>
-                <div className={`text-2xl font-bold mb-1 ${
-                  estadisticas.cambioTotal > 0 
-                    ? 'text-orange-900' 
-                    : estadisticas.cambioTotal < 0 
-                      ? 'text-green-900' 
-                      : 'text-gray-900'
-                }`}>
-                  {estadisticas.cambioTotal > 0 ? '+' : ''}{estadisticas.cambioTotal.toFixed(1)}kg
-                </div>
-                <div className={`text-xs ${
-                  estadisticas.cambioTotal > 0 
-                    ? 'text-orange-600' 
-                    : estadisticas.cambioTotal < 0 
-                      ? 'text-green-600' 
-                      : 'text-gray-600'
-                }`}>
-                  Cambio total
+                    {estadisticas.cambioTotal > 0 ? '+' : ''}{estadisticas.cambioTotal.toFixed(1)}kg
+                  </div>
+                  <div className={`text-xs font-medium uppercase tracking-wider ${
+                    estadisticas.cambioTotal > 0 
+                      ? 'text-orange-600' 
+                      : estadisticas.cambioTotal < 0 
+                        ? 'text-green-600' 
+                        : 'text-gray-600'
+                  }`}>
+                    Cambio total
+                  </div>
                 </div>
               </div>
 
-              {/* Registros totales */}
-              <div className="bg-gradient-to-br from-purple-50 to-indigo-100 rounded-xl p-4 border border-purple-200">
-                <div className="flex items-center justify-between mb-2">
-                  <Activity className="w-5 h-5 text-purple-600" />
-                  <Badge className="bg-purple-100 text-purple-700 text-xs">Total</Badge>
+              {/* Registros totales VIP */}
+              <div className="relative bg-gradient-to-br from-purple-500/10 via-indigo-500/5 to-purple-600/10 backdrop-blur-sm rounded-2xl p-5 border-2 border-purple-300/30 shadow-xl hover:shadow-purple-500/20 transition-all duration-300 hover:scale-105 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-purple-50/50 to-indigo-50/30"></div>
+                <div className="absolute top-0 right-0 w-16 h-16 bg-purple-400/20 rounded-full blur-xl animate-pulse"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <Activity className="w-4 h-4 text-white" />
+                    </div>
+                    <Badge className="bg-purple-500/20 text-purple-700 text-xs font-bold px-3 py-1 rounded-full border border-purple-300/50 backdrop-blur-sm">
+                      TOTAL
+                    </Badge>
+                  </div>
+                  <div className="text-3xl font-black text-purple-900 mb-2 tracking-tight">{estadisticas.totalRegistros}</div>
+                  <div className="text-xs text-purple-600 font-medium uppercase tracking-wider">Registros</div>
                 </div>
-                <div className="text-2xl font-bold text-purple-900 mb-1">{estadisticas.totalRegistros}</div>
-                <div className="text-xs text-purple-600">Registros</div>
               </div>
 
-              {/* Días de seguimiento */}
-              <div className="bg-gradient-to-br from-amber-50 to-orange-100 rounded-xl p-4 border border-amber-200">
-                <div className="flex items-center justify-between mb-2">
-                  <Clock className="w-5 h-5 text-amber-600" />
-                  <Badge className="bg-amber-100 text-amber-700 text-xs">Período</Badge>
+              {/* Días de seguimiento VIP */}
+              <div className="relative bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-amber-600/10 backdrop-blur-sm rounded-2xl p-5 border-2 border-amber-300/30 shadow-xl hover:shadow-amber-500/20 transition-all duration-300 hover:scale-105 overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-br from-amber-50/50 to-orange-50/30"></div>
+                <div className="absolute top-0 right-0 w-16 h-16 bg-amber-400/20 rounded-full blur-xl animate-pulse"></div>
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-8 h-8 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <Clock className="w-4 h-4 text-white" />
+                    </div>
+                    <Badge className="bg-amber-500/20 text-amber-700 text-xs font-bold px-3 py-1 rounded-full border border-amber-300/50 backdrop-blur-sm">
+                      PERÍODO
+                    </Badge>
+                  </div>
+                  <div className="text-3xl font-black text-amber-900 mb-2 tracking-tight">{estadisticas.diasSeguimiento}</div>
+                  <div className="text-xs text-amber-600 font-medium uppercase tracking-wider">Días seguimiento</div>
                 </div>
-                <div className="text-2xl font-bold text-amber-900 mb-1">{estadisticas.diasSeguimiento}</div>
-                <div className="text-xs text-amber-600">Días de seguimiento</div>
               </div>
             </div>
           ) : (
@@ -972,24 +1081,28 @@ export default function Progress() {
           return null;
         })()}
 
-        {/* Contenido principal con tabs */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-          <Tabs defaultValue="historial" className="h-full">
-            <div className="border-b border-gray-100 px-6 py-4">
-              <TabsList className="grid w-full grid-cols-2 bg-gray-50 p-1 rounded-xl">
+        {/* Contenido principal con tabs VIP */}
+        <div className="relative bg-gradient-to-br from-white/95 via-white/90 to-white/85 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 overflow-hidden hover:shadow-purple-500/20 transition-all duration-500">
+          {/* Efectos de fondo */}
+          <div className="absolute inset-0 bg-gradient-to-br from-slate-50/50 via-transparent to-purple-50/30"></div>
+          <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-purple-200/10 to-transparent rounded-full blur-3xl"></div>
+          
+          <Tabs defaultValue="historial" className="relative z-10 h-full">
+            <div className="border-b border-gradient-to-r from-purple-200/30 via-slate-200/30 to-cyan-200/30 px-8 py-6 bg-gradient-to-r from-slate-50/50 via-white/80 to-purple-50/50 backdrop-blur-sm">
+              <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-slate-100/80 via-white/90 to-purple-100/80 p-2 rounded-2xl shadow-inner border border-white/50 backdrop-blur-sm">
                 <TabsTrigger 
                   value="historial" 
-                  className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all"
+                  className="flex items-center gap-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-xl transition-all duration-300 rounded-xl font-bold text-sm py-3 hover:scale-105"
                 >
                   <Calendar className="w-4 h-4" />
-                  Historial
+                  HISTORIAL VIP
                 </TabsTrigger>
                 <TabsTrigger 
                   value="grafica" 
-                  className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all"
+                  className="flex items-center gap-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-xl transition-all duration-300 rounded-xl font-bold text-sm py-3 hover:scale-105"
                 >
                   <BarChart3 className="w-4 h-4" />
-                  Gráfica
+                  GRÁFICA PRO
                 </TabsTrigger>
               </TabsList>
             </div>
