@@ -31,7 +31,7 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 
 function Router() {
-  const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
+  const { hasSeenOnboarding, resetOnboarding, isInGracePeriod } = useOnboarding();
   const [location] = useLocation();
   const { user } = useAuth();
 
@@ -42,8 +42,8 @@ function Router() {
     }
   }, [user, resetOnboarding]);
 
-  // Si no ha visto el onboarding y no está en la página de onboarding, forzar onboarding
-  if (!hasSeenOnboarding && location !== "/onboarding") {
+  // Si no ha visto el onboarding O (no está autenticado Y no está en período de gracia) y no está en la página de onboarding, forzar onboarding
+  if ((!hasSeenOnboarding || (!user && !isInGracePeriod)) && location !== "/onboarding") {
     return <OnboardingPage />;
   }
 
