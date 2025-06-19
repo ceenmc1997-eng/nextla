@@ -651,15 +651,21 @@ export default function UserAssignments() {
                   );
                 }
 
-                // Calcular días transcurridos y restantes
+                // Calcular días transcurridos y restantes usando zona horaria de Guadalajara
                 const calculateProgress = (fechaInicio: string, fechaFin: string) => {
-                  const inicio = new Date(fechaInicio);
-                  const fin = new Date(fechaFin);
+                  // Crear fechas en zona horaria de Guadalajara (GMT-6)
+                  const inicio = new Date(fechaInicio + 'T00:00:00-06:00');
+                  const fin = new Date(fechaFin + 'T23:59:59-06:00');
                   const hoy = new Date();
+                  
+                  // Normalizar fecha actual a medianoche en Guadalajara
+                  const guadalajaraHoy = new Date();
+                  guadalajaraHoy.setHours(guadalajaraHoy.getHours() - 6); // Ajustar a GMT-6
+                  const hoyNormalizado = new Date(guadalajaraHoy.getFullYear(), guadalajaraHoy.getMonth(), guadalajaraHoy.getDate());
 
-                  const totalDias = Math.ceil((fin.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24));
-                  const diasTranscurridos = Math.max(0, Math.ceil((hoy.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)));
-                  const diasRestantes = Math.max(0, Math.ceil((fin.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24)));
+                  const totalDias = Math.ceil((fin.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+                  const diasTranscurridos = Math.max(0, Math.ceil((hoyNormalizado.getTime() - inicio.getTime()) / (1000 * 60 * 60 * 24)));
+                  const diasRestantes = Math.max(0, Math.ceil((fin.getTime() - hoyNormalizado.getTime()) / (1000 * 60 * 60 * 24)));
                   const progreso = Math.min(100, Math.round((diasTranscurridos / totalDias) * 100));
 
                   return { totalDias, diasTranscurridos, diasRestantes, progreso };
@@ -674,8 +680,20 @@ export default function UserAssignments() {
                   );
 
                   // Calcular el número real de ejercicios desde la rutina
-                  const totalEjercicios = Array.isArray(activeRoutineAssignment.ejercicios) ? 
-                    activeRoutineAssignment.ejercicios.length : 0;
+                  let totalEjercicios = 0;
+                  console.log('Rutina completa:', activeRoutineAssignment);
+                  
+                  // Verificar diferentes estructuras posibles de ejercicios
+                  if (Array.isArray(activeRoutineAssignment.ejercicios)) {
+                    totalEjercicios = activeRoutineAssignment.ejercicios.length;
+                  } else if (activeRoutineAssignment.rutina_ejercicios && Array.isArray(activeRoutineAssignment.rutina_ejercicios)) {
+                    totalEjercicios = activeRoutineAssignment.rutina_ejercicios.length;
+                  } else if (activeRoutineAssignment.rutina && activeRoutineAssignment.rutina.ejercicios) {
+                    totalEjercicios = Array.isArray(activeRoutineAssignment.rutina.ejercicios) ? 
+                      activeRoutineAssignment.rutina.ejercicios.length : 0;
+                  }
+                  
+                  console.log('Total ejercicios calculados:', totalEjercicios);
 
                   stats.push({
                     type: 'routine',
@@ -695,17 +713,23 @@ export default function UserAssignments() {
 
                   // Calcular el número real de comidas desde la dieta
                   let totalComidas = 0;
+                  console.log('Dieta completa:', activeDietAssignment);
+                  console.log('Dieta data:', activeDietAssignment.dieta);
+                  
                   if (activeDietAssignment.dieta?.comidas) {
                     try {
                       const comidasData = Array.isArray(activeDietAssignment.dieta.comidas) ? 
                         activeDietAssignment.dieta.comidas : 
                         JSON.parse(activeDietAssignment.dieta.comidas || '[]');
                       totalComidas = comidasData.length;
+                      console.log('Comidas encontradas:', comidasData);
                     } catch (error) {
                       console.error('Error parsing comidas:', error);
                       totalComidas = 0;
                     }
                   }
+                  
+                  console.log('Total comidas calculadas:', totalComidas);
 
                   stats.push({
                     type: 'diet',
