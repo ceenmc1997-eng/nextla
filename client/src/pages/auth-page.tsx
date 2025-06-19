@@ -27,13 +27,18 @@ export default function AuthPage() {
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Cerrar sesión automáticamente al acceder a auth
+  // Redirigir usuarios autenticados
   useEffect(() => {
-    if (user) {
-      console.log("Auth page: Cerrando sesión automáticamente para permitir nuevo login");
-      logoutMutation.mutate();
+    if (user && !loginMutation.isPending && !registerMutation.isPending) {
+      console.log("Auth page: Usuario autenticado, redirigiendo...");
+      if (user.rol === "entrenador") {
+        setLocation("/trainer/dashboard");
+      } else {
+        setLocation("/client/dashboard");
+      }
+      return;
     }
-  }, [user, logoutMutation]);
+  }, [user, setLocation, loginMutation.isPending, registerMutation.isPending]);
 
   // Verificar si ha visto el onboarding
   useEffect(() => {

@@ -42,13 +42,18 @@ export default function OnboardingPage() {
   const { markOnboardingComplete } = useOnboarding();
   const { user, logoutMutation } = useAuth();
 
-  // Cerrar sesión automáticamente al acceder a onboarding
+  // Redirigir usuarios autenticados
   useEffect(() => {
     if (user) {
-      console.log("Onboarding: Cerrando sesión automáticamente para permitir nuevo acceso");
-      logoutMutation.mutate();
+      console.log("Onboarding: Usuario autenticado, redirigiendo...");
+      if (user.rol === "entrenador") {
+        setLocation("/trainer/dashboard");
+      } else {
+        setLocation("/client/dashboard");
+      }
+      return;
     }
-  }, [user, logoutMutation]);
+  }, [user, setLocation]);
   
   // Touch handling for mobile swipe gestures
   const [touchStart, setTouchStart] = useState(0);
