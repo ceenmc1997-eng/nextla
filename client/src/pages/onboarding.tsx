@@ -340,69 +340,7 @@ export default function OnboardingPage() {
               {currentSlideData.description}
             </p>
 
-            {/* Hero Image Section */}
-            <div 
-              className="mb-6 relative"
-              style={{
-                animation: 'scaleIn 1s ease-out forwards',
-                animationDelay: '0.8s',
-                opacity: 0,
-                transform: 'scale(0.95)'
-              }}
-            >
-              <div className="relative h-44 rounded-2xl overflow-hidden shadow-2xl">
-                <img 
-                  src={currentSlide === 0 
-                    ? "/api/assets/bradley-gossett-Hfc8VGI2ekU-unsplash_1750364320805.jpg"
-                    : currentSlide === 1
-                      ? "/api/assets/charles-gaudreault-xXofYCc3hqc-unsplash_1750364254393.jpg"
-                      : "/api/assets/edgar-chaparro-sHfo3WOgGTU-unsplash_1750364301849.jpg"
-                  }
-                  alt="Fitness Professional"
-                  className="w-full h-full object-cover transition-all duration-500"
-                  style={{
-                    filter: 'brightness(0.8) contrast(1.2) saturate(1.1)'
-                  }}
-                />
-                
-                {/* Professional gradient overlay */}
-                <div 
-                  className={`absolute inset-0 bg-gradient-to-t ${
-                    currentSlide === 0 ? 'from-purple-900/70 via-purple-600/20 to-transparent'
-                    : currentSlide === 1 ? 'from-cyan-900/70 via-cyan-600/20 to-transparent'
-                    : 'from-orange-900/70 via-orange-600/20 to-transparent'
-                  }`}
-                />
-                
-                {/* Floating professional badge */}
-                <div className="absolute top-3 right-3">
-                  <div className={`px-3 py-1.5 rounded-full bg-gradient-to-r ${currentSlideData.accentColor} text-white text-xs font-bold shadow-xl backdrop-blur-sm border border-white/20`}>
-                    ✦ Profesional
-                  </div>
-                </div>
 
-                {/* Bottom stats overlay */}
-                <div className="absolute bottom-3 left-3 right-3">
-                  <div className="flex justify-between items-center text-white text-xs">
-                    <div className="bg-black/40 backdrop-blur-sm rounded-lg px-2 py-1 border border-white/20">
-                      <span className="font-semibold">Método Científico</span>
-                    </div>
-                    <div className="bg-black/40 backdrop-blur-sm rounded-lg px-2 py-1 border border-white/20">
-                      <span className="font-semibold">Resultados Garantizados</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Shimmer effect overlay */}
-                <div 
-                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0"
-                  style={{
-                    animation: 'shimmer 3s ease-in-out infinite',
-                    animationDelay: '2s'
-                  }}
-                />
-              </div>
-            </div>
 
             {/* Features with staggered animations */}
             <div className="space-y-2 mb-8">
