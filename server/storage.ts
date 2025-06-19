@@ -2538,7 +2538,14 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createProgreso(insertProgreso: InsertProgreso): Promise<Progreso> {
-    const [newProgreso] = await db.insert(progreso).values(insertProgreso).returning();
+    // Ensure fecha is a proper Date object
+    const progresoData = {
+      ...insertProgreso,
+      fecha: insertProgreso.fecha ? new Date(insertProgreso.fecha) : new Date(),
+      fotos: insertProgreso.fotos || []
+    };
+    
+    const [newProgreso] = await db.insert(progreso).values(progresoData).returning();
     return {
       ...newProgreso,
       peso: parseFloat(newProgreso.peso || '0'),
@@ -2561,9 +2568,16 @@ export class DatabaseStorage implements IStorage {
       throw new Error("Progreso no encontrado o no tienes permisos para modificarlo");
     }
 
+    // Ensure fecha is a proper Date object
+    const updateData = {
+      ...data,
+      fecha: data.fecha ? new Date(data.fecha) : undefined,
+      fotos: data.fotos || []
+    };
+
     const [updatedProgreso] = await db
       .update(progreso)
-      .set(data)
+      .set(updateData)
       .where(and(eq(progreso.id, id), eq(progreso.usuarioId, userId)))
       .returning();
     

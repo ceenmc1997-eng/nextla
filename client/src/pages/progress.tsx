@@ -137,16 +137,16 @@ export default function Progress() {
     mutationFn: async (data: ProgresoForm) => {
       const payload = {
         usuarioId: user.id,
-        fecha: new Date().toISOString(),
+        fecha: new Date(),
         peso: data.peso,
         porcentajeGrasa: data.porcentajeGrasa || null,
         masa_muscular: data.masaMuscular || null,
         medidas: data.medidas ? {
-          brazo: data.medidas.brazo || null,
-          pecho: data.medidas.pecho || null,
-          cintura: data.medidas.cintura || null,
-          cadera: data.medidas.cadera || null,
-          muslo: data.medidas.muslo || null
+          brazo: data.medidas.brazo ? String(data.medidas.brazo) : null,
+          pecho: data.medidas.pecho ? String(data.medidas.pecho) : null,
+          cintura: data.medidas.cintura ? String(data.medidas.cintura) : null,
+          cadera: data.medidas.cadera ? String(data.medidas.cadera) : null,
+          muslo: data.medidas.muslo ? String(data.medidas.muslo) : null
         } : null,
         fotos: [],
         notas: data.notas || null

@@ -277,17 +277,18 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
 
 export const insertProgresoSchema = z.object({
   usuarioId: z.number(),
-  fecha: z.string().optional(),
+  fecha: z.date().optional(),
   peso: z.string().min(1, "El peso es requerido"),
   porcentajeGrasa: z.string().optional().nullable(),
   masa_muscular: z.string().optional().nullable(),
   notas: z.string().optional().nullable(),
+  fotos: z.array(z.string()).default([]),
   medidas: z.object({
-    pecho: z.number().optional().nullable(),
-    cintura: z.number().optional().nullable(),
-    cadera: z.number().optional().nullable(),
-    brazo: z.number().optional().nullable(),
-    muslo: z.number().optional().nullable()
+    pecho: z.string().optional().nullable(),
+    cintura: z.string().optional().nullable(),
+    cadera: z.string().optional().nullable(),
+    brazo: z.string().optional().nullable(),
+    muslo: z.string().optional().nullable()
   }).optional().nullable()
 });
 
