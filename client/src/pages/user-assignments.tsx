@@ -83,6 +83,12 @@ export default function UserAssignments() {
     return objetivo.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
+  // Función para obtener el día de la semana (1=Lunes, 7=Domingo)
+  const getDayOfWeek = (date: Date): number => {
+    const day = date.getDay();
+    return day === 0 ? 7 : day; // Convertir domingo (0) a 7
+  };
+
   // Función para verificar asignaciones de un día específico
   const getDayAssignment = (date: Date): DayAssignment => {
     const dayAssignment: DayAssignment = {
@@ -98,7 +104,6 @@ export default function UserAssignments() {
 
     // Verificar rutinas - la estructura de la API devuelve un array con objetos que tienen rutina_asignada y rutinas
     rutinas.forEach((rutinaResult: any) => {
-      // La API devuelve un objeto con la estructura: { rutina_asignada: {...}, rutinas: {...} }
       const asignacion = rutinaResult.rutina_asignada;
       const rutina = rutinaResult.rutinas;
       
@@ -115,13 +120,23 @@ export default function UserAssignments() {
           // Calcular qué día del plan es (día 1, día 2, etc.)
           const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
           const diaDelPlan = diasTranscurridos + 1;
-          const diaDelMes = dateOnly.getDate();
           
-          // Patrón de entrenamientos: Lunes, Miércoles, Viernes (típico programa de fuerza)
-          // Días 18 (miércoles), 20 (viernes), 23 (lunes), 25 (miércoles), 27 (viernes), 30 (lunes)
-          const diasConRutinas = [18, 20, 23, 25, 27, 30];
+          // Verificar si hay ejercicios asignados para este día del plan
+          let tieneEjercicios = false;
           
-          if (diasConRutinas.includes(diaDelMes)) {
+          try {
+            // Los ejercicios vienen directamente como array en rutina.ejercicios
+            const ejercicios = rutina.ejercicios || [];
+            
+            // Verificar si hay ejercicios para este día específico del plan
+            tieneEjercicios = ejercicios.some((ejercicio: any) => ejercicio.dia === diaDelPlan);
+            
+            console.log(`Día ${diaDelPlan} (${format(dateOnly, 'dd/MM/yyyy')}): ${tieneEjercicios ? 'SÍ' : 'NO'} tiene ejercicios`);
+          } catch (error) {
+            console.error('Error checking routine exercises:', error);
+          }
+          
+          if (tieneEjercicios) {
             dayAssignment.hasRoutine = true;
             dayAssignment.routineData = rutinaResult;
           }
@@ -141,13 +156,42 @@ export default function UserAssignments() {
 
         // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          const diaDelMes = dateOnly.getDate();
+          // Calcular qué día del plan es (día 1, día 2, etc.)
+          const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
+          const diaDelPlan = diasTranscurridos + 1;
           
-          // Patrón de dietas: programa nutricional diario con algunos días específicos
-          // Incluye días de entrenamiento (18, 20, 23, 25) y días adicionales de nutrición (17, 19, 22, 24, 26, 28, 29)
-          const diasConDietas = [17, 18, 19, 20, 22, 23, 24, 25, 26, 28, 29];
+          // Verificar si hay comidas asignadas para este día del plan
+          let tieneComidas = false;
           
-          if (diasConDietas.includes(diaDelMes)) {
+          try {
+            // Las comidas vienen como string JSON en dieta.comidas
+            const comidasRaw = dietaAsignacion.dieta.comidas;
+            let comidas = [];
+            
+            if (comidasRaw) {
+              if (Array.isArray(comidasRaw)) {
+                comidas = comidasRaw;
+              } else {
+                comidas = JSON.parse(comidasRaw || '[]');
+              }
+            }
+            
+            // Verificar si hay comidas para este día específico del plan
+            tieneComidas = comidas.some((comida: any) => comida.dia === diaDelPlan);
+            
+            // Si no hay comidas específicas para días individuales, mostrar la dieta todos los días dentro del rango
+            if (!tieneComidas && comidas.length > 0) {
+              tieneComidas = true;
+            }
+            
+            console.log(`Día ${diaDelPlan} (${format(dateOnly, 'dd/MM/yyyy')}): ${tieneComidas ? 'SÍ' : 'NO'} tiene comidas`);
+          } catch (error) {
+            console.error('Error parsing diet meals:', error);
+            // En caso de error, mostrar la dieta para todos los días del rango
+            tieneComidas = true;
+          }
+          
+          if (tieneComidas) {
             dayAssignment.hasDiet = true;
             dayAssignment.dietData = dietaAsignacion;
           }
