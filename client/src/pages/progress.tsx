@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DialogClose } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -44,7 +44,8 @@ import {
   Clock,
   Edit,
   Trash2,
-  Save
+  Save,
+  X
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -377,7 +378,7 @@ export default function Progress() {
 <div className="flex-1 overflow-y-auto"
                   style={{ height: 'calc(100vh - 180px)' }}>
                 <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
+                  <form id="progress-form" onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
                     {/* Sección: Peso (Requerido) */}
                     <div className="bg-gradient-to-br from-red-50 via-orange-50 to-red-100 rounded-2xl p-5 border-2 border-red-200 shadow-lg">
                       <div className="flex items-center gap-3 mb-4">
@@ -598,37 +599,53 @@ export default function Progress() {
                 </Form>
               </div>
 
-              {/* Footer fijo con diseño gym profesional */}
-              <div className="p-6 pt-4 bg-gradient-to-r from-gray-900 via-slate-800 to-gray-900 border-t-4 border-orange-500">
-                <Button 
-                  onClick={form.handleSubmit(onSubmit)}
-                  disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
-                  className="w-full h-16 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white font-black text-xl tracking-wider rounded-2xl shadow-2xl transform hover:scale-105 transition-all duration-200 border-2 border-white/20"
-                >
-                  {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
-                    <>
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-white mr-3"></div>
-                      <span className="font-black text-lg tracking-wide">
-                        {editingProgreso ? "ACTUALIZANDO..." : "GUARDANDO..."}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <div className="w-8 h-8 bg-white/20 rounded-xl flex items-center justify-center mr-3">
-                        <Save className="w-5 h-5" />
-                      </div>
-                      <span className="font-black text-lg tracking-wide">
-                        {editingProgreso ? "ACTUALIZAR PROGRESO" : "GUARDAR PROGRESO"}
-                      </span>
-                    </>
-                  )}
-                </Button>
+              {/* Footer fijo con botones de acción estilo gym */}
+              <div className="p-4 bg-gradient-to-r from-slate-900 via-gray-900 to-slate-900 border-t-4 border-gradient-to-r from-orange-500 to-red-500 shadow-2xl">
+                <div className="flex gap-3">
+                  {/* Botón Cancelar */}
+                  <DialogClose asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="flex-1 h-14 bg-gray-800 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-white font-bold text-base rounded-xl transition-all duration-200"
+                    >
+                      <X className="w-5 h-5 mr-2" />
+                      CANCELAR
+                    </Button>
+                  </DialogClose>
+
+                  {/* Botón Guardar */}
+                  <Button 
+                    type="submit"
+                    form="progress-form"
+                    disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
+                    className="flex-[2] h-14 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white font-black text-base tracking-wider rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-200 border-2 border-white/20"
+                  >
+                    {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
+                      <>
+                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
+                        <span className="font-black tracking-wide">
+                          {editingProgreso ? "ACTUALIZANDO..." : "GUARDANDO..."}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center mr-3">
+                          <Save className="w-4 h-4" />
+                        </div>
+                        <span className="font-black tracking-wide">
+                          {editingProgreso ? "ACTUALIZAR" : "GUARDAR"}
+                        </span>
+                      </>
+                    )}
+                  </Button>
+                </div>
                 
-                {/* Elementos decorativos */}
+                {/* Indicadores de estado */}
                 <div className="flex justify-center mt-3 space-x-2">
-                  <div className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></div>
-                  <div className="w-2 h-2 bg-red-400 rounded-full animate-pulse delay-100"></div>
-                  <div className="w-2 h-2 bg-pink-400 rounded-full animate-pulse delay-200"></div>
+                  <div className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse"></div>
+                  <div className="w-1.5 h-1.5 bg-red-400 rounded-full animate-pulse delay-100"></div>
+                  <div className="w-1.5 h-1.5 bg-pink-400 rounded-full animate-pulse delay-200"></div>
                 </div>
               </div>
             </DialogContent>
