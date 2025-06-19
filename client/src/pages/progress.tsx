@@ -375,8 +375,51 @@ export default function Progress() {
                 <div className="absolute bottom-2 left-8 w-16 h-16 bg-white/5 rounded-full blur-lg"></div>
               </div>
 
+              {/* Botones de acción en la parte superior */}
+              <div className="p-4 bg-gradient-to-r from-slate-900 via-gray-900 to-slate-900 border-b-2 border-orange-500/30 shadow-lg">
+                <div className="flex gap-3">
+                  {/* Botón Cancelar */}
+                  <DialogClose asChild>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="flex-1 h-12 bg-gray-800 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-white font-bold text-sm rounded-xl transition-all duration-200"
+                    >
+                      <X className="w-4 h-4 mr-2" />
+                      CANCELAR
+                    </Button>
+                  </DialogClose>
+
+                  {/* Botón Guardar */}
+                  <Button 
+                    type="submit"
+                    form="progress-form"
+                    disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
+                    className="flex-[2] h-12 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white font-black text-sm tracking-wider rounded-xl shadow-xl transform hover:scale-105 transition-all duration-200 border-2 border-white/20"
+                  >
+                    {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        <span className="font-black tracking-wide">
+                          {editingProgreso ? "ACTUALIZANDO..." : "GUARDANDO..."}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <div className="w-5 h-5 bg-white/20 rounded-lg flex items-center justify-center mr-2">
+                          <Save className="w-3 h-3" />
+                        </div>
+                        <span className="font-black tracking-wide">
+                          {editingProgreso ? "ACTUALIZAR" : "GUARDAR"}
+                        </span>
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+
               {/* Contenido scrolleable */}
-              <div className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 280px)' }}>
+              <div className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 340px)' }}>
                 <Form {...form}>
                   <form id="progress-form" onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
                     {/* Sección: Peso (Requerido) */}
@@ -599,55 +642,7 @@ export default function Progress() {
                 </Form>
               </div>
 
-              {/* Footer fijo con botones de acción estilo gym */}
-              <div className="p-4 bg-gradient-to-r from-slate-900 via-gray-900 to-slate-900 border-t-4 border-gradient-to-r from-orange-500 to-red-500 shadow-2xl">
-                <div className="flex gap-3">
-                  {/* Botón Cancelar */}
-                  <DialogClose asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="flex-1 h-14 bg-gray-800 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-white font-bold text-base rounded-xl transition-all duration-200"
-                    >
-                      <X className="w-5 h-5 mr-2" />
-                      CANCELAR
-                    </Button>
-                  </DialogClose>
 
-                  {/* Botón Guardar */}
-                  <Button 
-                    type="submit"
-                    form="progress-form"
-                    disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
-                    className="flex-[2] h-14 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white font-black text-base tracking-wider rounded-xl shadow-2xl transform hover:scale-105 transition-all duration-200 border-2 border-white/20"
-                  >
-                    {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
-                      <>
-                        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
-                        <span className="font-black tracking-wide">
-                          {editingProgreso ? "ACTUALIZANDO..." : "GUARDANDO..."}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center mr-3">
-                          <Save className="w-4 h-4" />
-                        </div>
-                        <span className="font-black tracking-wide">
-                          {editingProgreso ? "ACTUALIZAR" : "GUARDAR"}
-                        </span>
-                      </>
-                    )}
-                  </Button>
-                </div>
-                
-                {/* Indicadores de estado */}
-                <div className="flex justify-center mt-3 space-x-2">
-                  <div className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse"></div>
-                  <div className="w-1.5 h-1.5 bg-red-400 rounded-full animate-pulse delay-100"></div>
-                  <div className="w-1.5 h-1.5 bg-pink-400 rounded-full animate-pulse delay-200"></div>
-                </div>
-              </div>
             </DialogContent>
           </Dialog>
         </div>
