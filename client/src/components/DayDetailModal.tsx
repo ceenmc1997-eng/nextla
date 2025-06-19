@@ -1,26 +1,40 @@
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
+import { useState, useRef, useEffect } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { 
+  X, 
   Apple, 
   Dumbbell, 
   Clock, 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  Utensils, 
+  Target, 
+  Flame, 
+  Activity,
+  Play,
+  Pause,
   ChefHat,
-  Timer,
-  Target,
+  Utensils,
   Calendar,
+  Timer,
+  Weight,
+  Repeat,
   TrendingUp,
+  BookOpen,
+  ImageIcon,
+  VideoIcon,
+  Info,
+  Star,
+  Crown,
+  Award,
   CheckCircle2,
-  Circle,
-  Star
+  ArrowRight,
+  Zap,
+  Heart
 } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { useState, useEffect } from "react";
 
 interface DayDetailModalProps {
   open: boolean;
@@ -33,8 +47,12 @@ export function DayDetailModal({
   onOpenChange, 
   selectedDay 
 }: DayDetailModalProps) {
+  const [activeTab, setActiveTab] = useState("diet");
+  const [playingVideos, setPlayingVideos] = useState<{ [key: string]: boolean }>({});
+  const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
   const [currentTime, setCurrentTime] = useState(new Date());
 
+  // Real-time clock update
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
@@ -43,11 +61,7 @@ export function DayDetailModal({
     return () => clearInterval(timer);
   }, []);
 
-  const getDayOfWeek = (date: Date) => {
-    const days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
-    return days[date.getDay()];
-  };
-
+  // Get contextual meal message based on current time
   const getMealTimeMessage = () => {
     const hour = currentTime.getHours();
     
@@ -56,205 +70,227 @@ export function DayDetailModal({
         message: "Es hora del desayuno",
         emoji: "🌅",
         color: "from-orange-500 to-yellow-500",
-        bgColor: "bg-orange-100",
-        textColor: "text-orange-800"
+        bgColor: "bg-orange-50",
+        textColor: "text-orange-700"
+      };
+    } else if (hour >= 10 && hour < 12) {
+      return {
+        message: "Hora de hidratarte",
+        emoji: "💧",
+        color: "from-blue-500 to-cyan-500",
+        bgColor: "bg-blue-50",
+        textColor: "text-blue-700"
       };
     } else if (hour >= 12 && hour < 15) {
       return {
-        message: "Es hora del almuerzo", 
-        emoji: "☀️",
-        color: "from-emerald-500 to-teal-500",
-        bgColor: "bg-emerald-100",
-        textColor: "text-emerald-800"
+        message: "Es hora del almuerzo",
+        emoji: "🍽️",
+        color: "from-emerald-500 to-green-500",
+        bgColor: "bg-emerald-50",
+        textColor: "text-emerald-700"
       };
     } else if (hour >= 15 && hour < 18) {
       return {
-        message: "Es hora de la merienda",
-        emoji: "🍎",
-        color: "from-blue-500 to-indigo-500", 
-        bgColor: "bg-blue-100",
-        textColor: "text-blue-800"
+        message: "Hora de la merienda",
+        emoji: "🥨",
+        color: "from-purple-500 to-pink-500",
+        bgColor: "bg-purple-50",
+        textColor: "text-purple-700"
       };
     } else if (hour >= 18 && hour < 22) {
       return {
-        message: "Es hora de la cena",
+        message: "Es hora de cenar",
         emoji: "🌙",
-        color: "from-purple-500 to-pink-500",
-        bgColor: "bg-purple-100", 
-        textColor: "text-purple-800"
+        color: "from-indigo-500 to-purple-500",
+        bgColor: "bg-indigo-50",
+        textColor: "text-indigo-700"
       };
     } else {
       return {
-        message: "Hora de descanso",
+        message: "Hora de descansar",
         emoji: "😴",
         color: "from-slate-500 to-gray-500",
-        bgColor: "bg-slate-100",
-        textColor: "text-slate-800"
+        bgColor: "bg-slate-50",
+        textColor: "text-slate-700"
       };
     }
   };
 
-  const getMealTimingBadge = (mealType: string) => {
+  // Get meal timing status based on current time and meal type
+  const getMealTimingStatus = (mealType: string) => {
     const hour = currentTime.getHours();
     
-    const timeRanges = {
-      desayuno: { start: 6, end: 10, optimal: [7, 9] },
-      almuerzo: { start: 12, end: 15, optimal: [12, 14] },
-      merienda: { start: 15, end: 18, optimal: [16, 17] },
-      cena: { start: 18, end: 22, optimal: [19, 21] }
+    const mealTimes = {
+      'Desayuno': { start: 6, end: 10, peak: 8 },
+      'Almuerzo': { start: 12, end: 15, peak: 13 },
+      'Merienda': { start: 15, end: 18, peak: 16 },
+      'Cena': { start: 18, end: 22, peak: 20 }
     };
 
-    const range = timeRanges[mealType as keyof typeof timeRanges];
-    if (!range) return null;
+    const timing = mealTimes[mealType as keyof typeof mealTimes];
+    if (!timing) return { status: 'normal', badge: '', color: 'bg-gray-100', textColor: 'text-gray-600' };
 
-    if (hour >= range.optimal[0] && hour <= range.optimal[1]) {
-      return { text: "Momento ideal", color: "bg-emerald-500 text-white", icon: "⭐" };
-    } else if (hour >= range.start && hour <= range.end) {
-      return { text: "En curso", color: "bg-blue-500 text-white", icon: "🕐" };
-    } else if (hour === range.start - 1) {
-      return { text: "Próxima comida", color: "bg-yellow-500 text-white", icon: "⏰" };
-    } else if (hour === range.end + 1) {
-      return { text: "Última oportunidad", color: "bg-orange-500 text-white", icon: "⚡" };
-    } else if (hour > range.end) {
-      return { text: "Fuera de tiempo", color: "bg-red-500 text-white", icon: "❌" };
+    if (hour >= timing.start && hour < timing.end) {
+      // During meal time
+      if (hour === timing.peak || hour === timing.peak - 1 || hour === timing.peak + 1) {
+        return { 
+          status: 'optimal', 
+          badge: 'Momento ideal', 
+          color: 'bg-emerald-100', 
+          textColor: 'text-emerald-700' 
+        };
+      } else {
+        return { 
+          status: 'active', 
+          badge: 'En curso', 
+          color: 'bg-blue-100', 
+          textColor: 'text-blue-700' 
+        };
+      }
+    } else if (hour < timing.start) {
+      // Before meal time
+      const hoursUntil = timing.start - hour;
+      if (hoursUntil <= 2) {
+        return { 
+          status: 'upcoming', 
+          badge: 'Próxima comida', 
+          color: 'bg-yellow-100', 
+          textColor: 'text-yellow-700' 
+        };
+      } else {
+        return { 
+          status: 'early', 
+          badge: 'Muy temprano', 
+          color: 'bg-gray-100', 
+          textColor: 'text-gray-600' 
+        };
+      }
     } else {
-      return { text: "Muy temprano", color: "bg-gray-500 text-white", icon: "⏳" };
+      // After meal time
+      const hoursAfter = hour - timing.end;
+      if (hoursAfter <= 1) {
+        return { 
+          status: 'late', 
+          badge: 'Última oportunidad', 
+          color: 'bg-orange-100', 
+          textColor: 'text-orange-700' 
+        };
+      } else {
+        return { 
+          status: 'missed', 
+          badge: 'Fuera de tiempo', 
+          color: 'bg-red-100', 
+          textColor: 'text-red-700' 
+        };
+      }
     }
-  };
-
-  const getMealIcon = (mealType: string) => {
-    const icons = {
-      desayuno: "🥞",
-      almuerzo: "🍽️", 
-      merienda: "🍎",
-      cena: "🍲"
-    };
-    return icons[mealType as keyof typeof icons] || "🍽️";
-  };
-
-  const getMealName = (meal: any, index: number) => {
-    const types = ['desayuno', 'almuerzo', 'merienda', 'cena'];
-    
-    if (meal.tipo && types.includes(meal.tipo.toLowerCase())) {
-      return meal.tipo.charAt(0).toUpperCase() + meal.tipo.slice(1);
-    }
-    
-    if (meal.nombre) {
-      const nombre = meal.nombre.toLowerCase();
-      if (nombre.includes('desayuno') || nombre.includes('breakfast')) return 'Desayuno';
-      if (nombre.includes('almuerzo') || nombre.includes('lunch')) return 'Almuerzo';
-      if (nombre.includes('merienda') || nombre.includes('snack')) return 'Merienda';
-      if (nombre.includes('cena') || nombre.includes('dinner')) return 'Cena';
-    }
-    
-    return types[index] ? types[index].charAt(0).toUpperCase() + types[index].slice(1) : 'Comida';
   };
 
   if (!selectedDay) return null;
 
-  // Mock data for meals (ordenado según requerimiento: Desayuno, Almuerzo, Merienda, Cena)
-  const mealsForDay = selectedDay.hasDiet ? [
-    {
-      id: 1,
-      nombre: "Avena con Frutas",
-      tipo: "desayuno",
-      calorias: 320,
-      proteinas: 12,
-      carbohidratos: 58,
-      grasas: 6,
-      ingredientes: ["avena orgánica", "plátano maduro", "arándanos frescos", "miel de abeja", "almendras fileteadas", "leche de almendras"],
-      instrucciones: "Cocinar la avena en leche de almendras a fuego medio. Agregar frutas y miel al final.",
-      completada: false
-    },
-    {
-      id: 2,
-      nombre: "Ensalada de Pollo",
-      tipo: "almuerzo", 
-      calorias: 450,
-      proteinas: 35,
-      carbohidratos: 25,
-      grasas: 22,
-      ingredientes: ["pechuga de pollo", "lechuga romana", "tomate cherry", "aguacate", "aceite de oliva", "vinagre balsámico"],
-      instrucciones: "Asar el pollo y cortarlo en tiras. Mezclar con vegetales frescos y aliñar.",
-      completada: true
-    },
-    {
-      id: 3,
-      nombre: "Smoothie Verde",
-      tipo: "merienda",
-      calorias: 180,
-      proteinas: 8,
-      carbohidratos: 28,
-      grasas: 4,
-      ingredientes: ["espinacas frescas", "manzana verde", "apio", "jengibre", "agua de coco", "proteína en polvo"],
-      instrucciones: "Licuar todos los ingredientes hasta obtener consistencia cremosa.",
-      completada: false
-    },
-    {
-      id: 4,
-      nombre: "Salmón con Verduras",
-      tipo: "cena",
-      calorias: 520,
-      proteinas: 42,
-      carbohidratos: 15,
-      grasas: 32,
-      ingredientes: ["filete de salmón", "brócoli", "calabacín", "zanahoria", "aceite de oliva", "limón"],
-      instrucciones: "Hornear el salmón con las verduras sazonadas con aceite de oliva y limón.",
-      completada: false
+  const toggleVideoPlay = (exerciseId: string) => {
+    const video = videoRefs.current[exerciseId];
+    if (video) {
+      if (playingVideos[exerciseId]) {
+        video.pause();
+      } else {
+        video.play();
+      }
+      setPlayingVideos(prev => ({
+        ...prev,
+        [exerciseId]: !prev[exerciseId]
+      }));
     }
-  ] : [];
+  };
 
-  // Mock data for exercises
-  const exercisesForDay = selectedDay.hasRoutine ? [
-    {
-      id: 1,
-      nombre: "Press de Banca",
-      categoria: "pecho",
-      series: 4,
-      repeticiones: "8-10",
-      peso: "70kg",
-      descanso: "90s",
-      videoUrl: "/uploads/exercises/video1.mp4",
-      imagenUrl: "/uploads/exercises/image1.jpg",
-      instrucciones: "Acostarse en el banco, agarrar la barra con las manos separadas al ancho de los hombros.",
-      completado: false
-    },
-    {
-      id: 2,
-      nombre: "Sentadillas",
-      categoria: "piernas",
-      series: 3,
-      repeticiones: "12-15",
-      peso: "50kg",
-      descanso: "60s",
-      videoUrl: "/uploads/exercises/video2.mp4",
-      imagenUrl: "/uploads/exercises/image2.jpg",
-      instrucciones: "Mantener la espalda recta, bajar hasta que los muslos estén paralelos al suelo.",
-      completado: true
-    },
-    {
-      id: 3,
-      nombre: "Remo con Barra",
-      categoria: "espalda",
-      series: 4,
-      repeticiones: "10-12",
-      peso: "60kg",
-      descanso: "75s",
-      videoUrl: "/uploads/exercises/video3.mp4",
-      imagenUrl: "/uploads/exercises/image3.jpg",
-      instrucciones: "Inclinar el torso hacia adelante, tirar de la barra hacia el abdomen.",
-      completado: false
+  const getDayOfWeek = (date: Date) => {
+    const dayOfWeek = date.getDay();
+    return dayOfWeek === 0 ? 7 : dayOfWeek;
+  };
+
+  const getExercisesForDay = () => {
+    if (!selectedDay.routineData?.rutinas?.ejercicios) {
+      console.log('No routine data or exercises found:', selectedDay.routineData);
+      return [];
     }
-  ] : [];
+    
+    // Get weekday number (1=Monday, 2=Tuesday, ..., 7=Sunday)
+    const dayOfWeek = getDayOfWeek(selectedDay.date);
+    
+    // Filter exercises that match this weekday
+    const exercises = selectedDay.routineData.rutinas.ejercicios.filter((ejercicio: any) => ejercicio.dia === dayOfWeek);
+    console.log('Weekday:', dayOfWeek, 'Exercises for day:', exercises);
+    return exercises;
+  };
 
-  const totalCalories = mealsForDay.reduce((sum, meal) => sum + meal.calorias, 0);
-  const targetCalories = 1900;
-  const calorieProgress = Math.round((totalCalories / targetCalories) * 100);
+  const getMealsForDay = () => {
+    if (!selectedDay.dietData?.dieta?.comidas) return [];
 
-  const renderNutritionTab = () => (
+    try {
+      const comidas = Array.isArray(selectedDay.dietData.dieta.comidas) 
+        ? selectedDay.dietData.dieta.comidas 
+        : JSON.parse(selectedDay.dietData.dieta.comidas || '[]');
+
+      const dayNumber = getDayOfWeek(selectedDay.date);
+      return comidas.filter((comida: any) => comida.dia === dayNumber);
+    } catch (error) {
+      console.error('Error parsing meals:', error);
+      return [];
+    }
+  };
+
+  const exercisesForDay = getExercisesForDay();
+  const mealsForDay = getMealsForDay();
+
+  const renderDietTab = () => (
     <div className="space-y-0 p-0">
-      {selectedDay.hasDiet && mealsForDay.length > 0 ? (
-        <div className="space-y-0">
+      {selectedDay.hasDiet ? (
+        <>
+          {/* Premium Gradient Header with Status Badges */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-700 px-6 py-8 text-white">
+            <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
+            <div className="relative text-center">
+              <h2 className="text-lg font-bold mb-4 text-white">
+                {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
+              </h2>
+              
+              {/* Status Badges for No Assignments */}
+              {(!selectedDay.hasDiet || !selectedDay.hasRoutine) && (
+                <div className="flex justify-center gap-3 mb-4">
+                  {!selectedDay.hasRoutine && (
+                    <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                      <Dumbbell className="w-4 h-4 text-slate-300" />
+                      <span className="text-sm font-medium text-slate-200">Sin Rutina</span>
+                      <span className="text-xs text-slate-400">no asignada</span>
+                    </div>
+                  )}
+                  {!selectedDay.hasDiet && (
+                    <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                      <Apple className="w-4 h-4 text-slate-300" />
+                      <span className="text-sm font-medium text-slate-200">Sin Dieta</span>
+                      <span className="text-xs text-slate-400">no asignada</span>
+                    </div>
+                  )}
+                </div>
+              )}
+              
+              {/* Enhanced Plan Title - Show only when diet exists */}
+              {selectedDay.hasDiet && (
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
+                  <div className="flex items-center justify-center gap-3 mb-2">
+                    <Crown className="w-6 h-6 text-yellow-400" />
+                    <span className="text-xl font-bold text-white">
+                      {selectedDay.dietData?.dieta?.nombre || 'Plan Nutricional Balanceado'}
+                    </span>
+                  </div>
+                  <p className="text-emerald-100 text-sm">
+                    Alimentación personalizada con ingredientes premium
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+
           {/* Professional Real-Time Clock Header with Meal Context */}
           {(() => {
             const mealTime = getMealTimeMessage();
@@ -302,152 +338,330 @@ export function DayDetailModal({
             );
           })()}
 
-          {/* Enhanced Nutrition Summary */}
-          <div className="bg-gradient-to-br from-purple-50 to-teal-50 px-6 py-8">
-            <div className="text-center mb-6">
-              <div className="relative inline-block">
-                <div className="w-20 h-20 bg-gradient-to-br from-orange-500 to-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg transform transition-transform duration-300 hover:scale-110">
-                  <Apple className="w-10 h-10 text-white" />
-                  <div className="absolute -top-1 -right-1 w-6 h-6 bg-orange-600 rounded-full flex items-center justify-center">
-                    <span className="text-xs font-bold text-white">{calorieProgress}%</span>
+          {/* Professional Status Badges with Enhanced Animations */}
+          <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50">
+            {/* Enhanced Diet Status Card with Professional Animations */}
+            <div className={`group relative overflow-hidden rounded-2xl p-5 text-white shadow-xl transform transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:-translate-y-1 ${
+              selectedDay.hasDiet 
+                ? 'bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700' 
+                : 'bg-gradient-to-br from-slate-500 via-slate-600 to-slate-700'
+            }`}>
+              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent group-hover:from-white/30 transition-all duration-500"></div>
+              <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              {/* Floating Elements Animation */}
+              <div className="absolute top-2 right-2 w-2 h-2 bg-white/30 rounded-full animate-pulse"></div>
+              <div className="absolute bottom-3 left-3 w-1 h-1 bg-white/40 rounded-full animate-bounce"></div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-all duration-500 group-hover:rotate-12 group-hover:scale-110">
+                    <Apple className="w-7 h-7 text-white drop-shadow-sm" />
                   </div>
                 </div>
-              </div>
-              
-              <h3 className="text-xl font-bold text-gray-900 mb-2">Plan Nutricional</h3>
-              <div className="flex items-center justify-center gap-2 mb-4">
-                <span className="text-2xl font-bold text-purple-600">{totalCalories}/{targetCalories}</span>
-                <span className="text-sm text-gray-600">calorías</span>
-              </div>
-              
-              {/* Progress Bar */}
-              <div className="w-full bg-gray-200 rounded-full h-2 mb-4">
-                <div 
-                  className="bg-gradient-to-r from-purple-500 to-teal-500 h-2 rounded-full transition-all duration-500"
-                  style={{ width: `${Math.min(calorieProgress, 100)}%` }}
-                ></div>
+                <div className="text-center">
+                  <h3 className="text-sm font-bold mb-1 tracking-wide">Plan</h3>
+                  <h3 className="text-sm font-bold mb-2 tracking-wide">Nutricional</h3>
+                  <p className={`text-xs font-semibold ${selectedDay.hasDiet ? 'text-emerald-100' : 'text-slate-200'} transition-colors duration-300`}>
+                    {selectedDay.hasDiet ? `${mealsForDay.length} comidas` : 'no asignada'}
+                  </p>
+                </div>
               </div>
             </div>
 
-            {/* Summary Cards */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="bg-white rounded-2xl p-4 shadow-sm">
-                <div className="text-center">
-                  <div className="text-2xl font-bold text-emerald-600">
-                    {mealsForDay.reduce((sum, meal) => sum + meal.proteinas, 0)}g
+            {/* Enhanced Routine Status Card with Professional Animations */}
+            <div className={`group relative overflow-hidden rounded-2xl p-5 text-white shadow-xl transform transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:-translate-y-1 ${
+              selectedDay.hasRoutine 
+                ? 'bg-gradient-to-br from-purple-500 via-purple-600 to-purple-700' 
+                : 'bg-gradient-to-br from-slate-500 via-slate-600 to-slate-700'
+            }`}>
+              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent group-hover:from-white/30 transition-all duration-500"></div>
+              <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              {/* Floating Elements Animation */}
+              <div className="absolute top-2 right-2 w-2 h-2 bg-white/30 rounded-full animate-pulse"></div>
+              <div className="absolute bottom-3 left-3 w-1 h-1 bg-white/40 rounded-full animate-bounce"></div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-all duration-500 group-hover:rotate-12 group-hover:scale-110">
+                    <Dumbbell className={`w-7 h-7 text-white drop-shadow-sm ${!selectedDay.hasRoutine ? 'opacity-60' : ''}`} />
                   </div>
-                  <div className="text-sm text-gray-600">Proteínas</div>
                 </div>
-              </div>
-              <div className="bg-white rounded-2xl p-4 shadow-sm">
                 <div className="text-center">
-                  <div className="text-2xl font-bold text-purple-600">
-                    {mealsForDay.filter(meal => meal.completada).length}/{mealsForDay.length}
-                  </div>
-                  <div className="text-sm text-gray-600">Completadas</div>
+                  <h3 className="text-sm font-bold mb-1 tracking-wide">
+                    {selectedDay.hasRoutine ? 'Con Rutina' : 'Sin Rutina'}
+                  </h3>
+                  <p className={`text-xs font-semibold ${selectedDay.hasRoutine ? 'text-purple-100' : 'text-slate-200'} transition-colors duration-300`}>
+                    {selectedDay.hasRoutine ? 'disponible' : 'no asignada'}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Meals Section */}
-          <div className="bg-gray-50 px-4 py-6 space-y-4">
-            {mealsForDay.map((meal, index) => {
-              const mealName = getMealName(meal, index);
-              const timingBadge = getMealTimingBadge(meal.tipo);
+          {/* Enhanced Nutrition Statistics */}
+          <div className="px-4 pb-4 bg-gray-50">
+            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
+              <div className="text-center mb-6">
+                <div className="relative inline-flex items-center justify-center w-24 h-24 mb-4">
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full shadow-lg"></div>
+                  <div className="relative w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-inner">
+                    <Apple className="w-10 h-10 text-emerald-600" />
+                    <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center shadow-sm">
+                      <span className="text-white text-xs font-bold">!</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Plan Nutricional</h3>
+                <p className="text-sm text-gray-600 mb-4">
+                  {selectedDay.dietData?.dieta?.descripcion || 'Alimentación balanceada y personalizada'}
+                </p>
+              </div>
               
-              return (
-                <div key={meal.id} className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center gap-3">
-                      <div className="text-2xl">{getMealIcon(meal.tipo)}</div>
-                      <div>
-                        <h4 className="font-bold text-gray-900 text-lg">{meal.nombre}</h4>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-purple-600">{mealName}</span>
-                          {timingBadge && (
-                            <span className={`text-xs px-2 py-1 rounded-full ${timingBadge.color}`}>
-                              {timingBadge.icon} {timingBadge.text}
-                            </span>
-                          )}
+              {/* Enhanced Calorie Progress */}
+              <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200 rounded-2xl p-6 mb-6 shadow-sm">
+                <div className="text-center">
+                  <div className="text-4xl font-bold text-emerald-700 mb-2">
+                    {mealsForDay.reduce((total: number, meal: any) => total + (meal.calorias || 0), 0)}/{selectedDay.dietData?.dieta?.caloriasObjetivo || selectedDay.dietData?.dieta?.objetivoCaloriasdiarias || 0}
+                  </div>
+                  <div className="text-sm font-semibold text-emerald-600 uppercase tracking-wide">calorías objetivo diarias</div>
+                  <div className="mt-2 text-xs text-emerald-600">
+                    {((mealsForDay.reduce((total: number, meal: any) => total + (meal.calorias || 0), 0) / (selectedDay.dietData?.dieta?.caloriasObjetivo || selectedDay.dietData?.dieta?.objetivoCaloriasdiarias || 1)) * 100).toFixed(1)}% completado
+                  </div>
+                </div>
+              </div>
+
+              {/* Enhanced Daily Summary Statistics */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-2xl p-4 text-center">
+                  <div className="text-2xl font-bold text-blue-700 mb-1">{mealsForDay.length}</div>
+                  <div className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Comidas</div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-2xl p-4 text-center">
+                  <div className="text-2xl font-bold text-purple-700 mb-1">
+                    {mealsForDay.reduce((total: number, meal: any) => total + (meal.calorias || 0), 0)}
+                  </div>
+                  <div className="text-xs font-semibold text-purple-600 uppercase tracking-wide">Cal. Totales</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Professional Meals Section */}
+          {mealsForDay.length > 0 && (
+            <div className="bg-white">
+              {mealsForDay.map((comida: any, index: number) => {
+                const getMealInfo = (nombre: string, horario: string, index: number) => {
+                  const nombreLower = nombre?.toLowerCase() || '';
+                  const horarioLower = horario?.toLowerCase() || '';
+                  
+                  // Detectar por nombre primero
+                  if (nombreLower.includes('desayuno')) return { emoji: '🍳', type: 'Desayuno', color: 'bg-orange-100', textColor: 'text-orange-600' };
+                  if (nombreLower.includes('almuerzo') || nombreLower.includes('comida')) return { emoji: '🍽️', type: 'Almuerzo', color: 'bg-blue-100', textColor: 'text-blue-600' };
+                  if (nombreLower.includes('cena')) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
+                  if (nombreLower.includes('snack') || nombreLower.includes('merienda') || nombreLower.includes('colación')) return { emoji: '🥨', type: 'Merienda', color: 'bg-green-100', textColor: 'text-green-600' };
+                  
+                  // Detectar por horario como respaldo
+                  if (horarioLower.includes('desayuno') || horarioLower.includes('7:') || horarioLower.includes('8:') || horarioLower.includes('9:')) return { emoji: '🍳', type: 'Desayuno', color: 'bg-orange-100', textColor: 'text-orange-600' };
+                  if (horarioLower.includes('almuerzo') || horarioLower.includes('comida') || horarioLower.includes('12:') || horarioLower.includes('13:') || horarioLower.includes('14:')) return { emoji: '🍽️', type: 'Almuerzo', color: 'bg-blue-100', textColor: 'text-blue-600' };
+                  if (horarioLower.includes('cena') || horarioLower.includes('19:') || horarioLower.includes('20:') || horarioLower.includes('21:')) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
+                  
+                  // Detectar por posición como último recurso - orden correcto: Desayuno, Almuerzo, Merienda, Cena
+                  if (index === 0) return { emoji: '🍳', type: 'Desayuno', color: 'bg-orange-100', textColor: 'text-orange-600' };
+                  if (index === 1) return { emoji: '🍽️', type: 'Almuerzo', color: 'bg-blue-100', textColor: 'text-blue-600' };
+                  if (index === 2) return { emoji: '🥨', type: 'Merienda', color: 'bg-green-100', textColor: 'text-green-600' };
+                  if (index === 3) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
+                  if (index >= 4) return { emoji: '🍎', type: 'Snack', color: 'bg-yellow-100', textColor: 'text-yellow-600' };
+                  
+                  return { emoji: '🍽️', type: 'Comida', color: 'bg-gray-100', textColor: 'text-gray-600' };
+                };
+
+                const mealInfo = getMealInfo(comida.nombre || '', comida.horario || '', index);
+                const timingStatus = getMealTimingStatus(mealInfo.type);
+
+                return (
+                  <div key={index} className="border-b border-gray-100 last:border-b-0">
+                    {/* Meal Header */}
+                    <div className="px-4 py-4">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className={`w-12 h-12 ${mealInfo.color} rounded-2xl flex items-center justify-center`}>
+                          <span className="text-2xl">{mealInfo.emoji}</span>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between mb-1">
+                            <h3 className="text-lg font-semibold text-gray-900">{mealInfo.type}</h3>
+                            {timingStatus.badge && (
+                              <div className={`${timingStatus.color} rounded-full px-3 py-1 border`}>
+                                <span className={`text-xs font-semibold ${timingStatus.textColor}`}>
+                                  {timingStatus.badge}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2 text-sm text-gray-600">
+                            <span>{comida.nombre || 'Sin nombre'}</span>
+                            {comida.calorias && (
+                              <span className="text-gray-900 font-medium">{comida.calorias} calorías</span>
+                            )}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                    
-                    <div className="flex items-center gap-2">
-                      {meal.completada ? (
-                        <CheckCircle2 className="w-6 h-6 text-emerald-500" />
-                      ) : (
-                        <Circle className="w-6 h-6 text-gray-300" />
+
+                      {/* Nutritional Information */}
+                      <div className="mb-4">
+                        <div className="flex items-center gap-2 mb-3">
+                          <Target className="w-4 h-4 text-emerald-600" />
+                          <h4 className="font-semibold text-gray-900 text-sm">Información Nutricional</h4>
+                        </div>
+                        
+                        <div className="grid grid-cols-3 gap-3">
+                          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 text-center">
+                            <div className="text-xl font-bold text-blue-600 mb-1">{comida.proteinas || 0}g</div>
+                            <div className="text-blue-600 text-xs font-medium">Proteínas</div>
+                          </div>
+                          <div className="bg-green-50 border border-green-100 rounded-xl p-3 text-center">
+                            <div className="text-xl font-bold text-green-600 mb-1">{comida.carbohidratos || 0}g</div>
+                            <div className="text-green-600 text-xs font-medium">Carbohidratos</div>
+                          </div>
+                          <div className="bg-orange-50 border border-orange-100 rounded-xl p-3 text-center">
+                            <div className="text-xl font-bold text-orange-600 mb-1">{comida.grasas || 0}g</div>
+                            <div className="text-orange-600 text-xs font-medium">Grasas</div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Enhanced Ingredients Section */}
+                      {((comida.ingredientes && Array.isArray(comida.ingredientes) && comida.ingredientes.length > 0) || 
+                        (comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0) || 
+                        (comida.ingredientes && typeof comida.ingredientes === 'string' && comida.ingredientes.trim() !== '')) && (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <Utensils className="w-4 h-4 text-emerald-600" />
+                            <h4 className="font-semibold text-gray-900 text-sm">Ingredientes principales</h4>
+                          </div>
+                          <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+                            {comida.ingredientes && Array.isArray(comida.ingredientes) && comida.ingredientes.length > 0 ? (
+                              <div className="flex flex-wrap gap-2">
+                                {comida.ingredientes.map((ingrediente: string, idx: number) => (
+                                  <span key={idx} className="bg-white px-3 py-1.5 rounded-full text-sm text-emerald-700 border border-emerald-200 font-medium">
+                                    {ingrediente}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 ? (
+                              <div className="flex flex-wrap gap-2">
+                                {comida.alimentos.map((alimento: string, idx: number) => (
+                                  <span key={idx} className="bg-white px-3 py-1.5 rounded-full text-sm text-emerald-700 border border-emerald-200 font-medium">
+                                    {alimento}
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <p className="text-emerald-800 text-sm leading-relaxed">{comida.ingredientes}</p>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Preparation Instructions */}
+                      {comida.instrucciones && (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <ChefHat className="w-4 h-4 text-purple-600" />
+                            <h4 className="font-semibold text-gray-900 text-sm">Instrucciones de preparación</h4>
+                          </div>
+                          <div className="bg-purple-50 rounded-xl p-3">
+                            <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">
+                              {comida.instrucciones}
+                            </p>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Additional Notes */}
+                      {comida.notas && (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <Info className="w-4 h-4 text-blue-600" />
+                            <h4 className="font-semibold text-gray-900 text-sm">Notas adicionales</h4>
+                          </div>
+                          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3">
+                            <p className="text-blue-800 text-sm leading-relaxed whitespace-pre-line">
+                              {comida.notas}
+                            </p>
+                          </div>
+                        </div>
                       )}
                     </div>
                   </div>
+                );
+              })}
+            </div>
+          )}
 
-                  {/* Macronutrients */}
-                  <div className="grid grid-cols-4 gap-4 mb-4">
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-orange-600">{meal.calorias}</div>
-                      <div className="text-xs text-gray-600">Calorías</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-emerald-600">{meal.proteinas}g</div>
-                      <div className="text-xs text-gray-600">Proteínas</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-blue-600">{meal.carbohidratos}g</div>
-                      <div className="text-xs text-gray-600">Carbohidratos</div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-lg font-bold text-purple-600">{meal.grasas}g</div>
-                      <div className="text-xs text-gray-600">Grasas</div>
-                    </div>
-                  </div>
-
-                  {/* Ingredients Section */}
-                  {meal.ingredientes && meal.ingredientes.length > 0 && (
-                    <div className="mb-4">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Utensils className="w-4 h-4 text-emerald-600" />
-                        <span className="text-sm font-medium text-emerald-600">Ingredientes</span>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
-                        {Array.isArray(meal.ingredientes) ? (
-                          meal.ingredientes.map((ingredient, idx) => (
-                            <span 
-                              key={idx}
-                              className="inline-block bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-sm border border-emerald-200"
-                            >
-                              {ingredient}
-                            </span>
-                          ))
-                        ) : (
-                          <p className="text-sm text-emerald-700 bg-emerald-50 p-3 rounded-lg border border-emerald-200">
-                            {meal.ingredientes}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Instructions Section */}
-                  {meal.instrucciones && (
-                    <div className="mb-4">
-                      <div className="flex items-center gap-2 mb-3">
-                        <ChefHat className="w-4 h-4 text-purple-600" />
-                        <span className="text-sm font-medium text-purple-600">Preparación</span>
-                      </div>
-                      <p className="text-sm text-purple-700 bg-purple-50 p-3 rounded-lg border border-purple-200">
-                        {meal.instrucciones}
-                      </p>
-                    </div>
-                  )}
+          {/* Enhanced Plan Notes - Fixed Mobile Scrolling */}
+          {selectedDay.dietData?.dieta?.notasAdicionales && (
+            <div className="bg-white border-t border-gray-100 pb-8">
+              <div className="px-4 py-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <BookOpen className="w-5 h-5 text-blue-600" />
+                  <h4 className="font-bold text-gray-900 text-base">Notas del Plan</h4>
                 </div>
-              );
-            })}
-          </div>
-        </div>
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-2xl p-4 shadow-sm">
+                  <p className="text-blue-900 text-sm leading-relaxed whitespace-pre-line font-medium">
+                    {selectedDay.dietData.dieta.notasAdicionales}
+                  </p>
+                </div>
+                {/* Extra padding for mobile scrolling */}
+                <div className="h-6"></div>
+              </div>
+            </div>
+          )}
+
+          {/* No Meals Message */}
+          {mealsForDay.length === 0 && (
+            <div className="bg-white border-t border-gray-100">
+              <div className="px-4 py-8 text-center">
+                <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <Utensils className="w-8 h-8 text-gray-400" />
+                </div>
+                <h4 className="font-semibold text-gray-900 mb-2">No hay comidas programadas</h4>
+                <p className="text-gray-600 text-sm">
+                  No tienes comidas asignadas para este día
+                </p>
+              </div>
+            </div>
+          )}
+        </>
       ) : (
-        <div className="space-y-0">
+        /* No Diet Assigned - Professional State */
+        <div className="space-y-0 p-0">
+          {/* Professional Dark Header with Status Badges */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 px-6 py-8 text-white">
+            <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
+            <div className="relative text-center">
+              <h2 className="text-lg font-bold mb-4 text-white">
+                {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
+              </h2>
+              
+              {/* Status Badges for No Assignments */}
+              <div className="flex justify-center gap-3 mb-4">
+                <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                  <Dumbbell className="w-4 h-4 text-slate-300" />
+                  <span className="text-sm font-medium text-slate-200">Sin Rutina</span>
+                  <span className="text-xs text-slate-400">no asignada</span>
+                </div>
+                <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                  <Apple className="w-4 h-4 text-slate-300" />
+                  <span className="text-sm font-medium text-slate-200">Sin Dieta</span>
+                  <span className="text-xs text-slate-400">no asignada</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Professional Real-Time Clock Header with Meal Context */}
           {(() => {
             const mealTime = getMealTimeMessage();
@@ -520,7 +734,7 @@ export function DayDetailModal({
   const renderRoutineTab = () => (
     <div className="space-y-0 p-0">
       {selectedDay.hasRoutine && exercisesForDay.length > 0 ? (
-        <div className="space-y-0">
+        <>
           {/* Professional Dark Header */}
           <div className="relative overflow-hidden bg-slate-800 px-6 py-6 text-white">
             <div className="text-center">
@@ -535,215 +749,378 @@ export function DayDetailModal({
                     <Dumbbell className="w-4 h-4 text-emerald-300" />
                     <span className="text-sm font-medium text-emerald-300">Con Rutina</span>
                   </div>
+                  <div className="text-xs text-emerald-200 mt-1">disponible</div>
                 </div>
-                <div className="bg-blue-500 bg-opacity-20 border border-blue-500 border-opacity-30 rounded-2xl p-3">
+                <div className={`${selectedDay.hasDiet ? 'bg-purple-500 bg-opacity-20 border-purple-500' : 'bg-gray-500 bg-opacity-20 border-gray-500'} border border-opacity-30 rounded-2xl p-3`}>
                   <div className="flex items-center justify-center gap-2">
-                    <Calendar className="w-4 h-4 text-blue-300" />
-                    <span className="text-sm font-medium text-blue-300">{getDayOfWeek(selectedDay.date)}</span>
+                    <Apple className="w-4 h-4 text-purple-300" />
+                    <span className="text-sm font-medium text-purple-300">
+                      {selectedDay.hasDiet ? 'Con Dieta' : 'Sin Dieta'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-purple-200 mt-1">
+                    {selectedDay.hasDiet ? 'disponible' : 'no asignada'}
                   </div>
                 </div>
               </div>
+
+              {/* Routine Name */}
+              <div className="flex items-center justify-center mb-4">
+                <div className="w-6 h-6 mr-2">
+                  <Crown className="w-6 h-6 text-yellow-400" />
+                </div>
+                <span className="text-lg font-medium text-white">
+                  {selectedDay.routineData?.rutinas?.nombre || selectedDay.routineData?.nombre || 'Rutina de Entrenamiento'}
+                </span>
+              </div>
             </div>
           </div>
 
-          {/* Enhanced Summary Statistics */}
-          <div className="bg-gradient-to-br from-purple-50 to-emerald-50 px-6 py-8">
-            <div className="grid grid-cols-3 gap-4 mb-6">
-              <div className="text-center">
-                <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                  <Dumbbell className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-2xl font-bold text-purple-600">{exercisesForDay.length}</div>
-                <div className="text-xs text-gray-600">Ejercicios</div>
-              </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                  <Target className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-2xl font-bold text-emerald-600">
-                  {exercisesForDay.reduce((sum, ex) => sum + ex.series, 0)}
-                </div>
-                <div className="text-xs text-gray-600">Series</div>
-              </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                  <RotateCcw className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-2xl font-bold text-blue-600">
-                  {exercisesForDay.reduce((sum, ex) => sum + parseInt(ex.repeticiones.split('-')[1] || ex.repeticiones), 0)}
-                </div>
-                <div className="text-xs text-gray-600">Repeticiones</div>
-              </div>
-            </div>
-            
-            {/* Motivational Gradient Section */}
-            <div className="bg-gradient-to-r from-purple-500 to-emerald-500 rounded-2xl p-6 text-white text-center">
-              <h3 className="text-lg font-bold mb-2">¡Es hora de entrenar!</h3>
-              <p className="text-purple-100 text-sm">
-                Cada repetición te acerca más a tu objetivo. ¡Tú puedes lograrlo!
-              </p>
-            </div>
-          </div>
-
-          {/* Enhanced Exercise Cards */}
-          <div className="bg-gray-50 px-4 py-6 space-y-4">
-            {exercisesForDay.map((exercise, index) => (
-              <div key={exercise.id} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                {/* Exercise Header */}
-                <div className="bg-gradient-to-r from-slate-600 to-slate-700 px-6 py-4 text-white">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
-                        <span className="text-sm font-bold">{index + 1}</span>
+          {/* Professional Real-Time Clock Header with Meal Context */}
+          {(() => {
+            const mealTime = getMealTimeMessage();
+            return (
+              <div className={`relative overflow-hidden bg-gradient-to-r ${mealTime.color} px-6 py-4 text-white`}>
+                <div className="absolute inset-0 bg-black/10"></div>
+                
+                {/* Animated Background Elements */}
+                <div className="absolute top-2 left-4 w-1 h-1 bg-white/30 rounded-full animate-pulse"></div>
+                <div className="absolute bottom-3 right-6 w-2 h-2 bg-white/20 rounded-full animate-bounce"></div>
+                <div className="absolute top-4 right-12 w-1 h-1 bg-white/40 rounded-full animate-ping"></div>
+                
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-transform duration-300 hover:scale-110">
+                        <Clock className="w-6 h-6 text-white animate-pulse" />
                       </div>
-                      <div>
-                        <h4 className="font-bold text-lg">{exercise.nombre}</h4>
-                        <span className="text-slate-300 text-sm capitalize">{exercise.categoria}</span>
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-white/30 rounded-full flex items-center justify-center">
+                        <span className="text-xs animate-bounce">{mealTime.emoji}</span>
                       </div>
                     </div>
                     
-                    {exercise.completado ? (
-                      <CheckCircle2 className="w-6 h-6 text-emerald-400" />
-                    ) : (
-                      <Circle className="w-6 h-6 text-slate-300" />
-                    )}
+                    <div className="flex flex-col">
+                      <div className="text-lg font-bold text-white mb-1 tracking-wide">
+                        {currentTime.toLocaleTimeString('es-MX', { 
+                          hour: '2-digit', 
+                          minute: '2-digit',
+                          hour12: true 
+                        })}
+                      </div>
+                      <div className="text-sm text-white/90 font-medium">
+                        {mealTime.message}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className={`${mealTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
+                    <span className={`text-xs font-semibold ${mealTime.textColor}`}>
+                      AHORA
+                    </span>
                   </div>
                 </div>
+              </div>
+            );
+          })()}
 
-                <div className="p-6">
-                  {/* Exercise Configuration */}
-                  <div className="grid grid-cols-4 gap-4 mb-6">
-                    <div className="text-center p-3 bg-purple-50 rounded-xl border border-purple-200">
-                      <div className="text-lg font-bold text-purple-600">{exercise.series}</div>
-                      <div className="text-xs text-purple-600">Series</div>
-                    </div>
-                    <div className="text-center p-3 bg-emerald-50 rounded-xl border border-emerald-200">
-                      <div className="text-lg font-bold text-emerald-600">{exercise.repeticiones}</div>
-                      <div className="text-xs text-emerald-600">Reps</div>
-                    </div>
-                    <div className="text-center p-3 bg-blue-50 rounded-xl border border-blue-200">
-                      <div className="text-lg font-bold text-blue-600">{exercise.peso}</div>
-                      <div className="text-xs text-blue-600">Peso</div>
-                    </div>
-                    <div className="text-center p-3 bg-orange-50 rounded-xl border border-orange-200">
-                      <div className="text-lg font-bold text-orange-600">{exercise.descanso}</div>
-                      <div className="text-xs text-orange-600">Descanso</div>
+          {/* Routine Content */}
+          <div className="bg-gray-50 px-4 py-6">
+            {/* Enhanced Summary Stats with Progress */}
+            <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 mb-6">
+              <div className="text-center mb-4">
+                <h3 className="text-lg font-bold text-gray-900 mb-2">Resumen del entrenamiento</h3>
+                <div className="flex items-center justify-center gap-2 text-sm text-gray-600">
+                  <Clock className="w-4 h-4" />
+                  <span>Estimado: 45-60 minutos</span>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-3 gap-4 mb-4">
+                <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl border border-purple-200">
+                  <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Dumbbell className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-purple-600 mb-1">{exercisesForDay.length}</div>
+                  <div className="text-xs font-semibold text-purple-700 uppercase tracking-wide">Ejercicios</div>
+                </div>
+                <div className="text-center p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl border border-emerald-200">
+                  <div className="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Repeat className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-emerald-600 mb-1">
+                    {exercisesForDay.reduce((total: number, ex: any) => total + (parseInt(ex.series) || 0), 0)}
+                  </div>
+                  <div className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Series totales</div>
+                </div>
+                <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl border border-orange-200">
+                  <div className="w-8 h-8 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <Flame className="w-4 h-4 text-white" />
+                  </div>
+                  <div className="text-2xl font-bold text-orange-600 mb-1">
+                    {exercisesForDay.reduce((total: number, ex: any) => total + (parseInt(ex.repeticiones) || 0), 0)}
+                  </div>
+                  <div className="text-xs font-semibold text-orange-700 uppercase tracking-wide">Repeticiones</div>
+                </div>
+              </div>
+
+              {/* Workout Progress Bar */}
+              <div className="bg-gray-100 rounded-full h-3 mb-3">
+                <div className="bg-gradient-to-r from-purple-500 to-emerald-500 h-3 rounded-full w-0 transition-all duration-500"></div>
+              </div>
+              <div className="flex justify-between text-xs text-gray-500">
+                <span>Progreso del entrenamiento</span>
+                <span>0% completado</span>
+              </div>
+            </div>
+
+            {/* Motivational Section */}
+            <div className="bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 rounded-3xl p-6 mb-6 text-white shadow-xl">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4 backdrop-blur-sm">
+                  <Star className="w-8 h-8 text-yellow-300" />
+                </div>
+                <h3 className="text-xl font-bold mb-2">¡Es tu momento de brillar!</h3>
+                <p className="text-indigo-100 text-sm leading-relaxed">
+                  Cada repetición te acerca más a tus objetivos. Mantén la concentración y da lo mejor de ti.
+                </p>
+                <div className="flex items-center justify-center gap-2 mt-4">
+                  <Heart className="w-4 h-4 text-pink-300" />
+                  <span className="text-sm font-medium text-pink-100">Tu entrenador confía en ti</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Exercise List */}
+            <div className="space-y-4">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-600 to-indigo-600 rounded-lg flex items-center justify-center">
+                  <Dumbbell className="w-4 h-4 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900">Ejercicios del día</h3>
+              </div>
+              
+              {exercisesForDay.map((ejercicio: any, index: number) => (
+                <div key={index} className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 group hover:shadow-xl transition-all duration-300">
+                  {/* Exercise Header */}
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start gap-4">
+                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg">
+                        <span className="text-white font-bold text-lg">{index + 1}</span>
+                      </div>
+                      
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-2">
+                          <h4 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
+                            {ejercicio.nombre}
+                          </h4>
+                          {ejercicio.categoria && (
+                            <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs">
+                              {ejercicio.categoria}
+                            </Badge>
+                          )}
+                        </div>
+                        
+                        {ejercicio.descripcion && (
+                          <p className="text-gray-600 text-sm leading-relaxed mb-3">
+                            {ejercicio.descripcion}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Media Display */}
-                  {(exercise.videoUrl || exercise.imagenUrl) && (
-                    <div className="mb-4">
-                      <div className="bg-gray-100 rounded-xl p-4">
-                        <div className="flex items-center gap-2 mb-3">
-                          <Play className="w-4 h-4 text-blue-600" />
-                          <span className="text-sm font-medium text-blue-600">Video de demostración</span>
-                        </div>
-                        <div className="bg-gray-200 rounded-lg h-32 flex items-center justify-center">
-                          <span className="text-gray-500 text-sm">Video no disponible</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Trainer Notes */}
-                  {exercise.instrucciones && (
-                    <div className="mb-4">
+                  {/* Exercise Instructions */}
+                  {ejercicio.instrucciones && (
+                    <div className="mb-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl border border-purple-200">
                       <div className="flex items-center gap-2 mb-3">
-                        <Star className="w-4 h-4 text-amber-600" />
-                        <span className="text-sm font-medium text-amber-600">Notas del entrenador</span>
+                        <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                          <BookOpen className="w-3 h-3 text-white" />
+                        </div>
+                        <span className="text-sm font-bold text-purple-800 uppercase tracking-wide">Instrucciones</span>
                       </div>
-                      <p className="text-sm text-amber-700 bg-amber-50 p-3 rounded-lg border border-amber-200">
-                        {exercise.instrucciones}
+                      <p className="text-purple-700 text-sm leading-relaxed">
+                        {ejercicio.instrucciones}
                       </p>
                     </div>
                   )}
 
-                  {/* Exercise Actions */}
-                  <div className="flex gap-3">
+                  {/* Media Section */}
+                  {(ejercicio.imagen_url || ejercicio.video_url) && (
+                    <div className="mb-4 bg-gray-50 rounded-2xl p-4">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                          {ejercicio.video_url ? (
+                            <VideoIcon className="w-3 h-3 text-white" />
+                          ) : (
+                            <ImageIcon className="w-3 h-3 text-white" />
+                          )}
+                        </div>
+                        <span className="text-sm font-semibold text-gray-700">Demostración</span>
+                      </div>
+                      
+                      {ejercicio.video_url ? (
+                        <div className="relative">
+                          <video
+                            ref={(el) => {
+                              if (el) videoRefs.current[`${ejercicio.id}-${index}`] = el;
+                            }}
+                            className="w-full h-48 object-cover rounded-xl bg-black"
+                            poster={ejercicio.imagen_url}
+                            onPlay={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.id}-${index}`]: true }))}
+                            onPause={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.id}-${index}`]: false }))}
+                            controls
+                          >
+                            <source src={ejercicio.video_url} type="video/mp4" />
+                            Tu navegador no soporta videos.
+                          </video>
+                          
+                          <div className="absolute top-3 left-3">
+                            <Badge className="bg-black/70 text-white text-xs">
+                              Video demo
+                            </Badge>
+                          </div>
+                        </div>
+                      ) : ejercicio.imagen_url ? (
+                        <div className="relative">
+                          <img
+                            src={ejercicio.imagen_url}
+                            alt={ejercicio.nombre}
+                            className="w-full h-48 object-cover rounded-xl"
+                          />
+                          <div className="absolute top-3 left-3">
+                            <Badge className="bg-black/70 text-white text-xs">
+                              Imagen
+                            </Badge>
+                          </div>
+                        </div>
+                      ) : null}
+                    </div>
+                  )}
+
+                  {/* Exercise Configuration */}
+                  <div className="bg-gradient-to-r from-gray-50 to-gray-100 rounded-2xl p-4 mb-4">
+                    <div className="flex items-center gap-2 mb-3">
+                      <Target className="w-5 h-5 text-purple-600" />
+                      <span className="text-sm font-bold text-gray-900 uppercase tracking-wide">Configuración</span>
+                    </div>
+                    
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-white rounded-xl p-3 text-center border border-purple-100">
+                        <div className="text-2xl font-bold text-purple-600 mb-1">{ejercicio.series}</div>
+                        <div className="text-xs font-semibold text-purple-700 uppercase tracking-wide">Series</div>
+                      </div>
+                      <div className="bg-white rounded-xl p-3 text-center border border-emerald-100">
+                        <div className="text-2xl font-bold text-emerald-600 mb-1">{ejercicio.repeticiones}</div>
+                        <div className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Repeticiones</div>
+                      </div>
+                      {ejercicio.peso && (
+                        <div className="bg-white rounded-xl p-3 text-center border border-blue-100">
+                          <div className="text-2xl font-bold text-blue-600 mb-1">{ejercicio.peso}</div>
+                          <div className="text-xs font-semibold text-blue-700 uppercase tracking-wide">Peso</div>
+                        </div>
+                      )}
+                      {ejercicio.descanso && (
+                        <div className="bg-white rounded-xl p-3 text-center border border-orange-100">
+                          <div className="text-2xl font-bold text-orange-600 mb-1">{ejercicio.descanso}s</div>
+                          <div className="text-xs font-semibold text-orange-700 uppercase tracking-wide">Descanso</div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Exercise Notes */}
+                  {ejercicio.notas && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4">
+                      <div className="flex items-start gap-3">
+                        <Info className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
+                        <div>
+                          <h5 className="text-sm font-bold text-amber-800 mb-1">Notas del entrenador</h5>
+                          <p className="text-sm text-amber-700 leading-relaxed">{ejercicio.notas}</p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Exercise Action Buttons */}
+                  <div className="flex gap-3 pt-2">
                     <Button 
                       variant="outline" 
                       size="sm" 
-                      className="flex-1 border-emerald-200 text-emerald-600 hover:bg-emerald-50"
+                      className="flex-1 bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200 hover:from-purple-100 hover:to-purple-200 text-purple-700 hover:text-purple-800 transition-all duration-300"
+                    >
+                      <CheckCircle2 className="w-4 h-4 mr-2" />
+                      Marcar como completado
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="bg-gradient-to-r from-emerald-50 to-emerald-100 border-emerald-200 hover:from-emerald-100 hover:to-emerald-200 text-emerald-700 hover:text-emerald-800 transition-all duration-300"
+                    >
+                      <Timer className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+              ))}
+
+              {/* Workout Completion Section */}
+              <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 mt-6">
+                <div className="text-center mb-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
+                    <Award className="w-6 h-6 text-white" />
+                  </div>
+                  <h3 className="text-lg font-bold text-gray-900 mb-2">¡Completa tu entrenamiento!</h3>
+                  <p className="text-gray-600 text-sm">
+                    Marca cuando hayas terminado todos los ejercicios para registrar tu progreso
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <Button 
+                    className="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-semibold py-4 rounded-2xl shadow-lg transition-all duration-300 transform hover:scale-[1.02]"
+                  >
+                    <CheckCircle2 className="w-5 h-5 mr-2" />
+                    Marcar entrenamiento como completado
+                  </Button>
+                  
+                  <div className="grid grid-cols-2 gap-3">
+                    <Button 
+                      variant="outline"
+                      className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 rounded-xl py-3"
                     >
                       <Timer className="w-4 h-4 mr-2" />
                       Cronómetro
                     </Button>
                     <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="flex-1 border-blue-200 text-blue-600 hover:bg-blue-50"
+                      variant="outline"
+                      className="bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100 rounded-xl py-3"
                     >
-                      <TrendingUp className="w-4 h-4 mr-2" />
-                      Registrar
+                      <BookOpen className="w-4 h-4 mr-2" />
+                      Notas
                     </Button>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
 
-          {/* Workout Completion Footer */}
-          <div className="bg-gradient-to-r from-purple-500 to-emerald-500 px-6 py-6">
-            <div className="text-center">
-              <div className="flex justify-center gap-6 mb-4">
-                <div className="text-center">
-                  <div className="text-lg font-bold text-white">
-                    {exercisesForDay.filter(ex => ex.completado).length}
+                {/* Quick Stats */}
+                <div className="bg-gray-50 rounded-2xl p-4 mt-4">
+                  <div className="grid grid-cols-3 gap-4 text-center">
+                    <div>
+                      <div className="text-lg font-bold text-gray-900">0</div>
+                      <div className="text-xs text-gray-600">Completados</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-gray-900">{exercisesForDay.length}</div>
+                      <div className="text-xs text-gray-600">Restantes</div>
+                    </div>
+                    <div>
+                      <div className="text-lg font-bold text-gray-900">00:00</div>
+                      <div className="text-xs text-gray-600">Tiempo</div>
+                    </div>
                   </div>
-                  <div className="text-xs text-purple-200">Completados</div>
                 </div>
-                <div className="text-center">
-                  <div className="text-lg font-bold text-white">
-                    {exercisesForDay.filter(ex => !ex.completado).length}
-                  </div>
-                  <div className="text-xs text-purple-200">Restantes</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-lg font-bold text-white">00:00</div>
-                  <div className="text-xs text-purple-200">Tiempo</div>
-                </div>
-              </div>
-              
-              {/* Progress Bar */}
-              <div className="w-full bg-white/20 rounded-full h-2 mb-4">
-                <div 
-                  className="bg-white h-2 rounded-full transition-all duration-500"
-                  style={{ 
-                    width: `${(exercisesForDay.filter(ex => ex.completado).length / exercisesForDay.length) * 100}%` 
-                  }}
-                ></div>
-              </div>
-              
-              <div className="grid grid-cols-3 gap-3">
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="bg-white/10 border-white/30 text-white hover:bg-white/20"
-                >
-                  <Timer className="w-4 h-4 mr-2" />
-                  Timer
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="bg-white/10 border-white/30 text-white hover:bg-white/20"
-                >
-                  <Pause className="w-4 h-4 mr-2" />
-                  Pausar
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="bg-white/10 border-white/30 text-white hover:bg-white/20"
-                >
-                  <TrendingUp className="w-4 h-4 mr-2" />
-                  Stats
-                </Button>
               </div>
             </div>
           </div>
-        </div>
+        </>
       ) : (
         /* No Routine - Rest Day State */
         <div className="space-y-0 p-0">
@@ -759,33 +1136,93 @@ export function DayDetailModal({
               <div className="flex justify-center gap-3 mb-4">
                 <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
                   <Dumbbell className="w-4 h-4 text-slate-300" />
-                  <span className="text-sm font-medium text-slate-300">Sin Rutina</span>
+                  <span className="text-sm font-medium text-slate-200">Sin Rutina</span>
+                  <span className="text-xs text-slate-400">no asignada</span>
                 </div>
-                <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
-                  <Calendar className="w-4 h-4 text-slate-300" />
-                  <span className="text-sm font-medium text-slate-300">{getDayOfWeek(selectedDay.date)}</span>
-                </div>
+                {selectedDay.hasDiet ? (
+                  <div className="bg-emerald-600/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                    <Apple className="w-4 h-4 text-emerald-200" />
+                    <span className="text-sm font-medium text-emerald-200">Con Dieta</span>
+                    <span className="text-xs text-emerald-300">disponible</span>
+                  </div>
+                ) : (
+                  <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                    <Apple className="w-4 h-4 text-slate-300" />
+                    <span className="text-sm font-medium text-slate-200">Sin Dieta</span>
+                    <span className="text-xs text-slate-400">no asignada</span>
+                  </div>
+                )}
               </div>
             </div>
           </div>
 
-          {/* Enhanced Rest Day Message */}
+          {/* Professional Real-Time Clock Header with Meal Context */}
+          {(() => {
+            const mealTime = getMealTimeMessage();
+            return (
+              <div className={`relative overflow-hidden bg-gradient-to-r ${mealTime.color} px-6 py-4 text-white`}>
+                <div className="absolute inset-0 bg-black/10"></div>
+                
+                {/* Animated Background Elements */}
+                <div className="absolute top-2 left-4 w-1 h-1 bg-white/30 rounded-full animate-pulse"></div>
+                <div className="absolute bottom-3 right-6 w-2 h-2 bg-white/20 rounded-full animate-bounce"></div>
+                <div className="absolute top-4 right-12 w-1 h-1 bg-white/40 rounded-full animate-ping"></div>
+                
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-transform duration-300 hover:scale-110">
+                        <Clock className="w-6 h-6 text-white animate-pulse" />
+                      </div>
+                      <div className="absolute -top-1 -right-1 w-4 h-4 bg-white/30 rounded-full flex items-center justify-center">
+                        <span className="text-xs animate-bounce">{mealTime.emoji}</span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex flex-col">
+                      <div className="text-lg font-bold text-white mb-1 tracking-wide">
+                        {currentTime.toLocaleTimeString('es-MX', { 
+                          hour: '2-digit', 
+                          minute: '2-digit',
+                          hour12: true 
+                        })}
+                      </div>
+                      <div className="text-sm text-white/90 font-medium">
+                        {mealTime.message}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className={`${mealTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
+                    <span className={`text-xs font-semibold ${mealTime.textColor}`}>
+                      AHORA
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* Enhanced Rest Day Content */}
           <div className="bg-gray-50 px-4 py-8">
             <div className="bg-white rounded-3xl p-8 shadow-lg border border-gray-100 text-center">
-              <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-emerald-100 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
-                <Dumbbell className="w-12 h-12 text-blue-500" />
+              <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <Dumbbell className="w-12 h-12 text-gray-400" />
               </div>
               <h3 className="text-xl font-bold text-gray-900 mb-3">Día de descanso</h3>
               <p className="text-gray-600 text-base mb-6 leading-relaxed">
-                Hoy es tu día para recuperarte y permitir que tus músculos se fortalezcan
+                No tienes entrenamiento programado para este día
               </p>
-              <div className="bg-blue-50 rounded-2xl p-4">
-                <p className="text-sm text-blue-700 mb-2 font-medium">💡 Consejos para tu día de descanso:</p>
-                <ul className="text-xs text-blue-600 space-y-1 text-left">
-                  <li>• Mantente hidratado</li>
-                  <li>• Haz estiramientos suaves</li>
-                  <li>• Descansa bien</li>
-                </ul>
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-2xl p-5 shadow-sm">
+                <div className="flex items-center justify-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                    <Heart className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="text-base font-bold text-blue-900">Recuperación activa</span>
+                </div>
+                <p className="text-sm text-blue-800 leading-relaxed">
+                  Aprovecha para descansar y permitir que tus músculos se recuperen
+                </p>
               </div>
             </div>
           </div>
@@ -796,23 +1233,71 @@ export function DayDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md w-full h-[90vh] p-0 gap-0 bg-white overflow-hidden">
+      <DialogContent className="w-full max-w-md h-[100vh] sm:h-[95vh] p-0 gap-0 bg-white overflow-hidden fixed inset-0 sm:inset-auto">
         <div className="flex flex-col h-full">
-          <Tabs defaultValue="nutrition" className="flex-1 flex flex-col">
-            <TabsList className="grid w-full grid-cols-2 rounded-none bg-white border-b">
-              <TabsTrigger value="nutrition" className="text-sm">Nutrición</TabsTrigger>
-              <TabsTrigger value="routine" className="text-sm">Rutina</TabsTrigger>
+          {/* Professional Header */}
+          <div className="relative bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex-shrink-0">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
+            <div className="relative flex items-center justify-between p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <Calendar className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-white">
+                    Detalles del día
+                  </h2>
+                  <p className="text-sm text-white/80">
+                    {format(selectedDay.date, "d 'de' MMMM, yyyy", { locale: es })}
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onOpenChange(false)}
+                className="h-10 w-10 p-0 text-white hover:bg-white/10 rounded-xl"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+          </div>
+
+          {/* Professional Tabs */}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
+            <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-white shadow-sm flex-shrink-0">
+              <TabsTrigger 
+                value="diet" 
+                className="rounded-none data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-700 data-[state=active]:border-b-2 data-[state=active]:border-emerald-500 font-semibold py-3"
+              >
+                <Apple className="w-4 h-4 mr-2" />
+                Dieta
+              </TabsTrigger>
+              <TabsTrigger 
+                value="routine" 
+                className="rounded-none data-[state=active]:bg-purple-50 data-[state=active]:text-purple-700 data-[state=active]:border-b-2 data-[state=active]:border-purple-500 font-semibold py-3"
+              >
+                <Dumbbell className="w-4 h-4 mr-2" />
+                Rutina
+              </TabsTrigger>
             </TabsList>
             
-            <div className="flex-1 overflow-hidden">
-              <TabsContent value="nutrition" className="h-full m-0 p-0 data-[state=active]:flex data-[state=active]:flex-col">
-                <div className="flex-1 overflow-y-auto overscroll-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
-                  {renderNutritionTab()}
+            <div className="flex-1 min-h-0">
+              <TabsContent value="diet" className="m-0 h-full">
+                <div className="h-full overflow-y-auto pb-16" style={{ 
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain',
+                  maxHeight: 'calc(100vh - 180px)'
+                }}>
+                  {renderDietTab()}
                 </div>
               </TabsContent>
-              
-              <TabsContent value="routine" className="h-full m-0 p-0 data-[state=active]:flex data-[state=active]:flex-col">
-                <div className="flex-1 overflow-y-auto overscroll-contain pb-16" style={{ WebkitOverflowScrolling: 'touch' }}>
+              <TabsContent value="routine" className="m-0 h-full">
+                <div className="h-full overflow-y-auto pb-16" style={{ 
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain',
+                  maxHeight: 'calc(100vh - 180px)'
+                }}>
                   {renderRoutineTab()}
                 </div>
               </TabsContent>
