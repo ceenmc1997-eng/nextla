@@ -13,7 +13,8 @@ import {
   ChevronRight,
   MoreHorizontal,
   User,
-  Activity
+  Activity,
+  Zap
 } from "lucide-react";
 
 export default function Dashboard() {
@@ -198,7 +199,7 @@ export default function Dashboard() {
               <div className="flex items-center space-x-6 text-sm text-gray-600 mb-6">
                 <div className="flex items-center space-x-2">
                   <Clock className="w-4 h-4" />
-                  <span>{metricas.tiempoTotal} hours</span>
+                  <span>2 hours</span>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Users className="w-4 h-4" />
@@ -259,12 +260,12 @@ export default function Dashboard() {
 
           <div className="flex items-start space-x-4">
             {/* Calories Box - Exacto como referencia */}
-            <div className="w-20 h-20 bg-blue-600 rounded-2xl flex items-center justify-center text-white flex-shrink-0">
-              <div className="text-center">
-                <Activity className="w-6 h-6 mx-auto mb-1" />
-                <div className="text-xs font-bold">1,345</div>
-                <div className="text-xs opacity-80">Calories</div>
-              </div>
+            <div className="w-20 h-20 bg-blue-600 rounded-2xl flex flex-col items-center justify-center text-white flex-shrink-0">
+              <svg className="w-8 h-8 mb-0.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.5l-2.2.9.9 2.1L10 11c.8-.3 1.6-.1 2.3.3l1.7 1.1 2.9-1.3c.4-.2.5-.8.3-1.2-.2-.4-.8-.5-1.2-.3L13.5 11l-1.4-.9c-1-.6-2.3-.6-3.3 0l-.5.3L7 8.8c-.4-.2-.8 0-1 .4-.2.4 0 .8.4 1l2.4 1.3zM12 13.5l-3.5-2.1-.9 2.1 2.8 1.7v6.8h2v-6.8l2.8-1.7-.9-2.1L12 13.5z"/>
+              </svg>
+              <div className="text-xs font-bold leading-tight">1,345</div>
+              <div className="text-xs opacity-80 leading-tight">Calories</div>
             </div>
 
             {/* Exercise List - Exacto como referencia */}
