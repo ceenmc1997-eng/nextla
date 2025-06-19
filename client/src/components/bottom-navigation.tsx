@@ -1,4 +1,4 @@
-import { Home, Calendar, TrendingUp, LogOut, Plus } from "lucide-react";
+import { Home, Calendar, TrendingUp, LogOut, Plus, Users, Apple, BarChart3, Settings, Dumbbell } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -20,13 +20,13 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
   };
 
   const leftNavItems = [
-    { icon: Home, label: "Home", path: "/" },
-    { icon: Calendar, label: "Journal", path: "/user/progress" }
+    { icon: Home, label: "Inicio", path: "/" },
+    { icon: Apple, label: "Dietas", path: "/user/assignments" }
   ];
 
   const rightNavItems = [
-    { icon: TrendingUp, label: "Browse", path: "/user/progress" },
-    { icon: LogOut, label: "Profile", path: null, action: handleLogout }
+    { icon: BarChart3, label: "Progreso", path: "/user/progress" },
+    { icon: LogOut, label: "Salir", path: null, action: handleLogout }
   ];
 
   return (
@@ -73,7 +73,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
                 onClick={() => setLocation("/user/assignments")}
                 className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-200 hover:scale-105"
               >
-                <Plus className="w-6 h-6 text-white stroke-[2.5]" />
+                <Dumbbell className="w-6 h-6 text-white stroke-[2.5]" />
               </button>
             </div>
           </div>
