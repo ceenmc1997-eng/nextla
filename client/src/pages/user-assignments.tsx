@@ -101,6 +101,9 @@ export default function UserAssignments() {
 
     // Normalizar fecha para comparación (sin hora)
     const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    
+    // Obtener día de la semana (1=Lunes, 2=Martes, ..., 7=Domingo)
+    const diaDeLaSemana = getDayOfWeek(dateOnly);
 
     // Verificar rutinas activas asignadas al usuario
     rutinas.forEach((rutinaResult: any) => {
@@ -117,13 +120,9 @@ export default function UserAssignments() {
 
         // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          // Calcular qué día del plan es (día 1, día 2, etc.)
-          const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
-          const diaDelPlan = diasTranscurridos + 1;
-          
-          // Obtener los ejercicios de la rutina y verificar si este día tiene ejercicios
+          // Obtener los ejercicios de la rutina y verificar si este día de la semana tiene ejercicios
           const ejercicios = rutina.ejercicios || [];
-          const tieneEjercicios = ejercicios.some((ejercicio: any) => ejercicio.dia === diaDelPlan);
+          const tieneEjercicios = ejercicios.some((ejercicio: any) => ejercicio.dia === diaDeLaSemana);
           
           if (tieneEjercicios) {
             dayAssignment.hasRoutine = true;
@@ -145,11 +144,7 @@ export default function UserAssignments() {
 
         // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          // Calcular qué día del plan es (día 1, día 2, etc.)
-          const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
-          const diaDelPlan = diasTranscurridos + 1;
-          
-          // Obtener las comidas de la dieta y verificar si este día tiene comidas
+          // Obtener las comidas de la dieta y verificar si este día de la semana tiene comidas
           try {
             const comidasRaw = dietaAsignacion.dieta.comidas;
             let comidas = [];
@@ -162,8 +157,8 @@ export default function UserAssignments() {
               }
             }
             
-            // Verificar si hay comidas programadas para este día específico del plan
-            const tieneComidas = comidas.some((comida: any) => comida.dia === diaDelPlan);
+            // Verificar si hay comidas programadas para este día de la semana
+            const tieneComidas = comidas.some((comida: any) => comida.dia === diaDeLaSemana);
             
             if (tieneComidas) {
               dayAssignment.hasDiet = true;
