@@ -195,30 +195,30 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        {/* Professional Content Area - matching login style */}
-        <div className="flex-1 flex items-center justify-center px-8 py-8 pb-12">
-          <div className="w-full max-w-md mx-auto text-center">
-            {/* Professional Icon with glass-morphism effect */}
-            <div className="mb-8 flex justify-center">
+        {/* Professional Content Area - scrollable */}
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          <div className="w-full max-w-md mx-auto text-center space-y-4">
+            {/* Professional Icon - compact */}
+            <div className="mb-4 flex justify-center">
               <div 
-                className="relative p-6 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm shadow-2xl"
+                className="relative p-4 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm shadow-2xl"
                 style={{ 
                   boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
                 }}
               >
-                <currentSlideData.icon className="w-16 h-16 text-white" />
+                <currentSlideData.icon className="w-12 h-12 text-white" />
               </div>
             </div>
 
-            {/* Professional Titles - solid readability */}
-            <div className="mb-6 space-y-3 bg-black/80 rounded-2xl p-6 border border-pink-500/30">
-              <h2 className="text-3xl font-bold text-white leading-tight" style={{ 
+            {/* Professional Titles - compact with solid readability */}
+            <div className="mb-4 space-y-2 bg-black/85 rounded-xl p-4 border border-pink-500/40">
+              <h2 className="text-2xl font-bold text-white leading-tight" style={{ 
                 textShadow: '0 0 15px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,1)', 
                 filter: 'drop-shadow(0 0 3px #000)' 
               }}>
                 {currentSlideData.title}
               </h2>
-              <p className="text-lg text-white font-semibold" style={{ 
+              <p className="text-base text-white font-semibold" style={{ 
                 textShadow: '0 0 10px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
                 filter: 'drop-shadow(0 0 2px #000)' 
               }}>
@@ -226,10 +226,10 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-            {/* Professional Description - solid readability */}
-            <div className="mb-8 bg-black/80 rounded-xl p-5 border border-pink-500/30">
-              <p className="text-base text-white leading-relaxed font-medium text-center" style={{ 
-                textShadow: '0 0 10px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
+            {/* Professional Description - visible white text */}
+            <div className="mb-4 bg-black/85 rounded-lg p-4 border border-pink-500/40">
+              <p className="text-sm text-white leading-relaxed font-medium text-center" style={{ 
+                textShadow: '0 0 8px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
                 filter: 'drop-shadow(0 0 2px #000)' 
               }}>
                 {currentSlideData.description}
@@ -238,16 +238,16 @@ export default function OnboardingPage() {
 
 
 
-            {/* Professional Features List - solid background for readability */}
-            <div className="space-y-3 mb-10">
+            {/* Professional Features List - compact with high visibility */}
+            <div className="space-y-2 mb-6">
               {currentSlideData.features.map((feature, index) => (
                 <div
                   key={`${currentSlide}-feature-${index}`}
-                  className="flex items-center justify-center space-x-3 bg-black/90 backdrop-blur-md rounded-xl py-4 px-6 border-2 border-pink-500/50 shadow-2xl"
+                  className="flex items-center space-x-3 bg-black/90 backdrop-blur-md rounded-lg py-3 px-4 border border-pink-500/60 shadow-xl"
                 >
-                  <Star className="w-5 h-5 text-pink-400 flex-shrink-0" />
-                  <span className="text-sm font-bold text-white" style={{ 
-                    textShadow: '0 0 10px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
+                  <Star className="w-4 h-4 text-pink-400 flex-shrink-0" />
+                  <span className="text-xs font-bold text-white" style={{ 
+                    textShadow: '0 0 8px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
                     filter: 'drop-shadow(0 0 2px #000)' 
                   }}>
                     {feature}
