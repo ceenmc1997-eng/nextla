@@ -1366,18 +1366,9 @@ export default function Progress() {
                                       <h4 className="font-semibold text-amber-900 mb-1 text-sm">
                                         ¡Completa tu registro para obtener análisis más precisos!
                                       </h4>
-                                      <p className="text-xs text-amber-700 mb-3 leading-relaxed">
+                                      <p className="text-xs text-amber-700 leading-relaxed">
                                         Agrega tu composición corporal, medidas o notas para generar estadísticas detalladas y seguimiento profesional de tu progreso.
                                       </p>
-                                      <Button
-                                        size="sm"
-                                        onClick={() => handleEdit(registro)}
-                                        className="h-8 bg-amber-500 hover:bg-amber-600 text-white text-xs px-3 rounded-lg font-medium"
-                                        disabled={!puedeEditarRegistro(registro)}
-                                      >
-                                        <Edit className="w-3 h-3 mr-1" />
-                                        {puedeEditarRegistro(registro) ? 'Completar Datos' : 'Solo último editable'}
-                                      </Button>
                                     </div>
                                   </div>
                                 </div>
