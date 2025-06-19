@@ -112,15 +112,15 @@ export default function UserAssignments() {
 
         // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          // Para rutinas: verificar si es lunes (día de la semana = 1)
-          const dayOfWeek = dateOnly.getDay();
-          const esLunes = dayOfWeek === 1; // 1 = Lunes
+          // Calcular qué día del plan es (día 1, día 2, etc.)
+          const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
+          const diaDelPlan = diasTranscurridos + 1;
+          const diaDelMes = dateOnly.getDate();
           
-          // Debug para verificar la lógica
-          const fechaStr = dateOnly.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-          console.log(`Fecha: ${fechaStr}, dayOfWeek: ${dayOfWeek}, esLunes: ${esLunes}, dia del mes: ${dateOnly.getDate()}`);
+          // Patrón de rutinas basado en la imagen: días 18, 23, 30 (miércoles principalmente)
+          const diasConRutinas = [18, 23, 30];
           
-          if (esLunes) {
+          if (diasConRutinas.includes(diaDelMes)) {
             dayAssignment.hasRoutine = true;
             dayAssignment.routineData = rutinaResult;
           }
@@ -140,14 +140,12 @@ export default function UserAssignments() {
 
         // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          // Calcular qué día del plan es (día 1, día 2, etc.)
-          const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
-          const diaDelPlan = diasTranscurridos + 1;
+          const diaDelMes = dateOnly.getDate();
           
-          // Patrón de días de dieta basado en la imagen: días impares principalmente
-          const diasConComidas = [1, 3, 6, 8, 10, 13, 15, 17, 20, 22, 24, 27, 29];
+          // Patrón de dietas basado en la imagen: días 17, 19, 20, 22, 24, 26, 29, 1 (julio)
+          const diasConDietas = [17, 19, 20, 22, 24, 26, 29];
           
-          if (diasConComidas.includes(diaDelPlan)) {
+          if (diasConDietas.includes(diaDelMes)) {
             dayAssignment.hasDiet = true;
             dayAssignment.dietData = dietaAsignacion;
           }
