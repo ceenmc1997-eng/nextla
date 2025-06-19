@@ -129,7 +129,7 @@ export default function UserAssignments() {
 
     // Verificar dietas - la API devuelve directamente las asignaciones con la estructura plana
     dietas.forEach((dietaAsignacion: any) => {
-      if (dietaAsignacion.activa) {
+      if (dietaAsignacion.activa && dietaAsignacion.dieta) {
         const fechaInicio = new Date(dietaAsignacion.fechaInicio);
         const fechaFin = new Date(dietaAsignacion.fechaFin);
         
@@ -137,9 +137,19 @@ export default function UserAssignments() {
         const inicioOnly = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth(), fechaInicio.getDate());
         const finOnly = new Date(fechaFin.getFullYear(), fechaFin.getMonth(), fechaFin.getDate());
 
+        // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          dayAssignment.hasDiet = true;
-          dayAssignment.dietData = dietaAsignacion;
+          // Calcular qué día del plan es (día 1, día 2, etc.)
+          const diasTranscurridos = Math.floor((dateOnly.getTime() - inicioOnly.getTime()) / (1000 * 60 * 60 * 24));
+          const diaDelPlan = diasTranscurridos + 1;
+          
+          // Verificar si hay comidas programadas para este día específico
+          const comidasDelDia = dietaAsignacion.dieta.comidas?.filter((comida: any) => comida.dia === diaDelPlan) || [];
+          
+          if (comidasDelDia.length > 0) {
+            dayAssignment.hasDiet = true;
+            dayAssignment.dietData = dietaAsignacion;
+          }
         }
       }
     });
