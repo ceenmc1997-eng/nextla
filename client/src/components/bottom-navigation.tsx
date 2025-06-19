@@ -61,7 +61,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
         </div>
 
         {/* Center button - exactly like reference image */}
-        <div className="flex items-center justify-center -mt-2">
+        <div className="flex items-center justify-center">
           <div className="bg-white rounded-full p-1 shadow-xl">
             <button
               onClick={() => setLocation("/user/assignments")}
