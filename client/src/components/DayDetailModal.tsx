@@ -209,13 +209,17 @@ export function DayDetailModal({
   };
 
   const getExercisesForDay = () => {
-    if (!selectedDay.routineData?.ejercicios) {
+    if (!selectedDay.routineData?.rutinas?.ejercicios) {
       console.log('No routine data or exercises found:', selectedDay.routineData);
       return [];
     }
-    const dayNumber = getDayOfWeek(selectedDay.date);
-    const exercises = selectedDay.routineData.ejercicios.filter((ejercicio: any) => ejercicio.dia === dayNumber);
-    console.log('Day number:', dayNumber, 'Exercises for day:', exercises);
+    
+    // Get weekday number (1=Monday, 2=Tuesday, ..., 7=Sunday)
+    const dayOfWeek = getDayOfWeek(selectedDay.date);
+    
+    // Filter exercises that match this weekday
+    const exercises = selectedDay.routineData.rutinas.ejercicios.filter((ejercicio: any) => ejercicio.dia === dayOfWeek);
+    console.log('Weekday:', dayOfWeek, 'Exercises for day:', exercises);
     return exercises;
   };
 
