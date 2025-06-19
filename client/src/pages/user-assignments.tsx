@@ -100,7 +100,9 @@ export default function UserAssignments() {
     rutinas.forEach((rutinaResult: any) => {
       // La API devuelve un objeto con la estructura: { rutina_asignada: {...}, rutinas: {...} }
       const asignacion = rutinaResult.rutina_asignada;
-      if (asignacion && asignacion.activa) {
+      const rutina = rutinaResult.rutinas;
+      
+      if (asignacion && asignacion.activa && rutina) {
         const fechaInicio = new Date(asignacion.fechaInicio);
         const fechaFin = new Date(asignacion.fechaFin);
         
@@ -108,9 +110,19 @@ export default function UserAssignments() {
         const inicioOnly = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth(), fechaInicio.getDate());
         const finOnly = new Date(fechaFin.getFullYear(), fechaFin.getMonth(), fechaFin.getDate());
 
+        // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          dayAssignment.hasRoutine = true;
-          dayAssignment.routineData = rutinaResult;
+          // Obtener el día de la semana (1=Lunes, 2=Martes, ..., 7=Domingo)
+          const dayOfWeek = dateOnly.getDay();
+          const diaSemanaNormalizado = dayOfWeek === 0 ? 7 : dayOfWeek; // Convertir domingo (0) a 7
+          
+          // Verificar si hay ejercicios programados para este día de la semana
+          const ejerciciosDelDia = rutina.ejercicios?.filter((ejercicio: any) => ejercicio.dia === diaSemanaNormalizado) || [];
+          
+          if (ejerciciosDelDia.length > 0) {
+            dayAssignment.hasRoutine = true;
+            dayAssignment.routineData = rutinaResult;
+          }
         }
       }
     });
