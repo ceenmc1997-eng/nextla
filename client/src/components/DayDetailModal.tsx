@@ -74,9 +74,14 @@ export function DayDetailModal({
   };
 
   const getExercisesForDay = () => {
-    if (!selectedDay.routineData?.ejercicios) return [];
+    if (!selectedDay.routineData?.ejercicios) {
+      console.log('No routine data or exercises found:', selectedDay.routineData);
+      return [];
+    }
     const dayNumber = getDayOfWeek(selectedDay.date);
-    return selectedDay.routineData.ejercicios.filter((ejercicio: any) => ejercicio.dia === dayNumber);
+    const exercises = selectedDay.routineData.ejercicios.filter((ejercicio: any) => ejercicio.dia === dayNumber);
+    console.log('Day number:', dayNumber, 'Exercises for day:', exercises);
+    return exercises;
   };
 
   const getMealsForDay = () => {
@@ -359,71 +364,66 @@ export function DayDetailModal({
   );
 
   const renderRoutineTab = () => (
-    <div className="h-full overflow-y-auto overscroll-y-contain pb-6" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <div className="space-y-0 p-0">
       {selectedDay.hasRoutine && exercisesForDay.length > 0 ? (
         <>
-          {/* Professional Header with Date */}
-          <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-6 py-8 text-white">
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-900/30 to-blue-900/30"></div>
-            <div className="relative text-center">
+          {/* Professional Dark Header */}
+          <div className="relative overflow-hidden bg-slate-800 px-6 py-6 text-white">
+            <div className="text-center">
               <h2 className="text-lg font-semibold mb-2 text-white">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
               </h2>
               
-              {/* Status Badges */}
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <Badge 
-                  variant="secondary" 
-                  className={`px-3 py-1 text-sm font-medium ${
-                    selectedDay.hasDiet 
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' 
-                      : 'bg-gray-500/20 text-gray-300 border-gray-500/30'
-                  }`}
-                >
-                  {selectedDay.hasDiet ? 'Dieta disponible' : 'Sin dieta'}
-                </Badge>
-                <Badge 
-                  variant="secondary" 
-                  className="bg-purple-500/20 text-purple-300 border-purple-500/30 px-3 py-1 text-sm font-medium"
-                >
-                  Rutina disponible
-                </Badge>
+              {/* Status Cards */}
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="bg-emerald-500 bg-opacity-20 border border-emerald-500 border-opacity-30 rounded-2xl p-3">
+                  <div className="flex items-center justify-center gap-2">
+                    <Dumbbell className="w-4 h-4 text-emerald-300" />
+                    <span className="text-sm font-medium text-emerald-300">Con Rutina</span>
+                  </div>
+                  <div className="text-xs text-emerald-200 mt-1">disponible</div>
+                </div>
+                <div className={`${selectedDay.hasDiet ? 'bg-purple-500 bg-opacity-20 border-purple-500' : 'bg-gray-500 bg-opacity-20 border-gray-500'} border border-opacity-30 rounded-2xl p-3`}>
+                  <div className="flex items-center justify-center gap-2">
+                    <Apple className="w-4 h-4 text-purple-300" />
+                    <span className="text-sm font-medium text-purple-300">
+                      {selectedDay.hasDiet ? 'Con Dieta' : 'Sin Dieta'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-purple-200 mt-1">
+                    {selectedDay.hasDiet ? 'disponible' : 'no asignada'}
+                  </div>
+                </div>
               </div>
 
-              {/* Large Routine Icon */}
-              <div className="relative mx-auto w-20 h-20 mb-4">
-                <div className="w-20 h-20 bg-white/10 backdrop-blur-sm rounded-full flex items-center justify-center">
-                  <Dumbbell className="w-10 h-10 text-white" />
+              {/* Routine Name */}
+              <div className="flex items-center justify-center mb-4">
+                <div className="w-6 h-6 mr-2">
+                  <Crown className="w-6 h-6 text-yellow-400" />
                 </div>
-                <div className="absolute -top-1 -right-1 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center">
-                  <Zap className="w-3 h-3 text-white" />
-                </div>
+                <span className="text-lg font-medium text-white">
+                  {selectedDay.routineData?.rutinas?.nombre || selectedDay.routineData?.nombre || 'Rutina de Entrenamiento'}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Exercise Summary */}
+          {/* Routine Content */}
           <div className="bg-gray-50 px-4 py-6">
-            <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100 mb-4">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-bold text-gray-900">Resumen del entrenamiento</h3>
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center">
-                  <TrendingUp className="w-5 h-5 text-white" />
-                </div>
-              </div>
-              
-              <div className="grid grid-cols-3 gap-4">
-                <div className="text-center p-4 bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl border border-purple-200">
+            {/* Summary Stats */}
+            <div className="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 mb-4">
+              <div className="grid grid-cols-3 gap-4 text-center">
+                <div className="p-3 bg-purple-50 rounded-2xl">
                   <div className="text-2xl font-bold text-purple-600 mb-1">{exercisesForDay.length}</div>
                   <div className="text-sm text-purple-700 font-medium">Ejercicios</div>
                 </div>
-                <div className="text-center p-4 bg-gradient-to-br from-emerald-50 to-emerald-100 rounded-2xl border border-emerald-200">
+                <div className="p-3 bg-emerald-50 rounded-2xl">
                   <div className="text-2xl font-bold text-emerald-600 mb-1">
                     {exercisesForDay.reduce((total: number, ex: any) => total + (parseInt(ex.series) || 0), 0)}
                   </div>
                   <div className="text-sm text-emerald-700 font-medium">Series</div>
                 </div>
-                <div className="text-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl border border-orange-200">
+                <div className="p-3 bg-orange-50 rounded-2xl">
                   <div className="text-2xl font-bold text-orange-600 mb-1">45</div>
                   <div className="text-sm text-orange-700 font-medium">Min est.</div>
                 </div>
@@ -431,68 +431,40 @@ export function DayDetailModal({
             </div>
 
             {/* Exercise List */}
-            <div className="space-y-4">
+            <div className="space-y-3">
+              <h3 className="text-lg font-bold text-gray-900 mb-3">Ejercicios del día</h3>
               {exercisesForDay.map((ejercicio: any, index: number) => (
-                <div key={index} className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
-                  <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-lg">
-                      <span className="text-white font-bold text-lg">{index + 1}</span>
+                <div key={index} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <span className="text-white font-bold text-sm">{index + 1}</span>
                     </div>
                     
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-2">
-                        <h4 className="font-bold text-gray-900 text-lg">{ejercicio.nombre}</h4>
-                        <Badge variant="outline" className="text-xs bg-purple-50 text-purple-700 border-purple-200">
-                          Fuerza
-                        </Badge>
-                      </div>
+                      <h4 className="font-bold text-gray-900 mb-2">{ejercicio.nombre}</h4>
                       
                       {ejercicio.descripcion && (
-                        <p className="text-gray-600 text-sm mb-4 leading-relaxed">{ejercicio.descripcion}</p>
+                        <p className="text-gray-600 text-sm mb-3 leading-relaxed">{ejercicio.descripcion}</p>
                       )}
 
-                      {/* Exercise Stats Grid */}
-                      <div className="grid grid-cols-4 gap-3 mb-4 bg-gray-50 rounded-2xl p-4">
-                        <div className="text-center">
-                          <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                            <Repeat className="w-4 h-4 text-purple-600" />
-                          </div>
-                          <div className="font-bold text-purple-600 text-lg">{ejercicio.series}</div>
-                          <div className="text-gray-600 text-xs">Series</div>
+                      {/* Exercise Stats */}
+                      <div className="grid grid-cols-4 gap-2 text-xs">
+                        <div className="text-center p-2 bg-purple-50 rounded-lg">
+                          <div className="font-bold text-purple-600">{ejercicio.series}</div>
+                          <div className="text-purple-700">Series</div>
                         </div>
-                        <div className="text-center">
-                          <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                            <Target className="w-4 h-4 text-emerald-600" />
-                          </div>
-                          <div className="font-bold text-emerald-600 text-lg">{ejercicio.repeticiones}</div>
-                          <div className="text-gray-600 text-xs">Reps</div>
+                        <div className="text-center p-2 bg-emerald-50 rounded-lg">
+                          <div className="font-bold text-emerald-600">{ejercicio.repeticiones}</div>
+                          <div className="text-emerald-700">Reps</div>
                         </div>
-                        <div className="text-center">
-                          <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                            <Weight className="w-4 h-4 text-blue-600" />
-                          </div>
-                          <div className="font-bold text-blue-600 text-lg">{ejercicio.peso || '-'}</div>
-                          <div className="text-gray-600 text-xs">Peso</div>
+                        <div className="text-center p-2 bg-blue-50 rounded-lg">
+                          <div className="font-bold text-blue-600">{ejercicio.peso || '-'}</div>
+                          <div className="text-blue-700">Peso</div>
                         </div>
-                        <div className="text-center">
-                          <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                            <Timer className="w-4 h-4 text-orange-600" />
-                          </div>
-                          <div className="font-bold text-orange-600 text-lg">{ejercicio.descanso ? `${ejercicio.descanso}s` : '-'}</div>
-                          <div className="text-gray-600 text-xs">Descanso</div>
+                        <div className="text-center p-2 bg-orange-50 rounded-lg">
+                          <div className="font-bold text-orange-600">{ejercicio.descanso ? `${ejercicio.descanso}s` : '-'}</div>
+                          <div className="text-orange-700">Descanso</div>
                         </div>
-                      </div>
-
-                      {/* Action Button */}
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2 text-sm text-gray-500">
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>Listo para entrenar</span>
-                        </div>
-                        <Button size="sm" className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white rounded-xl px-4 py-2">
-                          <Play className="w-4 h-4 mr-2" />
-                          Iniciar
-                        </Button>
                       </div>
                     </div>
                   </div>
@@ -504,31 +476,32 @@ export function DayDetailModal({
       ) : (
         /* No Routine */
         <div className="space-y-0 p-0">
-          <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 px-6 py-8 text-white">
-            <div className="absolute inset-0 bg-gradient-to-br from-gray-900/30 to-slate-900/30"></div>
-            <div className="relative text-center">
+          <div className="relative overflow-hidden bg-slate-800 px-6 py-6 text-white">
+            <div className="text-center">
               <h2 className="text-lg font-semibold mb-2 text-white">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
               </h2>
               
-              {/* Status Badges */}
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <Badge 
-                  variant="secondary" 
-                  className={`px-3 py-1 text-sm font-medium ${
-                    selectedDay.hasDiet 
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' 
-                      : 'bg-gray-500/20 text-gray-300 border-gray-500/30'
-                  }`}
-                >
-                  {selectedDay.hasDiet ? 'Dieta disponible' : 'Sin dieta'}
-                </Badge>
-                <Badge 
-                  variant="secondary" 
-                  className="bg-gray-500/20 text-gray-300 border-gray-500/30 px-3 py-1 text-sm font-medium"
-                >
-                  Sin rutina
-                </Badge>
+              {/* Status Cards */}
+              <div className="grid grid-cols-2 gap-3 mb-4">
+                <div className="bg-gray-500 bg-opacity-20 border border-gray-500 border-opacity-30 rounded-2xl p-3">
+                  <div className="flex items-center justify-center gap-2">
+                    <Dumbbell className="w-4 h-4 text-gray-300" />
+                    <span className="text-sm font-medium text-gray-300">Sin Rutina</span>
+                  </div>
+                  <div className="text-xs text-gray-400 mt-1">no asignada</div>
+                </div>
+                <div className={`${selectedDay.hasDiet ? 'bg-purple-500 bg-opacity-20 border-purple-500' : 'bg-gray-500 bg-opacity-20 border-gray-500'} border border-opacity-30 rounded-2xl p-3`}>
+                  <div className="flex items-center justify-center gap-2">
+                    <Apple className="w-4 h-4 text-purple-300" />
+                    <span className="text-sm font-medium text-purple-300">
+                      {selectedDay.hasDiet ? 'Con Dieta' : 'Sin Dieta'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-purple-200 mt-1">
+                    {selectedDay.hasDiet ? 'disponible' : 'no asignada'}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -560,10 +533,10 @@ export function DayDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-w-md h-full max-h-[100vh] sm:max-h-[95vh] p-0 gap-0 bg-white overflow-hidden">
+      <DialogContent className="w-full max-w-md h-[100vh] sm:h-[95vh] p-0 gap-0 bg-white overflow-hidden fixed inset-0 sm:inset-auto">
         <div className="flex flex-col h-full">
           {/* Professional Header */}
-          <div className="relative bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white">
+          <div className="relative bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white flex-shrink-0">
             <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
             <div className="relative flex items-center justify-between p-4">
               <div className="flex items-center gap-3">
@@ -591,8 +564,8 @@ export function DayDetailModal({
           </div>
 
           {/* Professional Tabs */}
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-            <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-white shadow-sm">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col min-h-0">
+            <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-white shadow-sm flex-shrink-0">
               <TabsTrigger 
                 value="diet" 
                 className="rounded-none data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-700 data-[state=active]:border-b-2 data-[state=active]:border-emerald-500 font-semibold py-3"
@@ -609,12 +582,22 @@ export function DayDetailModal({
               </TabsTrigger>
             </TabsList>
             
-            <div className="flex-1 overflow-y-auto overscroll-y-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
-              <TabsContent value="diet" className="m-0 h-full pb-6">
-                {renderDietTab()}
+            <div className="flex-1 min-h-0">
+              <TabsContent value="diet" className="m-0 h-full">
+                <div className="h-full overflow-y-auto pb-6" style={{ 
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain'
+                }}>
+                  {renderDietTab()}
+                </div>
               </TabsContent>
-              <TabsContent value="routine" className="m-0 h-full pb-6">
-                {renderRoutineTab()}
+              <TabsContent value="routine" className="m-0 h-full">
+                <div className="h-full overflow-y-auto pb-6" style={{ 
+                  WebkitOverflowScrolling: 'touch',
+                  overscrollBehavior: 'contain'
+                }}>
+                  {renderRoutineTab()}
+                </div>
               </TabsContent>
             </div>
           </Tabs>
