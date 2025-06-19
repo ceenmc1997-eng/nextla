@@ -146,27 +146,27 @@ export default function OnboardingPage() {
         onTouchEnd={handleTouchEnd}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 pt-12">
-          <div className="flex items-center space-x-3">
-            <div className={`p-2 rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} shadow-xl`}>
-              <Sparkles className="w-6 h-6 text-white" />
+        <div className="flex items-center justify-between p-4 pt-8">
+          <div className="flex items-center space-x-2">
+            <div className={`p-1.5 rounded-lg bg-gradient-to-r ${currentSlideData.accentColor} shadow-xl`}>
+              <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight">NextLevel</h1>
+              <h1 className="text-base font-bold tracking-tight">NextLevel</h1>
               <p className="text-xs text-white/70">Fitness Premium</p>
             </div>
           </div>
           
           {/* Progress indicators */}
-          <div className="flex space-x-2">
+          <div className="flex space-x-1.5">
             {slides.map((_, index) => (
               <button
                 key={index}
                 onClick={() => goToSlide(index)}
-                className={`h-2 rounded-full transition-all duration-500 ${
+                className={`h-1.5 rounded-full transition-all duration-500 ${
                   index === currentSlide 
-                    ? `w-8 bg-gradient-to-r ${currentSlideData.accentColor} shadow-lg` 
-                    : 'w-2 bg-white/30 hover:bg-white/50'
+                    ? `w-6 bg-gradient-to-r ${currentSlideData.accentColor} shadow-lg` 
+                    : 'w-1.5 bg-white/30 hover:bg-white/50'
                 }`}
               />
             ))}
@@ -174,54 +174,56 @@ export default function OnboardingPage() {
         </div>
 
         {/* Main content area */}
-        <div className="flex-1 flex items-center justify-center px-6 py-8">
+        <div className="flex-1 flex items-center justify-center px-6 py-4 pb-8 overflow-y-auto">
           <div className="w-full max-w-sm mx-auto text-center">
             {/* Icon with glow effect */}
-            <div className="mb-8 flex justify-center">
-              <div className={`relative p-6 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} shadow-2xl backdrop-blur-sm`}>
-                <currentSlideData.icon className="w-16 h-16 text-white" />
+            <div className="mb-6 flex justify-center">
+              <div className={`relative p-5 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} shadow-2xl backdrop-blur-sm`}>
+                <currentSlideData.icon className="w-14 h-14 text-white" />
                 <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-50 blur-xl scale-110`} />
               </div>
             </div>
 
             {/* Title and subtitle */}
-            <div className="mb-6 space-y-3">
-              <h2 className="text-3xl font-black tracking-tight leading-tight">
+            <div className="mb-5 space-y-2">
+              <h2 className="text-2xl font-black tracking-tight leading-tight">
                 <span className={`bg-gradient-to-r ${currentSlideData.accentColor} bg-clip-text text-transparent`}>
                   {currentSlideData.title}
                 </span>
               </h2>
-              <p className="text-lg font-light text-white/90 tracking-wide">
+              <p className="text-base font-light text-white/90 tracking-wide">
                 {currentSlideData.subtitle}
               </p>
             </div>
 
             {/* Description */}
-            <p className="text-base text-white/80 leading-relaxed mb-8 px-2">
+            <p className="text-sm text-white/80 leading-relaxed mb-6 px-1">
               {currentSlideData.description}
             </p>
 
             {/* Features */}
-            <div className="space-y-3 mb-10">
+            <div className="space-y-2 mb-8">
               {currentSlideData.features.map((feature, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-center space-x-3 bg-white/10 backdrop-blur-sm rounded-2xl py-4 px-6 border border-white/20"
+                  className="flex items-center justify-center space-x-2 bg-white/10 backdrop-blur-sm rounded-xl py-3 px-4 border border-white/20"
                 >
-                  <Star className="w-5 h-5 text-yellow-400 flex-shrink-0" />
-                  <span className="text-base font-medium">{feature}</span>
+                  <Star className="w-4 h-4 text-yellow-400 flex-shrink-0" />
+                  <span className="text-sm font-medium">{feature}</span>
                 </div>
               ))}
             </div>
 
             {/* CTA Button */}
-            <Button
-              onClick={handleGetStarted}
-              size="lg"
-              className={`w-full py-4 text-lg font-bold rounded-2xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]`}
-            >
-              Comenzar Ahora
-            </Button>
+            <div className="mb-4">
+              <Button
+                onClick={handleGetStarted}
+                size="lg"
+                className={`w-full py-4 text-base font-bold rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]`}
+              >
+                Comenzar Ahora
+              </Button>
+            </div>
           </div>
         </div>
 
