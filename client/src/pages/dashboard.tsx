@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -264,7 +263,7 @@ export default function Dashboard() {
       const pesoInicial = parseFloat(progresoOrdenado[0].peso);
       const pesoActual = parseFloat(progresoOrdenado[progresoOrdenado.length - 1].peso);
       const cambioTotal = pesoActual - pesoInicial;
-      
+
       return {
         cambioTotal: cambioTotal.toFixed(1),
         tendencia: cambioTotal > 0.5 ? 'aumento' : cambioTotal < -0.5 ? 'disminucion' : 'estable',
@@ -283,7 +282,7 @@ export default function Dashboard() {
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-500/20 to-cyan-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '4s' }}></div>
-        
+
         {/* Partículas flotantes */}
         <div className="absolute top-20 left-20 w-2 h-2 bg-white/30 rounded-full animate-bounce"></div>
         <div className="absolute top-40 right-32 w-1 h-1 bg-purple-400/50 rounded-full animate-pulse"></div>
@@ -301,10 +300,10 @@ export default function Dashboard() {
             {/* Efectos de glassmorphism */}
             <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-3xl"></div>
             <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 via-transparent to-cyan-500/10 rounded-3xl"></div>
-            
+
             {/* Brillo superior */}
             <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
-            
+
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex-1 space-y-3 pr-4">
@@ -431,7 +430,7 @@ export default function Dashboard() {
               <h3 className="text-lg font-bold text-white drop-shadow-lg">Análisis de Progreso VIP</h3>
               <div className="flex-1 h-px bg-gradient-to-r from-cyan-400/50 to-transparent"></div>
             </div>
-            
+
             <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-2xl hover:shadow-cyan-500/20 transition-all duration-500 hover:scale-[1.02]">
               <CardContent className="p-6">
                 <div className="flex items-center gap-4 mb-4">
@@ -464,7 +463,7 @@ export default function Dashboard() {
                     <div className="text-xs text-white/60">{tendenciaPeso.porcentaje}% cambio</div>
                   </div>
                 </div>
-                
+
                 <div className="bg-gradient-to-r from-white/10 to-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/20">
                   <div className="flex justify-between items-center text-sm">
                     <span className="text-white/80">Progreso desde el primer registro</span>
@@ -636,7 +635,7 @@ export default function Dashboard() {
           </div>
         </section>
 
-        
+
       </main>
 
       <BottomNavigation currentPath="/" />
