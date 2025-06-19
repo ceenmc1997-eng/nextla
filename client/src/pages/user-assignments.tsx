@@ -101,17 +101,16 @@ export default function UserAssignments() {
 
     // Normalizar fecha para comparación (sin hora)
     const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    const today = new Date();
+    const todayOnly = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    
+    // No mostrar asignaciones en días pasados (días no utilizables)
+    if (dateOnly < todayOnly) {
+      return dayAssignment;
+    }
     
     // Obtener día de la semana (1=Lunes, 2=Martes, ..., 7=Domingo)
     const diaDeLaSemana = getDayOfWeek(dateOnly);
-    
-    // Debug para fechas específicas
-    if (dateOnly.getDate() === 18 && dateOnly.getMonth() === 5) {
-      console.log(`DEBUG 18 junio (miércoles): día de la semana = ${diaDeLaSemana}`);
-    }
-    if (dateOnly.getDate() === 23 && dateOnly.getMonth() === 5) {
-      console.log(`DEBUG 23 junio (lunes): día de la semana = ${diaDeLaSemana}`);
-    }
 
     // Verificar rutinas activas asignadas al usuario
     rutinas.forEach((rutinaResult: any) => {
@@ -132,14 +131,7 @@ export default function UserAssignments() {
           const ejercicios = rutina.ejercicios || [];
           const tieneEjercicios = ejercicios.some((ejercicio: any) => ejercicio.dia === diaDeLaSemana);
           
-          // Debug para rutinas
-          if (dateOnly.getDate() === 18 || dateOnly.getDate() === 23) {
-            console.log(`DEBUG RUTINA ${dateOnly.getDate()}/06:`, {
-              diaDeLaSemana,
-              ejercicios: ejercicios.map((e: any) => ({ dia: e.dia, nombre: e.nombre })),
-              tieneEjercicios
-            });
-          }
+
           
           if (tieneEjercicios) {
             dayAssignment.hasRoutine = true;
@@ -177,14 +169,7 @@ export default function UserAssignments() {
             // Verificar si hay comidas programadas para este día de la semana
             const tieneComidas = comidas.some((comida: any) => comida.dia === diaDeLaSemana);
             
-            // Debug para dietas
-            if (dateOnly.getDate() === 18 || dateOnly.getDate() === 23) {
-              console.log(`DEBUG DIETA ${dateOnly.getDate()}/06:`, {
-                diaDeLaSemana,
-                comidas: comidas.map((c: any) => ({ dia: c.dia, nombre: c.nombre })),
-                tieneComidas
-              });
-            }
+
             
             if (tieneComidas) {
               dayAssignment.hasDiet = true;
