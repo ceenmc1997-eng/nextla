@@ -24,6 +24,7 @@ export default function AuthPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [currentView, setCurrentView] = useState<'login' | 'register'>('login');
   const [registrationStep, setRegistrationStep] = useState(1);
+  const [selectedPlan, setSelectedPlan] = useState<'mensual' | 'trimestral' | 'semestral' | null>(null);
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -106,7 +107,7 @@ export default function AuthPage() {
       nombre: "",
       telefono: "",
       rol: "usuario",
-      planMembresia: "gratuito",
+      planMembresia: "mensual",
       edad: 25,
       peso: "70",
       altura: 170,
@@ -144,7 +145,7 @@ export default function AuthPage() {
   };
 
   const nextStep = () => {
-    if (registrationStep < 4) {
+    if (registrationStep < 5) {
       setRegistrationStep(registrationStep + 1);
     }
   };
@@ -161,6 +162,7 @@ export default function AuthPage() {
       case 2: return "Datos Físicos";
       case 3: return "Objetivos y Experiencia";
       case 4: return "Actividad y Entrenamientos";
+      case 5: return "Plan de Membresía";
       default: return "Registro";
     }
   };
@@ -300,7 +302,7 @@ export default function AuthPage() {
                     {getStepTitle()}
                   </h1>
                   <p className="text-gray-300 text-sm font-medium">
-                    Paso {registrationStep} de 4 - NextLevel Fitness
+                    Paso {registrationStep} de 5 - NextLevel Fitness
                   </p>
                 </div>
               </div>
@@ -309,7 +311,7 @@ export default function AuthPage() {
               <div className="w-full bg-white/10 rounded-full h-2">
                 <div 
                   className="bg-gradient-to-r from-pink-500 to-purple-600 h-2 rounded-full transition-all duration-300"
-                  style={{ width: `${(registrationStep / 4) * 100}%` }}
+                  style={{ width: `${(registrationStep / 5) * 100}%` }}
                 />
               </div>
 
@@ -629,15 +631,137 @@ export default function AuthPage() {
                         </div>
                       </div>
                     )}
+
+                    {/* Step 5: Plan de Membresía */}
+                    {registrationStep === 5 && (
+                      <div className="space-y-6">
+                        <div className="text-center space-y-2">
+                          <h3 className="text-lg font-semibold text-white">Selecciona tu Plan de Membresía</h3>
+                          <p className="text-gray-300 text-sm">Acceso completo a entrenamientos, dietas y seguimiento personalizado</p>
+                        </div>
+
+                        <FormField
+                          control={registerForm.control}
+                          name="planMembresia"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <div className="space-y-3">
+                                  {/* Plan Mensual */}
+                                  <div 
+                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer ${
+                                      field.value === 'mensual' 
+                                        ? 'border-pink-500 bg-pink-500/10' 
+                                        : 'border-white/20 bg-white/5 hover:border-white/30'
+                                    }`}
+                                    onClick={() => field.onChange('mensual')}
+                                  >
+                                    <div className="flex justify-between items-center">
+                                      <div>
+                                        <h4 className="text-white font-semibold">Plan Mensual</h4>
+                                        <p className="text-gray-300 text-sm">Acceso completo por 1 mes</p>
+                                      </div>
+                                      <div className="text-right">
+                                        <p className="text-gray-400 text-sm line-through">$900 MXN</p>
+                                        <p className="text-pink-400 text-lg font-bold">$700 MXN</p>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Plan Trimestral */}
+                                  <div 
+                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer ${
+                                      field.value === 'trimestral' 
+                                        ? 'border-pink-500 bg-pink-500/10' 
+                                        : 'border-white/20 bg-white/5 hover:border-white/30'
+                                    }`}
+                                    onClick={() => field.onChange('trimestral')}
+                                  >
+                                    <div className="absolute -top-2 right-4">
+                                      <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                                        MÁS POPULAR
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                      <div>
+                                        <h4 className="text-white font-semibold">Plan Trimestral</h4>
+                                        <p className="text-gray-300 text-sm">Acceso completo por 3 meses</p>
+                                        <p className="text-green-400 text-xs font-medium">Ahorra $600 MXN</p>
+                                      </div>
+                                      <div className="text-right">
+                                        <p className="text-gray-400 text-sm line-through">$2,400 MXN</p>
+                                        <p className="text-pink-400 text-lg font-bold">$1,800 MXN</p>
+                                        <p className="text-gray-300 text-xs">$600/mes</p>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  {/* Plan Semestral */}
+                                  <div 
+                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer ${
+                                      field.value === 'semestral' 
+                                        ? 'border-pink-500 bg-pink-500/10' 
+                                        : 'border-white/20 bg-white/5 hover:border-white/30'
+                                    }`}
+                                    onClick={() => field.onChange('semestral')}
+                                  >
+                                    <div className="absolute -top-2 right-4">
+                                      <span className="bg-gradient-to-r from-green-500 to-green-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                                        MEJOR VALOR
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between items-center">
+                                      <div>
+                                        <h4 className="text-white font-semibold">Plan Semestral</h4>
+                                        <p className="text-gray-300 text-sm">Acceso completo por 6 meses</p>
+                                        <p className="text-green-400 text-xs font-medium">Ahorra $1,500 MXN</p>
+                                      </div>
+                                      <div className="text-right">
+                                        <p className="text-gray-400 text-sm line-through">$3,900 MXN</p>
+                                        <p className="text-pink-400 text-lg font-bold">$2,400 MXN</p>
+                                        <p className="text-gray-300 text-xs">$400/mes</p>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </FormControl>
+                              <FormMessage className="text-red-400" />
+                            </FormItem>
+                          )}
+                        />
+
+                        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
+                          <h4 className="text-white font-medium mb-2">Incluido en todos los planes:</h4>
+                          <div className="space-y-1 text-gray-300 text-sm">
+                            <p>✓ Rutinas de entrenamiento personalizadas</p>
+                            <p>✓ Planes nutricionales completos</p>
+                            <p>✓ Seguimiento de progreso detallado</p>
+                            <p>✓ Chat directo con entrenadores</p>
+                            <p>✓ Acceso a toda la biblioteca de ejercicios</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Navigation Buttons */}
                   <div className="flex gap-3 pt-4">
-                    {registrationStep < 4 ? (
+                    {registrationStep > 1 && (
+                      <Button
+                        type="button"
+                        onClick={prevStep}
+                        className="h-12 px-6 bg-white/10 hover:bg-white/20 text-white border border-white/20 rounded-xl backdrop-blur-sm transition-all duration-200 flex items-center gap-2"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                        Atrás
+                      </Button>
+                    )}
+                    
+                    {registrationStep < 5 ? (
                       <Button
                         type="button"
                         onClick={nextStep}
-                        className="w-full h-12 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
+                        className="flex-1 h-12 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2"
                       >
                         Continuar
                         <ArrowRight className="w-4 h-4" />
@@ -645,7 +769,7 @@ export default function AuthPage() {
                     ) : (
                       <Button
                         type="submit"
-                        className="w-full h-12 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                        className="flex-1 h-12 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
                         disabled={isLoading || registerMutation.isPending}
                       >
                         {isLoading || registerMutation.isPending ? "COMPLETANDO REGISTRO..." : "COMPLETAR REGISTRO"}

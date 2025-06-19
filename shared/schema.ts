@@ -239,13 +239,27 @@ export const insertUserSchema = createInsertSchema(users).omit({
 });
 
 export const extendedUserSchema = insertUserSchema.extend({
-  edad: z.number().min(16).max(100),
-  peso: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0),
-  altura: z.number().min(100).max(250),
-  nivelActividad: z.enum(["sedentario", "ligero", "moderado", "activo", "muy_activo"]),
-  objetivo: z.enum(["ganar_musculo", "perder_peso", "mantenimiento", "resistencia"]),
-  experiencia: z.enum(["principiante", "intermedio", "avanzado"]),
-  entrenamientosPorSemana: z.number().min(1).max(7)
+  email: z.string().email("Email inválido"),
+  password: z.string().min(6, "La contraseña debe tener al menos 6 caracteres"),
+  nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
+  telefono: z.string().min(10, "El teléfono debe tener al menos 10 dígitos").optional(),
+  edad: z.number().min(16, "Debes ser mayor de 16 años").max(100, "Edad máxima 100 años"),
+  peso: z.string().min(1, "El peso es requerido").refine((val) => !isNaN(Number(val)) && Number(val) > 0, "Peso inválido"),
+  altura: z.number().min(100, "Altura mínima 100 cm").max(250, "Altura máxima 250 cm"),
+  nivelActividad: z.enum(["sedentario", "ligero", "moderado", "activo", "muy_activo"], {
+    errorMap: () => ({ message: "Selecciona tu nivel de actividad" })
+  }),
+  objetivo: z.enum(["ganar_musculo", "perder_peso", "mantenimiento", "resistencia"], {
+    errorMap: () => ({ message: "Selecciona tu objetivo" })
+  }),
+  experiencia: z.enum(["principiante", "intermedio", "avanzado"], {
+    errorMap: () => ({ message: "Selecciona tu nivel de experiencia" })
+  }),
+  entrenamientosPorSemana: z.number().min(1, "Mínimo 1 entrenamiento").max(7, "Máximo 7 entrenamientos"),
+  lesiones: z.string().optional(),
+  planMembresia: z.enum(["mensual", "trimestral", "semestral"], {
+    errorMap: () => ({ message: "Selecciona un plan de membresía" })
+  })
 });
 
 
