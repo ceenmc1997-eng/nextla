@@ -49,12 +49,19 @@ function Router() {
       <ProtectedRoute path="/assignments" component={UserAssignments} />
 
       <ProtectedRoute path="/trainer" component={TrainerDashboardSimple} />
+      <ProtectedRoute path="/trainer/dashboard" component={TrainerDashboardSimple} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/client/:userId" component={ClientProfilePage} />
       <ProtectedRoute path="/trainer/nutrition-plans" component={TrainerNutrition} />
       <ProtectedRoute path="/trainer/nutrition" component={TrainerNutrition} />
       <ProtectedRoute path="/trainer/progress" component={TrainerProgress} />
       <ProtectedRoute path="/trainer/routines" component={TrainerRoutines} />
+      
+      <ProtectedRoute path="/client/dashboard" component={Dashboard} />
+      <ProtectedRoute path="/client/progress" component={Progress} />
+      <ProtectedRoute path="/client/nutrition" component={Nutrition} />
+      <ProtectedRoute path="/client/coach" component={CoachPage} />
+      <ProtectedRoute path="/client/assignments" component={UserAssignments} />
 
       <Route component={NotFound} />
     </Switch>
