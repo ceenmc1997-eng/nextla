@@ -1034,24 +1034,28 @@ export default function Progress() {
           return null;
         })()}
 
-        {/* Contenido principal con tabs */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
-          <Tabs defaultValue="historial" className="h-full">
-            <div className="border-b border-gray-100 px-6 py-4">
-              <TabsList className="grid w-full grid-cols-2 bg-gray-50 p-1 rounded-xl">
+        {/* Contenido principal con diseño moderno 2025 */}
+        <div className="relative bg-gradient-to-br from-white to-gray-50 rounded-3xl shadow-2xl border border-gray-200/50 overflow-hidden">
+          {/* Efectos de luz */}
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-500 via-pink-500 to-purple-500"></div>
+          <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-orange-500/5 to-transparent rounded-full blur-xl"></div>
+          
+          <Tabs defaultValue="historial" className="h-full relative z-10">
+            <div className="border-b border-gray-200/50 px-6 py-5 bg-white/80 backdrop-blur-sm">
+              <TabsList className="grid w-full grid-cols-2 bg-gray-100/80 p-1.5 rounded-2xl shadow-inner">
                 <TabsTrigger 
                   value="historial" 
-                  className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all"
+                  className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:shadow-orange-500/10 transition-all duration-300 rounded-xl font-semibold"
                 >
                   <Calendar className="w-4 h-4" />
-                  Historial
+                  HISTORIAL
                 </TabsTrigger>
                 <TabsTrigger 
                   value="grafica" 
-                  className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all"
+                  className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:shadow-lg data-[state=active]:shadow-orange-500/10 transition-all duration-300 rounded-xl font-semibold"
                 >
                   <BarChart3 className="w-4 h-4" />
-                  Gráfica
+                  GRÁFICA
                 </TabsTrigger>
               </TabsList>
             </div>
@@ -1240,20 +1244,24 @@ export default function Progress() {
             )}
           </TabsContent>
 
-            {/* Historial detallado - Optimizado para móvil */}
+            {/* Historial con diseño 2025 profesional */}
             <TabsContent value="historial" className="p-0 m-0">
               {progreso.length > 0 ? (
-                <div className="h-[500px] overflow-y-auto px-6 py-4 space-y-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                <div className="h-[500px] overflow-y-auto px-6 py-4 space-y-4 scrollbar-thin scrollbar-thumb-orange-300 scrollbar-track-gray-100">
                   {progreso
                     .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
                     .map((registro, index) => (
-                      <div key={index} className="bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
-                        {/* Header del registro con gradiente */}
-                        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-3">
+                      <div key={index} className="relative bg-gradient-to-br from-slate-900 to-gray-900 rounded-2xl border border-gray-800 shadow-xl hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-300 overflow-hidden group">
+                        {/* Efectos de luz superior */}
+                        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-500 via-pink-500 to-purple-500"></div>
+                        <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-bl from-orange-500/10 to-transparent rounded-full blur-xl group-hover:from-orange-500/20 transition-all duration-300"></div>
+                        
+                        {/* Header con diseño moderno */}
+                        <div className="relative bg-gradient-to-r from-slate-800/80 to-gray-800/80 text-white px-5 py-4 backdrop-blur-sm">
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
-                                <span className="text-sm font-bold">{index + 1}</span>
+                            <div className="flex items-center gap-4">
+                              <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
+                                <span className="text-sm font-black">{index + 1}</span>
                               </div>
                               <div>
                                 {(() => {
