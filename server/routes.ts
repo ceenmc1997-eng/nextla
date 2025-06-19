@@ -1059,6 +1059,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para eliminar usuario (solo entrenadores)
+  app.delete("/api/usuarios/:id", requireTrainer, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.id);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "ID de usuario inválido" });
+      }
+
+      // Verificar que el usuario a eliminar no sea un entrenador
+      const userToDelete = await storage.getUserById(userId);
+      if (!userToDelete) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      if (userToDelete.rol === "entrenador") {
+        return res.status(403).json({ message: "No se puede eliminar la cuenta de un entrenador" });
+      }
+
+      // Eliminar usuario y todos sus datos asociados
+      await storage.deleteUser(userId);
+      
+      res.json({ message: "Usuario eliminado exitosamente" });
+    } catch (error) {
+      console.error("Error al eliminar usuario:", error);
+      res.status(500).json({ message: "Error al eliminar usuario" });
+    }
+  });
+
   // Endpoint para obtener estadísticas del entrenador
   app.get("/api/trainer/stats", requireAuth, async (req, res) => {
     try {

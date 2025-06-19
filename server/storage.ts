@@ -9,7 +9,7 @@ import {
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
-import { and, eq, desc } from "drizzle-orm";
+import { and, eq, desc, or } from "drizzle-orm";
 import { db } from "./db";
 
 const MemoryStore = createMemoryStore(session);
@@ -24,6 +24,7 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, data: Partial<User>): Promise<User>;
   getUsuarios(): Promise<User[]>;
+  deleteUser(userId: number): Promise<void>;
 
   // Dietas
   getDietas(): Promise<Dieta[]>;
@@ -1796,6 +1797,36 @@ export class DatabaseStorage implements IStorage {
 
   async getUsuarios(): Promise<User[]> {
     return await db.select().from(users);
+  }
+
+  async deleteUser(userId: number): Promise<void> {
+    console.log(`Deleting user ${userId} and all associated data`);
+    
+    // Delete in order to respect foreign key constraints
+    
+    // 1. Delete progress records
+    await db.delete(progreso).where(eq(progreso.usuarioId, userId));
+    
+    // 2. Delete messages where user is sender or recipient
+    await db.delete(mensajes)
+      .where(or(
+        eq(mensajes.remitenteId, userId),
+        eq(mensajes.destinatarioId, userId)
+      ));
+    
+    // 3. Delete notifications
+    await db.delete(notificaciones).where(eq(notificaciones.usuarioId, userId));
+    
+    // 4. Delete routine assignments
+    await db.delete(rutinaAsignada).where(eq(rutinaAsignada.usuarioId, userId));
+    
+    // 5. Delete diet assignments  
+    await db.delete(dietaAsignada).where(eq(dietaAsignada.usuarioId, userId));
+    
+    // 6. Finally delete the user
+    await db.delete(users).where(eq(users.id, userId));
+    
+    console.log(`User ${userId} and all associated data deleted successfully`);
   }
 
   // Diet methods

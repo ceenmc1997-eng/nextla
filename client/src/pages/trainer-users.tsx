@@ -54,6 +54,9 @@ export default function TrainerUsersPage() {
   const [assignmentType, setAssignmentType] = useState<"routine" | "diet">("routine");
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [selectedUserProfile, setSelectedUserProfile] = useState<UserType | null>(null);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<UserType | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -331,6 +334,47 @@ export default function TrainerUsersPage() {
     }
   });
 
+  // Mutation para eliminar usuario
+  const deleteUserMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      return apiRequest(`/api/usuarios/${userId}`, {
+        method: "DELETE"
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Usuario eliminado",
+        description: "La cuenta del usuario ha sido eliminada exitosamente"
+      });
+      setShowDeleteDialog(false);
+      setUserToDelete(null);
+      setDeleteConfirmText("");
+      queryClient.invalidateQueries({
+        queryKey: ["/api/usuarios"]
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "No se pudo eliminar la cuenta del usuario",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Handler para eliminar usuario
+  const handleDeleteUser = (usuario: UserType) => {
+    setUserToDelete(usuario);
+    setShowDeleteDialog(true);
+  };
+
+  // Confirmación de eliminar usuario
+  const confirmDeleteUser = () => {
+    if (userToDelete && deleteConfirmText.toLowerCase() === "eliminar cuenta") {
+      deleteUserMutation.mutate(userToDelete.id);
+    }
+  };
+
   const handleUserSelect = (userId: number) => {
     setSelectedUsers(prev => 
       prev.includes(userId) 
@@ -364,6 +408,8 @@ export default function TrainerUsersPage() {
     const conversacionId = `${usuarioId}-${user.id}`;
     setLocation(`/coach?conversacion=${conversacionId}&cliente=${usuarioId}`);
   };
+
+
 
   const activeUsers = usuarios.filter(u => u.registroCompleto && u.rol !== "entrenador");
   const pendingUsers = usuarios.filter(u => !u.registroCompleto && u.rol !== "entrenador");
@@ -476,6 +522,7 @@ export default function TrainerUsersPage() {
                     user={usuario}
                     onViewProfile={() => handleViewProfile(usuario)}
                     onChatWithUser={handleChatWithUser}
+                    onDeleteUser={handleDeleteUser}
                     unreadCount={unreadMessagesData[usuario.id] || 0}
                     stats={userStats}
                   />
@@ -523,6 +570,76 @@ export default function TrainerUsersPage() {
         }}
       />
 
+      {/* Dialog de confirmación para eliminar usuario */}
+      <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <DialogContent className="w-[90vw] max-w-md mx-auto">
+          <DialogHeader>
+            <DialogTitle className="text-red-600 font-bold">
+              Eliminar Cuenta de Usuario
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+              <div className="flex items-start space-x-3">
+                <div className="flex-shrink-0">
+                  <AlertCircle className="w-5 h-5 text-red-500 mt-0.5" />
+                </div>
+                <div>
+                  <h4 className="font-semibold text-red-800 mb-1">
+                    ¡Acción Irreversible!
+                  </h4>
+                  <p className="text-sm text-red-700">
+                    Esta acción eliminará permanentemente la cuenta de{" "}
+                    <span className="font-semibold">{userToDelete?.nombre}</span> y todos sus datos asociados:
+                  </p>
+                  <ul className="text-sm text-red-700 mt-2 space-y-1">
+                    <li>• Progreso y mediciones</li>
+                    <li>• Rutinas y dietas asignadas</li>
+                    <li>• Historial de mensajes</li>
+                    <li>• Todos los datos del perfil</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700">
+                Para confirmar, escribe exactamente: <span className="font-bold text-red-600">eliminar cuenta</span>
+              </label>
+              <Input
+                type="text"
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                placeholder="Escribe 'eliminar cuenta' para confirmar"
+                className="w-full"
+              />
+            </div>
+
+            <div className="flex space-x-3 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setShowDeleteDialog(false);
+                  setUserToDelete(null);
+                  setDeleteConfirmText("");
+                }}
+                className="flex-1"
+              >
+                Cancelar
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={confirmDeleteUser}
+                disabled={deleteConfirmText.toLowerCase() !== "eliminar cuenta" || deleteUserMutation.isPending}
+                className="flex-1"
+              >
+                {deleteUserMutation.isPending ? "Eliminando..." : "Eliminar Cuenta"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <TrainerBottomNavigation currentPath="/trainer/users" />
     </div>
   );
@@ -532,6 +649,7 @@ interface UserCardProps {
   user: UserType;
   onViewProfile: () => void;
   onChatWithUser: (userId: number) => void;
+  onDeleteUser: (user: UserType) => void;
   unreadCount?: number;
   stats?: {
     activeRoutines: number;
@@ -542,7 +660,7 @@ interface UserCardProps {
   };
 }
 
-function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0, stats }: UserCardProps) {
+function UserCard({ user, onViewProfile, onChatWithUser, onDeleteUser, unreadCount = 0, stats }: UserCardProps) {
   const getStatusBadge = () => {
     if (user.registroCompleto) {
       return (
@@ -683,6 +801,51 @@ function UserCard({ user, onViewProfile, onChatWithUser, unreadCount = 0, stats 
                   </div>
                 </div>
               )}
+
+              {/* Botones de acción */}
+              <div className="mt-3 pt-3 border-t border-gray-100">
+                <div className="flex space-x-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onChatWithUser(user.id);
+                    }}
+                    className="flex-1"
+                  >
+                    <MessageCircle className="w-3 h-3 mr-1" />
+                    Chat
+                    {unreadCount > 0 && (
+                      <Badge className="ml-1 bg-red-500 text-white text-xs px-1 py-0">
+                        {unreadCount}
+                      </Badge>
+                    )}
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onViewProfile();
+                    }}
+                    className="flex-1"
+                  >
+                    <Eye className="w-3 h-3 mr-1" />
+                    Ver Perfil
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteUser(user);
+                    }}
+                    className="px-2"
+                  >
+                    <X className="w-3 h-3" />
+                  </Button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
