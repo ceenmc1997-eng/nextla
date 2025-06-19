@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { createContext, useContext, useState, ReactNode } from 'react';
 
 interface OnboardingContextType {
   hasSeenOnboarding: boolean;
@@ -8,24 +8,15 @@ interface OnboardingContextType {
 
 const OnboardingContext = createContext<OnboardingContextType | undefined>(undefined);
 
-const ONBOARDING_KEY = 'nextlevel_onboarding_completed';
-
 export function OnboardingProvider({ children }: { children: ReactNode }) {
+  // El onboarding siempre inicia como no visto
   const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
 
-  useEffect(() => {
-    // Verificar si el usuario ya completó el onboarding en esta sesión
-    const completed = sessionStorage.getItem(ONBOARDING_KEY);
-    setHasSeenOnboarding(!!completed);
-  }, []);
-
   const markOnboardingComplete = () => {
-    sessionStorage.setItem(ONBOARDING_KEY, 'true');
     setHasSeenOnboarding(true);
   };
 
   const resetOnboarding = () => {
-    sessionStorage.removeItem(ONBOARDING_KEY);
     setHasSeenOnboarding(false);
   };
 

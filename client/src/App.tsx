@@ -28,10 +28,19 @@ import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 
 function Router() {
-  const { hasSeenOnboarding } = useOnboarding();
+  const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const [location] = useLocation();
+  const { user } = useAuth();
+
+  // Reiniciar el onboarding cuando el usuario se desloguee
+  useEffect(() => {
+    if (!user) {
+      resetOnboarding();
+    }
+  }, [user, resetOnboarding]);
 
   // Si no ha visto el onboarding y no está en la página de onboarding, forzar onboarding
   if (!hasSeenOnboarding && location !== "/onboarding") {
