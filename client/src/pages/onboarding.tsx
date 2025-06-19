@@ -134,7 +134,7 @@ export default function OnboardingPage() {
       {/* Header oval shape decoration - behind content */}
       <div className="absolute top-0 left-0 w-full h-40 z-5 pointer-events-none">
         <div 
-          className="w-full h-full bg-gradient-to-br from-pink-500/30 to-purple-600/30 backdrop-blur-sm"
+          className="w-full h-full bg-gradient-to-br from-pink-500/50 to-purple-600/50 backdrop-blur-sm"
           style={{
             clipPath: 'ellipse(140% 100% at 50% 0%)'
           }}
