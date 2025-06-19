@@ -164,11 +164,17 @@ export default function Progress() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
+      
+      // Close modal and reset state immediately
       setDialogOpen(false);
+      setEditingProgreso(null);
       form.reset();
+      
+      // Show success message
       toast({ 
         title: "¡Progreso registrado!", 
-        description: "Tu progreso se ha guardado exitosamente." 
+        description: "Tu progreso se ha guardado exitosamente.",
+        duration: 3000
       });
     },
     onError: (error: Error) => {
@@ -211,12 +217,17 @@ export default function Progress() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
+      
+      // Close modal and reset state immediately
       setDialogOpen(false);
       setEditingProgreso(null);
       form.reset();
+      
+      // Show success message
       toast({ 
         title: "¡Progreso actualizado!", 
-        description: "Los cambios se han guardado exitosamente." 
+        description: "Los cambios se han guardado exitosamente.",
+        duration: 3000
       });
     },
     onError: (error: Error) => {
