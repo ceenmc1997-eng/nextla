@@ -1127,39 +1127,39 @@ export function DayDetailModal({
     ) : (
       /* No Routine - Rest Day State */
       <div className="space-y-0 p-0">
-          {/* Professional Dark Header with Status Badges */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 px-6 py-8 text-white">
-            <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
-            <div className="relative text-center">
-              <h2 className="text-lg font-bold mb-4 text-white">
-                {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
-              </h2>
-              
-              {/* Status Badges for No Assignments */}
-              <div className="flex justify-center gap-3 mb-4">
+        {/* Professional Dark Header with Status Badges */}
+        <div className="relative overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 px-6 py-8 text-white">
+          <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
+          <div className="relative text-center">
+            <h2 className="text-lg font-bold mb-4 text-white">
+              {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
+            </h2>
+            
+            {/* Status Badges for No Assignments */}
+            <div className="flex justify-center gap-3 mb-4">
+              <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                <Dumbbell className="w-4 h-4 text-slate-300" />
+                <span className="text-sm font-medium text-slate-200">Sin Rutina</span>
+                <span className="text-xs text-slate-400">no asignada</span>
+              </div>
+              {selectedDay.hasDiet ? (
+                <div className="bg-emerald-600/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                  <Apple className="w-4 h-4 text-emerald-200" />
+                  <span className="text-sm font-medium text-emerald-200">Con Dieta</span>
+                  <span className="text-xs text-emerald-300">disponible</span>
+                </div>
+              ) : (
                 <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
-                  <Dumbbell className="w-4 h-4 text-slate-300" />
-                  <span className="text-sm font-medium text-slate-200">Sin Rutina</span>
+                  <Apple className="w-4 h-4 text-slate-300" />
+                  <span className="text-sm font-medium text-slate-200">Sin Dieta</span>
                   <span className="text-xs text-slate-400">no asignada</span>
                 </div>
-                {selectedDay.hasDiet ? (
-                  <div className="bg-emerald-600/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
-                    <Apple className="w-4 h-4 text-emerald-200" />
-                    <span className="text-sm font-medium text-emerald-200">Con Dieta</span>
-                    <span className="text-xs text-emerald-300">disponible</span>
-                  </div>
-                ) : (
-                  <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
-                    <Apple className="w-4 h-4 text-slate-300" />
-                    <span className="text-sm font-medium text-slate-200">Sin Dieta</span>
-                    <span className="text-xs text-slate-400">no asignada</span>
-                  </div>
-                )}
-              </div>
+              )}
             </div>
           </div>
+        </div>
 
-          {/* Professional Real-Time Clock Header with Meal Context */}
+        {/* Professional Real-Time Clock Header with Meal Context */}
           {(() => {
             const mealTime = getMealTimeMessage();
             return (
