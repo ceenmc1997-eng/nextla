@@ -178,8 +178,111 @@ export default function Progress() {
     }
   });
 
+  // Mutation para actualizar progreso
+  const updateProgresoMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: ProgresoForm }) => {
+      const payload = {
+        peso: parseFloat(data.peso),
+        porcentajeGrasa: data.porcentajeGrasa ? parseFloat(data.porcentajeGrasa) : null,
+        masa_muscular: data.masaMuscular ? parseFloat(data.masaMuscular) : null,
+        medidas: data.medidas ? {
+          brazo: data.medidas.brazo ? parseFloat(data.medidas.brazo) : null,
+          pecho: data.medidas.pecho ? parseFloat(data.medidas.pecho) : null,
+          cintura: data.medidas.cintura ? parseFloat(data.medidas.cintura) : null,
+          cadera: data.medidas.cadera ? parseFloat(data.medidas.cadera) : null,
+          muslo: data.medidas.muslo ? parseFloat(data.medidas.muslo) : null
+        } : null,
+        notas: data.notas || null
+      };
+
+      const response = await fetch(`/api/progreso/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload)
+      });
+
+      if (!response.ok) throw new Error("Error al actualizar progreso");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
+      setDialogOpen(false);
+      setEditingProgreso(null);
+      form.reset();
+      toast({ 
+        title: "¡Progreso actualizado!", 
+        description: "Los cambios se han guardado exitosamente." 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error", 
+        description: error.message, 
+        variant: "destructive" 
+      });
+    }
+  });
+
+  // Mutation para eliminar progreso
+  const deleteProgresoMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await fetch(`/api/progreso/${id}`, {
+        method: "DELETE",
+        credentials: "include"
+      });
+
+      if (!response.ok) throw new Error("Error al eliminar progreso");
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
+      toast({ 
+        title: "¡Registro eliminado!", 
+        description: "El progreso se ha eliminado correctamente." 
+      });
+    },
+    onError: (error: Error) => {
+      toast({ 
+        title: "Error", 
+        description: error.message, 
+        variant: "destructive" 
+      });
+    }
+  });
+
   const onSubmit = (data: ProgresoForm) => {
-    createProgresoMutation.mutate(data);
+    if (editingProgreso) {
+      updateProgresoMutation.mutate({ id: editingProgreso.id, data });
+    } else {
+      createProgresoMutation.mutate(data);
+    }
+  };
+
+  // Función para editar progreso
+  const handleEdit = (record: ProgresoData) => {
+    setEditingProgreso(record);
+    form.reset({
+      peso: record.peso,
+      porcentajeGrasa: record.porcentajeGrasa || "",
+      masaMuscular: record.masa_muscular || "",
+      notas: record.notas || "",
+      medidas: {
+        brazo: record.medidas?.brazo?.toString() || "",
+        pecho: record.medidas?.pecho?.toString() || "",
+        cintura: record.medidas?.cintura?.toString() || "",
+        cadera: record.medidas?.cadera?.toString() || "",
+        muslo: record.medidas?.muslo?.toString() || ""
+      }
+    });
+    setDialogOpen(true);
+  };
+
+  // Función para eliminar progreso
+  const handleDelete = (id: number) => {
+    if (confirm("¿Estás seguro de que deseas eliminar este registro de progreso?")) {
+      deleteProgresoMutation.mutate(id);
+    }
   };
 
   // Calcular estadísticas
@@ -235,7 +338,7 @@ export default function Progress() {
                 Registrar
               </Button>
             </DialogTrigger>
-            <DialogContent className="w-[95%] max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-0 p-0 bg-white">
+            <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-white m-0">
               {/* Header del modal con gradiente */}
               <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 pb-4">
                 <DialogHeader>
@@ -252,7 +355,8 @@ export default function Progress() {
               </div>
 
               {/* Contenido scrolleable */}
-              <div className="overflow-y-auto max-h-[calc(90vh-180px)]">
+<div className="flex-1 overflow-y-auto"
+                  style={{ height: 'calc(100vh - 180px)' }}>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
                     {/* Sección: Peso (Requerido) */}
