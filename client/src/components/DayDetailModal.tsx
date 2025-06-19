@@ -192,12 +192,22 @@ export function DayDetailModal({
 
               <div className="space-y-3">
                 {mealsForDay.map((comida: any, index: number) => {
-                  const getMealIcon = (horario: string) => {
-                    const hora = horario?.toLowerCase() || '';
-                    if (hora.includes('desayuno') || hora.includes('7:') || hora.includes('8:') || hora.includes('9:')) return '🌅';
-                    if (hora.includes('almuerzo') || hora.includes('comida') || hora.includes('12:') || hora.includes('13:') || hora.includes('14:')) return '☀️';
-                    if (hora.includes('cena') || hora.includes('19:') || hora.includes('20:') || hora.includes('21:')) return '🌙';
-                    if (hora.includes('snack') || hora.includes('merienda') || hora.includes('colación')) return '⚡';
+                  const getMealIcon = (nombre: string, horario: string) => {
+                    const nombreLower = nombre?.toLowerCase() || '';
+                    const horarioLower = horario?.toLowerCase() || '';
+                    
+                    // Detectar por nombre de comida primero
+                    if (nombreLower.includes('desayuno')) return '🌅';
+                    if (nombreLower.includes('almuerzo') || nombreLower.includes('comida')) return '☀️';
+                    if (nombreLower.includes('cena')) return '🌙';
+                    if (nombreLower.includes('snack') || nombreLower.includes('merienda') || nombreLower.includes('colación')) return '⚡';
+                    
+                    // Detectar por horario como respaldo
+                    if (horarioLower.includes('desayuno') || horarioLower.includes('7:') || horarioLower.includes('8:') || horarioLower.includes('9:')) return '🌅';
+                    if (horarioLower.includes('almuerzo') || horarioLower.includes('comida') || horarioLower.includes('12:') || horarioLower.includes('13:') || horarioLower.includes('14:')) return '☀️';
+                    if (horarioLower.includes('cena') || horarioLower.includes('19:') || horarioLower.includes('20:') || horarioLower.includes('21:')) return '🌙';
+                    if (horarioLower.includes('snack') || horarioLower.includes('merienda') || horarioLower.includes('colación')) return '⚡';
+                    
                     return '🍽️';
                   };
 
@@ -220,14 +230,16 @@ export function DayDetailModal({
 
                         <div className="relative z-10 flex items-center gap-3">
                           <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-2xl shadow-lg">
-                            {getMealIcon(comida.horario || '')}
+                            {getMealIcon(comida.nombre || '', comida.horario || '')}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1">
-                              <Badge className="bg-white/20 text-white border-white/30 px-2 py-0.5 text-xs font-semibold">
-                                <Clock className="w-2.5 h-2.5 mr-1" />
-                                {comida.horario || 'Sin horario'}
-                              </Badge>
+                              {comida.horario && (
+                                <Badge className="bg-white/20 text-white border-white/30 px-2 py-0.5 text-xs font-semibold">
+                                  <Clock className="w-2.5 h-2.5 mr-1" />
+                                  {comida.horario}
+                                </Badge>
+                              )}
                               <Badge className="bg-white/20 text-white border-white/30 px-2 py-0.5 text-xs font-semibold">
                                 <Flame className="w-2.5 h-2.5 mr-1" />
                                 {comida.calorias || 0} cal
@@ -291,29 +303,7 @@ export function DayDetailModal({
                           </div>
                         </div>
 
-                        {/* Notas del Entrenador */}
-                        {comida.notas && (
-                          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg p-3 border border-amber-200">
-                            <h6 className="text-sm font-bold text-amber-900 mb-2 flex items-center gap-2">
-                              <BookOpen className="w-4 h-4 text-amber-600" />
-                              Notas del Entrenador
-                            </h6>
-                            <p className="text-amber-800 text-sm leading-relaxed">{comida.notas}</p>
-                          </div>
-                        )}
-
-                        {/* Preparación */}
-                        {comida.preparacion && (
-                          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-3 border border-purple-200">
-                            <h6 className="text-sm font-bold text-purple-900 mb-2 flex items-center gap-2">
-                              <ChefHat className="w-4 h-4 text-purple-600" />
-                              Instrucciones de Preparación
-                            </h6>
-                            <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">{comida.preparacion}</p>
-                          </div>
-                        )}
-
-                        {/* Ingredients Section - Compacto */}
+                        {/* Ingredientes */}
                         {comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 && (
                           <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg p-3 border border-emerald-200">
                             <h6 className="text-sm font-bold text-emerald-900 mb-2 flex items-center gap-2">
@@ -333,6 +323,28 @@ export function DayDetailModal({
                                 </div>
                               ))}
                             </div>
+                          </div>
+                        )}
+
+                        {/* Preparación */}
+                        {comida.preparacion && (
+                          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-3 border border-purple-200">
+                            <h6 className="text-sm font-bold text-purple-900 mb-2 flex items-center gap-2">
+                              <ChefHat className="w-4 h-4 text-purple-600" />
+                              Instrucciones de Preparación
+                            </h6>
+                            <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">{comida.preparacion}</p>
+                          </div>
+                        )}
+
+                        {/* Notas del Entrenador */}
+                        {comida.notas && (
+                          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg p-3 border border-amber-200">
+                            <h6 className="text-sm font-bold text-amber-900 mb-2 flex items-center gap-2">
+                              <BookOpen className="w-4 h-4 text-amber-600" />
+                              Notas del Entrenador
+                            </h6>
+                            <p className="text-amber-800 text-sm leading-relaxed">{comida.notas}</p>
                           </div>
                         )}
                       </CardContent>
