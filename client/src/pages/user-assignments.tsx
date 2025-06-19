@@ -59,57 +59,68 @@ export default function UserAssignments() {
     return () => clearInterval(timer);
   }, []);
 
-  // Get contextual meal message based on current time
-  const getMealTimeMessage = () => {
+  // Get contextual greeting and motivational message based on current time
+  const getTimeMessage = () => {
     const hour = currentTime.getHours();
     
-    if (hour >= 6 && hour < 10) {
+    const motivationalMessages = {
+      morning: [
+        "Cada día es una nueva oportunidad para ser más fuerte",
+        "Tu cuerpo puede hacerlo, es tu mente la que debes convencer",
+        "Comienza con proteínas para energizar tu día",
+        "Una buena hidratación es clave para el rendimiento",
+        "El desayuno es el combustible de tus metas"
+      ],
+      afternoon: [
+        "Mantén el ritmo, estás haciendo un gran trabajo",
+        "Los carbohidratos complejos te darán energía sostenida",
+        "Cada ejercicio te acerca más a tu objetivo",
+        "Recuerda mantenerte hidratado durante el día",
+        "La constancia es la clave del éxito"
+      ],
+      evening: [
+        "Termina el día con fuerza y determinación",
+        "Las proteínas magras ayudan a la recuperación muscular",
+        "Cada entrenamiento cuenta para tu progreso",
+        "Una cena balanceada prepara tu cuerpo para mañana",
+        "El descanso es tan importante como el ejercicio"
+      ],
+      night: [
+        "El descanso es cuando tu cuerpo se regenera",
+        "Un buen sueño es esencial para la recuperación",
+        "Mañana será otro día para superar tus límites",
+        "Tu dedicación de hoy se verá en los resultados de mañana",
+        "Cada día de constancia te acerca a tu mejor versión"
+      ]
+    };
+
+    if (hour >= 6 && hour < 12) {
       return {
-        message: "Es hora del desayuno",
+        greeting: "Buenos días",
+        message: motivationalMessages.morning[Math.floor(Math.random() * motivationalMessages.morning.length)],
         emoji: "🌅",
-        color: "from-orange-500 to-yellow-500",
-        bgColor: "bg-orange-50",
-        textColor: "text-orange-700"
+        color: "from-orange-500 to-yellow-500"
       };
-    } else if (hour >= 10 && hour < 12) {
+    } else if (hour >= 12 && hour < 18) {
       return {
-        message: "Hora de hidratarte",
-        emoji: "💧",
-        color: "from-blue-500 to-cyan-500",
-        bgColor: "bg-blue-50",
-        textColor: "text-blue-700"
-      };
-    } else if (hour >= 12 && hour < 15) {
-      return {
-        message: "Es hora del almuerzo",
-        emoji: "🍽️",
-        color: "from-emerald-500 to-green-500",
-        bgColor: "bg-emerald-50",
-        textColor: "text-emerald-700"
-      };
-    } else if (hour >= 15 && hour < 18) {
-      return {
-        message: "Hora de la merienda",
-        emoji: "🥨",
-        color: "from-purple-500 to-pink-500",
-        bgColor: "bg-purple-50",
-        textColor: "text-purple-700"
+        greeting: "Buenas tardes",
+        message: motivationalMessages.afternoon[Math.floor(Math.random() * motivationalMessages.afternoon.length)],
+        emoji: "☀️",
+        color: "from-emerald-500 to-green-500"
       };
     } else if (hour >= 18 && hour < 22) {
       return {
-        message: "Es hora de cenar",
-        emoji: "🌙",
-        color: "from-indigo-500 to-purple-500",
-        bgColor: "bg-indigo-50",
-        textColor: "text-indigo-700"
+        greeting: "Buenas tardes",
+        message: motivationalMessages.evening[Math.floor(Math.random() * motivationalMessages.evening.length)],
+        emoji: "🌆",
+        color: "from-indigo-500 to-purple-500"
       };
     } else {
       return {
-        message: "Hora de descansar",
-        emoji: "😴",
-        color: "from-slate-500 to-gray-500",
-        bgColor: "bg-slate-50",
-        textColor: "text-slate-700"
+        greeting: "Buenas noches",
+        message: motivationalMessages.night[Math.floor(Math.random() * motivationalMessages.night.length)],
+        emoji: "🌙",
+        color: "from-slate-600 to-gray-600"
       };
     }
   };
@@ -640,11 +651,11 @@ export default function UserAssignments() {
             </div>
 
             <div className="relative z-10">
-              {/* Professional Real-Time Clock Header with Meal Context */}
+              {/* Professional Real-Time Clock Header with Motivational Messages */}
               {(() => {
-                const mealTime = getMealTimeMessage();
+                const timeMessage = getTimeMessage();
                 return (
-                  <div className={`relative overflow-hidden bg-gradient-to-r ${mealTime.color} px-6 py-4 text-white rounded-2xl mb-4`}>
+                  <div className={`relative overflow-hidden bg-gradient-to-r ${timeMessage.color} px-6 py-5 text-white rounded-2xl mb-4`}>
                     <div className="absolute inset-0 bg-black/10"></div>
                     
                     {/* Animated Background Elements */}
@@ -652,35 +663,32 @@ export default function UserAssignments() {
                     <div className="absolute bottom-3 right-6 w-2 h-2 bg-white/20 rounded-full animate-bounce"></div>
                     <div className="absolute top-4 right-12 w-1 h-1 bg-white/40 rounded-full animate-ping"></div>
                     
-                    <div className="relative flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="relative">
-                          <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-transform duration-300 hover:scale-110">
-                            <Clock className="w-6 h-6 text-white animate-pulse" />
-                          </div>
-                          <div className="absolute -top-1 -right-1 w-4 h-4 bg-white/30 rounded-full flex items-center justify-center">
-                            <span className="text-xs animate-bounce">{mealTime.emoji}</span>
-                          </div>
+                    <div className="relative flex items-center gap-4">
+                      <div className="relative">
+                        <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-transform duration-300 hover:scale-110">
+                          <Clock className="w-7 h-7 text-white animate-pulse" />
                         </div>
-                        
-                        <div className="flex flex-col">
-                          <div className="text-lg font-bold text-white mb-1 tracking-wide">
+                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-white/30 rounded-full flex items-center justify-center">
+                          <span className="text-sm animate-bounce">{timeMessage.emoji}</span>
+                        </div>
+                      </div>
+                      
+                      <div className="flex flex-col flex-1">
+                        <div className="flex items-center gap-3 mb-2">
+                          <div className="text-xl font-bold text-white tracking-wide">
                             {currentTime.toLocaleTimeString('es-MX', { 
                               hour: '2-digit', 
                               minute: '2-digit',
                               hour12: true 
                             })}
                           </div>
-                          <div className="text-sm text-white/90 font-medium">
-                            {mealTime.message}
+                          <div className="text-lg font-semibold text-white/95">
+                            {timeMessage.greeting}
                           </div>
                         </div>
-                      </div>
-                      
-                      <div className={`${mealTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
-                        <span className={`text-xs font-semibold ${mealTime.textColor}`}>
-                          AHORA
-                        </span>
+                        <div className="text-sm text-white/90 font-medium leading-relaxed">
+                          {timeMessage.message}
+                        </div>
                       </div>
                     </div>
                   </div>
