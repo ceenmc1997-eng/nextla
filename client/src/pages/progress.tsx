@@ -84,13 +84,14 @@ interface ProgresoData {
   peso: string;
   porcentajeGrasa?: string | null;
   masa_muscular?: string | null;
+  masaMuscular?: number | null; // Backend transformation field
   notas?: string | null;
   medidas?: {
-    brazo?: number | null;
-    pecho?: number | null;
-    cintura?: number | null;
-    cadera?: number | null;
-    muslo?: number | null;
+    brazo?: number | string | null;
+    pecho?: number | string | null;
+    cintura?: number | string | null;
+    cadera?: number | string | null;
+    muslo?: number | string | null;
   } | null;
 }
 
@@ -289,9 +290,9 @@ export default function Progress() {
     
     // Preparar datos para el formulario con conversión segura
     const formData = {
-      peso: record.peso || "",
-      porcentajeGrasa: record.porcentajeGrasa || "",
-      masaMuscular: record.masa_muscular || "",
+      peso: record.peso ? String(record.peso) : "",
+      porcentajeGrasa: record.porcentajeGrasa ? String(record.porcentajeGrasa) : "",
+      masaMuscular: record.masaMuscular ? String(record.masaMuscular) : (record.masa_muscular ? String(record.masa_muscular) : ""),
       notas: record.notas || "",
       medidas: {
         brazo: record.medidas?.brazo ? String(record.medidas.brazo) : "",
