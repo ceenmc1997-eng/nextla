@@ -62,12 +62,14 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
 
         {/* Center button - exactly like reference image */}
         <div className="flex items-center justify-center -mt-2">
-          <button
-            onClick={() => setLocation("/user/assignments")}
-            className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-full w-14 h-14 flex items-center justify-center shadow-xl transition-all duration-200 hover:shadow-2xl hover:scale-105"
-          >
-            <Plus className="w-7 h-7 text-white stroke-[2.5]" />
-          </button>
+          <div className="bg-white rounded-full p-1 shadow-xl">
+            <button
+              onClick={() => setLocation("/user/assignments")}
+              className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-200 hover:scale-105"
+            >
+              <Plus className="w-6 h-6 text-white stroke-[2.5]" />
+            </button>
+          </div>
         </div>
 
         {/* Right side navigation items */}
