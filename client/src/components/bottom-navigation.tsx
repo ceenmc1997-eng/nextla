@@ -14,6 +14,8 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
   const handleLogout = async () => {
     try {
       await logoutMutation.mutateAsync();
+      // Forzar recarga de página para limpiar completamente el estado
+      window.location.href = "/onboarding";
     } catch (error) {
       console.error('Error al cerrar sesión:', error);
     }

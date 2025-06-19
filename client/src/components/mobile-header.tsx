@@ -27,7 +27,8 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
   const handleLogout = async () => {
     try {
       await logoutMutation.mutateAsync();
-      // La redirección se maneja automáticamente en el AuthContext
+      // Forzar recarga de página para limpiar completamente el estado
+      window.location.href = "/onboarding";
     } catch (error) {
       console.error('Error al cerrar sesión:', error);
     }
