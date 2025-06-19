@@ -48,13 +48,13 @@ export default function OnboardingPage() {
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
 
-  // Auto-progression logic
+  // Auto-progression logic - every 2 seconds
   useEffect(() => {
     if (!isAutoPlaying) return;
 
     const timer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 5000);
+    }, 2000);
 
     return () => clearTimeout(timer);
   }, [currentSlide, isAutoPlaying]);
@@ -132,11 +132,11 @@ export default function OnboardingPage() {
       <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-transparent to-purple-900/20 z-15" />
 
       {/* Header oval shape decoration - behind content */}
-      <div className="absolute top-0 left-0 w-full h-32 z-5 pointer-events-none">
+      <div className="absolute top-0 left-0 w-full h-40 z-5 pointer-events-none">
         <div 
-          className="w-full h-full bg-gradient-to-br from-pink-500/20 to-purple-600/20"
+          className="w-full h-full bg-gradient-to-br from-pink-500/30 to-purple-600/30 backdrop-blur-sm"
           style={{
-            clipPath: 'ellipse(150% 80% at 50% 0%)'
+            clipPath: 'ellipse(140% 100% at 50% 0%)'
           }}
         />
       </div>
