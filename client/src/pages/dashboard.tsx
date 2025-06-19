@@ -357,9 +357,9 @@ export default function Dashboard() {
                       <BarChart3 className="w-5 h-5 text-purple-600" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-600">Registros Totales</p>
-                      <p className="text-xl font-bold text-gray-900">{metricas.registrosProgreso}</p>
-                      <p className="text-xs text-gray-500">progreso guardado</p>
+                      <p className="text-sm text-gray-600">Registros Semanales</p>
+                      <p className="text-xl font-bold text-gray-900">{metricas.progressSemanal}</p>
+                      <p className="text-xs text-gray-500">esta semana</p>
                     </div>
                   </div>
                 </div>
@@ -467,46 +467,46 @@ export default function Dashboard() {
                   <span className="text-sm font-medium text-blue-600">Distribución</span>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs text-slate-600">Rutinas vs Dietas</p>
+                  <p className="text-xs text-slate-600">Entrenamientos vs Dietas</p>
                   <div className="flex items-center gap-2">
                     <div className="flex-1 bg-slate-200 rounded-full h-2">
                       <div 
                         className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all duration-500"
                         style={{ 
                           width: `${metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 
-                            ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas || 1)) * 100 
-                            : 50}%` 
+                            ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas)) * 100 
+                            : 0}%` 
                         }}
                       ></div>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-500">{metricas.rutinasActivas}R / {metricas.dietasActivas}D</p>
+                  <p className="text-xs text-slate-500">{metricas.rutinasActivas} Entrenamientos / {metricas.dietasActivas} Dietas</p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Eficiencia - Tasa de Asignación */}
+            {/* Eficiencia - Tasa de Asignación Real */}
             <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
                     <Star className="w-4 h-4 text-yellow-600" />
                   </div>
-                  <span className="text-sm font-medium text-yellow-600">Eficiencia</span>
+                  <span className="text-sm font-medium text-yellow-600">Tasa Asignación</span>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs text-slate-600">Tasa de Asignación</p>
+                  <p className="text-xs text-slate-600">Planes Activos</p>
                   <p className="text-2xl font-bold text-slate-900">
-                    {metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 ? '100%' : '0%'}
+                    {metricas.rutinasActivas + metricas.dietasActivas}
                   </p>
                   <p className="text-xs text-slate-500">
-                    {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'planes asignados' : 'sin planes activos'}
+                    {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'en tiempo real' : 'sin asignaciones'}
                   </p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Actividad - Clientes Activos */}
+            {/* Actividad - Racha de Días Activos */}
             <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
@@ -516,30 +516,30 @@ export default function Dashboard() {
                   <span className="text-sm font-medium text-green-600">Actividad</span>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs text-slate-600">Registro Completo</p>
+                  <p className="text-xs text-slate-600">Racha Actual</p>
                   <p className="text-2xl font-bold text-slate-900">
-                    {metricas.registrosProgreso > 0 ? '100%' : '0%'}
+                    {realTimeStats.rachaActual}
                   </p>
                   <p className="text-xs text-slate-500">
-                    {metricas.registrosProgreso > 0 ? 'con seguimiento activo' : 'sin registros'}
+                    {realTimeStats.rachaActual > 0 ? `días consecutivos` : 'sin actividad reciente'}
                   </p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Actividad - Asignaciones Activas */}
+            {/* Registros - Datos de Progreso */}
             <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
                     <Activity className="w-4 h-4 text-red-600" />
                   </div>
-                  <span className="text-sm font-medium text-red-600">Actividad</span>
+                  <span className="text-sm font-medium text-red-600">Registros</span>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs text-slate-600">Asignaciones Activas</p>
-                  <p className="text-2xl font-bold text-slate-900">{metricas.rutinasActivas + metricas.dietasActivas}</p>
-                  <p className="text-xs text-slate-500">planes activos totales</p>
+                  <p className="text-xs text-slate-600">Total Progreso</p>
+                  <p className="text-2xl font-bold text-slate-900">{metricas.registrosProgreso}</p>
+                  <p className="text-xs text-slate-500">mediciones guardadas</p>
                 </div>
               </CardContent>
             </Card>
