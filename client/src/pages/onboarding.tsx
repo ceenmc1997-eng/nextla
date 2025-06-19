@@ -3,37 +3,38 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target, Star, Users, Trophy, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { useOnboarding } from "@/hooks/use-onboarding";
+import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750370219220.jpg";
 
 const slides = [
   {
     icon: Dumbbell,
-    title: "Entrena Inteligente",
-    subtitle: "Rutinas personalizadas para ti",
-    description: "Entrenamientos diseñados específicamente para tu nivel, objetivos y disponibilidad. Progresa de forma constante con rutinas que se adaptan a tu evolución.",
-    features: ["Rutinas adaptadas", "Progreso medible", "Flexibilidad total"],
-    bgGradient: "from-slate-900 via-blue-900 to-indigo-900",
-    accentColor: "from-blue-400 to-cyan-400",
-    bgImage: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1200&h=800&fit=crop&crop=center"
+    title: "Entrenamiento Profesional",
+    subtitle: "Plataforma NextLevel Fitness",
+    description: "Rutinas personalizadas diseñadas por entrenadores profesionales. Progresa de forma constante con entrenamientos que se adaptan a tu evolución personal.",
+    features: ["Rutinas exclusivas", "Progreso medible", "Acompañamiento profesional"],
+    bgGradient: "from-slate-900 via-indigo-900 to-slate-900",
+    accentColor: "from-pink-400 to-pink-600",
+    bgImage: imagePath
   },
   {
     icon: Utensils,
     title: "Nutrición Inteligente", 
-    subtitle: "Alimentación que funciona",
-    description: "Planes nutricionales balanceados y prácticos, diseñados para complementar tu entrenamiento y adaptarse a tu estilo de vida.",
-    features: ["Planes flexibles", "Recetas simples", "Resultados reales"],
-    bgGradient: "from-slate-900 via-emerald-900 to-green-900",
-    accentColor: "from-emerald-400 to-teal-400",
-    bgImage: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1200&h=800&fit=crop&crop=center"
+    subtitle: "Alimentación Profesional",
+    description: "Planes nutricionales balanceados y profesionales, diseñados para complementar tu entrenamiento y maximizar tus resultados.",
+    features: ["Planes personalizados", "Seguimiento nutricional", "Resultados garantizados"],
+    bgGradient: "from-slate-900 via-indigo-900 to-slate-900",
+    accentColor: "from-pink-400 to-pink-600",
+    bgImage: imagePath
   },
   {
     icon: Target,
-    title: "Alcanza tus Metas",
-    subtitle: "Tu transformación empieza aquí", 
+    title: "Transformación Total",
+    subtitle: "Tu mejor versión te espera", 
     description: "Con seguimiento personalizado y herramientas profesionales, transformarás tu cuerpo y alcanzarás la mejor versión de ti mismo.",
-    features: ["Seguimiento 24/7", "Rutinas personalizadas", "Resultados garantizados"],
-    bgGradient: "from-slate-900 via-purple-900 to-violet-900",
-    accentColor: "from-purple-400 to-pink-400",
-    bgImage: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=800&fit=crop&crop=center"
+    features: ["Seguimiento 24/7", "Coaching personalizado", "Comunidad exclusiva"],
+    bgGradient: "from-slate-900 via-indigo-900 to-slate-900",
+    accentColor: "from-pink-400 to-pink-600",
+    bgImage: imagePath
   }
 ];
 
@@ -107,75 +108,44 @@ export default function OnboardingPage() {
   const currentSlideData = slides[currentSlide];
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-hidden relative">
-      {/* Background with parallax effect */}
+    <div className="min-h-screen overflow-hidden relative">
+      {/* Base background color */}
+      <div className="absolute inset-0 bg-slate-900 z-0" />
+      
+      {/* Fitness background image - consistent with login */}
       <div 
-        className="absolute inset-0 transition-all duration-1000 ease-in-out"
+        className="absolute inset-0 z-5 transition-all duration-1000 ease-in-out"
         style={{
           backgroundImage: `url(${currentSlideData.bgImage})`,
           backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          transform: `scale(${1.1 + currentSlide * 0.02})`
+          backgroundPosition: 'center center',
+          backgroundRepeat: 'no-repeat',
+          backgroundAttachment: 'fixed',
+          transform: `scale(${1.0 + currentSlide * 0.02})`
         }}
-      >
-        <div className={`absolute inset-0 bg-gradient-to-br ${currentSlideData.bgGradient} opacity-90`} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
-      </div>
+      />
+      
+      {/* Gradient overlay for readability - matching login style */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-black/85 z-10" />
+      
+      {/* Additional texture overlay - matching login */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-transparent to-purple-900/20 z-15" />
 
-      {/* Professional floating particles */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(15)].map((_, i) => (
-          <div
-            key={`particle-${i}`}
-            className={`absolute rounded-full ${
-              i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-r from-white/40 to-cyan-400/30' : 
-              i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-r from-purple-400/30 to-pink-400/20' : 
-              i % 4 === 2 ? 'w-2 h-2 bg-gradient-to-r from-blue-400/40 to-indigo-400/30' :
-              'w-1 h-1 bg-white/60'
-            }`}
-            style={{
-              left: `${Math.random() * 100}%`,
-              top: `100%`,
-              animation: 'particleDrift 12s linear infinite',
-              animationDelay: `${Math.random() * 12}s`
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Morphing glow orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(3)].map((_, i) => (
-          <div
-            key={`morph-${i}`}
-            className={`absolute w-32 h-32 opacity-10`}
-            style={{
-              left: `${20 + i * 30}%`,
-              top: `${20 + i * 20}%`,
-              background: `radial-gradient(circle, ${currentSlideData.accentColor.replace('from-', '').replace('to-', ', ')})`,
-              animation: 'morphGlow 8s ease-in-out infinite',
-              animationDelay: `${i * 2}s`,
-              filter: 'blur(20px)'
-            }}
-          />
-        ))}
-      </div>
-
-      {/* Floating gradient orbs */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+      {/* Subtle glass-morphism effects - matching login style */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none z-20">
         <div 
-          className="absolute w-96 h-96 rounded-full blur-3xl opacity-20 animate-pulse"
+          className="absolute w-96 h-96 rounded-full blur-3xl opacity-10 animate-pulse"
           style={{
-            background: `linear-gradient(45deg, ${currentSlideData.accentColor.replace('from-', '').replace('to-', ', ')})`,
+            background: `linear-gradient(45deg, #ec4899, #8b5cf6)`,
             top: '10%',
             left: '20%',
             animationDuration: '4s'
           }}
         />
         <div 
-          className="absolute w-80 h-80 rounded-full blur-3xl opacity-15 animate-pulse"
+          className="absolute w-80 h-80 rounded-full blur-3xl opacity-8 animate-pulse"
           style={{
-            background: `linear-gradient(135deg, ${currentSlideData.accentColor.replace('from-', '').replace('to-', ', ')})`,
+            background: `linear-gradient(135deg, #ec4899, #8b5cf6)`,
             bottom: '20%',
             right: '15%',
             animationDelay: '2s',
@@ -191,220 +161,93 @@ export default function OnboardingPage() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Premium Header with advanced effects */}
-        <div className="flex items-center justify-between p-4 pt-8">
-          <div className="flex items-center space-x-2">
+        {/* Professional Header - matching login style */}
+        <div className="flex items-center justify-between p-6 pt-12">
+          <div className="flex items-center space-x-3">
             <div 
-              className={`p-1.5 rounded-lg bg-gradient-to-r ${currentSlideData.accentColor} shadow-xl relative overflow-hidden`}
+              className="p-2 rounded-xl bg-gradient-to-r from-pink-500 to-pink-600 shadow-xl relative overflow-hidden backdrop-blur-sm"
               style={{
-                animation: 'float 3s ease-in-out infinite',
-                boxShadow: '0 0 20px rgba(255,255,255,0.2)'
+                boxShadow: '0 8px 32px rgba(236, 72, 153, 0.3)'
               }}
             >
-              <Sparkles className="w-5 h-5 text-white relative z-10" />
-              <div className={`absolute inset-0 bg-gradient-to-r ${currentSlideData.accentColor} opacity-50 blur-sm animate-pulse`} />
+              <Sparkles className="w-6 h-6 text-white relative z-10" />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight drop-shadow-lg">NextLevel</h1>
-              <p className="text-xs text-white/70">Fitness Premium</p>
+              <h1 className="text-xl font-bold tracking-tight text-white drop-shadow-lg">NextLevel</h1>
+              <p className="text-sm text-white/80 font-medium">Plataforma Fitness</p>
             </div>
           </div>
           
-          {/* Enhanced Progress indicators */}
-          <div className="flex space-x-1.5 items-center">
+          {/* Professional Progress indicators - matching login style */}
+          <div className="flex space-x-2 items-center">
             {slides.map((_, index) => (
               <div
                 key={index}
-                className={`relative h-2 rounded-full transition-all duration-700 overflow-hidden ${
+                className={`h-2 rounded-full transition-all duration-500 ${
                   index === currentSlide 
-                    ? 'w-6' 
+                    ? 'w-8 bg-gradient-to-r from-pink-400 to-pink-600' 
                     : index < currentSlide 
-                      ? 'w-3' 
-                      : 'w-2'
+                      ? 'w-4 bg-white/90' 
+                      : 'w-2 bg-white/30'
                 }`}
-                style={{
-                  background: index === currentSlide 
-                    ? `linear-gradient(90deg, ${currentSlideData.accentColor.replace('from-', '').replace('to-', ', ')})` 
-                    : index < currentSlide 
-                      ? 'rgba(255,255,255,0.8)' 
-                      : 'rgba(255,255,255,0.2)'
-                }}
-              >
-                {/* Active indicator shimmer */}
-                {index === currentSlide && (
-                  <div 
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
-                    style={{
-                      animation: 'shimmer 1.5s ease-in-out infinite'
-                    }}
-                  />
-                )}
-                
-                {/* Completed indicator glow */}
-                {index < currentSlide && (
-                  <div className="absolute inset-0 bg-white/20 animate-pulse" />
-                )}
-              </div>
+              />
             ))}
           </div>
         </div>
 
-        {/* Main content area */}
-        <div className="flex-1 flex items-center justify-center px-6 py-4 pb-8 overflow-y-auto">
-          <div className="w-full max-w-sm mx-auto text-center">
-            {/* Icon with ultra-professional glow effect */}
-            <div className="mb-6 flex justify-center">
+        {/* Professional Content Area - matching login style */}
+        <div className="flex-1 flex items-center justify-center px-8 py-8 pb-12">
+          <div className="w-full max-w-md mx-auto text-center">
+            {/* Professional Icon with glass-morphism effect */}
+            <div className="mb-8 flex justify-center">
               <div 
-                className={`relative p-5 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} shadow-2xl backdrop-blur-sm transform transition-all duration-700 hover:scale-110`}
-                key={`icon-${currentSlide}`}
+                className="relative p-6 rounded-2xl bg-white/10 border border-white/20 backdrop-blur-sm shadow-2xl"
                 style={{ 
-                  animation: 'scaleIn 0.8s ease-out forwards, float 4s ease-in-out infinite',
-                  animationDelay: '0.1s',
-                  opacity: 0,
-                  transform: 'scale(0.9)'
+                  boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
                 }}
               >
-                <currentSlideData.icon className="w-14 h-14 text-white transform transition-transform duration-500 hover:rotate-12 relative z-10" />
-                
-                {/* Multiple layered glow effects */}
-                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-60 blur-lg scale-110 animate-pulse`} 
-                     style={{ animationDuration: '2s' }} />
-                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-40 blur-xl scale-125 animate-pulse`} 
-                     style={{ animationDuration: '3s', animationDelay: '0.5s' }} />
-                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-20 blur-2xl scale-150 animate-pulse`} 
-                     style={{ animationDuration: '4s', animationDelay: '1s' }} />
-                
-                {/* Rotating ring effect */}
-                <div className="absolute inset-0 rounded-3xl border-2 border-white/20 animate-spin" 
-                     style={{ animationDuration: '8s' }} />
+                <currentSlideData.icon className="w-16 h-16 text-white" />
               </div>
             </div>
 
-            {/* Title and subtitle with professional animations */}
-            <div className="mb-5 space-y-2">
-              <h2 
-                className="text-2xl font-black tracking-tight leading-tight transform transition-all duration-1000"
-                key={`title-${currentSlide}`}
-                style={{ 
-                  animation: 'slideInFromLeft 0.8s ease-out forwards',
-                  animationDelay: '0.3s',
-                  opacity: 0,
-                  transform: 'translateX(-30px)'
-                }}
-              >
-                <span 
-                  className={`bg-gradient-to-r ${currentSlideData.accentColor} bg-clip-text text-transparent relative`}
-                  style={{
-                    backgroundSize: '200% 200%',
-                    animation: 'textGradientShift 3s ease-in-out infinite',
-                    textShadow: '0 0 20px rgba(255,255,255,0.1)'
-                  }}
-                >
-                  {currentSlideData.title}
-                  {/* Subtle shimmer effect */}
-                  <div 
-                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 animate-pulse"
-                    style={{
-                      animation: 'shimmer 2s ease-in-out infinite',
-                      animationDelay: '1s'
-                    }}
-                  />
-                </span>
+            {/* Professional Titles - matching login style */}
+            <div className="mb-6 space-y-3">
+              <h2 className="text-3xl font-bold text-white leading-tight">
+                {currentSlideData.title}
               </h2>
-              <p 
-                className="text-base font-light text-white/90 tracking-wide transform transition-all duration-1000 relative"
-                key={`subtitle-${currentSlide}`}
-                style={{ 
-                  animation: 'slideInFromRight 0.8s ease-out forwards',
-                  animationDelay: '0.5s',
-                  opacity: 0,
-                  transform: 'translateX(30px)',
-                  textShadow: '0 2px 10px rgba(0,0,0,0.3)'
-                }}
-              >
+              <p className="text-lg text-white/90 font-medium">
                 {currentSlideData.subtitle}
               </p>
             </div>
 
-            {/* Description with fade animation */}
-            <p 
-              className="text-sm text-white/80 leading-relaxed mb-6 px-1 transform transition-all duration-1000"
-              key={`description-${currentSlide}`}
-              style={{ 
-                animation: 'fadeInUp 0.8s ease-out forwards',
-                animationDelay: '0.7s',
-                opacity: 0,
-                transform: 'translateY(20px)'
-              }}
-            >
+            {/* Professional Description */}
+            <p className="text-base text-white/80 leading-relaxed mb-8 px-2">
               {currentSlideData.description}
             </p>
 
 
 
-            {/* Features with staggered animations */}
-            <div className="space-y-2 mb-8">
+            {/* Professional Features List - matching login style */}
+            <div className="space-y-3 mb-10">
               {currentSlideData.features.map((feature, index) => (
                 <div
                   key={`${currentSlide}-feature-${index}`}
-                  className="flex items-center justify-center space-x-2 bg-white/10 backdrop-blur-sm rounded-xl py-3 px-4 border border-white/20 transform transition-all duration-1000 hover:scale-105 hover:bg-white/20"
-                  style={{ 
-                    animation: 'scaleIn 0.6s ease-out forwards',
-                    animationDelay: `${0.9 + index * 0.1}s`,
-                    opacity: 0,
-                    transform: 'scale(0.9)'
-                  }}
+                  className="flex items-center justify-center space-x-3 bg-white/10 backdrop-blur-sm rounded-xl py-3 px-5 border border-white/20"
                 >
-                  <Star className="w-4 h-4 text-yellow-400 flex-shrink-0 animate-pulse" />
-                  <span className="text-sm font-medium">{feature}</span>
+                  <Star className="w-4 h-4 text-pink-400 flex-shrink-0" />
+                  <span className="text-sm font-medium text-white">{feature}</span>
                 </div>
               ))}
             </div>
 
-            {/* Premium CTA Button with multiple effects */}
-            <div className="mb-4 relative">
+            {/* Professional CTA Button - matching login style */}
+            <div className="mb-6">
               <Button
                 onClick={handleGetStarted}
-                size="lg"
-                className={`w-full py-4 text-base font-bold rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 relative overflow-hidden group`}
-                key={`cta-${currentSlide}`}
-                style={{ 
-                  animation: 'scaleIn 0.8s ease-out forwards, float 3s ease-in-out infinite',
-                  animationDelay: '1.2s',
-                  opacity: 0,
-                  transform: 'scale(0.9)',
-                  boxShadow: `0 0 40px rgba(255,255,255,0.2), 0 10px 30px rgba(0,0,0,0.3)`
-                }}
+                className="w-full h-12 text-base font-bold rounded-xl bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-xl hover:from-pink-600 hover:to-pink-700 transition-all duration-300 border-0"
               >
-                {/* Multiple layered backgrounds */}
-                <div className={`absolute inset-0 bg-gradient-to-r ${currentSlideData.accentColor} opacity-100`} />
-                <div className="absolute inset-0 bg-gradient-to-r from-white/20 via-transparent to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                
-                {/* Animated shimmer effect */}
-                <div 
-                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full"
-                  style={{
-                    animation: 'shimmer 2s ease-in-out infinite',
-                    animationDelay: '2s'
-                  }}
-                />
-                
-                {/* Pulsing outer glow */}
-                <div 
-                  className={`absolute inset-0 rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-50 blur-md scale-110 animate-pulse`}
-                  style={{ animationDuration: '2s' }}
-                />
-                
-                <span className="relative z-10 drop-shadow-lg">
-                  Comenzar Ahora
-                </span>
+                {currentSlide === slides.length - 1 ? 'COMENZAR AHORA' : 'CONTINUAR'}
               </Button>
-              
-              {/* External glow ring */}
-              <div 
-                className={`absolute inset-0 rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-20 blur-xl scale-125 animate-pulse pointer-events-none`}
-                style={{ animationDuration: '3s', animationDelay: '0.5s' }}
-              />
             </div>
           </div>
         </div>
