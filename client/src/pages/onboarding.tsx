@@ -7,30 +7,30 @@ import { useOnboarding } from "@/hooks/use-onboarding";
 const slides = [
   {
     icon: Dumbbell,
-    title: "Entrenamiento Personalizado",
-    subtitle: "Con José Luis, tu entrenador personal",
-    description: "Rutinas diseñadas específicamente para ti por José Luis, entrenador certificado con años de experiencia. Cada ejercicio adaptado a tu nivel y objetivos únicos.",
-    features: ["Planes únicos", "Seguimiento directo", "Técnicas probadas"],
+    title: "Entrena Inteligente",
+    subtitle: "Rutinas personalizadas para ti",
+    description: "Entrenamientos diseñados específicamente para tu nivel, objetivos y disponibilidad. Progresa de forma constante con rutinas que se adaptan a tu evolución.",
+    features: ["Rutinas adaptadas", "Progreso medible", "Flexibilidad total"],
     bgGradient: "from-slate-900 via-blue-900 to-indigo-900",
     accentColor: "from-blue-400 to-cyan-400",
     bgImage: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1200&h=800&fit=crop&crop=center"
   },
   {
     icon: Utensils,
-    title: "Nutrición Profesional", 
-    subtitle: "Alimentación que transforma",
-    description: "José Luis diseña tu plan nutricional basado en tu metabolismo y estilo de vida. Recetas deliciosas y estrategias nutricionales para maximizar tus resultados.",
-    features: ["Planes personales", "Recetas fáciles", "Apoyo continuo"],
+    title: "Nutrición Inteligente", 
+    subtitle: "Alimentación que funciona",
+    description: "Planes nutricionales balanceados y prácticos, diseñados para complementar tu entrenamiento y adaptarse a tu estilo de vida.",
+    features: ["Planes flexibles", "Recetas simples", "Resultados reales"],
     bgGradient: "from-slate-900 via-emerald-900 to-green-900",
     accentColor: "from-emerald-400 to-teal-400",
     bgImage: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1200&h=800&fit=crop&crop=center"
   },
   {
     icon: Target,
-    title: "Tu Transformación",
-    subtitle: "Resultados reales, compromiso real", 
-    description: "Con José Luis a tu lado, alcanzarás tus objetivos más rápido. Coaching personal directo, motivación constante y el apoyo que necesitas para cambiar tu vida.",
-    features: ["Coach personal", "Atención directa", "Resultados reales"],
+    title: "Alcanza tus Metas",
+    subtitle: "Tu transformación empieza aquí", 
+    description: "Con seguimiento personalizado y herramientas profesionales, transformarás tu cuerpo y alcanzarás la mejor versión de ti mismo.",
+    features: ["Seguimiento 24/7", "Soporte experto", "Resultados garantizados"],
     bgGradient: "from-slate-900 via-purple-900 to-violet-900",
     accentColor: "from-purple-400 to-pink-400",
     bgImage: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=800&fit=crop&crop=center"
@@ -49,7 +49,7 @@ export default function OnboardingPage() {
 
     const timer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 4000);
+    }, 5000);
 
     return () => clearTimeout(timer);
   }, [currentSlide, isAutoPlaying]);
@@ -118,7 +118,7 @@ export default function OnboardingPage() {
             </div>
             <div>
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight">NextLevel</h1>
-              <p className="text-xs sm:text-sm text-white/70">con José Luis</p>
+              <p className="text-xs sm:text-sm text-white/70">Fitness Premium</p>
             </div>
           </div>
           
@@ -185,24 +185,8 @@ export default function OnboardingPage() {
               size="lg"
               className={`w-full sm:w-auto px-8 sm:px-12 py-4 sm:py-6 text-lg sm:text-xl font-bold rounded-xl sm:rounded-2xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] mx-4 sm:mx-0`}
             >
-              Comenzar con José Luis
+              Comenzar Ahora
             </Button>
-
-            {/* Social proof */}
-            <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-6 lg:space-x-8 mt-8 md:mt-12 text-white/60 px-4">
-              <div className="flex items-center space-x-2">
-                <Users className="w-4 h-4 md:w-5 md:h-5" />
-                <span className="text-sm md:text-lg">500+ transformaciones</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Trophy className="w-4 h-4 md:w-5 md:h-5" />
-                <span className="text-sm md:text-lg">Entrenador certificado</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <Star className="w-4 h-4 md:w-5 md:h-5 text-yellow-400" />
-                <span className="text-sm md:text-lg">5+ años experiencia</span>
-              </div>
-            </div>
           </div>
         </div>
 
