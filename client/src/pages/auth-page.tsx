@@ -152,9 +152,34 @@ export default function AuthPage() {
     }
   };
 
-  const nextStep = () => {
-    if (registrationStep < 5) {
+  const nextStep = async () => {
+    // Definir los campos requeridos para cada paso
+    const getFieldsForStep = (step: number) => {
+      switch (step) {
+        case 1:
+          return ['nombre', 'email', 'password'];
+        case 2:
+          return ['edad', 'peso', 'altura'];
+        case 3:
+          return ['objetivo', 'experiencia'];
+        case 4:
+          return ['nivelActividad', 'entrenamientosPorSemana'];
+        case 5:
+          return ['planMembresia'];
+        default:
+          return [];
+      }
+    };
+
+    const fieldsToValidate = getFieldsForStep(registrationStep);
+    const isValid = await registerForm.trigger(fieldsToValidate as any);
+    
+    if (isValid && registrationStep < 5) {
       setRegistrationStep(registrationStep + 1);
+    } else if (!isValid) {
+      // Mostrar mensaje de error si hay campos faltantes
+      const errors = registerForm.formState.errors;
+      console.log('Errores de validación:', errors);
     }
   };
 
