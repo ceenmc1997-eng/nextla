@@ -1,4 +1,4 @@
-import { Home, Calendar, TrendingUp, LogOut, Plus, Users, Apple, BarChart3, Settings, Dumbbell } from "lucide-react";
+import { Home, Calendar, TrendingUp, Power, Plus, Users, Apple, BarChart3, Settings, Dumbbell } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
@@ -26,7 +26,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
 
   const rightNavItems = [
     { icon: BarChart3, label: "Progreso", path: "/user/progress" },
-    { icon: LogOut, label: "Salir", path: null, action: handleLogout }
+    { icon: Power, label: "Salir", path: null, action: handleLogout }
   ];
 
   return (
