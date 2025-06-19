@@ -312,33 +312,40 @@ export default function Dashboard() {
       <MobileHeader user={user} />
 
       <main className="pb-20">
-        {/* Hero Section con Estadísticas en Tiempo Real */}
-        <section className="px-4 py-6">
-          <div className="bg-gradient-to-br from-indigo-600 via-purple-700 to-blue-800 rounded-3xl p-6 text-white relative overflow-hidden shadow-2xl border border-white/10">
+        {/* Header Principal - Estilo consistente */}
+        <section className="px-4 pt-4 pb-2">
+          <div className="bg-white rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-gray-100">
+            {/* Efectos de fondo animados */}
+            <div className="absolute inset-0 opacity-[0.03]">
+              <div className="absolute -top-10 -right-10 w-32 h-32 bg-purple-500 rounded-full animate-pulse"></div>
+              <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
+              <div className="absolute top-1/2 right-1/4 w-16 h-16 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '2s' }}></div>
+            </div>
+
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-6">
                 <div className="flex-1 space-y-2 pr-4">
                   <div className="flex items-center gap-2">
-                    <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-blue-100 bg-clip-text text-transparent leading-tight">
+                    <h1 className="text-2xl font-bold text-gray-900 leading-tight">
                       {getGreeting()}, {user.nombre.split(' ')[0]}! 
                     </h1>
                     {isConnected && (
                       <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Conectado en tiempo real"></div>
                     )}
                   </div>
-                  <p className="text-blue-100/90 text-sm font-medium leading-relaxed max-w-xs">
+                  <p className="text-gray-600 text-sm font-medium leading-relaxed max-w-xs">
                     {getMotivationalMessage()}
                   </p>
                   {metricas.ultimaActividad && (
-                    <p className="text-blue-200/70 text-xs">
+                    <p className="text-gray-500 text-xs">
                       Última actividad: {formatDistanceToNow(metricas.ultimaActividad, { addSuffix: true, locale: es })}
                     </p>
                   )}
                   {/* Indicador de racha actual */}
                   {realTimeStats.rachaActual > 0 && (
                     <div className="flex items-center gap-2 mt-2">
-                      <Flame className="w-4 h-4 text-orange-400" />
-                      <span className="text-orange-300 text-sm font-medium">
+                      <Flame className="w-4 h-4 text-orange-500" />
+                      <span className="text-orange-600 text-sm font-medium">
                         Racha de {realTimeStats.rachaActual} día{realTimeStats.rachaActual > 1 ? 's' : ''}
                       </span>
                     </div>
@@ -348,8 +355,8 @@ export default function Dashboard() {
                   <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center mb-2 shadow-lg transform rotate-3 hover:rotate-0 transition-transform duration-300 mx-auto">
                     <Trophy className="w-8 h-8 text-white drop-shadow-sm" />
                   </div>
-                  <div className="text-xs text-blue-200 font-medium mb-1">Nivel</div>
-                  <div className="text-sm font-bold text-yellow-300">
+                  <div className="text-xs text-gray-500 font-medium mb-1">Nivel</div>
+                  <div className="text-sm font-bold text-yellow-600">
                     {metricas.registrosProgreso > 10 ? "Experto" : metricas.registrosProgreso > 5 ? "Avanzado" : metricas.registrosProgreso > 0 ? "Activo" : "Principiante"}
                   </div>
                 </div>
