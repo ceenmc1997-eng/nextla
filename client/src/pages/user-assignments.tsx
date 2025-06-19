@@ -104,6 +104,11 @@ export default function UserAssignments() {
     
     // Obtener día de la semana (1=Lunes, 2=Martes, ..., 7=Domingo)
     const diaDeLaSemana = getDayOfWeek(dateOnly);
+    
+    // Debug para el 18 de junio
+    if (dateOnly.getDate() === 18 && dateOnly.getMonth() === 5) {
+      console.log(`DEBUG 18 junio: día de la semana = ${diaDeLaSemana}`);
+    }
 
     // Verificar rutinas activas asignadas al usuario
     rutinas.forEach((rutinaResult: any) => {
