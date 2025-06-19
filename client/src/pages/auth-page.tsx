@@ -16,7 +16,7 @@ import { z } from "zod";
 type ExtendedUserData = z.infer<typeof extendedUserSchema>;
 
 export default function AuthPage() {
-  const { user, loginMutation, registerMutation } = useAuth();
+  const { user, loginMutation, logoutMutation, registerMutation } = useAuth();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -27,17 +27,13 @@ export default function AuthPage() {
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Redirigir usuarios autenticados
+  // Cerrar sesión automáticamente al acceder a auth
   useEffect(() => {
     if (user) {
-      if (user.rol === "entrenador") {
-        setLocation("/trainer/dashboard");
-      } else {
-        setLocation("/client/dashboard");
-      }
-      return;
+      console.log("Auth page: Cerrando sesión automáticamente para permitir nuevo login");
+      logoutMutation.mutate();
     }
-  }, [user, setLocation]);
+  }, [user, logoutMutation]);
 
   // Verificar si ha visto el onboarding
   useEffect(() => {
