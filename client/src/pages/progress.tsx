@@ -429,111 +429,170 @@ export default function Progress() {
 
       <MobileHeader user={user} />
 
-      {/* Header profesional VIP con efectos */}
-      <div className="relative bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-600 text-white px-4 py-12 overflow-hidden">
-        {/* Efectos de fondo del header */}
+      {/* Header profesional VIP mejorado con mejor layout */}
+      <div className="relative bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-600 text-white px-4 py-8 overflow-hidden">
+        {/* Efectos de fondo del header mejorados */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-transparent to-black/20"></div>
         <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-br from-white/10 via-transparent to-transparent"></div>
-
-        {/* Elementos decorativos animados */}
+        
+        {/* Grid de partículas decorativas más equilibrado */}
         <div className="absolute top-4 right-8 w-16 h-16 bg-white/10 rounded-full blur-xl animate-pulse"></div>
         <div className="absolute bottom-4 left-8 w-12 h-12 bg-cyan-400/20 rounded-full blur-lg animate-pulse" style={{ animationDelay: '1s' }}></div>
-        <div className="absolute top-1/2 right-1/4 w-8 h-8 bg-purple-400/30 rounded-full blur-md animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/4 w-8 h-8 bg-purple-400/30 rounded-full blur-md animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-6 left-1/2 w-4 h-4 bg-pink-400/40 rounded-full blur-sm animate-pulse" style={{ animationDelay: '3s' }}></div>
 
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="flex-1">
-            <div className="flex items-center gap-4 mb-4">
-              {/* Icono profesional con efectos */}
-              <div className="relative">
-                <div className="w-16 h-16 bg-gradient-to-br from-white/20 via-white/10 to-transparent backdrop-blur-sm rounded-2xl border border-white/30 shadow-2xl flex items-center justify-center transform hover:scale-110 transition-all duration-300">
-                  <BarChart3 className="w-8 h-8 text-white drop-shadow-lg animate-pulse" />
-                </div>
-                {/* Anillo de brillo */}
-                <div className="absolute -inset-2 bg-gradient-to-r from-cyan-400/20 via-purple-500/20 to-pink-500/20 rounded-2xl blur-md animate-pulse"></div>
+        <div className="relative z-10">
+          {/* Header principal con mejor espaciado */}
+          <div className="flex items-center gap-4 mb-6">
+            {/* Icono VIP mejorado */}
+            <div className="relative flex-shrink-0">
+              <div className="w-16 h-16 bg-gradient-to-br from-white/25 via-white/15 to-white/5 backdrop-blur-sm rounded-2xl border border-white/40 shadow-2xl flex items-center justify-center transform hover:scale-110 transition-all duration-300 hover:rotate-3">
+                <BarChart3 className="w-8 h-8 text-white drop-shadow-lg animate-pulse" />
               </div>
-
-              <div>
-                <h1 className="text-3xl font-black tracking-tight mb-2 bg-gradient-to-r from-white via-cyan-100 to-white bg-clip-text text-transparent drop-shadow-2xl">
-                  MI PROGRESO VIP
-                </h1>
-                <p className="text-cyan-100 text-base font-medium tracking-wide drop-shadow-lg">
-                  🚀 Registra y visualiza tu evolución física profesional
-                </p>
-              </div>
+              {/* Anillo de brillo mejorado */}
+              <div className="absolute -inset-2 bg-gradient-to-r from-cyan-400/30 via-purple-500/30 to-pink-500/30 rounded-2xl blur-md animate-pulse"></div>
             </div>
 
-            {/* Barra de progreso VIP */}
-            <div className="flex items-center gap-3 mb-4">
-              <div className="flex-1 h-2 bg-white/20 rounded-full overflow-hidden backdrop-blur-sm">
-                <div className="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 rounded-full animate-pulse shadow-lg" style={{ width: `${Math.min(100, (progreso.length * 20))}%` }}></div>
+            {/* Texto principal mejorado */}
+            <div className="flex-1 min-w-0">
+              <h1 className="text-2xl md:text-3xl font-black tracking-tight mb-2 bg-gradient-to-r from-white via-cyan-100 to-white bg-clip-text text-transparent drop-shadow-2xl leading-tight">
+                MI PROGRESO
+              </h1>
+              <div className="text-lg font-black tracking-wider bg-gradient-to-r from-yellow-300 via-orange-400 to-pink-400 bg-clip-text text-transparent drop-shadow-lg mb-2">
+                VIP
               </div>
-              <span className="text-xs font-bold text-white/90 bg-white/20 px-3 py-1 rounded-full backdrop-blur-sm border border-white/30">
-                {progreso.length} registros
-              </span>
+              <p className="text-cyan-100 text-sm font-medium tracking-wide drop-shadow-lg leading-relaxed">
+                🚀 Registra y visualiza tu evolución física profesional
+              </p>
             </div>
           </div>
 
-          <Dialog open={dialogOpen} onOpenChange={(open) => {
-            setDialogOpen(open);
-            if (!open) {
-              setEditingProgreso(null);
-              // Limpiar formulario completamente al cerrar
-              form.reset({
-                peso: "",
-                porcentajeGrasa: "",
-                masaMuscular: "",
-                medidas: {
-                  brazo: "",
-                  pecho: "",
-                  cintura: "",
-                  cadera: "",
-                  muslo: ""
-                },
-                notas: ""
-              });
-            }
-          }}>
-            <DialogTrigger asChild>
-              <Button 
-                className={`border border-white/30 backdrop-blur-sm shadow-lg ${
-                  puedeAgregarNuevoRegistro() 
-                    ? 'bg-white/20 hover:bg-white/30 text-white' 
-                    : 'bg-white/10 text-white/60 cursor-not-allowed'
-                }`}
-                disabled={!puedeAgregarNuevoRegistro()}
-                onClick={() => {
-                  if (!puedeAgregarNuevoRegistro()) {
-                    const diasRestantes = getDiasRestantesParaNuevoRegistro();
-                    toast({
-                      title: "⏰ Registro restringido",
-                      description: `Puedes agregar un nuevo registro en ${diasRestantes} día${diasRestantes > 1 ? 's' : ''}. Los registros se permiten cada 15 días.`,
-                      duration: 5000,
-                      variant: "destructive"
-                    });
-                    return;
-                  }
-
-                  // Asegurar que el formulario esté limpio para nuevo registro
-                  setEditingProgreso(null);
-                  form.reset({
-                    peso: "",
-                    porcentajeGrasa: "",
-                    masaMuscular: "",
-                    medidas: {
-                      brazo: "",
-                      pecho: "",
-                      cintura: "",
-                      cadera: "",
-                      muslo: ""
-                    },
-                    notas: ""
-                  });
+          {/* Barra de progreso VIP mejorada */}
+          <div className="flex items-center gap-3 mb-4">
+            <div className="flex-1 h-3 bg-white/20 rounded-full overflow-hidden backdrop-blur-sm border border-white/30 shadow-inner">
+              <div 
+                className="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 rounded-full shadow-lg transition-all duration-1000 ease-out"
+                style={{ 
+                  width: `${Math.min(100, (progreso.length * 20))}%`,
+                  background: progreso.length > 0 
+                    ? 'linear-gradient(90deg, #22d3ee 0%, #a855f7 50%, #ec4899 100%)'
+                    : 'linear-gradient(90deg, #6b7280 0%, #9ca3af 100%)'
                 }}
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                {puedeAgregarNuevoRegistro() ? 'Registrar' : `Esperar ${getDiasRestantesParaNuevoRegistro()}d`}
-              </Button>
-            </DialogTrigger>
+              ></div>
+            </div>
+            <div className="text-xs font-bold text-white/90 bg-white/25 px-3 py-1.5 rounded-full backdrop-blur-sm border border-white/40 shadow-lg">
+              {progreso.length} registros
+            </div>
+          </div>
+
+          {/* Botón de acción reposicionado */}
+          <div className="flex justify-end">{/* Contenedor para el botón se mantendrá en el código existente */}</div>
+        </div>
+      </div>
+
+      {/* Nueva sección intermedia VIP */}
+      <div className="relative -mt-4 mb-6 px-4">
+        <div className="bg-gradient-to-br from-white/95 via-white/90 to-white/85 backdrop-blur-xl rounded-t-3xl shadow-2xl border-x border-t border-white/30 p-6 relative overflow-hidden">
+          {/* Efectos decorativos de transición */}
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-50/30 via-transparent to-cyan-50/30"></div>
+          
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-600 via-indigo-600 to-cyan-600 rounded-xl flex items-center justify-center shadow-lg">
+                <Activity className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h2 className="font-black text-lg bg-gradient-to-r from-purple-900 via-indigo-900 to-cyan-900 bg-clip-text text-transparent tracking-tight">
+                  PANEL DE CONTROL VIP
+                </h2>
+                <p className="text-slate-600 text-xs font-medium">Gestión profesional de tu progreso</p>
+              </div>
+            </div>
+            
+            {/* Indicador de estado VIP */}
+            <div className="flex items-center gap-2">
+              <div className="w-3 h-3 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full animate-pulse shadow-lg"></div>
+              <span className="text-xs font-bold text-emerald-700 uppercase tracking-wider">ACTIVO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+          {/* Botón de acción VIP mejorado - movido fuera del header */}
+      <div className="px-4 -mt-2 mb-6 relative z-20">
+        <Dialog open={dialogOpen} onOpenChange={(open) => {
+          setDialogOpen(open);
+          if (!open) {
+            setEditingProgreso(null);
+            // Limpiar formulario completamente al cerrar
+            form.reset({
+              peso: "",
+              porcentajeGrasa: "",
+              masaMuscular: "",
+              medidas: {
+                brazo: "",
+                pecho: "",
+                cintura: "",
+                cadera: "",
+                muslo: ""
+              },
+              notas: ""
+            });
+          }
+        }}>
+          <DialogTrigger asChild>
+            <Button 
+              className={`w-full h-14 rounded-2xl border-2 backdrop-blur-sm shadow-2xl font-black text-sm tracking-wider transition-all duration-300 hover:scale-105 hover:-translate-y-1 ${
+                puedeAgregarNuevoRegistro() 
+                  ? 'bg-gradient-to-r from-emerald-500 via-green-600 to-teal-600 hover:from-emerald-600 hover:via-green-700 hover:to-teal-700 text-white border-emerald-400/50 shadow-emerald-500/30 hover:shadow-emerald-500/50' 
+                  : 'bg-gradient-to-r from-gray-400 via-gray-500 to-gray-600 text-white/70 cursor-not-allowed border-gray-400/30 shadow-gray-500/20'
+              }`}
+              disabled={!puedeAgregarNuevoRegistro()}
+              onClick={() => {
+                if (!puedeAgregarNuevoRegistro()) {
+                  const diasRestantes = getDiasRestantesParaNuevoRegistro();
+                  toast({
+                    title: "⏰ Registro restringido",
+                    description: `Puedes agregar un nuevo registro en ${diasRestantes} día${diasRestantes > 1 ? 's' : ''}. Los registros se permiten cada 15 días.`,
+                    duration: 5000,
+                    variant: "destructive"
+                  });
+                  return;
+                }
+
+                // Asegurar que el formulario esté limpio para nuevo registro
+                setEditingProgreso(null);
+                form.reset({
+                  peso: "",
+                  porcentajeGrasa: "",
+                  masaMuscular: "",
+                  medidas: {
+                    brazo: "",
+                    pecho: "",
+                    cintura: "",
+                    cadera: "",
+                    muslo: ""
+                  },
+                  notas: ""
+                });
+              }}
+            >
+              <div className="flex items-center justify-center gap-3">
+                <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center">
+                  <Plus className="w-4 h-4" />
+                </div>
+                <span>
+                  {puedeAgregarNuevoRegistro() ? 'REGISTRAR PROGRESO VIP' : `ESPERAR ${getDiasRestantesParaNuevoRegistro()} DÍAS`}
+                </span>
+                {puedeAgregarNuevoRegistro() && (
+                  <div className="w-6 h-6 bg-white/20 rounded-lg flex items-center justify-center animate-pulse">
+                    <span className="text-xs">🚀</span>
+                  </div>
+                )}
+              </div>
+            </Button>
+          </DialogTrigger>
             <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-gradient-to-br from-slate-50 to-gray-100 m-0">
               {/* Header del modal estilo gym profesional */}
               <div className="relative bg-gradient-to-br from-orange-500 via-red-500 to-pink-600 text-white p-6 pb-8 shadow-2xl">
@@ -836,7 +895,7 @@ export default function Progress() {
         </div>
       </div>
 
-      <main className="relative z-10 px-4 py-6 -mt-8">
+      <main className="relative z-10 px-4 pb-24">
 
         {/* Tarjeta de estadísticas principal VIP */}
         <div className="relative bg-gradient-to-br from-white/95 via-white/90 to-white/85 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 p-8 mb-8 hover:shadow-purple-500/20 transition-all duration-500 hover:scale-[1.02] overflow-hidden">
@@ -1080,30 +1139,57 @@ export default function Progress() {
           return null;
         })()}
 
-        {/* Contenido principal con tabs VIP */}
+        {/* Contenido principal con tabs VIP rediseñado */}
         <div className="relative bg-gradient-to-br from-white/95 via-white/90 to-white/85 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 overflow-hidden hover:shadow-purple-500/20 transition-all duration-500">
-          {/* Efectos de fondo */}
+          {/* Efectos de fondo mejorados */}
           <div className="absolute inset-0 bg-gradient-to-br from-slate-50/50 via-transparent to-purple-50/30"></div>
           <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-purple-200/10 to-transparent rounded-full blur-3xl"></div>
+          <div className="absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-tr from-cyan-200/10 to-transparent rounded-full blur-2xl"></div>
 
           <Tabs defaultValue="historial" className="relative z-10 h-full">
-            <div className="border-b border-gradient-to-r from-purple-200/30 via-slate-200/30 to-cyan-200/30 px-8 py-6 bg-gradient-to-r from-slate-50/50 via-white/80 to-purple-50/50 backdrop-blur-sm">
-              <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-slate-100/80 via-white/90 to-purple-100/80 p-2 rounded-2xl shadow-inner border border-white/50 backdrop-blur-sm">
-                <TabsTrigger 
-                  value="historial" 
-                  className="flex items-center gap-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-xl transition-all duration-300 rounded-xl font-bold text-sm py-3 hover:scale-105"
-                >
-                  <Calendar className="w-4 h-4" />
-                  HISTORIAL VIP
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="grafica" 
-                  className="flex items-center gap-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-500 data-[state=active]:text-white data-[state=active]:shadow-xl transition-all duration-300 rounded-xl font-bold text-sm py-3 hover:scale-105"
-                >
-                  <BarChart3 className="w-4 h-4" />
-                  GRÁFICA PRO
-                </TabsTrigger>
-              </TabsList>
+            {/* Header de tabs VIP completamente rediseñado */}
+            <div className="relative overflow-hidden">
+              {/* Fondo del header con gradiente VIP */}
+              <div className="absolute inset-0 bg-gradient-to-r from-slate-900 via-purple-900 to-indigo-900"></div>
+              <div className="absolute inset-0 bg-gradient-to-br from-black/20 via-transparent to-black/30"></div>
+              
+              {/* Efectos decorativos del header */}
+              <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-r from-purple-600/20 via-transparent to-cyan-600/20"></div>
+              <div className="absolute top-2 right-8 w-20 h-20 bg-white/5 rounded-full blur-2xl animate-pulse"></div>
+              <div className="absolute bottom-2 left-8 w-16 h-16 bg-purple-400/10 rounded-full blur-xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+
+              <div className="relative z-10 px-6 py-6">
+                {/* Título del panel */}
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 via-indigo-500 to-cyan-500 rounded-2xl flex items-center justify-center shadow-2xl border border-white/30">
+                    <Activity className="w-6 h-6 text-white animate-pulse" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-black text-white tracking-tight mb-1">
+                      CENTRO DE ANÁLISIS VIP
+                    </h2>
+                    <p className="text-cyan-200 text-sm font-medium">Datos y evolución profesional</p>
+                  </div>
+                </div>
+
+                {/* TabsList VIP rediseñado */}
+                <TabsList className="grid w-full grid-cols-2 bg-gradient-to-r from-white/10 via-white/15 to-white/10 p-1.5 rounded-2xl shadow-2xl border border-white/20 backdrop-blur-xl">
+                  <TabsTrigger 
+                    value="historial" 
+                    className="flex items-center gap-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-emerald-500 data-[state=active]:via-green-600 data-[state=active]:to-teal-600 data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:border data-[state=active]:border-white/30 transition-all duration-300 rounded-xl font-bold text-sm py-4 text-white/80 hover:text-white hover:scale-105 hover:bg-white/10"
+                  >
+                    <Calendar className="w-4 h-4" />
+                    <span className="tracking-wider">HISTORIAL VIP</span>
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="grafica" 
+                    className="flex items-center gap-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:via-indigo-600 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-2xl data-[state=active]:border data-[state=active]:border-white/30 transition-all duration-300 rounded-xl font-bold text-sm py-4 text-white/80 hover:text-white hover:scale-105 hover:bg-white/10"
+                  >
+                    <BarChart3 className="w-4 h-4" />
+                    <span className="tracking-wider">GRÁFICA PRO</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
             </div>
 
           {/* Gráfica de evolución */}
