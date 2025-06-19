@@ -1002,28 +1002,37 @@ export function DayDetailModal({
                         <div className="relative overflow-hidden rounded-2xl bg-black shadow-lg">
                           <video
                             ref={(el) => {
-                              if (el) videoRefs.current[`${ejercicio.ejercicioId || ejercicio.id}-${index}`] = el;
+                              if (el) {
+                                videoRefs.current[`${ejercicio.ejercicioId || ejercicio.id}-${index}`] = el;
+                                // Ensure continuous playback
+                                el.addEventListener('ended', () => {
+                                  el.currentTime = 0;
+                                  el.play();
+                                });
+                              }
                             }}
                             className="w-full h-56 object-cover"
-                            poster={ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url}
-                            onPlay={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.ejercicioId || ejercicio.id}-${index}`]: true }))}
-                            onPause={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.ejercicioId || ejercicio.id}-${index}`]: false }))}
-                            controls
                             autoPlay
                             muted
+                            loop
                             playsInline
-                            preload="metadata"
-                            controlsList="nodownload"
-                            style={{ WebkitPlaysinline: true }}
+                            preload="auto"
+                            disablePictureInPicture
+                            controlsList="nodownload nofullscreen noremoteplayback"
+                            style={{ 
+                              WebkitPlaysinline: true,
+                              pointerEvents: 'none'
+                            }}
+                            onContextMenu={(e) => e.preventDefault()}
                           >
                             <source src={ejercicio.ejercicio?.videoUrl || ejercicio.video_url} type="video/mp4" />
                             Tu navegador no soporta videos.
                           </video>
                           
-                          <div className="absolute top-4 left-4 z-10">
-                            <Badge className="bg-gradient-to-r from-blue-600 to-blue-700 text-white text-xs font-semibold px-3 py-1.5 shadow-lg backdrop-blur-sm">
-                              <VideoIcon className="w-3 h-3 mr-1.5" />
-                              Video demo
+                          <div className="absolute top-3 left-3 z-10">
+                            <Badge className="bg-gradient-to-r from-blue-600 to-blue-700 text-white text-xs font-medium px-2 py-1 shadow-md backdrop-blur-sm">
+                              <VideoIcon className="w-3 h-3 mr-1" />
+                              Video demostrativo
                             </Badge>
                           </div>
                           
@@ -1041,10 +1050,10 @@ export function DayDetailModal({
                             />
                           </div>
                           
-                          <div className="absolute top-4 left-4 z-10">
-                            <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white text-xs font-semibold px-3 py-1.5 shadow-lg backdrop-blur-sm">
-                              <ImageIcon className="w-3 h-3 mr-1.5" />
-                              Imagen
+                          <div className="absolute top-3 left-3 z-10">
+                            <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white text-xs font-medium px-2 py-1 shadow-md backdrop-blur-sm">
+                              <ImageIcon className="w-3 h-3 mr-1" />
+                              Imagen de guía del ejercicio
                             </Badge>
                           </div>
                           
