@@ -30,7 +30,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 bg-black mobile-safe-area z-40">
+    <nav className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 mobile-safe-area z-40">
       <div className="relative flex items-center justify-center px-6 py-4">
         {/* Left side navigation items */}
         <div className="absolute left-6 flex items-center space-x-8">
@@ -49,8 +49,8 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
                 className={cn(
                   "flex flex-col items-center space-y-1 transition-colors duration-200 min-w-[60px]",
                   isActive 
-                    ? "text-white" 
-                    : "text-gray-400 hover:text-gray-300"
+                    ? "text-purple-600" 
+                    : "text-gray-500 hover:text-gray-700"
                 )}
               >
                 <Icon className="w-6 h-6" />
@@ -65,7 +65,7 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
           <div className="relative w-16 h-16">
             {/* Animated RGB effect ring - Alexa style */}
             <div className="absolute inset-0 rounded-full animate-spin-slow bg-gradient-to-r from-pink-500 via-purple-500 via-blue-500 via-cyan-500 to-pink-500 p-0.5 shadow-2xl">
-              <div className="w-full h-full rounded-full bg-black"></div>
+              <div className="w-full h-full rounded-full bg-white"></div>
             </div>
             {/* Purple button content */}
             <div className="absolute inset-2 flex items-center justify-center">
@@ -96,8 +96,8 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
                 className={cn(
                   "flex flex-col items-center space-y-1 transition-colors duration-200 min-w-[60px]",
                   isActive 
-                    ? "text-white" 
-                    : "text-gray-400 hover:text-gray-300"
+                    ? "text-purple-600" 
+                    : "text-gray-500 hover:text-gray-700"
                 )}
               >
                 <Icon className="w-6 h-6" />
