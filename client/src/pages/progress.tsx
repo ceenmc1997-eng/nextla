@@ -979,7 +979,83 @@ export default function Progress() {
           )}
         </div>
 
-        
+        {/* Banner de restricción temporal de 15 días */}
+        {(() => {
+          if (!puedeAgregarNuevoRegistro() && progreso.length > 0) {
+            const diasRestantes = getDiasRestantesParaNuevoRegistro();
+            const ultimoRegistro = getRegistroMasReciente();
+            
+            return (
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mb-6">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <span className="text-blue-600 text-sm">⏰</span>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-blue-900 mb-1">
+                      Próximo registro disponible en {diasRestantes} día{diasRestantes > 1 ? 's' : ''}
+                    </h3>
+                    <p className="text-sm text-blue-700 mb-3">
+                      Para un seguimiento preciso, los registros se permiten cada 15 días. 
+                      Tu último registro fue el {format(new Date(ultimoRegistro?.fecha || ''), 'dd/MM/yyyy', { locale: es })}.
+                    </p>
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        🔒 Control de frecuencia
+                      </span>
+                      <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        📅 Seguimiento preciso
+                      </span>
+                      <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        ✏️ Solo último editable
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+          
+          // Banner para registros incompletos (solo si puede agregar nuevo registro)
+          const incompleteRecords = progreso.filter(registro => 
+            !registro.porcentajeGrasa && !registro.masaMuscular && 
+            (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
+            !registro.notas
+          );
+          
+          if (incompleteRecords.length > 0 && puedeAgregarNuevoRegistro()) {
+            return (
+              <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4 mb-6">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <span className="text-amber-600 text-sm">💡</span>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-amber-900 mb-1">
+                      Mejora tus estadísticas de progreso
+                    </h3>
+                    <p className="text-sm text-amber-700 mb-3">
+                      Tienes {incompleteRecords.length} registro{incompleteRecords.length > 1 ? 's' : ''} con datos básicos. 
+                      Completa información adicional como composición corporal y medidas para análisis más precisos.
+                    </p>
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
+                        📊 Mejor seguimiento
+                      </span>
+                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
+                        📈 Estadísticas detalladas
+                      </span>
+                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
+                        🎯 Análisis completo
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+          return null;
+        })()}
 
         {/* Contenido principal con tabs */}
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
@@ -1212,7 +1288,7 @@ export default function Progress() {
                                     if (isIncomplete) {
                                       return (
                                         <>
-                                          <span className="inline-block bg-yellow-400/90 text-yellow-900 text-[8px] font-bold px-1 py-0.5 rounded tracking-wide">
+                                          <span className="inline-block bg-yellow-400/90 text-yellow-900 text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wide">
                                             INCOMPLETO
                                           </span>
                                           <div className="flex-1 bg-yellow-400/20 backdrop-blur-sm rounded px-2 py-1 ml-2">
@@ -1224,7 +1300,7 @@ export default function Progress() {
                                       );
                                     }
                                     return (
-                                      <span className="inline-block bg-green-400/90 text-green-900 text-[8px] font-bold px-1 py-0.5 rounded tracking-wide">
+                                      <span className="inline-block bg-green-400/90 text-green-900 text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wide">
                                         COMPLETO
                                       </span>
                                     );
@@ -1362,35 +1438,6 @@ export default function Progress() {
                   <p className="text-gray-600 mb-4 max-w-sm mx-auto">
                     Registra tu primera medición para comenzar a visualizar tu historial de evolución física.
                   </p>
-                  
-                  {/* Alerta informativa */}
-                  <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mb-4 max-w-md mx-auto">
-                    <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <span className="text-blue-600 text-sm">💡</span>
-                      </div>
-                      <div className="flex-1 text-left">
-                        <h4 className="font-semibold text-blue-900 mb-1 text-sm">
-                          Inicia tu seguimiento de progreso
-                        </h4>
-                        <p className="text-sm text-blue-700 mb-2">
-                          Registra peso, medidas corporales y composición para un análisis completo de tu evolución.
-                        </p>
-                        <div className="flex flex-wrap gap-1 text-xs">
-                          <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                            📊 Estadísticas
-                          </span>
-                          <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                            📈 Gráficas
-                          </span>
-                          <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                            🎯 Seguimiento
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  
                   <Button 
                     onClick={() => setDialogOpen(true)}
                     className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700"
