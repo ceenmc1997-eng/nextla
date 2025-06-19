@@ -899,8 +899,15 @@ export function DayDetailModal({
                 <h3 className="text-xl font-bold text-gray-900">Ejercicios del día</h3>
               </div>
               
-              {exercisesForDay.map((ejercicio: any, index: number) => (
+              {exercisesForDay.map((ejercicio: any, index: number) => {
+                console.log('DEBUG - Ejercicio data:', ejercicio);
+                return (
                 <div key={index} className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 group hover:shadow-xl transition-all duration-300">
+                  {/* DEBUG INFO */}
+                  <div className="bg-red-100 p-2 mb-4 text-xs">
+                    <strong>DEBUG:</strong> nombre={ejercicio.nombre}, descripcion={ejercicio.descripcion}, video_url={ejercicio.video_url}, imagen_url={ejercicio.imagen_url}
+                  </div>
+                  
                   {/* Exercise Header */}
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-start gap-4">
@@ -911,7 +918,7 @@ export function DayDetailModal({
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <h4 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
-                            {ejercicio.nombre}
+                            {ejercicio.nombre || 'SIN NOMBRE'}
                           </h4>
                           {ejercicio.categoria && (
                             <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs">
