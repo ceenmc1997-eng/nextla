@@ -952,7 +952,7 @@ export function DayDetailModal({
                       
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
-                          <h4 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
+                          <h4 className="text-sm font-bold text-gray-900 group-hover:text-purple-600 transition-colors uppercase">
                             {ejercicio.ejercicio?.nombre || ejercicio.nombre || 'Ejercicio sin nombre'}
                           </h4>
                           {(ejercicio.ejercicio?.categoria || ejercicio.categoria) && (
@@ -971,7 +971,7 @@ export function DayDetailModal({
                     </div>
                   </div>
 
-                  {/* Exercise Instructions - Must be ABOVE trainer notes */}
+                  {/* Exercise Instructions - ABOVE everything */}
                   {ejercicio.ejercicio?.instrucciones && (
                     <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200">
                       <div className="flex items-center gap-2 mb-3">
@@ -982,21 +982,6 @@ export function DayDetailModal({
                       </div>
                       <p className="text-blue-700 text-sm leading-relaxed whitespace-pre-line">
                         {ejercicio.ejercicio.instrucciones}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Trainer Notes - Must be BELOW exercise instructions */}
-                  {ejercicio.notas && (
-                    <div className="mb-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200">
-                      <div className="flex items-center gap-2 mb-3">
-                        <div className="w-6 h-6 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center">
-                          <Info className="w-3 h-3 text-white" />
-                        </div>
-                        <span className="text-sm font-bold text-amber-800 uppercase tracking-wide">Notas del Entrenador</span>
-                      </div>
-                      <p className="text-amber-700 text-sm leading-relaxed whitespace-pre-line">
-                        {ejercicio.notas}
                       </p>
                     </div>
                   )}
@@ -1111,6 +1096,21 @@ export function DayDetailModal({
                       )}
                     </div>
                   </div>
+
+                  {/* Trainer Notes - BELOW training configuration */}
+                  {ejercicio.notas && (
+                    <div className="mb-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-6 h-6 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center">
+                          <Info className="w-3 h-3 text-white" />
+                        </div>
+                        <span className="text-sm font-bold text-amber-800 uppercase tracking-wide">Notas del Entrenador</span>
+                      </div>
+                      <p className="text-amber-700 text-sm leading-relaxed whitespace-pre-line">
+                        {ejercicio.notas}
+                      </p>
+                    </div>
+                  )}
 
                   
 
