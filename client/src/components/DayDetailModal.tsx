@@ -107,20 +107,25 @@ export function DayDetailModal({
     <div className="space-y-0 p-0">
       {selectedDay.hasDiet ? (
         <>
-          {/* Professional Dark Header matching reference design */}
-          <div className="relative overflow-hidden bg-slate-800 px-6 py-8 text-white">
-            <div className="text-center">
-              <h2 className="text-lg font-semibold mb-2 text-white">
+          {/* Premium Gradient Header */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-700 px-6 py-8 text-white">
+            <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
+            <div className="relative text-center">
+              <h2 className="text-lg font-bold mb-3 text-white">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
               </h2>
               
-              <div className="flex items-center justify-center mb-4">
-                <div className="w-6 h-6 mr-2">
+              {/* Enhanced Plan Title */}
+              <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
+                <div className="flex items-center justify-center gap-3 mb-2">
                   <Crown className="w-6 h-6 text-yellow-400" />
+                  <span className="text-xl font-bold text-white">
+                    {selectedDay.dietData?.dieta?.nombre || 'Plan Nutricional Balanceado'}
+                  </span>
                 </div>
-                <span className="text-lg font-medium text-white">
-                  {selectedDay.dietData?.dieta?.nombre || 'Plan Premium Completo'}
-                </span>
+                <p className="text-emerald-100 text-sm">
+                  Alimentación personalizada con ingredientes premium
+                </p>
               </div>
             </div>
           </div>
@@ -191,10 +196,11 @@ export function DayDetailModal({
           {mealsForDay.length > 0 && (
             <div className="bg-white">
               {mealsForDay.map((comida: any, index: number) => {
-                const getMealInfo = (nombre: string, horario: string) => {
+                const getMealInfo = (nombre: string, horario: string, index: number) => {
                   const nombreLower = nombre?.toLowerCase() || '';
                   const horarioLower = horario?.toLowerCase() || '';
                   
+                  // Detectar por nombre primero
                   if (nombreLower.includes('desayuno')) return { emoji: '🍳', type: 'Desayuno', color: 'bg-orange-100', textColor: 'text-orange-600' };
                   if (nombreLower.includes('almuerzo') || nombreLower.includes('comida')) return { emoji: '🍽️', type: 'Almuerzo', color: 'bg-blue-100', textColor: 'text-blue-600' };
                   if (nombreLower.includes('cena')) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
@@ -205,10 +211,16 @@ export function DayDetailModal({
                   if (horarioLower.includes('almuerzo') || horarioLower.includes('comida') || horarioLower.includes('12:') || horarioLower.includes('13:') || horarioLower.includes('14:')) return { emoji: '🍽️', type: 'Almuerzo', color: 'bg-blue-100', textColor: 'text-blue-600' };
                   if (horarioLower.includes('cena') || horarioLower.includes('19:') || horarioLower.includes('20:') || horarioLower.includes('21:')) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
                   
+                  // Detectar por posición como último recurso
+                  if (index === 0) return { emoji: '🍳', type: 'Desayuno', color: 'bg-orange-100', textColor: 'text-orange-600' };
+                  if (index === 1) return { emoji: '🍽️', type: 'Almuerzo', color: 'bg-blue-100', textColor: 'text-blue-600' };
+                  if (index === 2) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
+                  if (index >= 3) return { emoji: '🥨', type: 'Merienda', color: 'bg-green-100', textColor: 'text-green-600' };
+                  
                   return { emoji: '🍽️', type: 'Comida', color: 'bg-gray-100', textColor: 'text-gray-600' };
                 };
 
-                const mealInfo = getMealInfo(comida.nombre || '', comida.horario || '');
+                const mealInfo = getMealInfo(comida.nombre || '', comida.horario || '', index);
 
                 return (
                   <div key={index} className="border-b border-gray-100 last:border-b-0">
