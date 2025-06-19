@@ -956,7 +956,7 @@ export function DayDetailModal({
                             {ejercicio.ejercicio?.nombre || ejercicio.nombre || 'Ejercicio sin nombre'}
                           </h4>
                           {(ejercicio.ejercicio?.categoria || ejercicio.categoria) && (
-                            <Badge className="bg-purple-600 text-white text-xs font-bold uppercase px-2 py-1">
+                            <Badge className="bg-purple-600 text-white text-xs font-bold uppercase px-1.5 py-0.5 text-xs">
                               {(ejercicio.ejercicio?.categoria || ejercicio.categoria).toUpperCase()}
                             </Badge>
                           )}
@@ -1031,9 +1031,9 @@ export function DayDetailModal({
                             Tu navegador no soporta videos.
                           </video>
                           
-                          <div className="absolute top-3 left-3 z-10">
-                            <Badge className="bg-gradient-to-r from-blue-600 to-blue-700 text-white text-xs font-bold px-2 py-0.5 shadow-md backdrop-blur-sm uppercase">
-                              <VideoIcon className="w-2.5 h-2.5 mr-1" />
+                          <div className="absolute top-2 left-2 z-10">
+                            <Badge className="bg-gradient-to-r from-blue-600 to-blue-700 text-white text-xs font-semibold px-1.5 py-0.5 shadow-sm backdrop-blur-sm uppercase">
+                              <VideoIcon className="w-2 h-2 mr-1" />
                               Video demostrativo
                             </Badge>
                           </div>
@@ -1052,9 +1052,9 @@ export function DayDetailModal({
                             />
                           </div>
                           
-                          <div className="absolute top-3 left-3 z-10">
-                            <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white text-xs font-bold px-2 py-0.5 shadow-md backdrop-blur-sm uppercase">
-                              <ImageIcon className="w-2.5 h-2.5 mr-1" />
+                          <div className="absolute top-2 left-2 z-10">
+                            <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white text-xs font-semibold px-1.5 py-0.5 shadow-sm backdrop-blur-sm uppercase">
+                              <ImageIcon className="w-2 h-2 mr-1" />
                               Imagen de guía del ejercicio
                             </Badge>
                           </div>
