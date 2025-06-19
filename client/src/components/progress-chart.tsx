@@ -1212,7 +1212,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                     </Button>
                   )}
 
-                  {currentStep < 4 ? (
+                  {currentStep < 5 ? (
                     <Button 
                       type="button"
                       onClick={() => setCurrentStep(currentStep + 1)}
