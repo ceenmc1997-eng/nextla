@@ -912,7 +912,7 @@ export function DayDetailModal({
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <h4 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
-                            {ejercicio.nombre || 'SIN NOMBRE'}
+                            {ejercicio.ejercicio?.nombre || ejercicio.nombre || 'Ejercicio sin nombre'}
                           </h4>
                           {ejercicio.categoria && (
                             <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs">
@@ -921,9 +921,9 @@ export function DayDetailModal({
                           )}
                         </div>
                         
-                        {ejercicio.descripcion && (
+                        {(ejercicio.descripcion || ejercicio.ejercicio?.descripcion) && (
                           <p className="text-gray-600 text-sm leading-relaxed mb-3">
-                            {ejercicio.descripcion}
+                            {ejercicio.descripcion || ejercicio.ejercicio?.descripcion}
                           </p>
                         )}
                       </div>
@@ -931,7 +931,7 @@ export function DayDetailModal({
                   </div>
 
                   {/* Exercise Instructions */}
-                  {ejercicio.instrucciones && (
+                  {(ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones) && (
                     <div className="mb-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl border border-purple-200">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
@@ -940,17 +940,17 @@ export function DayDetailModal({
                         <span className="text-sm font-bold text-purple-800 uppercase tracking-wide">Instrucciones</span>
                       </div>
                       <p className="text-purple-700 text-sm leading-relaxed">
-                        {ejercicio.instrucciones}
+                        {ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones}
                       </p>
                     </div>
                   )}
 
                   {/* Media Section */}
-                  {(ejercicio.imagen_url || ejercicio.video_url) && (
+                  {(ejercicio.ejercicio?.imagen_url || ejercicio.ejercicio?.video_url || ejercicio.imagen_url || ejercicio.video_url) && (
                     <div className="mb-4 bg-gray-50 rounded-2xl p-4">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-                          {ejercicio.video_url ? (
+                          {(ejercicio.ejercicio?.video_url || ejercicio.video_url) ? (
                             <VideoIcon className="w-3 h-3 text-white" />
                           ) : (
                             <ImageIcon className="w-3 h-3 text-white" />
@@ -1122,6 +1122,7 @@ export function DayDetailModal({
               </div>
             </div>
           </div>
+        </div>
         </>
       ) : (
         /* No Routine - Rest Day State */
