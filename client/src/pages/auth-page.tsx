@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, registerSchema, type LoginData, type RegisterData } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft } from "lucide-react";
-import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750370086395.jpg";
+import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750370219220.jpg";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
@@ -117,24 +117,27 @@ export default function AuthPage() {
   };
 
   return (
-    <div 
-      className="min-h-screen flex flex-col relative overflow-hidden"
-      style={{
-        backgroundImage: `
-          linear-gradient(to bottom, rgba(0,0,0,0.8), rgba(0,0,0,0.6), rgba(0,0,0,0.9)),
-          url(${imagePath})
-        `,
-        backgroundSize: 'cover, cover',
-        backgroundPosition: 'center, center',
-        backgroundRepeat: 'no-repeat, no-repeat',
-        backgroundColor: '#1e293b'
-      }}
-    >
-      {/* Backup gradient if image fails to load */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 z-0" style={{opacity: 0.3}} />
+    <div className="min-h-screen flex flex-col relative overflow-hidden">
+      {/* Base background color */}
+      <div className="absolute inset-0 bg-slate-900 z-0" />
       
-      {/* Enhanced overlay for better contrast */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-purple-900/30 to-black/80 z-5" />
+      {/* Fitness background image */}
+      <div 
+        className="absolute inset-0 z-5"
+        style={{
+          backgroundImage: `url(${imagePath})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center center',
+          backgroundRepeat: 'no-repeat',
+          backgroundAttachment: 'fixed'
+        }}
+      />
+      
+      {/* Gradient overlay for readability */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-black/85 z-10" />
+      
+      {/* Additional texture overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-transparent to-purple-900/20 z-15" />
       
       {/* Content */}
       <div className="relative z-20 flex-1 flex flex-col justify-center px-6 py-8">
@@ -144,9 +147,16 @@ export default function AuthPage() {
           {currentView === 'login' && (
             <div className="space-y-8">
               {/* Header */}
-              <div className="text-center text-white space-y-2">
-                <h1 className="text-3xl font-bold">Bienvenido de vuelta</h1>
-                <p className="text-gray-300 text-sm">Inicia sesión en tu cuenta</p>
+              <div className="text-center text-white space-y-3">
+                <h1 className="text-4xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+                  Acceso Exclusivo
+                </h1>
+                <p className="text-gray-300 text-base font-medium">
+                  Plataforma NextLevel Fitness
+                </p>
+                <p className="text-gray-400 text-sm">
+                  Conecta con tu entrenador personal
+                </p>
               </div>
 
               {/* Login Form */}
@@ -162,7 +172,7 @@ export default function AuthPage() {
                             <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
                               type="email"
-                              placeholder="Correo electrónico"
+                              placeholder="Email profesional"
                               className="pl-12 h-14 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
@@ -183,7 +193,7 @@ export default function AuthPage() {
                             <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
                               type={showPassword ? "text" : "password"}
-                              placeholder="Contraseña"
+                              placeholder="Clave de acceso"
                               className="pl-12 pr-12 h-14 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
@@ -206,7 +216,7 @@ export default function AuthPage() {
                     className="w-full h-14 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] mt-6"
                     disabled={isLoading || loginMutation.isPending}
                   >
-                    {isLoading || loginMutation.isPending ? "INICIANDO..." : "INICIAR SESIÓN"}
+                    {isLoading || loginMutation.isPending ? "AUTENTICANDO..." : "ACCEDER A LA PLATAFORMA"}
                   </Button>
                 </form>
               </Form>
@@ -214,12 +224,12 @@ export default function AuthPage() {
               {/* Footer Links */}
               <div className="text-center">
                 <div className="text-gray-400 text-sm">
-                  ¿No tienes una cuenta?{' '}
+                  ¿Nuevo en la plataforma?{' '}
                   <button
                     onClick={() => setCurrentView('register')}
                     className="text-pink-400 hover:text-pink-300 transition-colors font-medium"
                   >
-                    Regístrate
+                    Solicitar acceso
                   </button>
                 </div>
               </div>
@@ -238,8 +248,15 @@ export default function AuthPage() {
                   <ArrowLeft className="w-5 h-5" />
                 </button>
                 <div>
-                  <h1 className="text-2xl font-bold">Crear Cuenta</h1>
-                  <p className="text-gray-300 text-sm">Únete a nuestra comunidad fitness</p>
+                  <h1 className="text-3xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+                    Registro Profesional
+                  </h1>
+                  <p className="text-gray-300 text-base font-medium">
+                    Plataforma NextLevel Fitness
+                  </p>
+                  <p className="text-gray-400 text-sm">
+                    Únete a nuestro ecosistema de entrenamiento
+                  </p>
                 </div>
               </div>
 
@@ -255,7 +272,7 @@ export default function AuthPage() {
                           <div className="relative">
                             <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
-                              placeholder="Nombre completo"
+                              placeholder="Nombre profesional"
                               className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
