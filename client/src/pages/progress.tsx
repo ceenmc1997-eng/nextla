@@ -138,16 +138,17 @@ export default function Progress() {
       const payload = {
         usuarioId: user.id,
         fecha: new Date().toISOString(),
-        peso: parseFloat(data.peso),
-        porcentajeGrasa: data.porcentajeGrasa ? parseFloat(data.porcentajeGrasa) : null,
-        masa_muscular: data.masaMuscular ? parseFloat(data.masaMuscular) : null,
+        peso: data.peso,
+        porcentajeGrasa: data.porcentajeGrasa || null,
+        masa_muscular: data.masaMuscular || null,
         medidas: data.medidas ? {
-          brazo: data.medidas.brazo ? parseFloat(data.medidas.brazo) : null,
-          pecho: data.medidas.pecho ? parseFloat(data.medidas.pecho) : null,
-          cintura: data.medidas.cintura ? parseFloat(data.medidas.cintura) : null,
-          cadera: data.medidas.cadera ? parseFloat(data.medidas.cadera) : null,
-          muslo: data.medidas.muslo ? parseFloat(data.medidas.muslo) : null
+          brazo: data.medidas.brazo || null,
+          pecho: data.medidas.pecho || null,
+          cintura: data.medidas.cintura || null,
+          cadera: data.medidas.cadera || null,
+          muslo: data.medidas.muslo || null
         } : null,
+        fotos: [],
         notas: data.notas || null
       };
 
@@ -375,8 +376,7 @@ export default function Progress() {
               </div>
 
               {/* Contenido scrolleable */}
-<div className="flex-1 overflow-y-auto"
-                  style={{ height: 'calc(100vh - 180px)' }}>
+              <div className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 280px)' }}>
                 <Form {...form}>
                   <form id="progress-form" onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
                     {/* Sección: Peso (Requerido) */}
