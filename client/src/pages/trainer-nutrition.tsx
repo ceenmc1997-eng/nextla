@@ -1111,29 +1111,19 @@ function DetailedView({ selectedDiet }: { selectedDiet: any }) {
                               </div>
                             </div>
 
-                            {/* Enhanced Ingredients Section */}
-                            {((comida.ingredientes && Array.isArray(comida.ingredientes) && comida.ingredientes.length > 0) || 
-                              (comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0) || 
-                              (comida.ingredientes && typeof comida.ingredientes === 'string' && comida.ingredientes.trim() !== '')) && (
+                            {/* Ingredientes Section */}
+                            {comida.ingredientes && (
                               <div className="mb-3 sm:mb-4">
                                 <div className="flex items-center gap-2 mb-2">
                                   <Utensils className="w-4 h-4 text-emerald-600" />
                                   <h6 className="font-semibold text-gray-900 text-sm">Ingredientes principales</h6>
                                 </div>
                                 <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
-                                  {comida.ingredientes && Array.isArray(comida.ingredientes) && comida.ingredientes.length > 0 ? (
+                                  {Array.isArray(comida.ingredientes) ? (
                                     <div className="flex flex-wrap gap-2">
                                       {comida.ingredientes.map((ingrediente: string, idx: number) => (
                                         <span key={idx} className="bg-white px-3 py-1.5 rounded-full text-sm text-emerald-700 border border-emerald-200 font-medium">
                                           {ingrediente}
-                                        </span>
-                                      ))}
-                                    </div>
-                                  ) : comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 ? (
-                                    <div className="flex flex-wrap gap-2">
-                                      {comida.alimentos.map((alimento: string, idx: number) => (
-                                        <span key={idx} className="bg-white px-3 py-1.5 rounded-full text-sm text-emerald-700 border border-emerald-200 font-medium">
-                                          {alimento}
                                         </span>
                                       ))}
                                     </div>
