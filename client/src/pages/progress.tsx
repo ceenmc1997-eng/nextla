@@ -803,94 +803,117 @@ export default function Progress() {
             )}
           </TabsContent>
 
-          {/* Historial detallado */}
-          <TabsContent value="historial">
-            {progreso.length > 0 ? (
-              <div className="space-y-4">
-                {progreso
-                  .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
-                  .map((registro, index) => (
-                    <Card key={index} className="bg-white shadow-lg hover:shadow-xl transition-all duration-300">
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between mb-4">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center">
-                              <span className="text-white font-bold text-sm">{index + 1}</span>
-                            </div>
-                            <div>
-                              <div className="flex items-center gap-2 mb-1">
-                                <span className="text-xl font-bold text-slate-900">{registro.peso}kg</span>
-                                <Badge variant="outline" className="text-xs">
-                                  <Clock className="w-3 h-3 mr-1" />
-                                  {format(new Date(registro.fecha), 'dd/MM/yyyy', { locale: es })}
-                                </Badge>
+            {/* Historial detallado - Optimizado para móvil */}
+            <TabsContent value="historial" className="p-0 m-0">
+              {progreso.length > 0 ? (
+                <div className="h-[500px] overflow-y-auto px-6 py-4 space-y-4 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                  {progreso
+                    .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
+                    .map((registro, index) => (
+                      <div key={index} className="bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden">
+                        {/* Header del registro con gradiente */}
+                        <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-3">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
+                                <span className="text-sm font-bold">{index + 1}</span>
                               </div>
-                              <span className="text-sm text-slate-500">
-                                {format(new Date(registro.fecha), 'EEEE, dd MMMM yyyy', { locale: es })}
-                              </span>
+                              <div>
+                                <div className="text-lg font-bold">{registro.peso}kg</div>
+                                <div className="text-blue-100 text-xs">Peso corporal</div>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-sm font-medium">
+                                {format(new Date(registro.fecha), 'dd/MM/yyyy', { locale: es })}
+                              </div>
+                              <div className="text-blue-100 text-xs">
+                                {format(new Date(registro.fecha), 'EEEE', { locale: es })}
+                              </div>
                             </div>
                           </div>
                         </div>
 
-                        {(registro.porcentajeGrasa || registro.masa_muscular) && (
-                          <div className="grid grid-cols-2 gap-3 mb-4">
-                            {registro.porcentajeGrasa && (
-                              <div className="bg-amber-50 rounded-lg p-3 border border-amber-200">
-                                <p className="text-xs font-medium text-amber-700 mb-1">% Grasa Corporal</p>
-                                <p className="text-lg font-bold text-amber-800">{registro.porcentajeGrasa}%</p>
-                              </div>
-                            )}
-                            {registro.masa_muscular && (
-                              <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                                <p className="text-xs font-medium text-green-700 mb-1">Masa Muscular</p>
-                                <p className="text-lg font-bold text-green-800">{registro.masa_muscular}kg</p>
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {registro.medidas && Object.values(registro.medidas).some(v => v !== null) && (
-                          <div className="mb-4">
-                            <p className="text-sm font-medium text-slate-700 mb-3 flex items-center gap-2">
-                              <Ruler className="w-4 h-4" />
-                              Medidas corporales
-                            </p>
-                            <div className="grid grid-cols-3 gap-2">
-                              {Object.entries(registro.medidas).map(([medida, valor]) => {
-                                if (valor === null) return null;
-                                return (
-                                  <div key={medida} className="bg-slate-100 rounded-lg p-2 text-center">
-                                    <p className="text-xs text-slate-600 capitalize mb-1">{medida}</p>
-                                    <p className="text-sm font-bold text-slate-900">{valor}cm</p>
+                        {/* Contenido del registro */}
+                        <div className="p-4 space-y-4">
+                          {/* Composición corporal */}
+                          {(registro.porcentajeGrasa || registro.masa_muscular) && (
+                            <div className="grid grid-cols-2 gap-3">
+                              {registro.porcentajeGrasa && (
+                                <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-lg p-3 border border-orange-200">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                                    <span className="text-xs font-medium text-orange-700">% Grasa</span>
                                   </div>
-                                );
-                              })}
+                                  <div className="text-lg font-bold text-orange-900">{registro.porcentajeGrasa}%</div>
+                                </div>
+                              )}
+                              {registro.masa_muscular && (
+                                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-3 border border-green-200">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                    <span className="text-xs font-medium text-green-700">Masa Muscular</span>
+                                  </div>
+                                  <div className="text-lg font-bold text-green-900">{registro.masa_muscular}kg</div>
+                                </div>
+                              )}
                             </div>
-                          </div>
-                        )}
+                          )}
 
-                        {registro.notas && (
-                          <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
-                            <p className="text-xs font-medium text-blue-700 mb-1">Notas</p>
-                            <p className="text-sm text-blue-800">{registro.notas}</p>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
-                  ))}
-              </div>
-            ) : (
-              <Card className="p-8 text-center">
-                <div className="w-16 h-16 bg-gradient-to-br from-slate-100 to-slate-200 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <Calendar className="w-8 h-8 text-slate-600" />
+                          {/* Medidas corporales */}
+                          {registro.medidas && Object.values(registro.medidas).some(v => v !== null) && (
+                            <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
+                              <div className="flex items-center gap-2 mb-3">
+                                <Ruler className="w-4 h-4 text-purple-600" />
+                                <span className="text-sm font-medium text-purple-700">Medidas corporales</span>
+                              </div>
+                              <div className="grid grid-cols-3 gap-2">
+                                {Object.entries(registro.medidas).map(([medida, valor]) => {
+                                  if (valor === null) return null;
+                                  return (
+                                    <div key={medida} className="bg-white rounded p-2 text-center border border-purple-100">
+                                      <div className="text-xs text-purple-600 capitalize mb-1">{medida}</div>
+                                      <div className="text-sm font-bold text-purple-900">{valor}cm</div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Notas */}
+                          {registro.notas && (
+                            <div className="bg-blue-50 rounded-lg p-3 border border-blue-200">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Edit className="w-4 h-4 text-blue-600" />
+                                <span className="text-sm font-medium text-blue-700">Notas</span>
+                              </div>
+                              <p className="text-sm text-blue-800 leading-relaxed">{registro.notas}</p>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                 </div>
-                <h3 className="text-lg font-semibold text-slate-900 mb-2">Sin historial</h3>
-                <p className="text-slate-600">
-                  Aquí aparecerán todos tus registros de progreso ordenados por fecha.
-                </p>
-              </Card>
-            )}
-          </TabsContent>
+              ) : (
+                <div className="p-8 text-center">
+                  <div className="w-20 h-20 bg-gradient-to-br from-blue-100 to-purple-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Calendar className="w-10 h-10 text-blue-600" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">Sin registros de progreso</h3>
+                  <p className="text-gray-600 mb-4 max-w-sm mx-auto">
+                    Registra tu primera medición para comenzar a visualizar tu historial de evolución física.
+                  </p>
+                  <Button 
+                    onClick={() => setDialogOpen(true)}
+                    className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700"
+                  >
+                    <Plus className="w-4 h-4 mr-2" />
+                    Crear primer registro
+                  </Button>
+                </div>
+              )}
+            </TabsContent>
         </Tabs>
         </div>
       </main>

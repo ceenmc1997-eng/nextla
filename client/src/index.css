@@ -911,7 +911,8 @@
 
   .nutrition-actions-mobile {
     display: grid !important;
-    grid-template-columns: repeat(3, 1fr) !important;<previous_generation>gap: 6px !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 6px !important;
     margin-bottom: 12px !important;
   }
 
@@ -1008,7 +1009,58 @@
 }
 
 .progress-form-badge-optional {
-  @apply bg-gray-100 text-gray-600;
+  @apply bg-gray-100 text-gray-700;
+}
+
+/* Estilos para scrollbar personalizado en la sección de progreso */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(209 213 219) rgb(243 244 246);
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: rgb(243 244 246);
+  border-radius: 10px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgb(209 213 219);
+  border-radius: 10px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgb(156 163 175);
+}
+
+/* Animación para los elementos de progreso */
+.progress-card-enter {
+  animation: slideInUp 0.3s ease-out;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Estilos para botones de progreso */
+.progress-button {
+  @apply bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105;
+}
+
+/* Optimización para touch en móviles */
+.touch-optimized {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 /* Estilos para notificaciones */
