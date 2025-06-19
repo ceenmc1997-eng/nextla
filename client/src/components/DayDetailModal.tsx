@@ -170,33 +170,47 @@ export function DayDetailModal({
             </div>
           </div>
 
-          {/* Main Nutrition Summary - Circular Design */}
+          {/* Enhanced Nutrition Statistics */}
           <div className="px-4 pb-4 bg-gray-50">
             <div className="bg-white rounded-3xl p-6 shadow-sm border border-gray-100">
-              <div className="text-center">
+              <div className="text-center mb-6">
                 <div className="relative inline-flex items-center justify-center w-24 h-24 mb-4">
-                  <div className="absolute inset-0 bg-emerald-500 rounded-full"></div>
-                  <div className="relative w-20 h-20 bg-white rounded-full flex items-center justify-center">
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full shadow-lg"></div>
+                  <div className="relative w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-inner">
                     <Apple className="w-10 h-10 text-emerald-600" />
-                    <div className="absolute -top-1 -right-1 w-6 h-6 bg-orange-500 rounded-full flex items-center justify-center">
+                    <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center shadow-sm">
                       <span className="text-white text-xs font-bold">!</span>
                     </div>
                   </div>
                 </div>
                 
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Plan Nutricional</h3>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Plan Nutricional</h3>
                 <p className="text-sm text-gray-600 mb-4">
                   {selectedDay.dietData?.dieta?.descripcion || 'Alimentación balanceada y personalizada'}
                 </p>
-                
-                {/* Calories Display */}
-                <div className="bg-gray-50 rounded-2xl p-4 mb-4">
-                  <div className="text-center">
-                    <div className="text-3xl font-bold text-gray-900 mb-1">
-                      {selectedDay.dietData?.dieta?.caloriasObjetivo || selectedDay.dietData?.dieta?.objetivoCaloriasdiarias || 0}
-                    </div>
-                    <div className="text-sm text-gray-600">calorías objetivo</div>
+              </div>
+              
+              {/* Enhanced Calorie Goal */}
+              <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200 rounded-2xl p-6 mb-6 shadow-sm">
+                <div className="text-center">
+                  <div className="text-4xl font-bold text-emerald-700 mb-2">
+                    {selectedDay.dietData?.dieta?.caloriasObjetivo || selectedDay.dietData?.dieta?.objetivoCaloriasdiarias || 0}
                   </div>
+                  <div className="text-sm font-semibold text-emerald-600 uppercase tracking-wide">calorías objetivo diarias</div>
+                </div>
+              </div>
+
+              {/* Enhanced Daily Summary Statistics */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-2xl p-4 text-center">
+                  <div className="text-2xl font-bold text-blue-700 mb-1">{mealsForDay.length}</div>
+                  <div className="text-xs font-semibold text-blue-600 uppercase tracking-wide">Comidas</div>
+                </div>
+                <div className="bg-gradient-to-br from-purple-50 to-purple-100 border border-purple-200 rounded-2xl p-4 text-center">
+                  <div className="text-2xl font-bold text-purple-700 mb-1">
+                    {mealsForDay.reduce((total: number, meal: any) => total + (meal.calorias || 0), 0)}
+                  </div>
+                  <div className="text-xs font-semibold text-purple-600 uppercase tracking-wide">Cal. Totales</div>
                 </div>
               </div>
             </div>
@@ -221,11 +235,12 @@ export function DayDetailModal({
                   if (horarioLower.includes('almuerzo') || horarioLower.includes('comida') || horarioLower.includes('12:') || horarioLower.includes('13:') || horarioLower.includes('14:')) return { emoji: '🍽️', type: 'Almuerzo', color: 'bg-blue-100', textColor: 'text-blue-600' };
                   if (horarioLower.includes('cena') || horarioLower.includes('19:') || horarioLower.includes('20:') || horarioLower.includes('21:')) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
                   
-                  // Detectar por posición como último recurso
+                  // Detectar por posición como último recurso - orden correcto: Desayuno, Almuerzo, Merienda, Cena
                   if (index === 0) return { emoji: '🍳', type: 'Desayuno', color: 'bg-orange-100', textColor: 'text-orange-600' };
                   if (index === 1) return { emoji: '🍽️', type: 'Almuerzo', color: 'bg-blue-100', textColor: 'text-blue-600' };
-                  if (index === 2) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
-                  if (index >= 3) return { emoji: '🥨', type: 'Merienda', color: 'bg-green-100', textColor: 'text-green-600' };
+                  if (index === 2) return { emoji: '🥨', type: 'Merienda', color: 'bg-green-100', textColor: 'text-green-600' };
+                  if (index === 3) return { emoji: '🌙', type: 'Cena', color: 'bg-purple-100', textColor: 'text-purple-600' };
+                  if (index >= 4) return { emoji: '🍎', type: 'Snack', color: 'bg-yellow-100', textColor: 'text-yellow-600' };
                   
                   return { emoji: '🍽️', type: 'Comida', color: 'bg-gray-100', textColor: 'text-gray-600' };
                 };
@@ -289,26 +304,41 @@ export function DayDetailModal({
                         </div>
                       )}
 
-                      {/* Food/Ingredients */}
+                      {/* Enhanced Ingredients Section */}
                       {((comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0) || 
                         (comida.ingredientes && typeof comida.ingredientes === 'string')) && (
-                        <div>
+                        <div className="mb-4">
                           <div className="flex items-center gap-2 mb-3">
-                            <Utensils className="w-4 h-4 text-gray-600" />
-                            <h4 className="font-semibold text-gray-900 text-sm">Comida</h4>
+                            <Utensils className="w-4 h-4 text-emerald-600" />
+                            <h4 className="font-semibold text-gray-900 text-sm">Ingredientes</h4>
                           </div>
-                          <div className="bg-gray-50 rounded-xl p-3">
+                          <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
                             {comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 ? (
                               <div className="flex flex-wrap gap-2">
                                 {comida.alimentos.map((alimento: string, idx: number) => (
-                                  <span key={idx} className="bg-white px-3 py-1 rounded-full text-sm text-gray-700 border border-gray-200">
+                                  <span key={idx} className="bg-white px-3 py-1.5 rounded-full text-sm text-emerald-700 border border-emerald-200 font-medium">
                                     {alimento}
                                   </span>
                                 ))}
                               </div>
                             ) : (
-                              <p className="text-gray-700 text-sm">{comida.ingredientes}</p>
+                              <p className="text-emerald-800 text-sm leading-relaxed">{comida.ingredientes}</p>
                             )}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Additional Notes */}
+                      {comida.notas && (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <Info className="w-4 h-4 text-blue-600" />
+                            <h4 className="font-semibold text-gray-900 text-sm">Notas adicionales</h4>
+                          </div>
+                          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3">
+                            <p className="text-blue-800 text-sm leading-relaxed whitespace-pre-line">
+                              {comida.notas}
+                            </p>
                           </div>
                         </div>
                       )}
@@ -319,19 +349,21 @@ export function DayDetailModal({
             </div>
           )}
 
-          {/* Additional Notes */}
+          {/* Enhanced Plan Notes - Fixed Mobile Scrolling */}
           {selectedDay.dietData?.dieta?.notasAdicionales && (
-            <div className="bg-white border-t border-gray-100">
-              <div className="px-4 py-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <BookOpen className="w-4 h-4 text-blue-600" />
-                  <h4 className="font-semibold text-gray-900 text-sm">Notas del Plan</h4>
+            <div className="bg-white border-t border-gray-100 pb-8">
+              <div className="px-4 py-6">
+                <div className="flex items-center gap-2 mb-4">
+                  <BookOpen className="w-5 h-5 text-blue-600" />
+                  <h4 className="font-bold text-gray-900 text-base">Notas del Plan</h4>
                 </div>
-                <div className="bg-blue-50 rounded-xl p-3">
-                  <p className="text-blue-800 text-sm leading-relaxed whitespace-pre-line">
+                <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-2xl p-4 shadow-sm">
+                  <p className="text-blue-900 text-sm leading-relaxed whitespace-pre-line font-medium">
                     {selectedDay.dietData.dieta.notasAdicionales}
                   </p>
                 </div>
+                {/* Extra padding for mobile scrolling */}
+                <div className="h-6"></div>
               </div>
             </div>
           )}
@@ -606,15 +638,16 @@ export function DayDetailModal({
             
             <div className="flex-1 min-h-0">
               <TabsContent value="diet" className="m-0 h-full">
-                <div className="h-full overflow-y-auto pb-6" style={{ 
+                <div className="h-full overflow-y-auto pb-16" style={{ 
                   WebkitOverflowScrolling: 'touch',
-                  overscrollBehavior: 'contain'
+                  overscrollBehavior: 'contain',
+                  maxHeight: 'calc(100vh - 180px)'
                 }}>
                   {renderDietTab()}
                 </div>
               </TabsContent>
               <TabsContent value="routine" className="m-0 h-full">
-                <div className="h-full overflow-y-auto pb-6" style={{ 
+                <div className="h-full overflow-y-auto pb-16" style={{ 
                   WebkitOverflowScrolling: 'touch',
                   overscrollBehavior: 'contain'
                 }}>
