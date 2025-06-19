@@ -277,19 +277,24 @@ export default function Progress() {
   // Función para editar progreso
   const handleEdit = (record: ProgresoData) => {
     setEditingProgreso(record);
-    form.reset({
-      peso: record.peso,
+    
+    // Preparar datos para el formulario con conversión segura
+    const formData = {
+      peso: record.peso || "",
       porcentajeGrasa: record.porcentajeGrasa || "",
       masaMuscular: record.masa_muscular || "",
       notas: record.notas || "",
       medidas: {
-        brazo: record.medidas?.brazo?.toString() || "",
-        pecho: record.medidas?.pecho?.toString() || "",
-        cintura: record.medidas?.cintura?.toString() || "",
-        cadera: record.medidas?.cadera?.toString() || "",
-        muslo: record.medidas?.muslo?.toString() || ""
+        brazo: record.medidas?.brazo ? String(record.medidas.brazo) : "",
+        pecho: record.medidas?.pecho ? String(record.medidas.pecho) : "",
+        cintura: record.medidas?.cintura ? String(record.medidas.cintura) : "",
+        cadera: record.medidas?.cadera ? String(record.medidas.cadera) : "",
+        muslo: record.medidas?.muslo ? String(record.medidas.muslo) : ""
       }
-    });
+    };
+    
+    console.log("Cargando datos en formulario:", formData);
+    form.reset(formData);
     setDialogOpen(true);
   };
 
