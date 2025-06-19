@@ -23,14 +23,6 @@ export const users = pgTable("users", {
   registroCompleto: boolean("registro_completo").default(false)
 });
 
-export const onboardingHistory = pgTable("onboarding_history", {
-  id: serial("id").primaryKey(),
-  ipAddress: text("ip_address").notNull(),
-  accessTime: timestamp("access_time").defaultNow(),
-  graceEndTime: timestamp("grace_end_time"),
-  hasCompleted: boolean("has_completed").default(false)
-});
-
 
 
 export const dietas = pgTable("dietas", {
@@ -452,7 +444,3 @@ export type InsertRutina = z.infer<typeof insertRutinaSchema>;
 
 export type RutinaEjercicio = typeof rutinaEjercicios.$inferSelect;
 export type RutinaAsignada = typeof rutinaAsignada.$inferSelect;
-
-// Historial de onboarding
-export type OnboardingHistory = typeof onboardingHistory.$inferSelect;
-export type InsertOnboardingHistory = typeof onboardingHistory.$inferInsert;

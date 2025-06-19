@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
-
+import { OnboardingProvider } from "@/hooks/use-onboarding";
 import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
@@ -28,15 +28,13 @@ import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { useLocation } from "wouter";
-import { useAuth } from "@/hooks/use-auth";
 
 function Router() {
-  const { shouldShowOnboarding, isInGracePeriod } = useOnboarding();
+  const { hasSeenOnboarding } = useOnboarding();
   const [location] = useLocation();
-  const { user } = useAuth();
 
-  // Si debe mostrar onboarding y no está en la página de onboarding, forzar onboarding
-  if (shouldShowOnboarding && location !== "/onboarding") {
+  // Si no ha visto el onboarding y no está en la página de onboarding, forzar onboarding
+  if (!hasSeenOnboarding && location !== "/onboarding") {
     return <OnboardingPage />;
   }
 
@@ -136,14 +134,16 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider>
-          <Toaster />
-          <ErrorBoundary>
-            <Router />
-          </ErrorBoundary>
-        </TooltipProvider>
-      </AuthProvider>
+      <OnboardingProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <ErrorBoundary>
+              <Router />
+            </ErrorBoundary>
+          </TooltipProvider>
+        </AuthProvider>
+      </OnboardingProvider>
     </QueryClientProvider>
   );
 }

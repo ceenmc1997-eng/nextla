@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useOnboarding } from "@/hooks/use-onboarding";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,39 +11,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, registerSchema, type LoginData, type RegisterData } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Dumbbell, Users, TrendingUp, MessageCircle, Calendar, Heart, Clock } from "lucide-react";
+import { Dumbbell, Users, TrendingUp, MessageCircle, Calendar, Heart } from "lucide-react";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
-  const { isInGracePeriod } = useOnboarding();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
-  const [graceTimeLeft, setGraceTimeLeft] = useState(25);
-
-  // Countdown for grace period
-  useEffect(() => {
-    if (!isInGracePeriod) return;
-    
-    const timer = setInterval(() => {
-      setGraceTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer);
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [isInGracePeriod]);
-
-  // Reset countdown when grace period starts
-  useEffect(() => {
-    if (isInGracePeriod) {
-      setGraceTimeLeft(25);
-    }
-  }, [isInGracePeriod]);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -123,16 +96,6 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-blue-50 to-purple-50">
-      {/* Grace Period Timer */}
-      {isInGracePeriod && graceTimeLeft > 0 && (
-        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 bg-orange-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center space-x-3 animate-pulse">
-          <Clock className="w-5 h-5" />
-          <span className="font-semibold">
-            Tiempo para autenticarse: {graceTimeLeft}s
-          </span>
-        </div>
-      )}
-
       {/* Hero Section */}
       <div className="lg:w-1/2 gradient-primary text-white p-8 flex flex-col justify-center relative overflow-hidden">
         <div className="relative z-10 max-w-lg mx-auto lg:mx-0">

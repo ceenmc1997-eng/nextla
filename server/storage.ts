@@ -2,16 +2,14 @@ import {
   users, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, calendarioEventos, notificaciones, sesionesUsuario,
   ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado, rutinaEjercicios,
-  onboardingHistory,
   type User, type InsertUser,
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
   type Mensaje, type InsertMensaje, type DietaCompletada, type CalendarioEvento,
-  type Notificacion, type InsertNotificacion, type SesionUsuario,
-  type OnboardingHistory, type InsertOnboardingHistory
+  type Notificacion, type InsertNotificacion, type SesionUsuario
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
-import { and, eq, desc, or, gte } from "drizzle-orm";
+import { and, eq, desc, or } from "drizzle-orm";
 import { db } from "./db";
 
 const MemoryStore = createMemoryStore(session);
@@ -118,11 +116,6 @@ export interface IStorage {
   activarDietaAsignada(asignacionId: number): Promise<any>;
   desactivarTodasDietasAsignadas(usuarioId: number, dietaId: number): Promise<any>;
   desactivarTodasRutinasAsignadas(usuarioId: number, rutinaId: number): Promise<any>;
-
-  // Historial de onboarding por IP
-  checkOnboardingHistory(ipAddress: string): Promise<OnboardingHistory | null>;
-  createOnboardingAccess(ipAddress: string, graceEndTime: Date): Promise<OnboardingHistory>;
-  updateOnboardingCompletion(ipAddress: string, hasCompleted: boolean): Promise<void>;
 
   actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta>;
   getDietasAsignaciones(): Promise<any[]>;
@@ -1768,7 +1761,7 @@ export class MemStorage implements IStorage {
 
 // DatabaseStorage implementation for persistent data
 export class DatabaseStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any;
 
   constructor() {
     this.sessionStore = new MemoryStore({
@@ -2787,44 +2780,6 @@ export class DatabaseStorage implements IStorage {
   async createNotificacion(notificacion: InsertNotificacion): Promise<Notificacion> { return {} as Notificacion; }
   async marcarNotificacionLeida(notificacionId: number): Promise<void> {}
   async deleteNotificacion(notificacionId: number): Promise<void> {}
-
-  // Autenticación de usuarios
-  async authenticateUser(email: string, password: string): Promise<User | null> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email));
-    
-    if (!user) {
-      return null;
-    }
-
-    // Verificar password (asumiendo que está hasheado)
-    if (user.password !== password) {
-      return null;
-    }
-
-    return user;
-  }
-
-  // Crear nuevo usuario
-  async createUser(userData: InsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .returning();
-    return user;
-  }
-
-  // Obtener usuario por email
-  async getUserByEmail(email: string): Promise<User | null> {
-    const [user] = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, email));
-    return user || null;
-  }
-
 }
 
 // Create mixed storage - database for diets, memory for other features
