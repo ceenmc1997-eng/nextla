@@ -277,7 +277,13 @@ export default function Progress() {
   // Función para editar progreso
   const handleEdit = (record: ProgresoData) => {
     console.log("=== INICIANDO EDICIÓN ===");
-    console.log("Registro original:", record);
+    console.log("Registro original completo:", JSON.stringify(record, null, 2));
+    console.log("Campos individuales:");
+    console.log("- peso:", record.peso);
+    console.log("- porcentajeGrasa:", record.porcentajeGrasa);
+    console.log("- masa_muscular:", record.masa_muscular);
+    console.log("- notas:", record.notas);
+    console.log("- medidas:", record.medidas);
     
     setEditingProgreso(record);
     
