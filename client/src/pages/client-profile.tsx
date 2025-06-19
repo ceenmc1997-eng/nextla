@@ -26,7 +26,9 @@ import {
   Eye,
   AlertCircle,
   MessageCircle,
-  ChevronRight
+  ChevronRight,
+  ShieldAlert,
+  CheckCircle
 } from "lucide-react";
 import { es } from "date-fns/locale";
 import type { User as UserType } from "../../../shared/schema";
