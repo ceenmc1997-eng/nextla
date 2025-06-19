@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target, Play, ArrowRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target, ArrowRight } from "lucide-react";
 import { useLocation } from "wouter";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import gymImage1 from "@assets/bradley-gossett-Hfc8VGI2ekU-unsplash_1750364320805.jpg";
 import gymImage2 from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash_1750364254393.jpg";
 import gymImage3 from "@assets/edgar-chaparro-sHfo3WOgGTU-unsplash_1750364301849.jpg";
-import logoImage from "@assets/image_1750364196415.png";
 
 const slides = [
   {
@@ -130,17 +129,7 @@ export default function OnboardingPage() {
 
       {/* Content Container */}
       <div className="relative z-10 flex flex-col min-h-screen">
-        {/* Header con Logo */}
-        <div className="flex justify-center pt-8 pb-4">
-          <div className="relative">
-            <img 
-              src={logoImage} 
-              alt="NextLevel Fitness" 
-              className="h-16 w-auto drop-shadow-2xl transition-transform duration-300 hover:scale-105" 
-            />
-            <div className="absolute -inset-2 bg-white/10 rounded-full blur-xl -z-10 animate-pulse" />
-          </div>
-        </div>
+
 
         {/* Main Content */}
         <div className="flex-1 flex flex-col justify-center px-6 py-8">
@@ -233,15 +222,7 @@ export default function OnboardingPage() {
             </Button>
           </div>
 
-          {/* Auto-play indicator */}
-          {isAutoPlaying && (
-            <div className="flex justify-center mt-6">
-              <div className="flex items-center space-x-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/20">
-                <Play className="w-3 h-3 text-white/60" />
-                <span className="text-white/60 text-xs font-medium">Auto</span>
-              </div>
-            </div>
-          )}
+
         </div>
       </div>
 
