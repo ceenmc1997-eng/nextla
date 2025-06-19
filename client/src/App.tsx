@@ -101,37 +101,34 @@ function ErrorBoundary({ children }: { children: React.ReactNode }) {
 
 function App() {
   useEffect(() => {
-    // Handle system-wide keyboard shortcuts
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Prevent zoom with Ctrl/Cmd + +/-
-      if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '-' || e.key === '=')) {
-        e.preventDefault();
-      }
-    };
-
-    // Handle unhandled promise rejections
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
       console.error('Unhandled promise rejection:', event.reason);
       event.preventDefault();
     };
 
-    document.addEventListener('keydown', handleKeyDown);
+    const handleError = (event: ErrorEvent) => {
+      console.error('Global error:', event.error);
+    };
+
     window.addEventListener('unhandledrejection', handleUnhandledRejection);
+    window.addEventListener('error', handleError);
 
     return () => {
-      document.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+      window.removeEventListener('error', handleError);
     };
   }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <AuthProvider>
-          <Router />
+      <AuthProvider>
+        <TooltipProvider>
           <Toaster />
-        </AuthProvider>
-      </TooltipProvider>
+          <ErrorBoundary>
+            <Router />
+          </ErrorBoundary>
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

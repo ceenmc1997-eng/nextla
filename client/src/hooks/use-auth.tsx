@@ -25,6 +25,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const {
     data: user,
     isLoading,
+    error,
   } = useQuery({
     queryKey: ["/api/user"],
     queryFn: async () => {
@@ -32,38 +33,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const res = await fetch("/api/user", {
           credentials: "include",
         });
-
         if (!res.ok) {
           if (res.status === 401) {
             return null;
           }
-          throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+          throw new Error(`Error fetching user: ${res.status}`);
         }
-
         return res.json();
       } catch (error) {
-        console.error("Auth error:", error);
-        if (error instanceof TypeError && error.message.includes('fetch')) {
-          throw new Error("No se puede conectar al servidor");
+        if (error instanceof TypeError && error.message === "Failed to fetch") {
+          console.warn("Network error fetching user, returning null");
+          return null;
         }
         throw error;
       }
     },
     retry: (failureCount, error) => {
-      if (error?.message?.includes('401') || error?.message?.includes('No se puede conectar')) {
-        return false;
+      // Solo reintentar para errores de red
+      if (error instanceof TypeError && error.message === "Failed to fetch") {
+        return failureCount < 2;
       }
-      return failureCount < 3;
+      return false;
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    refetchOnWindowFocus: false,
+    retryDelay: 1000,
+    staleTime: 5 * 60 * 1000,
+    onError: (error) => {
+      console.error("Auth error:", error);
+    },
   });
 
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
       try {
         console.log("Attempting login with credentials:", { email: credentials.email });
-
+        
         const res = await fetch("/api/login", {
           method: "POST",
           headers: {
@@ -74,13 +77,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
 
         console.log("Login response status:", res.status);
-
+        
         if (!res.ok) {
           const errorText = await res.text();
           console.error("Login failed:", errorText);
           throw new Error(errorText || "Error de autenticación");
         }
-
+        
         const userData = await res.json();
         console.log("Login successful:", userData);
         return userData;
@@ -142,7 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user: user ?? null,
         isLoading,
-        error: null,
+        error,
         loginMutation,
         logoutMutation,
         registerMutation,
