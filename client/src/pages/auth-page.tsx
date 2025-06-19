@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
+import { useOnboarding } from "@/hooks/use-onboarding";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,6 +19,52 @@ export default function AuthPage() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
+  const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Verificar si ha visto el onboarding
+  useEffect(() => {
+    if (!hasSeenOnboarding) {
+      setLocation("/onboarding");
+      return;
+    }
+  }, [hasSeenOnboarding, setLocation]);
+
+  // Configurar timeout de 15 segundos para regresar al onboarding
+  useEffect(() => {
+    // Función para reiniciar el timer
+    const resetTimer = () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+      timeoutRef.current = setTimeout(() => {
+        resetOnboarding();
+        setLocation("/onboarding");
+      }, 15000); // 15 segundos
+    };
+
+    // Eventos que reinician el timer
+    const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
+    
+    // Iniciar el timer
+    resetTimer();
+
+    // Agregar listeners para reiniciar el timer en interacción
+    const resetTimerHandler = () => resetTimer();
+    events.forEach(event => {
+      document.addEventListener(event, resetTimerHandler, true);
+    });
+
+    // Cleanup
+    return () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+      events.forEach(event => {
+        document.removeEventListener(event, resetTimerHandler, true);
+      });
+    };
+  }, [resetOnboarding, setLocation]);
 
   // Redirect if already logged in
   useEffect(() => {

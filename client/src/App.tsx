@@ -30,14 +30,6 @@ import { useOnboarding } from "@/hooks/use-onboarding";
 import { useLocation } from "wouter";
 
 function Router() {
-  const { hasSeenOnboarding } = useOnboarding();
-  const [location] = useLocation();
-
-  // Si no ha visto el onboarding y no está en la página de onboarding, forzar onboarding
-  if (!hasSeenOnboarding && location !== "/onboarding") {
-    return <OnboardingPage />;
-  }
-
   return (
     <Switch>
       <Route path="/onboarding" component={OnboardingPage} />
@@ -46,7 +38,7 @@ function Router() {
       <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
 
       <Route path="/">
-        <RoleRedirect />
+        <OnboardingPage />
       </Route>
 
       <ProtectedRoute path="/user/dashboard" component={Dashboard} />
