@@ -842,7 +842,7 @@ export function DayDetailModal({
                         <Clock className="w-6 h-6 text-white animate-pulse" />
                       </div>
                       <div className="absolute -top-1 -right-1 w-4 h-4 bg-white/30 rounded-full flex items-center justify-center">
-                        <span className="text-xs animate-bounce">{mealTime.emoji}</span>
+                        <span className="text-xs animate-bounce">{workoutTime.emoji}</span>
                       </div>
                     </div>
                     
@@ -855,14 +855,14 @@ export function DayDetailModal({
                         })}
                       </div>
                       <div className="text-sm text-white/90 font-medium">
-                        {mealTime.message}
+                        {workoutTime.message}
                       </div>
                     </div>
                   </div>
                   
-                  <div className={`${mealTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
-                    <span className={`text-xs font-semibold ${mealTime.textColor}`}>
-                      AHORA
+                  <div className={`${workoutTime.bgColor} rounded-full px-3 py-1 transform transition-all duration-300 hover:scale-105`}>
+                    <span className={`text-xs font-semibold ${workoutTime.textColor}`}>
+                      ENTRENA
                     </span>
                   </div>
                 </div>
