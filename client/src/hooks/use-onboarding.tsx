@@ -17,10 +17,22 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
     setHasSeenOnboarding(true);
     setIsInGracePeriod(true);
     
-    // Iniciar el período de gracia de 30 segundos
+    // Iniciar el período de gracia de 25 segundos
     setTimeout(() => {
       setIsInGracePeriod(false);
-    }, 30000); // 30 segundos
+      // Solo resetear si no hay usuario autenticado
+      const checkAuth = async () => {
+        try {
+          const response = await fetch('/api/user');
+          if (!response.ok) {
+            setHasSeenOnboarding(false);
+          }
+        } catch (error) {
+          setHasSeenOnboarding(false);
+        }
+      };
+      checkAuth();
+    }, 25000); // 25 segundos
   };
 
   const resetOnboarding = () => {

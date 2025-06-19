@@ -20,7 +20,7 @@ export default function AuthPage() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("login");
-  const [graceTimeLeft, setGraceTimeLeft] = useState(30);
+  const [graceTimeLeft, setGraceTimeLeft] = useState(25);
 
   // Countdown for grace period
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function AuthPage() {
   // Reset countdown when grace period starts
   useEffect(() => {
     if (isInGracePeriod) {
-      setGraceTimeLeft(30);
+      setGraceTimeLeft(25);
     }
   }, [isInGracePeriod]);
 
