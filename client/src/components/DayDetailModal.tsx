@@ -179,6 +179,27 @@ export function DayDetailModal({
             </div>
           </div>
 
+          {/* Notas Generales del Plan Nutricional */}
+          {selectedDay.dietData?.dieta?.notasAdicionales && (
+            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200 shadow-md">
+              <h4 className="font-bold text-blue-900 mb-3 flex items-center gap-2 text-sm">
+                <div className="w-6 h-6 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full flex items-center justify-center">
+                  <span className="text-white text-xs font-bold">📋</span>
+                </div>
+                Notas Personalizadas del Plan Nutricional
+              </h4>
+              <div className="bg-white/80 rounded-lg p-3 border border-blue-200">
+                <p className="text-blue-800 text-sm leading-relaxed whitespace-pre-line">
+                  {selectedDay.dietData.dieta.notasAdicionales}
+                </p>
+              </div>
+              <div className="mt-2 text-xs text-blue-600 flex items-center gap-2">
+                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                <span className="font-medium">Indicaciones especiales de tu entrenador para este plan</span>
+              </div>
+            </div>
+          )}
+
           {/* Premium Meals Section */}
           {mealsForDay.length > 0 ? (
             <div className="space-y-3">
@@ -359,15 +380,23 @@ export function DayDetailModal({
                         )}
 
                         {/* Notas del Entrenador */}
-                        {(comida.notas || comida.notasEntrenador || comida.observaciones) && (
-                          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg p-3 border border-amber-200">
+                        {(comida.notas || comida.notasEntrenador || comida.observaciones || comida.notasPersonalizadas) && (
+                          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg p-3 border border-amber-200 shadow-sm">
                             <h6 className="text-sm font-bold text-amber-900 mb-2 flex items-center gap-2">
-                              <BookOpen className="w-4 h-4 text-amber-600" />
-                              Notas del Entrenador
+                              <div className="w-5 h-5 bg-gradient-to-br from-amber-500 to-orange-500 rounded-full flex items-center justify-center">
+                                <span className="text-white text-xs">👨‍🏫</span>
+                              </div>
+                              Notas Personalizadas del Entrenador
                             </h6>
-                            <p className="text-amber-800 text-sm leading-relaxed whitespace-pre-line">
-                              {comida.notas || comida.notasEntrenador || comida.observaciones}
-                            </p>
+                            <div className="bg-white/80 rounded-lg p-3 border border-amber-200">
+                              <p className="text-amber-800 text-sm leading-relaxed whitespace-pre-line">
+                                {comida.notas || comida.notasEntrenador || comida.observaciones || comida.notasPersonalizadas}
+                              </p>
+                            </div>
+                            <div className="mt-2 flex items-center gap-2 text-xs text-amber-600">
+                              <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                              <span className="font-medium">Instrucciones especiales de tu entrenador</span>
+                            </div>
                           </div>
                         )}
 
@@ -493,6 +522,27 @@ export function DayDetailModal({
               </div>
             </div>
           </div>
+
+          {/* Notas Generales de la Rutina */}
+          {selectedDay.routineData?.notasAdicionales && (
+            <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-4 border border-purple-200 shadow-md">
+              <h4 className="font-bold text-purple-900 mb-3 flex items-center gap-2 text-sm">
+                <div className="w-6 h-6 bg-gradient-to-r from-purple-500 to-indigo-500 rounded-full flex items-center justify-center">
+                  <span className="text-white text-xs font-bold">💪</span>
+                </div>
+                Notas Personalizadas de la Rutina
+              </h4>
+              <div className="bg-white/80 rounded-lg p-3 border border-purple-200">
+                <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">
+                  {selectedDay.routineData.notasAdicionales}
+                </p>
+              </div>
+              <div className="mt-2 text-xs text-purple-600 flex items-center gap-2">
+                <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                <span className="font-medium">Instrucciones especiales de entrenamiento</span>
+              </div>
+            </div>
+          )}
 
           {/* Premium Exercises Section */}
           {exercisesForDay.length > 0 ? (
@@ -622,13 +672,23 @@ export function DayDetailModal({
                         </div>
 
                         {/* Notas del Entrenador */}
-                        {ejercicioRutina.notas && (
-                          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-lg p-3 border border-amber-200">
-                            <p className="text-sm font-bold text-amber-800 mb-2 flex items-center gap-2">
-                              <Info className="w-4 h-4" />
-                              Notas del entrenador:
-                            </p>
-                            <p className="text-amber-700 text-sm leading-relaxed">{ejercicioRutina.notas}</p>
+                        {(ejercicioRutina.notas || ejercicioRutina.notasEntrenador || ejercicioRutina.observaciones || ejercicioRutina.notasPersonalizadas) && (
+                          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-lg p-3 border border-amber-200 shadow-sm">
+                            <h6 className="text-sm font-bold text-amber-800 mb-2 flex items-center gap-2">
+                              <div className="w-5 h-5 bg-gradient-to-br from-amber-500 to-orange-500 rounded-full flex items-center justify-center">
+                                <span className="text-white text-xs">👨‍🏫</span>
+                              </div>
+                              Notas Personalizadas del Entrenador
+                            </h6>
+                            <div className="bg-white/80 rounded-lg p-3 border border-amber-200">
+                              <p className="text-amber-700 text-sm leading-relaxed whitespace-pre-line">
+                                {ejercicioRutina.notas || ejercicioRutina.notasEntrenador || ejercicioRutina.observaciones || ejercicioRutina.notasPersonalizadas}
+                              </p>
+                            </div>
+                            <div className="mt-2 flex items-center gap-2 text-xs text-amber-600">
+                              <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
+                              <span className="font-medium">Técnica y consejos especiales</span>
+                            </div>
                           </div>
                         )}
 
