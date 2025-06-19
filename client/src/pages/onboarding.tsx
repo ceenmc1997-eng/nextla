@@ -210,32 +210,32 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            {/* Professional Titles - matching login style */}
+            {/* Professional Titles - improved visibility */}
             <div className="mb-6 space-y-3">
-              <h2 className="text-3xl font-bold text-white leading-tight">
+              <h2 className="text-3xl font-bold text-white leading-tight drop-shadow-lg">
                 {currentSlideData.title}
               </h2>
-              <p className="text-lg text-white/90 font-medium">
+              <p className="text-lg text-white font-medium drop-shadow-md">
                 {currentSlideData.subtitle}
               </p>
             </div>
 
-            {/* Professional Description */}
-            <p className="text-base text-white/80 leading-relaxed mb-8 px-2">
+            {/* Professional Description - improved visibility */}
+            <p className="text-base text-white leading-relaxed mb-8 px-2 drop-shadow-md">
               {currentSlideData.description}
             </p>
 
 
 
-            {/* Professional Features List - matching login style */}
+            {/* Professional Features List - improved contrast */}
             <div className="space-y-3 mb-10">
               {currentSlideData.features.map((feature, index) => (
                 <div
                   key={`${currentSlide}-feature-${index}`}
-                  className="flex items-center justify-center space-x-3 bg-white/10 backdrop-blur-sm rounded-xl py-3 px-5 border border-white/20"
+                  className="flex items-center justify-center space-x-3 bg-black/30 backdrop-blur-sm rounded-xl py-4 px-5 border border-white/30 shadow-lg"
                 >
-                  <Star className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span className="text-sm font-medium text-white">{feature}</span>
+                  <Star className="w-5 h-5 text-pink-400 flex-shrink-0" />
+                  <span className="text-sm font-semibold text-white drop-shadow-lg">{feature}</span>
                 </div>
               ))}
             </div>
