@@ -449,7 +449,7 @@ export class MemStorage implements IStorage {
       // Enriquecer con datos de dieta completos
       const dietasUsuario = asignaciones.map(asignacion => {
         const dieta = this.dietas.get(asignacion.dietaId);
-
+        
         if (!dieta) {
           console.warn(`Dieta ${asignacion.dietaId} no encontrada para asignación ${asignacion.id}`);
           return null;
@@ -721,7 +721,7 @@ export class MemStorage implements IStorage {
   async getNotificaciones(usuarioId: number): Promise<Notificacion[]> {
     const notificaciones = Array.from(this.notificaciones.values())
       .filter(n => n.usuarioId === usuarioId)
-      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());```text
+      .sort((a, b) => new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime());
     return notificaciones;
   }
 
@@ -799,7 +799,7 @@ export class MemStorage implements IStorage {
     // Verificar si la duración cambió para actualizar asignaciones automáticamente
     const duracionAnterior = dieta.duracionDias;
     const nuevaDuracion = data.duracionDias !== undefined ? data.duracionDias : dieta.duracionDias;
-
+    
     const updatedDieta: Dieta = {
       ...dieta,
       ...data,
@@ -826,7 +826,7 @@ export class MemStorage implements IStorage {
   // Nuevo método para actualizar automáticamente las fechas de asignación cuando cambia la duración de una dieta
   async actualizarFechasAsignacionesPorCambioDuracion(dietaId: number, nuevaDuracionDias: number): Promise<void> {
     console.log(`Actualizando fechas de asignaciones para dieta ${dietaId} con nueva duración: ${nuevaDuracionDias} días`);
-
+    
     // Obtener todas las asignaciones activas de esta dieta
     const asignacionesActivas = Array.from(this.dietasAsignadas.values())
       .filter(asignacion => asignacion.dietaId === dietaId && asignacion.activa === true);
@@ -838,7 +838,7 @@ export class MemStorage implements IStorage {
     for (const asignacion of asignacionesActivas) {
       try {
         const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
-
+        
         // Calcular nueva fecha de fin basada en la nueva duración
         const nuevaFechaFin = new Date(fechaInicio);
         nuevaFechaFin.setDate(fechaInicio.getDate() + nuevaDuracionDias - 1);
@@ -850,7 +850,7 @@ export class MemStorage implements IStorage {
         };
 
         this.dietasAsignadas.set(asignacion.id, asignacionActualizada);
-
+        
         console.log(`Asignación ${asignacion.id} actualizada: Usuario ${asignacion.usuarioId}, nueva fecha fin: ${nuevaFechaFin.toISOString().split('T')[0]}`);
         asignacionesActualizadas++;
 
@@ -1247,7 +1247,7 @@ export class MemStorage implements IStorage {
 
   async actualizarFechasAsignacionDieta(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any> {
     const asignacion = this.dietasAsignadas.get(asignacionId);
-
+    
     if (!asignacion) {
       throw new Error("Asignación de dieta no encontrada");
     }
@@ -1259,16 +1259,16 @@ export class MemStorage implements IStorage {
     asignacion.fechaInicio = fechas.fechaInicio;
     asignacion.fechaFin = fechas.fechaFin;
     asignacion.fechaActualizacion = new Date();
-
+    
     this.dietasAsignadas.set(asignacionId, asignacion);
     console.log(`Fechas de asignación ${asignacionId} actualizadas:`, fechas);
-
+    
     return asignacion;
   }
 
   async extenderAsignacionDieta(asignacionId: number, diasExtension: number): Promise<any> {
     const asignacion = this.dietasAsignadas.get(asignacionId);
-
+    
     if (!asignacion) {
       throw new Error("Asignación de dieta no encontrada");
     }
@@ -1290,13 +1290,13 @@ export class MemStorage implements IStorage {
 
     // Extender la fecha de fin
     fechaFinActual.setDate(fechaFinActual.getDate() + diasExtension);
-
+    
     asignacion.fechaFin = fechaFinActual;
     asignacion.fechaActualizacion = new Date();
-
+    
     this.dietasAsignadas.set(asignacionId, asignacion);
     console.log(`Asignación ${asignacionId} extendida por ${diasExtension} días hasta ${fechaFinActual}`);
-
+    
     return asignacion;
   }
 
@@ -1309,10 +1309,10 @@ export class MemStorage implements IStorage {
     asignacion.fechaInicio = fechas.fechaInicio;
     asignacion.fechaFin = fechas.fechaFin;
     asignacion.fechaActualizacion = new Date();
-
+    
     this.rutinasAsignadas.set(asignacionId, asignacion);
     console.log(`Fechas de asignación de rutina ${asignacionId} actualizadas: ${fechas.fechaInicio.toISOString().split('T')[0]} → ${fechas.fechaFin.toISOString().split('T')[0]}`);
-
+    
     return asignacion;
   }
 
@@ -1358,7 +1358,7 @@ export class MemStorage implements IStorage {
         "antebrazos", "abdomen", "oblicuos", "zona_lumbar", 
         "gluteos", "cuadriceps", "isquiotibiales", "pantorrillas"
       ];
-
+      
       if (!categoriasValidas.includes(ejercicioData.categoria)) {
         throw new Error("Categoría no válida");
       }
@@ -1801,31 +1801,31 @@ export class DatabaseStorage implements IStorage {
 
   async deleteUser(userId: number): Promise<void> {
     console.log(`Deleting user ${userId} and all associated data`);
-
+    
     // Delete in order to respect foreign key constraints
-
+    
     // 1. Delete progress records
     await db.delete(progreso).where(eq(progreso.usuarioId, userId));
-
+    
     // 2. Delete messages where user is sender or recipient
     await db.delete(mensajes)
       .where(or(
         eq(mensajes.remitenteId, userId),
         eq(mensajes.destinatarioId, userId)
       ));
-
+    
     // 3. Delete notifications
     await db.delete(notificaciones).where(eq(notificaciones.usuarioId, userId));
-
+    
     // 4. Delete routine assignments
     await db.delete(rutinaAsignada).where(eq(rutinaAsignada.usuarioId, userId));
-
+    
     // 5. Delete diet assignments  
     await db.delete(dietaAsignada).where(eq(dietaAsignada.usuarioId, userId));
-
+    
     // 6. Finally delete the user
     await db.delete(users).where(eq(users.id, userId));
-
+    
     console.log(`User ${userId} and all associated data deleted successfully`);
   }
 
@@ -1846,7 +1846,7 @@ export class DatabaseStorage implements IStorage {
 
   async getDietasUsuario(usuarioId: number): Promise<any[]> {
     console.log(`Obteniendo dietas asignadas para usuario ${usuarioId}`);
-
+    
     const asignaciones = await db
       .select({
         id: dietaAsignada.id,
@@ -1879,7 +1879,7 @@ export class DatabaseStorage implements IStorage {
 
   async getDietasAsignadasUsuario(usuarioId: number): Promise<any[]> {
     console.log(`Usuario ${usuarioId} tiene dietas asignadas - consultando base de datos`);
-
+    
     const asignaciones = await db
       .select({
         id: dietaAsignada.id,
@@ -1909,13 +1909,13 @@ export class DatabaseStorage implements IStorage {
 
     console.log(`Usuario ${usuarioId} tiene ${asignaciones.length} dietas asignadas con datos completos`);
     console.log('Asignaciones encontradas IDs:', asignaciones.map(a => `${a.id}(activa:${a.activa})`).join(', '));
-
+    
     // Debug: Log the actual SQL query being executed
     console.log('DEBUG - Query result detailed:');
     asignaciones.forEach(a => {
       console.log(`  - ID: ${a.id}, Activa: ${a.activa}, FechaAsignacion: ${a.fechaAsignacion}, FechaInicio: ${a.fechaInicio}, FechaFin: ${a.fechaFin}`);
     });
-
+    
     return asignaciones;
   }
 
@@ -1959,7 +1959,7 @@ export class DatabaseStorage implements IStorage {
       .from(dietaAsignada)
       .innerJoin(users, eq(dietaAsignada.usuarioId, users.id))
       .innerJoin(dietas, eq(dietaAsignada.dietaId, dietas.id));
-
+    
     return asignaciones;
   }
 
@@ -1977,7 +1977,7 @@ export class DatabaseStorage implements IStorage {
 
   async actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas' | 'notasAdicionales'>>): Promise<Dieta> {
     console.log(`Actualizando dieta ${dietaId} en PostgreSQL con datos:`, data);
-
+    
     // Primero obtener la dieta actual para verificar si la duración cambió
     const [dietaActual] = await db.select().from(dietas).where(eq(dietas.id, dietaId));
     if (!dietaActual) {
@@ -1986,17 +1986,17 @@ export class DatabaseStorage implements IStorage {
 
     const duracionAnterior = dietaActual.duracionDias;
     const nuevaDuracion = data.duracionDias !== undefined ? data.duracionDias : dietaActual.duracionDias;
-
+    
     const [updatedDieta] = await db
       .update(dietas)
       .set(data)
       .where(eq(dietas.id, dietaId))
       .returning();
-
+    
     if (!updatedDieta) {
       throw new Error(`Dieta con ID ${dietaId} no encontrada`);
     }
-
+    
     console.log('Dieta actualizada exitosamente en PostgreSQL:', updatedDieta);
 
     // Si la duración cambió, actualizar automáticamente las fechas de todas las asignaciones activas
@@ -2011,7 +2011,7 @@ export class DatabaseStorage implements IStorage {
   // Nuevo método para actualizar automáticamente las fechas de asignación cuando cambia la duración de una dieta (PostgreSQL)
   async actualizarFechasAsignacionesPorCambioDuracion(dietaId: number, nuevaDuracionDias: number): Promise<void> {
     console.log(`Actualizando fechas de asignaciones en PostgreSQL para dieta ${dietaId} con nueva duración: ${nuevaDuracionDias} días`);
-
+    
     // Obtener todas las asignaciones activas de esta dieta
     const asignacionesActivas = await db
       .select()
@@ -2028,7 +2028,7 @@ export class DatabaseStorage implements IStorage {
     for (const asignacion of asignacionesActivas) {
       try {
         const fechaInicio = new Date(asignacion.fechaInicio || asignacion.fechaAsignacion);
-
+        
         // Calcular nueva fecha de fin basada en la nueva duración
         const nuevaFechaFin = new Date(fechaInicio);
         nuevaFechaFin.setDate(fechaInicio.getDate() + nuevaDuracionDias - 1);
@@ -2038,7 +2038,7 @@ export class DatabaseStorage implements IStorage {
           .update(dietaAsignada)
           .set({ fechaFin: nuevaFechaFin })
           .where(eq(dietaAsignada.id, asignacion.id));
-
+        
         console.log(`Asignación ${asignacion.id} actualizada en PostgreSQL: Usuario ${asignacion.usuarioId}, nueva fecha fin: ${nuevaFechaFin.toISOString().split('T')[0]}`);
         asignacionesActualizadas++;
 
@@ -2061,7 +2061,7 @@ export class DatabaseStorage implements IStorage {
 
   async desactivarTodasDietasAsignadas(usuarioId: number, dietaId: number): Promise<any> {
     console.log(`Desactivando todas las asignaciones activas de dieta ${dietaId} para usuario ${usuarioId}`);
-
+    
     const result = await db
       .update(dietaAsignada)
       .set({ activa: false })
@@ -2070,14 +2070,14 @@ export class DatabaseStorage implements IStorage {
         eq(dietaAsignada.dietaId, dietaId),
         eq(dietaAsignada.activa, true)
       ));
-
+    
     console.log(`Desactivadas todas las asignaciones previas de dieta ${dietaId} para usuario ${usuarioId}`);
     return result;
   }
 
   async desactivarTodasRutinasAsignadas(usuarioId: number, rutinaId: number): Promise<any> {
     console.log(`Desactivando todas las asignaciones activas de rutina ${rutinaId} para usuario ${usuarioId}`);
-
+    
     const result = await db
       .update(rutinaAsignada)
       .set({ activa: false })
@@ -2086,7 +2086,7 @@ export class DatabaseStorage implements IStorage {
         eq(rutinaAsignada.rutinaId, rutinaId),
         eq(rutinaAsignada.activa, true)
       ));
-
+    
     console.log(`Desactivadas todas las asignaciones previas de rutina ${rutinaId} para usuario ${usuarioId}`);
     return result;
   }
@@ -2152,17 +2152,17 @@ export class DatabaseStorage implements IStorage {
 
   async updateDietaAsignacion(id: number, data: { fechaFin?: string }): Promise<any> {
     const updateData: any = {};
-
+    
     if (data.fechaFin) {
       updateData.fechaFin = new Date(data.fechaFin);
     }
-
+    
     const [updatedAsignacion] = await db
       .update(dietaAsignada)
       .set(updateData)
       .where(eq(dietaAsignada.id, id))
       .returning();
-
+    
     return updatedAsignacion;
   }
 
@@ -2176,34 +2176,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getEjercicio(id: number): Promise<any | null> {
-    try {
-      console.log(`🔍 Obteniendo ejercicio con ID: ${id}`);
-
-      const ejercicio = await this.db
-        .select()
-        .from(ejercicios)
-        .where(eq(ejercicios.id, id))
-        .limit(1);
-
-      const result = ejercicio[0] || null;
-
-      if (result) {
-        console.log(`📝 Ejercicio encontrado:`, {
-          id: result.id,
-          nombre: result.nombre,
-          tieneInstrucciones: !!result.instrucciones,
-          longitudInstrucciones: result.instrucciones?.length || 0,
-          instruccionesPreview: result.instrucciones?.substring(0, 100) + '...'
-        });
-      } else {
-        console.log(`❌ Ejercicio con ID ${id} no encontrado`);
-      }
-
-      return result;
-    } catch (error) {
-      console.error("Error getting exercise:", error);
-      throw error;
-    }
+    const [ejercicio] = await db.select().from(ejercicios).where(eq(ejercicios.id, id));
+    return ejercicio || null;
   }
 
   async createEjercicio(ejercicioData: any): Promise<any> {
@@ -2232,9 +2206,9 @@ export class DatabaseStorage implements IStorage {
   // Rutinas
   async getRutinas(): Promise<any[]> {
     console.log("Obteniendo rutinas desde PostgreSQL con ejercicios");
-
+    
     const rutinasBase = await db.select().from(rutinas).where(eq(rutinas.activa, true));
-
+    
     // Para cada rutina, obtener sus ejercicios
     const rutinasConEjercicios = await Promise.all(
       rutinasBase.map(async (rutina) => {
@@ -2265,24 +2239,24 @@ export class DatabaseStorage implements IStorage {
           .leftJoin(ejercicios, eq(rutinaEjercicios.ejercicioId, ejercicios.id))
           .where(eq(rutinaEjercicios.rutinaId, rutina.id))
           .orderBy(rutinaEjercicios.dia, rutinaEjercicios.orden);
-
+        
         return {
           ...rutina,
           ejercicios: ejerciciosRutina
         };
       })
     );
-
+    
     console.log(`Encontradas ${rutinasConEjercicios.length} rutinas con ejercicios cargados`);
     return rutinasConEjercicios;
   }
 
   async getRutina(id: number): Promise<any | null> {
     console.log(`Obteniendo rutina ${id} desde PostgreSQL con ejercicios`);
-
+    
     const [rutina] = await db.select().from(rutinas).where(eq(rutinas.id, id));
     if (!rutina) return null;
-
+    
     // Obtener ejercicios de esta rutina
     const ejerciciosRutina = await db
       .select({
@@ -2311,7 +2285,7 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(ejercicios, eq(rutinaEjercicios.ejercicioId, ejercicios.id))
       .where(eq(rutinaEjercicios.rutinaId, id))
       .orderBy(rutinaEjercicios.dia, rutinaEjercicios.orden);
-
+    
     return {
       ...rutina,
       ejercicios: ejerciciosRutina
@@ -2320,18 +2294,17 @@ export class DatabaseStorage implements IStorage {
 
   async createRutina(rutinaData: any): Promise<any> {
     console.log("Creando rutina:", rutinaData);
-
+    
     // Separar ejercicios de los datos de rutina
     const { ejercicios, ...rutinaDataOnly } = rutinaData;
-
+    
     // Crear la rutina primero
     const [newRutina] = await db.insert(rutinas).values(rutinaDataOnly).returning();
-
+    
     // Si hay ejercicios, guardarlos en la tabla rutina_ejercicios
-    ```text
     if (ejercicios && ejercicios.length > 0) {
       console.log(`Guardando ${ejercicios.length} ejercicios para rutina ${newRutina.id}`);
-
+      
       const ejerciciosData = ejercicios.map((ejercicio: any) => ({
         rutinaId: newRutina.id,
         ejercicioId: ejercicio.ejercicioId,
@@ -2344,35 +2317,35 @@ export class DatabaseStorage implements IStorage {
         notas: ejercicio.notas || null,
         tiempoEjecucion: ejercicio.tiempoEjecucion || null
       }));
-
+      
       await db.insert(rutinaEjercicios).values(ejerciciosData);
       console.log("Ejercicios guardados exitosamente en la base de datos");
     }
-
+    
     // Devolver rutina con ejercicios
     return { ...newRutina, ejercicios: ejercicios || [] };
   }
 
   async updateRutina(id: number, rutinaData: any): Promise<any> {
     console.log("Actualizando rutina:", id, rutinaData);
-
+    
     // Separar ejercicios de los datos de rutina
     const { ejercicios, ...rutinaDataOnly } = rutinaData;
-
+    
     // Actualizar la rutina
     const [updatedRutina] = await db
       .update(rutinas)
       .set(rutinaDataOnly)
       .where(eq(rutinas.id, id))
       .returning();
-
+    
     // Si hay ejercicios, actualizar la tabla rutina_ejercicios
     if (ejercicios !== undefined) {
       console.log(`Actualizando ejercicios para rutina ${id}: ${ejercicios.length} ejercicios`);
-
+      
       // Primero eliminar ejercicios existentes
       await db.delete(rutinaEjercicios).where(eq(rutinaEjercicios.rutinaId, id));
-
+      
       // Luego insertar los nuevos ejercicios
       if (ejercicios.length > 0) {
         const ejerciciosData = ejercicios.map((ejercicio: any) => ({
@@ -2387,12 +2360,12 @@ export class DatabaseStorage implements IStorage {
           notas: ejercicio.notas || null,
           tiempoEjecucion: ejercicio.tiempoEjecucion || null
         }));
-
+        
         await db.insert(rutinaEjercicios).values(ejerciciosData);
         console.log("Ejercicios actualizados exitosamente en la base de datos");
       }
     }
-
+    
     // Devolver rutina con ejercicios
     return { ...updatedRutina, ejercicios: ejercicios || [] };
   }
@@ -2440,13 +2413,13 @@ export class DatabaseStorage implements IStorage {
       .leftJoin(users, eq(rutinaAsignada.usuarioId, users.id))
       .leftJoin(rutinas, eq(rutinaAsignada.rutinaId, rutinas.id))
       .where(eq(rutinaAsignada.activa, true));
-
+    
     return results;
   }
 
   async actualizarFechasAsignacionRutina(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any> {
     console.log(`Actualizando fechas de asignación de rutina ${asignacionId} en PostgreSQL`);
-
+    
     const [updatedAsignacion] = await db
       .update(rutinaAsignada)
       .set({ 
@@ -2455,105 +2428,69 @@ export class DatabaseStorage implements IStorage {
       })
       .where(eq(rutinaAsignada.id, asignacionId))
       .returning();
-
+    
     console.log(`Fechas de asignación de rutina ${asignacionId} actualizadas en PostgreSQL: ${fechas.fechaInicio.toISOString().split('T')[0]} → ${fechas.fechaFin.toISOString().split('T')[0]}`);
-
+    
     return updatedAsignacion;
   }
 
-  async getRutinasUsuario(userId: number): Promise<any[]> {
-    try {
-      console.log(`🔍 getRutinasUsuario: Obteniendo rutinas para usuario ${userId}`);
-
-      const asignaciones = await this.db
-        .select({
-          id: rutinaAsignada.id,
-          rutinaId: rutinaAsignada.rutinaId,
-          fechaInicio: rutinaAsignada.fechaInicio,
-          fechaFin: rutinaAsignada.fechaFin,
-          activa: rutinaAsignada.activa,
-          rutina: {
-            id: rutinas.id,
-            nombre: rutinas.nombre,
-            descripcion: rutinas.descripcion,
-            objetivo: rutinas.objetivo,
-            nivelDificultad: rutinas.nivelDificultad,
-            duracionSemanas: rutinas.duracionSemanas,
-            duracionDias: rutinas.duracionDias,
-            diasPorSemana: rutinas.diasPorSemana,
-            tiempoEstimado: rutinas.tiempoEstimado,
-            equipoNecesario: rutinas.equipoNecesario,
-            notasAdicionales: rutinas.notasAdicionales
-          }
-        })
-        .from(rutinaAsignada)
-        .innerJoin(rutinas, eq(rutinaAsignada.rutinaId, rutinas.id))
-        .where(and(
-          eq(rutinaAsignada.usuarioId, userId),
-          eq(rutinaAsignada.activa, true)
-        ));
-
-      console.log(`📋 Encontradas ${asignaciones.length} rutinas asignadas activas`);
-
-      // Para cada rutina asignada, obtener sus ejercicios
-      const rutinasConEjercicios = await Promise.all(
-        asignaciones.map(async (asignacion) => {
-          console.log(`🏋️ Obteniendo ejercicios para rutina ${asignacion.rutinaId}`);
-
-          const ejerciciosRutina = await this.db
-            .select({
-              id: rutinaEjercicios.id,
-              ejercicioId: rutinaEjercicios.ejercicioId,
-              dia: rutinaEjercicios.dia,
-              orden: rutinaEjercicios.orden,
-              series: rutinaEjercicios.series,
-              repeticiones: rutinaEjercicios.repeticiones,
-              peso: rutinaEjercicios.peso,
-              descanso: rutinaEjercicios.descanso,
-              notas: rutinaEjercicios.notas,
-              tiempoEjecucion: rutinaEjercicios.tiempoEjecucion,
-              ejercicio: {
-                id: ejercicios.id,
-                nombre: ejercicios.nombre,
-                descripcion: ejercicios.descripcion,
-                categoria: ejercicios.categoria,
-                tipoEjercicio: ejercicios.tipoEjercicio,
-                instrucciones: ejercicios.instrucciones,
-                nivelDificultad: ejercicios.nivelDificultad,
-                videoUrl: ejercicios.videoUrl,
-                imagenUrl: ejercicios.imagenUrl,
-                equipoNecesario: ejercicios.equipoNecesario,
-                musculosPrimarios: ejercicios.musculosPrimarios,
-                musculosSecundarios: ejercicios.musculosSecundarios
-              }
-            })
-            .from(rutinaEjercicios)
-            .innerJoin(ejercicios, eq(rutinaEjercicios.ejercicioId, ejercicios.id))
-            .where(eq(rutinaEjercicios.rutinaId, asignacion.rutinaId))
-            .orderBy(rutinaEjercicios.dia, rutinaEjercicios.orden);
-
-          console.log(`📝 Ejercicios obtenidos para rutina ${asignacion.rutinaId}:`, ejerciciosRutina.map(e => ({
-            nombre: e.ejercicio.nombre,
-            instrucciones: e.ejercicio.instrucciones ? 'SÍ TIENE' : 'NO TIENE',
-            longitudInstrucciones: e.ejercicio.instrucciones?.length || 0
-          })));
-
-          return {
-            ...asignacion,
-            rutinas: {
-              ...asignacion.rutina,
-              ejercicios: ejerciciosRutina
+  async getRutinasUsuario(usuarioId: number): Promise<any[]> {
+    console.log(`Obteniendo rutinas para usuario ${usuarioId} con ejercicios`);
+    
+    const results = await db
+      .select()
+      .from(rutinaAsignada)
+      .leftJoin(rutinas, eq(rutinaAsignada.rutinaId, rutinas.id))
+      .where(and(
+        eq(rutinaAsignada.usuarioId, usuarioId),
+        eq(rutinaAsignada.activa, true)
+      ));
+    
+    // Para cada rutina asignada, obtener sus ejercicios
+    const rutinasConEjercicios = await Promise.all(
+      results.map(async (result) => {
+        if (!result.rutinas?.id) return result;
+        
+        const ejerciciosRutina = await db
+          .select({
+            ejercicioId: rutinaEjercicios.ejercicioId,
+            dia: rutinaEjercicios.dia,
+            orden: rutinaEjercicios.orden,
+            series: rutinaEjercicios.series,
+            repeticiones: rutinaEjercicios.repeticiones,
+            peso: rutinaEjercicios.peso,
+            descanso: rutinaEjercicios.descanso,
+            notas: rutinaEjercicios.notas,
+            tiempoEjecucion: rutinaEjercicios.tiempoEjecucion,
+            ejercicio: {
+              id: ejercicios.id,
+              nombre: ejercicios.nombre,
+              descripcion: ejercicios.descripcion,
+              categoria: ejercicios.categoria,
+              equipoNecesario: ejercicios.equipoNecesario,
+              musculosPrimarios: ejercicios.musculosPrimarios,
+              nivelDificultad: ejercicios.nivelDificultad,
+              videoUrl: ejercicios.videoUrl,
+              imagenUrl: ejercicios.imagenUrl
             }
-          };
-        })
-      );
-
-      console.log(`✅ getRutinasUsuario completado para usuario ${userId}`);
-      return rutinasConEjercicios;
-    } catch (error) {
-      console.error("Error obteniendo rutinas del usuario:", error);
-      throw error;
-    }
+          })
+          .from(rutinaEjercicios)
+          .leftJoin(ejercicios, eq(rutinaEjercicios.ejercicioId, ejercicios.id))
+          .where(eq(rutinaEjercicios.rutinaId, result.rutinas.id))
+          .orderBy(rutinaEjercicios.dia, rutinaEjercicios.orden);
+        
+        return {
+          ...result,
+          rutinas: {
+            ...result.rutinas,
+            ejercicios: ejerciciosRutina
+          }
+        };
+      })
+    );
+    
+    console.log(`Encontradas ${rutinasConEjercicios.length} rutinas para usuario ${usuarioId} con ejercicios cargados`);
+    return rutinasConEjercicios;
   }
 
   async getRutinaAsignadaActiva(usuarioId: number, rutinaId: number): Promise<any> {
@@ -2613,13 +2550,13 @@ export class DatabaseStorage implements IStorage {
   }
   async getProgreso(usuarioId: number): Promise<Progreso[]> {
     console.log(`Obteniendo progreso para usuario ${usuarioId} desde PostgreSQL`);
-
+    
     const progresoRecords = await db
       .select()
       .from(progreso)
       .where(eq(progreso.usuarioId, usuarioId))
       .orderBy(progreso.fecha);
-
+    
     console.log(`Encontrados ${progresoRecords.length} registros de progreso para usuario ${usuarioId}`);
     return progresoRecords.map(record => ({
       ...record,
@@ -2638,7 +2575,7 @@ export class DatabaseStorage implements IStorage {
       fecha: insertProgreso.fecha ? new Date(insertProgreso.fecha) : new Date(),
       fotos: insertProgreso.fotos || []
     };
-
+    
     const [newProgreso] = await db.insert(progreso).values(progresoData).returning();
     return {
       ...newProgreso,
@@ -2674,7 +2611,7 @@ export class DatabaseStorage implements IStorage {
       .set(updateData)
       .where(and(eq(progreso.id, id), eq(progreso.usuarioId, userId)))
       .returning();
-
+    
     return {
       ...updatedProgreso,
       peso: parseFloat(updatedProgreso.peso || '0'),
@@ -2715,11 +2652,11 @@ export class DatabaseStorage implements IStorage {
   // Métodos para seguimiento de actividad semanal
   async getSesionesSemanales(usuarioId: number): Promise<any> {
     console.log(`Obteniendo sesiones semanales para usuario ${usuarioId}`);
-
+    
     // Obtener fecha de hace 7 días
     const haceUnaSemana = new Date();
     haceUnaSemana.setDate(haceUnaSemana.getDate() - 7);
-
+    
     const sesiones = await db
       .select()
       .from(sesionesUsuario)
@@ -2737,20 +2674,20 @@ export class DatabaseStorage implements IStorage {
     const diasActivos = sesiones.filter(s => s.diaActivo).length;
     const tiempoTotal = sesiones.reduce((sum, s) => sum + (s.tiempoEnSesion || 0), 0);
     const ultimaSesion = sesiones.length > 0 ? sesiones[sesiones.length - 1].ultimaActividad : null;
-
+    
     // Calcular actividad por día de la semana
     const actividadPorDia = Array(7).fill(false);
     const hoy = new Date();
-
+    
     for (let i = 0; i < 7; i++) {
       const fecha = new Date();
       fecha.setDate(hoy.getDate() - (6 - i)); // Comenzar desde hace 6 días hasta hoy
-
+      
       const diaActivo = sesiones.some(s => {
         const fechaSesion = new Date(s.fecha);
         return fechaSesion.toDateString() === fecha.toDateString() && s.diaActivo;
       });
-
+      
       actividadPorDia[i] = diaActivo;
     }
 
@@ -2767,10 +2704,10 @@ export class DatabaseStorage implements IStorage {
 
   async registrarSesionUsuario(usuarioId: number, diaActivo: boolean = true): Promise<void> {
     console.log(`Registrando sesión para usuario ${usuarioId}, activo: ${diaActivo}`);
-
+    
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
-
+    
     // Verificar si ya existe una sesión para hoy
     const sesionExistente = await db
       .select()

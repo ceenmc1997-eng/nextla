@@ -1100,39 +1100,19 @@ export function DayDetailModal({
                   )}
 
                   {/* Exercise Instructions - BELOW trainer notes */}
-                  {(() => {
-                    // Obtener instrucciones desde la estructura de datos correcta
-                    let instrucciones = null;
-                    
-                    // Verificar múltiples posibles ubicaciones de las instrucciones
-                    if (ejercicio.ejercicio?.instrucciones) {
-                      instrucciones = ejercicio.ejercicio.instrucciones;
-                    } else if (ejercicio.instrucciones) {
-                      instrucciones = ejercicio.instrucciones;
-                    }
-                    
-                    console.log("🔍 Debug instrucciones ejercicio:", {
-                      ejercicioCompleto: ejercicio,
-                      ejercicioAnidado: ejercicio.ejercicio,
-                      instruccionesDirectas: ejercicio.instrucciones,
-                      instruccionesAnidadas: ejercicio.ejercicio?.instrucciones,
-                      instruccionesEncontradas: instrucciones
-                    });
-                    
-                    return instrucciones ? (
-                      <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200">
-                        <div className="flex items-center gap-2 mb-3">
-                          <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
-                            <BookOpen className="w-3 h-3 text-white" />
-                          </div>
-                          <span className="text-sm font-bold text-blue-800 uppercase tracking-wide">Instrucciones Paso a Paso</span>
+                  {(ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones) && (
+                    <div className="mb-4 p-4 bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                          <BookOpen className="w-3 h-3 text-white" />
                         </div>
-                        <p className="text-blue-700 text-sm leading-relaxed whitespace-pre-line">
-                          {instrucciones}
-                        </p>
+                        <span className="text-sm font-bold text-blue-800 uppercase tracking-wide">Instrucciones Paso a Paso</span>
                       </div>
-                    ) : null;
-                  })()}
+                      <p className="text-blue-700 text-sm leading-relaxed whitespace-pre-line">
+                        {ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones}
+                      </p>
+                    </div>
+                  )}
 
                 </div>
               ))}

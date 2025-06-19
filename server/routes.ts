@@ -1743,56 +1743,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Endpoint de debug para verificar ejercicios específicos
-  app.get("/api/debug/ejercicios-instrucciones", requireTrainer, async (req, res) => {
-    try {
-      console.log("🔍 Debug: Verificando instrucciones de ejercicios específicos");
-      
-      // Buscar ejercicios por nombre
-      const ejercicios = await storage.getEjercicios();
-      
-      const pressBanca = ejercicios.find(e => 
-        e.nombre.toLowerCase().includes('press') && 
-        e.nombre.toLowerCase().includes('banca')
-      );
-      
-      const sentadillas = ejercicios.find(e => 
-        e.nombre.toLowerCase().includes('sentadilla')
-      );
-      
-      const debug = {
-        timestamp: new Date().toISOString(),
-        totalEjercicios: ejercicios.length,
-        pressBanca: pressBanca ? {
-          id: pressBanca.id,
-          nombre: pressBanca.nombre,
-          tieneInstrucciones: !!pressBanca.instrucciones,
-          longitudInstrucciones: pressBanca.instrucciones?.length || 0,
-          instruccionesCompletas: pressBanca.instrucciones
-        } : "NO ENCONTRADO",
-        sentadillas: sentadillas ? {
-          id: sentadillas.id,
-          nombre: sentadillas.nombre,
-          tieneInstrucciones: !!sentadillas.instrucciones,
-          longitudInstrucciones: sentadillas.instrucciones?.length || 0,
-          instruccionesCompletas: sentadillas.instrucciones
-        } : "NO ENCONTRADO",
-        todosLosEjercicios: ejercicios.map(e => ({
-          id: e.id,
-          nombre: e.nombre,
-          tieneInstrucciones: !!e.instrucciones,
-          longitudInstrucciones: e.instrucciones?.length || 0
-        }))
-      };
-      
-      console.log("📊 Debug result:", debug);
-      res.json(debug);
-    } catch (error) {
-      console.error("Error en debug de ejercicios:", error);
-      res.status(500).json({ message: "Error en debug", error: error.message });
-    }
-  });
-
   // Actualizar ejercicio
   app.put("/api/ejercicios/:id", requireTrainer, async (req, res) => {
     try {
