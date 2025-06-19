@@ -416,14 +416,33 @@ export default function Progress() {
     <div className="min-h-screen bg-gray-50 pb-20">
       <MobileHeader user={user} />
 
-      {/* Header profesional con gradiente */}
-      <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white px-4 py-8">
-        <div className="flex items-center justify-between">
-          <div className="flex-1">
-            <h1 className="text-2xl font-bold mb-2">Mi Progreso</h1>
-            <p className="text-blue-100 text-sm">
-              Registra y visualiza tu evolución física
-            </p>
+      {/* Header con diseño moderno de gimnasio 2025 */}
+      <div className="relative bg-gradient-to-br from-slate-900 via-gray-900 to-black text-white px-4 py-8 overflow-hidden">
+        {/* Efectos de luz neón */}
+        <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-pink-500/5 to-purple-500/5"></div>
+        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-gradient-to-bl from-orange-500/10 via-pink-500/5 to-transparent rounded-full blur-3xl -translate-y-32 translate-x-32"></div>
+        <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-gradient-to-tr from-purple-500/10 via-blue-500/5 to-transparent rounded-full blur-3xl translate-y-24 -translate-x-24"></div>
+        
+        {/* Grid pattern overlay */}
+        <div className="absolute inset-0 opacity-10" style={{
+          backgroundImage: 'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.15) 1px, transparent 0)',
+          backgroundSize: '20px 20px'
+        }}></div>
+        
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="flex items-center gap-4 flex-1">
+            <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+              <TrendingUp className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent mb-1">
+                PROGRESO
+              </h1>
+              <div className="w-16 h-0.5 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full mb-1"></div>
+              <p className="text-gray-300 text-sm font-medium">
+                Transformación medible
+              </p>
+            </div>
           </div>
           
           <Dialog open={dialogOpen} onOpenChange={(open) => {
@@ -448,10 +467,10 @@ export default function Progress() {
           }}>
             <DialogTrigger asChild>
               <Button 
-                className={`border border-white/30 backdrop-blur-sm shadow-lg ${
+                className={`relative overflow-hidden backdrop-blur-sm shadow-xl transition-all duration-300 transform hover:scale-105 ${
                   puedeAgregarNuevoRegistro() 
-                    ? 'bg-white/20 hover:bg-white/30 text-white' 
-                    : 'bg-white/10 text-white/60 cursor-not-allowed'
+                    ? 'bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white border-0 shadow-orange-500/25' 
+                    : 'bg-gray-800/80 text-gray-400 cursor-not-allowed border border-gray-600/50'
                 }`}
                 disabled={!puedeAgregarNuevoRegistro()}
                 onClick={() => {
@@ -466,7 +485,6 @@ export default function Progress() {
                     return;
                   }
                   
-                  // Asegurar que el formulario esté limpio para nuevo registro
                   setEditingProgreso(null);
                   form.reset({
                     peso: "",
@@ -483,8 +501,13 @@ export default function Progress() {
                   });
                 }}
               >
-                <Plus className="w-4 h-4 mr-2" />
-                {puedeAgregarNuevoRegistro() ? 'Registrar' : `Esperar ${getDiasRestantesParaNuevoRegistro()}d`}
+                {puedeAgregarNuevoRegistro() && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-300"></div>
+                )}
+                <Plus className="w-4 h-4 mr-2 relative z-10" />
+                <span className="relative z-10 font-bold text-sm tracking-wider">
+                  {puedeAgregarNuevoRegistro() ? 'REGISTRAR' : `ESPERAR ${getDiasRestantesParaNuevoRegistro()}D`}
+                </span>
               </Button>
             </DialogTrigger>
             <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-gradient-to-br from-slate-50 to-gray-100 m-0">
@@ -791,107 +814,146 @@ export default function Progress() {
 
       <main className="px-4 py-6 -mt-4">
 
-        {/* Tarjeta de estadísticas principal */}
-        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-              <BarChart3 className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <h2 className="font-bold text-gray-900 text-lg">Resumen de Progreso</h2>
-              <p className="text-gray-500 text-sm">Tu evolución hasta ahora</p>
-            </div>
-          </div>
-
-          {estadisticas ? (
-            <div className="grid grid-cols-2 gap-4">
-              {/* Peso actual */}
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
-                <div className="flex items-center justify-between mb-2">
-                  <Scale className="w-5 h-5 text-blue-600" />
-                  <Badge className="bg-blue-100 text-blue-700 text-xs">Actual</Badge>
-                </div>
-                <div className="text-2xl font-bold text-blue-900 mb-1">{estadisticas.pesoActual}kg</div>
-                <div className="text-xs text-blue-600">Peso corporal</div>
+        {/* Estadísticas con diseño 2025 */}
+        <div className="relative bg-gradient-to-br from-white to-gray-50 rounded-3xl p-6 mb-6 shadow-xl border border-gray-200/50 overflow-hidden">
+          {/* Efectos sutiles */}
+          <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-orange-500/5 to-transparent rounded-full blur-2xl"></div>
+          <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-pink-500/5 to-transparent rounded-full blur-2xl"></div>
+          
+          <div className="relative z-10">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-lg">
+                <BarChart3 className="w-6 h-6 text-white" />
               </div>
+              <div>
+                <h2 className="font-black text-gray-900 text-xl tracking-tight">ESTADÍSTICAS</h2>
+                <div className="w-20 h-0.5 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full"></div>
+              </div>
+            </div>
 
-              {/* Cambio total */}
-              <div className={`rounded-xl p-4 border ${
-                estadisticas.cambioTotal > 0 
-                  ? 'bg-gradient-to-br from-orange-50 to-red-100 border-orange-200' 
-                  : estadisticas.cambioTotal < 0 
-                    ? 'bg-gradient-to-br from-green-50 to-emerald-100 border-green-200' 
-                    : 'bg-gradient-to-br from-gray-50 to-gray-100 border-gray-200'
-              }`}>
-                <div className="flex items-center justify-between mb-2">
-                  {estadisticas.cambioTotal > 0 && <TrendingUp className="w-5 h-5 text-orange-600" />}
-                  {estadisticas.cambioTotal < 0 && <TrendingDown className="w-5 h-5 text-green-600" />}
-                  {estadisticas.cambioTotal === 0 && <Target className="w-5 h-5 text-gray-600" />}
-                  <Badge className={`text-xs ${
+            {estadisticas ? (
+              <div className="grid grid-cols-2 gap-4">
+                {/* Peso actual - Diseño moderno */}
+                <div className="relative bg-gradient-to-br from-slate-900 to-gray-900 rounded-2xl p-5 border border-gray-800 shadow-xl overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-cyan-500/10"></div>
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="w-8 h-8 bg-blue-500/20 rounded-xl flex items-center justify-center">
+                        <Scale className="w-4 h-4 text-blue-400" />
+                      </div>
+                      <span className="text-[9px] font-bold px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded-md tracking-wider uppercase">
+                        ACTUAL
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-white mb-1">{estadisticas.pesoActual}<span className="text-sm text-gray-400 ml-1">KG</span></div>
+                    <div className="text-xs text-blue-400 font-medium tracking-wide">PESO CORPORAL</div>
+                  </div>
+                </div>
+
+                {/* Cambio total - Diseño adaptativo */}
+                <div className={`relative rounded-2xl p-5 border shadow-xl overflow-hidden ${
+                  estadisticas.cambioTotal > 0 
+                    ? 'bg-gradient-to-br from-red-900 to-orange-900 border-red-800' 
+                    : estadisticas.cambioTotal < 0 
+                      ? 'bg-gradient-to-br from-green-900 to-emerald-900 border-green-800' 
+                      : 'bg-gradient-to-br from-gray-900 to-slate-900 border-gray-800'
+                }`}>
+                  <div className={`absolute inset-0 ${
                     estadisticas.cambioTotal > 0 
-                      ? 'bg-orange-100 text-orange-700' 
+                      ? 'bg-gradient-to-r from-red-500/10 to-orange-500/10' 
                       : estadisticas.cambioTotal < 0 
-                        ? 'bg-green-100 text-green-700' 
-                        : 'bg-gray-100 text-gray-700'
-                  }`}>
-                    {estadisticas.cambioTotal > 0 ? 'Aumento' : estadisticas.cambioTotal < 0 ? 'Pérdida' : 'Estable'}
-                  </Badge>
+                        ? 'bg-gradient-to-r from-green-500/10 to-emerald-500/10' 
+                        : 'bg-gradient-to-r from-gray-500/10 to-slate-500/10'
+                  }`}></div>
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                        estadisticas.cambioTotal > 0 
+                          ? 'bg-red-500/20' 
+                          : estadisticas.cambioTotal < 0 
+                            ? 'bg-green-500/20' 
+                            : 'bg-gray-500/20'
+                      }`}>
+                        {estadisticas.cambioTotal > 0 && <TrendingUp className="w-4 h-4 text-red-400" />}
+                        {estadisticas.cambioTotal < 0 && <TrendingDown className="w-4 h-4 text-green-400" />}
+                        {estadisticas.cambioTotal === 0 && <Target className="w-4 h-4 text-gray-400" />}
+                      </div>
+                      <span className={`text-[9px] font-bold px-2 py-0.5 rounded-md tracking-wider uppercase ${
+                        estadisticas.cambioTotal > 0 
+                          ? 'bg-red-500/20 text-red-300' 
+                          : estadisticas.cambioTotal < 0 
+                            ? 'bg-green-500/20 text-green-300' 
+                            : 'bg-gray-500/20 text-gray-300'
+                      }`}>
+                        {estadisticas.cambioTotal > 0 ? 'GANANCIA' : estadisticas.cambioTotal < 0 ? 'PÉRDIDA' : 'ESTABLE'}
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-white mb-1">
+                      {estadisticas.cambioTotal > 0 ? '+' : ''}{estadisticas.cambioTotal.toFixed(1)}<span className="text-sm text-gray-400 ml-1">KG</span>
+                    </div>
+                    <div className={`text-xs font-medium tracking-wide ${
+                      estadisticas.cambioTotal > 0 
+                        ? 'text-red-400' 
+                        : estadisticas.cambioTotal < 0 
+                          ? 'text-green-400' 
+                          : 'text-gray-400'
+                    }`}>
+                      CAMBIO TOTAL
+                    </div>
+                  </div>
                 </div>
-                <div className={`text-2xl font-bold mb-1 ${
-                  estadisticas.cambioTotal > 0 
-                    ? 'text-orange-900' 
-                    : estadisticas.cambioTotal < 0 
-                      ? 'text-green-900' 
-                      : 'text-gray-900'
-                }`}>
-                  {estadisticas.cambioTotal > 0 ? '+' : ''}{estadisticas.cambioTotal.toFixed(1)}kg
-                </div>
-                <div className={`text-xs ${
-                  estadisticas.cambioTotal > 0 
-                    ? 'text-orange-600' 
-                    : estadisticas.cambioTotal < 0 
-                      ? 'text-green-600' 
-                      : 'text-gray-600'
-                }`}>
-                  Cambio total
-                </div>
-              </div>
 
-              {/* Registros totales */}
-              <div className="bg-gradient-to-br from-purple-50 to-indigo-100 rounded-xl p-4 border border-purple-200">
-                <div className="flex items-center justify-between mb-2">
-                  <Activity className="w-5 h-5 text-purple-600" />
-                  <Badge className="bg-purple-100 text-purple-700 text-xs">Total</Badge>
+                {/* Registros totales */}
+                <div className="relative bg-gradient-to-br from-purple-900 to-indigo-900 rounded-2xl p-5 border border-purple-800 shadow-xl overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 to-indigo-500/10"></div>
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="w-8 h-8 bg-purple-500/20 rounded-xl flex items-center justify-center">
+                        <Activity className="w-4 h-4 text-purple-400" />
+                      </div>
+                      <span className="text-[9px] font-bold px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded-md tracking-wider uppercase">
+                        TOTAL
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-white mb-1">{estadisticas.totalRegistros}</div>
+                    <div className="text-xs text-purple-400 font-medium tracking-wide">REGISTROS</div>
+                  </div>
                 </div>
-                <div className="text-2xl font-bold text-purple-900 mb-1">{estadisticas.totalRegistros}</div>
-                <div className="text-xs text-purple-600">Registros</div>
-              </div>
 
-              {/* Días de seguimiento */}
-              <div className="bg-gradient-to-br from-amber-50 to-orange-100 rounded-xl p-4 border border-amber-200">
-                <div className="flex items-center justify-between mb-2">
-                  <Clock className="w-5 h-5 text-amber-600" />
-                  <Badge className="bg-amber-100 text-amber-700 text-xs">Período</Badge>
+                {/* Días de seguimiento */}
+                <div className="relative bg-gradient-to-br from-amber-900 to-orange-900 rounded-2xl p-5 border border-amber-800 shadow-xl overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-r from-amber-500/10 to-orange-500/10"></div>
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="w-8 h-8 bg-amber-500/20 rounded-xl flex items-center justify-center">
+                        <Clock className="w-4 h-4 text-amber-400" />
+                      </div>
+                      <span className="text-[9px] font-bold px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded-md tracking-wider uppercase">
+                        PERÍODO
+                      </span>
+                    </div>
+                    <div className="text-2xl font-black text-white mb-1">{estadisticas.diasSeguimiento}</div>
+                    <div className="text-xs text-amber-400 font-medium tracking-wide">DÍAS ACTIVOS</div>
+                  </div>
                 </div>
-                <div className="text-2xl font-bold text-amber-900 mb-1">{estadisticas.diasSeguimiento}</div>
-                <div className="text-xs text-amber-600">Días de seguimiento</div>
               </div>
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <BarChart3 className="w-8 h-8 text-gray-400" />
+            ) : (
+              <div className="text-center py-12">
+                <div className="w-20 h-20 bg-gradient-to-r from-orange-500 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-6 shadow-lg">
+                  <BarChart3 className="w-10 h-10 text-white" />
+                </div>
+                <h3 className="text-xl font-bold text-gray-900 mb-2">Inicia tu progreso</h3>
+                <p className="text-gray-500 mb-6">Registra tu primera medición</p>
+                <Button 
+                  onClick={() => setDialogOpen(true)}
+                  className="bg-gradient-to-r from-orange-500 to-pink-500 hover:from-orange-600 hover:to-pink-600 text-white shadow-lg shadow-orange-500/25 transform hover:scale-105 transition-all duration-300"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  CREAR REGISTRO
+                </Button>
               </div>
-              <p className="text-gray-500 mb-4">Sin registros de progreso</p>
-              <Button 
-                onClick={() => setDialogOpen(true)}
-                className="bg-gradient-to-r from-purple-600 to-indigo-600"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Crear primer registro
-              </Button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Banner de restricción temporal de 15 días */}
@@ -1202,7 +1264,7 @@ export default function Progress() {
                                   if (isIncomplete) {
                                     return (
                                       <div className="mb-1">
-                                        <span className="inline-block bg-yellow-400/90 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full tracking-wider">
+                                        <span className="inline-block bg-amber-400 text-amber-900 text-[9px] font-bold px-1.5 py-0.5 rounded-md tracking-wider uppercase">
                                           INCOMPLETO
                                         </span>
                                       </div>
@@ -1210,7 +1272,7 @@ export default function Progress() {
                                   }
                                   return (
                                     <div className="mb-1">
-                                      <span className="inline-block bg-green-400/90 text-green-900 text-xs font-bold px-2 py-0.5 rounded-full tracking-wider">
+                                      <span className="inline-block bg-emerald-400 text-emerald-900 text-[9px] font-bold px-1.5 py-0.5 rounded-md tracking-wider uppercase">
                                         COMPLETO
                                       </span>
                                     </div>
