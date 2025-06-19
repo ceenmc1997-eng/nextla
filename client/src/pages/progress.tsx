@@ -847,122 +847,228 @@ export default function Progress() {
 
       <main className="px-6 py-8 -mt-6">
 
-        {/* Tarjeta de estadísticas principal mejorada */}
-        <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 p-8 mb-8 transform hover:scale-[1.02] transition-all duration-300 hover:shadow-3xl">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-700 rounded-2xl flex items-center justify-center shadow-xl transform hover:rotate-12 transition-all duration-300">
-              <BarChart3 className="w-8 h-8 text-white" />
-            </div>
-            <div>
-              <h2 className="font-bold text-gray-900 text-2xl mb-1">Resumen de Progreso</h2>
-              <p className="text-gray-500 text-base">Tu evolución hasta ahora</p>
-            </div>
+        {/* Tarjeta de estadísticas principal profesional mejorada */}
+        <div className="relative bg-white rounded-3xl shadow-2xl border border-gray-100 p-8 mb-8 overflow-hidden group">
+          {/* Efectos de fondo avanzados */}
+          <div className="absolute inset-0 opacity-5">
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-blue-400 to-purple-600 rounded-full blur-3xl transform rotate-45 animate-pulse"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-purple-400 to-indigo-600 rounded-full blur-2xl animate-pulse delay-1000"></div>
           </div>
-
-          {estadisticas ? (
-            <div className="grid grid-cols-2 gap-6">
-              {/* Peso actual mejorado */}
-              <div className="bg-gradient-to-br from-blue-50 via-blue-100 to-blue-200 rounded-2xl p-6 border-2 border-blue-200 transform hover:scale-105 transition-all duration-300 hover:shadow-xl">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
-                    <Scale className="w-6 h-6 text-white" />
-                  </div>
-                  <Badge className="bg-blue-200 text-blue-800 text-sm font-bold border border-blue-300">Actual</Badge>
+          
+          {/* Líneas decorativas animadas */}
+          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-500 opacity-20"></div>
+          <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-blue-500 opacity-20"></div>
+          
+          <div className="relative z-10">
+            <div className="flex items-center gap-4 mb-8">
+              <div className="relative">
+                <div className="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-700 rounded-2xl flex items-center justify-center shadow-xl transform group-hover:rotate-6 transition-all duration-500">
+                  <BarChart3 className="w-8 h-8 text-white" />
                 </div>
-                <div className="text-3xl font-bold text-blue-900 mb-2">{estadisticas.pesoActual}kg</div>
-                <div className="text-sm text-blue-700 font-medium">Peso corporal</div>
-              </div>
-
-              {/* Cambio total mejorado */}
-              <div className={`rounded-2xl p-6 border-2 transform hover:scale-105 transition-all duration-300 hover:shadow-xl ${
-                estadisticas.cambioTotal > 0 
-                  ? 'bg-gradient-to-br from-orange-50 via-orange-100 to-red-200 border-orange-300' 
-                  : estadisticas.cambioTotal < 0 
-                    ? 'bg-gradient-to-br from-green-50 via-green-100 to-emerald-200 border-green-300' 
-                    : 'bg-gradient-to-br from-gray-50 via-gray-100 to-gray-200 border-gray-300'
-              }`}>
-                <div className="flex items-center justify-between mb-4">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${
-                    estadisticas.cambioTotal > 0 
-                      ? 'bg-gradient-to-br from-orange-500 to-red-600' 
-                      : estadisticas.cambioTotal < 0 
-                        ? 'bg-gradient-to-br from-green-500 to-emerald-600' 
-                        : 'bg-gradient-to-br from-gray-500 to-gray-600'
-                  }`}>
-                    {estadisticas.cambioTotal > 0 && <TrendingUp className="w-6 h-6 text-white" />}
-                    {estadisticas.cambioTotal < 0 && <TrendingDown className="w-6 h-6 text-white" />}
-                    {estadisticas.cambioTotal === 0 && <Target className="w-6 h-6 text-white" />}
-                  </div>
-                  <Badge className={`text-sm font-bold border ${
-                    estadisticas.cambioTotal > 0 
-                      ? 'bg-orange-200 text-orange-800 border-orange-300' 
-                      : estadisticas.cambioTotal < 0 
-                        ? 'bg-green-200 text-green-800 border-green-300' 
-                        : 'bg-gray-200 text-gray-800 border-gray-300'
-                  }`}>
-                    {estadisticas.cambioTotal > 0 ? 'Aumento' : estadisticas.cambioTotal < 0 ? 'Pérdida' : 'Estable'}
-                  </Badge>
-                </div>
-                <div className={`text-3xl font-bold mb-2 ${
-                  estadisticas.cambioTotal > 0 
-                    ? 'text-orange-900' 
-                    : estadisticas.cambioTotal < 0 
-                      ? 'text-green-900' 
-                      : 'text-gray-900'
-                }`}>
-                  {estadisticas.cambioTotal > 0 ? '+' : ''}{estadisticas.cambioTotal.toFixed(1)}kg
-                </div>
-                <div className={`text-sm font-medium ${
-                  estadisticas.cambioTotal > 0 
-                    ? 'text-orange-700' 
-                    : estadisticas.cambioTotal < 0 
-                      ? 'text-green-700' 
-                      : 'text-gray-700'
-                }`}>
-                  Cambio total
+                <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center animate-bounce">
+                  <Zap className="w-3 h-3 text-white" />
                 </div>
               </div>
-
-              {/* Registros totales mejorado */}
-              <div className="bg-gradient-to-br from-purple-50 via-purple-100 to-indigo-200 rounded-2xl p-6 border-2 border-purple-300 transform hover:scale-105 transition-all duration-300 hover:shadow-xl">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
-                    <Activity className="w-6 h-6 text-white" />
-                  </div>
-                  <Badge className="bg-purple-200 text-purple-800 text-sm font-bold border border-purple-300">Total</Badge>
-                </div>
-                <div className="text-3xl font-bold text-purple-900 mb-2">{estadisticas.totalRegistros}</div>
-                <div className="text-sm text-purple-700 font-medium">Registros</div>
+              <div className="flex-1">
+                <h2 className="font-bold text-gray-900 text-2xl mb-1 bg-gradient-to-r from-gray-900 to-blue-800 bg-clip-text text-transparent">
+                  Resumen de Progreso
+                </h2>
+                <p className="text-gray-500 text-base">Tu evolución hasta ahora con análisis inteligente</p>
               </div>
-
-              {/* Días de seguimiento mejorado */}
-              <div className="bg-gradient-to-br from-amber-50 via-amber-100 to-orange-200 rounded-2xl p-6 border-2 border-amber-300 transform hover:scale-105 transition-all duration-300 hover:shadow-xl">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-                    <Clock className="w-6 h-6 text-white" />
-                  </div>
-                  <Badge className="bg-amber-200 text-amber-800 text-sm font-bold border border-amber-300">Período</Badge>
-                </div>
-                <div className="text-3xl font-bold text-amber-900 mb-2">{estadisticas.diasSeguimiento}</div>
-                <div className="text-sm text-amber-700 font-medium">Días de seguimiento</div>
+              {/* Indicador de tiempo real */}
+              <div className="flex items-center gap-2 bg-green-50 px-3 py-2 rounded-full border border-green-200">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span className="text-xs font-bold text-green-700">ACTUALIZADO</span>
               </div>
             </div>
-          ) : (
-            <div className="text-center py-12">
-              <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl">
-                <BarChart3 className="w-12 h-12 text-gray-400" />
+
+            {estadisticas ? (
+              <div className="grid grid-cols-2 gap-6">
+                {/* Peso actual con efecto glassmorphism */}
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-blue-600 rounded-2xl opacity-20 group-hover:opacity-30 transition-opacity duration-300 blur-sm"></div>
+                  <div className="relative bg-gradient-to-br from-blue-50/80 via-blue-100/80 to-blue-200/80 backdrop-blur-sm rounded-2xl p-6 border border-blue-200/50 transform hover:scale-105 transition-all duration-300 hover:shadow-2xl">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="relative">
+                        <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg">
+                          <Scale className="w-6 h-6 text-white" />
+                        </div>
+                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-blue-400 rounded-full animate-ping opacity-75"></div>
+                      </div>
+                      <Badge className="bg-blue-200/80 text-blue-800 text-sm font-bold border border-blue-300/50 backdrop-blur-sm">Actual</Badge>
+                    </div>
+                    <div className="text-3xl font-bold text-blue-900 mb-2 filter drop-shadow-sm">{estadisticas.pesoActual}kg</div>
+                    <div className="text-sm text-blue-700 font-medium">Peso corporal</div>
+                    <div className="absolute top-3 right-3 text-blue-300/30 text-4xl font-bold">📊</div>
+                  </div>
+                </div>
+
+                {/* Cambio total con efectos dinámicos */}
+                <div className="relative group">
+                  <div className={`absolute inset-0 rounded-2xl opacity-20 group-hover:opacity-30 transition-opacity duration-300 blur-sm ${
+                    estadisticas.cambioTotal > 0 
+                      ? 'bg-gradient-to-br from-orange-400 to-red-600' 
+                      : estadisticas.cambioTotal < 0 
+                        ? 'bg-gradient-to-br from-green-400 to-emerald-600' 
+                        : 'bg-gradient-to-br from-gray-400 to-gray-600'
+                  }`}></div>
+                  <div className={`relative backdrop-blur-sm rounded-2xl p-6 border transform hover:scale-105 transition-all duration-300 hover:shadow-2xl ${
+                    estadisticas.cambioTotal > 0 
+                      ? 'bg-gradient-to-br from-orange-50/80 via-orange-100/80 to-red-200/80 border-orange-200/50' 
+                      : estadisticas.cambioTotal < 0 
+                        ? 'bg-gradient-to-br from-green-50/80 via-green-100/80 to-emerald-200/80 border-green-200/50' 
+                        : 'bg-gradient-to-br from-gray-50/80 via-gray-100/80 to-gray-200/80 border-gray-200/50'
+                  }`}>
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="relative">
+                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${
+                          estadisticas.cambioTotal > 0 
+                            ? 'bg-gradient-to-br from-orange-500 to-red-600' 
+                            : estadisticas.cambioTotal < 0 
+                              ? 'bg-gradient-to-br from-green-500 to-emerald-600' 
+                              : 'bg-gradient-to-br from-gray-500 to-gray-600'
+                        }`}>
+                          {estadisticas.cambioTotal > 0 && <TrendingUp className="w-6 h-6 text-white" />}
+                          {estadisticas.cambioTotal < 0 && <TrendingDown className="w-6 h-6 text-white" />}
+                          {estadisticas.cambioTotal === 0 && <Target className="w-6 h-6 text-white" />}
+                        </div>
+                        {estadisticas.cambioTotal !== 0 && (
+                          <div className={`absolute -top-1 -right-1 w-4 h-4 rounded-full animate-ping opacity-75 ${
+                            estadisticas.cambioTotal > 0 ? 'bg-orange-400' : 'bg-green-400'
+                          }`}></div>
+                        )}
+                      </div>
+                      <Badge className={`text-sm font-bold border backdrop-blur-sm ${
+                        estadisticas.cambioTotal > 0 
+                          ? 'bg-orange-200/80 text-orange-800 border-orange-300/50' 
+                          : estadisticas.cambioTotal < 0 
+                            ? 'bg-green-200/80 text-green-800 border-green-300/50' 
+                            : 'bg-gray-200/80 text-gray-800 border-gray-300/50'
+                      }`}>
+                        {estadisticas.cambioTotal > 0 ? 'Aumento' : estadisticas.cambioTotal < 0 ? 'Pérdida' : 'Estable'}
+                      </Badge>
+                    </div>
+                    <div className={`text-3xl font-bold mb-2 filter drop-shadow-sm ${
+                      estadisticas.cambioTotal > 0 
+                        ? 'text-orange-900' 
+                        : estadisticas.cambioTotal < 0 
+                          ? 'text-green-900' 
+                          : 'text-gray-900'
+                    }`}>
+                      {estadisticas.cambioTotal > 0 ? '+' : ''}{estadisticas.cambioTotal.toFixed(1)}kg
+                    </div>
+                    <div className={`text-sm font-medium ${
+                      estadisticas.cambioTotal > 0 
+                        ? 'text-orange-700' 
+                        : estadisticas.cambioTotal < 0 
+                          ? 'text-green-700' 
+                          : 'text-gray-700'
+                    }`}>
+                      Cambio total
+                    </div>
+                    <div className={`absolute top-3 right-3 text-4xl font-bold opacity-30 ${
+                      estadisticas.cambioTotal > 0 
+                        ? 'text-orange-300' 
+                        : estadisticas.cambioTotal < 0 
+                          ? 'text-green-300' 
+                          : 'text-gray-300'
+                    }`}>
+                      {estadisticas.cambioTotal > 0 ? '📈' : estadisticas.cambioTotal < 0 ? '📉' : '🎯'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Registros totales con animación */}
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-gradient-to-br from-purple-400 to-indigo-600 rounded-2xl opacity-20 group-hover:opacity-30 transition-opacity duration-300 blur-sm"></div>
+                  <div className="relative bg-gradient-to-br from-purple-50/80 via-purple-100/80 to-indigo-200/80 backdrop-blur-sm rounded-2xl p-6 border border-purple-200/50 transform hover:scale-105 transition-all duration-300 hover:shadow-2xl">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="relative">
+                        <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg">
+                          <Activity className="w-6 h-6 text-white" />
+                        </div>
+                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-purple-400 rounded-full animate-ping opacity-75"></div>
+                      </div>
+                      <Badge className="bg-purple-200/80 text-purple-800 text-sm font-bold border border-purple-300/50 backdrop-blur-sm">Total</Badge>
+                    </div>
+                    <div className="text-3xl font-bold text-purple-900 mb-2 filter drop-shadow-sm">{estadisticas.totalRegistros}</div>
+                    <div className="text-sm text-purple-700 font-medium">Registros completados</div>
+                    <div className="absolute top-3 right-3 text-purple-300/30 text-4xl font-bold">📝</div>
+                  </div>
+                </div>
+
+                {/* Días de seguimiento con contador animado */}
+                <div className="relative group">
+                  <div className="absolute inset-0 bg-gradient-to-br from-amber-400 to-orange-600 rounded-2xl opacity-20 group-hover:opacity-30 transition-opacity duration-300 blur-sm"></div>
+                  <div className="relative bg-gradient-to-br from-amber-50/80 via-amber-100/80 to-orange-200/80 backdrop-blur-sm rounded-2xl p-6 border border-amber-200/50 transform hover:scale-105 transition-all duration-300 hover:shadow-2xl">
+                    <div className="flex items-center justify-between mb-4">
+                      <div className="relative">
+                        <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
+                          <Clock className="w-6 h-6 text-white" />
+                        </div>
+                        <div className="absolute -top-1 -right-1 w-4 h-4 bg-amber-400 rounded-full animate-ping opacity-75"></div>
+                      </div>
+                      <Badge className="bg-amber-200/80 text-amber-800 text-sm font-bold border border-amber-300/50 backdrop-blur-sm">Período</Badge>
+                    </div>
+                    <div className="text-3xl font-bold text-amber-900 mb-2 filter drop-shadow-sm">{estadisticas.diasSeguimiento}</div>
+                    <div className="text-sm text-amber-700 font-medium">Días de seguimiento</div>
+                    <div className="absolute top-3 right-3 text-amber-300/30 text-4xl font-bold">⏱️</div>
+                  </div>
+                </div>
               </div>
-              <h3 className="text-xl font-bold text-gray-700 mb-4">Sin registros de progreso</h3>
-              <p className="text-gray-500 mb-6 text-base">Comienza tu seguimiento registrando tu primera medición</p>
-              <Button 
-                onClick={() => setDialogOpen(true)}
-                className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-2xl px-8 py-4 text-lg font-semibold shadow-xl transform hover:scale-105 transition-all duration-300"
-              >
-                <Plus className="w-6 h-6 mr-3" />
-                Crear primer registro
-              </Button>
-            </div>
-          )}
+            ) : (
+              <div className="text-center py-12 relative">
+                {/* Efectos de fondo para estado vacío */}
+                <div className="absolute inset-0 opacity-5">
+                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-48 h-48 bg-gradient-to-br from-gray-200 to-blue-200 rounded-full blur-3xl animate-pulse"></div>
+                </div>
+                
+                <div className="relative z-10">
+                  <div className="relative inline-block mb-6">
+                    <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center shadow-xl">
+                      <BarChart3 className="w-12 h-12 text-gray-400" />
+                    </div>
+                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-br from-blue-400 to-purple-500 rounded-full flex items-center justify-center animate-bounce">
+                      <Plus className="w-4 h-4 text-white" />
+                    </div>
+                  </div>
+                  
+                  <h3 className="text-xl font-bold text-gray-700 mb-4 bg-gradient-to-r from-gray-700 to-blue-600 bg-clip-text text-transparent">
+                    Inicia tu Journey Fitness
+                  </h3>
+                  <p className="text-gray-500 mb-6 text-base max-w-md mx-auto leading-relaxed">
+                    Comienza tu seguimiento registrando tu primera medición y descubre el poder del progreso constante
+                  </p>
+                  
+                  <Button 
+                    onClick={() => setDialogOpen(true)}
+                    className="relative bg-gradient-to-r from-purple-600 via-blue-600 to-indigo-600 hover:from-purple-700 hover:via-blue-700 hover:to-indigo-700 text-white rounded-2xl px-8 py-4 text-lg font-semibold shadow-xl transform hover:scale-105 transition-all duration-300 overflow-hidden group"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 transform -skew-x-12 group-hover:animate-shimmer"></div>
+                    <div className="relative flex items-center">
+                      <Plus className="w-6 h-6 mr-3" />
+                      Crear primer registro
+                    </div>
+                  </Button>
+                  
+                  <div className="flex justify-center gap-4 mt-6">
+                    <div className="flex items-center gap-2 text-sm text-gray-400">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span>Gratis</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-400">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span>Fácil</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-400">
+                      <CheckCircle2 className="w-4 h-4 text-green-500" />
+                      <span>Rápido</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Banner de restricción temporal mejorado */}
@@ -1004,26 +1110,56 @@ export default function Progress() {
           return null;
         })()}
 
-        {/* Contenido principal con tabs mejorado */}
-        <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
+        {/* Contenido principal con tabs profesional mejorado */}
+        <div className="relative bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
+          {/* Decoración superior */}
+          <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-indigo-500 opacity-60"></div>
+          
           <Tabs defaultValue="historial" className="h-full">
-            <div className="border-b border-gray-100 px-8 py-6 bg-gradient-to-r from-gray-50 to-blue-50/30">
-              <TabsList className="grid w-full grid-cols-2 bg-gray-100 p-2 rounded-2xl shadow-inner">
-                <TabsTrigger 
-                  value="historial" 
-                  className="flex items-center gap-3 data-[state=active]:bg-white data-[state=active]:shadow-lg transition-all duration-300 rounded-xl font-semibold py-3 text-base"
-                >
-                  <Calendar className="w-5 h-5" />
-                  Historial
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="grafica" 
-                  className="flex items-center gap-3 data-[state=active]:bg-white data-[state=active]:shadow-lg transition-all duration-300 rounded-xl font-semibold py-3 text-base"
-                >
-                  <BarChart3 className="w-5 h-5" />
-                  Gráfica
-                </TabsTrigger>
-              </TabsList>
+            <div className="relative border-b border-gray-100 px-8 py-6 bg-gradient-to-r from-gray-50/80 via-blue-50/40 to-purple-50/30 backdrop-blur-sm">
+              {/* Efectos de fondo para el header */}
+              <div className="absolute inset-0 opacity-10">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-bl from-blue-400 to-transparent rounded-full blur-2xl"></div>
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-purple-400 to-transparent rounded-full blur-xl"></div>
+              </div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center justify-between mb-6">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-900 mb-1 bg-gradient-to-r from-gray-900 to-blue-800 bg-clip-text text-transparent">
+                      Análisis Detallado
+                    </h3>
+                    <p className="text-gray-500 text-sm">Explora tu progreso desde diferentes perspectivas</p>
+                  </div>
+                  
+                  {/* Indicadores de estado */}
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 bg-blue-50 px-3 py-2 rounded-full border border-blue-200">
+                      <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+                      <span className="text-xs font-bold text-blue-700">DATOS SINCRONIZADOS</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <TabsList className="grid w-full grid-cols-2 bg-white/60 backdrop-blur-sm p-2 rounded-2xl shadow-lg border border-gray-200/50">
+                  <TabsTrigger 
+                    value="historial" 
+                    className="relative flex items-center gap-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-purple-600 data-[state=active]:text-white data-[state=active]:shadow-xl transition-all duration-300 rounded-xl font-semibold py-4 text-base overflow-hidden group"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-500/0 via-blue-500/10 to-blue-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <Calendar className="w-5 h-5 relative z-10" />
+                    <span className="relative z-10">Historial</span>
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="grafica" 
+                    className="relative flex items-center gap-3 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-indigo-600 data-[state=active]:text-white data-[state=active]:shadow-xl transition-all duration-300 rounded-xl font-semibold py-4 text-base overflow-hidden group"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-purple-500/10 to-purple-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <BarChart3 className="w-5 h-5 relative z-10" />
+                    <span className="relative z-10">Gráfica</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
             </div>
 
           {/* Gráfica de evolución mejorada */}
