@@ -8,23 +8,19 @@ async function throwIfResNotOk(res: Response) {
 }
 
 export async function apiRequest(
-  method: string,
   url: string,
-  data?: any
+  options?: RequestInit
 ): Promise<Response> {
   const config: RequestInit = {
-    method,
+    method: "GET",
     headers: {
       "Content-Type": "application/json",
     },
     credentials: "include",
+    ...options,
   };
 
-  if (data) {
-    config.body = JSON.stringify(data);
-  }
-
-  console.log(`Making ${method} request to ${url}`);
+  console.log(`Making ${config.method} request to ${url}`);
 
   try {
     const response = await fetch(url, config);
