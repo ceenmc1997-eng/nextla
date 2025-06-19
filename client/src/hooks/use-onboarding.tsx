@@ -1,61 +1,106 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
-interface OnboardingContextType {
-  hasSeenOnboarding: boolean;
-  markOnboardingComplete: () => void;
-  resetOnboarding: () => void;
+interface OnboardingState {
+  shouldShowOnboarding: boolean;
   isInGracePeriod: boolean;
+  graceTimeLeft: number;
 }
 
-const OnboardingContext = createContext<OnboardingContextType | undefined>(undefined);
-
-export function OnboardingProvider({ children }: { children: ReactNode }) {
-  const [hasSeenOnboarding, setHasSeenOnboarding] = useState(false);
-  const [isInGracePeriod, setIsInGracePeriod] = useState(false);
-
-  const markOnboardingComplete = () => {
-    setHasSeenOnboarding(true);
-    setIsInGracePeriod(true);
-    
-    // Iniciar el período de gracia de 25 segundos
-    setTimeout(() => {
-      setIsInGracePeriod(false);
-      // Solo resetear si no hay usuario autenticado
-      const checkAuth = async () => {
-        try {
-          const response = await fetch('/api/user');
-          if (!response.ok) {
-            setHasSeenOnboarding(false);
-          }
-        } catch (error) {
-          setHasSeenOnboarding(false);
-        }
-      };
-      checkAuth();
-    }, 25000); // 25 segundos
-  };
-
-  const resetOnboarding = () => {
-    setHasSeenOnboarding(false);
-    setIsInGracePeriod(false);
-  };
-
-  return (
-    <OnboardingContext.Provider value={{
-      hasSeenOnboarding,
-      markOnboardingComplete,
-      resetOnboarding,
-      isInGracePeriod
-    }}>
-      {children}
-    </OnboardingContext.Provider>
-  );
+interface OnboardingResponse {
+  shouldShowOnboarding: boolean;
+  isInGracePeriod: boolean;
+  graceEndTime?: string;
+  hasCompleted: boolean;
 }
 
 export function useOnboarding() {
-  const context = useContext(OnboardingContext);
-  if (context === undefined) {
-    throw new Error('useOnboarding must be used within an OnboardingProvider');
+  const [graceTimeLeft, setGraceTimeLeft] = useState(0);
+  const queryClient = useQueryClient();
+
+  // Consultar estado del onboarding
+  const { data: onboardingData, isLoading } = useQuery<OnboardingResponse>({
+    queryKey: ['/api/onboarding/check'],
+    refetchInterval: 1000, // Verificar cada segundo
+  });
+
+  // Iniciar período de gracia
+  const startGraceMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/onboarding/start-grace', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/onboarding/check'] });
+    }
+  });
+
+  // Completar onboarding
+  const completeMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch('/api/onboarding/complete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/onboarding/check'] });
+    }
+  });
+
+  // Calcular tiempo restante del período de gracia
+  useEffect(() => {
+    if (onboardingData?.isInGracePeriod && onboardingData.graceEndTime) {
+      const graceEnd = new Date(onboardingData.graceEndTime).getTime();
+      const now = Date.now();
+      const timeLeft = Math.max(0, Math.floor((graceEnd - now) / 1000));
+      setGraceTimeLeft(timeLeft);
+
+      if (timeLeft > 0) {
+        const timer = setInterval(() => {
+          const newTimeLeft = Math.max(0, Math.floor((graceEnd - Date.now()) / 1000));
+          setGraceTimeLeft(newTimeLeft);
+          
+          if (newTimeLeft === 0) {
+            clearInterval(timer);
+            queryClient.invalidateQueries({ queryKey: ['/api/onboarding/check'] });
+          }
+        }, 1000);
+
+        return () => clearInterval(timer);
+      }
+    }
+  }, [onboardingData, queryClient]);
+
+  const markOnboardingComplete = () => {
+    startGraceMutation.mutate();
+  };
+
+  const resetOnboarding = () => {
+    queryClient.invalidateQueries({ queryKey: ['/api/onboarding/check'] });
+  };
+
+  if (isLoading) {
+    return {
+      hasSeenOnboarding: false,
+      shouldShowOnboarding: false,
+      isInGracePeriod: false,
+      graceTimeLeft: 0,
+      markOnboardingComplete,
+      resetOnboarding
+    };
   }
-  return context;
+
+  return {
+    hasSeenOnboarding: !onboardingData?.shouldShowOnboarding,
+    shouldShowOnboarding: onboardingData?.shouldShowOnboarding ?? true,
+    isInGracePeriod: onboardingData?.isInGracePeriod ?? false,
+    graceTimeLeft,
+    markOnboardingComplete,
+    resetOnboarding
+  };
 }

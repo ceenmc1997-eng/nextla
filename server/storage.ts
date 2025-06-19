@@ -2,14 +2,16 @@ import {
   users, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, calendarioEventos, notificaciones, sesionesUsuario,
   ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado, rutinaEjercicios,
+  onboardingHistory,
   type User, type InsertUser,
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
   type Mensaje, type InsertMensaje, type DietaCompletada, type CalendarioEvento,
-  type Notificacion, type InsertNotificacion, type SesionUsuario
+  type Notificacion, type InsertNotificacion, type SesionUsuario,
+  type OnboardingHistory, type InsertOnboardingHistory
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
-import { and, eq, desc, or } from "drizzle-orm";
+import { and, eq, desc, or, gte } from "drizzle-orm";
 import { db } from "./db";
 
 const MemoryStore = createMemoryStore(session);
@@ -116,6 +118,11 @@ export interface IStorage {
   activarDietaAsignada(asignacionId: number): Promise<any>;
   desactivarTodasDietasAsignadas(usuarioId: number, dietaId: number): Promise<any>;
   desactivarTodasRutinasAsignadas(usuarioId: number, rutinaId: number): Promise<any>;
+
+  // Historial de onboarding por IP
+  checkOnboardingHistory(ipAddress: string): Promise<OnboardingHistory | null>;
+  createOnboardingAccess(ipAddress: string, graceEndTime: Date): Promise<OnboardingHistory>;
+  updateOnboardingCompletion(ipAddress: string, hasCompleted: boolean): Promise<void>;
 
   actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta>;
   getDietasAsignaciones(): Promise<any[]>;
@@ -2780,6 +2787,38 @@ export class DatabaseStorage implements IStorage {
   async createNotificacion(notificacion: InsertNotificacion): Promise<Notificacion> { return {} as Notificacion; }
   async marcarNotificacionLeida(notificacionId: number): Promise<void> {}
   async deleteNotificacion(notificacionId: number): Promise<void> {}
+
+  // Historial de onboarding por IP
+  async checkOnboardingHistory(ipAddress: string): Promise<OnboardingHistory | null> {
+    const result = await db
+      .select()
+      .from(onboardingHistory)
+      .where(eq(onboardingHistory.ipAddress, ipAddress))
+      .orderBy(desc(onboardingHistory.accessTime))
+      .limit(1);
+    
+    return result[0] || null;
+  }
+
+  async createOnboardingAccess(ipAddress: string, graceEndTime: Date): Promise<OnboardingHistory> {
+    const [result] = await db
+      .insert(onboardingHistory)
+      .values({
+        ipAddress,
+        graceEndTime,
+        hasCompleted: false
+      })
+      .returning();
+    
+    return result;
+  }
+
+  async updateOnboardingCompletion(ipAddress: string, hasCompleted: boolean): Promise<void> {
+    await db
+      .update(onboardingHistory)
+      .set({ hasCompleted })
+      .where(eq(onboardingHistory.ipAddress, ipAddress));
+  }
 }
 
 // Create mixed storage - database for diets, memory for other features

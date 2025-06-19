@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/use-auth";
-import { OnboardingProvider } from "@/hooks/use-onboarding";
+
 import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
@@ -31,19 +31,12 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 
 function Router() {
-  const { hasSeenOnboarding, resetOnboarding, isInGracePeriod } = useOnboarding();
+  const { shouldShowOnboarding, isInGracePeriod } = useOnboarding();
   const [location] = useLocation();
   const { user } = useAuth();
 
-  // Reiniciar el onboarding cuando el usuario se desloguee
-  useEffect(() => {
-    if (!user) {
-      resetOnboarding();
-    }
-  }, [user, resetOnboarding]);
-
-  // Si no ha visto el onboarding O (no está autenticado Y no está en período de gracia) y no está en la página de onboarding, forzar onboarding
-  if ((!hasSeenOnboarding || (!user && !isInGracePeriod)) && location !== "/onboarding") {
+  // Si debe mostrar onboarding y no está en la página de onboarding, forzar onboarding
+  if (shouldShowOnboarding && location !== "/onboarding") {
     return <OnboardingPage />;
   }
 
@@ -143,16 +136,14 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <OnboardingProvider>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <ErrorBoundary>
-              <Router />
-            </ErrorBoundary>
-          </TooltipProvider>
-        </AuthProvider>
-      </OnboardingProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <ErrorBoundary>
+            <Router />
+          </ErrorBoundary>
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
