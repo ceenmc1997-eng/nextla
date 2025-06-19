@@ -11,7 +11,7 @@ export default function RoleRedirect() {
     if (loading) return;
 
     if (!user) {
-      setLocation("/auth");
+      setLocation("/onboarding");
       return;
     }
 
