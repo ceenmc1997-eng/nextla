@@ -621,21 +621,24 @@ export function DayDetailModal({
             </div>
           </div>
 
+          {/* Enhanced Rest Day Content */}
           <div className="bg-gray-50 px-4 py-8">
-            <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 text-center">
-              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Dumbbell className="w-10 h-10 text-gray-400" />
+            <div className="bg-white rounded-3xl p-8 shadow-lg border border-gray-100 text-center">
+              <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <Dumbbell className="w-12 h-12 text-gray-400" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Día de descanso</h3>
-              <p className="text-gray-600 text-sm mb-4">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Día de descanso</h3>
+              <p className="text-gray-600 text-base mb-6 leading-relaxed">
                 No tienes entrenamiento programado para este día
               </p>
-              <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-2xl p-4 border border-blue-100">
-                <div className="flex items-center justify-center gap-2 mb-2">
-                  <Heart className="w-4 h-4 text-blue-600" />
-                  <span className="text-sm font-medium text-blue-900">Recuperación activa</span>
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 border border-blue-200 rounded-2xl p-5 shadow-sm">
+                <div className="flex items-center justify-center gap-3 mb-3">
+                  <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                    <Heart className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="text-base font-bold text-blue-900">Recuperación activa</span>
                 </div>
-                <p className="text-sm text-blue-700">
+                <p className="text-sm text-blue-800 leading-relaxed">
                   Aprovecha para descansar y permitir que tus músculos se recuperen
                 </p>
               </div>
