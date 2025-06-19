@@ -1566,8 +1566,11 @@ function ProfessionalAssignmentModal({
         )}
       </div>
 
-      {/* Contenido principal sin scroll anidado */}
-      <div className="flex-1 relative">
+      {/* Contenido principal con scroll móvil */}
+      <div className="flex-1 relative overflow-y-auto" style={{
+        WebkitOverflowScrolling: 'touch',
+        overscrollBehavior: 'contain'
+      }}>
         <div>
           <div className="p-2">
             {activeTab === 'assign' ? (
@@ -4488,8 +4491,11 @@ export default function TrainerNutrition() {
                     </div>
                   </div>
 
-                  {/* Lista de dietas con scroll natural */}
-                  <div className="space-y-3">
+                  {/* Lista de dietas con scroll móvil */}
+                  <div className="space-y-3 max-h-[calc(100vh-400px)] overflow-y-auto pb-6" style={{
+                    WebkitOverflowScrolling: 'touch',
+                    overscrollBehavior: 'contain'
+                  }}>
                     {dietas.map((dieta: any) => {
                       const comidas = Array.isArray(dieta.comidas) ? dieta.comidas                      : 
                                      typeof dieta.comidas === 'string' ? JSON.parse(dieta.comidas || '[]') : [];
@@ -4991,9 +4997,12 @@ export default function TrainerNutrition() {
                 </div>
               </div>
 
-              {/* Contenido con diseño móvil moderno sin scroll anidado */}
-              <div className="flex-1 bg-white relative">
-                <div className="p-4 pb-24">
+              {/* Contenido con scroll móvil optimizado */}
+              <div className="flex-1 bg-white relative overflow-y-auto" style={{
+                WebkitOverflowScrolling: 'touch',
+                overscrollBehavior: 'contain'
+              }}>
+                <div className="p-4 pb-32">
                   <Form {...dietForm}>
                     <form onSubmit={dietForm.handleSubmit(onSubmit)}>
                       {/* Step 1: Información básica con diseño móvil moderno */}
