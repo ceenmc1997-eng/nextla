@@ -1,4 +1,3 @@
-
 import { useState, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -82,12 +81,12 @@ export function DayDetailModal({
 
   const getMealsForDay = () => {
     if (!selectedDay.dietData?.dieta?.comidas) return [];
-    
+
     try {
       const comidas = Array.isArray(selectedDay.dietData.dieta.comidas) 
         ? selectedDay.dietData.dieta.comidas 
         : JSON.parse(selectedDay.dietData.dieta.comidas || '[]');
-      
+
       const dayNumber = getDayOfWeek(selectedDay.date);
       return comidas.filter((comida: any) => comida.dia === dayNumber);
     } catch (error) {
@@ -108,7 +107,7 @@ export function DayDetailModal({
             <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent"></div>
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-emerald-300/20 rounded-full blur-2xl"></div>
-            
+
             <div className="relative z-10 text-center">
               <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6 shadow-xl">
                 <Apple className="w-10 h-10 text-white drop-shadow-lg" />
@@ -116,14 +115,14 @@ export function DayDetailModal({
                   <Crown className="w-4 h-4 text-white" />
                 </div>
               </div>
-              
+
               <h2 className="text-3xl font-bold mb-3 tracking-wide">
                 {selectedDay.dietData?.dieta?.nombre || 'Plan Nutricional Premium'}
               </h2>
               <p className="text-emerald-100 text-lg mb-4">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM", { locale: es })}
               </p>
-              
+
               <div className="flex items-center justify-center gap-3">
                 <Badge className="bg-white/20 text-white border-white/30 px-4 py-2 text-sm font-semibold">
                   <Star className="w-4 h-4 mr-2" />
@@ -190,7 +189,7 @@ export function DayDetailModal({
                 <h3 className="text-2xl font-bold text-gray-900">Comidas Premium del Día</h3>
                 <div className="flex-1 h-px bg-gradient-to-r from-emerald-200 to-transparent"></div>
               </div>
-              
+
               <div className="space-y-6">
                 {mealsForDay.map((comida: any, index: number) => {
                   const getMealIcon = (horario: string) => {
@@ -218,7 +217,7 @@ export function DayDetailModal({
                       <div className={`bg-gradient-to-r ${getMealGradient(index)} p-6 relative overflow-hidden`}>
                         <div className="absolute inset-0 bg-black/10"></div>
                         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl"></div>
-                        
+
                         <div className="relative z-10 flex items-center gap-4">
                           <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-3xl shadow-xl">
                             {getMealIcon(comida.horario || '')}
@@ -242,7 +241,7 @@ export function DayDetailModal({
                         </div>
                       </div>
 
-                      <CardContent className="p-6 space-y-6">
+                      <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
                         {/* Macronutrients Grid */}
                         <div>
                           <h5 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
@@ -260,7 +259,7 @@ export function DayDetailModal({
                               <div className="text-2xl font-bold text-orange-900">{comida.calorias || 0}</div>
                               <div className="text-xs text-orange-600 mt-1">kcal</div>
                             </div>
-                            
+
                             <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-xl p-4 border border-red-200">
                               <div className="flex items-center gap-3 mb-3">
                                 <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-pink-500 rounded-lg flex items-center justify-center">
@@ -271,7 +270,7 @@ export function DayDetailModal({
                               <div className="text-2xl font-bold text-red-900">{comida.proteinas || 0}</div>
                               <div className="text-xs text-red-600 mt-1">gramos</div>
                             </div>
-                            
+
                             <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border border-blue-200">
                               <div className="flex items-center gap-3 mb-3">
                                 <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
@@ -282,7 +281,7 @@ export function DayDetailModal({
                               <div className="text-2xl font-bold text-blue-900">{comida.carbohidratos || 0}</div>
                               <div className="text-xs text-blue-600 mt-1">gramos</div>
                             </div>
-                            
+
                             <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-xl p-4 border border-yellow-200">
                               <div className="flex items-center gap-3 mb-3">
                                 <div className="w-10 h-10 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-lg flex items-center justify-center">
@@ -366,7 +365,7 @@ export function DayDetailModal({
             <div className="absolute inset-0 bg-gradient-to-br from-black/20 to-transparent"></div>
             <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl"></div>
             <div className="absolute bottom-0 left-0 w-24 h-24 bg-purple-300/20 rounded-full blur-2xl"></div>
-            
+
             <div className="relative z-10 text-center">
               <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6 shadow-xl">
                 <Dumbbell className="w-10 h-10 text-white drop-shadow-lg" />
@@ -374,14 +373,14 @@ export function DayDetailModal({
                   <Crown className="w-4 h-4 text-white" />
                 </div>
               </div>
-              
+
               <h2 className="text-3xl font-bold mb-3 tracking-wide">
                 {selectedDay.routineData?.nombre || 'Rutina de Entrenamiento Elite'}
               </h2>
               <p className="text-purple-100 text-lg mb-4">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM", { locale: es })}
               </p>
-              
+
               <div className="flex items-center justify-center gap-3">
                 <Badge className="bg-white/20 text-white border-white/30 px-4 py-2 text-sm font-semibold">
                   <Star className="w-4 h-4 mr-2" />
@@ -448,12 +447,12 @@ export function DayDetailModal({
                 <h3 className="text-2xl font-bold text-gray-900">Ejercicios Elite del Día</h3>
                 <div className="flex-1 h-px bg-gradient-to-r from-purple-200 to-transparent"></div>
               </div>
-              
+
               <div className="space-y-6">
                 {exercisesForDay.map((ejercicioRutina: any, index: number) => {
                   const ejercicio = ejercicioRutina.ejercicio || {};
                   const exerciseId = `exercise-${ejercicio?.id || index}`;
-                  
+
                   const getExerciseGradient = (index: number) => {
                     const gradients = [
                       'from-purple-400 to-indigo-400',
@@ -470,7 +469,7 @@ export function DayDetailModal({
                       <div className={`bg-gradient-to-r ${getExerciseGradient(index)} p-6 relative overflow-hidden`}>
                         <div className="absolute inset-0 bg-black/10"></div>
                         <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl"></div>
-                        
+
                         <div className="relative z-10 flex items-center gap-4">
                           <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-xl">
                             {index + 1}
@@ -486,7 +485,7 @@ export function DayDetailModal({
                         </div>
                       </div>
 
-                      <CardContent className="p-6 space-y-6">
+                      <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
                         {/* Exercise Parameters */}
                         <div>
                           <h5 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
@@ -503,7 +502,7 @@ export function DayDetailModal({
                               </div>
                               <div className="text-sm font-medium text-blue-600">Series</div>
                             </div>
-                            
+
                             <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200 text-center">
                               <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center mx-auto mb-3">
                                 <TrendingUp className="w-6 h-6 text-white" />
@@ -570,7 +569,7 @@ export function DayDetailModal({
                               )}
                               Demostración Premium
                             </h6>
-                            
+
                             {ejercicio.videoUrl ? (
                               <div className="relative bg-black rounded-xl overflow-hidden shadow-lg">
                                 <video
@@ -716,7 +715,7 @@ export function DayDetailModal({
                   </p>
                 </div>
               </div>
-              
+
               <div className={`flex items-center gap-3 px-6 py-3 rounded-2xl backdrop-blur-sm shadow-lg transition-all duration-300 ${
                 selectedDay.hasRoutine 
                   ? 'bg-gradient-to-r from-purple-500/30 to-indigo-500/30 border border-purple-400/40' 
