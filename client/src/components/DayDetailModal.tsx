@@ -999,39 +999,57 @@ export function DayDetailModal({
                       </div>
                       
                       {(ejercicio.ejercicio?.videoUrl || ejercicio.video_url) ? (
-                        <div className="relative">
+                        <div className="relative overflow-hidden rounded-2xl bg-black shadow-lg">
                           <video
                             ref={(el) => {
                               if (el) videoRefs.current[`${ejercicio.ejercicioId || ejercicio.id}-${index}`] = el;
                             }}
-                            className="w-full h-48 object-cover rounded-xl bg-black"
+                            className="w-full h-56 object-cover"
                             poster={ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url}
                             onPlay={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.ejercicioId || ejercicio.id}-${index}`]: true }))}
                             onPause={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.ejercicioId || ejercicio.id}-${index}`]: false }))}
                             controls
+                            autoPlay
+                            muted
+                            playsInline
+                            preload="metadata"
+                            controlsList="nodownload"
+                            style={{ WebkitPlaysinline: true }}
                           >
                             <source src={ejercicio.ejercicio?.videoUrl || ejercicio.video_url} type="video/mp4" />
                             Tu navegador no soporta videos.
                           </video>
                           
-                          <div className="absolute top-3 left-3">
-                            <Badge className="bg-black/70 text-white text-xs">
+                          <div className="absolute top-4 left-4 z-10">
+                            <Badge className="bg-gradient-to-r from-blue-600 to-blue-700 text-white text-xs font-semibold px-3 py-1.5 shadow-lg backdrop-blur-sm">
+                              <VideoIcon className="w-3 h-3 mr-1.5" />
                               Video demo
                             </Badge>
                           </div>
+                          
+                          {/* Professional video overlay gradient */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10 pointer-events-none"></div>
                         </div>
                       ) : (ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url) ? (
-                        <div className="relative">
-                          <img
-                            src={ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url}
-                            alt={ejercicio.ejercicio?.nombre || ejercicio.nombre}
-                            className="w-full h-48 object-cover rounded-xl"
-                          />
-                          <div className="absolute top-3 left-3">
-                            <Badge className="bg-black/70 text-white text-xs">
+                        <div className="relative overflow-hidden rounded-2xl shadow-lg group">
+                          <div className="aspect-video w-full">
+                            <img
+                              src={ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url}
+                              alt={ejercicio.ejercicio?.nombre || ejercicio.nombre}
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              loading="lazy"
+                            />
+                          </div>
+                          
+                          <div className="absolute top-4 left-4 z-10">
+                            <Badge className="bg-gradient-to-r from-emerald-600 to-emerald-700 text-white text-xs font-semibold px-3 py-1.5 shadow-lg backdrop-blur-sm">
+                              <ImageIcon className="w-3 h-3 mr-1.5" />
                               Imagen
                             </Badge>
                           </div>
+                          
+                          {/* Professional image overlay gradient */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-black/5 pointer-events-none"></div>
                         </div>
                       ) : null}
                     </div>
