@@ -340,6 +340,46 @@ export default function Progress() {
     }
   };
 
+  // Lógica de restricciones temporales para registros
+  const getRegistroMasReciente = () => {
+    if (progreso.length === 0) return null;
+    return progreso.reduce((latest, current) => 
+      new Date(current.fecha) > new Date(latest.fecha) ? current : latest
+    );
+  };
+
+  const puedeAgregarNuevoRegistro = () => {
+    const ultimoRegistro = getRegistroMasReciente();
+    if (!ultimoRegistro) return true; // Si no hay registros, puede agregar
+    
+    const fechaUltimoRegistro = new Date(ultimoRegistro.fecha);
+    const fechaActual = new Date();
+    const diasTranscurridos = Math.floor((fechaActual.getTime() - fechaUltimoRegistro.getTime()) / (1000 * 60 * 60 * 24));
+    
+    return diasTranscurridos >= 15;
+  };
+
+  const puedeEditarRegistro = (registro: ProgresoData) => {
+    const ultimoRegistro = getRegistroMasReciente();
+    return ultimoRegistro && registro.id === ultimoRegistro.id;
+  };
+
+  const puedeEliminarRegistro = (registro: ProgresoData) => {
+    const ultimoRegistro = getRegistroMasReciente();
+    return ultimoRegistro && registro.id === ultimoRegistro.id;
+  };
+
+  const getDiasRestantesParaNuevoRegistro = () => {
+    const ultimoRegistro = getRegistroMasReciente();
+    if (!ultimoRegistro) return 0;
+    
+    const fechaUltimoRegistro = new Date(ultimoRegistro.fecha);
+    const fechaActual = new Date();
+    const diasTranscurridos = Math.floor((fechaActual.getTime() - fechaUltimoRegistro.getTime()) / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, 15 - diasTranscurridos);
+  };
+
   // Calcular estadísticas
   const getEstadisticas = () => {
     if (progreso.length === 0) return null;
@@ -408,8 +448,24 @@ export default function Progress() {
           }}>
             <DialogTrigger asChild>
               <Button 
-                className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow-lg"
+                className={`border border-white/30 backdrop-blur-sm shadow-lg ${
+                  puedeAgregarNuevoRegistro() 
+                    ? 'bg-white/20 hover:bg-white/30 text-white' 
+                    : 'bg-white/10 text-white/60 cursor-not-allowed'
+                }`}
+                disabled={!puedeAgregarNuevoRegistro()}
                 onClick={() => {
+                  if (!puedeAgregarNuevoRegistro()) {
+                    const diasRestantes = getDiasRestantesParaNuevoRegistro();
+                    toast({
+                      title: "⏰ Registro restringido",
+                      description: `Puedes agregar un nuevo registro en ${diasRestantes} día${diasRestantes > 1 ? 's' : ''}. Los registros se permiten cada 15 días.`,
+                      duration: 5000,
+                      variant: "destructive"
+                    });
+                    return;
+                  }
+                  
                   // Asegurar que el formulario esté limpio para nuevo registro
                   setEditingProgreso(null);
                   form.reset({
@@ -428,7 +484,7 @@ export default function Progress() {
                 }}
               >
                 <Plus className="w-4 h-4 mr-2" />
-                Registrar
+                {puedeAgregarNuevoRegistro() ? 'Registrar' : `Esperar ${getDiasRestantesParaNuevoRegistro()}d`}
               </Button>
             </DialogTrigger>
             <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-gradient-to-br from-slate-50 to-gray-100 m-0">
@@ -838,15 +894,51 @@ export default function Progress() {
           )}
         </div>
 
-        {/* Banner informativo para registros incompletos */}
+        {/* Banner de restricción temporal de 15 días */}
         {(() => {
+          if (!puedeAgregarNuevoRegistro() && progreso.length > 0) {
+            const diasRestantes = getDiasRestantesParaNuevoRegistro();
+            const ultimoRegistro = getRegistroMasReciente();
+            
+            return (
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-4 mb-6">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <span className="text-blue-600 text-sm">⏰</span>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-blue-900 mb-1">
+                      Próximo registro disponible en {diasRestantes} día{diasRestantes > 1 ? 's' : ''}
+                    </h3>
+                    <p className="text-sm text-blue-700 mb-3">
+                      Para un seguimiento preciso, los registros se permiten cada 15 días. 
+                      Tu último registro fue el {format(new Date(ultimoRegistro?.fecha || ''), 'dd/MM/yyyy', { locale: es })}.
+                    </p>
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        🔒 Control de frecuencia
+                      </span>
+                      <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        📅 Seguimiento preciso
+                      </span>
+                      <span className="bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
+                        ✏️ Solo último editable
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+          
+          // Banner para registros incompletos (solo si puede agregar nuevo registro)
           const incompleteRecords = progreso.filter(registro => 
             !registro.porcentajeGrasa && !registro.masaMuscular && 
             (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
             !registro.notas
           );
           
-          if (incompleteRecords.length > 0) {
+          if (incompleteRecords.length > 0 && puedeAgregarNuevoRegistro()) {
             return (
               <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4 mb-6">
                 <div className="flex items-start gap-3">
@@ -1136,22 +1228,49 @@ export default function Progress() {
                                 </div>
                               </div>
                               <div className="flex gap-1">
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => handleEdit(registro)}
-                                  className="h-8 w-8 p-0 bg-white/10 hover:bg-white/20 text-white"
-                                >
-                                  <Edit className="w-3 h-3" />
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  onClick={() => handleDelete(registro.id)}
-                                  className="h-8 w-8 p-0 bg-white/10 hover:bg-red-400/20 text-white hover:text-red-100"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </Button>
+                                {puedeEditarRegistro(registro) ? (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => handleEdit(registro)}
+                                    className="h-8 w-8 p-0 bg-white/10 hover:bg-white/20 text-white"
+                                    title="Editar registro más reciente"
+                                  >
+                                    <Edit className="w-3 h-3" />
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    disabled
+                                    className="h-8 w-8 p-0 bg-white/5 text-white/40 cursor-not-allowed"
+                                    title="Solo puedes editar el registro más reciente"
+                                  >
+                                    <Edit className="w-3 h-3" />
+                                  </Button>
+                                )}
+                                
+                                {puedeEliminarRegistro(registro) ? (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => handleDelete(registro.id)}
+                                    className="h-8 w-8 p-0 bg-white/10 hover:bg-red-400/20 text-white hover:text-red-100"
+                                    title="Eliminar registro más reciente"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </Button>
+                                ) : (
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    disabled
+                                    className="h-8 w-8 p-0 bg-white/5 text-white/40 cursor-not-allowed"
+                                    title="Solo puedes eliminar el registro más reciente"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </Button>
+                                )}
                               </div>
                             </div>
                           </div>
