@@ -218,200 +218,166 @@ export function DayDetailModal({
                     const horarioLower = horario?.toLowerCase() || '';
                     
                     // Detectar por nombre de comida primero
-                    if (nombreLower.includes('desayuno')) return { icon: '🌅', emoji: '🥞', type: 'Desayuno', color: 'from-orange-400 to-amber-400' };
-                    if (nombreLower.includes('almuerzo') || nombreLower.includes('comida')) return { icon: '☀️', emoji: '🍽️', type: 'Almuerzo', color: 'from-yellow-400 to-orange-400' };
-                    if (nombreLower.includes('cena')) return { icon: '🌙', emoji: '🍽️', type: 'Cena', color: 'from-indigo-400 to-purple-400' };
-                    if (nombreLower.includes('snack') || nombreLower.includes('merienda') || nombreLower.includes('colación')) return { icon: '⚡', emoji: '🍎', type: 'Merienda', color: 'from-green-400 to-emerald-400' };
+                    if (nombreLower.includes('desayuno')) return { icon: '🍳', emoji: '🍳', type: 'Desayuno', color: 'from-orange-400 to-pink-400', bgColor: 'bg-orange-100' };
+                    if (nombreLower.includes('almuerzo') || nombreLower.includes('comida')) return { icon: '🍽️', emoji: '🍽️', type: 'Almuerzo', color: 'from-blue-400 to-purple-400', bgColor: 'bg-blue-100' };
+                    if (nombreLower.includes('cena')) return { icon: '🌙', emoji: '🌙', type: 'Cena', color: 'from-indigo-400 to-purple-400', bgColor: 'bg-indigo-100' };
+                    if (nombreLower.includes('snack') || nombreLower.includes('merienda') || nombreLower.includes('colación')) return { icon: '🥨', emoji: '🥨', type: 'Merienda', color: 'from-green-400 to-emerald-400', bgColor: 'bg-green-100' };
                     
                     // Detectar por horario como respaldo
-                    if (horarioLower.includes('desayuno') || horarioLower.includes('7:') || horarioLower.includes('8:') || horarioLower.includes('9:')) return { icon: '🌅', emoji: '🥞', type: 'Desayuno', color: 'from-orange-400 to-amber-400' };
-                    if (horarioLower.includes('almuerzo') || horarioLower.includes('comida') || horarioLower.includes('12:') || horarioLower.includes('13:') || horarioLower.includes('14:')) return { icon: '☀️', emoji: '🍽️', type: 'Almuerzo', color: 'from-yellow-400 to-orange-400' };
-                    if (horarioLower.includes('cena') || horarioLower.includes('19:') || horarioLower.includes('20:') || horarioLower.includes('21:')) return { icon: '🌙', emoji: '🍽️', type: 'Cena', color: 'from-indigo-400 to-purple-400' };
-                    if (horarioLower.includes('snack') || horarioLower.includes('merienda') || horarioLower.includes('colación')) return { icon: '⚡', emoji: '🍎', type: 'Merienda', color: 'from-green-400 to-emerald-400' };
+                    if (horarioLower.includes('desayuno') || horarioLower.includes('7:') || horarioLower.includes('8:') || horarioLower.includes('9:')) return { icon: '🍳', emoji: '🍳', type: 'Desayuno', color: 'from-orange-400 to-pink-400', bgColor: 'bg-orange-100' };
+                    if (horarioLower.includes('almuerzo') || horarioLower.includes('comida') || horarioLower.includes('12:') || horarioLower.includes('13:') || horarioLower.includes('14:')) return { icon: '🍽️', emoji: '🍽️', type: 'Almuerzo', color: 'from-blue-400 to-purple-400', bgColor: 'bg-blue-100' };
+                    if (horarioLower.includes('cena') || horarioLower.includes('19:') || horarioLower.includes('20:') || horarioLower.includes('21:')) return { icon: '🌙', emoji: '🌙', type: 'Cena', color: 'from-indigo-400 to-purple-400', bgColor: 'bg-indigo-100' };
+                    if (horarioLower.includes('snack') || horarioLower.includes('merienda') || horarioLower.includes('colación')) return { icon: '🥨', emoji: '🥨', type: 'Merienda', color: 'from-green-400 to-emerald-400', bgColor: 'bg-green-100' };
                     
-                    return { icon: '🍽️', emoji: '🍽️', type: 'Comida', color: 'from-gray-400 to-slate-400' };
-                  };
-
-                  const getMealGradient = (index: number) => {
-                    const gradients = [
-                      'from-orange-400 to-pink-400',
-                      'from-blue-400 to-purple-400', 
-                      'from-green-400 to-teal-400',
-                      'from-purple-400 to-indigo-400'
-                    ];
-                    return gradients[index % gradients.length];
+                    return { icon: '🍽️', emoji: '🍽️', type: 'Comida', color: 'from-gray-400 to-slate-400', bgColor: 'bg-gray-100' };
                   };
 
                   const mealInfo = getMealInfo(comida.nombre || '', comida.horario || '');
 
                 return (
-                    <Card key={index} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300">
-                      {/* Premium Meal Header - Compacto */}
-                      <div className={`bg-gradient-to-r ${mealInfo.color} p-3 relative overflow-hidden`}>
-                        <div className="absolute inset-0 bg-black/10"></div>
-                        <div className="absolute top-0 right-0 w-16 h-16 bg-white/10 rounded-full blur-2xl"></div>
-
-                        <div className="relative z-10 flex items-center gap-3">
-                          <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
-                            <div className="flex flex-col items-center">
-                              <span className="text-lg">{mealInfo.emoji}</span>
-                              <span className="text-xs text-white/90 font-semibold">{mealInfo.type}</span>
+                    <div key={index} className="bg-white rounded-3xl p-4 border border-gray-100 shadow-sm hover:shadow-md transition-all duration-300">
+                      {/* Header Premium con gradiente */}
+                      <div className={`bg-gradient-to-r ${mealInfo.color} rounded-2xl p-4 mb-4 relative overflow-hidden`}>
+                        <div className="absolute inset-0 bg-black/5"></div>
+                        <div className="absolute top-0 right-0 w-20 h-20 bg-white/10 rounded-full blur-2xl"></div>
+                        
+                        <div className="relative z-10 flex items-center justify-between">
+                          <div className="flex items-center gap-3">
+                            <div className={`w-14 h-14 ${mealInfo.bgColor} rounded-2xl flex items-center justify-center shadow-lg`}>
+                              <span className="text-2xl">{mealInfo.emoji}</span>
+                            </div>
+                            <div>
+                              <h3 className="text-xl font-bold text-white mb-1">{comida.nombre || 'Comida sin nombre'}</h3>
+                              <div className="flex items-center gap-2">
+                                <span className="text-white/90 text-sm font-medium">{mealInfo.type}</span>
+                                {comida.calorias && (
+                                  <span className="bg-white/20 text-white text-sm px-2 py-1 rounded-full font-medium">
+                                    {comida.calorias} calorías
+                                  </span>
+                                )}
+                              </div>
                             </div>
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center gap-2 mb-1">
-                              <Badge className="bg-white/20 text-white border-white/30 px-2 py-0.5 text-xs font-semibold">
-                                {mealInfo.icon} {mealInfo.type}
-                              </Badge>
-                              {comida.horario && (
-                                <Badge className="bg-white/20 text-white border-white/30 px-2 py-0.5 text-xs font-semibold">
-                                  <Clock className="w-2.5 h-2.5 mr-1" />
-                                  {comida.horario}
-                                </Badge>
-                              )}
-                              <Badge className="bg-white/20 text-white border-white/30 px-2 py-0.5 text-xs font-semibold">
-                                <Flame className="w-2.5 h-2.5 mr-1" />
-                                {comida.calorias || 0} cal
-                              </Badge>
+                          
+                          {comida.horario && (
+                            <div className="bg-white/20 backdrop-blur-sm text-white px-3 py-1 rounded-full text-sm font-medium">
+                              <Clock className="w-3 h-3 inline mr-1" />
+                              {comida.horario}
                             </div>
-                            <h4 className="text-lg font-bold text-white mb-1 truncate">{comida.nombre || 'Comida sin nombre'}</h4>
-                            {comida.descripcion && (
-                              <p className="text-white/90 text-xs leading-relaxed line-clamp-2">{comida.descripcion}</p>
-                            )}
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Información Nutricional */}
+                      <div className="mb-4">
+                        <div className="flex items-center gap-2 mb-3">
+                          <div className="w-6 h-6 bg-emerald-100 rounded-lg flex items-center justify-center">
+                            <Target className="w-4 h-4 text-emerald-600" />
+                          </div>
+                          <h4 className="font-bold text-gray-900 text-sm">Información Nutricional</h4>
+                        </div>
+                        
+                        <div className="grid grid-cols-3 gap-3">
+                          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3 text-center">
+                            <div className="text-2xl font-bold text-blue-600 mb-1">{comida.proteinas || 0}g</div>
+                            <div className="text-blue-600 text-xs font-medium">Proteínas</div>
+                          </div>
+                          <div className="bg-green-50 border border-green-100 rounded-xl p-3 text-center">
+                            <div className="text-2xl font-bold text-green-600 mb-1">{comida.carbohidratos || 0}g</div>
+                            <div className="text-green-600 text-xs font-medium">Carbohidratos</div>
+                          </div>
+                          <div className="bg-orange-50 border border-orange-100 rounded-xl p-3 text-center">
+                            <div className="text-2xl font-bold text-orange-600 mb-1">{comida.grasas || 0}g</div>
+                            <div className="text-orange-600 text-xs font-medium">Grasas</div>
                           </div>
                         </div>
                       </div>
 
-                      <CardContent className="p-3 space-y-3">
-                        {/* Macronutrients Grid - Compacto */}
-                        <div>
-                          <h5 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
-                            <Target className="w-4 h-4 text-emerald-600" />
-                            Información Nutricional
-                          </h5>
-                          <div className="grid grid-cols-2 gap-2">
-                            <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-lg p-2 border border-orange-200">
-                              <div className="flex items-center gap-2 mb-1">
-                                <div className="w-6 h-6 bg-gradient-to-br from-orange-500 to-red-500 rounded flex items-center justify-center">
-                                  <Flame className="w-3 h-3 text-white" />
-                                </div>
-                                <span className="text-xs font-bold text-orange-700 uppercase">Cal</span>
-                              </div>
-                              <div className="text-lg font-bold text-orange-900">{comida.calorias || 0}</div>
+                      {/* Ingredientes principales */}
+                      {(comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0) || 
+                       (comida.ingredientes && typeof comida.ingredientes === 'string') ? (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <div className="w-6 h-6 bg-green-100 rounded-lg flex items-center justify-center">
+                              <span className="text-sm">🥬</span>
                             </div>
-
-                            <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-lg p-2 border border-red-200">
-                              <div className="flex items-center gap-2 mb-1">
-                                <div className="w-6 h-6 bg-gradient-to-br from-red-500 to-pink-500 rounded flex items-center justify-center">
-                                  <Zap className="w-3 h-3 text-white" />
-                                </div>
-                                <span className="text-xs font-bold text-red-700 uppercase">Prot</span>
+                            <h4 className="font-bold text-gray-900 text-sm">Ingredientes principales</h4>
+                          </div>
+                          
+                          <div className="bg-green-50 border border-green-100 rounded-xl p-3">
+                            {comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 ? (
+                              <div className="text-green-800 text-sm">
+                                {comida.alimentos.map((alimento: any, idx: number) => (
+                                  <span key={idx}>
+                                    {alimento.nombre || alimento}
+                                    {alimento.cantidad && ` (${alimento.cantidad})`}
+                                    {idx < comida.alimentos.length - 1 ? ', ' : ''}
+                                  </span>
+                                ))}
                               </div>
-                              <div className="text-lg font-bold text-red-900">{comida.proteinas || 0}g</div>
+                            ) : (
+                              <div className="text-green-800 text-sm whitespace-pre-line">
+                                {comida.ingredientes}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      ) : null}
+
+                      {/* Instrucciones de preparación */}
+                      {(comida.preparacion || comida.instrucciones) && (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <div className="w-6 h-6 bg-purple-100 rounded-lg flex items-center justify-center">
+                              <span className="text-sm">👩‍🍳</span>
                             </div>
-
-                            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-2 border border-blue-200">
-                              <div className="flex items-center gap-2 mb-1">
-                                <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-500 rounded flex items-center justify-center">
-                                  <Activity className="w-3 h-3 text-white" />
-                                </div>
-                                <span className="text-xs font-bold text-blue-700 uppercase">Carb</span>
-                              </div>
-                              <div className="text-lg font-bold text-blue-900">{comida.carbohidratos || 0}g</div>
-                            </div>
-
-                            <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-lg p-2 border border-yellow-200">
-                              <div className="flex items-center gap-2 mb-1">
-                                <div className="w-6 h-6 bg-gradient-to-br from-yellow-500 to-amber-500 rounded flex items-center justify-center">
-                                  <Heart className="w-3 h-3 text-white" />
-                                </div>
-                                <span className="text-xs font-bold text-yellow-700 uppercase">Gras</span>
-                              </div>
-                              <div className="text-lg font-bold text-yellow-900">{comida.grasas || 0}g</div>
+                            <h4 className="font-bold text-gray-900 text-sm">Instrucciones de preparación</h4>
+                          </div>
+                          
+                          <div className="bg-purple-50 border border-purple-100 rounded-xl p-3">
+                            <div className="text-purple-800 text-sm whitespace-pre-line">
+                              {comida.preparacion || comida.instrucciones}
                             </div>
                           </div>
                         </div>
+                      )}
 
-                        {/* Ingredientes */}
-                        {comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 && (
-                          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg p-3 border border-emerald-200">
-                            <h6 className="text-sm font-bold text-emerald-900 mb-2 flex items-center gap-2">
-                              <Apple className="w-4 h-4 text-emerald-600" />
-                              Ingredientes
-                            </h6>
-                            <div className="grid grid-cols-1 gap-2">
-                              {comida.alimentos.map((alimento: any, idx: number) => (
-                                <div key={idx} className="flex items-center gap-2 bg-white/70 rounded-lg p-2 border border-emerald-100">
-                                  <div className="w-2 h-2 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-full flex-shrink-0"></div>
-                                  <span className="font-medium text-emerald-900 text-sm flex-1">{alimento.nombre || alimento}</span>
-                                  {alimento.cantidad && (
-                                    <Badge variant="outline" className="text-emerald-700 border-emerald-300 text-xs px-2 py-0.5">
-                                      {alimento.cantidad}
-                                    </Badge>
-                                  )}
-                                </div>
-                              ))}
+                      {/* Notas del Entrenador */}
+                      {(comida.notas || comida.notasEntrenador || comida.observaciones || comida.notasPersonalizadas) && (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <div className="w-6 h-6 bg-amber-100 rounded-lg flex items-center justify-center">
+                              <span className="text-sm">👨‍🏫</span>
+                            </div>
+                            <h4 className="font-bold text-gray-900 text-sm">Notas del entrenador</h4>
+                          </div>
+                          
+                          <div className="bg-amber-50 border border-amber-100 rounded-xl p-3">
+                            <div className="text-amber-800 text-sm whitespace-pre-line">
+                              {comida.notas || comida.notasEntrenador || comida.observaciones || comida.notasPersonalizadas}
                             </div>
                           </div>
-                        )}
+                        </div>
+                      )}
 
-                        {/* Ingredientes como string (fallback) */}
-                        {comida.ingredientes && typeof comida.ingredientes === 'string' && (
-                          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg p-3 border border-emerald-200">
-                            <h6 className="text-sm font-bold text-emerald-900 mb-2 flex items-center gap-2">
-                              <Apple className="w-4 h-4 text-emerald-600" />
-                              Ingredientes
-                            </h6>
-                            <p className="text-emerald-800 text-sm leading-relaxed whitespace-pre-line">{comida.ingredientes}</p>
-                          </div>
-                        )}
-
-                        {/* Preparación / Instrucciones */}
-                        {(comida.preparacion || comida.instrucciones) && (
-                          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-3 border border-purple-200">
-                            <h6 className="text-sm font-bold text-purple-900 mb-2 flex items-center gap-2">
-                              <ChefHat className="w-4 h-4 text-purple-600" />
-                              Instrucciones de Preparación
-                            </h6>
-                            <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">
-                              {comida.preparacion || comida.instrucciones}
-                            </p>
-                          </div>
-                        )}
-
-                        {/* Notas del Entrenador */}
-                        {(comida.notas || comida.notasEntrenador || comida.observaciones || comida.notasPersonalizadas) && (
-                          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg p-3 border border-amber-200 shadow-sm">
-                            <h6 className="text-sm font-bold text-amber-900 mb-2 flex items-center gap-2">
-                              <div className="w-5 h-5 bg-gradient-to-br from-amber-500 to-orange-500 rounded-full flex items-center justify-center">
-                                <span className="text-white text-xs">👨‍🏫</span>
-                              </div>
-                              Notas Personalizadas del Entrenador
-                            </h6>
-                            <div className="bg-white/80 rounded-lg p-3 border border-amber-200">
-                              <p className="text-amber-800 text-sm leading-relaxed whitespace-pre-line">
-                                {comida.notas || comida.notasEntrenador || comida.observaciones || comida.notasPersonalizadas}
-                              </p>
-                            </div>
-                            <div className="mt-2 flex items-center gap-2 text-xs text-amber-600">
-                              <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-                              <span className="font-medium">Instrucciones especiales de tu entrenador</span>
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Información adicional */}
-                        {comida.descripcion && (
-                          <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-3 border border-blue-200">
-                            <h6 className="text-sm font-bold text-blue-900 mb-2 flex items-center gap-2">
+                      {/* Descripción adicional */}
+                      {comida.descripcion && (
+                        <div>
+                          <div className="flex items-center gap-2 mb-3">
+                            <div className="w-6 h-6 bg-blue-100 rounded-lg flex items-center justify-center">
                               <Info className="w-4 h-4 text-blue-600" />
-                              Descripción
-                            </h6>
-                            <p className="text-blue-800 text-sm leading-relaxed">{comida.descripcion}</p>
+                            </div>
+                            <h4 className="font-bold text-gray-900 text-sm">Descripción</h4>
                           </div>
-                        )}
-                      </CardContent>
-                    </Card>
+                          
+                          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3">
+                            <div className="text-blue-800 text-sm">
+                              {comida.descripcion}
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
               </div>
