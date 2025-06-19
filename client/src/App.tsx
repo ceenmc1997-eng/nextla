@@ -8,6 +8,7 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "./lib/protected-route";
 import NotFound from "@/pages/not-found";
 import AuthPage from "@/pages/auth-page";
+import OnboardingPage from "@/pages/onboarding";
 import Dashboard from "@/pages/dashboard";
 import TrainerDashboard from "@/pages/trainer-dashboard";
 import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
@@ -28,12 +29,13 @@ import { useEffect } from "react";
 function Router() {
   return (
     <Switch>
+      <Route path="/onboarding" component={OnboardingPage} />
       <Route path="/auth" component={AuthPage} />
 
       <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
 
       <Route path="/">
-        <RoleRedirect />
+        <OnboardingPage />
       </Route>
 
       <ProtectedRoute path="/user/dashboard" component={Dashboard} />
