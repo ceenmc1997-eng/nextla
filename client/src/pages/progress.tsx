@@ -215,292 +215,409 @@ export default function Progress() {
   const estadisticas = getEstadisticas();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-purple-50 pb-20">
+    <div className="min-h-screen bg-gray-50 pb-20">
       <MobileHeader user={user} />
 
-      <main className="px-4 py-6">
-        {/* Header con botón de agregar */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">Mi Progreso</h1>
-            <p className="text-slate-600">Registra y visualiza tu evolución física</p>
+      {/* Header profesional con gradiente */}
+      <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white px-4 py-8">
+        <div className="flex items-center justify-between">
+          <div className="flex-1">
+            <h1 className="text-2xl font-bold mb-2">Mi Progreso</h1>
+            <p className="text-blue-100 text-sm">
+              Registra y visualiza tu evolución física
+            </p>
           </div>
           
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-lg hover:shadow-xl">
+              <Button className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow-lg">
                 <Plus className="w-4 h-4 mr-2" />
                 Registrar
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle className="flex items-center gap-2">
-                  <Scale className="w-5 h-5 text-purple-600" />
-                  Nuevo Registro de Progreso
-                </DialogTitle>
-                <DialogDescription>
-                  Registra tus mediciones actuales para hacer seguimiento de tu evolución
-                </DialogDescription>
-              </DialogHeader>
+            <DialogContent className="w-[95%] max-w-lg max-h-[90vh] overflow-hidden rounded-2xl border-0 p-0 bg-white">
+              {/* Header del modal con gradiente */}
+              <div className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white p-6 pb-4">
+                <DialogHeader>
+                  <DialogTitle className="flex items-center gap-3 text-xl font-bold">
+                    <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                      <Scale className="w-5 h-5" />
+                    </div>
+                    Nuevo Registro
+                  </DialogTitle>
+                  <DialogDescription className="text-purple-100 mt-2">
+                    Registra tus mediciones actuales para hacer seguimiento de tu evolución
+                  </DialogDescription>
+                </DialogHeader>
+              </div>
 
-              <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  {/* Peso (obligatorio) */}
-                  <FormField
-                    control={form.control}
-                    name="peso"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="flex items-center gap-2">
-                          <Scale className="w-4 h-4" />
-                          Peso (kg) *
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            step="0.1"
-                            placeholder="70.5"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Composición corporal */}
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="porcentajeGrasa"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>% Grasa corporal</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              step="0.1"
-                              placeholder="15.0"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    
-                    <FormField
-                      control={form.control}
-                      name="masaMuscular"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Masa muscular (kg)</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              step="0.1"
-                              placeholder="55.0"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* Medidas corporales */}
-                  <div className="space-y-3">
-                    <Label className="flex items-center gap-2">
-                      <Ruler className="w-4 h-4" />
-                      Medidas corporales (cm)
-                    </Label>
-                    
-                    <div className="grid grid-cols-2 gap-3">
+              {/* Contenido scrolleable */}
+              <div className="overflow-y-auto max-h-[calc(90vh-180px)]">
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
+                    {/* Sección: Peso (Requerido) */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Scale className="w-5 h-5 text-blue-600" />
+                        <span className="font-semibold text-blue-900">Peso Corporal</span>
+                        <Badge className="bg-red-100 text-red-700 text-xs">Requerido</Badge>
+                      </div>
                       <FormField
                         control={form.control}
-                        name="medidas.brazo"
+                        name="peso"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel className="text-sm">Brazo</FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
                                 step="0.1"
-                                placeholder="35.0"
+                                placeholder="70.5"
+                                className="text-lg font-semibold text-center h-12 bg-white border-blue-300 focus:border-blue-500"
                                 {...field}
                               />
                             </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="medidas.pecho"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm">Pecho</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.1"
-                                placeholder="100.0"
-                                {...field}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="medidas.cintura"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm">Cintura</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.1"
-                                placeholder="80.0"
-                                {...field}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="medidas.cadera"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel className="text-sm">Cadera</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.1"
-                                placeholder="95.0"
-                                {...field}
-                              />
-                            </FormControl>
-                          </FormItem>
-                        )}
-                      />
-                      
-                      <FormField
-                        control={form.control}
-                        name="medidas.muslo"
-                        render={({ field }) => (
-                          <FormItem className="col-span-2">
-                            <FormLabel className="text-sm">Muslo</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.1"
-                                placeholder="55.0"
-                                {...field}
-                              />
-                            </FormControl>
+                            <FormMessage />
+                            <p className="text-xs text-blue-600 text-center mt-1">Kilogramos (kg)</p>
                           </FormItem>
                         )}
                       />
                     </div>
-                  </div>
 
-                  {/* Notas */}
-                  <FormField
-                    control={form.control}
-                    name="notas"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Notas adicionales</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder="Cómo te sientes hoy, cambios en la rutina, observaciones..."
-                            className="min-h-[80px]"
-                            {...field}
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                    {/* Sección: Composición Corporal */}
+                    <div className="bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl p-4 border border-green-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Activity className="w-5 h-5 text-green-600" />
+                        <span className="font-semibold text-green-900">Composición Corporal</span>
+                        <Badge variant="outline" className="text-xs">Opcional</Badge>
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <FormField
+                          control={form.control}
+                          name="porcentajeGrasa"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-green-700">% Grasa</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="15.0"
+                                  className="bg-white border-green-300 focus:border-green-500"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name="masaMuscular"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-green-700">Masa Muscular</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="55.0"
+                                  className="bg-white border-green-300 focus:border-green-500"
+                                  {...field}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
 
-                  <DialogFooter>
-                    <Button 
-                      type="submit" 
-                      disabled={createProgresoMutation.isPending}
-                      className="w-full bg-gradient-to-r from-purple-600 to-indigo-600"
-                    >
-                      {createProgresoMutation.isPending ? (
-                        <>
-                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                          Guardando...
-                        </>
-                      ) : (
-                        <>
-                          <Save className="w-4 h-4 mr-2" />
-                          Guardar Progreso
-                        </>
-                      )}
-                    </Button>
-                  </DialogFooter>
-                </form>
-              </Form>
+                    {/* Sección: Medidas Corporales */}
+                    <div className="bg-gradient-to-br from-purple-50 to-pink-100 rounded-xl p-4 border border-purple-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Ruler className="w-5 h-5 text-purple-600" />
+                        <span className="font-semibold text-purple-900">Medidas Corporales</span>
+                        <Badge variant="outline" className="text-xs">Opcional</Badge>
+                      </div>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <FormField
+                          control={form.control}
+                          name="medidas.brazo"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-purple-700">Brazo (cm)</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="35.0"
+                                  className="bg-white border-purple-300 focus:border-purple-500"
+                                  {...field}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name="medidas.pecho"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-purple-700">Pecho (cm)</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="100.0"
+                                  className="bg-white border-purple-300 focus:border-purple-500"
+                                  {...field}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name="medidas.cintura"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-purple-700">Cintura (cm)</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="80.0"
+                                  className="bg-white border-purple-300 focus:border-purple-500"
+                                  {...field}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name="medidas.cadera"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel className="text-sm font-medium text-purple-700">Cadera (cm)</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="95.0"
+                                  className="bg-white border-purple-300 focus:border-purple-500"
+                                  {...field}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                        
+                        <FormField
+                          control={form.control}
+                          name="medidas.muslo"
+                          render={({ field }) => (
+                            <FormItem className="col-span-2">
+                              <FormLabel className="text-sm font-medium text-purple-700">Muslo (cm)</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="55.0"
+                                  className="bg-white border-purple-300 focus:border-purple-500"
+                                  {...field}
+                                />
+                              </FormControl>
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Sección: Notas */}
+                    <div className="bg-gradient-to-br from-orange-50 to-amber-100 rounded-xl p-4 border border-orange-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <Edit className="w-5 h-5 text-orange-600" />
+                        <span className="font-semibold text-orange-900">Notas y Observaciones</span>
+                        <Badge variant="outline" className="text-xs">Opcional</Badge>
+                      </div>
+                      <FormField
+                        control={form.control}
+                        name="notas"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <Textarea
+                                placeholder="¿Cómo te sientes hoy? ¿Algún cambio en tu rutina o observación importante?"
+                                className="min-h-[80px] bg-white border-orange-300 focus:border-orange-500 resize-none"
+                                {...field}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </form>
+                </Form>
+              </div>
+
+              {/* Footer fijo */}
+              <div className="p-6 pt-4 bg-gray-50 border-t">
+                <Button 
+                  onClick={form.handleSubmit(onSubmit)}
+                  disabled={createProgresoMutation.isPending}
+                  className="w-full h-12 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg"
+                >
+                  {createProgresoMutation.isPending ? (
+                    <>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                      Guardando registro...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="w-5 h-5 mr-2" />
+                      Guardar Progreso
+                    </>
+                  )}
+                </Button>
+              </div>
             </DialogContent>
           </Dialog>
         </div>
+      </div>
 
-        {/* Estadísticas generales */}
-        {estadisticas && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-            <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200">
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-blue-700">{estadisticas.pesoActual}kg</div>
-                <div className="text-sm text-blue-600">Peso Actual</div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200">
-              <CardContent className="p-4 text-center">
-                <div className={`text-2xl font-bold flex items-center justify-center gap-1 ${
-                  estadisticas.cambioTotal > 0 ? 'text-orange-700' :
-                  estadisticas.cambioTotal < 0 ? 'text-green-700' : 'text-purple-700'
+      <main className="px-4 py-6 -mt-4">
+
+        {/* Tarjeta de estadísticas principal */}
+        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-10 h-10 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
+              <BarChart3 className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h2 className="font-bold text-gray-900 text-lg">Resumen de Progreso</h2>
+              <p className="text-gray-500 text-sm">Tu evolución hasta ahora</p>
+            </div>
+          </div>
+
+          {estadisticas ? (
+            <div className="grid grid-cols-2 gap-4">
+              {/* Peso actual */}
+              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border border-blue-200">
+                <div className="flex items-center justify-between mb-2">
+                  <Scale className="w-5 h-5 text-blue-600" />
+                  <Badge className="bg-blue-100 text-blue-700 text-xs">Actual</Badge>
+                </div>
+                <div className="text-2xl font-bold text-blue-900 mb-1">{estadisticas.pesoActual}kg</div>
+                <div className="text-xs text-blue-600">Peso corporal</div>
+              </div>
+
+              {/* Cambio total */}
+              <div className={`rounded-xl p-4 border ${
+                estadisticas.cambioTotal > 0 
+                  ? 'bg-gradient-to-br from-orange-50 to-red-100 border-orange-200' 
+                  : estadisticas.cambioTotal < 0 
+                    ? 'bg-gradient-to-br from-green-50 to-emerald-100 border-green-200' 
+                    : 'bg-gradient-to-br from-gray-50 to-gray-100 border-gray-200'
+              }`}>
+                <div className="flex items-center justify-between mb-2">
+                  {estadisticas.cambioTotal > 0 && <TrendingUp className="w-5 h-5 text-orange-600" />}
+                  {estadisticas.cambioTotal < 0 && <TrendingDown className="w-5 h-5 text-green-600" />}
+                  {estadisticas.cambioTotal === 0 && <Target className="w-5 h-5 text-gray-600" />}
+                  <Badge className={`text-xs ${
+                    estadisticas.cambioTotal > 0 
+                      ? 'bg-orange-100 text-orange-700' 
+                      : estadisticas.cambioTotal < 0 
+                        ? 'bg-green-100 text-green-700' 
+                        : 'bg-gray-100 text-gray-700'
+                  }`}>
+                    {estadisticas.cambioTotal > 0 ? 'Aumento' : estadisticas.cambioTotal < 0 ? 'Pérdida' : 'Estable'}
+                  </Badge>
+                </div>
+                <div className={`text-2xl font-bold mb-1 ${
+                  estadisticas.cambioTotal > 0 
+                    ? 'text-orange-900' 
+                    : estadisticas.cambioTotal < 0 
+                      ? 'text-green-900' 
+                      : 'text-gray-900'
                 }`}>
-                  {estadisticas.cambioTotal > 0 && <TrendingUp className="w-5 h-5" />}
-                  {estadisticas.cambioTotal < 0 && <TrendingDown className="w-5 h-5" />}
-                  {estadisticas.cambioTotal === 0 && <Target className="w-5 h-5" />}
                   {estadisticas.cambioTotal > 0 ? '+' : ''}{estadisticas.cambioTotal.toFixed(1)}kg
                 </div>
-                <div className="text-sm text-purple-600">Cambio Total</div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200">
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-green-700">{estadisticas.totalRegistros}</div>
-                <div className="text-sm text-green-600">Registros</div>
-              </CardContent>
-            </Card>
-            
-            <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200">
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-orange-700">{estadisticas.diasSeguimiento}</div>
-                <div className="text-sm text-orange-600">Días de Seguimiento</div>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+                <div className={`text-xs ${
+                  estadisticas.cambioTotal > 0 
+                    ? 'text-orange-600' 
+                    : estadisticas.cambioTotal < 0 
+                      ? 'text-green-600' 
+                      : 'text-gray-600'
+                }`}>
+                  Cambio total
+                </div>
+              </div>
 
-        {/* Contenido principal */}
-        <Tabs defaultValue="grafica" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="grafica">Gráfica de Evolución</TabsTrigger>
-            <TabsTrigger value="historial">Historial Detallado</TabsTrigger>
-          </TabsList>
+              {/* Registros totales */}
+              <div className="bg-gradient-to-br from-purple-50 to-indigo-100 rounded-xl p-4 border border-purple-200">
+                <div className="flex items-center justify-between mb-2">
+                  <Activity className="w-5 h-5 text-purple-600" />
+                  <Badge className="bg-purple-100 text-purple-700 text-xs">Total</Badge>
+                </div>
+                <div className="text-2xl font-bold text-purple-900 mb-1">{estadisticas.totalRegistros}</div>
+                <div className="text-xs text-purple-600">Registros</div>
+              </div>
+
+              {/* Días de seguimiento */}
+              <div className="bg-gradient-to-br from-amber-50 to-orange-100 rounded-xl p-4 border border-amber-200">
+                <div className="flex items-center justify-between mb-2">
+                  <Clock className="w-5 h-5 text-amber-600" />
+                  <Badge className="bg-amber-100 text-amber-700 text-xs">Período</Badge>
+                </div>
+                <div className="text-2xl font-bold text-amber-900 mb-1">{estadisticas.diasSeguimiento}</div>
+                <div className="text-xs text-amber-600">Días de seguimiento</div>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <BarChart3 className="w-8 h-8 text-gray-400" />
+              </div>
+              <p className="text-gray-500 mb-4">Sin registros de progreso</p>
+              <Button 
+                onClick={() => setDialogOpen(true)}
+                className="bg-gradient-to-r from-purple-600 to-indigo-600"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Crear primer registro
+              </Button>
+            </div>
+          )}
+        </div>
+
+        {/* Contenido principal con tabs */}
+        <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+          <Tabs defaultValue="historial" className="h-full">
+            <div className="border-b border-gray-100 px-6 py-4">
+              <TabsList className="grid w-full grid-cols-2 bg-gray-50 p-1 rounded-xl">
+                <TabsTrigger 
+                  value="historial" 
+                  className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all"
+                >
+                  <Calendar className="w-4 h-4" />
+                  Historial
+                </TabsTrigger>
+                <TabsTrigger 
+                  value="grafica" 
+                  className="flex items-center gap-2 data-[state=active]:bg-white data-[state=active]:shadow-sm transition-all"
+                >
+                  <BarChart3 className="w-4 h-4" />
+                  Gráfica
+                </TabsTrigger>
+              </TabsList>
+            </div>
 
           {/* Gráfica de evolución */}
           <TabsContent value="grafica">
@@ -582,21 +699,21 @@ export default function Progress() {
 
                       const chartData = { labels, datasets };
 
-                      const chartOptions = {
+                      const chartOptions: any = {
                         responsive: true,
                         maintainAspectRatio: false,
                         interaction: {
-                          mode: 'index' as const,
+                          mode: 'index',
                           intersect: false,
                         },
                         plugins: {
                           legend: {
                             display: true,
-                            position: 'top' as const,
+                            position: 'top',
                             labels: {
                               usePointStyle: true,
                               pointStyle: 'circle',
-                              font: { size: 12, weight: 'bold' },
+                              font: { size: 12 },
                               color: '#374151',
                               padding: 20
                             }
@@ -625,9 +742,9 @@ export default function Progress() {
                             }
                           },
                           y: {
-                            type: 'linear' as const,
+                            type: 'linear',
                             display: true,
-                            position: 'left' as const,
+                            position: 'left',
                             grid: { color: '#E2E8F0' },
                             ticks: {
                               color: '#64748B',
@@ -642,9 +759,9 @@ export default function Progress() {
                             }
                           },
                           y1: {
-                            type: 'linear' as const,
+                            type: 'linear',
                             display: sortedData.some(p => p.porcentajeGrasa),
-                            position: 'right' as const,
+                            position: 'right',
                             grid: { display: false },
                             ticks: {
                               color: '#64748B',
@@ -775,6 +892,7 @@ export default function Progress() {
             )}
           </TabsContent>
         </Tabs>
+        </div>
       </main>
 
       <BottomNavigation currentPath={currentPath} />
