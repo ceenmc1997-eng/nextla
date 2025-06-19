@@ -276,6 +276,9 @@ export default function Progress() {
 
   // Función para editar progreso
   const handleEdit = (record: ProgresoData) => {
+    console.log("=== INICIANDO EDICIÓN ===");
+    console.log("Registro original:", record);
+    
     setEditingProgreso(record);
     
     // Preparar datos para el formulario con conversión segura
@@ -293,9 +296,20 @@ export default function Progress() {
       }
     };
     
-    console.log("Cargando datos en formulario:", formData);
-    form.reset(formData);
+    console.log("Datos preparados para formulario:", formData);
+    
+    // Abrir modal primero
     setDialogOpen(true);
+    
+    // Usar setTimeout para asegurar que el formulario se ha renderizado
+    setTimeout(() => {
+      console.log("Aplicando valores al formulario...");
+      form.reset(formData);
+      
+      // Verificar que los valores se aplicaron
+      const currentValues = form.getValues();
+      console.log("Valores actuales del formulario después del reset:", currentValues);
+    }, 100);
   };
 
   // Función para eliminar progreso
