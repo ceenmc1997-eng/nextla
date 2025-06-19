@@ -416,13 +416,16 @@ export function DayDetailModal({
                 </p>
               </div>
               
-              {/* Enhanced Calorie Goal */}
+              {/* Enhanced Calorie Progress */}
               <div className="bg-gradient-to-br from-emerald-50 to-emerald-100 border border-emerald-200 rounded-2xl p-6 mb-6 shadow-sm">
                 <div className="text-center">
                   <div className="text-4xl font-bold text-emerald-700 mb-2">
-                    {selectedDay.dietData?.dieta?.caloriasObjetivo || selectedDay.dietData?.dieta?.objetivoCaloriasdiarias || 0}
+                    {mealsForDay.reduce((total: number, meal: any) => total + (meal.calorias || 0), 0)}/{selectedDay.dietData?.dieta?.caloriasObjetivo || selectedDay.dietData?.dieta?.objetivoCaloriasdiarias || 0}
                   </div>
                   <div className="text-sm font-semibold text-emerald-600 uppercase tracking-wide">calorías objetivo diarias</div>
+                  <div className="mt-2 text-xs text-emerald-600">
+                    {((mealsForDay.reduce((total: number, meal: any) => total + (meal.calorias || 0), 0) / (selectedDay.dietData?.dieta?.caloriasObjetivo || selectedDay.dietData?.dieta?.objetivoCaloriasdiarias || 1)) * 100).toFixed(1)}% completado
+                  </div>
                 </div>
               </div>
 
