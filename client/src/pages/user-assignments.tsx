@@ -116,6 +116,10 @@ export default function UserAssignments() {
           const dayOfWeek = dateOnly.getDay();
           const esLunes = dayOfWeek === 1; // 1 = Lunes
           
+          // Debug para verificar la lógica
+          const fechaStr = dateOnly.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+          console.log(`Fecha: ${fechaStr}, dayOfWeek: ${dayOfWeek}, esLunes: ${esLunes}, dia del mes: ${dateOnly.getDate()}`);
+          
           if (esLunes) {
             dayAssignment.hasRoutine = true;
             dayAssignment.routineData = rutinaResult;
