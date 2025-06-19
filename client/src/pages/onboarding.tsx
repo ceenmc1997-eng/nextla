@@ -210,32 +210,48 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            {/* Professional Titles - maximum visibility */}
-            <div className="mb-6 space-y-3">
-              <h2 className="text-3xl font-bold text-white leading-tight" style={{ textShadow: '3px 3px 6px rgba(0,0,0,0.9)' }}>
+            {/* Professional Titles - solid readability */}
+            <div className="mb-6 space-y-3 bg-black/80 rounded-2xl p-6 border border-pink-500/30">
+              <h2 className="text-3xl font-bold text-white leading-tight" style={{ 
+                textShadow: '0 0 15px rgba(0,0,0,1), 3px 3px 6px rgba(0,0,0,1)', 
+                filter: 'drop-shadow(0 0 3px #000)' 
+              }}>
                 {currentSlideData.title}
               </h2>
-              <p className="text-lg text-white font-semibold" style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.8)' }}>
+              <p className="text-lg text-white font-semibold" style={{ 
+                textShadow: '0 0 10px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
+                filter: 'drop-shadow(0 0 2px #000)' 
+              }}>
                 {currentSlideData.subtitle}
               </p>
             </div>
 
-            {/* Professional Description - maximum visibility */}
-            <p className="text-base text-white leading-relaxed mb-8 px-2 font-medium" style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.8)' }}>
-              {currentSlideData.description}
-            </p>
+            {/* Professional Description - solid readability */}
+            <div className="mb-8 bg-black/80 rounded-xl p-5 border border-pink-500/30">
+              <p className="text-base text-white leading-relaxed font-medium text-center" style={{ 
+                textShadow: '0 0 10px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
+                filter: 'drop-shadow(0 0 2px #000)' 
+              }}>
+                {currentSlideData.description}
+              </p>
+            </div>
 
 
 
-            {/* Professional Features List - maximum contrast */}
+            {/* Professional Features List - solid background for readability */}
             <div className="space-y-3 mb-10">
               {currentSlideData.features.map((feature, index) => (
                 <div
                   key={`${currentSlide}-feature-${index}`}
-                  className="flex items-center justify-center space-x-3 bg-black/70 backdrop-blur-md rounded-xl py-4 px-6 border border-white/40 shadow-2xl"
+                  className="flex items-center justify-center space-x-3 bg-black/90 backdrop-blur-md rounded-xl py-4 px-6 border-2 border-pink-500/50 shadow-2xl"
                 >
                   <Star className="w-5 h-5 text-pink-400 flex-shrink-0" />
-                  <span className="text-sm font-bold text-white" style={{ textShadow: '2px 2px 4px rgba(0,0,0,0.8)' }}>{feature}</span>
+                  <span className="text-sm font-bold text-white" style={{ 
+                    textShadow: '0 0 10px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
+                    filter: 'drop-shadow(0 0 2px #000)' 
+                  }}>
+                    {feature}
+                  </span>
                 </div>
               ))}
             </div>
