@@ -50,7 +50,18 @@ export default function MobileHeader({ user }: MobileHeaderProps) {
           </div>
         </div>
 
-        {/* Removed logout button - now in bottom navigation */}
+        {/* Logout button - only for trainers */}
+        {user.rol === 'entrenador' && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleLogout}
+            disabled={logoutMutation.isPending}
+            className="text-red-600 hover:text-red-700 hover:bg-red-50 transition-colors"
+          >
+            <Power className="h-5 w-5" />
+          </Button>
+        )}
       </div>
     </header>
   );
