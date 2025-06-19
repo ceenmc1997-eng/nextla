@@ -1,3 +1,4 @@
+
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -40,7 +41,10 @@ import {
   Sparkles,
   Calendar as CalendarIcon,
   MoreHorizontal,
-  MapPin
+  MapPin,
+  Crown,
+  Diamond,
+  Gem
 } from "lucide-react";
 import { es } from "date-fns/locale";
 import { Line } from "react-chartjs-2";
@@ -103,7 +107,7 @@ export default function Dashboard() {
   const { data: progreso = [] } = useQuery({
     queryKey: [`/api/progreso/${user.id}`],
     enabled: !!user.id,
-    refetchInterval: 5000 // Actualización cada 5 segundos
+    refetchInterval: 5000
   });
 
   const { data: dietas = [] } = useQuery({
@@ -118,11 +122,10 @@ export default function Dashboard() {
     refetchInterval: 5000
   });
 
-  // Query para estadísticas del dashboard en tiempo real
   const { data: dashboardStats } = useQuery({
     queryKey: ["/api/dashboard/user-stats", user.id],
     enabled: !!user.id,
-    refetchInterval: 3000, // Cada 3 segundos para datos más frescos
+    refetchInterval: 3000,
     retry: 1
   });
 
@@ -136,7 +139,6 @@ export default function Dashboard() {
             ...prev,
             ...data.stats
           }));
-          // Invalidar queries para refrescar datos
           queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
           queryClient.invalidateQueries({ queryKey: ["/api/dashboard/user-stats", user.id] });
         }
@@ -153,13 +155,11 @@ export default function Dashboard() {
       const currentWeek = new Date();
       currentWeek.setDate(currentWeek.getDate() - currentWeek.getDay());
 
-      // Calcular sesiones de esta semana
       const sesionesSemanales = progreso.filter((p: any) => {
         const fechaProgreso = new Date(p.fecha);
         return fechaProgreso >= currentWeek;
       }).length;
 
-      // Calcular racha actual (días consecutivos con actividad)
       let rachaActual = 0;
       if (progreso.length > 0) {
         const progresoOrdenado = [...progreso].sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime());
@@ -181,11 +181,11 @@ export default function Dashboard() {
 
       setRealTimeStats({
         sesionesCompletadas: sesionesSemanales,
-        tiempoTotalEntrenamiento: dashboardStats?.tiempoTotal || 0, // Solo datos reales
-        caloriasQuemadas: dashboardStats?.calorias || 0, // Solo datos reales
+        tiempoTotalEntrenamiento: dashboardStats?.tiempoTotal || 0,
+        caloriasQuemadas: dashboardStats?.calorias || 0,
         progresoSemanal: Math.min(100, (sesionesSemanales / (user.entrenamientosPorSemana || 3)) * 100),
         rachaActual,
-        objetivosCompletos: dashboardStats?.objetivosCompletos || 0 // Solo datos reales
+        objetivosCompletos: dashboardStats?.objetivosCompletos || 0
       });
     }
   }, [progreso, dashboardStats, user.entrenamientosPorSemana]);
@@ -195,7 +195,6 @@ export default function Dashboard() {
     const today = new Date();
     const ultimoProgreso = progreso.length > 0 ? progreso[progreso.length - 1] : null;
 
-    // Calcular cambio de peso
     let cambiopeso = 0;
     let tendenciaPeso = 'mantenimiento';
     if (progreso.length >= 2) {
@@ -208,13 +207,9 @@ export default function Dashboard() {
       }
     }
 
-    // Dietas activas
     const dietasActivas = dietas.filter((d: any) => d.activa === true);
-
-    // Rutinas activas
     const rutinasActivas = rutinas.filter((r: any) => r.activa === true);
 
-    // Calcular progreso semanal real basado en registros de progreso
     const inicioSemana = new Date();
     inicioSemana.setDate(inicioSemana.getDate() - inicioSemana.getDay());
     const registrosEstaSemana = progreso.filter((p: any) => {
@@ -282,169 +277,198 @@ export default function Dashboard() {
   const tendenciaPeso = getTendenciaPeso();
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800 relative overflow-hidden">
+      {/* Efectos de fondo animados VIP */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-40 -right-40 w-80 h-80 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-tr from-blue-500/20 to-cyan-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '4s' }}></div>
+        
+        {/* Partículas flotantes */}
+        <div className="absolute top-20 left-20 w-2 h-2 bg-white/30 rounded-full animate-bounce"></div>
+        <div className="absolute top-40 right-32 w-1 h-1 bg-purple-400/50 rounded-full animate-pulse"></div>
+        <div className="absolute bottom-32 left-16 w-3 h-3 bg-cyan-400/40 rounded-full animate-ping"></div>
+        <div className="absolute top-60 left-1/3 w-1 h-1 bg-pink-400/60 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute bottom-60 right-20 w-2 h-2 bg-emerald-400/40 rounded-full animate-bounce" style={{ animationDelay: '3s' }}></div>
+      </div>
+
       <MobileHeader user={user} />
 
-      <main className="pb-20">
-        {/* Header Principal - Estilo consistente */}
-        <section className="px-4 pt-4 pb-2">
-          <div className="bg-white rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-gray-100">
-            {/* Efectos de fondo animados */}
-            <div className="absolute inset-0 opacity-[0.03]">
-              <div className="absolute -top-10 -right-10 w-32 h-32 bg-purple-500 rounded-full animate-pulse"></div>
-              <div className="absolute -bottom-10 -left-10 w-24 h-24 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
-              <div className="absolute top-1/2 right-1/4 w-16 h-16 bg-emerald-400 rounded-full animate-pulse" style={{ animationDelay: '2s' }}></div>
-            </div>
-
+      <main className="pb-20 relative z-10">
+        {/* Header Principal VIP */}
+        <section className="px-4 pt-4 pb-6">
+          <div className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-white/20">
+            {/* Efectos de glassmorphism */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-3xl"></div>
+            <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 via-transparent to-cyan-500/10 rounded-3xl"></div>
+            
+            {/* Brillo superior */}
+            <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+            
             <div className="relative z-10">
               <div className="flex items-start justify-between mb-6">
-                <div className="flex-1 space-y-2 pr-4">
-                  <div className="flex items-center gap-2">
-                    <h1 className="text-2xl font-bold text-gray-900 leading-tight">
+                <div className="flex-1 space-y-3 pr-4">
+                  <div className="flex items-center gap-3">
+                    <h1 className="text-2xl font-bold text-white leading-tight drop-shadow-lg">
                       {getGreeting()}, {user.nombre.split(' ')[0]}! 
                     </h1>
                     {isConnected && (
-                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" title="Conectado en tiempo real"></div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse shadow-lg shadow-emerald-400/50"></div>
+                        <span className="text-emerald-300 text-xs font-medium">En vivo</span>
+                      </div>
                     )}
+                    <Crown className="w-6 h-6 text-yellow-400 animate-pulse drop-shadow-lg" />
                   </div>
-                  <p className="text-gray-600 text-sm font-medium leading-relaxed max-w-xs">
+                  <p className="text-white/90 text-sm font-medium leading-relaxed max-w-xs drop-shadow">
                     {getMotivationalMessage()}
                   </p>
                   {metricas.ultimaActividad && (
-                    <p className="text-gray-500 text-xs">
+                    <p className="text-white/70 text-xs">
                       Última actividad: {formatDistanceToNow(metricas.ultimaActividad, { addSuffix: true, locale: es })}
                     </p>
                   )}
-                  {/* Indicador de racha actual */}
+                  {/* Indicador de racha VIP */}
                   {realTimeStats.rachaActual > 0 && (
-                    <div className="flex items-center gap-2 mt-2">
-                      <Flame className="w-4 h-4 text-orange-500" />
-                      <span className="text-orange-600 text-sm font-medium">
+                    <div className="flex items-center gap-2 mt-2 bg-gradient-to-r from-orange-500/20 to-red-500/20 backdrop-blur-sm rounded-full px-3 py-1 border border-orange-400/30">
+                      <Flame className="w-4 h-4 text-orange-400 animate-pulse" />
+                      <span className="text-orange-300 text-sm font-medium">
                         Racha de {realTimeStats.rachaActual} día{realTimeStats.rachaActual > 1 ? 's' : ''}
                       </span>
+                      <Sparkles className="w-3 h-3 text-yellow-400 animate-spin" />
                     </div>
                   )}
                 </div>
                 <div className="flex-shrink-0 text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-2xl flex items-center justify-center mb-2 shadow-lg transform rotate-3 hover:rotate-0 transition-transform duration-300 mx-auto">
-                    <Trophy className="w-8 h-8 text-white drop-shadow-sm" />
+                  <div className="relative">
+                    <div className="w-20 h-20 bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 rounded-3xl flex items-center justify-center mb-3 shadow-2xl transform rotate-3 hover:rotate-0 transition-all duration-500 mx-auto border border-yellow-400/30 hover:scale-110">
+                      <Trophy className="w-9 h-9 text-white drop-shadow-lg animate-pulse" />
+                    </div>
+                    {/* Anillo de brillo */}
+                    <div className="absolute -inset-2 bg-gradient-to-r from-yellow-400/20 via-orange-500/20 to-red-500/20 rounded-3xl blur-md animate-pulse"></div>
                   </div>
-                  <div className="text-xs text-gray-500 font-medium mb-1">Nivel</div>
-                  <div className="text-sm font-bold text-yellow-600">
-                    {metricas.registrosProgreso > 10 ? "Experto" : metricas.registrosProgreso > 5 ? "Avanzado" : metricas.registrosProgreso > 0 ? "Activo" : "Principiante"}
+                  <div className="text-xs text-white/70 font-medium mb-1">Nivel VIP</div>
+                  <div className="text-sm font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
+                    {metricas.registrosProgreso > 10 ? "Leyenda" : metricas.registrosProgreso > 5 ? "Élite" : metricas.registrosProgreso > 0 ? "Pro" : "Novato"}
                   </div>
-                </div>
-              </div>
-
-              {/* KPIs en Tiempo Real */}
-              <div className="grid grid-cols-2 gap-4 mb-4">
-                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <PlayCircle className="w-5 h-5 text-blue-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Sesiones Semanales</p>
-                      <p className="text-xl font-bold text-gray-900">{realTimeStats.sesionesCompletadas}</p>
-                      <p className="text-xs text-gray-500">de {user.entrenamientosPorSemana || 3} planeadas</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <BarChart3 className="w-5 h-5 text-purple-600" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-gray-600">Registros Semanales</p>
-                      <p className="text-xl font-bold text-gray-900">{metricas.progressSemanal}</p>
-                      <p className="text-xs text-gray-500">esta semana</p>
-                    </div>
+                  <div className="flex justify-center mt-1">
+                    {Array.from({ length: Math.min(5, Math.floor(metricas.registrosProgreso / 2) + 1) }).map((_, i) => (
+                      <Star key={i} className="w-2 h-2 text-yellow-400 fill-current animate-pulse" style={{ animationDelay: `${i * 0.2}s` }} />
+                    ))}
                   </div>
                 </div>
               </div>
 
-              {/* Estadísticas detalladas mejoradas */}
+              {/* KPIs VIP con efectos premium */}
+              <div className="grid grid-cols-2 gap-4 mb-6">
+                <div className="bg-gradient-to-br from-blue-500/20 via-blue-600/10 to-indigo-600/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-4 hover:scale-105 transition-all duration-300 shadow-xl">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg border border-blue-300/50">
+                      <PlayCircle className="w-6 h-6 text-white animate-pulse" />
+                    </div>
+                    <div>
+                      <p className="text-blue-200 text-sm font-medium">Sesiones Semanales</p>
+                      <p className="text-2xl font-bold text-white drop-shadow">{realTimeStats.sesionesCompletadas}</p>
+                      <p className="text-blue-300 text-xs">de {user.entrenamientosPorSemana || 3} planeadas</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-gradient-to-br from-purple-500/20 via-purple-600/10 to-pink-600/20 backdrop-blur-sm border border-purple-400/30 rounded-2xl p-4 hover:scale-105 transition-all duration-300 shadow-xl">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-600 rounded-xl flex items-center justify-center shadow-lg border border-purple-300/50">
+                      <BarChart3 className="w-6 h-6 text-white animate-pulse" />
+                    </div>
+                    <div>
+                      <p className="text-purple-200 text-sm font-medium">Registros Semanales</p>
+                      <p className="text-2xl font-bold text-white drop-shadow">{metricas.progressSemanal}</p>
+                      <p className="text-purple-300 text-xs">esta semana</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Estadísticas principales con diseño premium */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
-                  <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-red-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <Weight className="w-6 h-6 text-white" />
+                <div className="bg-gradient-to-br from-red-500/20 via-red-600/10 to-orange-600/20 backdrop-blur-sm border border-red-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:-rotate-1 shadow-xl group">
+                  <div className="w-14 h-14 bg-gradient-to-br from-red-400 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-red-300/50 group-hover:rotate-12 transition-transform duration-300">
+                    <Weight className="w-7 h-7 text-white animate-pulse" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">
+                  <div className="text-xl font-bold leading-tight mb-2 text-white drop-shadow">
                     {metricas.pesoActual ? `${metricas.pesoActual}kg` : '--'}
                   </div>
-                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Peso Actual</div>
+                  <div className="text-xs text-red-200 font-medium leading-relaxed px-1">Peso Actual</div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-red-400/10 to-orange-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
 
-                <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <Target className="w-6 h-6 text-white" />
+                <div className="bg-gradient-to-br from-blue-500/20 via-blue-600/10 to-cyan-600/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:rotate-1 shadow-xl group">
+                  <div className="w-14 h-14 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-blue-300/50 group-hover:rotate-12 transition-transform duration-300">
+                    <Target className="w-7 h-7 text-white animate-pulse" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{metricas.progressSemanal}</div>
-                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Registros Semanales</div>
+                  <div className="text-xl font-bold leading-tight mb-2 text-white drop-shadow">{metricas.progressSemanal}</div>
+                  <div className="text-xs text-blue-200 font-medium leading-relaxed px-1">Registros Semanales</div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 to-cyan-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
 
-                <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
-                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <Activity className="w-6 h-6 text-white" />
+                <div className="bg-gradient-to-br from-emerald-500/20 via-emerald-600/10 to-green-600/20 backdrop-blur-sm border border-emerald-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:-rotate-1 shadow-xl group">
+                  <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-green-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-emerald-300/50 group-hover:rotate-12 transition-transform duration-300">
+                    <Activity className="w-7 h-7 text-white animate-pulse" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{metricas.dietasActivas + metricas.rutinasActivas}</div>
-                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Planes Activos</div>
+                  <div className="text-xl font-bold leading-tight mb-2 text-white drop-shadow">{metricas.dietasActivas + metricas.rutinasActivas}</div>
+                  <div className="text-xs text-emerald-200 font-medium leading-relaxed px-1">Planes Activos</div>
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-400/10 to-green-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
               </div>
             </div>
-
-            {/* Elementos decorativos */}
-            <div className="absolute -top-20 -right-20 w-40 h-40 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-3xl"></div>
-            <div className="absolute -bottom-10 -left-10 w-32 h-32 bg-gradient-to-tr from-purple-500/20 to-transparent rounded-full blur-2xl"></div>
-            <div className="absolute top-1/2 right-8 w-2 h-2 bg-white/30 rounded-full animate-pulse"></div>
-            <div className="absolute top-1/3 right-16 w-1 h-1 bg-white/50 rounded-full animate-pulse delay-1000"></div>
           </div>
         </section>
 
-        {/* Análisis de Progreso Real */}
+        {/* Análisis de Progreso VIP */}
         {tendenciaPeso && (
           <section className="px-4 py-4">
-            <h3 className="text-lg font-bold text-slate-800 mb-4">Análisis de Progreso</h3>
+            <div className="flex items-center gap-3 mb-4">
+              <Diamond className="w-5 h-5 text-cyan-400 animate-pulse" />
+              <h3 className="text-lg font-bold text-white drop-shadow-lg">Análisis de Progreso VIP</h3>
+              <div className="flex-1 h-px bg-gradient-to-r from-cyan-400/50 to-transparent"></div>
+            </div>
             
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 mb-4">
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-2xl hover:shadow-cyan-500/20 transition-all duration-500 hover:scale-[1.02]">
               <CardContent className="p-6">
                 <div className="flex items-center gap-4 mb-4">
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${
-                    tendenciaPeso.tendencia === 'disminucion' ? 'bg-gradient-to-br from-green-400 to-green-500' :
-                    tendenciaPeso.tendencia === 'aumento' ? 'bg-gradient-to-br from-orange-400 to-orange-500' :
-                    'bg-gradient-to-br from-blue-400 to-blue-500'
-                  }`}>
-                    {tendenciaPeso.tendencia === 'disminucion' ? <TrendingDown className="w-6 h-6 text-white" /> :
-                     tendenciaPeso.tendencia === 'aumento' ? <TrendingUp className="w-6 h-6 text-white" /> :
-                     <Minus className="w-6 h-6 text-white" />}
+                  <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl border ${
+                    tendenciaPeso.tendencia === 'disminucion' ? 'bg-gradient-to-br from-green-400 to-emerald-500 border-green-300/50' :
+                    tendenciaPeso.tendencia === 'aumento' ? 'bg-gradient-to-br from-orange-400 to-red-500 border-orange-300/50' :
+                    'bg-gradient-to-br from-blue-400 to-cyan-500 border-blue-300/50'
+                  } hover:scale-110 transition-transform duration-300`}>
+                    {tendenciaPeso.tendencia === 'disminucion' ? <TrendingDown className="w-7 h-7 text-white animate-pulse" /> :
+                     tendenciaPeso.tendencia === 'aumento' ? <TrendingUp className="w-7 h-7 text-white animate-pulse" /> :
+                     <Minus className="w-7 h-7 text-white animate-pulse" />}
                   </div>
                   <div className="flex-1">
-                    <h4 className="text-xl font-bold text-slate-900">Cambio de Peso</h4>
-                    <p className="text-slate-600 text-sm">
+                    <h4 className="text-xl font-bold text-white drop-shadow-lg">Cambio de Peso</h4>
+                    <p className="text-white/80 text-sm">
                       {tendenciaPeso.tendencia === 'disminucion' ? 'Has perdido' :
                        tendenciaPeso.tendencia === 'aumento' ? 'Has ganado' :
                        'Tu peso se mantiene'} {Math.abs(parseFloat(tendenciaPeso.cambioTotal))}kg
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className={`text-2xl font-bold ${
-                      tendenciaPeso.tendencia === 'disminucion' ? 'text-green-600' :
-                      tendenciaPeso.tendencia === 'aumento' ? 'text-orange-600' :
-                      'text-blue-600'
+                    <div className={`text-3xl font-bold drop-shadow-lg ${
+                      tendenciaPeso.tendencia === 'disminucion' ? 'text-green-400' :
+                      tendenciaPeso.tendencia === 'aumento' ? 'text-orange-400' :
+                      'text-cyan-400'
                     }`}>
                       {tendenciaPeso.tendencia === 'disminucion' ? '-' : tendenciaPeso.tendencia === 'aumento' ? '+' : ''}
                       {tendenciaPeso.cambioTotal}kg
                     </div>
-                    <div className="text-xs text-slate-500">{tendenciaPeso.porcentaje}% cambio</div>
+                    <div className="text-xs text-white/60">{tendenciaPeso.porcentaje}% cambio</div>
                   </div>
                 </div>
                 
-                <div className="bg-slate-50 rounded-lg p-4">
+                <div className="bg-gradient-to-r from-white/10 to-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/20">
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-slate-600">Progreso desde el primer registro</span>
-                    <span className="font-medium text-slate-900">{metricas.registrosProgreso} mediciones realizadas</span>
+                    <span className="text-white/80">Progreso desde el primer registro</span>
+                    <span className="font-medium text-white">{metricas.registrosProgreso} mediciones realizadas</span>
                   </div>
                 </div>
               </CardContent>
@@ -452,26 +476,30 @@ export default function Dashboard() {
           </section>
         )}
 
-        {/* Estadísticas Avanzadas */}
+        {/* Métricas Avanzadas VIP */}
         <section className="px-4 py-4">
-          <h3 className="text-lg font-bold text-slate-800 mb-4">Métricas Avanzadas</h3>
+          <div className="flex items-center gap-3 mb-4">
+            <Gem className="w-5 h-5 text-purple-400 animate-pulse" />
+            <h3 className="text-lg font-bold text-white drop-shadow-lg">Métricas VIP Avanzadas</h3>
+            <div className="flex-1 h-px bg-gradient-to-r from-purple-400/50 to-transparent"></div>
+          </div>
 
           <div className="grid grid-cols-2 gap-4">
-            {/* Distribución - Rutinas vs Dietas */}
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+            {/* Distribución */}
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-blue-500/20 transition-all duration-300 hover:scale-105">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <Clock className="w-4 h-4 text-blue-600" />
+                  <div className="w-10 h-10 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg border border-blue-300/50">
+                    <Clock className="w-5 h-5 text-white" />
                   </div>
-                  <span className="text-sm font-medium text-blue-600">Distribución</span>
+                  <span className="text-sm font-medium text-blue-300">Distribución</span>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs text-slate-600">Entrenamientos vs Dietas</p>
+                  <p className="text-xs text-white/70">Entrenamientos vs Dietas</p>
                   <div className="flex items-center gap-2">
-                    <div className="flex-1 bg-slate-200 rounded-full h-2">
+                    <div className="flex-1 bg-white/20 rounded-full h-3 overflow-hidden">
                       <div 
-                        className="bg-gradient-to-r from-blue-500 to-purple-600 h-2 rounded-full transition-all duration-500"
+                        className="bg-gradient-to-r from-blue-400 to-purple-500 h-3 rounded-full transition-all duration-1000 shadow-lg"
                         style={{ 
                           width: `${metricas.rutinasActivas > 0 || metricas.dietasActivas > 0 
                             ? (metricas.rutinasActivas / (metricas.rutinasActivas + metricas.dietasActivas)) * 100 
@@ -480,93 +508,96 @@ export default function Dashboard() {
                       ></div>
                     </div>
                   </div>
-                  <p className="text-xs text-slate-500">{metricas.rutinasActivas} Entrenamientos / {metricas.dietasActivas} Dietas</p>
+                  <p className="text-xs text-white/60">{metricas.rutinasActivas} Entrenamientos / {metricas.dietasActivas} Dietas</p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Eficiencia - Tasa de Asignación Real */}
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+            {/* Actividad */}
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-green-500/20 transition-all duration-300 hover:scale-105">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
-                    <Star className="w-4 h-4 text-yellow-600" />
+                  <div className="w-10 h-10 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg border border-green-300/50">
+                    <Zap className="w-5 h-5 text-white animate-pulse" />
                   </div>
-                  <span className="text-sm font-medium text-yellow-600">Tasa Asignación</span>
+                  <span className="text-sm font-medium text-green-300">Actividad</span>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs text-slate-600">Planes Activos</p>
-                  <p className="text-2xl font-bold text-slate-900">
-                    {metricas.rutinasActivas + metricas.dietasActivas}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'en tiempo real' : 'sin asignaciones'}
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Actividad - Racha de Días Activos */}
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
-              <CardContent className="p-4">
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                    <Zap className="w-4 h-4 text-green-600" />
-                  </div>
-                  <span className="text-sm font-medium text-green-600">Actividad</span>
-                </div>
-                <div className="space-y-2">
-                  <p className="text-xs text-slate-600">Racha Actual</p>
-                  <p className="text-2xl font-bold text-slate-900">
+                  <p className="text-xs text-white/70">Racha Actual</p>
+                  <p className="text-2xl font-bold text-white drop-shadow">
                     {realTimeStats.rachaActual}
                   </p>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-white/60">
                     {realTimeStats.rachaActual > 0 ? `días consecutivos` : 'sin actividad reciente'}
                   </p>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Registros - Datos de Progreso */}
-            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+            {/* Tasa Asignación */}
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-yellow-500/20 transition-all duration-300 hover:scale-105">
               <CardContent className="p-4">
                 <div className="flex items-center gap-3 mb-3">
-                  <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
-                    <Activity className="w-4 h-4 text-red-600" />
+                  <div className="w-10 h-10 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl flex items-center justify-center shadow-lg border border-yellow-300/50">
+                    <Star className="w-5 h-5 text-white animate-spin" />
                   </div>
-                  <span className="text-sm font-medium text-red-600">Registros</span>
+                  <span className="text-sm font-medium text-yellow-300">Planes Activos</span>
                 </div>
                 <div className="space-y-2">
-                  <p className="text-xs text-slate-600">Total Progreso</p>
-                  <p className="text-2xl font-bold text-slate-900">{metricas.registrosProgreso}</p>
-                  <p className="text-xs text-slate-500">mediciones guardadas</p>
+                  <p className="text-xs text-white/70">Total Asignados</p>
+                  <p className="text-2xl font-bold text-white drop-shadow">
+                    {metricas.rutinasActivas + metricas.dietasActivas}
+                  </p>
+                  <p className="text-xs text-white/60">
+                    {metricas.rutinasActivas + metricas.dietasActivas > 0 ? 'en tiempo real' : 'sin asignaciones'}
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Registros */}
+            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-xl hover:shadow-red-500/20 transition-all duration-300 hover:scale-105">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="w-10 h-10 bg-gradient-to-br from-red-400 to-pink-500 rounded-xl flex items-center justify-center shadow-lg border border-red-300/50">
+                    <Activity className="w-5 h-5 text-white animate-pulse" />
+                  </div>
+                  <span className="text-sm font-medium text-red-300">Registros</span>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-xs text-white/70">Total Progreso</p>
+                  <p className="text-2xl font-bold text-white drop-shadow">{metricas.registrosProgreso}</p>
+                  <p className="text-xs text-white/60">mediciones guardadas</p>
                 </div>
               </CardContent>
             </Card>
           </div>
-
-
         </section>
 
-        {/* Call to action si no tiene registros */}
+        {/* Call to action VIP si no tiene registros */}
         {metricas.registrosProgreso === 0 && (
           <section className="px-4 py-4">
-            <Card className="bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 border-0 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1">
+            <Card className="bg-gradient-to-br from-emerald-500/20 via-green-500/10 to-teal-500/20 backdrop-blur-xl border border-emerald-400/30 shadow-2xl hover:shadow-emerald-500/30 transition-all duration-500 transform hover:-translate-y-2 hover:scale-[1.02]">
               <CardContent className="p-6">
                 <div className="text-center py-8">
-                  <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-green-600 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-xl">
-                    <TrendingUp className="w-10 h-10 text-white" />
+                  <div className="relative mb-6">
+                    <div className="w-24 h-24 bg-gradient-to-br from-emerald-400 via-green-500 to-teal-600 rounded-full flex items-center justify-center mx-auto shadow-2xl border border-emerald-300/50 animate-pulse">
+                      <TrendingUp className="w-12 h-12 text-white drop-shadow-lg" />
+                    </div>
+                    {/* Anillo de brillo */}
+                    <div className="absolute -inset-3 bg-gradient-to-r from-emerald-400/20 via-green-500/20 to-teal-500/20 rounded-full blur-lg animate-pulse"></div>
                   </div>
-                  <h3 className="text-2xl font-bold text-slate-900 mb-3">¡Comienza tu Progreso!</h3>
-                  <p className="text-slate-600 mb-6 max-w-sm mx-auto">
-                    Registra tu primera medición y comienza a hacer seguimiento de tu evolución física.
+                  <h3 className="text-2xl font-bold text-white mb-3 drop-shadow-lg">¡Comienza tu Progreso VIP!</h3>
+                  <p className="text-white/80 mb-6 max-w-sm mx-auto drop-shadow">
+                    Registra tu primera medición y comienza a hacer seguimiento de tu evolución física con métricas profesionales.
                   </p>
                   <Button 
                     onClick={() => setLocation("/user/progress")}
-                    className="bg-gradient-to-r from-emerald-600 to-green-700 text-white px-8 py-3 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 border-0"
+                    className="bg-gradient-to-r from-emerald-500 via-green-600 to-teal-700 text-white px-8 py-4 rounded-2xl shadow-2xl hover:shadow-emerald-500/40 transform hover:scale-110 transition-all duration-300 border border-emerald-400/30 backdrop-blur-sm hover:-translate-y-1"
                   >
-                    <BarChart3 className="w-5 h-5 mr-2" />
-                    Registrar Progreso
+                    <BarChart3 className="w-5 h-5 mr-2 animate-pulse" />
+                    Registrar Progreso VIP
+                    <Sparkles className="w-4 h-4 ml-2 animate-spin" />
                   </Button>
                 </div>
               </CardContent>
