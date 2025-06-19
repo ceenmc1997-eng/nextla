@@ -99,7 +99,7 @@ export function DayDetailModal({
   const mealsForDay = getMealsForDay();
 
   const renderDietTab = () => (
-    <div className="space-y-8 p-6">
+    <div className="space-y-4 p-3">
       {selectedDay.hasDiet ? (
         <>
           {/* VIP Header with Premium Design */}
@@ -136,44 +136,44 @@ export function DayDetailModal({
             </div>
           </div>
 
-          {/* Premium Stats Cards */}
-          <div className="grid grid-cols-2 gap-6">
-            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-50 to-teal-50 rounded-2xl p-6 border border-emerald-200 shadow-lg hover:shadow-xl transition-all duration-300">
-              <div className="absolute top-0 right-0 w-16 h-16 bg-emerald-200/30 rounded-full blur-xl"></div>
+          {/* Premium Stats Cards - Compactos para móvil */}
+          <div className="grid grid-cols-2 gap-3 px-4">
+            <div className="relative overflow-hidden bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-3 border border-emerald-200 shadow-md">
+              <div className="absolute top-0 right-0 w-8 h-8 bg-emerald-200/30 rounded-full blur-lg"></div>
               <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center shadow-lg">
-                    <Flame className="w-7 h-7 text-white" />
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center shadow-md">
+                    <Flame className="w-4 h-4 text-white" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-emerald-600 uppercase tracking-wide">Calorías Objetivo</p>
-                    <p className="text-3xl font-bold text-emerald-900">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-emerald-600 uppercase tracking-wide truncate">Calorías</p>
+                    <p className="text-lg font-bold text-emerald-900">
                       {selectedDay.dietData?.dieta?.caloriasObjetivo || selectedDay.dietData?.dieta?.objetivoCaloriasdiarias || 0}
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center text-emerald-600">
-                  <TrendingUp className="w-4 h-4 mr-2" />
-                  <span className="text-sm font-medium">Objetivo diario</span>
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                  <span className="text-xs font-medium">Objetivo</span>
                 </div>
               </div>
             </div>
 
-            <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200 shadow-lg hover:shadow-xl transition-all duration-300">
-              <div className="absolute top-0 right-0 w-16 h-16 bg-blue-200/30 rounded-full blur-xl"></div>
+            <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-3 border border-blue-200 shadow-md">
+              <div className="absolute top-0 right-0 w-8 h-8 bg-blue-200/30 rounded-full blur-lg"></div>
               <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
-                    <Utensils className="w-7 h-7 text-white" />
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center shadow-md">
+                    <Utensils className="w-4 h-4 text-white" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-blue-600 uppercase tracking-wide">Comidas Hoy</p>
-                    <p className="text-3xl font-bold text-blue-900">{mealsForDay.length}</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-blue-600 uppercase tracking-wide truncate">Comidas</p>
+                    <p className="text-lg font-bold text-blue-900">{mealsForDay.length}</p>
                   </div>
                 </div>
                 <div className="flex items-center text-blue-600">
-                  <CheckCircle2 className="w-4 h-4 mr-2" />
-                  <span className="text-sm font-medium">Programadas</span>
+                  <CheckCircle2 className="w-3 h-3 mr-1" />
+                  <span className="text-xs font-medium">Hoy</span>
                 </div>
               </div>
             </div>
@@ -181,16 +181,16 @@ export function DayDetailModal({
 
           {/* Premium Meals Section */}
           {mealsForDay.length > 0 ? (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-xl flex items-center justify-center">
-                  <ChefHat className="w-5 h-5 text-white" />
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 px-2">
+                <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-lg flex items-center justify-center">
+                  <ChefHat className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Comidas Premium del Día</h3>
+                <h3 className="text-lg font-bold text-gray-900">Comidas del Día</h3>
                 <div className="flex-1 h-px bg-gradient-to-r from-emerald-200 to-transparent"></div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-3">
                 {mealsForDay.map((comida: any, index: number) => {
                   const getMealIcon = (horario: string) => {
                     const hora = horario?.toLowerCase() || '';
@@ -212,103 +212,121 @@ export function DayDetailModal({
                   };
 
                   return (
-                    <Card key={index} className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02]">
-                      {/* Premium Meal Header */}
-                      <div className={`bg-gradient-to-r ${getMealGradient(index)} p-6 relative overflow-hidden`}>
+                    <Card key={index} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+                      {/* Premium Meal Header - Compacto */}
+                      <div className={`bg-gradient-to-r ${getMealGradient(index)} p-3 relative overflow-hidden`}>
                         <div className="absolute inset-0 bg-black/10"></div>
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl"></div>
+                        <div className="absolute top-0 right-0 w-16 h-16 bg-white/10 rounded-full blur-2xl"></div>
 
-                        <div className="relative z-10 flex items-center gap-4">
-                          <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-3xl shadow-xl">
+                        <div className="relative z-10 flex items-center gap-3">
+                          <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-2xl shadow-lg">
                             {getMealIcon(comida.horario || '')}
                           </div>
-                          <div className="flex-1">
-                            <div className="flex items-center gap-3 mb-2">
-                              <Badge className="bg-white/20 text-white border-white/30 px-3 py-1 font-semibold">
-                                <Clock className="w-3 h-3 mr-1" />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-2 mb-1">
+                              <Badge className="bg-white/20 text-white border-white/30 px-2 py-0.5 text-xs font-semibold">
+                                <Clock className="w-2.5 h-2.5 mr-1" />
                                 {comida.horario || 'Sin horario'}
                               </Badge>
-                              <Badge className="bg-white/20 text-white border-white/30 px-3 py-1 font-semibold">
-                                <Flame className="w-3 h-3 mr-1" />
+                              <Badge className="bg-white/20 text-white border-white/30 px-2 py-0.5 text-xs font-semibold">
+                                <Flame className="w-2.5 h-2.5 mr-1" />
                                 {comida.calorias || 0} cal
                               </Badge>
                             </div>
-                            <h4 className="text-2xl font-bold text-white mb-1">{comida.nombre || 'Comida sin nombre'}</h4>
+                            <h4 className="text-lg font-bold text-white mb-1 truncate">{comida.nombre || 'Comida sin nombre'}</h4>
                             {comida.descripcion && (
-                              <p className="text-white/90 text-sm leading-relaxed">{comida.descripcion}</p>
+                              <p className="text-white/90 text-xs leading-relaxed line-clamp-2">{comida.descripcion}</p>
                             )}
                           </div>
                         </div>
                       </div>
 
-                      <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-                        {/* Macronutrients Grid */}
+                      <CardContent className="p-3 space-y-3">
+                        {/* Macronutrients Grid - Compacto */}
                         <div>
-                          <h5 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                            <Target className="w-5 h-5 text-emerald-600" />
-                            Información Nutricional Premium
+                          <h5 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                            <Target className="w-4 h-4 text-emerald-600" />
+                            Información Nutricional
                           </h5>
-                          <div className="grid grid-cols-2 gap-4">
-                            <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-xl p-4 border border-orange-200">
-                              <div className="flex items-center gap-3 mb-3">
-                                <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
-                                  <Flame className="w-5 h-5 text-white" />
+                          <div className="grid grid-cols-2 gap-2">
+                            <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-lg p-2 border border-orange-200">
+                              <div className="flex items-center gap-2 mb-1">
+                                <div className="w-6 h-6 bg-gradient-to-br from-orange-500 to-red-500 rounded flex items-center justify-center">
+                                  <Flame className="w-3 h-3 text-white" />
                                 </div>
-                                <span className="text-sm font-bold text-orange-700 uppercase tracking-wide">Calorías</span>
+                                <span className="text-xs font-bold text-orange-700 uppercase">Cal</span>
                               </div>
-                              <div className="text-2xl font-bold text-orange-900">{comida.calorias || 0}</div>
-                              <div className="text-xs text-orange-600 mt-1">kcal</div>
+                              <div className="text-lg font-bold text-orange-900">{comida.calorias || 0}</div>
                             </div>
 
-                            <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-xl p-4 border border-red-200">
-                              <div className="flex items-center gap-3 mb-3">
-                                <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-pink-500 rounded-lg flex items-center justify-center">
-                                  <Zap className="w-5 h-5 text-white" />
+                            <div className="bg-gradient-to-br from-red-50 to-pink-50 rounded-lg p-2 border border-red-200">
+                              <div className="flex items-center gap-2 mb-1">
+                                <div className="w-6 h-6 bg-gradient-to-br from-red-500 to-pink-500 rounded flex items-center justify-center">
+                                  <Zap className="w-3 h-3 text-white" />
                                 </div>
-                                <span className="text-sm font-bold text-red-700 uppercase tracking-wide">Proteínas</span>
+                                <span className="text-xs font-bold text-red-700 uppercase">Prot</span>
                               </div>
-                              <div className="text-2xl font-bold text-red-900">{comida.proteinas || 0}</div>
-                              <div className="text-xs text-red-600 mt-1">gramos</div>
+                              <div className="text-lg font-bold text-red-900">{comida.proteinas || 0}g</div>
                             </div>
 
-                            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-4 border border-blue-200">
-                              <div className="flex items-center gap-3 mb-3">
-                                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-                                  <Activity className="w-5 h-5 text-white" />
+                            <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-lg p-2 border border-blue-200">
+                              <div className="flex items-center gap-2 mb-1">
+                                <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-500 rounded flex items-center justify-center">
+                                  <Activity className="w-3 h-3 text-white" />
                                 </div>
-                                <span className="text-sm font-bold text-blue-700 uppercase tracking-wide">Carbohidratos</span>
+                                <span className="text-xs font-bold text-blue-700 uppercase">Carb</span>
                               </div>
-                              <div className="text-2xl font-bold text-blue-900">{comida.carbohidratos || 0}</div>
-                              <div className="text-xs text-blue-600 mt-1">gramos</div>
+                              <div className="text-lg font-bold text-blue-900">{comida.carbohidratos || 0}g</div>
                             </div>
 
-                            <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-xl p-4 border border-yellow-200">
-                              <div className="flex items-center gap-3 mb-3">
-                                <div className="w-10 h-10 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-lg flex items-center justify-center">
-                                  <Heart className="w-5 h-5 text-white" />
+                            <div className="bg-gradient-to-br from-yellow-50 to-amber-50 rounded-lg p-2 border border-yellow-200">
+                              <div className="flex items-center gap-2 mb-1">
+                                <div className="w-6 h-6 bg-gradient-to-br from-yellow-500 to-amber-500 rounded flex items-center justify-center">
+                                  <Heart className="w-3 h-3 text-white" />
                                 </div>
-                                <span className="text-sm font-bold text-yellow-700 uppercase tracking-wide">Grasas</span>
+                                <span className="text-xs font-bold text-yellow-700 uppercase">Gras</span>
                               </div>
-                              <div className="text-2xl font-bold text-yellow-900">{comida.grasas || 0}</div>
-                              <div className="text-xs text-yellow-600 mt-1">gramos</div>
+                              <div className="text-lg font-bold text-yellow-900">{comida.grasas || 0}g</div>
                             </div>
                           </div>
                         </div>
 
-                        {/* Ingredients Section */}
-                        {comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 && (
-                          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-xl p-6 border border-emerald-200">
-                            <h6 className="text-lg font-bold text-emerald-900 mb-4 flex items-center gap-2">
-                              <Apple className="w-5 h-5 text-emerald-600" />
-                              Ingredientes Premium
+                        {/* Notas del Entrenador */}
+                        {comida.notas && (
+                          <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-lg p-3 border border-amber-200">
+                            <h6 className="text-sm font-bold text-amber-900 mb-2 flex items-center gap-2">
+                              <BookOpen className="w-4 h-4 text-amber-600" />
+                              Notas del Entrenador
                             </h6>
-                            <div className="grid grid-cols-1 gap-3">
+                            <p className="text-amber-800 text-sm leading-relaxed">{comida.notas}</p>
+                          </div>
+                        )}
+
+                        {/* Preparación */}
+                        {comida.preparacion && (
+                          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-3 border border-purple-200">
+                            <h6 className="text-sm font-bold text-purple-900 mb-2 flex items-center gap-2">
+                              <ChefHat className="w-4 h-4 text-purple-600" />
+                              Instrucciones de Preparación
+                            </h6>
+                            <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">{comida.preparacion}</p>
+                          </div>
+                        )}
+
+                        {/* Ingredients Section - Compacto */}
+                        {comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 && (
+                          <div className="bg-gradient-to-br from-emerald-50 to-teal-50 rounded-lg p-3 border border-emerald-200">
+                            <h6 className="text-sm font-bold text-emerald-900 mb-2 flex items-center gap-2">
+                              <Apple className="w-4 h-4 text-emerald-600" />
+                              Ingredientes
+                            </h6>
+                            <div className="grid grid-cols-1 gap-2">
                               {comida.alimentos.map((alimento: any, idx: number) => (
-                                <div key={idx} className="flex items-center gap-3 bg-white/70 rounded-lg p-3 border border-emerald-100">
-                                  <div className="w-3 h-3 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-full flex-shrink-0"></div>
-                                  <span className="font-medium text-emerald-900">{alimento.nombre || alimento}</span>
+                                <div key={idx} className="flex items-center gap-2 bg-white/70 rounded-lg p-2 border border-emerald-100">
+                                  <div className="w-2 h-2 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-full flex-shrink-0"></div>
+                                  <span className="font-medium text-emerald-900 text-sm flex-1">{alimento.nombre || alimento}</span>
                                   {alimento.cantidad && (
-                                    <Badge variant="outline" className="ml-auto text-emerald-700 border-emerald-300">
+                                    <Badge variant="outline" className="text-emerald-700 border-emerald-300 text-xs px-2 py-0.5">
                                       {alimento.cantidad}
                                     </Badge>
                                   )}
@@ -317,13 +335,6 @@ export function DayDetailModal({
                             </div>
                           </div>
                         )}
-
-                        {/* Premium Action Button */}
-                        <Button className="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 text-lg">
-                          <CheckCircle2 className="w-5 h-5 mr-3" />
-                          Marcar como Completada
-                          <ArrowRight className="w-5 h-5 ml-3" />
-                        </Button>
                       </CardContent>
                     </Card>
                   );
@@ -357,7 +368,7 @@ export function DayDetailModal({
   );
 
   const renderRoutineTab = () => (
-    <div className="space-y-8 p-6">
+    <div className="space-y-4 p-3">
       {selectedDay.hasRoutine ? (
         <>
           {/* VIP Header with Premium Design */}
@@ -394,44 +405,44 @@ export function DayDetailModal({
             </div>
           </div>
 
-          {/* Premium Stats Cards */}
-          <div className="grid grid-cols-2 gap-6">
-            <div className="relative overflow-hidden bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-6 border border-purple-200 shadow-lg hover:shadow-xl transition-all duration-300">
-              <div className="absolute top-0 right-0 w-16 h-16 bg-purple-200/30 rounded-full blur-xl"></div>
+          {/* Premium Stats Cards - Compactos para móvil */}
+          <div className="grid grid-cols-2 gap-3 px-4">
+            <div className="relative overflow-hidden bg-gradient-to-br from-purple-50 to-indigo-50 rounded-xl p-3 border border-purple-200 shadow-md">
+              <div className="absolute top-0 right-0 w-8 h-8 bg-purple-200/30 rounded-full blur-lg"></div>
               <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
-                    <Dumbbell className="w-7 h-7 text-white" />
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-lg flex items-center justify-center shadow-md">
+                    <Dumbbell className="w-4 h-4 text-white" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-purple-600 uppercase tracking-wide">Ejercicios Hoy</p>
-                    <p className="text-3xl font-bold text-purple-900">{exercisesForDay.length}</p>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-purple-600 uppercase tracking-wide truncate">Ejercicios</p>
+                    <p className="text-lg font-bold text-purple-900">{exercisesForDay.length}</p>
                   </div>
                 </div>
                 <div className="flex items-center text-purple-600">
-                  <TrendingUp className="w-4 h-4 mr-2" />
-                  <span className="text-sm font-medium">Programados</span>
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                  <span className="text-xs font-medium">Hoy</span>
                 </div>
               </div>
             </div>
 
-            <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-cyan-50 rounded-2xl p-6 border border-blue-200 shadow-lg hover:shadow-xl transition-all duration-300">
-              <div className="absolute top-0 right-0 w-16 h-16 bg-blue-200/30 rounded-full blur-xl"></div>
+            <div className="relative overflow-hidden bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-3 border border-blue-200 shadow-md">
+              <div className="absolute top-0 right-0 w-8 h-8 bg-blue-200/30 rounded-full blur-lg"></div>
               <div className="relative z-10">
-                <div className="flex items-center gap-4 mb-4">
-                  <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
-                    <Timer className="w-7 h-7 text-white" />
+                <div className="flex items-center gap-2 mb-2">
+                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center shadow-md">
+                    <Timer className="w-4 h-4 text-white" />
                   </div>
-                  <div>
-                    <p className="text-sm font-bold text-blue-600 uppercase tracking-wide">Duración</p>
-                    <p className="text-3xl font-bold text-blue-900">
-                      {selectedDay.routineData?.tiempoEstimado || 45} <span className="text-lg">min</span>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs font-bold text-blue-600 uppercase tracking-wide truncate">Duración</p>
+                    <p className="text-lg font-bold text-blue-900">
+                      {selectedDay.routineData?.tiempoEstimado || 45} <span className="text-sm">min</span>
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center text-blue-600">
-                  <CheckCircle2 className="w-4 h-4 mr-2" />
-                  <span className="text-sm font-medium">Estimado</span>
+                  <CheckCircle2 className="w-3 h-3 mr-1" />
+                  <span className="text-xs font-medium">Est.</span>
                 </div>
               </div>
             </div>
@@ -439,16 +450,16 @@ export function DayDetailModal({
 
           {/* Premium Exercises Section */}
           {exercisesForDay.length > 0 ? (
-            <div className="space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center">
-                  <Activity className="w-5 h-5 text-white" />
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 px-2">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                  <Activity className="w-4 h-4 text-white" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Ejercicios Elite del Día</h3>
+                <h3 className="text-lg font-bold text-gray-900">Ejercicios del Día</h3>
                 <div className="flex-1 h-px bg-gradient-to-r from-purple-200 to-transparent"></div>
               </div>
 
-              <div className="space-y-6">
+              <div className="space-y-3">
                 {exercisesForDay.map((ejercicioRutina: any, index: number) => {
                   const ejercicio = ejercicioRutina.ejercicio || {};
                   const exerciseId = `exercise-${ejercicio?.id || index}`;
@@ -464,163 +475,109 @@ export function DayDetailModal({
                   };
 
                   return (
-                    <Card key={index} className="overflow-hidden border-0 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02]">
-                      {/* Premium Exercise Header */}
-                      <div className={`bg-gradient-to-r ${getExerciseGradient(index)} p-6 relative overflow-hidden`}>
+                    <Card key={index} className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300">
+                      {/* Premium Exercise Header - Compacto */}
+                      <div className={`bg-gradient-to-r ${getExerciseGradient(index)} p-3 relative overflow-hidden`}>
                         <div className="absolute inset-0 bg-black/10"></div>
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-3xl"></div>
+                        <div className="absolute top-0 right-0 w-16 h-16 bg-white/10 rounded-full blur-2xl"></div>
 
-                        <div className="relative z-10 flex items-center gap-4">
-                          <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-2xl font-bold text-white shadow-xl">
+                        <div className="relative z-10 flex items-center gap-3">
+                          <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-lg font-bold text-white shadow-lg">
                             {index + 1}
                           </div>
-                          <div className="flex-1">
-                            <h4 className="text-2xl font-bold text-white mb-2">
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-lg font-bold text-white mb-1 truncate">
                               {ejercicio?.nombre || 'Ejercicio sin nombre'}
                             </h4>
                             {ejercicio?.descripcion && (
-                              <p className="text-white/90 text-sm leading-relaxed">{ejercicio.descripcion}</p>
+                              <p className="text-white/90 text-xs leading-relaxed line-clamp-2">{ejercicio.descripcion}</p>
                             )}
                           </div>
                         </div>
                       </div>
 
-                      <CardContent className="p-4 sm:p-6 space-y-4 sm:space-y-6">
-                        {/* Exercise Parameters */}
+                      <CardContent className="p-3 space-y-3">
+                        {/* Exercise Parameters - Compacto */}
                         <div>
-                          <h5 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                            <Target className="w-5 h-5 text-purple-600" />
-                            Parámetros del Ejercicio
+                          <h5 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                            <Target className="w-4 h-4 text-purple-600" />
+                            Parámetros
                           </h5>
-                          <div className="grid grid-cols-3 gap-4">
-                            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200 text-center">
-                              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center mx-auto mb-3">
-                                <Repeat className="w-6 h-6 text-white" />
+                          <div className="grid grid-cols-3 gap-2">
+                            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-2 border border-blue-200 text-center">
+                              <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-indigo-500 rounded flex items-center justify-center mx-auto mb-1">
+                                <Repeat className="w-3 h-3 text-white" />
                               </div>
-                              <div className="text-2xl font-bold text-blue-900 mb-1">
+                              <div className="text-lg font-bold text-blue-900">
                                 {ejercicioRutina.series || 3}
                               </div>
-                              <div className="text-sm font-medium text-blue-600">Series</div>
+                              <div className="text-xs font-medium text-blue-600">Series</div>
                             </div>
 
-                            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 border border-green-200 text-center">
-                              <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center mx-auto mb-3">
-                                <TrendingUp className="w-6 h-6 text-white" />
+                            <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-2 border border-green-200 text-center">
+                              <div className="w-6 h-6 bg-gradient-to-br from-green-500 to-emerald-500 rounded flex items-center justify-center mx-auto mb-1">
+                                <TrendingUp className="w-3 h-3 text-white" />
                               </div>
-                              <div className="text-2xl font-bold text-green-900 mb-1">
+                              <div className="text-lg font-bold text-green-900">
                                 {ejercicioRutina.repeticiones || 12}
                               </div>
-                              <div className="text-sm font-medium text-green-600">Reps</div>
+                              <div className="text-xs font-medium text-green-600">Reps</div>
                             </div>
 
-                            {ejercicioRutina.peso && (
-                              <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-xl p-4 border border-orange-200 text-center">
-                                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-lg flex items-center justify-center mx-auto mb-3">
-                                  <Weight className="w-6 h-6 text-white" />
+                            {ejercicioRutina.peso ? (
+                              <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-lg p-2 border border-orange-200 text-center">
+                                <div className="w-6 h-6 bg-gradient-to-br from-orange-500 to-red-500 rounded flex items-center justify-center mx-auto mb-1">
+                                  <Weight className="w-3 h-3 text-white" />
                                 </div>
-                                <div className="text-2xl font-bold text-orange-900 mb-1">
+                                <div className="text-lg font-bold text-orange-900">
                                   {ejercicioRutina.peso}
                                 </div>
-                                <div className="text-sm font-medium text-orange-600">kg</div>
+                                <div className="text-xs font-medium text-orange-600">kg</div>
                               </div>
-                            )}
-
-                            {ejercicioRutina.duracion && (
-                              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 border border-purple-200 text-center">
-                                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center mx-auto mb-3">
-                                  <Timer className="w-6 h-6 text-white" />
+                            ) : ejercicioRutina.duracion ? (
+                              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-2 border border-purple-200 text-center">
+                                <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-pink-500 rounded flex items-center justify-center mx-auto mb-1">
+                                  <Timer className="w-3 h-3 text-white" />
                                 </div>
-                                <div className="text-2xl font-bold text-purple-900 mb-1">
+                                <div className="text-lg font-bold text-purple-900">
                                   {ejercicioRutina.duracion}
                                 </div>
-                                <div className="text-sm font-medium text-purple-600">seg</div>
+                                <div className="text-xs font-medium text-purple-600">seg</div>
+                              </div>
+                            ) : (
+                              <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-2 border border-gray-200 text-center">
+                                <div className="w-6 h-6 bg-gradient-to-br from-gray-400 to-slate-400 rounded flex items-center justify-center mx-auto mb-1">
+                                  <Activity className="w-3 h-3 text-white" />
+                                </div>
+                                <div className="text-lg font-bold text-gray-900">-</div>
+                                <div className="text-xs font-medium text-gray-600">Libre</div>
                               </div>
                             )}
                           </div>
                         </div>
 
-                        {/* Exercise Badges */}
-                        <div className="flex flex-wrap gap-2">
+                        {/* Exercise Badges - Compacto */}
+                        <div className="flex flex-wrap gap-1">
                           {ejercicio?.categoria && (
-                            <Badge variant="outline" className="px-3 py-1 border-purple-300 text-purple-700 bg-purple-50">
+                            <Badge variant="outline" className="px-2 py-0.5 text-xs border-purple-300 text-purple-700 bg-purple-50">
                               {ejercicio.categoria}
                             </Badge>
                           )}
                           {ejercicio?.nivelDificultad && (
-                            <Badge variant="secondary" className="px-3 py-1 bg-indigo-100 text-indigo-700">
+                            <Badge variant="secondary" className="px-2 py-0.5 text-xs bg-indigo-100 text-indigo-700">
                               {ejercicio.nivelDificultad}
                             </Badge>
                           )}
                           {ejercicio?.tipoEjercicio && (
-                            <Badge className="px-3 py-1 bg-gradient-to-r from-purple-500 to-indigo-500 text-white">
+                            <Badge className="px-2 py-0.5 text-xs bg-gradient-to-r from-purple-500 to-indigo-500 text-white">
                               {ejercicio.tipoEjercicio}
                             </Badge>
                           )}
                         </div>
 
-                        {/* Multimedia Section */}
-                        {(ejercicio?.videoUrl || ejercicio?.imagenUrl) && (
-                          <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-2xl p-6 border border-gray-200">
-                            <h6 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                              {ejercicio.videoUrl ? (
-                                <VideoIcon className="w-5 h-5 text-purple-600" />
-                              ) : (
-                                <ImageIcon className="w-5 h-5 text-purple-600" />
-                              )}
-                              Demostración Premium
-                            </h6>
-
-                            {ejercicio.videoUrl ? (
-                              <div className="relative bg-black rounded-xl overflow-hidden shadow-lg">
-                                <video
-                                  ref={(el) => { videoRefs.current[exerciseId] = el; }}
-                                  src={ejercicio.videoUrl}
-                                  className="w-full h-56 object-cover"
-                                  onEnded={() => setPlayingVideos(prev => ({ ...prev, [exerciseId]: false }))}
-                                  onPlay={() => setPlayingVideos(prev => ({ ...prev, [exerciseId]: true }))}
-                                  onPause={() => setPlayingVideos(prev => ({ ...prev, [exerciseId]: false }))}
-                                />
-                                <button
-                                  onClick={() => toggleVideoPlay(exerciseId)}
-                                  className="absolute inset-0 bg-black/20 hover:bg-black/30 text-white transition-all duration-300 flex items-center justify-center group"
-                                >
-                                  <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-xl">
-                                    {playingVideos[exerciseId] ? (
-                                      <Pause className="w-10 h-10" />
-                                    ) : (
-                                      <Play className="w-10 h-10 ml-1" />
-                                    )}
-                                  </div>
-                                </button>
-                              </div>
-                            ) : ejercicio.imagenUrl && (
-                              <div className="relative rounded-xl overflow-hidden shadow-lg">
-                                <img
-                                  src={ejercicio.imagenUrl}
-                                  alt={ejercicio.nombre}
-                                  className="w-full h-56 object-cover"
-                                />
-                              </div>
-                            )}
-                          </div>
-                        )}
-
-                        {/* Instructions */}
-                        {ejercicio?.instrucciones && (
-                          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-2xl p-6 border border-purple-200">
-                            <h6 className="text-lg font-bold text-purple-900 mb-4 flex items-center gap-2">
-                              <BookOpen className="w-5 h-5 text-purple-600" />
-                              Técnica de Ejecución Premium
-                            </h6>
-                            <div className="text-purple-800 leading-relaxed whitespace-pre-line">
-                              {ejercicio.instrucciones}
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Notes */}
+                        {/* Notas del Entrenador */}
                         {ejercicioRutina.notas && (
-                          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-xl p-4 border border-amber-200">
+                          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-lg p-3 border border-amber-200">
                             <p className="text-sm font-bold text-amber-800 mb-2 flex items-center gap-2">
                               <Info className="w-4 h-4" />
                               Notas del entrenador:
@@ -629,12 +586,65 @@ export function DayDetailModal({
                           </div>
                         )}
 
-                        {/* Premium Action Button */}
-                        <Button className="w-full bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-600 hover:to-indigo-600 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 text-lg">
-                          <CheckCircle2 className="w-5 h-5 mr-3" />
-                          Ejercicio Completado
-                          <ArrowRight className="w-5 h-5 ml-3" />
-                        </Button>
+                        {/* Instructions - Compacto */}
+                        {ejercicio?.instrucciones && (
+                          <div className="bg-gradient-to-br from-purple-50 to-indigo-50 rounded-lg p-3 border border-purple-200">
+                            <h6 className="text-sm font-bold text-purple-900 mb-2 flex items-center gap-2">
+                              <BookOpen className="w-4 h-4 text-purple-600" />
+                              Técnica de Ejecución
+                            </h6>
+                            <div className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">
+                              {ejercicio.instrucciones}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Multimedia Section - Compacto */}
+                        {(ejercicio?.videoUrl || ejercicio?.imagenUrl) && (
+                          <div className="bg-gradient-to-br from-gray-50 to-slate-50 rounded-lg p-3 border border-gray-200">
+                            <h6 className="text-sm font-bold text-gray-900 mb-2 flex items-center gap-2">
+                              {ejercicio.videoUrl ? (
+                                <VideoIcon className="w-4 h-4 text-purple-600" />
+                              ) : (
+                                <ImageIcon className="w-4 h-4 text-purple-600" />
+                              )}
+                              Demostración
+                            </h6>
+
+                            {ejercicio.videoUrl ? (
+                              <div className="relative bg-black rounded-lg overflow-hidden shadow-md">
+                                <video
+                                  ref={(el) => { videoRefs.current[exerciseId] = el; }}
+                                  src={ejercicio.videoUrl}
+                                  className="w-full h-40 object-cover"
+                                  onEnded={() => setPlayingVideos(prev => ({ ...prev, [exerciseId]: false }))}
+                                  onPlay={() => setPlayingVideos(prev => ({ ...prev, [exerciseId]: true }))}
+                                  onPause={() => setPlayingVideos(prev => ({ ...prev, [exerciseId]: false }))}
+                                />
+                                <button
+                                  onClick={() => toggleVideoPlay(exerciseId)}
+                                  className="absolute inset-0 bg-black/20 hover:bg-black/30 text-white transition-all duration-300 flex items-center justify-center group"
+                                >
+                                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg">
+                                    {playingVideos[exerciseId] ? (
+                                      <Pause className="w-6 h-6" />
+                                    ) : (
+                                      <Play className="w-6 h-6 ml-0.5" />
+                                    )}
+                                  </div>
+                                </button>
+                              </div>
+                            ) : ejercicio.imagenUrl && (
+                              <div className="relative rounded-lg overflow-hidden shadow-md">
+                                <img
+                                  src={ejercicio.imagenUrl}
+                                  alt={ejercicio.nombre}
+                                  className="w-full h-40 object-cover"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   );
