@@ -986,6 +986,21 @@ export function DayDetailModal({
                     </div>
                   )}
 
+                  {/* Trainer Notes - Separate from Instructions */}
+                  {ejercicio.notas && (
+                    <div className="mb-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-2xl border border-amber-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-6 h-6 bg-gradient-to-br from-amber-500 to-orange-600 rounded-lg flex items-center justify-center">
+                          <Info className="w-3 h-3 text-white" />
+                        </div>
+                        <span className="text-sm font-bold text-amber-800 uppercase tracking-wide">Notas del Entrenador</span>
+                      </div>
+                      <p className="text-amber-700 text-sm leading-relaxed whitespace-pre-line">
+                        {ejercicio.notas}
+                      </p>
+                    </div>
+                  )}
+
                   {/* Media Section */}
                   {(ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url || ejercicio.ejercicio?.videoUrl || ejercicio.video_url) && (
                     <div className="mb-4 bg-gray-50 rounded-2xl p-4">
@@ -1097,18 +1112,7 @@ export function DayDetailModal({
                     </div>
                   </div>
 
-                  {/* Exercise Notes */}
-                  {ejercicio.notas && (
-                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4">
-                      <div className="flex items-start gap-3">
-                        <Info className="w-5 h-5 text-amber-600 mt-0.5 flex-shrink-0" />
-                        <div>
-                          <h5 className="text-sm font-bold text-amber-800 mb-1">Notas del entrenador</h5>
-                          <p className="text-sm text-amber-700 leading-relaxed">{ejercicio.notas}</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  
 
 
                 </div>
