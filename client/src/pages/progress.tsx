@@ -62,15 +62,15 @@ ChartJS.register(
 
 // Schema de validación
 const progresoSchema = z.object({
-  peso: z.string().min(1, "El peso es requerido"),
-  porcentajeGrasa: z.string().optional(),
-  masaMuscular: z.string().optional(),
+  peso: z.union([z.string(), z.number()]).transform(val => String(val)).refine(val => val.length > 0, "El peso es requerido"),
+  porcentajeGrasa: z.union([z.string(), z.number()]).transform(val => val ? String(val) : "").optional(),
+  masaMuscular: z.union([z.string(), z.number()]).transform(val => val ? String(val) : "").optional(),
   medidas: z.object({
-    brazo: z.string().optional(),
-    pecho: z.string().optional(),
-    cintura: z.string().optional(),
-    cadera: z.string().optional(),
-    muslo: z.string().optional()
+    brazo: z.union([z.string(), z.number()]).transform(val => val ? String(val) : "").optional(),
+    pecho: z.union([z.string(), z.number()]).transform(val => val ? String(val) : "").optional(),
+    cintura: z.union([z.string(), z.number()]).transform(val => val ? String(val) : "").optional(),
+    cadera: z.union([z.string(), z.number()]).transform(val => val ? String(val) : "").optional(),
+    muslo: z.union([z.string(), z.number()]).transform(val => val ? String(val) : "").optional()
   }).optional(),
   notas: z.string().optional()
 });
