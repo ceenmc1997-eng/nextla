@@ -179,11 +179,6 @@ export default function UserAssignments() {
             // Verificar si hay comidas para este día específico del plan
             tieneComidas = comidas.some((comida: any) => comida.dia === diaDelPlan);
             
-            // Si no hay comidas específicas para días individuales, mostrar la dieta todos los días dentro del rango
-            if (!tieneComidas && comidas.length > 0) {
-              tieneComidas = true;
-            }
-            
             console.log(`Día ${diaDelPlan} (${format(dateOnly, 'dd/MM/yyyy')}): ${tieneComidas ? 'SÍ' : 'NO'} tiene comidas`);
           } catch (error) {
             console.error('Error parsing diet meals:', error);
