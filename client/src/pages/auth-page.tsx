@@ -4,21 +4,21 @@ import { useLocation } from "wouter";
 import { useOnboarding } from "@/hooks/use-onboarding";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, registerSchema, type LoginData, type RegisterData } from "@shared/schema";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Dumbbell, Users, TrendingUp, MessageCircle, Calendar, Heart } from "lucide-react";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft } from "lucide-react";
+import imagePath from "@assets/image_1750369051139.png";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("login");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [currentView, setCurrentView] = useState<'login' | 'register' | 'forgot'>('login');
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -32,7 +32,6 @@ export default function AuthPage() {
 
   // Configurar timeout de 15 segundos para regresar al onboarding
   useEffect(() => {
-    // Función para reiniciar el timer
     const resetTimer = () => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
@@ -40,22 +39,18 @@ export default function AuthPage() {
       timeoutRef.current = setTimeout(() => {
         resetOnboarding();
         setLocation("/onboarding");
-      }, 15000); // 15 segundos
+      }, 15000);
     };
 
-    // Eventos que reinician el timer
     const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
     
-    // Iniciar el timer
     resetTimer();
 
-    // Agregar listeners para reiniciar el timer en interacción
     const resetTimerHandler = () => resetTimer();
     events.forEach(event => {
       document.addEventListener(event, resetTimerHandler, true);
     });
 
-    // Cleanup
     return () => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
@@ -78,14 +73,6 @@ export default function AuthPage() {
   }, [user, setLocation]);
 
   const loginForm = useForm<LoginData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: "",
-      password: ""
-    }
-  });
-
-  const trainerLoginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
       email: "",
@@ -117,18 +104,6 @@ export default function AuthPage() {
     }
   };
 
-  const onTrainerLogin = async (data: LoginData) => {
-    setIsLoading(true);
-    try {
-      const result = await loginMutation.mutateAsync(data);
-      console.log("Login de entrenador exitoso:", result);
-    } catch (error) {
-      console.error("Error en login de entrenador:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   const onRegister = async (data: RegisterData) => {
     setIsLoading(true);
     try {
@@ -142,330 +117,303 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-blue-50 to-purple-50">
-      {/* Hero Section */}
-      <div className="lg:w-1/2 gradient-primary text-white p-8 flex flex-col justify-center relative overflow-hidden">
-        <div className="relative z-10 max-w-lg mx-auto lg:mx-0">
-          <div className="flex items-center space-x-3 mb-8">
-            <div className="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center">
-              <Dumbbell className="w-6 h-6" />
-            </div>
-            <h1 className="text-3xl font-bold">NextLevel Fitness</h1>
-          </div>
+    <div className="min-h-screen flex flex-col relative overflow-hidden">
+      {/* Background Image */}
+      <div 
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{
+          backgroundImage: `url(${imagePath})`,
+          filter: 'brightness(0.4)'
+        }}
+      />
+      
+      {/* Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/80" />
+      
+      {/* Content */}
+      <div className="relative z-10 flex-1 flex flex-col justify-center px-6 py-8">
+        <div className="w-full max-w-sm mx-auto">
           
-          <h2 className="text-4xl lg:text-5xl font-bold mb-6 leading-tight">
-            Tu entrenador personal en español
-          </h2>
-          
-          <p className="text-xl opacity-90 mb-8">
-            Rutinas personalizadas, seguimiento de progreso y comunicación directa con entrenadores profesionales.
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-                <Users className="w-4 h-4" />
+          {/* Login View */}
+          {currentView === 'login' && (
+            <div className="space-y-8">
+              {/* Header */}
+              <div className="text-center text-white space-y-2">
+                <h1 className="text-3xl font-bold">Welcome back</h1>
+                <p className="text-gray-300 text-sm">Login to your account</p>
               </div>
-              <span className="text-sm">Entrenadores certificados</span>
-            </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-                <TrendingUp className="w-4 h-4" />
+
+              {/* Login Form */}
+              <Form {...loginForm}>
+                <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
+                  <FormField
+                    control={loginForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="relative">
+                            <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                            <Input
+                              type="email"
+                              placeholder="Name"
+                              className="pl-12 h-14 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                              {...field}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-400" />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={loginForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="relative">
+                            <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                            <Input
+                              type={showPassword ? "text" : "password"}
+                              placeholder="Password"
+                              className="pl-12 pr-12 h-14 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                              {...field}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword(!showPassword)}
+                              className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                            >
+                              {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                            </button>
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-400" />
+                      </FormItem>
+                    )}
+                  />
+
+                  <Button
+                    type="submit"
+                    className="w-full h-14 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] mt-6"
+                    disabled={isLoading || loginMutation.isPending}
+                  >
+                    {isLoading || loginMutation.isPending ? "INICIANDO..." : "LOGIN"}
+                  </Button>
+                </form>
+              </Form>
+
+              {/* Footer Links */}
+              <div className="text-center space-y-4">
+                <button
+                  onClick={() => setCurrentView('forgot')}
+                  className="text-white text-sm hover:text-pink-300 transition-colors"
+                >
+                  Forgot your password?
+                </button>
+                
+                <div className="text-gray-400 text-sm">
+                  Don't have an account?{' '}
+                  <button
+                    onClick={() => setCurrentView('register')}
+                    className="text-pink-400 hover:text-pink-300 transition-colors font-medium"
+                  >
+                    Sign up
+                  </button>
+                </div>
               </div>
-              <span className="text-sm">Seguimiento de progreso</span>
             </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-                <MessageCircle className="w-4 h-4" />
+          )}
+
+          {/* Register View */}
+          {currentView === 'register' && (
+            <div className="space-y-6">
+              {/* Header */}
+              <div className="flex items-center text-white space-x-3">
+                <button
+                  onClick={() => setCurrentView('login')}
+                  className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <div>
+                  <h1 className="text-2xl font-bold">Create Account</h1>
+                  <p className="text-gray-300 text-sm">Join our fitness community</p>
+                </div>
               </div>
-              <span className="text-sm">Chat en tiempo real</span>
+
+              {/* Register Form */}
+              <Form {...registerForm}>
+                <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
+                  <FormField
+                    control={registerForm.control}
+                    name="nombre"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="relative">
+                            <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                            <Input
+                              placeholder="Full Name"
+                              className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                              {...field}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-400" />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={registerForm.control}
+                    name="email"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="relative">
+                            <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                            <Input
+                              type="email"
+                              placeholder="Email"
+                              className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                              {...field}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-400" />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={registerForm.control}
+                    name="telefono"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="relative">
+                            <Phone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                            <Input
+                              placeholder="Phone (optional)"
+                              className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                              {...field}
+                              value={field.value || ""}
+                            />
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-400" />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={registerForm.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="relative">
+                            <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                            <Input
+                              type={showRegisterPassword ? "text" : "password"}
+                              placeholder="Password"
+                              className="pl-12 pr-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                              {...field}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+                              className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                            >
+                              {showRegisterPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                            </button>
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-400" />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={registerForm.control}
+                    name="confirmPassword"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <div className="relative">
+                            <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                            <Input
+                              type={showConfirmPassword ? "text" : "password"}
+                              placeholder="Confirm Password"
+                              className="pl-12 pr-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                              {...field}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                              className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                            >
+                              {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                            </button>
+                          </div>
+                        </FormControl>
+                        <FormMessage className="text-red-400" />
+                      </FormItem>
+                    )}
+                  />
+
+                  <Button
+                    type="submit"
+                    className="w-full h-12 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] mt-6"
+                    disabled={isLoading || registerMutation.isPending}
+                  >
+                    {isLoading || registerMutation.isPending ? "CREATING..." : "SIGN UP"}
+                  </Button>
+                </form>
+              </Form>
             </div>
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-white bg-opacity-20 rounded-lg flex items-center justify-center">
-                <Calendar className="w-4 h-4" />
+          )}
+
+          {/* Forgot Password View */}
+          {currentView === 'forgot' && (
+            <div className="space-y-6">
+              {/* Header */}
+              <div className="flex items-center text-white space-x-3">
+                <button
+                  onClick={() => setCurrentView('login')}
+                  className="p-2 hover:bg-white/10 rounded-full transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5" />
+                </button>
+                <div>
+                  <h1 className="text-2xl font-bold">Reset Password</h1>
+                  <p className="text-gray-300 text-sm">Enter your email to reset</p>
+                </div>
               </div>
-              <span className="text-sm">Rutinas programadas</span>
+
+              {/* Reset Form */}
+              <div className="space-y-4">
+                <div className="relative">
+                  <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                  <Input
+                    type="email"
+                    placeholder="Email"
+                    className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                  />
+                </div>
+
+                <Button
+                  type="button"
+                  className="w-full h-12 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
+                >
+                  SEND RESET LINK
+                </Button>
+              </div>
             </div>
-          </div>
-
-          <div className="bg-white bg-opacity-10 rounded-xl p-4 backdrop-blur-sm">
-            <div className="flex items-center space-x-2 mb-2">
-              <Heart className="w-5 h-5 text-red-300" />
-              <span className="font-semibold">+10,000 usuarios</span>
-            </div>
-            <p className="text-sm opacity-80">
-              Se han unido a nuestra comunidad fitness y han transformado sus vidas
-            </p>
-          </div>
-        </div>
-
-        {/* Decorative elements */}
-        <div className="absolute top-20 right-20 w-64 h-64 bg-white bg-opacity-5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-20 left-20 w-48 h-48 bg-white bg-opacity-5 rounded-full blur-2xl"></div>
-      </div>
-
-      {/* Auth Form Section */}
-      <div className="lg:w-1/2 p-8 flex items-center justify-center">
-        <div className="w-full max-w-md">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-8">
-              <TabsTrigger value="login">Usuario</TabsTrigger>
-              <TabsTrigger value="trainer">Entrenador</TabsTrigger>
-              <TabsTrigger value="register">Registrarse</TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="login">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Bienvenido de vuelta</CardTitle>
-                  <CardDescription>
-                    Ingresa tus credenciales para acceder a tu cuenta
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...loginForm}>
-                    <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
-                      <FormField
-                        control={loginForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="email"
-                                placeholder="tu@email.com"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={loginForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Contraseña</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="password"
-                                placeholder="••••••••"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <Button
-                        type="submit"
-                        className="w-full gradient-primary text-white"
-                        disabled={isLoading || loginMutation.isPending}
-                      >
-                        {isLoading || loginMutation.isPending ? "Iniciando sesión..." : "Iniciar Sesión"}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="trainer">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Acceso para Entrenadores</CardTitle>
-                  <CardDescription>
-                    Ingresa con tus credenciales de entrenador para gestionar tus clientes
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...trainerLoginForm}>
-                    <form onSubmit={trainerLoginForm.handleSubmit(onTrainerLogin)} className="space-y-4">
-                      <FormField
-                        control={trainerLoginForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email de entrenador</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="email"
-                                placeholder="entrenador@nextlevelfitness.com"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={trainerLoginForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Contraseña</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="password"
-                                placeholder="••••••••"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <div className="bg-blue-50 p-3 rounded-md">
-                        <p className="text-sm text-blue-700">
-                          <strong>Acceso de prueba:</strong><br/>
-                          Email: entrenador@nextlevelfitness.com<br/>
-                          Contraseña: admin123
-                        </p>
-                      </div>
-
-                      <Button
-                        type="submit"
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-                        disabled={isLoading || loginMutation.isPending}
-                      >
-                        {isLoading || loginMutation.isPending ? "Iniciando sesión..." : "Acceder como Entrenador"}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            <TabsContent value="register">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Crear cuenta nueva</CardTitle>
-                  <CardDescription>
-                    Únete a nuestra comunidad fitness
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <Form {...registerForm}>
-                    <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
-                      <FormField
-                        control={registerForm.control}
-                        name="nombre"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nombre completo</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="Juan Pérez"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={registerForm.control}
-                        name="email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="email"
-                                placeholder="tu@email.com"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={registerForm.control}
-                        name="telefono"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Teléfono (opcional)</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="+52 555 123 4567"
-                                {...field}
-                                value={field.value || ""}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      {/* Plan de membresía - Solo mostrar información */}
-                      <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg border border-blue-200">
-                        <div className="flex items-center space-x-2 mb-2">
-                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                          <span className="text-sm font-medium text-gray-900">Plan Gratuito</span>
-                        </div>
-                        <p className="text-xs text-gray-600 leading-relaxed">
-                          Acceso completo para pruebas: entrenamientos, ejercicios, dietas personalizadas y chat con entrenador.
-                        </p>
-                      </div>
-
-                      <FormField
-                        control={registerForm.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Contraseña</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="password"
-                                placeholder="••••••••"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <FormField
-                        control={registerForm.control}
-                        name="confirmPassword"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Confirmar contraseña</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="password"
-                                placeholder="••••••••"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
-                      <Button
-                        type="submit"
-                        className="w-full gradient-primary text-white"
-                        disabled={isLoading || registerMutation.isPending}
-                      >
-                        {isLoading || registerMutation.isPending ? "Creando cuenta..." : "Crear Cuenta"}
-                      </Button>
-                    </form>
-                  </Form>
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
+          )}
         </div>
       </div>
     </div>
