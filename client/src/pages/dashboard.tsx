@@ -181,11 +181,11 @@ export default function Dashboard() {
 
       setRealTimeStats({
         sesionesCompletadas: sesionesSemanales,
-        tiempoTotalEntrenamiento: dashboardStats?.tiempoTotal || (sesionesSemanales * 45), // Estimado 45 min por sesión
-        caloriasQuemadas: dashboardStats?.calorias || (sesionesSemanales * 350), // Estimado 350 cal por sesión
+        tiempoTotalEntrenamiento: dashboardStats?.tiempoTotal || 0, // Solo datos reales
+        caloriasQuemadas: dashboardStats?.calorias || 0, // Solo datos reales
         progresoSemanal: Math.min(100, (sesionesSemanales / (user.entrenamientosPorSemana || 3)) * 100),
         rachaActual,
-        objetivosCompletos: dashboardStats?.objetivosCompletos || Math.min(rachaActual, 7)
+        objetivosCompletos: dashboardStats?.objetivosCompletos || 0 // Solo datos reales
       });
     }
   }, [progreso, dashboardStats, user.entrenamientosPorSemana]);
@@ -214,10 +214,14 @@ export default function Dashboard() {
     // Rutinas activas
     const rutinasActivas = rutinas.filter((r: any) => r.activa === true);
 
-    // Calcular progreso semanal
+    // Calcular progreso semanal real basado en registros de progreso
     const inicioSemana = new Date();
     inicioSemana.setDate(inicioSemana.getDate() - inicioSemana.getDay());
-    const progressSemanal = Math.min(100, (today.getDay() / 6) * 100);
+    const registrosEstaSemana = progreso.filter((p: any) => {
+      const fechaProgreso = new Date(p.fecha);
+      return fechaProgreso >= inicioSemana;
+    }).length;
+    const progressSemanal = registrosEstaSemana;
 
     return {
       pesoActual: ultimoProgreso?.peso ? parseFloat(ultimoProgreso.peso) : null,
@@ -226,7 +230,7 @@ export default function Dashboard() {
       dietasActivas: dietasActivas.length,
       rutinasActivas: rutinasActivas.length,
       registrosProgreso: progreso.length,
-      progressSemanal: Math.round(progressSemanal),
+      progressSemanal: progressSemanal,
       ultimaActividad: ultimoProgreso?.fecha ? new Date(ultimoProgreso.fecha) : null
     };
   };
@@ -380,12 +384,12 @@ export default function Dashboard() {
                 <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
                   <div className="flex items-center space-x-3">
                     <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <Timer className="w-5 h-5 text-purple-600" />
+                      <BarChart3 className="w-5 h-5 text-purple-600" />
                     </div>
                     <div>
-                      <p className="text-sm text-gray-600">Tiempo Activo</p>
-                      <p className="text-xl font-bold text-gray-900">{Math.floor(realTimeStats.tiempoTotalEntrenamiento / 60)}h {realTimeStats.tiempoTotalEntrenamiento % 60}m</p>
-                      <p className="text-xs text-gray-500">esta semana</p>
+                      <p className="text-sm text-gray-600">Registros Totales</p>
+                      <p className="text-xl font-bold text-gray-900">{metricas.registrosProgreso}</p>
+                      <p className="text-xs text-gray-500">progreso guardado</p>
                     </div>
                   </div>
                 </div>
@@ -395,26 +399,28 @@ export default function Dashboard() {
               <div className="grid grid-cols-3 gap-3">
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
                   <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-red-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <Flame className="w-6 h-6 text-white" />
+                    <Weight className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{realTimeStats.caloriasQuemadas}</div>
-                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Calorías Quemadas</div>
+                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">
+                    {metricas.pesoActual ? `${metricas.pesoActual}kg` : '--'}
+                  </div>
+                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Peso Actual</div>
                 </div>
 
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
                     <Target className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{realTimeStats.progresoSemanal.toFixed(0)}%</div>
-                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Progreso Semanal</div>
+                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{metricas.progressSemanal}</div>
+                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Registros Semanales</div>
                 </div>
 
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
                   <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
-                    <Award className="w-6 h-6 text-white" />
+                    <Activity className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{realTimeStats.objetivosCompletos}</div>
-                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Objetivos Logrados</div>
+                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{metricas.dietasActivas + metricas.rutinasActivas}</div>
+                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Planes Activos</div>
                 </div>
               </div>
             </div>
