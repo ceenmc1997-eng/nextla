@@ -231,31 +231,9 @@ export default function UserAssignments() {
 
         // Verificar si la fecha está en el rango de asignación
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
-          // Obtener las comidas de la dieta y verificar si este día de la semana tiene comidas
-          try {
-            const comidasRaw = dietaAsignacion.dieta.comidas;
-            let comidas = [];
-            
-            if (comidasRaw) {
-              if (Array.isArray(comidasRaw)) {
-                comidas = comidasRaw;
-              } else {
-                comidas = JSON.parse(comidasRaw || '[]');
-              }
-            }
-            
-            // Verificar si hay comidas programadas para este día de la semana
-            const tieneComidas = comidas.some((comida: any) => comida.dia === diaDeLaSemana);
-            
-
-            
-            if (tieneComidas) {
-              dayAssignment.hasDiet = true;
-              dayAssignment.dietData = dietaAsignacion;
-            }
-          } catch (error) {
-            console.error('Error parsing diet meals:', error);
-          }
+          // Si está en el rango de fechas de asignación, tiene dieta disponible
+          dayAssignment.hasDiet = true;
+          dayAssignment.dietData = dietaAsignacion;
         }
       }
     });
