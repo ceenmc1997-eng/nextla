@@ -90,7 +90,11 @@ export default function OnboardingPage() {
   };
 
   const handleGetStarted = () => {
-    markOnboardingComplete();
+    // Si no está en período de gracia, iniciar período de gracia
+    // Si ya está en período de gracia o el contador expiró, ir directamente al auth
+    if (!isInGracePeriod) {
+      markOnboardingComplete();
+    }
     setLocation("/auth");
   };
 
