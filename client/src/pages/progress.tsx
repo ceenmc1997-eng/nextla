@@ -184,16 +184,18 @@ export default function Progress() {
   const updateProgresoMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: ProgresoForm }) => {
       const payload = {
-        peso: parseFloat(data.peso),
-        porcentajeGrasa: data.porcentajeGrasa ? parseFloat(data.porcentajeGrasa) : null,
-        masa_muscular: data.masaMuscular ? parseFloat(data.masaMuscular) : null,
+        usuarioId: user.id,
+        peso: data.peso,
+        porcentajeGrasa: data.porcentajeGrasa || null,
+        masa_muscular: data.masaMuscular || null,
         medidas: data.medidas ? {
-          brazo: data.medidas.brazo ? parseFloat(data.medidas.brazo) : null,
-          pecho: data.medidas.pecho ? parseFloat(data.medidas.pecho) : null,
-          cintura: data.medidas.cintura ? parseFloat(data.medidas.cintura) : null,
-          cadera: data.medidas.cadera ? parseFloat(data.medidas.cadera) : null,
-          muslo: data.medidas.muslo ? parseFloat(data.medidas.muslo) : null
+          brazo: data.medidas.brazo ? String(data.medidas.brazo) : null,
+          pecho: data.medidas.pecho ? String(data.medidas.pecho) : null,
+          cintura: data.medidas.cintura ? String(data.medidas.cintura) : null,
+          cadera: data.medidas.cadera ? String(data.medidas.cadera) : null,
+          muslo: data.medidas.muslo ? String(data.medidas.muslo) : null
         } : null,
+        fotos: [],
         notas: data.notas || null
       };
 
