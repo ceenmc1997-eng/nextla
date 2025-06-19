@@ -458,35 +458,60 @@ export function DayDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="w-full max-w-md h-full max-h-[95vh] p-0 gap-0 bg-white overflow-hidden">
+      <DialogContent className="w-full max-w-md h-full max-h-[100vh] sm:max-h-[95vh] p-0 gap-0 bg-white overflow-hidden">
         <div className="flex flex-col h-full">
-          {/* Header with close button */}
-          <div className="flex items-center justify-between p-4 border-b border-gray-200 bg-white">
-            <h2 className="text-lg font-semibold text-gray-900">
-              Detalles del día
-            </h2>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => onOpenChange(false)}
-              className="h-8 w-8 p-0"
-            >
-              <X className="h-4 w-4" />
-            </Button>
+          {/* Professional Header */}
+          <div className="relative bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 text-white">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 to-purple-900/20"></div>
+            <div className="relative flex items-center justify-between p-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-xl flex items-center justify-center">
+                  <Calendar className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-white">
+                    Detalles del día
+                  </h2>
+                  <p className="text-sm text-white/80">
+                    {format(selectedDay.date, "d 'de' MMMM, yyyy", { locale: es })}
+                  </p>
+                </div>
+              </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => onOpenChange(false)}
+                className="h-10 w-10 p-0 text-white hover:bg-white/10 rounded-xl"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
           </div>
 
-          {/* Tabs */}
+          {/* Professional Tabs */}
           <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-            <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-gray-50">
-              <TabsTrigger value="diet" className="rounded-none">Dieta</TabsTrigger>
-              <TabsTrigger value="routine" className="rounded-none">Rutina</TabsTrigger>
+            <TabsList className="grid w-full grid-cols-2 rounded-none border-b bg-white shadow-sm">
+              <TabsTrigger 
+                value="diet" 
+                className="rounded-none data-[state=active]:bg-emerald-50 data-[state=active]:text-emerald-700 data-[state=active]:border-b-2 data-[state=active]:border-emerald-500 font-semibold py-3"
+              >
+                <Apple className="w-4 h-4 mr-2" />
+                Dieta
+              </TabsTrigger>
+              <TabsTrigger 
+                value="routine" 
+                className="rounded-none data-[state=active]:bg-purple-50 data-[state=active]:text-purple-700 data-[state=active]:border-b-2 data-[state=active]:border-purple-500 font-semibold py-3"
+              >
+                <Dumbbell className="w-4 h-4 mr-2" />
+                Rutina
+              </TabsTrigger>
             </TabsList>
             
-            <div className="flex-1 overflow-auto">
-              <TabsContent value="diet" className="m-0 h-full">
+            <div className="flex-1 overflow-y-auto overscroll-y-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
+              <TabsContent value="diet" className="m-0 h-full pb-6">
                 {renderDietTab()}
               </TabsContent>
-              <TabsContent value="routine" className="m-0 h-full">
+              <TabsContent value="routine" className="m-0 h-full pb-6">
                 {renderRoutineTab()}
               </TabsContent>
             </div>
