@@ -32,34 +32,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await fetch("/api/user", {
           credentials: "include",
+          headers: {
+            'Cache-Control': 'no-cache',
+            'Pragma': 'no-cache'
+          }
         });
         if (!res.ok) {
           if (res.status === 401) {
+            console.log("User not authenticated (401)");
             return null;
           }
           throw new Error(`Error fetching user: ${res.status}`);
         }
-        return res.json();
+        const userData = await res.json();
+        console.log("User authenticated successfully:", userData);
+        return userData;
       } catch (error) {
         if (error instanceof TypeError && error.message === "Failed to fetch") {
           console.warn("Network error fetching user, returning null");
           return null;
         }
+        console.error("Authentication fetch error:", error);
         throw error;
       }
     },
     retry: (failureCount, error) => {
       // Solo reintentar para errores de red
       if (error instanceof TypeError && error.message === "Failed to fetch") {
-        return failureCount < 2;
+        return failureCount < 3;
       }
       return false;
     },
-    retryDelay: 1000,
+    retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
     staleTime: 5 * 60 * 1000,
-    onError: (error) => {
-      console.error("Auth error:", error);
-    },
+    gcTime: 10 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: true
   });
 
   const loginMutation = useMutation({
