@@ -117,25 +117,39 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden">
-      {/* Background Image */}
+    <div className="min-h-screen flex flex-col relative overflow-hidden fitness-bg">
+      {/* Primary Background Gradient */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 z-0" />
+      
+      {/* Secondary Pattern Overlay */}
+      <div className="absolute inset-0 opacity-30 z-5" 
+           style={{
+             backgroundImage: `
+               radial-gradient(circle at 25% 25%, rgba(139, 69, 19, 0.3) 0%, transparent 50%),
+               radial-gradient(circle at 75% 75%, rgba(30, 144, 255, 0.2) 0%, transparent 50%),
+               linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
+               linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%)
+             `,
+             backgroundSize: '100px 100px, 150px 150px, 20px 20px, 20px 20px'
+           }} />
+      
+      {/* Fitness Image Overlay */}
       <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat z-10"
         style={{
           backgroundImage: `url(${imagePath})`,
-          filter: 'brightness(0.4)',
           backgroundSize: 'cover',
           backgroundPosition: 'center center',
-          width: '100%',
-          height: '100%'
+          opacity: 0.4,
+          mixBlendMode: 'overlay'
         }}
       />
       
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/50 to-black/90" />
+      {/* Final Gradient Overlay */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/80 z-15" />
       
       {/* Content */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center px-6 py-8">
+      <div className="relative z-20 flex-1 flex flex-col justify-center px-6 py-8">
         <div className="w-full max-w-sm mx-auto">
           
           {/* Login View */}
