@@ -1112,42 +1112,44 @@ function DetailedView({ selectedDiet }: { selectedDiet: any }) {
                             </div>
 
                             {/* Ingredientes Section */}
-                            {comida.ingredientes && (
-                              <div className="mb-3 sm:mb-4">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <Utensils className="w-4 h-4 text-emerald-600" />
-                                  <h6 className="font-semibold text-gray-900 text-sm">Ingredientes principales</h6>
-                                </div>
-                                <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
-                                  {Array.isArray(comida.ingredientes) ? (
-                                    <div className="flex flex-wrap gap-2">
-                                      {comida.ingredientes.map((ingrediente: string, idx: number) => (
-                                        <span key={idx} className="bg-white px-3 py-1.5 rounded-full text-sm text-emerald-700 border border-emerald-200 font-medium">
-                                          {ingrediente}
-                                        </span>
-                                      ))}
-                                    </div>
-                                  ) : (
-                                    <p className="text-emerald-800 text-sm leading-relaxed">{comida.ingredientes}</p>
-                                  )}
-                                </div>
+                            <div className="mb-3 sm:mb-4">
+                              <div className="flex items-center gap-2 mb-2">
+                                <Utensils className="w-4 h-4 text-emerald-600" />
+                                <h6 className="font-semibold text-gray-900 text-sm">Ingredientes</h6>
                               </div>
-                            )}
+                              <div className="bg-gray-50 border border-gray-200 rounded-xl p-3">
+                                {comida.ingredientes && Array.isArray(comida.ingredientes) ? (
+                                  <div className="flex flex-wrap gap-2">
+                                    {comida.ingredientes.map((ingrediente: string, idx: number) => (
+                                      <span key={idx} className="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-full text-sm font-medium">
+                                        {ingrediente}
+                                      </span>
+                                    ))}
+                                  </div>
+                                ) : comida.ingredientes ? (
+                                  <p className="text-gray-700 text-sm leading-relaxed">{comida.ingredientes}</p>
+                                ) : (
+                                  <p className="text-gray-500 text-sm italic">No hay ingredientes especificados</p>
+                                )}
+                              </div>
+                            </div>
 
                             {/* Preparation Instructions */}
-                            {comida.instrucciones && (
-                              <div className="mb-3 sm:mb-4">
-                                <div className="flex items-center gap-2 mb-2">
-                                  <ChefHat className="w-4 h-4 text-purple-600" />
-                                  <h6 className="font-semibold text-gray-900 text-sm">Instrucciones de preparación</h6>
-                                </div>
-                                <div className="bg-purple-50 rounded-xl p-3">
-                                  <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">
+                            <div className="mb-3 sm:mb-4">
+                              <div className="flex items-center gap-2 mb-2">
+                                <ChefHat className="w-4 h-4 text-purple-600" />
+                                <h6 className="font-semibold text-gray-900 text-sm">Instrucciones de preparación</h6>
+                              </div>
+                              <div className="bg-gray-50 border border-gray-200 rounded-xl p-3">
+                                {comida.instrucciones ? (
+                                  <p className="text-gray-700 text-sm leading-relaxed whitespace-pre-line">
                                     {comida.instrucciones}
                                   </p>
-                                </div>
+                                ) : (
+                                  <p className="text-gray-500 text-sm italic">No hay instrucciones especificadas</p>
+                                )}
                               </div>
-                            )}
+                            </div>
                           </div>
                         );
                       })}
