@@ -1293,8 +1293,6 @@ export default function Progress() {
             {/* Historial detallado - Optimizado para móvil */}
             <TabsContent value="historial" className="p-0 m-0">
               {progreso.length > 0 ? (
-                
-                {/* Contenido scrolleable mejorado */}
                 <div className="h-[520px] overflow-y-auto px-4 py-4 space-y-3 scrollbar-thin scrollbar-thumb-purple-300 scrollbar-track-purple-100">
                   {progreso
                     .sort((a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime())
