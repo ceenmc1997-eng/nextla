@@ -116,6 +116,76 @@ export function DayDetailModal({
     }
   };
 
+  // Get meal timing status based on current time and meal type
+  const getMealTimingStatus = (mealType: string) => {
+    const hour = currentTime.getHours();
+    
+    const mealTimes = {
+      'Desayuno': { start: 6, end: 10, peak: 8 },
+      'Almuerzo': { start: 12, end: 15, peak: 13 },
+      'Merienda': { start: 15, end: 18, peak: 16 },
+      'Cena': { start: 18, end: 22, peak: 20 }
+    };
+
+    const timing = mealTimes[mealType as keyof typeof mealTimes];
+    if (!timing) return { status: 'normal', badge: '', color: 'bg-gray-100', textColor: 'text-gray-600' };
+
+    if (hour >= timing.start && hour < timing.end) {
+      // During meal time
+      if (hour === timing.peak || hour === timing.peak - 1 || hour === timing.peak + 1) {
+        return { 
+          status: 'optimal', 
+          badge: 'Momento ideal', 
+          color: 'bg-emerald-100', 
+          textColor: 'text-emerald-700' 
+        };
+      } else {
+        return { 
+          status: 'active', 
+          badge: 'En curso', 
+          color: 'bg-blue-100', 
+          textColor: 'text-blue-700' 
+        };
+      }
+    } else if (hour < timing.start) {
+      // Before meal time
+      const hoursUntil = timing.start - hour;
+      if (hoursUntil <= 2) {
+        return { 
+          status: 'upcoming', 
+          badge: 'Próxima comida', 
+          color: 'bg-yellow-100', 
+          textColor: 'text-yellow-700' 
+        };
+      } else {
+        return { 
+          status: 'early', 
+          badge: 'Muy temprano', 
+          color: 'bg-gray-100', 
+          textColor: 'text-gray-600' 
+        };
+      }
+    } else {
+      // After meal time
+      const hoursAfter = hour - timing.end;
+      if (hoursAfter <= 1) {
+        return { 
+          status: 'late', 
+          badge: 'Última oportunidad', 
+          color: 'bg-orange-100', 
+          textColor: 'text-orange-700' 
+        };
+      } else {
+        return { 
+          status: 'missed', 
+          badge: 'Fuera de tiempo', 
+          color: 'bg-red-100', 
+          textColor: 'text-red-700' 
+        };
+      }
+    }
+  };
+
   if (!selectedDay) return null;
 
   const toggleVideoPlay = (exerciseId: string) => {
@@ -402,6 +472,7 @@ export function DayDetailModal({
                 };
 
                 const mealInfo = getMealInfo(comida.nombre || '', comida.horario || '', index);
+                const timingStatus = getMealTimingStatus(mealInfo.type);
 
                 return (
                   <div key={index} className="border-b border-gray-100 last:border-b-0">
@@ -412,7 +483,16 @@ export function DayDetailModal({
                           <span className="text-2xl">{mealInfo.emoji}</span>
                         </div>
                         <div className="flex-1">
-                          <h3 className="text-lg font-semibold text-gray-900">{mealInfo.type}</h3>
+                          <div className="flex items-center justify-between mb-1">
+                            <h3 className="text-lg font-semibold text-gray-900">{mealInfo.type}</h3>
+                            {timingStatus.badge && (
+                              <div className={`${timingStatus.color} rounded-full px-3 py-1 border`}>
+                                <span className={`text-xs font-semibold ${timingStatus.textColor}`}>
+                                  {timingStatus.badge}
+                                </span>
+                              </div>
+                            )}
+                          </div>
                           <div className="flex items-center gap-2 text-sm text-gray-600">
                             <span>{comida.nombre || 'Sin nombre'}</span>
                             {comida.calorias && (
