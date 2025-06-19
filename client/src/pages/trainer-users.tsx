@@ -35,7 +35,9 @@ import {
   User,
   Zap,
   Eye,
-  X
+  X,
+  Trash2,
+  ShieldAlert
 } from "lucide-react";
 import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 import { formatDistanceToNow } from "date-fns";
@@ -125,16 +127,7 @@ export default function TrainerUsersPage() {
     }
   });
 
-  // Query para obtener mensajes no leídos de todos los usuarios
-  const { data: unreadMessagesData = {} } = useQuery({
-    queryKey: ["/api/mensajes/no-leidos-todos"],
-    queryFn: async () => {
-      const response = await apiRequest("/api/mensajes/no-leidos-todos");
-      return response;
-    },
-    enabled: !!user,
-    refetchInterval: 5000, // Actualizar cada 5 segundos
-  });
+
 
   // Query para obtener todas las asignaciones de rutinas (para estadísticas en tiempo real)
   const { data: allRoutineAssignments = [] } = useQuery({
@@ -404,10 +397,7 @@ export default function TrainerUsersPage() {
     setLocation(`/trainer/client/${usuario.id}`);
   };
 
-  const handleChatWithUser = (usuarioId: number) => {
-    const conversacionId = `${usuarioId}-${user.id}`;
-    setLocation(`/coach?conversacion=${conversacionId}&cliente=${usuarioId}`);
-  };
+
 
 
 
@@ -521,9 +511,7 @@ export default function TrainerUsersPage() {
                     key={usuario.id}
                     user={usuario}
                     onViewProfile={() => handleViewProfile(usuario)}
-                    onChatWithUser={handleChatWithUser}
                     onDeleteUser={handleDeleteUser}
-                    unreadCount={unreadMessagesData[usuario.id] || 0}
                     stats={userStats}
                   />
                 );
@@ -570,71 +558,151 @@ export default function TrainerUsersPage() {
         }}
       />
 
-      {/* Dialog de confirmación para eliminar usuario */}
+      {/* Modal de confirmación para eliminar usuario - Pantalla completa móvil */}
       <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
-        <DialogContent className="w-[90vw] max-w-md mx-auto">
-          <DialogHeader>
-            <DialogTitle className="text-red-600 font-bold">
-              Eliminar Cuenta de Usuario
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-              <div className="flex items-start space-x-3">
-                <div className="flex-shrink-0">
-                  <AlertCircle className="w-5 h-5 text-red-500 mt-0.5" />
+        <DialogContent className="fixed inset-0 z-50 bg-white data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg p-0 max-w-none w-full h-full sm:max-w-lg sm:h-auto sm:m-4">
+          <div className="flex flex-col h-full">
+            {/* Header con gradiente de alerta */}
+            <div className="bg-gradient-to-r from-red-500 to-red-600 p-6 text-white">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <div className="p-2 bg-white/20 rounded-full">
+                    <ShieldAlert className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold">Eliminar Cuenta</h2>
+                    <p className="text-red-100 text-sm">Acción irreversible</p>
+                  </div>
                 </div>
-                <div>
-                  <h4 className="font-semibold text-red-800 mb-1">
-                    ¡Acción Irreversible!
-                  </h4>
-                  <p className="text-sm text-red-700">
-                    Esta acción eliminará permanentemente la cuenta de{" "}
-                    <span className="font-semibold">{userToDelete?.nombre}</span> y todos sus datos asociados:
-                  </p>
-                  <ul className="text-sm text-red-700 mt-2 space-y-1">
-                    <li>• Progreso y mediciones</li>
-                    <li>• Rutinas y dietas asignadas</li>
-                    <li>• Historial de mensajes</li>
-                    <li>• Todos los datos del perfil</li>
-                  </ul>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setShowDeleteDialog(false);
+                    setUserToDelete(null);
+                    setDeleteConfirmText("");
+                  }}
+                  className="text-white hover:bg-white/20 p-2"
+                >
+                  <X className="w-5 h-5" />
+                </Button>
+              </div>
+            </div>
+
+            {/* Contenido principal */}
+            <div className="flex-1 overflow-y-auto p-6">
+              <div className="space-y-6">
+                {/* Información del usuario */}
+                <div className="bg-red-50 border-2 border-red-200 rounded-xl p-4">
+                  <div className="text-center mb-4">
+                    <Avatar className="w-16 h-16 mx-auto mb-3 border-4 border-red-200">
+                      <AvatarFallback className="bg-red-500 text-white text-lg font-bold">
+                        {userToDelete?.nombre?.charAt(0)?.toUpperCase() || '?'}
+                      </AvatarFallback>
+                    </Avatar>
+                    <h3 className="text-lg font-semibold text-red-800">
+                      {userToDelete?.nombre}
+                    </h3>
+                    <p className="text-sm text-red-600">
+                      {userToDelete?.email}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Advertencia de datos que se eliminarán */}
+                <div className="bg-amber-50 border-2 border-amber-200 rounded-xl p-4">
+                  <div className="flex items-start space-x-3">
+                    <AlertCircle className="w-6 h-6 text-amber-600 flex-shrink-0 mt-1" />
+                    <div>
+                      <h4 className="font-semibold text-amber-800 mb-2">
+                        Se eliminarán permanentemente:
+                      </h4>
+                      <div className="grid grid-cols-1 gap-2">
+                        <div className="flex items-center space-x-2 text-sm text-amber-700">
+                          <Activity className="w-4 h-4" />
+                          <span>Todo el progreso y mediciones</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm text-amber-700">
+                          <Dumbbell className="w-4 h-4" />
+                          <span>Rutinas y ejercicios asignados</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm text-amber-700">
+                          <Apple className="w-4 h-4" />
+                          <span>Planes de alimentación</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm text-amber-700">
+                          <MessageCircle className="w-4 h-4" />
+                          <span>Historial de conversaciones</span>
+                        </div>
+                        <div className="flex items-center space-x-2 text-sm text-amber-700">
+                          <User className="w-4 h-4" />
+                          <span>Información personal completa</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Campo de confirmación */}
+                <div className="space-y-3">
+                  <div className="text-center">
+                    <p className="text-sm font-medium text-gray-700 mb-2">
+                      Para confirmar esta acción irreversible:
+                    </p>
+                    <p className="text-lg font-bold text-red-600 bg-red-50 p-3 rounded-lg border-2 border-red-200">
+                      eliminar cuenta
+                    </p>
+                  </div>
+                  <Input
+                    type="text"
+                    value={deleteConfirmText}
+                    onChange={(e) => setDeleteConfirmText(e.target.value)}
+                    placeholder="Escribe exactamente: eliminar cuenta"
+                    className="w-full h-12 text-center text-lg border-2 focus:border-red-400"
+                    autoComplete="off"
+                  />
+                  {deleteConfirmText && deleteConfirmText.toLowerCase() !== "eliminar cuenta" && (
+                    <p className="text-sm text-red-500 text-center">
+                      El texto no coincide exactamente
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
-                Para confirmar, escribe exactamente: <span className="font-bold text-red-600">eliminar cuenta</span>
-              </label>
-              <Input
-                type="text"
-                value={deleteConfirmText}
-                onChange={(e) => setDeleteConfirmText(e.target.value)}
-                placeholder="Escribe 'eliminar cuenta' para confirmar"
-                className="w-full"
-              />
-            </div>
-
-            <div className="flex space-x-3 pt-4">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setShowDeleteDialog(false);
-                  setUserToDelete(null);
-                  setDeleteConfirmText("");
-                }}
-                className="flex-1"
-              >
-                Cancelar
-              </Button>
-              <Button
-                variant="destructive"
-                onClick={confirmDeleteUser}
-                disabled={deleteConfirmText.toLowerCase() !== "eliminar cuenta" || deleteUserMutation.isPending}
-                className="flex-1"
-              >
-                {deleteUserMutation.isPending ? "Eliminando..." : "Eliminar Cuenta"}
-              </Button>
+            {/* Botones de acción fijos en la parte inferior */}
+            <div className="border-t bg-gray-50 p-6">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setShowDeleteDialog(false);
+                    setUserToDelete(null);
+                    setDeleteConfirmText("");
+                  }}
+                  className="flex-1 h-12 font-semibold border-2"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={confirmDeleteUser}
+                  disabled={deleteConfirmText.toLowerCase() !== "eliminar cuenta" || deleteUserMutation.isPending}
+                  className="flex-1 h-12 font-semibold bg-red-600 hover:bg-red-700"
+                >
+                  {deleteUserMutation.isPending ? (
+                    <div className="flex items-center space-x-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      <span>Eliminando...</span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center space-x-2">
+                      <Trash2 className="w-4 h-4" />
+                      <span>Eliminar Cuenta</span>
+                    </div>
+                  )}
+                </Button>
+              </div>
             </div>
           </div>
         </DialogContent>
@@ -648,9 +716,7 @@ export default function TrainerUsersPage() {
 interface UserCardProps {
   user: UserType;
   onViewProfile: () => void;
-  onChatWithUser: (userId: number) => void;
   onDeleteUser: (user: UserType) => void;
-  unreadCount?: number;
   stats?: {
     activeRoutines: number;
     activeDiets: number;
@@ -660,7 +726,7 @@ interface UserCardProps {
   };
 }
 
-function UserCard({ user, onViewProfile, onChatWithUser, onDeleteUser, unreadCount = 0, stats }: UserCardProps) {
+function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
   const getStatusBadge = () => {
     if (user.registroCompleto) {
       return (
@@ -807,42 +873,25 @@ function UserCard({ user, onViewProfile, onChatWithUser, onDeleteUser, unreadCou
                 <div className="flex space-x-2">
                   <Button
                     size="sm"
-                    variant="outline"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onChatWithUser(user.id);
-                    }}
-                    className="flex-1"
-                  >
-                    <MessageCircle className="w-3 h-3 mr-1" />
-                    Chat
-                    {unreadCount > 0 && (
-                      <Badge className="ml-1 bg-red-500 text-white text-xs px-1 py-0">
-                        {unreadCount}
-                      </Badge>
-                    )}
-                  </Button>
-                  <Button
-                    size="sm"
                     onClick={(e) => {
                       e.stopPropagation();
                       onViewProfile();
                     }}
-                    className="flex-1"
+                    className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 font-medium h-9"
                   >
-                    <Eye className="w-3 h-3 mr-1" />
+                    <Eye className="w-4 h-4 mr-2" />
                     Ver Perfil
                   </Button>
                   <Button
                     size="sm"
-                    variant="destructive"
+                    variant="outline"
                     onClick={(e) => {
                       e.stopPropagation();
                       onDeleteUser(user);
                     }}
-                    className="px-2"
+                    className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 h-9 px-3"
                   >
-                    <X className="w-3 h-3" />
+                    <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
