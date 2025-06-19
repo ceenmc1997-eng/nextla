@@ -65,71 +65,71 @@ export default function Dashboard() {
   const daysOfWeek = ['F', 'S', 'S', 'M', 'T', 'W', 'T'];
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header con fondo gris */}
-      <div className="bg-gray-100 px-6 pt-16 pb-8">
-        <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold text-gray-800">Your daily progress</h1>
+    <div className="min-h-screen bg-gray-100">
+      {/* Header simplificado */}
+      <div className="bg-gray-100 px-6 pt-16 pb-4">
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold text-gray-700">Your daily progress</h1>
           <MoreHorizontal className="w-6 h-6 text-gray-400" />
         </div>
       </div>
 
       {/* Contenido principal */}
-      <div className="px-6 pb-6 -mt-4">
+      <div className="px-6 pb-6">
 
-        {/* Layout recreando exactamente la imagen con fondos diferenciados */}
-        <div className="space-y-6">
-          {/* Fila superior con Heart Pts y Steps más el círculo de progreso - fondo blanco */}
-          <div className="bg-white rounded-3xl p-6 shadow-sm">
+        {/* Layout recreando exactamente la imagen */}
+        <div className="space-y-5">
+          {/* Sección superior en fondo gris - Heart Pts, Steps y círculo */}
+          <div className="bg-gray-100 px-2 py-4 rounded-3xl">
             <div className="flex items-start justify-between">
               {/* Lado izquierdo - Heart Pts y Steps */}
-              <div className="space-y-4 flex-1">
+              <div className="space-y-3 flex-1">
                 {/* Heart Pts */}
-                <div className="bg-purple-100 rounded-3xl p-4 flex items-center space-x-3 max-w-[180px]">
-                  <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
-                    <Heart className="w-5 h-5 text-white" />
+                <div className="bg-purple-100 rounded-2xl p-3 flex items-center space-x-3 max-w-[160px]">
+                  <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                    <Heart className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <div className="text-xs text-gray-600 mb-1">Heart Pts</div>
-                    <div className="text-2xl font-bold text-black">{metricas.heartPts}</div>
+                    <div className="text-xs text-gray-600">Heart Pts</div>
+                    <div className="text-xl font-bold text-black">{metricas.heartPts}</div>
                   </div>
                 </div>
 
                 {/* Steps */}
-                <div className="bg-green-100 rounded-3xl p-4 flex items-center space-x-3 max-w-[180px]">
-                  <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-                    <Footprints className="w-5 h-5 text-white" />
+                <div className="bg-green-100 rounded-2xl p-3 flex items-center space-x-3 max-w-[160px]">
+                  <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                    <Footprints className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <div className="text-xs text-gray-600 mb-1">Steps</div>
-                    <div className="text-2xl font-bold text-black">{metricas.steps.toLocaleString()}</div>
+                    <div className="text-xs text-gray-600">Steps</div>
+                    <div className="text-xl font-bold text-black">{metricas.steps.toLocaleString()}</div>
                   </div>
                 </div>
               </div>
 
               {/* Lado derecho - Círculo de progreso */}
-              <div className="flex justify-center flex-shrink-0">
-                <div className="relative w-32 h-32 flex items-center justify-center">
+              <div className="flex justify-center flex-shrink-0 pr-4">
+                <div className="relative w-28 h-28 flex items-center justify-center">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
-                    {/* Background circle */}
+                    {/* Background circle gris */}
                     <circle
                       cx="50"
                       cy="50"
                       r="35"
-                      stroke="#e5e7eb"
-                      strokeWidth="10"
+                      stroke="#d1d5db"
+                      strokeWidth="8"
                       fill="transparent"
                     />
-                    {/* Yellow accent circle */}
+                    {/* Yellow accent - pequeño segmento */}
                     <circle
                       cx="50"
                       cy="50"
                       r="35"
                       stroke="#eab308"
-                      strokeWidth="10"
+                      strokeWidth="8"
                       fill="transparent"
-                      strokeDasharray={`${2 * Math.PI * 35 * 0.15}`}
-                      strokeDashoffset={`${2 * Math.PI * 35 * 0.02}`}
+                      strokeDasharray={`${2 * Math.PI * 35 * 0.1}`}
+                      strokeDashoffset={`${2 * Math.PI * 35 * 0.85}`}
                       strokeLinecap="round"
                     />
                     {/* Purple progress circle */}
@@ -137,23 +137,16 @@ export default function Dashboard() {
                       cx="50"
                       cy="50"
                       r="35"
-                      stroke="url(#gradient)"
-                      strokeWidth="10"
+                      stroke="#8b5cf6"
+                      strokeWidth="8"
                       fill="transparent"
                       strokeDasharray={`${2 * Math.PI * 35}`}
                       strokeDashoffset={`${2 * Math.PI * 35 * (1 - metricas.progressPercentage / 100)}`}
                       strokeLinecap="round"
                     />
-                    <defs>
-                      <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#a855f7" />
-                        <stop offset="50%" stopColor="#8b5cf6" />
-                        <stop offset="100%" stopColor="#7c3aed" />
-                      </linearGradient>
-                    </defs>
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="text-2xl font-bold text-black">{metricas.progressPercentage}</span>
+                    <span className="text-xl font-bold text-black">{metricas.progressPercentage}</span>
                     <span className="text-xs text-gray-500">{metricas.ringsText}</span>
                   </div>
                 </div>
@@ -161,119 +154,123 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Fila de estadísticas pequeñas: Cal, Miles, Move - fondo transparente */}
-          <div className="flex justify-between items-center px-4">
-            {/* Calories */}
-            <div className="text-center">
-              <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                <Flame className="w-6 h-6 text-white" />
+          {/* Fila de estadísticas pequeñas en fondo gris: Cal, Miles, Move */}
+          <div className="bg-gray-100 px-4 py-4 rounded-3xl">
+            <div className="flex justify-between items-center">
+              {/* Calories */}
+              <div className="text-center">
+                <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <Flame className="w-5 h-5 text-white" />
+                </div>
+                <MoreHorizontal className="w-4 h-4 text-gray-400 mx-auto mb-1" />
+                <div className="text-xl font-bold text-black">{metricas.calories}</div>
+                <div className="text-xs text-gray-500">Cal</div>
               </div>
-              <MoreHorizontal className="w-4 h-4 text-gray-400 mx-auto mb-2" />
-              <div className="text-2xl font-bold text-black">{metricas.calories}</div>
-              <div className="text-sm text-gray-500">Cal</div>
-            </div>
 
-            {/* Miles */}
-            <div className="text-center">
-              <div className="w-12 h-12 bg-black rounded-full flex items-center justify-center mx-auto mb-2">
-                <div className="w-4 h-4 bg-white rounded-full"></div>
+              {/* Miles */}
+              <div className="text-center">
+                <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center mx-auto mb-2">
+                  <div className="w-3 h-3 bg-white rounded-full"></div>
+                </div>
+                <MoreHorizontal className="w-4 h-4 text-gray-400 mx-auto mb-1" />
+                <div className="text-xl font-bold text-black">{metricas.miles}</div>
+                <div className="text-xs text-gray-500">Miles</div>
               </div>
-              <MoreHorizontal className="w-4 h-4 text-gray-400 mx-auto mb-2" />
-              <div className="text-2xl font-bold text-black">{metricas.miles}</div>
-              <div className="text-sm text-gray-500">Miles</div>
-            </div>
 
-            {/* Moves */}
-            <div className="text-center">
-              <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-2">
-                <Heart className="w-6 h-6 text-white" />
-              </div>
-              <MoreHorizontal className="w-4 h-4 text-gray-400 mx-auto mb-2" />
-              <div className="text-2xl font-bold text-black">{metricas.moves}</div>
-              <div className="text-sm text-gray-500">Move</div>
-            </div>
-          </div>
-
-          {/* Fila con Today y Your Goal - fondos contrastantes */}
-          <div className="grid grid-cols-2 gap-4">
-            {/* Today Section - fondo negro */}
-            <div className="bg-black rounded-3xl p-5 text-white">
-              <div className="flex items-center space-x-3 mb-3">
-                <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-                  <Footprints className="w-5 h-5 text-white" />
+              {/* Moves */}
+              <div className="text-center">
+                <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-2">
+                  <Heart className="w-5 h-5 text-white" />
                 </div>
-                <div>
-                  <div className="text-xs text-gray-400">Last sleep</div>
-                  <div className="font-semibold text-white text-base">Today</div>
-                </div>
-              </div>
-              <div className="flex items-center justify-between">
-                <div>
-                  <div className="text-xl font-bold text-white">9h 1m</div>
-                  <div className="text-gray-400 text-xs">Asleep</div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-white" />
-              </div>
-            </div>
-
-            {/* Your Goal Section - fondo blanco */}
-            <div className="bg-white rounded-3xl p-5 shadow-sm">
-              <div className="flex items-center space-x-3 mb-3">
-                <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
-                  <Target className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <div className="text-xs text-gray-500">Your goal</div>
-                  <div className="font-semibold text-black text-base">Today</div>
-                </div>
-              </div>
-              <div className="mb-3">
-                <div className="text-base font-semibold text-black">3/7 <span className="text-xs text-gray-500 font-normal">Achieved</span></div>
-              </div>
-              
-              {/* Weekly Calendar pequeño */}
-              <div className="flex justify-between items-center text-xs">
-                <div className="text-center">
-                  <div className="text-gray-400 mb-1">F</div>
-                  <div className="w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-medium">18</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-gray-400 mb-1">S</div>
-                  <div className="w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-medium">19</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-gray-400 mb-1">S</div>
-                  <div className="w-5 h-5 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-medium">20</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-gray-400 mb-1">M</div>
-                  <div className="w-5 h-5 rounded-full bg-purple-500 text-white flex items-center justify-center text-xs font-medium">21</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-gray-400 mb-1">T</div>
-                  <div className="w-5 h-5 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xs font-medium">22</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-gray-400 mb-1">W</div>
-                  <div className="w-5 h-5 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xs font-medium">23</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-gray-400 mb-1">T</div>
-                  <div className="w-5 h-5 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xs font-medium">24</div>
-                </div>
+                <MoreHorizontal className="w-4 h-4 text-gray-400 mx-auto mb-1" />
+                <div className="text-xl font-bold text-black">{metricas.moves}</div>
+                <div className="text-xs text-gray-500">Move</div>
               </div>
             </div>
           </div>
 
-          {/* Sección final: You hit your weekly target - fondo blanco */}
-          <div className="bg-white rounded-3xl p-5 shadow-sm">
+          {/* Fila con Today y Your Goal en fondo gris */}
+          <div className="bg-gray-100 px-2 py-4 rounded-3xl">
+            <div className="grid grid-cols-2 gap-3">
+              {/* Today Section - fondo negro */}
+              <div className="bg-black rounded-2xl p-4 text-white">
+                <div className="flex items-center space-x-2 mb-2">
+                  <div className="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
+                    <Footprints className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-400">Last sleep</div>
+                    <div className="font-semibold text-white text-sm">Today</div>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-lg font-bold text-white">9h 1m</div>
+                    <div className="text-gray-400 text-xs">Asleep</div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-white" />
+                </div>
+              </div>
+
+              {/* Your Goal Section - fondo blanco */}
+              <div className="bg-white rounded-2xl p-4">
+                <div className="flex items-center space-x-2 mb-2">
+                  <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
+                    <Target className="w-4 h-4 text-white" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500">Your goal</div>
+                    <div className="font-semibold text-black text-sm">Today</div>
+                  </div>
+                </div>
+                <div className="mb-2">
+                  <div className="text-sm font-semibold text-black">3/7 <span className="text-xs text-gray-500 font-normal">Achieved</span></div>
+                </div>
+                
+                {/* Weekly Calendar pequeño */}
+                <div className="flex justify-between items-center text-xs">
+                  <div className="text-center">
+                    <div className="text-gray-400 mb-1">F</div>
+                    <div className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-medium">18</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-400 mb-1">S</div>
+                    <div className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-medium">19</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-400 mb-1">S</div>
+                    <div className="w-4 h-4 rounded-full bg-green-500 text-white flex items-center justify-center text-xs font-medium">20</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-400 mb-1">M</div>
+                    <div className="w-4 h-4 rounded-full bg-purple-500 text-white flex items-center justify-center text-xs font-medium">21</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-400 mb-1">T</div>
+                    <div className="w-4 h-4 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xs font-medium">22</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-400 mb-1">W</div>
+                    <div className="w-4 h-4 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xs font-medium">23</div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-gray-400 mb-1">T</div>
+                    <div className="w-4 h-4 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center text-xs font-medium">24</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Sección final en fondo gris */}
+          <div className="bg-gray-100 px-4 py-4 rounded-3xl">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
                 <Target className="w-5 h-5 text-white" />
               </div>
               <div>
                 <div className="font-semibold text-black text-base">You hit your weekly target!</div>
-                <div className="text-gray-500 text-xs">Sep 3-9</div>
+                <div className="text-gray-500 text-sm">Sep 3-9</div>
               </div>
             </div>
           </div>
