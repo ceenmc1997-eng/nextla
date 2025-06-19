@@ -431,28 +431,35 @@ export default function Dashboard() {
               <div className="flex-1 h-px bg-gradient-to-r from-cyan-400/50 to-transparent"></div>
             </div>
 
-            <Card className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-2xl hover:shadow-cyan-500/20 transition-all duration-500 hover:scale-[1.02]">
-              <CardContent className="p-6">
+            <div className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl border border-white/20 shadow-2xl hover:shadow-cyan-500/20 transition-all duration-500 hover:scale-[1.02] rounded-3xl p-6 relative overflow-hidden vip-card-premium">
+              {/* Efectos de glassmorphism */}
+              <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-3xl"></div>
+              <div className="absolute inset-0 bg-gradient-to-tr from-cyan-500/10 via-transparent to-orange-500/10 rounded-3xl"></div>
+              
+              {/* Brillo superior */}
+              <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+
+              <div className="relative z-10">
                 <div className="flex items-center gap-4 mb-4">
                   <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl border ${
                     tendenciaPeso.tendencia === 'disminucion' ? 'bg-gradient-to-br from-green-400 to-emerald-500 border-green-300/50' :
                     tendenciaPeso.tendencia === 'aumento' ? 'bg-gradient-to-br from-orange-400 to-red-500 border-orange-300/50' :
                     'bg-gradient-to-br from-blue-400 to-cyan-500 border-blue-300/50'
-                  } hover:scale-110 transition-transform duration-300`}>
+                  } hover:scale-110 transition-transform duration-300 vip-glow-pulse`}>
                     {tendenciaPeso.tendencia === 'disminucion' ? <TrendingDown className="w-7 h-7 text-white animate-pulse" /> :
                      tendenciaPeso.tendencia === 'aumento' ? <TrendingUp className="w-7 h-7 text-white animate-pulse" /> :
                      <Minus className="w-7 h-7 text-white animate-pulse" />}
                   </div>
                   <div className="flex-1">
-                    <h4 className="text-xl font-bold text-white drop-shadow-lg">Cambio de Peso</h4>
-                    <p className="text-white/80 text-sm">
+                    <h4 className="text-xl font-bold text-white drop-shadow-lg vip-text-glow">Cambio de Peso</h4>
+                    <p className="text-white/80 text-sm drop-shadow">
                       {tendenciaPeso.tendencia === 'disminucion' ? 'Has perdido' :
                        tendenciaPeso.tendencia === 'aumento' ? 'Has ganado' :
                        'Tu peso se mantiene'} {Math.abs(parseFloat(tendenciaPeso.cambioTotal))}kg
                     </p>
                   </div>
                   <div className="text-right">
-                    <div className={`text-3xl font-bold drop-shadow-lg ${
+                    <div className={`text-3xl font-bold drop-shadow-lg vip-text-glow ${
                       tendenciaPeso.tendencia === 'disminucion' ? 'text-green-400' :
                       tendenciaPeso.tendencia === 'aumento' ? 'text-orange-400' :
                       'text-cyan-400'
@@ -460,18 +467,18 @@ export default function Dashboard() {
                       {tendenciaPeso.tendencia === 'disminucion' ? '-' : tendenciaPeso.tendencia === 'aumento' ? '+' : ''}
                       {tendenciaPeso.cambioTotal}kg
                     </div>
-                    <div className="text-xs text-white/60">{tendenciaPeso.porcentaje}% cambio</div>
+                    <div className="text-xs text-white/60 drop-shadow">{tendenciaPeso.porcentaje}% cambio</div>
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-r from-white/10 to-white/5 backdrop-blur-sm rounded-xl p-4 border border-white/20">
+                <div className="bg-gradient-to-r from-white/15 to-white/8 backdrop-blur-sm rounded-xl p-4 border border-white/30 shadow-inner">
                   <div className="flex justify-between items-center text-sm">
-                    <span className="text-white/80">Progreso desde el primer registro</span>
-                    <span className="font-medium text-white">{metricas.registrosProgreso} mediciones realizadas</span>
+                    <span className="text-white/90 font-medium drop-shadow">Progreso desde el primer registro</span>
+                    <span className="font-bold text-white drop-shadow">{metricas.registrosProgreso} mediciones realizadas</span>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </section>
         )}
 
