@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, registerSchema, type LoginData, type RegisterData } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft } from "lucide-react";
-import imagePath from "@assets/image_1750369051139.png";
+import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750369372378.jpg";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
@@ -18,7 +18,7 @@ export default function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showRegisterPassword, setShowRegisterPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [currentView, setCurrentView] = useState<'login' | 'register' | 'forgot'>('login');
+  const [currentView, setCurrentView] = useState<'login' | 'register'>('login');
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -123,7 +123,9 @@ export default function AuthPage() {
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
         style={{
           backgroundImage: `url(${imagePath})`,
-          filter: 'brightness(0.4)'
+          filter: 'brightness(0.3)',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center center'
         }}
       />
       
@@ -139,8 +141,8 @@ export default function AuthPage() {
             <div className="space-y-8">
               {/* Header */}
               <div className="text-center text-white space-y-2">
-                <h1 className="text-3xl font-bold">Welcome back</h1>
-                <p className="text-gray-300 text-sm">Login to your account</p>
+                <h1 className="text-3xl font-bold">Bienvenido de vuelta</h1>
+                <p className="text-gray-300 text-sm">Inicia sesión en tu cuenta</p>
               </div>
 
               {/* Login Form */}
@@ -156,7 +158,7 @@ export default function AuthPage() {
                             <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
                               type="email"
-                              placeholder="Name"
+                              placeholder="Correo electrónico"
                               className="pl-12 h-14 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
@@ -177,7 +179,7 @@ export default function AuthPage() {
                             <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
                               type={showPassword ? "text" : "password"}
-                              placeholder="Password"
+                              placeholder="Contraseña"
                               className="pl-12 pr-12 h-14 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
@@ -200,27 +202,20 @@ export default function AuthPage() {
                     className="w-full h-14 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] mt-6"
                     disabled={isLoading || loginMutation.isPending}
                   >
-                    {isLoading || loginMutation.isPending ? "INICIANDO..." : "LOGIN"}
+                    {isLoading || loginMutation.isPending ? "INICIANDO..." : "INICIAR SESIÓN"}
                   </Button>
                 </form>
               </Form>
 
               {/* Footer Links */}
-              <div className="text-center space-y-4">
-                <button
-                  onClick={() => setCurrentView('forgot')}
-                  className="text-white text-sm hover:text-pink-300 transition-colors"
-                >
-                  Forgot your password?
-                </button>
-                
+              <div className="text-center">
                 <div className="text-gray-400 text-sm">
-                  Don't have an account?{' '}
+                  ¿No tienes una cuenta?{' '}
                   <button
                     onClick={() => setCurrentView('register')}
                     className="text-pink-400 hover:text-pink-300 transition-colors font-medium"
                   >
-                    Sign up
+                    Regístrate
                   </button>
                 </div>
               </div>
@@ -239,8 +234,8 @@ export default function AuthPage() {
                   <ArrowLeft className="w-5 h-5" />
                 </button>
                 <div>
-                  <h1 className="text-2xl font-bold">Create Account</h1>
-                  <p className="text-gray-300 text-sm">Join our fitness community</p>
+                  <h1 className="text-2xl font-bold">Crear Cuenta</h1>
+                  <p className="text-gray-300 text-sm">Únete a nuestra comunidad fitness</p>
                 </div>
               </div>
 
@@ -256,7 +251,7 @@ export default function AuthPage() {
                           <div className="relative">
                             <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
-                              placeholder="Full Name"
+                              placeholder="Nombre completo"
                               className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
@@ -277,7 +272,7 @@ export default function AuthPage() {
                             <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
                               type="email"
-                              placeholder="Email"
+                              placeholder="Correo electrónico"
                               className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
@@ -297,7 +292,7 @@ export default function AuthPage() {
                           <div className="relative">
                             <Phone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
-                              placeholder="Phone (optional)"
+                              placeholder="Teléfono (opcional)"
                               className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                               value={field.value || ""}
@@ -319,7 +314,7 @@ export default function AuthPage() {
                             <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
                               type={showRegisterPassword ? "text" : "password"}
-                              placeholder="Password"
+                              placeholder="Contraseña"
                               className="pl-12 pr-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
@@ -347,7 +342,7 @@ export default function AuthPage() {
                             <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                             <Input
                               type={showConfirmPassword ? "text" : "password"}
-                              placeholder="Confirm Password"
+                              placeholder="Confirmar contraseña"
                               className="pl-12 pr-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                               {...field}
                             />
@@ -370,50 +365,27 @@ export default function AuthPage() {
                     className="w-full h-12 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] mt-6"
                     disabled={isLoading || registerMutation.isPending}
                   >
-                    {isLoading || registerMutation.isPending ? "CREATING..." : "SIGN UP"}
+                    {isLoading || registerMutation.isPending ? "CREANDO..." : "REGISTRARSE"}
                   </Button>
                 </form>
               </Form>
+
+              {/* Footer Links */}
+              <div className="text-center mt-6">
+                <div className="text-gray-400 text-sm">
+                  ¿Ya tienes una cuenta?{' '}
+                  <button
+                    onClick={() => setCurrentView('login')}
+                    className="text-pink-400 hover:text-pink-300 transition-colors font-medium"
+                  >
+                    Iniciar sesión
+                  </button>
+                </div>
+              </div>
             </div>
           )}
 
-          {/* Forgot Password View */}
-          {currentView === 'forgot' && (
-            <div className="space-y-6">
-              {/* Header */}
-              <div className="flex items-center text-white space-x-3">
-                <button
-                  onClick={() => setCurrentView('login')}
-                  className="p-2 hover:bg-white/10 rounded-full transition-colors"
-                >
-                  <ArrowLeft className="w-5 h-5" />
-                </button>
-                <div>
-                  <h1 className="text-2xl font-bold">Reset Password</h1>
-                  <p className="text-gray-300 text-sm">Enter your email to reset</p>
-                </div>
-              </div>
 
-              {/* Reset Form */}
-              <div className="space-y-4">
-                <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                  <Input
-                    type="email"
-                    placeholder="Email"
-                    className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
-                  />
-                </div>
-
-                <Button
-                  type="button"
-                  className="w-full h-12 bg-gradient-to-r from-pink-500 to-pink-600 hover:from-pink-600 hover:to-pink-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                >
-                  SEND RESET LINK
-                </Button>
-              </div>
-            </div>
-          )}
         </div>
       </div>
     </div>
