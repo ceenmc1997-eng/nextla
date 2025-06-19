@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, registerSchema, type LoginData, type RegisterData } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
 import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft } from "lucide-react";
-import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750369726647.jpg";
+import imagePath from "@assets/charles-gaudreault-xXofYCc3hqc-unsplash(1)_1750370086395.jpg";
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
@@ -117,36 +117,24 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col relative overflow-hidden fitness-bg">
-      {/* Primary Background Gradient */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 z-0" />
+    <div 
+      className="min-h-screen flex flex-col relative overflow-hidden"
+      style={{
+        backgroundImage: `
+          linear-gradient(to bottom, rgba(0,0,0,0.8), rgba(0,0,0,0.6), rgba(0,0,0,0.9)),
+          url(${imagePath})
+        `,
+        backgroundSize: 'cover, cover',
+        backgroundPosition: 'center, center',
+        backgroundRepeat: 'no-repeat, no-repeat',
+        backgroundColor: '#1e293b'
+      }}
+    >
+      {/* Backup gradient if image fails to load */}
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900 z-0" style={{opacity: 0.3}} />
       
-      {/* Secondary Pattern Overlay */}
-      <div className="absolute inset-0 opacity-30 z-5" 
-           style={{
-             backgroundImage: `
-               radial-gradient(circle at 25% 25%, rgba(139, 69, 19, 0.3) 0%, transparent 50%),
-               radial-gradient(circle at 75% 75%, rgba(30, 144, 255, 0.2) 0%, transparent 50%),
-               linear-gradient(45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%),
-               linear-gradient(-45deg, rgba(255, 255, 255, 0.05) 25%, transparent 25%)
-             `,
-             backgroundSize: '100px 100px, 150px 150px, 20px 20px, 20px 20px'
-           }} />
-      
-      {/* Fitness Image Overlay */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat z-10"
-        style={{
-          backgroundImage: `url(${imagePath})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center center',
-          opacity: 0.4,
-          mixBlendMode: 'overlay'
-        }}
-      />
-      
-      {/* Final Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-transparent to-black/80 z-15" />
+      {/* Enhanced overlay for better contrast */}
+      <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-purple-900/30 to-black/80 z-5" />
       
       {/* Content */}
       <div className="relative z-20 flex-1 flex flex-col justify-center px-6 py-8">
