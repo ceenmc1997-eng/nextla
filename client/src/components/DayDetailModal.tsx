@@ -116,6 +116,53 @@ export function DayDetailModal({
     }
   };
 
+  // Get workout timing message based on current time
+  const getWorkoutTimeMessage = () => {
+    const hour = currentTime.getHours();
+    
+    if (hour >= 6 && hour < 9) {
+      return {
+        message: "Momento perfecto para entrenar",
+        emoji: "💪",
+        color: "from-orange-500 to-red-500",
+        bgColor: "bg-orange-50",
+        textColor: "text-orange-700"
+      };
+    } else if (hour >= 9 && hour < 12) {
+      return {
+        message: "Sesión de entrenamiento matutina",
+        emoji: "🏃",
+        color: "from-blue-500 to-cyan-500",
+        bgColor: "bg-blue-50",
+        textColor: "text-blue-700"
+      };
+    } else if (hour >= 15 && hour < 18) {
+      return {
+        message: "Hora ideal para entrenar",
+        emoji: "🏋️",
+        color: "from-purple-500 to-pink-500",
+        bgColor: "bg-purple-50",
+        textColor: "text-purple-700"
+      };
+    } else if (hour >= 18 && hour < 21) {
+      return {
+        message: "Entrenamiento vespertino",
+        emoji: "⚡",
+        color: "from-indigo-500 to-purple-500",
+        bgColor: "bg-indigo-50",
+        textColor: "text-indigo-700"
+      };
+    } else {
+      return {
+        message: "Tiempo de recuperación",
+        emoji: "🧘",
+        color: "from-slate-500 to-gray-500",
+        bgColor: "bg-slate-50",
+        textColor: "text-slate-700"
+      };
+    }
+  };
+
   // Get meal timing status based on current time and meal type
   const getMealTimingStatus = (mealType: string) => {
     const hour = currentTime.getHours();
