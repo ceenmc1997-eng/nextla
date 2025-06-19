@@ -122,21 +122,40 @@ export default function OnboardingPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
       </div>
 
-      {/* Enhanced animated particles */}
+      {/* Professional floating particles */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {[...Array(25)].map((_, i) => (
+        {[...Array(15)].map((_, i) => (
           <div
-            key={i}
-            className={`absolute rounded-full animate-pulse ${
-              i % 3 === 0 ? 'w-3 h-3 bg-white/30' : 
-              i % 3 === 1 ? 'w-2 h-2 bg-cyan-400/20' : 
-              'w-1 h-1 bg-purple-400/40'
+            key={`particle-${i}`}
+            className={`absolute rounded-full ${
+              i % 4 === 0 ? 'w-4 h-4 bg-gradient-to-r from-white/40 to-cyan-400/30' : 
+              i % 4 === 1 ? 'w-3 h-3 bg-gradient-to-r from-purple-400/30 to-pink-400/20' : 
+              i % 4 === 2 ? 'w-2 h-2 bg-gradient-to-r from-blue-400/40 to-indigo-400/30' :
+              'w-1 h-1 bg-white/60'
             }`}
             style={{
               left: `${Math.random() * 100}%`,
-              top: `${Math.random() * 100}%`,
-              animationDelay: `${Math.random() * 4}s`,
-              animationDuration: `${3 + Math.random() * 4}s`
+              top: `100%`,
+              animation: 'particleDrift 12s linear infinite',
+              animationDelay: `${Math.random() * 12}s`
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Morphing glow orbs */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(3)].map((_, i) => (
+          <div
+            key={`morph-${i}`}
+            className={`absolute w-32 h-32 opacity-10`}
+            style={{
+              left: `${20 + i * 30}%`,
+              top: `${20 + i * 20}%`,
+              background: `radial-gradient(circle, ${currentSlideData.accentColor.replace('from-', '').replace('to-', ', ')})`,
+              animation: 'morphGlow 8s ease-in-out infinite',
+              animationDelay: `${i * 2}s`,
+              filter: 'blur(20px)'
             }}
           />
         ))}
@@ -172,30 +191,60 @@ export default function OnboardingPage() {
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Header */}
+        {/* Premium Header with advanced effects */}
         <div className="flex items-center justify-between p-4 pt-8">
           <div className="flex items-center space-x-2">
-            <div className={`p-1.5 rounded-lg bg-gradient-to-r ${currentSlideData.accentColor} shadow-xl`}>
-              <Sparkles className="w-5 h-5 text-white" />
+            <div 
+              className={`p-1.5 rounded-lg bg-gradient-to-r ${currentSlideData.accentColor} shadow-xl relative overflow-hidden`}
+              style={{
+                animation: 'float 3s ease-in-out infinite',
+                boxShadow: '0 0 20px rgba(255,255,255,0.2)'
+              }}
+            >
+              <Sparkles className="w-5 h-5 text-white relative z-10" />
+              <div className={`absolute inset-0 bg-gradient-to-r ${currentSlideData.accentColor} opacity-50 blur-sm animate-pulse`} />
             </div>
             <div>
-              <h1 className="text-base font-bold tracking-tight">NextLevel</h1>
+              <h1 className="text-base font-bold tracking-tight drop-shadow-lg">NextLevel</h1>
               <p className="text-xs text-white/70">Fitness Premium</p>
             </div>
           </div>
           
-          {/* Progress indicators */}
-          <div className="flex space-x-1.5">
+          {/* Enhanced Progress indicators */}
+          <div className="flex space-x-1.5 items-center">
             {slides.map((_, index) => (
-              <button
+              <div
                 key={index}
-                onClick={() => goToSlide(index)}
-                className={`h-1.5 rounded-full transition-all duration-500 ${
+                className={`relative h-2 rounded-full transition-all duration-700 overflow-hidden ${
                   index === currentSlide 
-                    ? `w-6 bg-gradient-to-r ${currentSlideData.accentColor} shadow-lg` 
-                    : 'w-1.5 bg-white/30 hover:bg-white/50'
+                    ? 'w-6' 
+                    : index < currentSlide 
+                      ? 'w-3' 
+                      : 'w-2'
                 }`}
-              />
+                style={{
+                  background: index === currentSlide 
+                    ? `linear-gradient(90deg, ${currentSlideData.accentColor.replace('from-', '').replace('to-', ', ')})` 
+                    : index < currentSlide 
+                      ? 'rgba(255,255,255,0.8)' 
+                      : 'rgba(255,255,255,0.2)'
+                }}
+              >
+                {/* Active indicator shimmer */}
+                {index === currentSlide && (
+                  <div 
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                    style={{
+                      animation: 'shimmer 1.5s ease-in-out infinite'
+                    }}
+                  />
+                )}
+                
+                {/* Completed indicator glow */}
+                {index < currentSlide && (
+                  <div className="absolute inset-0 bg-white/20 animate-pulse" />
+                )}
+              </div>
             ))}
           </div>
         </div>
@@ -231,7 +280,7 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            {/* Title and subtitle with staggered animations */}
+            {/* Title and subtitle with professional animations */}
             <div className="mb-5 space-y-2">
               <h2 
                 className="text-2xl font-black tracking-tight leading-tight transform transition-all duration-1000"
@@ -243,18 +292,34 @@ export default function OnboardingPage() {
                   transform: 'translateX(-30px)'
                 }}
               >
-                <span className={`bg-gradient-to-r ${currentSlideData.accentColor} bg-clip-text text-transparent`}>
+                <span 
+                  className={`bg-gradient-to-r ${currentSlideData.accentColor} bg-clip-text text-transparent relative`}
+                  style={{
+                    backgroundSize: '200% 200%',
+                    animation: 'textGradientShift 3s ease-in-out infinite',
+                    textShadow: '0 0 20px rgba(255,255,255,0.1)'
+                  }}
+                >
                   {currentSlideData.title}
+                  {/* Subtle shimmer effect */}
+                  <div 
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 animate-pulse"
+                    style={{
+                      animation: 'shimmer 2s ease-in-out infinite',
+                      animationDelay: '1s'
+                    }}
+                  />
                 </span>
               </h2>
               <p 
-                className="text-base font-light text-white/90 tracking-wide transform transition-all duration-1000"
+                className="text-base font-light text-white/90 tracking-wide transform transition-all duration-1000 relative"
                 key={`subtitle-${currentSlide}`}
                 style={{ 
                   animation: 'slideInFromRight 0.8s ease-out forwards',
                   animationDelay: '0.5s',
                   opacity: 0,
-                  transform: 'translateX(30px)'
+                  transform: 'translateX(30px)',
+                  textShadow: '0 2px 10px rgba(0,0,0,0.3)'
                 }}
               >
                 {currentSlideData.subtitle}
@@ -275,6 +340,70 @@ export default function OnboardingPage() {
               {currentSlideData.description}
             </p>
 
+            {/* Hero Image Section */}
+            <div 
+              className="mb-6 relative"
+              style={{
+                animation: 'scaleIn 1s ease-out forwards',
+                animationDelay: '0.8s',
+                opacity: 0,
+                transform: 'scale(0.95)'
+              }}
+            >
+              <div className="relative h-44 rounded-2xl overflow-hidden shadow-2xl">
+                <img 
+                  src={currentSlide === 0 
+                    ? "/api/assets/bradley-gossett-Hfc8VGI2ekU-unsplash_1750364320805.jpg"
+                    : currentSlide === 1
+                      ? "/api/assets/charles-gaudreault-xXofYCc3hqc-unsplash_1750364254393.jpg"
+                      : "/api/assets/edgar-chaparro-sHfo3WOgGTU-unsplash_1750364301849.jpg"
+                  }
+                  alt="Fitness Professional"
+                  className="w-full h-full object-cover transition-all duration-500"
+                  style={{
+                    filter: 'brightness(0.8) contrast(1.2) saturate(1.1)'
+                  }}
+                />
+                
+                {/* Professional gradient overlay */}
+                <div 
+                  className={`absolute inset-0 bg-gradient-to-t ${
+                    currentSlide === 0 ? 'from-purple-900/70 via-purple-600/20 to-transparent'
+                    : currentSlide === 1 ? 'from-cyan-900/70 via-cyan-600/20 to-transparent'
+                    : 'from-orange-900/70 via-orange-600/20 to-transparent'
+                  }`}
+                />
+                
+                {/* Floating professional badge */}
+                <div className="absolute top-3 right-3">
+                  <div className={`px-3 py-1.5 rounded-full bg-gradient-to-r ${currentSlideData.accentColor} text-white text-xs font-bold shadow-xl backdrop-blur-sm border border-white/20`}>
+                    ✦ Profesional
+                  </div>
+                </div>
+
+                {/* Bottom stats overlay */}
+                <div className="absolute bottom-3 left-3 right-3">
+                  <div className="flex justify-between items-center text-white text-xs">
+                    <div className="bg-black/40 backdrop-blur-sm rounded-lg px-2 py-1 border border-white/20">
+                      <span className="font-semibold">Método Científico</span>
+                    </div>
+                    <div className="bg-black/40 backdrop-blur-sm rounded-lg px-2 py-1 border border-white/20">
+                      <span className="font-semibold">Resultados Garantizados</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Shimmer effect overlay */}
+                <div 
+                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent opacity-0"
+                  style={{
+                    animation: 'shimmer 3s ease-in-out infinite',
+                    animationDelay: '2s'
+                  }}
+                />
+              </div>
+            </div>
+
             {/* Features with staggered animations */}
             <div className="space-y-2 mb-8">
               {currentSlideData.features.map((feature, index) => (
@@ -294,27 +423,50 @@ export default function OnboardingPage() {
               ))}
             </div>
 
-            {/* CTA Button with enhanced animations */}
-            <div className="mb-4">
+            {/* Premium CTA Button with multiple effects */}
+            <div className="mb-4 relative">
               <Button
                 onClick={handleGetStarted}
                 size="lg"
-                className={`w-full py-4 text-base font-bold rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] relative overflow-hidden`}
+                className={`w-full py-4 text-base font-bold rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 relative overflow-hidden group`}
                 key={`cta-${currentSlide}`}
                 style={{ 
                   animation: 'scaleIn 0.8s ease-out forwards, float 3s ease-in-out infinite',
                   animationDelay: '1.2s',
                   opacity: 0,
-                  transform: 'scale(0.9)'
+                  transform: 'scale(0.9)',
+                  boxShadow: `0 0 40px rgba(255,255,255,0.2), 0 10px 30px rgba(0,0,0,0.3)`
                 }}
               >
-                <span className="relative z-10">
+                {/* Multiple layered backgrounds */}
+                <div className={`absolute inset-0 bg-gradient-to-r ${currentSlideData.accentColor} opacity-100`} />
+                <div className="absolute inset-0 bg-gradient-to-r from-white/20 via-transparent to-white/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                {/* Animated shimmer effect */}
+                <div 
+                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full"
+                  style={{
+                    animation: 'shimmer 2s ease-in-out infinite',
+                    animationDelay: '2s'
+                  }}
+                />
+                
+                {/* Pulsing outer glow */}
+                <div 
+                  className={`absolute inset-0 rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-50 blur-md scale-110 animate-pulse`}
+                  style={{ animationDuration: '2s' }}
+                />
+                
+                <span className="relative z-10 drop-shadow-lg">
                   Comenzar Ahora
                 </span>
-                {/* Animated background shine effect */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full animate-pulse" 
-                     style={{ animationDuration: '2s', animationDelay: '2s' }} />
               </Button>
+              
+              {/* External glow ring */}
+              <div 
+                className={`absolute inset-0 rounded-xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-20 blur-xl scale-125 animate-pulse pointer-events-none`}
+                style={{ animationDuration: '3s', animationDelay: '0.5s' }}
+              />
             </div>
           </div>
         </div>
