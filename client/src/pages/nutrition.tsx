@@ -41,6 +41,9 @@ interface Comida {
   grasas: number;
   horario: string;
   dia?: string;
+  ingredientes?: string[];
+  instrucciones?: string;
+  tipo?: string;
 }
 
 interface Dieta {
@@ -765,10 +768,17 @@ export default function NutritionPage() {
                     </div>
 
                     <div className="text-center mb-6">
-                      <h2 className="text-xl font-bold text-slate-900">Plan Nutritivo Balanceado Actualizado</h2>
+                      <h2 className="text-xl font-bold text-slate-900">
+                        {dietas.find((d: DietaAsignada) => d.activa)?.dieta.nombre || 'Plan Nutritivo Balanceado Actualizado'}
+                      </h2>
                       <p className="text-slate-600 text-sm">
                         Plan para {format(selectedDayDetails.date, 'EEEE, dd \'de\' MMMM', { locale: es })}
                       </p>
+                      {dietas.find((d: DietaAsignada) => d.activa)?.dieta.descripcion && (
+                        <p className="text-slate-500 text-xs mt-2 px-4">
+                          {dietas.find((d: DietaAsignada) => d.activa)?.dieta.descripcion}
+                        </p>
+                      )}
                     </div>
 
                     {/* Stats cards */}
@@ -794,45 +804,236 @@ export default function NutritionPage() {
                       </div>
                     </div>
 
-                    {/* Lista de comidas */}
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 mb-3">
+                    {/* Lista de comidas detallada */}
+                    <div className="space-y-4">
+                      <div className="flex items-center gap-2 mb-4">
                         <Utensils className="w-5 h-5 text-slate-700" />
                         <h3 className="font-bold text-slate-900">Comidas Programadas</h3>
                       </div>
 
-                      {selectedDayDetails.comidas.map((comida: Comida, index: number) => (
-                        <div key={index} className="bg-white rounded-2xl p-4 border border-slate-100 shadow-sm">
-                          <div className="flex items-start gap-3">
-                            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-xl">
-                              🍽️
-                            </div>
-                            <div className="flex-1">
-                              <h4 className="font-bold text-slate-900 mb-1">{comida.nombre}</h4>
-                              <div className="flex items-center gap-4 text-sm mb-3">
-                                <span className="flex items-center gap-1">
-                                  <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                                  <span className="font-semibold text-slate-700">{comida.calorias} cal</span>
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                                  <span className="text-slate-600">{comida.proteinas}g proteína</span>
-                                </span>
+                      {selectedDayDetails.comidas.map((comida: Comida, index: number) => {
+                        // Obtener icono de comida basado en el horario
+                        const getMealIcon = (horario: string) => {
+                          const hora = horario.toLowerCase();
+                          if (hora.includes('desayuno') || hora.includes('7:') || hora.includes('8:') || hora.includes('9:')) return '🥞';
+                          if (hora.includes('almuerzo') || hora.includes('comida') || hora.includes('12:') || hora.includes('13:') || hora.includes('14:')) return '🍽️';
+                          if (hora.includes('cena') || hora.includes('19:') || hora.includes('20:') || hora.includes('21:')) return '🍜';
+                          if (hora.includes('snack') || hora.includes('merienda') || hora.includes('colación')) return '🍎';
+                          return '🍽️';
+                        };
+
+                        const getMealTime = (horario: string) => {
+                          const hora = horario.toLowerCase();
+                          if (hora.includes('desayuno')) return 'Desayuno';
+                          if (hora.includes('almuerzo') || hora.includes('comida')) return 'Almuerzo';
+                          if (hora.includes('cena')) return 'Cena';
+                          if (hora.includes('snack') || hora.includes('merienda')) return 'Merienda';
+                          return horario;
+                        };
+
+                        return (
+                          <div key={index} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                            {/* Header de la comida */}
+                            <div className="bg-gradient-to-r from-green-50 to-emerald-50 p-4 border-b border-green-100">
+                              <div className="flex items-start gap-3">
+                                <div className="w-14 h-14 bg-green-500 rounded-2xl flex items-center justify-center text-2xl shadow-lg">
+                                  {getMealIcon(comida.horario)}
+                                </div>
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <Badge variant="secondary" className="bg-green-100 text-green-700 text-xs">
+                                      {getMealTime(comida.horario)}
+                                    </Badge>
+                                    <Badge variant="outline" className="text-xs">
+                                      {comida.calorias} cal
+                                    </Badge>
+                                  </div>
+                                  <h4 className="font-bold text-slate-900 text-lg">{comida.nombre}</h4>
+                                  {comida.descripcion && (
+                                    <p className="text-slate-600 text-sm mt-1">{comida.descripcion}</p>
+                                  )}
+                                </div>
                               </div>
-                              <div className="flex items-center gap-4 text-sm">
-                                <span className="flex items-center gap-1">
-                                  <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                  <span className="text-slate-600">{comida.carbohidratos}g carbos</span>
-                                </span>
-                                <span className="flex items-center gap-1">
-                                  <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                                  <span className="text-slate-600">{comida.grasas}g grasas</span>
-                                </span>
+                            </div>
+
+                            {/* Contenido de la comida */}
+                            <div className="p-4 space-y-4">
+                              {/* Información nutricional */}
+                              <div>
+                                <h5 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                                  <Target className="w-4 h-4 text-green-600" />
+                                  Información Nutricional
+                                </h5>
+                                <div className="grid grid-cols-2 gap-3">
+                                  <div className="bg-orange-50 rounded-xl p-3 border border-orange-100">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <div className="w-4 h-4 bg-orange-500 rounded-full"></div>
+                                      <span className="text-xs font-medium text-orange-700">CALORÍAS</span>
+                                    </div>
+                                    <div className="text-xl font-bold text-slate-900">{comida.calorias}</div>
+                                  </div>
+                                  
+                                  <div className="bg-red-50 rounded-xl p-3 border border-red-100">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <div className="w-4 h-4 bg-red-500 rounded-full"></div>
+                                      <span className="text-xs font-medium text-red-700">PROTEÍNAS</span>
+                                    </div>
+                                    <div className="text-xl font-bold text-slate-900">{comida.proteinas}g</div>
+                                  </div>
+                                  
+                                  <div className="bg-blue-50 rounded-xl p-3 border border-blue-100">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+                                      <span className="text-xs font-medium text-blue-700">CARBOHIDRATOS</span>
+                                    </div>
+                                    <div className="text-xl font-bold text-slate-900">{comida.carbohidratos}g</div>
+                                  </div>
+                                  
+                                  <div className="bg-yellow-50 rounded-xl p-3 border border-yellow-100">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <div className="w-4 h-4 bg-yellow-500 rounded-full"></div>
+                                      <span className="text-xs font-medium text-yellow-700">GRASAS</span>
+                                    </div>
+                                    <div className="text-xl font-bold text-slate-900">{comida.grasas}g</div>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Separador visual */}
+                              <div className="border-t border-slate-100"></div>
+
+                              {/* Horario recomendado */}
+                              <div>
+                                <h5 className="font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                                  <Clock className="w-4 h-4 text-blue-600" />
+                                  Horario Recomendado
+                                </h5>
+                                <div className="bg-blue-50 rounded-lg p-3 border border-blue-100">
+                                  <p className="text-blue-800 font-medium">{comida.horario}</p>
+                                </div>
+                              </div>
+
+                              {/* Ingredientes */}
+                              {comida.ingredientes && comida.ingredientes.length > 0 && (
+                                <div>
+                                  <h5 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                                    <Apple className="w-4 h-4 text-emerald-600" />
+                                    Ingredientes
+                                  </h5>
+                                  <div className="bg-emerald-50 rounded-lg p-4 border border-emerald-100">
+                                    <ul className="space-y-2">
+                                      {comida.ingredientes.map((ingrediente, idx) => (
+                                        <li key={idx} className="flex items-center gap-2">
+                                          <div className="w-2 h-2 bg-emerald-500 rounded-full flex-shrink-0"></div>
+                                          <span className="text-emerald-800">{ingrediente}</span>
+                                        </li>
+                                      ))}
+                                    </ul>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Instrucciones de preparación */}
+                              {comida.instrucciones && (
+                                <div>
+                                  <h5 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                                    <Info className="w-4 h-4 text-purple-600" />
+                                    Instrucciones de Preparación
+                                  </h5>
+                                  <div className="bg-purple-50 rounded-lg p-4 border border-purple-100">
+                                    <p className="text-purple-800 leading-relaxed">{comida.instrucciones}</p>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Botón de completar comida */}
+                              <div className="pt-2">
+                                <Button 
+                                  onClick={() => marcarDietaCompletada(dietas.find((d: DietaAsignada) => d.activa)!)}
+                                  className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white font-semibold py-3 rounded-xl shadow-lg transition-all duration-200"
+                                >
+                                  <CheckCircle className="w-5 h-5 mr-2" />
+                                  Marcar como Completada
+                                </Button>
                               </div>
                             </div>
                           </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Notas adicionales del plan */}
+                    {dietas.find((d: DietaAsignada) => d.activa)?.dieta.notasAdicionales && (
+                      <div className="mt-6 p-4 bg-amber-50 rounded-xl border border-amber-100">
+                        <h5 className="font-semibold text-slate-900 mb-2 flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 text-amber-600" />
+                          Notas del Entrenador
+                        </h5>
+                        <p className="text-amber-800 text-sm leading-relaxed">
+                          {dietas.find((d: DietaAsignada) => d.activa)?.dieta.notasAdicionales}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Objetivo diario de calorías */}
+                    <div className="mt-6 p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl border border-purple-100">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h5 className="font-semibold text-slate-900 flex items-center gap-2 mb-1">
+                            <Target className="w-4 h-4 text-purple-600" />
+                            Objetivo Diario
+                          </h5>
+                          <p className="text-purple-700 text-sm">
+                            Meta de calorías para hoy
+                          </p>
                         </div>
-                      ))}
+                        <div className="text-right">
+                          <div className="text-2xl font-bold text-purple-900">
+                            {dietas.find((d: DietaAsignada) => d.activa)?.dieta.objetivoCaloriasdiarias || 1800}
+                          </div>
+                          <div className="text-xs text-purple-600">cal objetivo</div>
+                        </div>
+                      </div>
+                      
+                      {/* Progreso hacia el objetivo */}
+                      <div className="mt-3">
+                        <div className="flex justify-between text-xs text-purple-700 mb-1">
+                          <span>Progreso del día</span>
+                          <span>
+                            {selectedDayDetails.totalCalorias} / {dietas.find((d: DietaAsignada) => d.activa)?.dieta.objetivoCaloriasdiarias || 1800} cal
+                          </span>
+                        </div>
+                        <Progress 
+                          value={(selectedDayDetails.totalCalorias / (dietas.find((d: DietaAsignada) => d.activa)?.dieta.objetivoCaloriasdiarias || 1800)) * 100}
+                          className="h-2 bg-purple-100"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Resumen nutricional del día */}
+                    <div className="mt-6 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                      <h5 className="font-semibold text-slate-900 mb-3 flex items-center gap-2">
+                        <TrendingUp className="w-4 h-4 text-slate-600" />
+                        Resumen Nutricional del Día
+                      </h5>
+                      <div className="grid grid-cols-2 gap-3 text-sm">
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">Total Calorías:</span>
+                          <span className="font-semibold text-slate-900">{selectedDayDetails.totalCalorias} cal</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">Total Proteínas:</span>
+                          <span className="font-semibold text-slate-900">{selectedDayDetails.totalProteinas}g</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">Total Carbohidratos:</span>
+                          <span className="font-semibold text-slate-900">{selectedDayDetails.totalCarbohidratos}g</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-slate-600">Total Grasas:</span>
+                          <span className="font-semibold text-slate-900">{selectedDayDetails.totalGrasas}g</span>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 )}
