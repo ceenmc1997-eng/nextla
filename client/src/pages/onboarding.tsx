@@ -131,12 +131,12 @@ export default function OnboardingPage() {
       {/* Additional texture overlay - matching login */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-transparent to-purple-900/20 z-15" />
 
-      {/* Header oval shape decoration */}
-      <div className="absolute top-0 left-0 w-full h-40 z-20 pointer-events-none">
+      {/* Header oval shape decoration - behind content */}
+      <div className="absolute top-0 left-0 w-full h-32 z-5 pointer-events-none">
         <div 
-          className="w-full h-full bg-gradient-to-br from-pink-500/25 to-purple-600/25 backdrop-blur-sm"
+          className="w-full h-full bg-gradient-to-br from-pink-500/20 to-purple-600/20"
           style={{
-            clipPath: 'ellipse(120% 100% at 50% 0%)'
+            clipPath: 'ellipse(150% 80% at 50% 0%)'
           }}
         />
       </div>
