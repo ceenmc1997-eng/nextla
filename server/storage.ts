@@ -2471,7 +2471,8 @@ export class DatabaseStorage implements IStorage {
               musculosPrimarios: ejercicios.musculosPrimarios,
               nivelDificultad: ejercicios.nivelDificultad,
               videoUrl: ejercicios.videoUrl,
-              imagenUrl: ejercicios.imagenUrl
+              imagenUrl: ejercicios.imagenUrl,
+              instrucciones: ejercicios.instrucciones
             }
           })
           .from(rutinaEjercicios)
