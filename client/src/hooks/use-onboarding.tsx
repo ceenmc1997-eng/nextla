@@ -55,12 +55,12 @@ export function useOnboarding() {
   }, []);
 
   const markOnboardingComplete = () => {
-    // Iniciar período de gracia de 25 segundos
-    const graceEnd = new Date(Date.now() + 25000);
+    // Iniciar período de gracia de 15 segundos
+    const graceEnd = new Date(Date.now() + 15000);
     localStorage.setItem(GRACE_KEY, graceEnd.toISOString());
     setIsInGracePeriod(true);
     setHasSeenOnboarding(true);
-    setGraceTimeLeft(25);
+    setGraceTimeLeft(15);
   };
 
   const completeOnboarding = () => {
