@@ -346,10 +346,10 @@ export default function Progress() {
                     <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
                       <Scale className="w-5 h-5" />
                     </div>
-                    Nuevo Registro
+{editingProgreso ? "Editar Progreso" : "Nuevo Registro"}
                   </DialogTitle>
                   <DialogDescription className="text-purple-100 mt-2">
-                    Registra tus mediciones actuales para hacer seguimiento de tu evolución
+                    {editingProgreso ? "Modifica los datos de tu registro de progreso" : "Registra tus mediciones actuales para hacer seguimiento de tu evolución"}
                   </DialogDescription>
                 </DialogHeader>
               </div>
@@ -927,12 +927,32 @@ export default function Progress() {
                                 <div className="text-blue-100 text-xs">Peso corporal</div>
                               </div>
                             </div>
-                            <div className="text-right">
-                              <div className="text-sm font-medium">
-                                {format(new Date(registro.fecha), 'dd/MM/yyyy', { locale: es })}
+                            <div className="flex items-center gap-2">
+                              <div className="text-right mr-2">
+                                <div className="text-sm font-medium">
+                                  {format(new Date(registro.fecha), 'dd/MM/yyyy', { locale: es })}
+                                </div>
+                                <div className="text-blue-100 text-xs">
+                                  {format(new Date(registro.fecha), 'EEEE', { locale: es })}
+                                </div>
                               </div>
-                              <div className="text-blue-100 text-xs">
-                                {format(new Date(registro.fecha), 'EEEE', { locale: es })}
+                              <div className="flex gap-1">
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleEdit(registro)}
+                                  className="h-8 w-8 p-0 bg-white/10 hover:bg-white/20 text-white"
+                                >
+                                  <Edit className="w-3 h-3" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  onClick={() => handleDelete(registro.id)}
+                                  className="h-8 w-8 p-0 bg-white/10 hover:bg-red-400/20 text-white hover:text-red-100"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
                               </div>
                             </div>
                           </div>
