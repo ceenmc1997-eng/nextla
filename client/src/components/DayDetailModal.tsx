@@ -823,11 +823,11 @@ export function DayDetailModal({
             </div>
           </div>
 
-          {/* Professional Real-Time Clock Header with Meal Context */}
+          {/* Professional Real-Time Clock Header with Workout Context */}
           {(() => {
-            const mealTime = getMealTimeMessage();
+            const workoutTime = getWorkoutTimeMessage();
             return (
-              <div className={`relative overflow-hidden bg-gradient-to-r ${mealTime.color} px-6 py-4 text-white`}>
+              <div className={`relative overflow-hidden bg-gradient-to-r ${workoutTime.color} px-6 py-4 text-white`}>
                 <div className="absolute inset-0 bg-black/10"></div>
                 
                 {/* Animated Background Elements */}
