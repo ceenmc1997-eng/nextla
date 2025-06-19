@@ -1,35 +1,38 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target } from "lucide-react";
+import { ChevronLeft, ChevronRight, Dumbbell, Utensils, Target, Star, Users, Trophy, Sparkles } from "lucide-react";
 import { useLocation } from "wouter";
 import { useOnboarding } from "@/hooks/use-onboarding";
 
 const slides = [
   {
-    id: 1,
-    title: "Rutinas Personalizadas",
-    subtitle: "Tu entrenamiento, adaptado a ti",
-    description: "Rutinas diseñadas específicamente para tus objetivos, nivel de experiencia y disponibilidad de tiempo.",
-    icon: <Dumbbell className="w-8 h-8" />,
-    gradient: "from-blue-600 to-purple-600",
+    icon: Dumbbell,
+    title: "Rutinas de Élite",
+    subtitle: "Entrenamiento de clase mundial",
+    description: "Accede a rutinas diseñadas por entrenadores certificados, personalizadas según tu biotipo, objetivos y disponibilidad de tiempo. Tecnología de vanguardia para resultados extraordinarios.",
+    features: ["Planes adaptativos", "Seguimiento en tiempo real", "Técnicas avanzadas"],
+    bgGradient: "from-slate-900 via-blue-900 to-indigo-900",
+    accentColor: "from-blue-400 to-cyan-400",
     bgImage: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1200&h=800&fit=crop&crop=center"
   },
   {
-    id: 2,
-    title: "Dietas Personalizadas", 
-    subtitle: "Nutrición que funciona",
-    description: "Planes nutricionales balanceados que se adaptan a tu estilo de vida y preferencias alimentarias.",
-    icon: <Utensils className="w-8 h-8" />,
-    gradient: "from-green-600 to-teal-600",
+    icon: Utensils,
+    title: "Nutrición Premium", 
+    subtitle: "Ciencia aplicada a tu alimentación",
+    description: "Planes nutricionales respaldados por investigación científica, adaptados a tu metabolismo y preferencias. Recetas gourmet que nutren tu cuerpo y deleitan tu paladar.",
+    features: ["Análisis metabólico", "Recetas exclusivas", "Suplementación precisa"],
+    bgGradient: "from-slate-900 via-emerald-900 to-green-900",
+    accentColor: "from-emerald-400 to-teal-400",
     bgImage: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1200&h=800&fit=crop&crop=center"
   },
   {
-    id: 3,
-    title: "Alcanza tus Objetivos",
-    subtitle: "Tu éxito es nuestro compromiso", 
-    description: "Seguimiento continuo y ajustes personalizados para garantizar que logres tus metas fitness.",
-    icon: <Target className="w-8 h-8" />,
-    gradient: "from-orange-600 to-red-600",
+    icon: Target,
+    title: "Transformación Total",
+    subtitle: "Resultados que hablan por sí solos", 
+    description: "Únete a miles de personas que han transformado sus vidas con nuestro sistema integral. Coaching personalizado, comunidad exclusiva y soporte 24/7 para garantizar tu éxito.",
+    features: ["Coaching personalizado", "Comunidad premium", "Soporte 24/7"],
+    bgGradient: "from-slate-900 via-purple-900 to-violet-900",
+    accentColor: "from-purple-400 to-pink-400",
     bgImage: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=800&fit=crop&crop=center"
   }
 ];
@@ -40,15 +43,16 @@ export default function OnboardingPage() {
   const [, setLocation] = useLocation();
   const { markOnboardingComplete } = useOnboarding();
 
+  // Auto-progression logic
   useEffect(() => {
     if (!isAutoPlaying) return;
-    
-    const interval = setInterval(() => {
+
+    const timer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 4000);
 
-    return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+    return () => clearTimeout(timer);
+  }, [currentSlide, isAutoPlaying]);
 
   const nextSlide = () => {
     setIsAutoPlaying(false);
@@ -73,126 +77,158 @@ export default function OnboardingPage() {
   const currentSlideData = slides[currentSlide];
 
   return (
-    <div className="min-h-screen flex flex-col bg-black text-white relative overflow-hidden">
-      {/* Background Image with Overlay */}
-      <div className="absolute inset-0">
-        <img
-          src={currentSlideData.bgImage}
-          alt={currentSlideData.title}
-          className="w-full h-full object-cover transition-all duration-1000 ease-in-out"
-        />
-        <div className={`absolute inset-0 bg-gradient-to-br ${currentSlideData.gradient} opacity-75`}></div>
-        <div className="absolute inset-0 bg-black opacity-50"></div>
+    <div className="min-h-screen bg-black text-white overflow-hidden relative">
+      {/* Background with parallax effect */}
+      <div 
+        className="absolute inset-0 transition-all duration-1000 ease-in-out"
+        style={{
+          backgroundImage: `url(${currentSlideData.bgImage})`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          transform: `scale(${1.1 + currentSlide * 0.02})`
+        }}
+      >
+        <div className={`absolute inset-0 bg-gradient-to-br ${currentSlideData.bgGradient} opacity-90`} />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
       </div>
 
-      {/* Content */}
-      <div className="relative z-10 flex-1 flex flex-col justify-between p-6 md:p-8">
-        {/* Logo */}
-        <div className="flex items-center justify-between">
+      {/* Animated particles */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(20)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute w-2 h-2 bg-white/20 rounded-full animate-pulse"
+            style={{
+              left: `${Math.random() * 100}%`,
+              top: `${Math.random() * 100}%`,
+              animationDelay: `${Math.random() * 3}s`,
+              animationDuration: `${2 + Math.random() * 3}s`
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Main content */}
+      <div className="relative z-10 h-screen flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between p-8">
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-white bg-opacity-20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-              <Dumbbell className="w-6 h-6" />
+            <div className={`p-3 rounded-2xl bg-gradient-to-r ${currentSlideData.accentColor} shadow-2xl`}>
+              <Sparkles className="w-8 h-8 text-white" />
             </div>
-            <h1 className="text-xl md:text-2xl font-bold">NextLevel Fitness</h1>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">NextLevel</h1>
+              <p className="text-sm text-white/70">Premium Fitness</p>
+            </div>
           </div>
           
-          {/* Skip Button */}
-          <Button
-            variant="ghost"
-            onClick={handleGetStarted}
-            className="text-white hover:bg-white hover:bg-opacity-20 text-sm md:text-base"
-          >
-            Saltar
-          </Button>
-        </div>
-
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col justify-center items-center text-center max-w-4xl mx-auto px-4">
-          {/* Icon */}
-          <div className="w-16 h-16 md:w-20 md:h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-6 md:mb-8 backdrop-blur-sm">
-            {currentSlideData.icon}
-          </div>
-
-          {/* Title */}
-          <h2 className="text-3xl md:text-5xl lg:text-6xl xl:text-7xl font-bold mb-3 md:mb-4 leading-tight">
-            {currentSlideData.title}
-          </h2>
-
-          {/* Subtitle */}
-          <h3 className="text-lg md:text-2xl lg:text-3xl font-light mb-4 md:mb-6 opacity-90">
-            {currentSlideData.subtitle}
-          </h3>
-
-          {/* Description */}
-          <p className="text-base md:text-lg lg:text-xl opacity-80 max-w-2xl leading-relaxed">
-            {currentSlideData.description}
-          </p>
-        </div>
-
-        {/* Bottom Controls */}
-        <div className="flex flex-col items-center space-y-4 md:space-y-6">
-          {/* Slide Indicators */}
+          {/* Progress indicators */}
           <div className="flex space-x-3">
             {slides.map((_, index) => (
               <button
                 key={index}
                 onClick={() => goToSlide(index)}
-                className={`w-2 h-2 md:w-3 md:h-3 rounded-full transition-all duration-300 ${
-                  index === currentSlide
-                    ? "bg-white scale-125"
-                    : "bg-white bg-opacity-50 hover:bg-opacity-75"
+                className={`h-3 rounded-full transition-all duration-500 ${
+                  index === currentSlide 
+                    ? `w-12 bg-gradient-to-r ${currentSlideData.accentColor} shadow-lg` 
+                    : 'w-3 bg-white/30 hover:bg-white/50'
                 }`}
               />
             ))}
           </div>
+        </div>
 
-          {/* Navigation Buttons */}
-          <div className="flex items-center justify-between w-full max-w-xs">
-            <Button
-              variant="ghost"
-              size="lg"
-              onClick={prevSlide}
-              className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 md:p-3"
-            >
-              <ChevronLeft className="w-5 h-5 md:w-6 md:h-6" />
-            </Button>
+        {/* Main content area */}
+        <div className="flex-1 flex items-center justify-center px-8">
+          <div className="max-w-4xl mx-auto text-center">
+            {/* Icon with glow effect */}
+            <div className="mb-8 flex justify-center">
+              <div className={`relative p-6 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} shadow-2xl backdrop-blur-sm`}>
+                <currentSlideData.icon className="w-16 h-16 text-white" />
+                <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${currentSlideData.accentColor} opacity-50 blur-xl scale-110`} />
+              </div>
+            </div>
 
-            {currentSlide === slides.length - 1 ? (
-              <Button
-                onClick={handleGetStarted}
-                size="lg"
-                className="bg-white text-black hover:bg-gray-200 font-semibold px-6 md:px-8 py-2 md:py-3 rounded-full text-sm md:text-base"
-              >
-                Comenzar
-              </Button>
-            ) : (
-              <Button
-                onClick={nextSlide}
-                size="lg"
-                variant="ghost"
-                className="text-white hover:bg-white hover:bg-opacity-20 rounded-full p-2 md:p-3"
-              >
-                <ChevronRight className="w-5 h-5 md:w-6 md:h-6" />
-              </Button>
-            )}
-          </div>
+            {/* Title and subtitle */}
+            <div className="mb-8 space-y-4">
+              <h2 className="text-6xl md:text-7xl font-black tracking-tight leading-none">
+                <span className={`bg-gradient-to-r ${currentSlideData.accentColor} bg-clip-text text-transparent`}>
+                  {currentSlideData.title}
+                </span>
+              </h2>
+              <p className="text-2xl md:text-3xl font-light text-white/90 tracking-wide">
+                {currentSlideData.subtitle}
+              </p>
+            </div>
 
-          {/* Action Button for non-final slides */}
-          {currentSlide < slides.length - 1 && (
+            {/* Description */}
+            <p className="text-xl md:text-2xl text-white/80 leading-relaxed max-w-3xl mx-auto mb-10">
+              {currentSlideData.description}
+            </p>
+
+            {/* Features */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 max-w-2xl mx-auto">
+              {currentSlideData.features.map((feature, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-center space-x-2 bg-white/10 backdrop-blur-sm rounded-2xl py-4 px-6 border border-white/20"
+                >
+                  <Star className="w-5 h-5 text-yellow-400" />
+                  <span className="text-lg font-medium">{feature}</span>
+                </div>
+              ))}
+            </div>
+
+            {/* CTA Button */}
             <Button
               onClick={handleGetStarted}
-              variant="outline"
-              className="border-white text-white hover:bg-white hover:text-black mt-2 md:mt-4 text-sm md:text-base px-4 md:px-6"
+              size="lg"
+              className={`px-12 py-6 text-xl font-bold rounded-2xl bg-gradient-to-r ${currentSlideData.accentColor} text-white shadow-2xl hover:scale-105 transform transition-all duration-300 border-0 hover:shadow-[0_0_30px_rgba(255,255,255,0.3)]`}
             >
-              Iniciar Sesión / Registrarme
+              Comenzar Mi Transformación
             </Button>
-          )}
-        </div>
-      </div>
 
-      {/* Decorative Elements */}
-      <div className="absolute top-10 right-10 md:top-20 md:right-20 w-32 h-32 md:w-64 md:h-64 bg-white bg-opacity-5 rounded-full blur-2xl md:blur-3xl"></div>
-      <div className="absolute bottom-10 left-10 md:bottom-20 md:left-20 w-24 h-24 md:w-48 md:h-48 bg-white bg-opacity-5 rounded-full blur-xl md:blur-2xl"></div>
+            {/* Social proof */}
+            <div className="flex items-center justify-center space-x-8 mt-12 text-white/60">
+              <div className="flex items-center space-x-2">
+                <Users className="w-5 h-5" />
+                <span className="text-lg">10,000+ miembros</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Trophy className="w-5 h-5" />
+                <span className="text-lg">Resultados garantizados</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Star className="w-5 h-5 text-yellow-400" />
+                <span className="text-lg">4.9/5 estrellas</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Navigation arrows */}
+        <div className="absolute left-8 right-8 top-1/2 transform -translate-y-1/2 flex justify-between pointer-events-none">
+          <Button
+            onClick={prevSlide}
+            variant="ghost"
+            size="icon"
+            className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 hover:scale-110 transform transition-all duration-300 pointer-events-auto"
+          >
+            <ChevronLeft className="w-8 h-8" />
+          </Button>
+          <Button
+            onClick={nextSlide}
+            variant="ghost"
+            size="icon"
+            className="w-16 h-16 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 hover:scale-110 transform transition-all duration-300 pointer-events-auto"
+          >
+            <ChevronRight className="w-8 h-8" />
+          </Button>
+        </div>
+
+        {/* Bottom gradient overlay */}
+        <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
+      </div>
     </div>
   );
 }
