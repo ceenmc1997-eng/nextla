@@ -1111,37 +1111,48 @@ function DetailedView({ selectedDiet }: { selectedDiet: any }) {
                               </div>
                             </div>
 
-                            {/* Ingredientes optimizados para móvil */}
-                            {comida.ingredientes && comida.ingredientes.length > 0 && (
+                            {/* Enhanced Ingredients Section */}
+                            {((comida.ingredientes && Array.isArray(comida.ingredientes) && comida.ingredientes.length > 0) || 
+                              (comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0) || 
+                              (comida.ingredientes && typeof comida.ingredientes === 'string' && comida.ingredientes.trim() !== '')) && (
                               <div className="mb-3 sm:mb-4">
-                                <h6 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 text-sm sm:text-base">
-                                  <div className="w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
-                                    <span className="text-white text-xs">🥬</span>
-                                  </div>
-                                  Ingredientes principales
-                                </h6>
-                                <div className="bg-green-50 rounded-lg p-3 border border-green-200">
-                                  <p className="text-xs sm:text-sm text-green-800 leading-relaxed break-words">
-                                    {Array.isArray(comida.ingredientes) 
-                                      ? comida.ingredientes.join(", ")
-                                      : comida.ingredientes
-                                    }
-                                  </p>
+                                <div className="flex items-center gap-2 mb-2">
+                                  <Utensils className="w-4 h-4 text-emerald-600" />
+                                  <h6 className="font-semibold text-gray-900 text-sm">Ingredientes principales</h6>
+                                </div>
+                                <div className="bg-emerald-50 border border-emerald-100 rounded-xl p-3">
+                                  {comida.ingredientes && Array.isArray(comida.ingredientes) && comida.ingredientes.length > 0 ? (
+                                    <div className="flex flex-wrap gap-2">
+                                      {comida.ingredientes.map((ingrediente: string, idx: number) => (
+                                        <span key={idx} className="bg-white px-3 py-1.5 rounded-full text-sm text-emerald-700 border border-emerald-200 font-medium">
+                                          {ingrediente}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  ) : comida.alimentos && Array.isArray(comida.alimentos) && comida.alimentos.length > 0 ? (
+                                    <div className="flex flex-wrap gap-2">
+                                      {comida.alimentos.map((alimento: string, idx: number) => (
+                                        <span key={idx} className="bg-white px-3 py-1.5 rounded-full text-sm text-emerald-700 border border-emerald-200 font-medium">
+                                          {alimento}
+                                        </span>
+                                      ))}
+                                    </div>
+                                  ) : (
+                                    <p className="text-emerald-800 text-sm leading-relaxed">{comida.ingredientes}</p>
+                                  )}
                                 </div>
                               </div>
                             )}
 
-                            {/* Instrucciones de preparación optimizadas para móvil */}
+                            {/* Preparation Instructions */}
                             {comida.instrucciones && (
-                              <div>
-                                <h6 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 text-sm sm:text-base">
-                                  <div className="w-4 h-4 bg-purple-500 rounded-full flex items-center justify-center">
-                                    <span className="text-white text-xs">👨‍🍳</span>
-                                  </div>
-                                  Instrucciones de preparación
-                                </h6>
-                                <div className="bg-purple-50 rounded-lg p-3 border border-purple-200">
-                                  <p className="text-xs sm:text-sm text-purple-800 leading-relaxed whitespace-pre-line break-words">
+                              <div className="mb-3 sm:mb-4">
+                                <div className="flex items-center gap-2 mb-2">
+                                  <ChefHat className="w-4 h-4 text-purple-600" />
+                                  <h6 className="font-semibold text-gray-900 text-sm">Instrucciones de preparación</h6>
+                                </div>
+                                <div className="bg-purple-50 rounded-xl p-3">
+                                  <p className="text-purple-800 text-sm leading-relaxed whitespace-pre-line">
                                     {comida.instrucciones}
                                   </p>
                                 </div>
