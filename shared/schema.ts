@@ -277,7 +277,12 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
 
 export const insertProgresoSchema = z.object({
   usuarioId: z.number(),
-  fecha: z.date().optional(),
+  fecha: z.union([z.string(), z.date()]).optional().transform((val) => {
+    if (typeof val === 'string') {
+      return new Date(val);
+    }
+    return val || new Date();
+  }),
   peso: z.string().min(1, "El peso es requerido"),
   porcentajeGrasa: z.string().optional().nullable(),
   masa_muscular: z.string().optional().nullable(),
