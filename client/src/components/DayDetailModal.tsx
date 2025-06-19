@@ -1,5 +1,4 @@
 
-
 import { useState, useRef } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -68,11 +67,6 @@ export function DayDetailModal({
         [exerciseId]: !prev[exerciseId]
       }));
     }
-  };
-
-  const formatObjective = (objetivo: string) => {
-    if (!objetivo) return "No especificado";
-    return objetivo.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
   };
 
   const getDayOfWeek = (date: Date) => {
@@ -200,7 +194,7 @@ export function DayDetailModal({
               <div className="space-y-6">
                 {mealsForDay.map((comida: any, index: number) => {
                   const getMealIcon = (horario: string) => {
-                    const hora = horario.toLowerCase();
+                    const hora = horario?.toLowerCase() || '';
                     if (hora.includes('desayuno') || hora.includes('7:') || hora.includes('8:') || hora.includes('9:')) return '🌅';
                     if (hora.includes('almuerzo') || hora.includes('comida') || hora.includes('12:') || hora.includes('13:') || hora.includes('14:')) return '☀️';
                     if (hora.includes('cena') || hora.includes('19:') || hora.includes('20:') || hora.includes('21:')) return '🌙';
@@ -227,20 +221,20 @@ export function DayDetailModal({
                         
                         <div className="relative z-10 flex items-center gap-4">
                           <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center text-3xl shadow-xl">
-                            {getMealIcon(comida.horario)}
+                            {getMealIcon(comida.horario || '')}
                           </div>
                           <div className="flex-1">
                             <div className="flex items-center gap-3 mb-2">
                               <Badge className="bg-white/20 text-white border-white/30 px-3 py-1 font-semibold">
                                 <Clock className="w-3 h-3 mr-1" />
-                                {comida.horario}
+                                {comida.horario || 'Sin horario'}
                               </Badge>
                               <Badge className="bg-white/20 text-white border-white/30 px-3 py-1 font-semibold">
                                 <Flame className="w-3 h-3 mr-1" />
-                                {comida.calorias} cal
+                                {comida.calorias || 0} cal
                               </Badge>
                             </div>
-                            <h4 className="text-2xl font-bold text-white mb-1">{comida.nombre}</h4>
+                            <h4 className="text-2xl font-bold text-white mb-1">{comida.nombre || 'Comida sin nombre'}</h4>
                             {comida.descripcion && (
                               <p className="text-white/90 text-sm leading-relaxed">{comida.descripcion}</p>
                             )}
@@ -263,7 +257,7 @@ export function DayDetailModal({
                                 </div>
                                 <span className="text-sm font-bold text-orange-700 uppercase tracking-wide">Calorías</span>
                               </div>
-                              <div className="text-2xl font-bold text-orange-900">{comida.calorias}</div>
+                              <div className="text-2xl font-bold text-orange-900">{comida.calorias || 0}</div>
                               <div className="text-xs text-orange-600 mt-1">kcal</div>
                             </div>
                             
@@ -274,7 +268,7 @@ export function DayDetailModal({
                                 </div>
                                 <span className="text-sm font-bold text-red-700 uppercase tracking-wide">Proteínas</span>
                               </div>
-                              <div className="text-2xl font-bold text-red-900">{comida.proteinas}</div>
+                              <div className="text-2xl font-bold text-red-900">{comida.proteinas || 0}</div>
                               <div className="text-xs text-red-600 mt-1">gramos</div>
                             </div>
                             
@@ -285,7 +279,7 @@ export function DayDetailModal({
                                 </div>
                                 <span className="text-sm font-bold text-blue-700 uppercase tracking-wide">Carbohidratos</span>
                               </div>
-                              <div className="text-2xl font-bold text-blue-900">{comida.carbohidratos}</div>
+                              <div className="text-2xl font-bold text-blue-900">{comida.carbohidratos || 0}</div>
                               <div className="text-xs text-blue-600 mt-1">gramos</div>
                             </div>
                             
@@ -296,7 +290,7 @@ export function DayDetailModal({
                                 </div>
                                 <span className="text-sm font-bold text-yellow-700 uppercase tracking-wide">Grasas</span>
                               </div>
-                              <div className="text-2xl font-bold text-yellow-900">{comida.grasas}</div>
+                              <div className="text-2xl font-bold text-yellow-900">{comida.grasas || 0}</div>
                               <div className="text-xs text-yellow-600 mt-1">gramos</div>
                             </div>
                           </div>
@@ -457,7 +451,7 @@ export function DayDetailModal({
               
               <div className="space-y-6">
                 {exercisesForDay.map((ejercicioRutina: any, index: number) => {
-                  const ejercicio = ejercicioRutina.ejercicio;
+                  const ejercicio = ejercicioRutina.ejercicio || {};
                   const exerciseId = `exercise-${ejercicio?.id || index}`;
                   
                   const getExerciseGradient = (index: number) => {
@@ -822,4 +816,3 @@ export function DayDetailModal({
     </Dialog>
   );
 }
-
