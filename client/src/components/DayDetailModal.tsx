@@ -929,12 +929,27 @@ export function DayDetailModal({
                     </div>
                   </div>
 
+                  {/* Exercise Instructions */}
+                  {ejercicio.instrucciones && (
+                    <div className="mb-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl border border-purple-200">
+                      <div className="flex items-center gap-2 mb-3">
+                        <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
+                          <BookOpen className="w-3 h-3 text-white" />
+                        </div>
+                        <span className="text-sm font-bold text-purple-800 uppercase tracking-wide">Instrucciones</span>
+                      </div>
+                      <p className="text-purple-700 text-sm leading-relaxed">
+                        {ejercicio.instrucciones}
+                      </p>
+                    </div>
+                  )}
+
                   {/* Media Section */}
-                  {(ejercicio.imagenUrl || ejercicio.videoUrl) && (
+                  {(ejercicio.imagen_url || ejercicio.video_url) && (
                     <div className="mb-4 bg-gray-50 rounded-2xl p-4">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-                          {ejercicio.videoUrl ? (
+                          {ejercicio.video_url ? (
                             <VideoIcon className="w-3 h-3 text-white" />
                           ) : (
                             <ImageIcon className="w-3 h-3 text-white" />
@@ -943,19 +958,19 @@ export function DayDetailModal({
                         <span className="text-sm font-semibold text-gray-700">Demostración</span>
                       </div>
                       
-                      {ejercicio.videoUrl ? (
+                      {ejercicio.video_url ? (
                         <div className="relative">
                           <video
                             ref={(el) => {
                               if (el) videoRefs.current[`${ejercicio.id}-${index}`] = el;
                             }}
                             className="w-full h-48 object-cover rounded-xl bg-black"
-                            poster={ejercicio.imagenUrl}
+                            poster={ejercicio.imagen_url}
                             onPlay={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.id}-${index}`]: true }))}
                             onPause={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.id}-${index}`]: false }))}
                             controls
                           >
-                            <source src={ejercicio.videoUrl} type="video/mp4" />
+                            <source src={ejercicio.video_url} type="video/mp4" />
                             Tu navegador no soporta videos.
                           </video>
                           
@@ -965,10 +980,10 @@ export function DayDetailModal({
                             </Badge>
                           </div>
                         </div>
-                      ) : ejercicio.imagenUrl ? (
+                      ) : ejercicio.imagen_url ? (
                         <div className="relative">
                           <img
-                            src={ejercicio.imagenUrl}
+                            src={ejercicio.imagen_url}
                             alt={ejercicio.nombre}
                             className="w-full h-48 object-cover rounded-xl"
                           />
