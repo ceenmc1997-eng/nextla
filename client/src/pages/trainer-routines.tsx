@@ -597,7 +597,7 @@ function ProfessionalRoutineAssignmentModal({
                             <div className="text-xs text-gray-600 leading-tight">días total</div>
                           </div>
                           <div className="bg-gray-100 px-2 py-2 rounded-lg text-center border border-gray-200">
-                            <div className="text-sm font-bold text-gray-900">{selectedRoutine?.ejercicios?.length || 0}</div>
+                            <div className="text-sm font-bold text-gray-900">{selectedRoutine?.ejercicios ? new Set(selectedRoutine.ejercicios.map((e: any) => e.ejercicioId || e.ejercicio_id)).size : 0}</div>
                             <div className="text-xs text-gray-600 leading-tight">ejercicios</div>
                           </div>
                           <div className="bg-gray-100 px-2 py-2 rounded-lg text-center border border-gray-200">

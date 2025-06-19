@@ -537,7 +537,8 @@ export default function ClientProfilePage() {
                   {userRoutines.map((assignment: any) => {
                     const rutina = assignment.rutina || assignment;
                     const ejercicios = rutina.ejercicios || [];
-                    const totalEjercicios = ejercicios.length;
+                    // Contar ejercicios únicos, no instancias repetidas
+                    const totalEjercicios = new Set(ejercicios.map((e: any) => e.ejercicioId || e.ejercicio_id)).size;
 
                     // Calcular estadísticas reales de los ejercicios
                     console.log("Ejercicios para estadísticas:", ejercicios);

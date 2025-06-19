@@ -29,7 +29,8 @@ export function RoutinePreview({ routine, assignments, onClose }: RoutinePreview
   // Calcular estadísticas con datos reales
   const activeAssignments = assignments.filter(a => a.rutinaId === routine.id && a.activa);
   const totalUsers = activeAssignments.length;
-  const totalExercises = routine.ejercicios?.length || 0;
+  // Contar ejercicios únicos, no instancias repetidas
+  const totalExercises = new Set(routine.ejercicios?.map((e: any) => e.ejercicioId || e.ejercicio_id) || []).size;
   const activeDays = new Set(routine.ejercicios?.map((e: any) => e.dia) || []).size;
 
   // Generar calendario completo para toda la duración de la rutina (15 o 30 días)
