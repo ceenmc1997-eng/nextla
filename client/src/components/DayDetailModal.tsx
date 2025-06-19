@@ -1123,10 +1123,10 @@ export function DayDetailModal({
             </div>
           </div>
         </div>
-        </>
-      ) : (
-        /* No Routine - Rest Day State */
-        <div className="space-y-0 p-0">
+      </>
+    ) : (
+      /* No Routine - Rest Day State */
+      <div className="space-y-0 p-0">
           {/* Professional Dark Header with Status Badges */}
           <div className="relative overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 px-6 py-8 text-white">
             <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
