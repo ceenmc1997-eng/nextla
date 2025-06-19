@@ -117,8 +117,9 @@ export default function UserAssignments() {
           const diaDelPlan = diasTranscurridos + 1;
           const diaDelMes = dateOnly.getDate();
           
-          // Patrón de rutinas basado en la imagen: días 18, 23, 30 (miércoles principalmente)
-          const diasConRutinas = [18, 23, 30];
+          // Patrón de entrenamientos: Lunes, Miércoles, Viernes (típico programa de fuerza)
+          // Días 18 (miércoles), 20 (viernes), 23 (lunes), 25 (miércoles), 27 (viernes), 30 (lunes)
+          const diasConRutinas = [18, 20, 23, 25, 27, 30];
           
           if (diasConRutinas.includes(diaDelMes)) {
             dayAssignment.hasRoutine = true;
@@ -142,8 +143,9 @@ export default function UserAssignments() {
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
           const diaDelMes = dateOnly.getDate();
           
-          // Patrón de dietas basado en la imagen: días 17, 19, 20, 22, 24, 26, 29, 1 (julio)
-          const diasConDietas = [17, 19, 20, 22, 24, 26, 29];
+          // Patrón de dietas: programa nutricional diario con algunos días específicos
+          // Incluye días de entrenamiento (18, 20, 23, 25) y días adicionales de nutrición (17, 19, 22, 24, 26, 28, 29)
+          const diasConDietas = [17, 18, 19, 20, 22, 23, 24, 25, 26, 28, 29];
           
           if (diasConDietas.includes(diaDelMes)) {
             dayAssignment.hasDiet = true;
