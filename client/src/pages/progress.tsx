@@ -487,91 +487,144 @@ export default function Progress() {
                 {puedeAgregarNuevoRegistro() ? 'Registrar' : `Esperar ${getDiasRestantesParaNuevoRegistro()}d`}
               </Button>
             </DialogTrigger>
-            <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 bg-gradient-to-br from-slate-50 to-gray-100 m-0">
-              {/* Header del modal estilo gym profesional */}
-              <div className="relative bg-gradient-to-br from-orange-500 via-red-500 to-pink-600 text-white p-6 pb-8 shadow-2xl">
-                <div className="absolute inset-0 bg-black/10"></div>
-                <div className="relative z-10">
+            <DialogContent className="w-screen h-screen max-w-none max-h-none rounded-none border-0 p-0 m-0 overflow-hidden vip-glassmorphism" style={{
+              background: `
+                linear-gradient(135deg, 
+                  rgba(99, 102, 241, 0.1) 0%, 
+                  rgba(168, 85, 247, 0.08) 25%,
+                  rgba(236, 72, 153, 0.06) 50%,
+                  rgba(239, 68, 68, 0.08) 75%,
+                  rgba(245, 158, 11, 0.1) 100%
+                ),
+                radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 184, 184, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(99, 102, 241, 0.1) 0%, transparent 50%)
+              `
+            }}>
+              {/* Efectos de partículas flotantes VIP */}
+              <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-purple-400/30 rounded-full vip-particle-float"></div>
+                <div className="absolute top-3/4 right-1/4 w-1.5 h-1.5 bg-pink-400/40 rounded-full vip-particle-float" style={{ animationDelay: '2s' }}></div>
+                <div className="absolute top-1/2 left-3/4 w-1 h-1 bg-blue-400/50 rounded-full vip-particle-float" style={{ animationDelay: '4s' }}></div>
+                <div className="absolute bottom-1/4 left-1/2 w-2.5 h-2.5 bg-amber-400/20 rounded-full vip-particle-float" style={{ animationDelay: '1s' }}></div>
+              </div>
+
+              {/* Header VIP con efectos premium */}
+              <div className="relative overflow-hidden">
+                {/* Background con gradiente animado */}
+                <div className="absolute inset-0 vip-gradient-animation opacity-90"></div>
+                
+                {/* Overlay glassmorphism */}
+                <div className="absolute inset-0 bg-gradient-to-br from-black/20 via-transparent to-white/10 backdrop-blur-sm"></div>
+                
+                {/* Efectos de brillo */}
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-white/60 to-transparent vip-shimmer"></div>
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent transform -skew-x-12"></div>
+                
+                <div className="relative z-10 p-6 pb-8">
                   <DialogHeader>
-                    <DialogTitle className="flex items-center gap-3 text-2xl font-black tracking-tight">
-                      <div className="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-sm">
-                        {editingProgreso ? <Edit className="w-6 h-6" /> : <Scale className="w-6 h-6" />}
+                    <DialogTitle className="flex items-center gap-4 text-3xl font-black tracking-tight vip-bounce-in">
+                      <div className="relative">
+                        <div className="w-16 h-16 bg-white/20 rounded-3xl flex items-center justify-center backdrop-blur-md border border-white/30 vip-glow-pulse shadow-2xl">
+                          {editingProgreso ? <Edit className="w-8 h-8 vip-text-contrast vip-icon-depth" /> : <Scale className="w-8 h-8 vip-text-contrast vip-icon-depth" />}
+                        </div>
+                        <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center vip-glow-pulse">
+                          <span className="text-white text-xs font-black">✨</span>
+                        </div>
                       </div>
-                      <div>
-                        <div className="text-2xl font-black">
+                      <div className="flex-1">
+                        <div className="text-3xl font-black vip-text-contrast vip-text-glow mb-1">
                           {editingProgreso ? "EDITAR PROGRESO" : "NUEVO REGISTRO"}
                         </div>
-                        <div className="text-orange-100 text-sm font-medium tracking-wide">
-                          {editingProgreso ? "MODIFICAR MEDICIÓN" : "REGISTRAR MEDICIÓN"}
+                        <div className="text-white/90 text-base font-bold tracking-wide uppercase">
+                          {editingProgreso ? "🔄 MODIFICAR MEDICIÓN VIP" : "⚡ REGISTRAR MEDICIÓN PREMIUM"}
                         </div>
                       </div>
                     </DialogTitle>
-                    <DialogDescription className="text-orange-100 mt-3 text-base font-medium">
-                      {editingProgreso ? "Actualiza los datos de tu registro de progreso físico" : "Registra tus mediciones actuales para seguimiento profesional"}
+                    <DialogDescription className="text-white/80 mt-4 text-lg font-medium leading-relaxed vip-text-contrast">
+                      {editingProgreso ? "🎯 Actualiza los datos de tu registro de progreso físico con tecnología premium" : "🏆 Registra tus mediciones actuales para seguimiento profesional de élite"}
                     </DialogDescription>
                   </DialogHeader>
                 </div>
-                {/* Decorative elements */}
-                <div className="absolute top-4 right-4 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
-                <div className="absolute bottom-2 left-8 w-16 h-16 bg-white/5 rounded-full blur-lg"></div>
+
+                {/* Efectos decorativos avanzados */}
+                <div className="absolute top-8 right-8 w-32 h-32 bg-gradient-to-br from-white/15 to-transparent rounded-full blur-3xl animate-pulse"></div>
+                <div className="absolute bottom-4 left-12 w-24 h-24 bg-gradient-to-tr from-purple-400/20 to-transparent rounded-full blur-2xl"></div>
+                <div className="absolute top-1/2 right-16 w-16 h-16 bg-gradient-to-bl from-pink-400/30 to-transparent rounded-full blur-xl vip-particle-float"></div>
               </div>
 
-              {/* Botones de acción en la parte superior */}
-              <div className="p-4 bg-gradient-to-r from-slate-900 via-gray-900 to-slate-900 border-b-2 border-orange-500/30 shadow-lg">
-                <div className="flex gap-3">
-                  {/* Botón Cancelar */}
-                  <DialogClose asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="flex-1 h-12 bg-gray-800 border-2 border-gray-600 text-gray-300 hover:bg-gray-700 hover:text-white font-bold text-sm rounded-xl transition-all duration-200"
-                    >
-                      <X className="w-4 h-4 mr-2" />
-                      CANCELAR
-                    </Button>
-                  </DialogClose>
-
-                  {/* Botón Guardar */}
-                  <Button 
-                    type="submit"
-                    form="progress-form"
-                    disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
-                    className="flex-[2] h-12 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 hover:from-orange-600 hover:via-red-600 hover:to-pink-600 text-white font-black text-sm tracking-wider rounded-xl shadow-xl transform hover:scale-105 transition-all duration-200 border-2 border-white/20"
-                  >
-                    {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                        <span className="font-black tracking-wide">
-                          {editingProgreso ? "ACTUALIZANDO..." : "GUARDANDO..."}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <div className="w-5 h-5 bg-white/20 rounded-lg flex items-center justify-center mr-2">
-                          <Save className="w-3 h-3" />
+              {/* Barra de acciones VIP */}
+              <div className="relative bg-gradient-to-r from-slate-900/95 via-gray-900/95 to-slate-900/95 backdrop-blur-xl border-b border-white/10 shadow-2xl">
+                <div className="absolute inset-0 bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-orange-500/10"></div>
+                <div className="relative z-10 p-5">
+                  <div className="flex gap-4">
+                    {/* Botón Cancelar Premium */}
+                    <DialogClose asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="flex-1 h-14 bg-gradient-to-r from-gray-800/90 to-slate-800/90 border-2 border-gray-600/50 text-gray-200 hover:bg-gradient-to-r hover:from-gray-700/90 hover:to-slate-700/90 hover:text-white hover:border-gray-500 font-bold text-sm rounded-2xl transition-all duration-300 backdrop-blur-sm vip-border-glow transform hover:scale-105"
+                      >
+                        <div className="w-5 h-5 bg-white/20 rounded-lg flex items-center justify-center mr-3">
+                          <X className="w-3 h-3" />
                         </div>
-                        <span className="font-black tracking-wide">
-                          {editingProgreso ? "ACTUALIZAR" : "GUARDAR"}
-                        </span>
-                      </>
-                    )}
-                  </Button>
+                        <span className="font-black tracking-wider">CANCELAR</span>
+                      </Button>
+                    </DialogClose>
+
+                    {/* Botón Guardar VIP */}
+                    <Button 
+                      type="submit"
+                      form="progress-form"
+                      disabled={createProgresoMutation.isPending || updateProgresoMutation.isPending}
+                      className="flex-[2] h-14 bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 hover:from-purple-700 hover:via-pink-700 hover:to-orange-700 text-white font-black text-sm tracking-wider rounded-2xl shadow-2xl transform hover:scale-110 transition-all duration-300 border-2 border-white/30 vip-glow-pulse vip-shimmer disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none"
+                    >
+                      {(createProgresoMutation.isPending || updateProgresoMutation.isPending) ? (
+                        <>
+                          <div className="relative mr-3">
+                            <div className="animate-spin rounded-full h-5 w-5 border-2 border-white/30 border-t-white"></div>
+                          </div>
+                          <span className="font-black tracking-wide">
+                            {editingProgreso ? "🔄 ACTUALIZANDO..." : "💾 GUARDANDO..."}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <div className="w-6 h-6 bg-white/25 rounded-xl flex items-center justify-center mr-3 shadow-lg">
+                            <Save className="w-3.5 h-3.5 vip-icon-depth" />
+                          </div>
+                          <span className="font-black tracking-wide">
+                            {editingProgreso ? "✨ ACTUALIZAR VIP" : "🚀 GUARDAR PREMIUM"}
+                          </span>
+                          <div className="ml-2 text-yellow-300 animate-pulse">⭐</div>
+                        </>
+                      )}
+                    </Button>
+                  </div>
                 </div>
               </div>
 
-              {/* Contenido scrolleable */}
-              <div className="flex-1 overflow-y-auto" style={{ height: 'calc(100vh - 340px)' }}>
+              {/* Contenido scrolleable VIP */}
+              <div className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-purple-300 scrollbar-track-transparent" style={{ height: 'calc(100vh - 380px)' }}>
                 <Form {...form}>
-                  <form id="progress-form" onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-6">
-                    {/* Sección: Peso (Requerido) */}
-                    <div className="bg-gradient-to-br from-red-50 via-orange-50 to-red-100 rounded-2xl p-5 border-2 border-red-200 shadow-lg">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gradient-to-br from-red-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg">
-                          <Scale className="w-5 h-5 text-white" />
+                  <form id="progress-form" onSubmit={form.handleSubmit(onSubmit)} className="p-6 space-y-8">
+                    {/* Sección: Peso VIP (Requerido) */}
+                    <div className="vip-card-premium rounded-3xl p-6 border-2 border-white/30 shadow-2xl transform hover:scale-105 transition-all duration-500 vip-bounce-in">
+                      <div className="flex items-center gap-4 mb-6">
+                        <div className="relative">
+                          <div className="w-14 h-14 bg-gradient-to-br from-red-500 via-orange-500 to-pink-500 rounded-2xl flex items-center justify-center shadow-2xl vip-glow-pulse">
+                            <Scale className="w-7 h-7 text-white vip-icon-depth" />
+                          </div>
+                          <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+                            <span className="text-white text-xs font-black">⚖️</span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="font-black text-red-900 text-lg tracking-tight">PESO CORPORAL</span>
-                          <Badge className="bg-red-500 text-white text-xs font-bold ml-2 px-2 py-1">REQUERIDO</Badge>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-1">
+                            <span className="font-black text-white text-xl tracking-tight vip-text-glow">PESO CORPORAL</span>
+                            <Badge className="bg-gradient-to-r from-red-500 to-pink-500 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-lg vip-shimmer">⭐ REQUERIDO</Badge>
+                          </div>
+                          <p className="text-white/80 text-sm font-medium">📊 Medición fundamental para tu seguimiento</p>
                         </div>
                       </div>
                       <FormField
@@ -580,47 +633,61 @@ export default function Progress() {
                         render={({ field }) => (
                           <FormItem>
                             <FormControl>
-                              <Input
-                                type="number"
-                                step="0.1"
-                                placeholder="70.5"
-                                className="text-xl font-black text-center h-14 bg-white border-2 border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-200 rounded-xl shadow-inner"
-                                {...field}
-                              />
+                              <div className="relative">
+                                <Input
+                                  type="number"
+                                  step="0.1"
+                                  placeholder="70.5"
+                                  className="text-2xl font-black text-center h-16 bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-4 focus:ring-white/30 rounded-2xl shadow-2xl placeholder:text-gray-400 transition-all duration-300 hover:shadow-3xl"
+                                  {...field}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent rounded-2xl pointer-events-none vip-shimmer"></div>
+                              </div>
                             </FormControl>
                             <FormMessage />
-                            <p className="text-xs text-blue-600 text-center mt-1">Kilogramos (kg)</p>
+                            <p className="text-white/90 text-sm text-center mt-3 font-semibold">⚡ Kilogramos (kg) - Precisión decimal</p>
                           </FormItem>
                         )}
                       />
                     </div>
 
-                    {/* Sección: Composición Corporal */}
-                    <div className="bg-gradient-to-br from-blue-50 via-indigo-50 to-blue-100 rounded-2xl p-5 border-2 border-blue-200 shadow-lg">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
-                          <Activity className="w-5 h-5 text-white" />
+                    {/* Sección: Composición Corporal VIP */}
+                    <div className="vip-card-premium rounded-3xl p-6 border-2 border-white/30 shadow-2xl transform hover:scale-105 transition-all duration-500 vip-bounce-in" style={{ animationDelay: '0.2s' }}>
+                      <div className="flex items-center gap-4 mb-6">
+                        <div className="relative">
+                          <div className="w-14 h-14 bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center shadow-2xl vip-glow-pulse">
+                            <Activity className="w-7 h-7 text-white vip-icon-depth" />
+                          </div>
+                          <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-full flex items-center justify-center">
+                            <span className="text-white text-xs font-black">💪</span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="font-black text-blue-900 text-lg tracking-tight">COMPOSICIÓN CORPORAL</span>
-                          <Badge variant="outline" className="text-xs font-bold ml-2 border-blue-400 text-blue-700">OPCIONAL</Badge>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-1">
+                            <span className="font-black text-white text-xl tracking-tight vip-text-glow">COMPOSICIÓN CORPORAL</span>
+                            <Badge variant="outline" className="text-xs font-bold border-white/50 text-white/90 px-3 py-1.5 rounded-full backdrop-blur-sm">🎯 OPCIONAL</Badge>
+                          </div>
+                          <p className="text-white/80 text-sm font-medium">🔬 Análisis avanzado de tu físico</p>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 gap-4">
                         <FormField
                           control={form.control}
                           name="porcentajeGrasa"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-green-700">% Grasa</FormLabel>
+                              <FormLabel className="text-sm font-bold text-white/90 mb-2 block">📉 % Grasa Corporal</FormLabel>
                               <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.1"
-                                  placeholder="15.0"
-                                  className="bg-white border-green-300 focus:border-green-500"
-                                  {...field}
-                                />
+                                <div className="relative">
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    placeholder="15.0"
+                                    className="h-12 bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-2 focus:ring-white/30 rounded-xl text-center font-bold placeholder:text-gray-400 transition-all duration-300"
+                                    {...field}
+                                  />
+                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-bold">%</div>
+                                </div>
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -632,15 +699,18 @@ export default function Progress() {
                           name="masaMuscular"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-green-700">Masa Muscular</FormLabel>
+                              <FormLabel className="text-sm font-bold text-white/90 mb-2 block">💪 Masa Muscular</FormLabel>
                               <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.1"
-                                  placeholder="55.0"
-                                  className="bg-white border-green-300 focus:border-green-500"
-                                  {...field}
-                                />
+                                <div className="relative">
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    placeholder="55.0"
+                                    className="h-12 bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-2 focus:ring-white/30 rounded-xl text-center font-bold placeholder:text-gray-400 transition-all duration-300"
+                                    {...field}
+                                  />
+                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-bold">kg</div>
+                                </div>
                               </FormControl>
                               <FormMessage />
                             </FormItem>
@@ -649,29 +719,44 @@ export default function Progress() {
                       </div>
                     </div>
 
-                    {/* Sección: Medidas Corporales */}
-                    <div className="bg-gradient-to-br from-purple-50 to-pink-100 rounded-xl p-4 border border-purple-200">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Ruler className="w-5 h-5 text-purple-600" />
-                        <span className="font-semibold text-purple-900">Medidas Corporales</span>
-                        <Badge variant="outline" className="text-xs">Opcional</Badge>
+                    {/* Sección: Medidas Corporales VIP */}
+                    <div className="vip-card-premium rounded-3xl p-6 border-2 border-white/30 shadow-2xl transform hover:scale-105 transition-all duration-500 vip-bounce-in" style={{ animationDelay: '0.4s' }}>
+                      <div className="flex items-center gap-4 mb-6">
+                        <div className="relative">
+                          <div className="w-14 h-14 bg-gradient-to-br from-purple-500 via-pink-500 to-rose-500 rounded-2xl flex items-center justify-center shadow-2xl vip-glow-pulse">
+                            <Ruler className="w-7 h-7 text-white vip-icon-depth" />
+                          </div>
+                          <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full flex items-center justify-center">
+                            <span className="text-white text-xs font-black">📏</span>
+                          </div>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-1">
+                            <span className="font-black text-white text-xl tracking-tight vip-text-glow">MEDIDAS CORPORALES</span>
+                            <Badge variant="outline" className="text-xs font-bold border-white/50 text-white/90 px-3 py-1.5 rounded-full backdrop-blur-sm">📐 OPCIONAL</Badge>
+                          </div>
+                          <p className="text-white/80 text-sm font-medium">📏 Precisión milimétrica de tu evolución</p>
+                        </div>
                       </div>
                       
-                      <div className="grid grid-cols-2 gap-3">
+                      <div className="grid grid-cols-2 gap-4">
                         <FormField
                           control={form.control}
                           name="medidas.brazo"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-purple-700">Brazo (cm)</FormLabel>
+                              <FormLabel className="text-sm font-bold text-white/90 mb-2 block">💪 Brazo</FormLabel>
                               <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.1"
-                                  placeholder="35.0"
-                                  className="bg-white border-purple-300 focus:border-purple-500"
-                                  {...field}
-                                />
+                                <div className="relative">
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    placeholder="35.0"
+                                    className="h-12 bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-2 focus:ring-white/30 rounded-xl text-center font-bold placeholder:text-gray-400 transition-all duration-300"
+                                    {...field}
+                                  />
+                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-bold">cm</div>
+                                </div>
                               </FormControl>
                             </FormItem>
                           )}
@@ -682,15 +767,18 @@ export default function Progress() {
                           name="medidas.pecho"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-purple-700">Pecho (cm)</FormLabel>
+                              <FormLabel className="text-sm font-bold text-white/90 mb-2 block">🫁 Pecho</FormLabel>
                               <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.1"
-                                  placeholder="100.0"
-                                  className="bg-white border-purple-300 focus:border-purple-500"
-                                  {...field}
-                                />
+                                <div className="relative">
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    placeholder="100.0"
+                                    className="h-12 bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-2 focus:ring-white/30 rounded-xl text-center font-bold placeholder:text-gray-400 transition-all duration-300"
+                                    {...field}
+                                  />
+                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-bold">cm</div>
+                                </div>
                               </FormControl>
                             </FormItem>
                           )}
@@ -701,15 +789,18 @@ export default function Progress() {
                           name="medidas.cintura"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-purple-700">Cintura (cm)</FormLabel>
+                              <FormLabel className="text-sm font-bold text-white/90 mb-2 block">⚖️ Cintura</FormLabel>
                               <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.1"
-                                  placeholder="80.0"
-                                  className="bg-white border-purple-300 focus:border-purple-500"
-                                  {...field}
-                                />
+                                <div className="relative">
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    placeholder="80.0"
+                                    className="h-12 bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-2 focus:ring-white/30 rounded-xl text-center font-bold placeholder:text-gray-400 transition-all duration-300"
+                                    {...field}
+                                  />
+                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-bold">cm</div>
+                                </div>
                               </FormControl>
                             </FormItem>
                           )}
@@ -720,15 +811,18 @@ export default function Progress() {
                           name="medidas.cadera"
                           render={({ field }) => (
                             <FormItem>
-                              <FormLabel className="text-sm font-medium text-purple-700">Cadera (cm)</FormLabel>
+                              <FormLabel className="text-sm font-bold text-white/90 mb-2 block">🍑 Cadera</FormLabel>
                               <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.1"
-                                  placeholder="95.0"
-                                  className="bg-white border-purple-300 focus:border-purple-500"
-                                  {...field}
-                                />
+                                <div className="relative">
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    placeholder="95.0"
+                                    className="h-12 bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-2 focus:ring-white/30 rounded-xl text-center font-bold placeholder:text-gray-400 transition-all duration-300"
+                                    {...field}
+                                  />
+                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-bold">cm</div>
+                                </div>
                               </FormControl>
                             </FormItem>
                           )}
@@ -739,15 +833,18 @@ export default function Progress() {
                           name="medidas.muslo"
                           render={({ field }) => (
                             <FormItem className="col-span-2">
-                              <FormLabel className="text-sm font-medium text-purple-700">Muslo (cm)</FormLabel>
+                              <FormLabel className="text-sm font-bold text-white/90 mb-2 block">🦵 Muslo</FormLabel>
                               <FormControl>
-                                <Input
-                                  type="number"
-                                  step="0.1"
-                                  placeholder="55.0"
-                                  className="bg-white border-purple-300 focus:border-purple-500"
-                                  {...field}
-                                />
+                                <div className="relative">
+                                  <Input
+                                    type="number"
+                                    step="0.1"
+                                    placeholder="55.0"
+                                    className="h-12 bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-2 focus:ring-white/30 rounded-xl text-center font-bold placeholder:text-gray-400 transition-all duration-300"
+                                    {...field}
+                                  />
+                                  <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm font-bold">cm</div>
+                                </div>
                               </FormControl>
                             </FormItem>
                           )}
@@ -755,12 +852,24 @@ export default function Progress() {
                       </div>
                     </div>
 
-                    {/* Sección: Notas */}
-                    <div className="bg-gradient-to-br from-orange-50 to-amber-100 rounded-xl p-4 border border-orange-200">
-                      <div className="flex items-center gap-2 mb-3">
-                        <Edit className="w-5 h-5 text-orange-600" />
-                        <span className="font-semibold text-orange-900">Notas y Observaciones</span>
-                        <Badge variant="outline" className="text-xs">Opcional</Badge>
+                    {/* Sección: Notas VIP */}
+                    <div className="vip-card-premium rounded-3xl p-6 border-2 border-white/30 shadow-2xl transform hover:scale-105 transition-all duration-500 vip-bounce-in mb-8" style={{ animationDelay: '0.6s' }}>
+                      <div className="flex items-center gap-4 mb-6">
+                        <div className="relative">
+                          <div className="w-14 h-14 bg-gradient-to-br from-amber-500 via-orange-500 to-yellow-500 rounded-2xl flex items-center justify-center shadow-2xl vip-glow-pulse">
+                            <Edit className="w-7 h-7 text-white vip-icon-depth" />
+                          </div>
+                          <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-br from-yellow-400 to-amber-500 rounded-full flex items-center justify-center">
+                            <span className="text-white text-xs font-black">📝</span>
+                          </div>
+                        </div>
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-1">
+                            <span className="font-black text-white text-xl tracking-tight vip-text-glow">NOTAS & OBSERVACIONES</span>
+                            <Badge variant="outline" className="text-xs font-bold border-white/50 text-white/90 px-3 py-1.5 rounded-full backdrop-blur-sm">✍️ OPCIONAL</Badge>
+                          </div>
+                          <p className="text-white/80 text-sm font-medium">💭 Registra tus sensaciones y observaciones</p>
+                        </div>
                       </div>
                       <FormField
                         control={form.control}
@@ -768,11 +877,14 @@ export default function Progress() {
                         render={({ field }) => (
                           <FormItem>
                             <FormControl>
-                              <Textarea
-                                placeholder="¿Cómo te sientes hoy? ¿Algún cambio en tu rutina o observación importante?"
-                                className="min-h-[80px] bg-white border-orange-300 focus:border-orange-500 resize-none"
-                                {...field}
-                              />
+                              <div className="relative">
+                                <Textarea
+                                  placeholder="🤔 ¿Cómo te sientes hoy? ¿Algún cambio en tu rutina o observación importante para tu progreso?"
+                                  className="min-h-[100px] bg-white/90 backdrop-blur-sm border-2 border-white/50 focus:border-white focus:ring-2 focus:ring-white/30 rounded-2xl resize-none font-medium placeholder:text-gray-400 transition-all duration-300 p-4"
+                                  {...field}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent rounded-2xl pointer-events-none vip-shimmer"></div>
+                              </div>
                             </FormControl>
                             <FormMessage />
                           </FormItem>
