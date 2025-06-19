@@ -96,12 +96,13 @@ export default function UserAssignments() {
     // Normalizar fecha para comparación (sin hora)
     const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
-    // Verificar rutinas
-    rutinas.forEach((rutina: any) => {
-      if (rutina.rutina_asignada && rutina.rutina_asignada.activa) {
-        // Extraer fechas desde el formato correcto de la API
-        const fechaInicio = new Date(rutina.rutina_asignada.fechaInicio);
-        const fechaFin = new Date(rutina.rutina_asignada.fechaFin);
+    // Verificar rutinas - la estructura de la API devuelve un array con objetos que tienen rutina_asignada y rutinas
+    rutinas.forEach((rutinaResult: any) => {
+      // La API devuelve un objeto con la estructura: { rutina_asignada: {...}, rutinas: {...} }
+      const asignacion = rutinaResult.rutina_asignada;
+      if (asignacion && asignacion.activa) {
+        const fechaInicio = new Date(asignacion.fechaInicio);
+        const fechaFin = new Date(asignacion.fechaFin);
         
         // Normalizar fechas de rutina (sin hora)
         const inicioOnly = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth(), fechaInicio.getDate());
@@ -109,17 +110,16 @@ export default function UserAssignments() {
 
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
           dayAssignment.hasRoutine = true;
-          dayAssignment.routineData = rutina;
+          dayAssignment.routineData = rutinaResult;
         }
       }
     });
 
-    // Verificar dietas
-    dietas.forEach((dieta: any) => {
-      if (dieta.activa) {
-        // Extraer fechas desde el formato correcto de la API
-        const fechaInicio = new Date(dieta.fechaInicio);
-        const fechaFin = new Date(dieta.fechaFin);
+    // Verificar dietas - la API devuelve directamente las asignaciones con la estructura plana
+    dietas.forEach((dietaAsignacion: any) => {
+      if (dietaAsignacion.activa) {
+        const fechaInicio = new Date(dietaAsignacion.fechaInicio);
+        const fechaFin = new Date(dietaAsignacion.fechaFin);
         
         // Normalizar fechas de dieta (sin hora)
         const inicioOnly = new Date(fechaInicio.getFullYear(), fechaInicio.getMonth(), fechaInicio.getDate());
@@ -127,7 +127,7 @@ export default function UserAssignments() {
 
         if (dateOnly >= inicioOnly && dateOnly <= finOnly) {
           dayAssignment.hasDiet = true;
-          dayAssignment.dietData = dieta;
+          dayAssignment.dietData = dietaAsignacion;
         }
       }
     });
@@ -173,9 +173,10 @@ export default function UserAssignments() {
     let maxAssignmentDate = today;
 
     // Revisar rutinas activas
-    rutinas.forEach((rutina: any) => {
-      if (rutina.rutina_asignada && rutina.rutina_asignada.activa) {
-        const fechaFin = new Date(rutina.rutina_asignada.fechaFin);
+    rutinas.forEach((rutinaResult: any) => {
+      const asignacion = rutinaResult.rutina_asignada;
+      if (asignacion && asignacion.activa) {
+        const fechaFin = new Date(asignacion.fechaFin);
         if (fechaFin > maxAssignmentDate) {
           maxAssignmentDate = fechaFin;
         }
@@ -183,9 +184,9 @@ export default function UserAssignments() {
     });
 
     // Revisar dietas activas
-    dietas.forEach((dieta: any) => {
-      if (dieta.activa) {
-        const fechaFin = new Date(dieta.fechaFin);
+    dietas.forEach((dietaAsignacion: any) => {
+      if (dietaAsignacion.activa) {
+        const fechaFin = new Date(dietaAsignacion.fechaFin);
         if (fechaFin > maxAssignmentDate) {
           maxAssignmentDate = fechaFin;
         }
