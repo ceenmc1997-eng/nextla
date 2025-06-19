@@ -2,10 +2,12 @@ import {
   users, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, calendarioEventos, notificaciones, sesionesUsuario,
   ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado, rutinaEjercicios,
+  historialesLesiones,
   type User, type InsertUser,
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
   type Mensaje, type InsertMensaje, type DietaCompletada, type CalendarioEvento,
-  type Notificacion, type InsertNotificacion, type SesionUsuario
+  type Notificacion, type InsertNotificacion, type SesionUsuario,
+  type HistorialLesion, type InsertHistorialLesion
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -2599,6 +2601,26 @@ export class DatabaseStorage implements IStorage {
       throw new Error("Progreso no encontrado o no tienes permisos para modificarlo");
     }
 
+    // Si hay lesiones reportadas, crear entradas en el historial de lesiones
+    if (data.lesiones && data.lesiones.length > 0) {
+      for (const lesion of data.lesiones) {
+        if (lesion.activa) {
+          await db.insert(historialesLesiones).values({
+            usuarioId: userId,
+            tipo: lesion.tipo,
+            zona: lesion.tipo, // Usar tipo como zona por ahora
+            descripcion: lesion.descripcion,
+            gravedad: lesion.gravedad,
+            fechaInicio: new Date(lesion.fechaInicio),
+            fechaEstimadaRecuperacion: lesion.fechaEstimadaRecuperacion ? new Date(lesion.fechaEstimadaRecuperacion) : null,
+            tratamiento: lesion.tratamiento || null,
+            activa: lesion.activa,
+            creadoPor: userId
+          });
+        }
+      }
+    }
+
     // Ensure fecha is a proper Date object
     const updateData = {
       ...data,
@@ -2778,6 +2800,79 @@ export class DatabaseStorage implements IStorage {
   async getNotificaciones(usuarioId: number): Promise<Notificacion[]> { return []; }
   async createNotificacion(notificacion: InsertNotificacion): Promise<Notificacion> { return {} as Notificacion; }
   async marcarNotificacionLeida(notificacionId: number): Promise<void> {}
+
+  // Métodos para el sistema de lesiones
+  async getHistorialLesiones(usuarioId: number): Promise<HistorialLesion[]> {
+    const lesiones = await db
+      .select()
+      .from(historialesLesiones)
+      .where(eq(historialesLesiones.usuarioId, usuarioId))
+      .orderBy(desc(historialesLesiones.fechaInicio));
+    
+    return lesiones;
+  }
+
+  async createHistorialLesion(data: InsertHistorialLesion): Promise<HistorialLesion> {
+    const [nuevaLesion] = await db
+      .insert(historialesLesiones)
+      .values({
+        ...data,
+        fechaInicio: new Date(data.fechaInicio),
+        fechaFin: data.fechaFin ? new Date(data.fechaFin) : null,
+        fechaEstimadaRecuperacion: data.fechaEstimadaRecuperacion ? new Date(data.fechaEstimadaRecuperacion) : null
+      })
+      .returning();
+    
+    return nuevaLesion;
+  }
+
+  async updateHistorialLesion(id: number, data: Partial<InsertHistorialLesion>): Promise<HistorialLesion> {
+    const updateData: any = { ...data };
+    
+    if (data.fechaInicio) {
+      updateData.fechaInicio = new Date(data.fechaInicio);
+    }
+    if (data.fechaFin) {
+      updateData.fechaFin = new Date(data.fechaFin);
+    }
+    if (data.fechaEstimadaRecuperacion) {
+      updateData.fechaEstimadaRecuperacion = new Date(data.fechaEstimadaRecuperacion);
+    }
+
+    const [lesionActualizada] = await db
+      .update(historialesLesiones)
+      .set(updateData)
+      .where(eq(historialesLesiones.id, id))
+      .returning();
+    
+    return lesionActualizada;
+  }
+
+  async getLesionesActivas(usuarioId: number): Promise<HistorialLesion[]> {
+    const lesionesActivas = await db
+      .select()
+      .from(historialesLesiones)
+      .where(and(
+        eq(historialesLesiones.usuarioId, usuarioId),
+        eq(historialesLesiones.activa, true)
+      ))
+      .orderBy(desc(historialesLesiones.fechaInicio));
+    
+    return lesionesActivas;
+  }
+
+  async marcarLesionComoRecuperada(lesionId: number): Promise<HistorialLesion> {
+    const [lesionRecuperada] = await db
+      .update(historialesLesiones)
+      .set({
+        activa: false,
+        fechaFin: new Date()
+      })
+      .where(eq(historialesLesiones.id, lesionId))
+      .returning();
+    
+    return lesionRecuperada;
+  }
   async deleteNotificacion(notificacionId: number): Promise<void> {}
 }
 

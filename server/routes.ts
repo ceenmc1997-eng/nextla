@@ -2293,5 +2293,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // === RUTAS PARA SISTEMA DE LESIONES ===
+
+  // Obtener historial de lesiones de un usuario
+  app.get("/api/lesiones/:usuarioId", requireAuth, async (req, res) => {
+    try {
+      const { usuarioId } = req.params;
+      const userId = parseInt(usuarioId);
+
+      // Verificar autorización: usuarios solo pueden ver sus propias lesiones, entrenadores pueden ver todas
+      if (req.user.rol !== "entrenador" && req.user.id !== userId) {
+        return res.status(403).json({ message: "No tienes permisos para ver este historial de lesiones" });
+      }
+
+      const historialLesiones = await storage.getHistorialLesiones(userId);
+      res.json(historialLesiones);
+    } catch (error) {
+      console.error("Error al obtener historial de lesiones:", error);
+      res.status(500).json({ message: "Error al obtener historial de lesiones" });
+    }
+  });
+
+  // Obtener lesiones activas de un usuario
+  app.get("/api/lesiones/:usuarioId/activas", requireAuth, async (req, res) => {
+    try {
+      const { usuarioId } = req.params;
+      const userId = parseInt(usuarioId);
+
+      // Verificar autorización
+      if (req.user.rol !== "entrenador" && req.user.id !== userId) {
+        return res.status(403).json({ message: "No tienes permisos para ver este historial de lesiones" });
+      }
+
+      const lesionesActivas = await storage.getLesionesActivas(userId);
+      res.json(lesionesActivas);
+    } catch (error) {
+      console.error("Error al obtener lesiones activas:", error);
+      res.status(500).json({ message: "Error al obtener lesiones activas" });
+    }
+  });
+
+  // Crear nueva lesión en el historial
+  app.post("/api/lesiones", requireAuth, async (req, res) => {
+    try {
+      const lesionData = {
+        ...req.body,
+        creadoPor: req.user.id
+      };
+
+      // Validar que el usuario puede crear lesiones para el usuario especificado
+      if (req.user.rol !== "entrenador" && req.user.id !== lesionData.usuarioId) {
+        return res.status(403).json({ message: "No tienes permisos para reportar lesiones para este usuario" });
+      }
+
+      const nuevaLesion = await storage.createHistorialLesion(lesionData);
+      res.status(201).json(nuevaLesion);
+    } catch (error) {
+      console.error("Error al crear lesión:", error);
+      res.status(500).json({ message: "Error al reportar lesión" });
+    }
+  });
+
+  // Actualizar lesión existente
+  app.put("/api/lesiones/:lesionId", requireAuth, async (req, res) => {
+    try {
+      const { lesionId } = req.params;
+      const lesionIdNumber = parseInt(lesionId);
+
+      const lesionActualizada = await storage.updateHistorialLesion(lesionIdNumber, req.body);
+      res.json(lesionActualizada);
+    } catch (error) {
+      console.error("Error al actualizar lesión:", error);
+      res.status(500).json({ message: "Error al actualizar lesión" });
+    }
+  });
+
+  // Marcar lesión como recuperada
+  app.patch("/api/lesiones/:lesionId/recuperar", requireAuth, async (req, res) => {
+    try {
+      const { lesionId } = req.params;
+      const lesionIdNumber = parseInt(lesionId);
+
+      const lesionRecuperada = await storage.marcarLesionComoRecuperada(lesionIdNumber);
+      res.json(lesionRecuperada);
+    } catch (error) {
+      console.error("Error al marcar lesión como recuperada:", error);
+      res.status(500).json({ message: "Error al marcar lesión como recuperada" });
+    }
+  });
+
   return httpServer;
 }

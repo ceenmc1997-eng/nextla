@@ -53,7 +53,26 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     cintura: "",
     cadera: "",
     muslo: "",
-    notas: ""
+    notas: "",
+    lesiones: [] as Array<{
+      tipo: string;
+      descripcion: string;
+      gravedad: "leve" | "moderada" | "severa";
+      fechaInicio: string;
+      fechaEstimadaRecuperacion?: string;
+      tratamiento?: string;
+      activa: boolean;
+    }>
+  });
+  
+  const [newInjury, setNewInjury] = useState({
+    tipo: "",
+    descripcion: "",
+    gravedad: "leve" as "leve" | "moderada" | "severa",
+    fechaInicio: new Date().toISOString().split('T')[0],
+    fechaEstimadaRecuperacion: "",
+    tratamiento: "",
+    activa: true
   });
 
   const { toast } = useToast();
@@ -384,7 +403,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       cintura: "",
       cadera: "",
       muslo: "",
-      notas: ""
+      notas: "",
+      lesiones: []
     });
     setSelectedDate(availableDates[0].date);
     setCurrentStep(1);
@@ -420,7 +440,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
       cintura: medidas.cintura?.toString() || "",
       cadera: medidas.cadera?.toString() || "",
       muslo: medidas.muslo?.toString() || "",
-      notas: mostRecent.notas || ""
+      notas: mostRecent.notas || "",
+      lesiones: mostRecent.lesiones || []
     });
 
     // Convertir fecha a formato YYYY-MM-DD
@@ -799,7 +820,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 {/* Progress Steps */}
                 <div className="px-6 pt-4">
                   <div className="flex items-center justify-center space-x-2">
-                    {[1, 2, 3, 4].map((step) => (
+                    {[1, 2, 3, 4, 5].map((step) => (
                       <div key={step} className="flex items-center">
                         <div
                           className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm transition-all duration-300 shadow-sm ${
@@ -810,7 +831,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                         >
                           {step}
                         </div>
-                        {step < 4 && (
+                        {step < 5 && (
                           <div
                             className={`w-8 h-1 mx-2 rounded-full transition-all duration-300 ${
                               currentStep > step ? 'bg-gradient-to-r from-blue-500 to-indigo-600' : 'bg-gray-200'
@@ -826,7 +847,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                       {currentStep === 1 && "Información básica"}
                       {currentStep === 2 && "Composición corporal"}
                       {currentStep === 3 && "Medidas corporales"}
-                      {currentStep === 4 && "Notas y finalización"}
+                      {currentStep === 4 && "Reporte de lesiones"}
+                      {currentStep === 5 && "Notas y finalización"}
                     </p>
                   </div>
                 </div>
@@ -981,8 +1003,158 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                   </div>
                 )}
 
-                {/* Step 4: Notas */}
+                {/* Step 4: Reporte de lesiones */}
                 {currentStep === 4 && (
+                  <div className="space-y-6">
+                    <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-xl p-4 border border-orange-200">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
+                          <span className="text-white text-lg">🩹</span>
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-gray-900 text-lg">Reporte de Lesiones</h3>
+                          <p className="text-sm text-orange-700">Reporta cualquier lesión o molestia actual</p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Lista de lesiones actuales */}
+                    {formData.lesiones.length > 0 && (
+                      <div className="space-y-3">
+                        <Label className="text-sm font-bold text-gray-900">Lesiones reportadas</Label>
+                        {formData.lesiones.map((lesion, index) => (
+                          <div key={index} className="bg-red-50 border border-red-200 rounded-xl p-3">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <Badge variant={lesion.gravedad === 'severa' ? 'destructive' : lesion.gravedad === 'moderada' ? 'secondary' : 'outline'}>
+                                    {lesion.gravedad}
+                                  </Badge>
+                                  <span className="text-sm font-medium text-gray-900">{lesion.tipo}</span>
+                                </div>
+                                <p className="text-xs text-gray-600 mb-1">{lesion.descripcion}</p>
+                                <p className="text-xs text-gray-500">Desde: {lesion.fechaInicio}</p>
+                              </div>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  const nuevasLesiones = formData.lesiones.filter((_, i) => i !== index);
+                                  setFormData({ ...formData, lesiones: nuevasLesiones });
+                                }}
+                                className="text-red-500 hover:text-red-700"
+                              >
+                                ✕
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Formulario para nueva lesión */}
+                    <div className="space-y-4 bg-gray-50 rounded-xl p-4 border border-gray-200">
+                      <Label className="text-sm font-bold text-gray-900">Reportar nueva lesión</Label>
+                      
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <Label className="text-xs font-medium text-gray-700">Tipo de lesión</Label>
+                          <Input
+                            placeholder="ej. Esguince, contractura, tendinitis"
+                            value={newInjury.tipo}
+                            onChange={(e) => setNewInjury({ ...newInjury, tipo: e.target.value })}
+                            className="h-10 border-2 border-gray-300 rounded-xl focus:border-orange-500"
+                          />
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <Label className="text-xs font-medium text-gray-700">Gravedad</Label>
+                          <select
+                            value={newInjury.gravedad}
+                            onChange={(e) => setNewInjury({ ...newInjury, gravedad: e.target.value as "leve" | "moderada" | "severa" })}
+                            className="h-10 w-full border-2 border-gray-300 rounded-xl focus:border-orange-500 bg-white px-3 text-sm"
+                          >
+                            <option value="leve">Leve</option>
+                            <option value="moderada">Moderada</option>
+                            <option value="severa">Severa</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <Label className="text-xs font-medium text-gray-700">Descripción</Label>
+                        <Textarea
+                          placeholder="Describe la lesión, síntomas y cómo ocurrió..."
+                          value={newInjury.descripcion}
+                          onChange={(e) => setNewInjury({ ...newInjury, descripcion: e.target.value })}
+                          className="border-2 border-gray-300 rounded-xl focus:border-orange-500 resize-none text-sm"
+                          rows={3}
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="space-y-1">
+                          <Label className="text-xs font-medium text-gray-700">Fecha de inicio</Label>
+                          <Input
+                            type="date"
+                            value={newInjury.fechaInicio}
+                            onChange={(e) => setNewInjury({ ...newInjury, fechaInicio: e.target.value })}
+                            className="h-10 border-2 border-gray-300 rounded-xl focus:border-orange-500"
+                          />
+                        </div>
+                        
+                        <div className="space-y-1">
+                          <Label className="text-xs font-medium text-gray-700">Fecha estimada recuperación</Label>
+                          <Input
+                            type="date"
+                            value={newInjury.fechaEstimadaRecuperacion}
+                            onChange={(e) => setNewInjury({ ...newInjury, fechaEstimadaRecuperacion: e.target.value })}
+                            className="h-10 border-2 border-gray-300 rounded-xl focus:border-orange-500"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <Label className="text-xs font-medium text-gray-700">Tratamiento (opcional)</Label>
+                        <Input
+                          placeholder="ej. Reposo, fisioterapia, medicamento..."
+                          value={newInjury.tratamiento}
+                          onChange={(e) => setNewInjury({ ...newInjury, tratamiento: e.target.value })}
+                          className="h-10 border-2 border-gray-300 rounded-xl focus:border-orange-500"
+                        />
+                      </div>
+
+                      {newInjury.tipo && newInjury.descripcion && (
+                        <Button
+                          type="button"
+                          onClick={() => {
+                            const nuevaLesion = { ...newInjury };
+                            setFormData({
+                              ...formData,
+                              lesiones: [...formData.lesiones, nuevaLesion]
+                            });
+                            setNewInjury({
+                              tipo: "",
+                              descripcion: "",
+                              gravedad: "leve",
+                              fechaInicio: new Date().toISOString().split('T')[0],
+                              fechaEstimadaRecuperacion: "",
+                              tratamiento: "",
+                              activa: true
+                            });
+                          }}
+                          className="w-full bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white"
+                        >
+                          Agregar lesión
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 5: Notas */}
+                {currentStep === 5 && (
                   <div className="space-y-4">
                     <div className="space-y-3">
                       <Label className="text-sm font-bold text-gray-900">Notas y observaciones</Label>
