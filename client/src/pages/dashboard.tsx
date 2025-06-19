@@ -296,7 +296,11 @@ export default function Dashboard() {
       <main className="pb-20 relative z-10">
         {/* Header Principal VIP */}
         <section className="px-4 pt-4 pb-6">
-          <div className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-white/20">
+          <div className="bg-gradient-to-br from-purple-600/30 via-purple-700/20 to-purple-800/30 backdrop-blur-xl rounded-3xl p-6 relative overflow-hidden shadow-2xl border border-purple-400/30" style={{
+            background: 'linear-gradient(135deg, rgba(147, 51, 234, 0.3) 0%, rgba(126, 34, 206, 0.2) 50%, rgba(88, 28, 135, 0.3) 100%)',
+            backdropFilter: 'blur(20px)',
+            WebkitBackdropFilter: 'blur(20px)'
+          }}>
             {/* Efectos de glassmorphism */}
             <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-3xl"></div>
             <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 via-transparent to-cyan-500/10 rounded-3xl"></div>
@@ -360,7 +364,11 @@ export default function Dashboard() {
 
               {/* KPIs VIP con efectos premium */}
               <div className="grid grid-cols-2 gap-4 mb-6">
-                <div className="bg-gradient-to-br from-blue-500/20 via-blue-600/10 to-indigo-600/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-4 hover:scale-105 transition-all duration-300 shadow-xl">
+                <div className="bg-gradient-to-br from-blue-500/20 via-blue-600/10 to-indigo-600/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-4 hover:scale-105 transition-all duration-300 shadow-xl" style={{
+                  background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(37, 99, 235, 0.15) 50%, rgba(79, 70, 229, 0.25) 100%)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)'
+                }}>
                   <div className="flex items-center space-x-3">
                     <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg border border-blue-300/50">
                       <PlayCircle className="w-6 h-6 text-white animate-pulse" />
@@ -373,7 +381,11 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-br from-purple-500/20 via-purple-600/10 to-pink-600/20 backdrop-blur-sm border border-purple-400/30 rounded-2xl p-4 hover:scale-105 transition-all duration-300 shadow-xl">
+                <div className="bg-gradient-to-br from-purple-500/20 via-purple-600/10 to-pink-600/20 backdrop-blur-sm border border-purple-400/30 rounded-2xl p-4 hover:scale-105 transition-all duration-300 shadow-xl" style={{
+                  background: 'linear-gradient(135deg, rgba(168, 85, 247, 0.25) 0%, rgba(147, 51, 234, 0.15) 50%, rgba(236, 72, 153, 0.25) 100%)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)'
+                }}>
                   <div className="flex items-center space-x-3">
                     <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-pink-600 rounded-xl flex items-center justify-center shadow-lg border border-purple-300/50">
                       <BarChart3 className="w-6 h-6 text-white animate-pulse" />
@@ -389,7 +401,11 @@ export default function Dashboard() {
 
               {/* Estadísticas principales con diseño premium */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="bg-gradient-to-br from-red-500/20 via-red-600/10 to-orange-600/20 backdrop-blur-sm border border-red-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:-rotate-1 shadow-xl group">
+                <div className="bg-gradient-to-br from-red-500/20 via-red-600/10 to-orange-600/20 backdrop-blur-sm border border-red-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:-rotate-1 shadow-xl group" style={{
+                  background: 'linear-gradient(135deg, rgba(239, 68, 68, 0.25) 0%, rgba(220, 38, 38, 0.15) 50%, rgba(234, 88, 12, 0.25) 100%)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)'
+                }}>
                   <div className="w-14 h-14 bg-gradient-to-br from-red-400 to-orange-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-red-300/50 group-hover:rotate-12 transition-transform duration-300">
                     <Weight className="w-7 h-7 text-white animate-pulse" />
                   </div>
@@ -400,7 +416,11 @@ export default function Dashboard() {
                   <div className="absolute inset-0 bg-gradient-to-br from-red-400/10 to-orange-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
 
-                <div className="bg-gradient-to-br from-blue-500/20 via-blue-600/10 to-cyan-600/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:rotate-1 shadow-xl group">
+                <div className="bg-gradient-to-br from-blue-500/20 via-blue-600/10 to-cyan-600/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:rotate-1 shadow-xl group" style={{
+                  background: 'linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(37, 99, 235, 0.15) 50%, rgba(6, 182, 212, 0.25) 100%)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)'
+                }}>
                   <div className="w-14 h-14 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-blue-300/50 group-hover:rotate-12 transition-transform duration-300">
                     <Target className="w-7 h-7 text-white animate-pulse" />
                   </div>
@@ -409,7 +429,11 @@ export default function Dashboard() {
                   <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 to-cyan-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
 
-                <div className="bg-gradient-to-br from-emerald-500/20 via-emerald-600/10 to-green-600/20 backdrop-blur-sm border border-emerald-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:-rotate-1 shadow-xl group">
+                <div className="bg-gradient-to-br from-emerald-500/20 via-emerald-600/10 to-green-600/20 backdrop-blur-sm border border-emerald-400/30 rounded-2xl p-4 text-center hover:scale-105 transition-all duration-300 transform hover:-rotate-1 shadow-xl group" style={{
+                  background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(5, 150, 105, 0.15) 50%, rgba(34, 197, 94, 0.25) 100%)',
+                  backdropFilter: 'blur(12px)',
+                  WebkitBackdropFilter: 'blur(12px)'
+                }}>
                   <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-green-500 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg border border-emerald-300/50 group-hover:rotate-12 transition-transform duration-300">
                     <Activity className="w-7 h-7 text-white animate-pulse" />
                   </div>
