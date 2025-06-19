@@ -1274,33 +1274,38 @@ export default function Progress() {
                         {/* Header del registro con gradiente */}
                         <div className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-3">
                           <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-3 flex-1">
                               <div className="w-8 h-8 bg-white/20 rounded-lg flex items-center justify-center">
                                 <span className="text-sm font-bold">{index + 1}</span>
                               </div>
-                              <div>
-                                {(() => {
-                                  // Verificar si el registro está incompleto
-                                  const isIncomplete = !registro.porcentajeGrasa && !registro.masaMuscular && 
-                                                      (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
-                                                      !registro.notas;
-                                  if (isIncomplete) {
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                  {(() => {
+                                    // Verificar si el registro está incompleto
+                                    const isIncomplete = !registro.porcentajeGrasa && !registro.masaMuscular && 
+                                                        (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
+                                                        !registro.notas;
+                                    if (isIncomplete) {
+                                      return (
+                                        <>
+                                          <span className="inline-block bg-yellow-400/90 text-yellow-900 text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wide">
+                                            INCOMPLETO
+                                          </span>
+                                          <div className="flex-1 bg-yellow-400/20 backdrop-blur-sm rounded px-2 py-1 ml-2">
+                                            <p className="text-yellow-100 text-xs leading-tight">
+                                              💡 Completa más datos para estadísticas precisas
+                                            </p>
+                                          </div>
+                                        </>
+                                      );
+                                    }
                                     return (
-                                      <div className="mb-1">
-                                        <span className="inline-block bg-yellow-400/90 text-yellow-900 text-xs font-bold px-2 py-0.5 rounded-full tracking-wider">
-                                          INCOMPLETO
-                                        </span>
-                                      </div>
-                                    );
-                                  }
-                                  return (
-                                    <div className="mb-1">
-                                      <span className="inline-block bg-green-400/90 text-green-900 text-xs font-bold px-2 py-0.5 rounded-full tracking-wider">
+                                      <span className="inline-block bg-green-400/90 text-green-900 text-[10px] font-bold px-1.5 py-0.5 rounded-md tracking-wide">
                                         COMPLETO
                                       </span>
-                                    </div>
-                                  );
-                                })()}
+                                    );
+                                  })()}
+                                </div>
                                 <div className="text-lg font-bold">{registro.peso}kg</div>
                                 <div className="text-blue-100 text-xs">Peso corporal</div>
                               </div>
