@@ -910,14 +910,7 @@ export function DayDetailModal({
                 </div>
               </div>
 
-              {/* Workout Progress Bar */}
-              <div className="bg-gray-100 rounded-full h-3 mb-3">
-                <div className="bg-gradient-to-r from-purple-500 to-emerald-500 h-3 rounded-full w-0 transition-all duration-500"></div>
-              </div>
-              <div className="flex justify-between text-xs text-gray-500">
-                <span>Progreso del entrenamiento</span>
-                <span>0% completado</span>
-              </div>
+
             </div>
 
             {/* Motivational Section */}
@@ -1088,83 +1081,11 @@ export function DayDetailModal({
                     </div>
                   )}
 
-                  {/* Exercise Action Buttons */}
-                  <div className="flex gap-3 pt-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="flex-1 bg-gradient-to-r from-purple-50 to-purple-100 border-purple-200 hover:from-purple-100 hover:to-purple-200 text-purple-700 hover:text-purple-800 transition-all duration-300"
-                    >
-                      <CheckCircle2 className="w-4 h-4 mr-2" />
-                      Marcar como completado
-                    </Button>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="bg-gradient-to-r from-emerald-50 to-emerald-100 border-emerald-200 hover:from-emerald-100 hover:to-emerald-200 text-emerald-700 hover:text-emerald-800 transition-all duration-300"
-                    >
-                      <Timer className="w-4 h-4" />
-                    </Button>
-                  </div>
+
                 </div>
               ))}
 
-              {/* Workout Completion Section */}
-              <div className="bg-white rounded-3xl p-6 shadow-lg border border-gray-100 mt-6">
-                <div className="text-center mb-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <Award className="w-6 h-6 text-white" />
-                  </div>
-                  <h3 className="text-lg font-bold text-gray-900 mb-2">¡Completa tu entrenamiento!</h3>
-                  <p className="text-gray-600 text-sm">
-                    Marca cuando hayas terminado todos los ejercicios para registrar tu progreso
-                  </p>
-                </div>
 
-                <div className="space-y-3">
-                  <Button 
-                    className="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700 text-white font-semibold py-4 rounded-2xl shadow-lg transition-all duration-300 transform hover:scale-[1.02]"
-                  >
-                    <CheckCircle2 className="w-5 h-5 mr-2" />
-                    Marcar entrenamiento como completado
-                  </Button>
-                  
-                  <div className="grid grid-cols-2 gap-3">
-                    <Button 
-                      variant="outline"
-                      className="bg-blue-50 border-blue-200 text-blue-700 hover:bg-blue-100 rounded-xl py-3"
-                    >
-                      <Timer className="w-4 h-4 mr-2" />
-                      Cronómetro
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      className="bg-purple-50 border-purple-200 text-purple-700 hover:bg-purple-100 rounded-xl py-3"
-                    >
-                      <BookOpen className="w-4 h-4 mr-2" />
-                      Notas
-                    </Button>
-                  </div>
-                </div>
-
-                {/* Quick Stats */}
-                <div className="bg-gray-50 rounded-2xl p-4 mt-4">
-                  <div className="grid grid-cols-3 gap-4 text-center">
-                    <div>
-                      <div className="text-lg font-bold text-gray-900">0</div>
-                      <div className="text-xs text-gray-600">Completados</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-gray-900">{exercisesForDay.length}</div>
-                      <div className="text-xs text-gray-600">Restantes</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-gray-900">00:00</div>
-                      <div className="text-xs text-gray-600">Tiempo</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </>
