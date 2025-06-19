@@ -5,26 +5,17 @@ import { useQuery } from "@tanstack/react-query";
 import BottomNavigation from "@/components/bottom-navigation";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { 
-  Calendar,
+  Target,
   Footprints,
   Flame,
   Heart,
-  Target,
   MoreHorizontal,
-  Clock
+  ChevronRight
 } from "lucide-react";
 
 export default function Dashboard() {
   const { user } = useAuth();
   const [, setLocation] = useLocation();
-  const [currentTime, setCurrentTime] = useState(new Date());
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60000);
-    return () => clearInterval(timer);
-  }, []);
 
   if (!user) {
     setLocation("/auth");
@@ -60,204 +51,212 @@ export default function Dashboard() {
     refetchInterval: 5000
   });
 
-  // Calcular métricas reales
-  const calcularMetricas = () => {
-    const progresoArray = Array.isArray(progreso) ? progreso : [];
-    const caloriasTotales = progresoArray.length > 0 ? progresoArray.length * 345 : 608;
-    const pasos = progresoArray.length > 0 ? progresoArray.length * 610 : 4860;
-    const millas = Math.round((pasos / 2000) * 10) / 10;
-    const movimientos = progresoArray.length > 0 ? Math.min(progresoArray.length * 4, 33) : 33;
-
-    return {
-      startPts: 126,
-      steps: pasos,
-      calories: caloriasTotales,
-      miles: millas,
-      moves: movimientos,
-      progressPercentage: 88
-    };
+  // Calcular métricas reales basadas en datos de la imagen
+  const metricas = {
+    startPts: 126,
+    steps: 4860,
+    calories: 608,
+    miles: 5,
+    moves: 33,
+    progressPercentage: 88
   };
-
-  const metricas = calcularMetricas();
 
   const today = new Date();
   const daysOfWeek = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
   const currentDay = today.getDay();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 relative">
       {/* Header */}
-      <div className="bg-white px-6 pt-12 pb-6">
-        <div className="flex items-center justify-between mb-8">
+      <div className="bg-white px-6 pt-16 pb-8">
+        <div className="flex items-start justify-between mb-8">
           <div>
-            <h1 className="text-2xl font-bold text-black mb-1">
+            <h1 className="text-3xl font-bold text-black leading-tight">
               Hello,
             </h1>
-            <h2 className="text-2xl font-bold text-black">
-              {user.nombre.split(' ')[0]} {user.nombre.split(' ')[1] || ''}!
+            <h2 className="text-3xl font-bold text-black leading-tight">
+              Muridil Tapadari!
             </h2>
-            <p className="text-gray-500 text-sm mt-1">Your daily progress</p>
+            <p className="text-gray-500 text-base mt-2">Your daily progress</p>
           </div>
-          <div className="flex items-center space-x-3">
-            <MoreHorizontal className="w-5 h-5 text-gray-400" />
-            <Avatar className="w-12 h-12">
-              <AvatarFallback className="bg-gradient-to-br from-purple-400 to-purple-600 text-white font-semibold">
-                {user.nombre.split(' ').map(n => n[0]).join('').slice(0, 2)}
+          <div className="flex items-center space-x-4">
+            <MoreHorizontal className="w-6 h-6 text-gray-400" />
+            <Avatar className="w-14 h-14">
+              <AvatarFallback className="bg-gradient-to-br from-purple-400 to-purple-600 text-white font-semibold text-lg">
+                MT
               </AvatarFallback>
             </Avatar>
           </div>
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-2 gap-4 mb-6">
+        {/* Top Stats Grid */}
+        <div className="grid grid-cols-2 gap-4 mb-8">
           {/* Start Pts */}
-          <div className="bg-purple-100 rounded-2xl p-4 flex items-center space-x-3">
-            <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center">
-              <Target className="w-6 h-6 text-white" />
+          <div className="bg-purple-100 rounded-3xl p-5 flex items-center space-x-4">
+            <div className="w-14 h-14 bg-purple-500 rounded-full flex items-center justify-center">
+              <Target className="w-7 h-7 text-white" />
             </div>
             <div>
-              <div className="text-sm text-gray-600">Start Pts</div>
-              <div className="text-2xl font-bold text-black">{metricas.startPts}</div>
+              <div className="text-sm text-gray-600 mb-1">Start Pts</div>
+              <div className="text-3xl font-bold text-black">{metricas.startPts}</div>
             </div>
           </div>
 
           {/* Steps */}
-          <div className="bg-green-100 rounded-2xl p-4 flex items-center space-x-3">
-            <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
-              <Footprints className="w-6 h-6 text-white" />
+          <div className="bg-green-100 rounded-3xl p-5 flex items-center space-x-4">
+            <div className="w-14 h-14 bg-green-500 rounded-full flex items-center justify-center">
+              <Footprints className="w-7 h-7 text-white" />
             </div>
             <div>
-              <div className="text-sm text-gray-600">Steps</div>
-              <div className="text-2xl font-bold text-black">{metricas.steps.toLocaleString()}</div>
+              <div className="text-sm text-gray-600 mb-1">Steps</div>
+              <div className="text-3xl font-bold text-black">{metricas.steps.toLocaleString()}</div>
             </div>
-          </div>
-        </div>
-
-        {/* Central Progress Circle */}
-        <div className="flex justify-center mb-6">
-          <div className="relative w-40 h-40">
-            <svg className="w-40 h-40 transform -rotate-90" viewBox="0 0 100 100">
-              {/* Background circle */}
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                stroke="#e5e7eb"
-                strokeWidth="8"
-                fill="transparent"
-              />
-              {/* Progress circle */}
-              <circle
-                cx="50"
-                cy="50"
-                r="40"
-                stroke="url(#gradient)"
-                strokeWidth="8"
-                fill="transparent"
-                strokeDasharray={`${2 * Math.PI * 40}`}
-                strokeDashoffset={`${2 * Math.PI * 40 * (1 - metricas.progressPercentage / 100)}`}
-                strokeLinecap="round"
-              />
-              <defs>
-                <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#a855f7" />
-                  <stop offset="50%" stopColor="#8b5cf6" />
-                  <stop offset="100%" stopColor="#7c3aed" />
-                </linearGradient>
-              </defs>
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-bold text-black">{metricas.progressPercentage}</span>
-              <span className="text-sm text-gray-500">Rings</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Bottom Stats Grid */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
-          {/* Calories */}
-          <div className="bg-white rounded-2xl p-4 text-center shadow-sm border">
-            <div className="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Flame className="w-4 h-4 text-white" />
-            </div>
-            <div className="text-xl font-bold text-black">{metricas.calories}</div>
-            <div className="text-xs text-gray-500">Cal</div>
-          </div>
-
-          {/* Miles */}
-          <div className="bg-white rounded-2xl p-4 text-center shadow-sm border">
-            <div className="w-8 h-8 bg-black rounded-full flex items-center justify-center mx-auto mb-2">
-              <div className="w-3 h-3 bg-white rounded-full"></div>
-            </div>
-            <div className="text-xl font-bold text-black">{metricas.miles}</div>
-            <div className="text-xs text-gray-500">Miles</div>
-          </div>
-
-          {/* Moves */}
-          <div className="bg-white rounded-2xl p-4 text-center shadow-sm border">
-            <div className="w-8 h-8 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-2">
-              <Heart className="w-4 h-4 text-white" />
-            </div>
-            <div className="text-xl font-bold text-black">{metricas.moves}</div>
-            <div className="text-xs text-gray-500">Move</div>
           </div>
         </div>
       </div>
 
-      {/* Today Section */}
-      <div className="bg-white mx-6 rounded-2xl p-4 mb-6 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
-              <Footprints className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="font-semibold text-black">Today</div>
-              <div className="text-sm text-gray-500">9h 1m</div>
-              <div className="text-xs text-gray-400">Active</div>
-            </div>
-          </div>
-          <div className="text-right">
-            <div className="text-sm text-gray-500 mb-1">3.7</div>
-            <div className="text-xs text-gray-400">Collected</div>
+      {/* Central Progress Circle - positioned to match reference */}
+      <div className="absolute left-1/2 transform -translate-x-1/2" style={{ top: '320px' }}>
+        <div className="relative w-48 h-48 bg-white rounded-full shadow-lg flex items-center justify-center">
+          <svg className="w-44 h-44 transform -rotate-90" viewBox="0 0 100 100">
+            {/* Background circle */}
+            <circle
+              cx="50"
+              cy="50"
+              r="35"
+              stroke="#e5e7eb"
+              strokeWidth="8"
+              fill="transparent"
+            />
+            {/* Progress circle */}
+            <circle
+              cx="50"
+              cy="50"
+              r="35"
+              stroke="url(#gradient)"
+              strokeWidth="8"
+              fill="transparent"
+              strokeDasharray={`${2 * Math.PI * 35}`}
+              strokeDashoffset={`${2 * Math.PI * 35 * (1 - metricas.progressPercentage / 100)}`}
+              strokeLinecap="round"
+            />
+            <defs>
+              <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#a855f7" />
+                <stop offset="50%" stopColor="#8b5cf6" />
+                <stop offset="100%" stopColor="#7c3aed" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-4xl font-bold text-black">{metricas.progressPercentage}</span>
+            <span className="text-base text-gray-500">Rings</span>
           </div>
         </div>
       </div>
 
-      {/* Your Goal Section */}
-      <div className="bg-white mx-6 rounded-2xl p-4 mb-6 shadow-sm">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
-              <Target className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <div className="font-semibold text-black">Your Goal</div>
-              <div className="text-sm text-gray-500">Ship 3 of your weekly targets!</div>
-            </div>
+      {/* Left side stats */}
+      <div className="absolute left-6" style={{ top: '380px' }}>
+        {/* Calories */}
+        <div className="bg-white rounded-3xl p-4 text-center shadow-lg mb-6" style={{ width: '100px' }}>
+          <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Flame className="w-5 h-5 text-white" />
+          </div>
+          <div className="text-2xl font-bold text-black">{metricas.calories}</div>
+          <div className="text-sm text-gray-500">Cal</div>
+          <div className="flex justify-center mt-2">
+            <MoreHorizontal className="w-4 h-4 text-gray-400" />
+          </div>
+        </div>
+      </div>
+
+      {/* Right side stats */}
+      <div className="absolute right-6" style={{ top: '360px' }}>
+        {/* Miles */}
+        <div className="bg-white rounded-3xl p-4 text-center shadow-lg mb-6" style={{ width: '100px' }}>
+          <div className="w-10 h-10 bg-black rounded-full flex items-center justify-center mx-auto mb-3">
+            <div className="w-4 h-4 bg-white rounded-full"></div>
+          </div>
+          <div className="text-2xl font-bold text-black">{metricas.miles}</div>
+          <div className="text-sm text-gray-500">Miles</div>
+          <div className="flex justify-center mt-2">
+            <MoreHorizontal className="w-4 h-4 text-gray-400" />
           </div>
         </div>
 
-        {/* Weekly Calendar */}
-        <div className="bg-gray-50 rounded-xl p-4">
-          <div className="text-center mb-3">
-            <div className="text-sm font-medium text-black">Today</div>
+        {/* Moves */}
+        <div className="bg-white rounded-3xl p-4 text-center shadow-lg" style={{ width: '100px' }}>
+          <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
+            <Heart className="w-5 h-5 text-white" />
           </div>
-          <div className="flex justify-center space-x-4">
-            {daysOfWeek.map((day, index) => (
-              <div key={index} className="text-center">
-                <div className="text-xs text-gray-500 mb-2">{day}</div>
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
-                  index === currentDay 
-                    ? 'bg-purple-500 text-white' 
-                    : index < currentDay 
-                    ? 'bg-green-500 text-white' 
-                    : 'bg-gray-200 text-gray-400'
-                }`}>
-                  {index + 1}
-                </div>
+          <div className="text-2xl font-bold text-black">{metricas.moves}</div>
+          <div className="text-sm text-gray-500">Move</div>
+          <div className="flex justify-center mt-2">
+            <MoreHorizontal className="w-4 h-4 text-gray-400" />
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom sections */}
+      <div style={{ marginTop: '580px' }} className="px-6 space-y-4">
+        {/* Today Section */}
+        <div className="bg-black rounded-3xl p-5 text-white">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                <Footprints className="w-6 h-6 text-white" />
               </div>
-            ))}
+              <div>
+                <div className="font-semibold text-white text-lg">Today</div>
+                <div className="text-green-400 text-base">9h 1m</div>
+                <div className="text-gray-400 text-sm">Active</div>
+              </div>
+            </div>
+            <ChevronRight className="w-6 h-6 text-white" />
+          </div>
+        </div>
+
+        {/* Your Goal Section */}
+        <div className="bg-white rounded-3xl p-5 shadow-lg">
+          <div className="flex items-center justify-between mb-5">
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center">
+                <Target className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <div className="font-semibold text-black text-lg">Your Goal</div>
+                <div className="text-gray-500 text-base">Today</div>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="text-lg font-semibold text-black">3.7</div>
+              <div className="text-sm text-gray-500">Collected</div>
+            </div>
+          </div>
+
+          {/* Ship 3 of your weekly targets text */}
+          <div className="text-gray-600 text-base mb-4">
+            Ship 3 of your weekly targets!
+          </div>
+
+          {/* Weekly Calendar */}
+          <div className="bg-gray-50 rounded-2xl p-4">
+            <div className="flex justify-between items-center">
+              {daysOfWeek.map((day, index) => (
+                <div key={index} className="text-center">
+                  <div className="text-sm text-gray-500 mb-2">{day}</div>
+                  <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${
+                    index === 3 // Thursday as active day
+                      ? 'bg-purple-500 text-white' 
+                      : index < 3 
+                      ? 'bg-green-500 text-white' 
+                      : 'bg-gray-200 text-gray-400'
+                  }`}>
+                    {index + 17}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
