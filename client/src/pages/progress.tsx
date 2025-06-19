@@ -1324,6 +1324,42 @@ export default function Progress() {
 
                         {/* Contenido del registro */}
                         <div className="p-4 space-y-4">
+                          {/* Alerta para registro incompleto */}
+                          {(() => {
+                            const isIncomplete = !registro.porcentajeGrasa && !registro.masa_muscular && 
+                                                (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
+                                                !registro.notas;
+                            if (isIncomplete) {
+                              return (
+                                <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4 mb-4">
+                                  <div className="flex items-start gap-3">
+                                    <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                      <span className="text-amber-600 text-sm">💡</span>
+                                    </div>
+                                    <div className="flex-1">
+                                      <h4 className="font-semibold text-amber-900 mb-1 text-sm">
+                                        ¡Completa tu registro para obtener análisis más precisos!
+                                      </h4>
+                                      <p className="text-xs text-amber-700 mb-3 leading-relaxed">
+                                        Agrega tu composición corporal, medidas o notas para generar estadísticas detalladas y seguimiento profesional de tu progreso.
+                                      </p>
+                                      <Button
+                                        size="sm"
+                                        onClick={() => handleEdit(registro)}
+                                        className="h-8 bg-amber-500 hover:bg-amber-600 text-white text-xs px-3 rounded-lg font-medium"
+                                        disabled={!puedeEditarRegistro(registro)}
+                                      >
+                                        <Edit className="w-3 h-3 mr-1" />
+                                        {puedeEditarRegistro(registro) ? 'Completar Datos' : 'Solo último editable'}
+                                      </Button>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            }
+                            return null;
+                          })()}
+
                           {/* Composición corporal */}
                           {(registro.porcentajeGrasa || registro.masa_muscular) && (
                             <div className="grid grid-cols-2 gap-3">
