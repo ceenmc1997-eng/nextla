@@ -262,54 +262,24 @@ export default function Dashboard() {
     return "¡Comienza tu viaje fitness hoy!";
   };
 
-  // Objetivos semanales
-  const getObjetivosSemanales = () => {
-    const objetivos = [];
-
-    // Objetivo de seguimiento nutricional
-    if (metricas.dietasActivas > 0) {
-      objetivos.push({
-        icon: Apple,
-        title: "Seguir plan nutricional",
-        current: metricas.progressSemanal > 50 ? 5 : 3,
-        target: 7,
-        color: "bg-green-500"
-      });
+  // Métricas de tendencia de peso real
+  const getTendenciaPeso = () => {
+    if (progreso.length >= 2) {
+      const progresoOrdenado = [...progreso].sort((a, b) => new Date(a.fecha).getTime() - new Date(b.fecha).getTime());
+      const pesoInicial = parseFloat(progresoOrdenado[0].peso);
+      const pesoActual = parseFloat(progresoOrdenado[progresoOrdenado.length - 1].peso);
+      const cambioTotal = pesoActual - pesoInicial;
+      
+      return {
+        cambioTotal: cambioTotal.toFixed(1),
+        tendencia: cambioTotal > 0.5 ? 'aumento' : cambioTotal < -0.5 ? 'disminucion' : 'estable',
+        porcentaje: ((Math.abs(cambioTotal) / pesoInicial) * 100).toFixed(1)
+      };
     }
-
-    // Objetivo de entrenamiento
-    if (metricas.rutinasActivas > 0) {
-      objetivos.push({
-        icon: Dumbbell,
-        title: "Entrenamientos semanales",
-        current: Math.floor(metricas.progressSemanal / 25),
-        target: user.entrenamientosPorSemana || 3,
-        color: "bg-blue-500"
-      });
-    }
-
-    // Objetivo de registro de progreso
-    objetivos.push({
-      icon: BarChart3,
-      title: "Registros de progreso",
-      current: metricas.registrosProgreso > 0 ? 1 : 0,
-      target: 1,
-      color: "bg-purple-500"
-    });
-
-    // Objetivo de hidratación (simulado)
-    objetivos.push({
-      icon: Heart,
-      title: "Días activos",
-      current: Math.floor(metricas.progressSemanal / 20),
-      target: 5,
-      color: "bg-orange-500"
-    });
-
-    return objetivos.slice(0, 3);
+    return null;
   };
 
-  const objetivosSemanales = getObjetivosSemanales();
+  const tendenciaPeso = getTendenciaPeso();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
@@ -432,6 +402,55 @@ export default function Dashboard() {
             <div className="absolute top-1/3 right-16 w-1 h-1 bg-white/50 rounded-full animate-pulse delay-1000"></div>
           </div>
         </section>
+
+        {/* Análisis de Progreso Real */}
+        {tendenciaPeso && (
+          <section className="px-4 py-4">
+            <h3 className="text-lg font-bold text-slate-800 mb-4">Análisis de Progreso</h3>
+            
+            <Card className="bg-white border-0 shadow-lg hover:shadow-xl transition-all duration-300 mb-4">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4 mb-4">
+                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-lg ${
+                    tendenciaPeso.tendencia === 'disminucion' ? 'bg-gradient-to-br from-green-400 to-green-500' :
+                    tendenciaPeso.tendencia === 'aumento' ? 'bg-gradient-to-br from-orange-400 to-orange-500' :
+                    'bg-gradient-to-br from-blue-400 to-blue-500'
+                  }`}>
+                    {tendenciaPeso.tendencia === 'disminucion' ? <TrendingDown className="w-6 h-6 text-white" /> :
+                     tendenciaPeso.tendencia === 'aumento' ? <TrendingUp className="w-6 h-6 text-white" /> :
+                     <Minus className="w-6 h-6 text-white" />}
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="text-xl font-bold text-slate-900">Cambio de Peso</h4>
+                    <p className="text-slate-600 text-sm">
+                      {tendenciaPeso.tendencia === 'disminucion' ? 'Has perdido' :
+                       tendenciaPeso.tendencia === 'aumento' ? 'Has ganado' :
+                       'Tu peso se mantiene'} {Math.abs(parseFloat(tendenciaPeso.cambioTotal))}kg
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <div className={`text-2xl font-bold ${
+                      tendenciaPeso.tendencia === 'disminucion' ? 'text-green-600' :
+                      tendenciaPeso.tendencia === 'aumento' ? 'text-orange-600' :
+                      'text-blue-600'
+                    }`}>
+                      {tendenciaPeso.tendencia === 'disminucion' ? '-' : tendenciaPeso.tendencia === 'aumento' ? '+' : ''}
+                      {tendenciaPeso.cambioTotal}kg
+                    </div>
+                    <div className="text-xs text-slate-500">{tendenciaPeso.porcentaje}% cambio</div>
+                  </div>
+                </div>
+                
+                <div className="bg-slate-50 rounded-lg p-4">
+                  <div className="flex justify-between items-center text-sm">
+                    <span className="text-slate-600">Progreso desde el primer registro</span>
+                    <span className="font-medium text-slate-900">{metricas.registrosProgreso} mediciones realizadas</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+        )}
 
         {/* Estadísticas Avanzadas */}
         <section className="px-4 py-4">
