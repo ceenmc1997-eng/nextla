@@ -875,6 +875,44 @@ export default function Progress() {
       </div>
 
       <main className="px-4 py-6 -mt-4">
+        
+        {/* Alerta profesional para completar datos cuando no tiene registros */}
+        {progreso.length === 0 && (
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5 mb-6 shadow-sm">
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-md">
+                <Scale className="w-6 h-6 text-white" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-blue-900 text-lg mb-2">
+                  ¡Comienza tu transformación hoy!
+                </h3>
+                <p className="text-blue-700 text-sm mb-4 leading-relaxed">
+                  Registra tu primer progreso para comenzar a visualizar tu evolución física. 
+                  Completa todos los datos disponibles para obtener análisis más precisos y seguimiento profesional.
+                </p>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
+                    📊 Análisis detallado
+                  </span>
+                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
+                    📈 Gráficas de evolución
+                  </span>
+                  <span className="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-xs font-medium">
+                    🎯 Seguimiento profesional
+                  </span>
+                </div>
+                <Button
+                  onClick={() => setDialogOpen(true)}
+                  className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold px-6 py-2 rounded-lg shadow-md hover:shadow-lg transition-all duration-200"
+                >
+                  <Plus className="w-4 h-4 mr-2" />
+                  Registrar Mi Primer Progreso
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Tarjeta de estadísticas principal */}
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 mb-6">
