@@ -62,13 +62,13 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
 
         {/* Center button - exactly like reference image */}
         <div className="flex items-center justify-center -mt-3">
-          <div className="relative w-20 h-20">
+          <div className="relative w-16 h-16">
             {/* Animated RGB effect ring - Alexa style */}
-            <div className="absolute inset-0 rounded-full animate-spin-slow">
-              <div className="w-full h-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 via-blue-500 via-cyan-500 to-pink-500"></div>
+            <div className="absolute inset-0 rounded-full animate-spin-slow bg-gradient-to-r from-pink-500 via-purple-500 via-blue-500 via-cyan-500 to-pink-500 p-0.5 shadow-2xl">
+              <div className="w-full h-full rounded-full bg-black"></div>
             </div>
-            {/* Static white ring with content */}
-            <div className="absolute inset-2 bg-white rounded-full shadow-2xl flex items-center justify-center">
+            {/* Purple button content */}
+            <div className="absolute inset-2 flex items-center justify-center">
               <button
                 onClick={() => setLocation("/user/assignments")}
                 className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-full w-12 h-12 flex items-center justify-center transition-all duration-200 hover:scale-105"
