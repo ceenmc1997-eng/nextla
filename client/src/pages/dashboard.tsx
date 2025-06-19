@@ -636,36 +636,7 @@ export default function Dashboard() {
           </div>
         </section>
 
-        {/* Call to action VIP si no tiene registros */}
-        {metricas.registrosProgreso === 0 && (
-          <section className="px-4 py-4">
-            <Card className="bg-gradient-to-br from-emerald-500/20 via-green-500/10 to-teal-500/20 backdrop-blur-xl border border-emerald-400/30 shadow-2xl hover:shadow-emerald-500/30 transition-all duration-500 transform hover:-translate-y-2 hover:scale-[1.02]">
-              <CardContent className="p-6">
-                <div className="text-center py-8">
-                  <div className="relative mb-6">
-                    <div className="w-24 h-24 bg-gradient-to-br from-emerald-400 via-green-500 to-teal-600 rounded-full flex items-center justify-center mx-auto shadow-2xl border border-emerald-300/50 animate-pulse">
-                      <TrendingUp className="w-12 h-12 text-white drop-shadow-lg" />
-                    </div>
-                    {/* Anillo de brillo */}
-                    <div className="absolute -inset-3 bg-gradient-to-r from-emerald-400/20 via-green-500/20 to-teal-500/20 rounded-full blur-lg animate-pulse"></div>
-                  </div>
-                  <h3 className="text-2xl font-bold text-white mb-3 drop-shadow-lg">¡Comienza tu Progreso VIP!</h3>
-                  <p className="text-white/80 mb-6 max-w-sm mx-auto drop-shadow">
-                    Registra tu primera medición y comienza a hacer seguimiento de tu evolución física con métricas profesionales.
-                  </p>
-                  <Button 
-                    onClick={() => setLocation("/user/progress")}
-                    className="bg-gradient-to-r from-emerald-500 via-green-600 to-teal-700 text-white px-8 py-4 rounded-2xl shadow-2xl hover:shadow-emerald-500/40 transform hover:scale-110 transition-all duration-300 border border-emerald-400/30 backdrop-blur-sm hover:-translate-y-1"
-                  >
-                    <BarChart3 className="w-5 h-5 mr-2 animate-pulse" />
-                    Registrar Progreso VIP
-                    <Sparkles className="w-4 h-4 ml-2 animate-spin" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          </section>
-        )}
+        
       </main>
 
       <BottomNavigation currentPath="/" />
