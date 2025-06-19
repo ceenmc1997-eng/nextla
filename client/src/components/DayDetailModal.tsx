@@ -951,18 +951,18 @@ export function DayDetailModal({
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
                           <h4 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
-                            {ejercicio.nombre}
+                            {ejercicio.ejercicio?.nombre || ejercicio.nombre || 'Ejercicio sin nombre'}
                           </h4>
-                          {ejercicio.categoria && (
+                          {(ejercicio.ejercicio?.categoria || ejercicio.categoria) && (
                             <Badge variant="secondary" className="bg-purple-100 text-purple-700 text-xs">
-                              {ejercicio.categoria}
+                              {ejercicio.ejercicio?.categoria || ejercicio.categoria}
                             </Badge>
                           )}
                         </div>
                         
-                        {ejercicio.descripcion && (
+                        {(ejercicio.ejercicio?.descripcion || ejercicio.descripcion) && (
                           <p className="text-gray-600 text-sm leading-relaxed mb-3">
-                            {ejercicio.descripcion}
+                            {ejercicio.ejercicio?.descripcion || ejercicio.descripcion}
                           </p>
                         )}
                       </div>
@@ -970,7 +970,7 @@ export function DayDetailModal({
                   </div>
 
                   {/* Exercise Instructions */}
-                  {ejercicio.instrucciones && (
+                  {(ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones) && (
                     <div className="mb-4 p-4 bg-gradient-to-r from-purple-50 to-indigo-50 rounded-2xl border border-purple-200">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="w-6 h-6 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center">
@@ -979,17 +979,17 @@ export function DayDetailModal({
                         <span className="text-sm font-bold text-purple-800 uppercase tracking-wide">Instrucciones</span>
                       </div>
                       <p className="text-purple-700 text-sm leading-relaxed">
-                        {ejercicio.instrucciones}
+                        {ejercicio.ejercicio?.instrucciones || ejercicio.instrucciones}
                       </p>
                     </div>
                   )}
 
                   {/* Media Section */}
-                  {(ejercicio.imagen_url || ejercicio.video_url) && (
+                  {(ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url || ejercicio.ejercicio?.videoUrl || ejercicio.video_url) && (
                     <div className="mb-4 bg-gray-50 rounded-2xl p-4">
                       <div className="flex items-center gap-2 mb-3">
                         <div className="w-6 h-6 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center">
-                          {ejercicio.video_url ? (
+                          {(ejercicio.ejercicio?.videoUrl || ejercicio.video_url) ? (
                             <VideoIcon className="w-3 h-3 text-white" />
                           ) : (
                             <ImageIcon className="w-3 h-3 text-white" />
@@ -998,19 +998,19 @@ export function DayDetailModal({
                         <span className="text-sm font-semibold text-gray-700">Demostración</span>
                       </div>
                       
-                      {ejercicio.video_url ? (
+                      {(ejercicio.ejercicio?.videoUrl || ejercicio.video_url) ? (
                         <div className="relative">
                           <video
                             ref={(el) => {
-                              if (el) videoRefs.current[`${ejercicio.id}-${index}`] = el;
+                              if (el) videoRefs.current[`${ejercicio.ejercicioId || ejercicio.id}-${index}`] = el;
                             }}
                             className="w-full h-48 object-cover rounded-xl bg-black"
-                            poster={ejercicio.imagen_url}
-                            onPlay={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.id}-${index}`]: true }))}
-                            onPause={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.id}-${index}`]: false }))}
+                            poster={ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url}
+                            onPlay={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.ejercicioId || ejercicio.id}-${index}`]: true }))}
+                            onPause={() => setPlayingVideos(prev => ({ ...prev, [`${ejercicio.ejercicioId || ejercicio.id}-${index}`]: false }))}
                             controls
                           >
-                            <source src={ejercicio.video_url} type="video/mp4" />
+                            <source src={ejercicio.ejercicio?.videoUrl || ejercicio.video_url} type="video/mp4" />
                             Tu navegador no soporta videos.
                           </video>
                           
@@ -1020,11 +1020,11 @@ export function DayDetailModal({
                             </Badge>
                           </div>
                         </div>
-                      ) : ejercicio.imagen_url ? (
+                      ) : (ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url) ? (
                         <div className="relative">
                           <img
-                            src={ejercicio.imagen_url}
-                            alt={ejercicio.nombre}
+                            src={ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url}
+                            alt={ejercicio.ejercicio?.nombre || ejercicio.nombre}
                             className="w-full h-48 object-cover rounded-xl"
                           />
                           <div className="absolute top-3 left-3">
