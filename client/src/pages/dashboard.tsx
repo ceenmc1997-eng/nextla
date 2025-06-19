@@ -364,28 +364,28 @@ export default function Dashboard() {
 
               {/* KPIs en Tiempo Real */}
               <div className="grid grid-cols-2 gap-4 mb-4">
-                <div className="bg-white bg-opacity-20 rounded-xl p-4 backdrop-blur-sm">
+                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-white bg-opacity-30 rounded-lg flex items-center justify-center">
-                      <PlayCircle className="w-5 h-5" />
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                      <PlayCircle className="w-5 h-5 text-blue-600" />
                     </div>
                     <div>
-                      <p className="text-sm opacity-90">Sesiones Semanales</p>
-                      <p className="text-xl font-bold">{realTimeStats.sesionesCompletadas}</p>
-                      <p className="text-xs opacity-75">de {user.entrenamientosPorSemana || 3} planeadas</p>
+                      <p className="text-sm text-gray-600">Sesiones Semanales</p>
+                      <p className="text-xl font-bold text-gray-900">{realTimeStats.sesionesCompletadas}</p>
+                      <p className="text-xs text-gray-500">de {user.entrenamientosPorSemana || 3} planeadas</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-white bg-opacity-20 rounded-xl p-4 backdrop-blur-sm">
+                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
                   <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 bg-white bg-opacity-30 rounded-lg flex items-center justify-center">
-                      <Timer className="w-5 h-5" />
+                    <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                      <Timer className="w-5 h-5 text-purple-600" />
                     </div>
                     <div>
-                      <p className="text-sm opacity-90">Tiempo Activo</p>
-                      <p className="text-xl font-bold">{Math.floor(realTimeStats.tiempoTotalEntrenamiento / 60)}h {realTimeStats.tiempoTotalEntrenamiento % 60}m</p>
-                      <p className="text-xs opacity-75">esta semana</p>
+                      <p className="text-sm text-gray-600">Tiempo Activo</p>
+                      <p className="text-xl font-bold text-gray-900">{Math.floor(realTimeStats.tiempoTotalEntrenamiento / 60)}h {realTimeStats.tiempoTotalEntrenamiento % 60}m</p>
+                      <p className="text-xs text-gray-500">esta semana</p>
                     </div>
                   </div>
                 </div>
@@ -393,28 +393,28 @@ export default function Dashboard() {
 
               {/* Estadísticas detalladas mejoradas */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
                   <div className="w-12 h-12 bg-gradient-to-br from-red-400 to-red-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
                     <Flame className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.caloriasQuemadas}</div>
-                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Calorías Quemadas</div>
+                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{realTimeStats.caloriasQuemadas}</div>
+                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Calorías Quemadas</div>
                 </div>
 
-                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-400 to-indigo-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
                     <Target className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.progresoSemanal.toFixed(0)}%</div>
-                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Progreso Semanal</div>
+                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{realTimeStats.progresoSemanal.toFixed(0)}%</div>
+                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Progreso Semanal</div>
                 </div>
 
-                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4 text-center border border-white/10 hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-center hover:bg-gray-100 transition-all duration-300 transform hover:scale-105">
                   <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-500 rounded-xl flex items-center justify-center mx-auto mb-3 shadow-lg">
                     <Award className="w-6 h-6 text-white" />
                   </div>
-                  <div className="text-xl font-bold leading-tight mb-2">{realTimeStats.objetivosCompletos}</div>
-                  <div className="text-xs text-blue-100 font-medium leading-relaxed px-1">Objetivos Logrados</div>
+                  <div className="text-xl font-bold leading-tight mb-2 text-gray-900">{realTimeStats.objetivosCompletos}</div>
+                  <div className="text-xs text-gray-600 font-medium leading-relaxed px-1">Objetivos Logrados</div>
                 </div>
               </div>
             </div>
