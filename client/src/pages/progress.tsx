@@ -121,11 +121,50 @@ export default function Progress() {
     return null;
   }
 
-  const { data: progreso = [], isLoading } = useQuery({
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 bg-gradient-to-br from-purple-400 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse">
+            <BarChart3 className="w-8 h-8 text-white" />
+          </div>
+          <p className="text-white/80 font-medium">Cargando tu progreso VIP...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800 flex items-center justify-center">
+        <div className="text-center p-6">
+          <div className="w-16 h-16 bg-gradient-to-br from-red-400 to-red-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <AlertCircle className="w-8 h-8 text-white" />
+          </div>
+          <h3 className="text-white font-bold text-lg mb-2">Error al cargar datos</h3>
+          <p className="text-white/70 mb-4">No se pudieron cargar los datos de progreso</p>
+          <Button 
+            onClick={() => window.location.reload()}
+            className="bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700"
+          >
+            Intentar de nuevo
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  const { data: progreso = [], isLoading, error } = useQuery({
     queryKey: [`/api/progreso/${user.id}`],
     enabled: !!user.id,
-    refetchInterval: 5000
+    refetchInterval: 5000,
+    retry: 3,
+    staleTime: 30000
   });
+
+  if (error) {
+    console.error('Error loading progress:', error);
+  }
 
   // Generar fechas disponibles
   const generateAvailableDates = () => {
