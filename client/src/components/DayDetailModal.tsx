@@ -247,9 +247,9 @@ export function DayDetailModal({
                               <span className="text-2xl">{mealInfo.emoji}</span>
                             </div>
                             <div>
-                              <h3 className="text-xl font-bold text-white mb-1">{comida.nombre || 'Comida sin nombre'}</h3>
+                              <h3 className="text-xl font-bold text-white mb-1">{mealInfo.type}</h3>
                               <div className="flex items-center gap-2">
-                                <span className="text-white/90 text-sm font-medium">{mealInfo.type}</span>
+                                <span className="text-white/90 text-sm font-medium">{comida.nombre || 'Sin nombre'}</span>
                                 {comida.calorias && (
                                   <span className="bg-white/20 text-white text-sm px-2 py-1 rounded-full font-medium">
                                     {comida.calorias} calorías
