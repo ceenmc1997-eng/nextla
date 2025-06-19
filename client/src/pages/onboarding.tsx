@@ -30,7 +30,7 @@ const slides = [
     title: "Alcanza tus Metas",
     subtitle: "Tu transformación empieza aquí", 
     description: "Con seguimiento personalizado y herramientas profesionales, transformarás tu cuerpo y alcanzarás la mejor versión de ti mismo.",
-    features: ["Seguimiento 24/7", "Método científico", "Resultados garantizados"],
+    features: ["Seguimiento 24/7", "Rutinas personalizadas", "Resultados garantizados"],
     bgGradient: "from-slate-900 via-purple-900 to-violet-900",
     accentColor: "from-purple-400 to-pink-400",
     bgImage: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1200&h=800&fit=crop&crop=center"
@@ -409,25 +409,7 @@ export default function OnboardingPage() {
           </div>
         </div>
 
-        {/* Navigation arrows */}
-        <div className="absolute left-4 right-4 top-1/2 transform -translate-y-1/2 flex justify-between pointer-events-none">
-          <Button
-            onClick={prevSlide}
-            variant="ghost"
-            size="icon"
-            className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 hover:scale-110 transform transition-all duration-300 pointer-events-auto"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </Button>
-          <Button
-            onClick={nextSlide}
-            variant="ghost"
-            size="icon"
-            className="w-12 h-12 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 hover:scale-110 transform transition-all duration-300 pointer-events-auto"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </Button>
-        </div>
+
 
         {/* Bottom gradient overlay */}
         <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-black/80 to-transparent pointer-events-none" />
