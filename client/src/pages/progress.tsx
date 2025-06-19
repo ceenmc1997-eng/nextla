@@ -163,7 +163,7 @@ export default function Progress() {
       if (!response.ok) throw new Error("Error al guardar progreso");
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user.id}`] });
       
       // Close modal and reset state immediately
@@ -171,12 +171,26 @@ export default function Progress() {
       setEditingProgreso(null);
       form.reset();
       
-      // Show success message
-      toast({ 
-        title: "¡Progreso registrado!", 
-        description: "Tu progreso se ha guardado exitosamente.",
-        duration: 3000
-      });
+      // Verificar si el registro está incompleto y mostrar notificación apropiada
+      const formData = form.getValues();
+      const isIncomplete = !formData.porcentajeGrasa && !formData.masaMuscular && 
+                          (!formData.medidas || Object.values(formData.medidas).every(v => !v)) && 
+                          !formData.notas;
+      
+      if (isIncomplete) {
+        toast({ 
+          title: "✅ Progreso registrado", 
+          description: "💡 Completa más datos (composición corporal, medidas) para estadísticas más precisas.",
+          duration: 6000,
+          variant: "default"
+        });
+      } else {
+        toast({ 
+          title: "🎉 ¡Progreso completo registrado!", 
+          description: "Datos completos guardados para análisis detallado.",
+          duration: 4000
+        });
+      }
     },
     onError: (error: Error) => {
       toast({ 
@@ -824,6 +838,48 @@ export default function Progress() {
           )}
         </div>
 
+        {/* Banner informativo para registros incompletos */}
+        {(() => {
+          const incompleteRecords = progreso.filter(registro => 
+            !registro.porcentajeGrasa && !registro.masaMuscular && 
+            (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
+            !registro.notas
+          );
+          
+          if (incompleteRecords.length > 0) {
+            return (
+              <div className="bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-xl p-4 mb-6">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <span className="text-amber-600 text-sm">💡</span>
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-amber-900 mb-1">
+                      Mejora tus estadísticas de progreso
+                    </h3>
+                    <p className="text-sm text-amber-700 mb-3">
+                      Tienes {incompleteRecords.length} registro{incompleteRecords.length > 1 ? 's' : ''} con datos básicos. 
+                      Completa información adicional como composición corporal y medidas para análisis más precisos.
+                    </p>
+                    <div className="flex flex-wrap gap-2 text-xs">
+                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
+                        📊 Mejor seguimiento
+                      </span>
+                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
+                        📈 Estadísticas detalladas
+                      </span>
+                      <span className="bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
+                        🎯 Análisis completo
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          }
+          return null;
+        })()}
+
         {/* Contenido principal con tabs */}
         <div className="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
           <Tabs defaultValue="historial" className="h-full">
@@ -1049,6 +1105,26 @@ export default function Progress() {
                                 <div className="text-lg font-bold">{registro.peso}kg</div>
                                 <div className="text-blue-100 text-xs">Peso corporal</div>
                               </div>
+                              {(() => {
+                                // Verificar si el registro está incompleto
+                                const isIncomplete = !registro.porcentajeGrasa && !registro.masaMuscular && 
+                                                    (!registro.medidas || Object.values(registro.medidas).every(v => !v)) && 
+                                                    !registro.notas;
+                                if (isIncomplete) {
+                                  return (
+                                    <div className="ml-2 flex items-center gap-1">
+                                      <div className="w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></div>
+                                      <span className="text-xs text-yellow-200 font-medium">Incompleto</span>
+                                    </div>
+                                  );
+                                }
+                                return (
+                                  <div className="ml-2 flex items-center gap-1">
+                                    <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                                    <span className="text-xs text-green-200 font-medium">Completo</span>
+                                  </div>
+                                );
+                              })()}
                             </div>
                             <div className="flex items-center gap-2">
                               <div className="text-right mr-2">
