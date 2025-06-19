@@ -49,8 +49,16 @@ export default function AuthPage() {
     }
   }, [user, hasSeenOnboarding, setLocation]);
 
-  // Configurar timeout de 15 segundos para regresar al onboarding
+  // Configurar timeout de 15 segundos para regresar al onboarding (solo en login, no en registro)
   useEffect(() => {
+    // No activar el temporizador durante el proceso de registro
+    if (currentView === 'register') {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+      return;
+    }
+
     const resetTimer = () => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
@@ -78,7 +86,7 @@ export default function AuthPage() {
         document.removeEventListener(event, resetTimerHandler, true);
       });
     };
-  }, [resetOnboarding, setLocation]);
+  }, [resetOnboarding, setLocation, currentView]);
 
   // Redirect if already logged in
   useEffect(() => {
@@ -736,8 +744,6 @@ export default function AuthPage() {
                             <p>✓ Rutinas de entrenamiento personalizadas</p>
                             <p>✓ Planes nutricionales completos</p>
                             <p>✓ Seguimiento de progreso detallado</p>
-                            <p>✓ Chat directo con entrenadores</p>
-                            <p>✓ Acceso a toda la biblioteca de ejercicios</p>
                           </div>
                         </div>
                       </div>
