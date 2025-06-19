@@ -107,62 +107,106 @@ export function DayDetailModal({
     <div className="space-y-0 p-0">
       {selectedDay.hasDiet ? (
         <>
-          {/* Premium Gradient Header */}
+          {/* Premium Gradient Header with Status Badges */}
           <div className="relative overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-700 px-6 py-8 text-white">
             <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
             <div className="relative text-center">
-              <h2 className="text-lg font-bold mb-3 text-white">
+              <h2 className="text-lg font-bold mb-4 text-white">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
               </h2>
               
-              {/* Enhanced Plan Title */}
-              <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
-                <div className="flex items-center justify-center gap-3 mb-2">
-                  <Crown className="w-6 h-6 text-yellow-400" />
-                  <span className="text-xl font-bold text-white">
-                    {selectedDay.dietData?.dieta?.nombre || 'Plan Nutricional Balanceado'}
-                  </span>
+              {/* Status Badges for No Assignments */}
+              {(!selectedDay.hasDiet || !selectedDay.hasRoutine) && (
+                <div className="flex justify-center gap-3 mb-4">
+                  {!selectedDay.hasRoutine && (
+                    <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                      <Dumbbell className="w-4 h-4 text-slate-300" />
+                      <span className="text-sm font-medium text-slate-200">Sin Rutina</span>
+                      <span className="text-xs text-slate-400">no asignada</span>
+                    </div>
+                  )}
+                  {!selectedDay.hasDiet && (
+                    <div className="bg-slate-800/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                      <Apple className="w-4 h-4 text-slate-300" />
+                      <span className="text-sm font-medium text-slate-200">Sin Dieta</span>
+                      <span className="text-xs text-slate-400">no asignada</span>
+                    </div>
+                  )}
                 </div>
-                <p className="text-emerald-100 text-sm">
-                  Alimentación personalizada con ingredientes premium
-                </p>
-              </div>
+              )}
+              
+              {/* Enhanced Plan Title - Show only when diet exists */}
+              {selectedDay.hasDiet && (
+                <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-4">
+                  <div className="flex items-center justify-center gap-3 mb-2">
+                    <Crown className="w-6 h-6 text-yellow-400" />
+                    <span className="text-xl font-bold text-white">
+                      {selectedDay.dietData?.dieta?.nombre || 'Plan Nutricional Balanceado'}
+                    </span>
+                  </div>
+                  <p className="text-emerald-100 text-sm">
+                    Alimentación personalizada con ingredientes premium
+                  </p>
+                </div>
+              )}
             </div>
           </div>
 
-          {/* Enhanced Professional Status Cards */}
+          {/* Professional Status Badges with Enhanced Animations */}
           <div className="grid grid-cols-2 gap-4 p-4 bg-gray-50">
-            {/* Premium Plan Nutricional Card */}
-            <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-2xl p-4 text-white relative overflow-hidden shadow-lg">
-              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
-              <div className="relative">
-                <div className="flex items-center justify-center mb-3">
-                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                    <Apple className="w-6 h-6 text-white" />
+            {/* Enhanced Diet Status Card with Professional Animations */}
+            <div className={`group relative overflow-hidden rounded-2xl p-5 text-white shadow-xl transform transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:-translate-y-1 ${
+              selectedDay.hasDiet 
+                ? 'bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-700' 
+                : 'bg-gradient-to-br from-slate-500 via-slate-600 to-slate-700'
+            }`}>
+              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent group-hover:from-white/30 transition-all duration-500"></div>
+              <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              {/* Floating Elements Animation */}
+              <div className="absolute top-2 right-2 w-2 h-2 bg-white/30 rounded-full animate-pulse"></div>
+              <div className="absolute bottom-3 left-3 w-1 h-1 bg-white/40 rounded-full animate-bounce"></div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-all duration-500 group-hover:rotate-12 group-hover:scale-110">
+                    <Apple className="w-7 h-7 text-white drop-shadow-sm" />
                   </div>
                 </div>
                 <div className="text-center">
-                  <h3 className="text-sm font-bold mb-1">Plan</h3>
-                  <h3 className="text-sm font-bold mb-2">Nutricional</h3>
-                  <p className="text-xs text-emerald-100 font-medium">{mealsForDay.length} comidas</p>
+                  <h3 className="text-sm font-bold mb-1 tracking-wide">Plan</h3>
+                  <h3 className="text-sm font-bold mb-2 tracking-wide">Nutricional</h3>
+                  <p className={`text-xs font-semibold ${selectedDay.hasDiet ? 'text-emerald-100' : 'text-slate-200'} transition-colors duration-300`}>
+                    {selectedDay.hasDiet ? `${mealsForDay.length} comidas` : 'no asignada'}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Enhanced Routine Status Card */}
-            <div className={`${selectedDay.hasRoutine ? 'bg-gradient-to-br from-purple-500 to-purple-600' : 'bg-gradient-to-br from-slate-500 to-slate-600'} rounded-2xl p-4 text-white relative overflow-hidden shadow-lg`}>
-              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent"></div>
-              <div className="relative">
-                <div className="flex items-center justify-center mb-3">
-                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                    <Dumbbell className={`w-6 h-6 text-white ${!selectedDay.hasRoutine ? 'opacity-60' : ''}`} />
+            {/* Enhanced Routine Status Card with Professional Animations */}
+            <div className={`group relative overflow-hidden rounded-2xl p-5 text-white shadow-xl transform transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:-translate-y-1 ${
+              selectedDay.hasRoutine 
+                ? 'bg-gradient-to-br from-purple-500 via-purple-600 to-purple-700' 
+                : 'bg-gradient-to-br from-slate-500 via-slate-600 to-slate-700'
+            }`}>
+              <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent group-hover:from-white/30 transition-all duration-500"></div>
+              <div className="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+              
+              {/* Floating Elements Animation */}
+              <div className="absolute top-2 right-2 w-2 h-2 bg-white/30 rounded-full animate-pulse"></div>
+              <div className="absolute bottom-3 left-3 w-1 h-1 bg-white/40 rounded-full animate-bounce"></div>
+              
+              <div className="relative z-10">
+                <div className="flex items-center justify-center mb-4">
+                  <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center transform transition-all duration-500 group-hover:rotate-12 group-hover:scale-110">
+                    <Dumbbell className={`w-7 h-7 text-white drop-shadow-sm ${!selectedDay.hasRoutine ? 'opacity-60' : ''}`} />
                   </div>
                 </div>
                 <div className="text-center">
-                  <h3 className="text-sm font-bold mb-1">
+                  <h3 className="text-sm font-bold mb-1 tracking-wide">
                     {selectedDay.hasRoutine ? 'Con Rutina' : 'Sin Rutina'}
                   </h3>
-                  <p className={`text-xs font-medium ${selectedDay.hasRoutine ? 'text-purple-100' : 'text-slate-200'}`}>
+                  <p className={`text-xs font-semibold ${selectedDay.hasRoutine ? 'text-purple-100' : 'text-slate-200'} transition-colors duration-300`}>
                     {selectedDay.hasRoutine ? 'disponible' : 'no asignada'}
                   </p>
                 </div>
@@ -384,25 +428,40 @@ export function DayDetailModal({
           )}
         </>
       ) : (
-        /* No Diet Assigned */
+        /* No Diet Assigned - Professional State */
         <div className="space-y-0 p-0">
-          {/* Professional Dark Header */}
-          <div className="relative overflow-hidden bg-slate-800 px-6 py-8 text-white">
-            <div className="text-center">
-              <h2 className="text-lg font-semibold mb-2 text-white">
+          {/* Professional Dark Header with Status Badges */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 px-6 py-8 text-white">
+            <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
+            <div className="relative text-center">
+              <h2 className="text-lg font-bold mb-4 text-white">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
               </h2>
+              
+              {/* Status Badges for No Assignments */}
+              <div className="flex justify-center gap-3 mb-4">
+                <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                  <Dumbbell className="w-4 h-4 text-slate-300" />
+                  <span className="text-sm font-medium text-slate-200">Sin Rutina</span>
+                  <span className="text-xs text-slate-400">no asignada</span>
+                </div>
+                <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                  <Apple className="w-4 h-4 text-slate-300" />
+                  <span className="text-sm font-medium text-slate-200">Sin Dieta</span>
+                  <span className="text-xs text-slate-400">no asignada</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* No Diet Message */}
+          {/* Enhanced No Diet Message */}
           <div className="bg-gray-50 px-4 py-8">
-            <div className="bg-white rounded-3xl p-8 shadow-sm border border-gray-100 text-center">
-              <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Apple className="w-10 h-10 text-gray-400" />
+            <div className="bg-white rounded-3xl p-8 shadow-lg border border-gray-100 text-center">
+              <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                <Apple className="w-12 h-12 text-gray-400" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 mb-2">Sin plan nutricional</h3>
-              <p className="text-gray-600 text-sm mb-4">
+              <h3 className="text-xl font-bold text-gray-900 mb-3">Sin plan nutricional</h3>
+              <p className="text-gray-600 text-base mb-6 leading-relaxed">
                 No tienes un plan nutricional asignado para este día
               </p>
               <div className="bg-gray-50 rounded-2xl p-4">
@@ -528,34 +587,36 @@ export function DayDetailModal({
           </div>
         </>
       ) : (
-        /* No Routine */
+        /* No Routine - Rest Day State */
         <div className="space-y-0 p-0">
-          <div className="relative overflow-hidden bg-slate-800 px-6 py-6 text-white">
-            <div className="text-center">
-              <h2 className="text-lg font-semibold mb-2 text-white">
+          {/* Professional Dark Header with Status Badges */}
+          <div className="relative overflow-hidden bg-gradient-to-br from-slate-800 via-slate-900 to-slate-800 px-6 py-8 text-white">
+            <div className="absolute inset-0 bg-gradient-to-r from-black/20 to-transparent"></div>
+            <div className="relative text-center">
+              <h2 className="text-lg font-bold mb-4 text-white">
                 {format(selectedDay.date, "EEEE, d 'de' MMMM, yyyy", { locale: es })}
               </h2>
               
-              {/* Status Cards */}
-              <div className="grid grid-cols-2 gap-3 mb-4">
-                <div className="bg-gray-500 bg-opacity-20 border border-gray-500 border-opacity-30 rounded-2xl p-3">
-                  <div className="flex items-center justify-center gap-2">
-                    <Dumbbell className="w-4 h-4 text-gray-300" />
-                    <span className="text-sm font-medium text-gray-300">Sin Rutina</span>
-                  </div>
-                  <div className="text-xs text-gray-400 mt-1">no asignada</div>
+              {/* Status Badges for No Assignments */}
+              <div className="flex justify-center gap-3 mb-4">
+                <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                  <Dumbbell className="w-4 h-4 text-slate-300" />
+                  <span className="text-sm font-medium text-slate-200">Sin Rutina</span>
+                  <span className="text-xs text-slate-400">no asignada</span>
                 </div>
-                <div className={`${selectedDay.hasDiet ? 'bg-purple-500 bg-opacity-20 border-purple-500' : 'bg-gray-500 bg-opacity-20 border-gray-500'} border border-opacity-30 rounded-2xl p-3`}>
-                  <div className="flex items-center justify-center gap-2">
-                    <Apple className="w-4 h-4 text-purple-300" />
-                    <span className="text-sm font-medium text-purple-300">
-                      {selectedDay.hasDiet ? 'Con Dieta' : 'Sin Dieta'}
-                    </span>
+                {selectedDay.hasDiet ? (
+                  <div className="bg-emerald-600/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                    <Apple className="w-4 h-4 text-emerald-200" />
+                    <span className="text-sm font-medium text-emerald-200">Con Dieta</span>
+                    <span className="text-xs text-emerald-300">disponible</span>
                   </div>
-                  <div className="text-xs text-purple-200 mt-1">
-                    {selectedDay.hasDiet ? 'disponible' : 'no asignada'}
+                ) : (
+                  <div className="bg-slate-700/60 backdrop-blur-sm rounded-xl px-4 py-2 flex items-center gap-2">
+                    <Apple className="w-4 h-4 text-slate-300" />
+                    <span className="text-sm font-medium text-slate-200">Sin Dieta</span>
+                    <span className="text-xs text-slate-400">no asignada</span>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>
