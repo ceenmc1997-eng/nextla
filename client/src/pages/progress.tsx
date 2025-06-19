@@ -376,11 +376,43 @@ export default function Progress() {
             setDialogOpen(open);
             if (!open) {
               setEditingProgreso(null);
-              form.reset();
+              // Limpiar formulario completamente al cerrar
+              form.reset({
+                peso: "",
+                porcentajeGrasa: "",
+                masaMuscular: "",
+                medidas: {
+                  brazo: "",
+                  pecho: "",
+                  cintura: "",
+                  cadera: "",
+                  muslo: ""
+                },
+                notas: ""
+              });
             }
           }}>
             <DialogTrigger asChild>
-              <Button className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow-lg">
+              <Button 
+                className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm shadow-lg"
+                onClick={() => {
+                  // Asegurar que el formulario esté limpio para nuevo registro
+                  setEditingProgreso(null);
+                  form.reset({
+                    peso: "",
+                    porcentajeGrasa: "",
+                    masaMuscular: "",
+                    medidas: {
+                      brazo: "",
+                      pecho: "",
+                      cintura: "",
+                      cadera: "",
+                      muslo: ""
+                    },
+                    notas: ""
+                  });
+                }}
+              >
                 <Plus className="w-4 h-4 mr-2" />
                 Registrar
               </Button>
