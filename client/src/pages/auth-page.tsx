@@ -70,7 +70,7 @@ export default function AuthPage() {
     };
 
     const events = ['mousedown', 'mousemove', 'keypress', 'scroll', 'touchstart', 'click'];
-    
+
     resetTimer();
 
     const resetTimerHandler = () => resetTimer();
@@ -173,7 +173,7 @@ export default function AuthPage() {
 
     const fieldsToValidate = getFieldsForStep(registrationStep);
     const isValid = await registerForm.trigger(fieldsToValidate as any);
-    
+
     if (isValid && registrationStep < 5) {
       setRegistrationStep(registrationStep + 1);
     } else if (!isValid) {
@@ -204,22 +204,22 @@ export default function AuthPage() {
     <div className="min-h-screen flex flex-col relative overflow-hidden">
       {/* Base background color */}
       <div className="absolute inset-0 bg-slate-900 z-0" />
-      
+
       {/* Professional gradient background */}
       <div className="absolute inset-0 z-5 bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-900" />
-      
+
       {/* Gradient overlay for readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-black/85 z-10" />
-      
+
       {/* Additional texture overlay */}
       <div className="absolute inset-0 bg-gradient-to-br from-blue-900/20 via-transparent to-purple-900/20 z-15" />
-      
 
-      
+
+
       {/* Content */}
       <div className="relative z-20 flex-1 flex flex-col justify-center px-6 py-8">
         <div className="w-full max-w-sm mx-auto">
-          
+
           {/* Login View */}
           {currentView === 'login' && (
             <div className="space-y-8">
@@ -352,7 +352,7 @@ export default function AuthPage() {
               <Form {...registerForm}>
                 <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-5">
                   <div className="min-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-white/20">
-                    
+
                     {/* Step 1: Información Personal */}
                     {registrationStep === 1 && (
                       <div className="space-y-4">
@@ -696,7 +696,7 @@ export default function AuthPage() {
                                       </div>
                                       <div className="text-right">
                                         <p className="text-gray-400 text-sm line-through">$900 MXN</p>
-                                        <p className="text-pink-400 text-lg font-bold">$700 MXN</p>
+                                        <p className="text-pink-400 text-lg font-bold">$799 MXN</p>
                                       </div>
                                     </div>
                                   </div>
@@ -787,7 +787,7 @@ export default function AuthPage() {
                         Atrás
                       </Button>
                     )}
-                    
+
                     {registrationStep < 5 ? (
                       <Button
                         type="button"
