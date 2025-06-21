@@ -56,6 +56,11 @@ async function checkExpiredAssignments() {
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Health check endpoint for production deployment
+  app.get("/api/health", (req, res) => {
+    res.status(200).json({ status: "OK", timestamp: new Date().toISOString() });
+  });
+
   // Configurar autenticación
   setupAuth(app);
 
