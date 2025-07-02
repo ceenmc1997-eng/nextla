@@ -327,7 +327,9 @@ export default function PaymentPage() {
             type="button"
             onClick={(e) => {
               e.preventDefault();
-              setLocation('/dashboard');
+              e.stopPropagation();
+              console.log('Botón cancelar presionado - navegando a dashboard');
+              setLocation('/user/dashboard');
             }}
             className="w-full bg-white/10 hover:bg-white/20 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-200 border border-white/30 hover:border-white/50 transform hover:scale-[1.01] active:scale-[0.99]"
           >
