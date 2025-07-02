@@ -210,13 +210,13 @@ export default function PaymentPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-purple-800 to-indigo-900 py-8 px-4">
-      <div className="max-w-lg mx-auto">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-white mb-2">
+      <div className="max-w-lg mx-auto bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl border border-white/20 p-8">
+        {/* Header Profesional */}
+        <div className="text-center mb-10">
+          <h1 className="text-3xl font-bold text-white mb-3">
             Completa tu Pago
           </h1>
-          <p className="text-gray-300">
+          <p className="text-gray-200 text-lg">
             Activa tu membresía para comenzar tu transformación fitness
           </p>
         </div>
