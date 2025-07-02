@@ -12,6 +12,11 @@ const paymentRequestSchema = z.object({
   metadata: z.record(z.any()).optional()
 });
 
+const createPaymentSchema = z.object({
+  planMembresia: z.enum(["mensual", "trimestral", "semestral"]),
+  monto: z.number()
+});
+
 const paymentCallbackSchema = z.object({
   payment_id: z.string(),
   status: z.enum(["approved", "failed", "pending"]),
@@ -30,6 +35,75 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
     next();
   };
   
+  // Ruta para crear una sesión de pago
+  app.post("/api/payments/create", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const paymentData = createPaymentSchema.parse(req.body);
+      const userId = req.user!.id;
+
+      console.log('Iniciando pago para usuario:', userId, 'Plan:', paymentData.planMembresia, 'Monto:', paymentData.monto);
+
+      // Aquí integrarías con Clip API para crear el pago
+      // Por ahora, simular éxito inmediato para propósitos de demostración
+      
+      // Calcular fechas de membresía
+      const now = new Date();
+      const startDate = now;
+      const endDate = new Date(now);
+      
+      switch (paymentData.planMembresia) {
+        case 'mensual':
+          endDate.setMonth(endDate.getMonth() + 1);
+          break;
+        case 'trimestral':
+          endDate.setMonth(endDate.getMonth() + 3);
+          break;
+        case 'semestral':
+          endDate.setMonth(endDate.getMonth() + 6);
+          break;
+      }
+
+      // Simular el procesamiento del pago exitoso
+      // En una implementación real, redirigiríamos a Clip y procesaríamos el webhook
+      
+      // Actualizar estado del usuario
+      const updatedUser = await storage.updateUser(userId, {
+        estadoPago: "pagado",
+        fechaInicioMembresia: startDate,
+        fechaExpiracionMembresia: endDate
+      });
+
+      console.log('Pago completado exitosamente para usuario:', userId);
+
+      res.json({
+        success: true,
+        message: "Pago procesado exitosamente",
+        user: updatedUser,
+        membership: {
+          status: "active",
+          plan: paymentData.planMembresia,
+          startDate: startDate,
+          endDate: endDate
+        }
+      });
+
+    } catch (error) {
+      console.error("Error creando pago:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          success: false, 
+          message: "Datos de pago inválidos", 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          message: "Error interno del servidor" 
+        });
+      }
+    }
+  });
+
   // Ruta para procesar pagos
   app.post("/api/payments/process", requireAuth, async (req: Request, res: Response) => {
     try {
