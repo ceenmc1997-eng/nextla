@@ -375,11 +375,12 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
         estado: "pending",
         metodoPago: "clip",
         planMembresia: paymentData.planMembresia,
-        metadata: JSON.stringify({
+        clipPaymentUrl: paymentData.paymentUrl,
+        clipWebhookData: {
           paymentId: paymentData.paymentId,
           paymentUrl: paymentData.paymentUrl,
           createdAt: new Date().toISOString()
-        })
+        }
       });
 
       console.log('Pago creado con ID:', pago.id);
@@ -396,8 +397,8 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
         // Actualizar pago como completado
         await storage.updatePago(pago.id, {
           estado: "completed",
-          transactionId: `sim_${paymentData.paymentId}_${Date.now()}`,
-          fechaProcesado: new Date()
+          clipTransactionId: `sim_${paymentData.paymentId}_${Date.now()}`,
+          fechaPago: new Date()
         });
         
         // Activar membresía
@@ -413,7 +414,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
           success: true,
           simulatedSuccess: true,
           paymentId: pago.id,
-          transactionId: `sim_${paymentData.paymentId}_${Date.now()}`,
+          clipTransactionId: `sim_${paymentData.paymentId}_${Date.now()}`,
           user: updatedUser,
           membership: getMembershipStatus(updatedUser),
           message: `Pago simulado exitoso - Membresía ${paymentData.planMembresia} activada`

@@ -1,42 +1,38 @@
-import { useState, useEffect } from "react";
-import { useAuth } from "@/hooks/use-auth";
-import { useLocation } from "wouter";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { apiRequest } from "@/lib/queryClient";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { 
-  ArrowLeft, 
-  Crown, 
-  Diamond, 
-  Gem, 
-  Check, 
-  CreditCard,
-  Shield,
-  Clock,
-  Users,
-  Zap,
-  Star,
-  AlertTriangle
-} from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useState, useEffect } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
+import { useToast } from '@/hooks/use-toast';
+import { Clock, Diamond, Gem, CreditCard } from 'lucide-react';
 
-// Información de los planes de membresía
-const membershipPlans = {
+interface MembershipPlan {
+  name: string;
+  price: number;
+  displayPrice: string;
+  duration: string;
+  icon: any;
+  color: string;
+  paymentId: string;
+  paymentUrl: string;
+  features: string[];
+  popular?: boolean;
+}
+
+// Configuración de planes con enlaces específicos
+const membershipPlans: Record<string, MembershipPlan> = {
   mensual: {
     name: "Plan Mensual",
     price: 299,
     displayPrice: "299",
     duration: "1 mes",
-    icon: Crown,
+    icon: Clock,
     color: "from-blue-500 to-blue-600",
     paymentId: "PLAN_MENSUAL_299",
     paymentUrl: "https://clip.mx/payment/plan-mensual-299",
     features: [
       "Acceso completo por 30 días",
-      "Planes de entrenamiento personalizados",
-      "Seguimiento nutricional",
+      "Rutinas personalizadas",
+      "Planes nutricionales",
+      "Seguimiento de progreso",
       "Comunicación con entrenadores",
       "Soporte prioritario"
     ]
@@ -82,62 +78,39 @@ const membershipPlans = {
 };
 
 export default function PaymentPage() {
-  const { user } = useAuth();
-  const [, setLocation] = useLocation();
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const [selectedPlan, setSelectedPlan] = useState<string>("mensual");
+  const [selectedPlan, setSelectedPlan] = useState('mensual');
   const [isProcessing, setIsProcessing] = useState(false);
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
 
-  // Obtener el plan de la URL o usar el plan actual del usuario
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const planFromUrl = urlParams.get('plan');
-    
-    console.log('Inicializando página de pago:', {
-      planFromUrl,
-      userPlan: user?.planMembresia,
-      currentSelected: selectedPlan
-    });
-    
-    if (planFromUrl && membershipPlans[planFromUrl as keyof typeof membershipPlans]) {
-      console.log(`Usando plan de URL: ${planFromUrl}`);
-      setSelectedPlan(planFromUrl);
-    } else if (user?.planMembresia && user.planMembresia !== "gratuito") {
-      console.log(`Usando plan del usuario: ${user.planMembresia}`);
-      setSelectedPlan(user.planMembresia);
-    } else {
-      console.log('Usando plan por defecto: mensual');
-      setSelectedPlan('mensual');
-    }
-  }, [user]);
-
-  // Mutation para cambiar el plan de membresía
+  // Mutation para cambiar plan seleccionado
   const changePlanMutation = useMutation({
     mutationFn: async (newPlan: string) => {
-      return await apiRequest(`/api/users/${user?.id}/membership`, {
-        method: 'PATCH',
+      console.log('Cambiando plan seleccionado a:', newPlan);
+      
+      const response = await fetch('/api/payments/change-plan', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
         body: JSON.stringify({ planMembresia: newPlan })
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error al cambiar plan');
+      }
+      
+      return await response.json();
     },
     onSuccess: () => {
-      // Invalidación optimizada para actualizar UI instantáneamente
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
-    },
-    onError: (error) => {
-      console.error('Error al cambiar plan:', error);
-      // Revertir selección si falla
-      setSelectedPlan(user?.planMembresia || 'mensual');
-      toast({
-        title: "Error",
-        description: "No se pudo actualizar el plan. Intenta nuevamente.",
-        variant: "destructive"
-      });
     }
   });
 
-  // Mutation para procesar el pago
+  // Mutation para procesar el pago con enlaces específicos
   const processPaymentMutation = useMutation({
     mutationFn: async () => {
       const plan = membershipPlans[selectedPlan as keyof typeof membershipPlans];
@@ -187,7 +160,7 @@ export default function PaymentPage() {
           setLocation("/dashboard");
         }, 500);
       } else if (data?.paymentUrl) {
-        // Si hay URL de Clip, redirigir
+        // Redirigir al enlace específico del plan
         window.location.href = data.paymentUrl;
       }
       
@@ -195,266 +168,187 @@ export default function PaymentPage() {
     },
     onError: (error) => {
       console.error('Error al procesar pago:', error);
+      setIsProcessing(false);
       toast({
         title: "Error en el pago",
-        description: "No se pudo procesar el pago. Intenta nuevamente.",
+        description: error.message || "No se pudo procesar el pago. Inténtalo de nuevo.",
         variant: "destructive"
       });
-      setIsProcessing(false);
     }
   });
 
-  const handlePlanChange = (newPlan: string) => {
-    if (newPlan !== selectedPlan) {
-      // Actualización INSTANTÁNEA de la UI
-      setSelectedPlan(newPlan);
-      
-      // Guardar en background sin bloquear la UI
-      changePlanMutation.mutate(newPlan);
+  const handlePlanChange = async (plan: string) => {
+    if (plan === selectedPlan) return;
+    
+    setSelectedPlan(plan);
+    try {
+      await changePlanMutation.mutateAsync(plan);
+      toast({
+        title: "Plan actualizado",
+        description: `Plan ${plan} seleccionado`,
+        variant: "default"
+      });
+    } catch (error) {
+      console.error('Error cambiando plan:', error);
     }
   };
 
   const handlePayment = async () => {
-    if (!user) return;
+    if (isProcessing || processPaymentMutation.isPending) return;
     
     setIsProcessing(true);
-    
     try {
-      // Primero actualizar el plan si es diferente
-      if (user.planMembresia !== selectedPlan) {
-        await changePlanMutation.mutateAsync(selectedPlan);
-      }
-      
-      // Luego procesar el pago
       await processPaymentMutation.mutateAsync();
     } catch (error) {
-      console.error('Error en el proceso de pago:', error);
+      console.error('Error en el pago:', error);
       setIsProcessing(false);
     }
   };
 
-  if (!user) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Cargando...</p>
-        </div>
-      </div>
-    );
-  }
-
   const currentPlan = membershipPlans[selectedPlan as keyof typeof membershipPlans];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-32 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute -bottom-40 -left-32 w-96 h-96 bg-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"></div>
-      </div>
-
-      {/* Header */}
-      <div className="relative z-10 p-6">
+    <div className="min-h-screen bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 p-4">
+      <div className="max-w-md mx-auto py-8">
         
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+          <h1 className="text-2xl font-bold text-white mb-2">
             Completar Membresía
           </h1>
-          <p className="text-gray-300 text-sm font-medium">
+          <p className="text-purple-100/80 text-sm">
             Selecciona tu plan y completa el pago
           </p>
         </div>
-      </div>
 
-      <div className="relative z-10 max-w-md mx-auto px-6">
         {/* Selección de Plan */}
-        <div className="mb-8">
-          <div className="text-center space-y-2 mb-6">
-            <h3 className="text-lg font-semibold text-white">Selecciona tu Plan de Membresía</h3>
-            <p className="text-gray-300 text-sm">Acceso completo a entrenamientos, dietas y seguimiento personalizado</p>
-          </div>
-          
-          <div className="space-y-3">
-            {/* Plan Mensual */}
-            <button
-              type="button"
-              className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
-                selectedPlan === 'mensual' 
-                  ? 'border-pink-500 bg-pink-500/10' 
-                  : 'border-white/20 bg-white/5 hover:border-white/30'
-              }`}
-              onClick={() => handlePlanChange('mensual')}
-            >
-              <div className="flex justify-between items-center">
+        <div className="space-y-4 mb-8">
+          {/* Plan Mensual */}
+          <div className={`bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-4 border-2 transition-all cursor-pointer ${
+            selectedPlan === 'mensual' ? 'border-orange-500 shadow-lg' : 'border-orange-200'
+          }`} onClick={() => handlePlanChange('mensual')}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center">
+                  <Clock className="w-6 h-6 text-white" />
+                </div>
                 <div>
-                  <h4 className="text-white font-semibold">Plan Mensual</h4>
-                  <p className="text-gray-300 text-sm">Acceso completo por 1 mes</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-gray-400 text-sm line-through">$400 MXN</p>
-                  <p className={`text-lg font-bold transition-all duration-300 ${
-                    selectedPlan === 'mensual' ? 'text-pink-300 scale-110' : 'text-pink-400'
-                  }`}>$299 MXN</p>
+                  <h4 className="text-gray-800 font-semibold text-lg">Plan Mensual</h4>
+                  <p className="text-gray-600 text-sm">Completa tu pago para activar tu membresía</p>
                 </div>
               </div>
-            </button>
-
-            {/* Plan Trimestral */}
-            <button
-              type="button"
-              className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
-                selectedPlan === 'trimestral' 
-                  ? 'border-pink-500 bg-pink-500/10' 
-                  : 'border-white/20 bg-white/5 hover:border-white/30'
-              }`}
-              onClick={() => handlePlanChange('trimestral')}
-            >
-              <div className="absolute -top-2 right-4">
-                <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
-                  MÁS POPULAR
-                </span>
+              <div className="text-right">
+                <p className="text-gray-800 font-bold text-lg">$299 MXN</p>
+                <p className="text-gray-600 text-xs">por mes</p>
               </div>
-              <div className="flex justify-between items-center">
-                <div>
-                  <h4 className="text-white font-semibold">Plan Trimestral</h4>
-                  <p className="text-gray-300 text-sm">Acceso completo por 3 meses</p>
-                  <p className="text-green-400 text-xs font-medium">Ahorra $600 MXN</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-gray-400 text-sm line-through">$1,200 MXN</p>
-                  <p className={`text-lg font-bold transition-all duration-300 ${
-                    selectedPlan === 'trimestral' ? 'text-pink-300 scale-110' : 'text-pink-400'
-                  }`}>$799 MXN</p>
-                  <p className="text-gray-300 text-xs">$266/mes</p>
-                </div>
-              </div>
-            </button>
-
-            {/* Plan Semestral */}
-            <button
-              type="button"
-              className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
-                selectedPlan === 'semestral' 
-                  ? 'border-pink-500 bg-pink-500/10' 
-                  : 'border-white/20 bg-white/5 hover:border-white/30'
-              }`}
-              onClick={() => handlePlanChange('semestral')}
-            >
-              <div className="absolute -top-2 right-4">
-                <span className="bg-gradient-to-r from-green-500 to-green-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
-                  MEJOR VALOR
-                </span>
-              </div>
-              <div className="flex justify-between items-center">
-                <div>
-                  <h4 className="text-white font-semibold">Plan Semestral</h4>
-                  <p className="text-gray-300 text-sm">Acceso completo por 6 meses</p>
-                  <p className="text-green-400 text-xs font-medium">Ahorra $1,500 MXN</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-gray-400 text-sm line-through">$1,800 MXN</p>
-                  <p className={`text-lg font-bold transition-all duration-300 ${
-                    selectedPlan === 'semestral' ? 'text-pink-300 scale-110' : 'text-pink-400'
-                  }`}>$1,399 MXN</p>
-                  <p className="text-gray-300 text-xs">$233/mes</p>
-                </div>
-              </div>
-            </button>
+            </div>
           </div>
 
-          <div className="bg-white/5 rounded-xl p-4 border border-white/10 mt-6">
-            <h4 className="text-white font-medium mb-2">Incluido en todos los planes:</h4>
-            <div className="space-y-1 text-gray-300 text-sm">
-              <p>✓ Rutinas de entrenamiento personalizadas</p>
-              <p>✓ Planes nutricionales completos</p>
-              <p>✓ Seguimiento de progreso detallado</p>
+          {/* Plan Trimestral */}
+          <div className={`bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-4 border-2 transition-all cursor-pointer relative ${
+            selectedPlan === 'trimestral' ? 'border-orange-500 shadow-lg' : 'border-orange-200'
+          }`} onClick={() => handlePlanChange('trimestral')}>
+            {/* Badge de "Más Popular" */}
+            <div className="absolute -top-2 right-4">
+              <span className="bg-orange-500 text-white text-xs px-3 py-1 rounded-full font-semibold">
+                MÁS POPULAR
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center">
+                  <Diamond className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h4 className="text-gray-800 font-semibold text-lg">Plan Trimestral</h4>
+                  <p className="text-gray-600 text-sm">Completa tu pago para activar tu membresía</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-gray-800 font-bold text-lg">$799 MXN</p>
+                <p className="text-gray-600 text-xs">$266/mes</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Plan Semestral */}
+          <div className={`bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-4 border-2 transition-all cursor-pointer ${
+            selectedPlan === 'semestral' ? 'border-orange-500 shadow-lg' : 'border-orange-200'
+          }`} onClick={() => handlePlanChange('semestral')}>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center">
+                  <Gem className="w-6 h-6 text-white" />
+                </div>
+                <div>
+                  <h4 className="text-gray-800 font-semibold text-lg">Plan Semestral</h4>
+                  <p className="text-gray-600 text-sm">Completa tu pago para activar tu membresía</p>
+                </div>
+              </div>
+              <div className="text-right">
+                <p className="text-gray-800 font-bold text-lg">$1,399 MXN</p>
+                <p className="text-gray-600 text-xs">$233/mes</p>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Resumen del Pago */}
-        <div className="bg-white/5 rounded-xl p-4 border border-white/10 mb-6">
+        {/* Plan Seleccionado - Estilo de la imagen */}
+        <div className="bg-gradient-to-r from-orange-50 to-amber-50 rounded-2xl p-4 border-2 border-orange-200 mb-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center">
+                <Clock className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <p className="text-gray-600 text-sm font-medium">🕒 Pendiente</p>
+                <h4 className="text-gray-800 font-semibold text-lg">{currentPlan.name}</h4>
+                <p className="text-gray-600 text-sm">Completa tu pago para activar tu membresía</p>
+              </div>
+            </div>
+            <button 
+              onClick={handlePayment}
+              disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
+              className="bg-orange-500 hover:bg-orange-600 disabled:bg-orange-300 text-white px-6 py-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed"
+            >
+              {isProcessing ? 'Procesando...' : 'Pagar Ahora'}
+            </button>
+          </div>
+        </div>
+
+        {/* Resumen del Plan */}
+        <div className="bg-white/10 rounded-xl p-4 border border-white/20">
           <h4 className="text-white font-medium mb-3 flex items-center gap-2">
             <CreditCard className="w-4 h-4" />
-            Resumen del Pago
+            Resumen del Plan
           </h4>
-          <div className="space-y-3">
+          <div className="space-y-2">
             <div className="flex justify-between items-center">
-              <span className="text-gray-300 text-sm">Plan seleccionado:</span>
+              <span className="text-purple-100/80 text-sm">Plan:</span>
               <span className="text-white font-semibold">{currentPlan.name}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-300 text-sm">Duración:</span>
+              <span className="text-purple-100/80 text-sm">Duración:</span>
               <span className="text-white">{currentPlan.duration}</span>
             </div>
-            <div className="flex justify-between items-center pt-2 border-t border-white/10">
-              <span className="text-gray-300 font-medium">Total a pagar:</span>
-              <span className="text-pink-400 text-xl font-bold">
-                ${membershipPlans[selectedPlan as keyof typeof membershipPlans].price.toLocaleString()} MXN
+            <div className="flex justify-between items-center pt-2 border-t border-white/20">
+              <span className="text-purple-100/80 font-medium">Total:</span>
+              <span className="text-orange-400 text-xl font-bold">
+                ${currentPlan.price.toLocaleString()} MXN
               </span>
             </div>
           </div>
         </div>
 
-        {/* Información de Seguridad */}
-        <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/20 mb-6">
-          <div className="flex items-start gap-3">
-            <Shield className="w-4 h-4 text-blue-400 mt-1" />
-            <div>
-              <h4 className="font-semibold text-blue-300 mb-1 text-sm">Pago Seguro</h4>
-              <p className="text-xs text-blue-200">
-                Tu pago está protegido por Clip, una plataforma segura de pagos.
-                Tus datos financieros están encriptados y seguros.
-              </p>
-            </div>
+        {/* Incluido en el plan */}
+        <div className="bg-white/5 rounded-xl p-4 border border-white/10 mt-4">
+          <h4 className="text-white font-medium mb-2">Incluido en todos los planes:</h4>
+          <div className="space-y-1 text-purple-100/80 text-sm">
+            <p>✓ Rutinas de entrenamiento personalizadas</p>
+            <p>✓ Planes nutricionales completos</p>
+            <p>✓ Seguimiento de progreso detallado</p>
+            <p>✓ Chat con entrenadores profesionales</p>
+            <p>✓ Acceso a biblioteca de ejercicios</p>
           </div>
-        </div>
-
-        {/* Botón de Pago */}
-        <div className="text-center space-y-4">
-          <Button 
-            size="lg"
-            className="w-full py-4 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold text-lg border-0 shadow-lg"
-            onClick={handlePayment}
-            disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
-          >
-            {isProcessing ? (
-              <>
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-3"></div>
-                Procesando...
-              </>
-            ) : (
-              <>
-                <CreditCard className="w-5 h-5 mr-3" />
-                Pagar ${membershipPlans[selectedPlan as keyof typeof membershipPlans]?.price.toLocaleString() || '799'} MXN
-              </>
-            )}
-          </Button>
-
-          {/* Botón Cancelar */}
-          <Button 
-            variant="outline"
-            size="lg"
-            className="w-full py-4 border-white/30 text-white hover:bg-white/10 hover:text-white hover:border-white/50 font-semibold text-lg bg-transparent"
-            onClick={() => {
-              // Redirigir según el rol del usuario
-              if (user?.rol === 'entrenador') {
-                setLocation('/trainer/dashboard');
-              } else {
-                setLocation('/user/dashboard');
-              }
-            }}
-            disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
-          >
-            Cancelar
-          </Button>
-          
-          <p className="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
-            Al hacer clic en "Pagar", serás redirigido a Clip para completar tu pago de forma segura.
-            Tu membresía se activará inmediatamente después del pago exitoso.
-          </p>
         </div>
       </div>
     </div>
