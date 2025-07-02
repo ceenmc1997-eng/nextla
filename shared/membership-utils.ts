@@ -92,16 +92,20 @@ export function getMembershipStatus(user: User): MembershipInfo {
     ? Math.ceil((expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
     : 30;
 
+  // Permitir renovación 1 día antes del vencimiento
+  const canRenew = daysRemaining <= 1;
+
   return {
     status: "active",
     isActive: true,
     daysRemaining: Math.max(0, daysRemaining),
     expirationDate,
     canAssignPlans: true,
+    canRenew,
     badge: {
-      text: `${daysRemaining} días restantes`,
-      color: daysRemaining <= 7 ? "orange" : "green",
-      variant: daysRemaining <= 7 ? "warning" : "success"
+      text: daysRemaining <= 1 ? "Renovar ahora" : `${daysRemaining} días restantes`,
+      color: daysRemaining <= 1 ? "orange" : daysRemaining <= 7 ? "orange" : "green",
+      variant: daysRemaining <= 1 ? "warning" : daysRemaining <= 7 ? "warning" : "success"
     }
   };
 }
@@ -112,11 +116,16 @@ export function calculateMembershipDates(planType: string, startDate: Date = new
   
   // Calcular duración según el plan
   switch (planType) {
+    case "mensual":
     case "basico":
-      end.setMonth(end.getMonth() + 1); // 1 mes
+      end.setDate(end.getDate() + 30); // 30 días exactos
       break;
+    case "trimestral":
     case "premium":
-      end.setMonth(end.getMonth() + 3); // 3 meses
+      end.setDate(end.getDate() + 90); // 90 días exactos
+      break;
+    case "semestral":
+      end.setDate(end.getDate() + 180); // 180 días exactos
       break;
     default:
       end.setMonth(end.getMonth() + 1); // 1 mes por defecto

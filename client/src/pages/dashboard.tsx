@@ -394,37 +394,35 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Estado de Membresía */}
+              {/* Estado de Membresía - Diseño mejorado como en la referencia */}
               {user.estadoPago === 'pagado' && (
                 <div className="mb-6">
-                  <Card className="bg-gradient-to-r from-emerald-500/20 via-green-600/10 to-teal-600/20 backdrop-blur-sm border border-emerald-400/30 rounded-2xl shadow-xl hover:scale-102 transition-all duration-300">
-                    <CardContent className="p-4">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-600 rounded-xl flex items-center justify-center shadow-lg border border-emerald-300/50">
-                            <CheckCircle2 className="w-6 h-6 text-white" />
-                          </div>
-                          <div>
-                            <p className="text-emerald-200 text-sm font-medium">Membresía Activa</p>
-                            <p className="text-lg font-bold text-white drop-shadow">
-                              Plan {user.planMembresia === 'mensual' ? 'Mensual' : 
-                                   user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
-                            </p>
-                            {user.fechaExpiracionMembresia && (
-                              <p className="text-emerald-300 text-xs">
-                                Válida hasta {new Date(user.fechaExpiracionMembresia).toLocaleDateString('es-MX')}
-                              </p>
-                            )}
-                          </div>
+                  <div className="bg-gradient-to-r from-cyan-50 to-teal-50 backdrop-blur-sm border-0 rounded-3xl p-5 shadow-lg">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-xl">
+                          <CheckCircle2 className="w-8 h-8 text-white" />
                         </div>
-                        <div className="text-right">
-                          <Badge variant="outline" className="border-emerald-400 text-emerald-300 bg-emerald-500/20">
-                            Activa
-                          </Badge>
+                        <div>
+                          <p className="text-emerald-600/80 text-sm font-medium mb-1">Membresía Activa</p>
+                          <p className="text-xl font-bold text-gray-800 mb-1">
+                            Plan {user.planMembresia === 'mensual' ? 'Mensual' : 
+                                 user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
+                          </p>
+                          {user.fechaExpiracionMembresia && (
+                            <p className="text-emerald-700/70 text-sm">
+                              Válida hasta {new Date(user.fechaExpiracionMembresia).toLocaleDateString('es-MX')}
+                            </p>
+                          )}
                         </div>
                       </div>
-                    </CardContent>
-                  </Card>
+                      <div className="text-right">
+                        <div className="px-5 py-2.5 bg-emerald-500 text-white rounded-2xl font-semibold shadow-lg border-2 border-emerald-400 hover:bg-emerald-600 transition-colors">
+                          Activa
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
 
