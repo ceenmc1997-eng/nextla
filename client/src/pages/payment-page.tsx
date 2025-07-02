@@ -4,6 +4,15 @@ import { useLocation } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
 import { Clock, Diamond, Gem, CreditCard } from 'lucide-react';
 
+interface User {
+  id: number;
+  email: string;
+  nombre: string;
+  planMembresia: 'mensual' | 'trimestral' | 'semestral';
+  estadoPago: string;
+  rol: string;
+}
+
 interface MembershipPlan {
   name: string;
   price: number;
@@ -88,7 +97,7 @@ export default function PaymentPage() {
   const queryClient = useQueryClient();
 
   // Obtener usuario actual
-  const { data: user } = useQuery({
+  const { data: user } = useQuery<User>({
     queryKey: ['/api/user'],
     staleTime: 5 * 60 * 1000,
   });
@@ -311,7 +320,11 @@ export default function PaymentPage() {
 
           {/* Botón Cancelar */}
           <button 
-            onClick={() => setLocation('/dashboard')}
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              setLocation('/dashboard');
+            }}
             className="w-full bg-white/10 hover:bg-white/20 text-white py-3 px-6 rounded-xl font-medium transition-all duration-200 border border-white/20"
           >
             Cancelar
