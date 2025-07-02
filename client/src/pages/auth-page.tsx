@@ -26,6 +26,7 @@ export default function AuthPage() {
   const [currentView, setCurrentView] = useState<'login' | 'register'>('login');
   const [registrationStep, setRegistrationStep] = useState(1);
   const [selectedPlan, setSelectedPlan] = useState<'mensual' | 'trimestral' | 'semestral' | null>(null);
+  const [canSubmitRegistration, setCanSubmitRegistration] = useState(false);
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const { toast } = useToast();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -144,6 +145,12 @@ export default function AuthPage() {
   };
 
   const onRegister = async (data: ExtendedUserData) => {
+    // Solo proceder si estamos en el paso 5 y se autorizó explícitamente el envío
+    if (registrationStep !== 5 || !canSubmitRegistration) {
+      console.log("No se puede registrar - Paso:", registrationStep, "Autorizado:", canSubmitRegistration);
+      return;
+    }
+    
     console.log("=== INICIANDO REGISTRO ===");
     console.log("Datos del formulario:", data);
     console.log("Tipos de datos:", {
@@ -231,6 +238,7 @@ export default function AuthPage() {
     const isValid = await registerForm.trigger(fieldsToValidate as any);
 
     if (isValid && registrationStep < 5) {
+      setCanSubmitRegistration(false); // Resetear permisos al cambiar de paso
       setRegistrationStep(registrationStep + 1);
     } else if (!isValid) {
       // Mostrar mensaje de error si hay campos faltantes
@@ -794,7 +802,10 @@ export default function AuthPage() {
                                         ? 'border-pink-500 bg-pink-500/10' 
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
                                     }`}
-                                    onClick={() => field.onChange('mensual')}
+                                    onClick={() => {
+                                      setCanSubmitRegistration(false);
+                                      field.onChange('mensual');
+                                    }}
                                   >
                                     <div className="flex justify-between items-center">
                                       <div>
@@ -816,7 +827,10 @@ export default function AuthPage() {
                                         ? 'border-pink-500 bg-pink-500/10' 
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
                                     }`}
-                                    onClick={() => field.onChange('trimestral')}
+                                    onClick={() => {
+                                      setCanSubmitRegistration(false);
+                                      field.onChange('trimestral');
+                                    }}
                                   >
                                     <div className="absolute -top-2 right-4">
                                       <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
@@ -845,7 +859,10 @@ export default function AuthPage() {
                                         ? 'border-pink-500 bg-pink-500/10' 
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
                                     }`}
-                                    onClick={() => field.onChange('semestral')}
+                                    onClick={() => {
+                                      setCanSubmitRegistration(false);
+                                      field.onChange('semestral');
+                                    }}
                                   >
                                     <div className="absolute -top-2 right-4">
                                       <span className="bg-gradient-to-r from-green-500 to-green-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
@@ -908,7 +925,11 @@ export default function AuthPage() {
                       </Button>
                     ) : (
                       <Button
-                        type="submit"
+                        type="button"
+                        onClick={() => {
+                          setCanSubmitRegistration(true);
+                          registerForm.handleSubmit(onRegister)();
+                        }}
                         className="flex-1 h-12 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
                         disabled={isLoading || registerMutation.isPending}
                       >

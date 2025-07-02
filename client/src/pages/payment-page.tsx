@@ -189,135 +189,183 @@ export default function PaymentPage() {
   const currentPlan = membershipPlans[selectedPlan as keyof typeof membershipPlans];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 relative overflow-hidden">
+      {/* Animated Background Elements */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute -top-40 -right-32 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute -bottom-40 -left-32 w-96 h-96 bg-pink-500/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl"></div>
+      </div>
+
       {/* Header */}
-      <div className="bg-white shadow-sm border-b">
-        <div className="max-w-4xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-4">
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={() => setLocation('/dashboard')}
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Volver al Dashboard
-            </Button>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Completar Membresía</h1>
-              <p className="text-sm text-gray-600">Selecciona tu plan y completa el pago</p>
-            </div>
-          </div>
+      <div className="relative z-10 p-6">
+        <div className="flex items-center gap-4 mb-4">
+          <Button 
+            variant="ghost" 
+            size="sm"
+            onClick={() => setLocation('/dashboard')}
+            className="text-white hover:bg-white/10 border border-white/20"
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Volver al Dashboard
+          </Button>
+        </div>
+        
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
+            Completar Membresía
+          </h1>
+          <p className="text-gray-300 text-sm font-medium">
+            Selecciona tu plan y completa el pago
+          </p>
         </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
+      <div className="relative z-10 max-w-md mx-auto px-6">
         {/* Selección de Plan */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-            Elige tu Plan de Membresía
-          </h2>
+          <div className="text-center space-y-2 mb-6">
+            <h3 className="text-lg font-semibold text-white">Selecciona tu Plan de Membresía</h3>
+            <p className="text-gray-300 text-sm">Acceso completo a entrenamientos, dietas y seguimiento personalizado</p>
+          </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {Object.entries(membershipPlans).map(([key, plan]) => {
-              const IconComponent = plan.icon;
-              const isSelected = selectedPlan === key;
-              
-              return (
-                <Card 
-                  key={key}
-                  className={`relative cursor-pointer transition-all duration-300 ${
-                    isSelected 
-                      ? 'ring-2 ring-blue-500 shadow-lg scale-105' 
-                      : 'hover:shadow-lg hover:scale-102'
-                  } ${plan.popular ? 'border-purple-500' : ''}`}
-                  onClick={() => handlePlanChange(key)}
-                >
-                  {plan.popular && (
-                    <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                      <Badge className="bg-purple-500 text-white px-3 py-1">
-                        <Star className="w-3 h-3 mr-1" />
-                        Más Popular
-                      </Badge>
-                    </div>
-                  )}
-                  
-                  <CardHeader className="text-center pb-4">
-                    <div className={`mx-auto w-12 h-12 rounded-full bg-gradient-to-r ${plan.color} flex items-center justify-center mb-4`}>
-                      <IconComponent className="w-6 h-6 text-white" />
-                    </div>
-                    <CardTitle className="text-lg">{plan.name}</CardTitle>
-                    <div className="text-3xl font-bold text-gray-900">
-                      ${plan.price}
-                      <span className="text-sm font-normal text-gray-600 ml-1">MXN</span>
-                    </div>
-                    <p className="text-sm text-gray-600">{plan.duration}</p>
-                  </CardHeader>
-                  
-                  <CardContent className="pt-0">
-                    <ul className="space-y-3">
-                      {plan.features.map((feature, index) => (
-                        <li key={index} className="flex items-start gap-2">
-                          <Check className="w-4 h-4 text-green-500 mt-0.5 flex-shrink-0" />
-                          <span className="text-sm text-gray-700">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-                </Card>
-              );
-            })}
+          <div className="space-y-3">
+            {/* Plan Mensual */}
+            <button
+              type="button"
+              className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
+                selectedPlan === 'mensual' 
+                  ? 'border-pink-500 bg-pink-500/10' 
+                  : 'border-white/20 bg-white/5 hover:border-white/30'
+              }`}
+              onClick={() => handlePlanChange('mensual')}
+            >
+              <div className="flex justify-between items-center">
+                <div>
+                  <h4 className="text-white font-semibold">Plan Mensual</h4>
+                  <p className="text-gray-300 text-sm">Acceso completo por 1 mes</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-400 text-sm line-through">$900 MXN</p>
+                  <p className="text-pink-400 text-lg font-bold">$799 MXN</p>
+                </div>
+              </div>
+            </button>
+
+            {/* Plan Trimestral */}
+            <button
+              type="button"
+              className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
+                selectedPlan === 'trimestral' 
+                  ? 'border-pink-500 bg-pink-500/10' 
+                  : 'border-white/20 bg-white/5 hover:border-white/30'
+              }`}
+              onClick={() => handlePlanChange('trimestral')}
+            >
+              <div className="absolute -top-2 right-4">
+                <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                  MÁS POPULAR
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <div>
+                  <h4 className="text-white font-semibold">Plan Trimestral</h4>
+                  <p className="text-gray-300 text-sm">Acceso completo por 3 meses</p>
+                  <p className="text-green-400 text-xs font-medium">Ahorra $600 MXN</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-400 text-sm line-through">$2,400 MXN</p>
+                  <p className="text-pink-400 text-lg font-bold">$1,800 MXN</p>
+                  <p className="text-gray-300 text-xs">$600/mes</p>
+                </div>
+              </div>
+            </button>
+
+            {/* Plan Semestral */}
+            <button
+              type="button"
+              className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
+                selectedPlan === 'semestral' 
+                  ? 'border-pink-500 bg-pink-500/10' 
+                  : 'border-white/20 bg-white/5 hover:border-white/30'
+              }`}
+              onClick={() => handlePlanChange('semestral')}
+            >
+              <div className="absolute -top-2 right-4">
+                <span className="bg-gradient-to-r from-green-500 to-green-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                  MEJOR VALOR
+                </span>
+              </div>
+              <div className="flex justify-between items-center">
+                <div>
+                  <h4 className="text-white font-semibold">Plan Semestral</h4>
+                  <p className="text-gray-300 text-sm">Acceso completo por 6 meses</p>
+                  <p className="text-green-400 text-xs font-medium">Ahorra $1,500 MXN</p>
+                </div>
+                <div className="text-right">
+                  <p className="text-gray-400 text-sm line-through">$3,900 MXN</p>
+                  <p className="text-pink-400 text-lg font-bold">$2,400 MXN</p>
+                  <p className="text-gray-300 text-xs">$400/mes</p>
+                </div>
+              </div>
+            </button>
+          </div>
+
+          <div className="bg-white/5 rounded-xl p-4 border border-white/10 mt-6">
+            <h4 className="text-white font-medium mb-2">Incluido en todos los planes:</h4>
+            <div className="space-y-1 text-gray-300 text-sm">
+              <p>✓ Rutinas de entrenamiento personalizadas</p>
+              <p>✓ Planes nutricionales completos</p>
+              <p>✓ Seguimiento de progreso detallado</p>
+            </div>
           </div>
         </div>
 
         {/* Resumen del Pago */}
-        <Card className="mb-8">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5" />
-              Resumen del Pago
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex justify-between items-center py-2 border-b">
-                <span className="font-medium">Plan seleccionado:</span>
-                <span className="text-lg font-bold">{currentPlan.name}</span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b">
-                <span className="font-medium">Duración:</span>
-                <span>{currentPlan.duration}</span>
-              </div>
-              <div className="flex justify-between items-center py-2 border-b">
-                <span className="font-medium">Total a pagar:</span>
-                <span className="text-2xl font-bold text-green-600">
-                  ${currentPlan.price} MXN
-                </span>
-              </div>
+        <div className="bg-white/5 rounded-xl p-4 border border-white/10 mb-6">
+          <h4 className="text-white font-medium mb-3 flex items-center gap-2">
+            <CreditCard className="w-4 h-4" />
+            Resumen del Pago
+          </h4>
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <span className="text-gray-300 text-sm">Plan seleccionado:</span>
+              <span className="text-white font-semibold">{currentPlan.name}</span>
             </div>
-          </CardContent>
-        </Card>
+            <div className="flex justify-between items-center">
+              <span className="text-gray-300 text-sm">Duración:</span>
+              <span className="text-white">{currentPlan.duration}</span>
+            </div>
+            <div className="flex justify-between items-center pt-2 border-t border-white/10">
+              <span className="text-gray-300 font-medium">Total a pagar:</span>
+              <span className="text-pink-400 text-xl font-bold">
+                ${membershipPlans[selectedPlan as keyof typeof membershipPlans].price === 299 ? '799' : 
+                  membershipPlans[selectedPlan as keyof typeof membershipPlans].price === 799 ? '1,800' : 
+                  '2,400'} MXN
+              </span>
+            </div>
+          </div>
+        </div>
 
         {/* Información de Seguridad */}
-        <Card className="mb-8 bg-blue-50 border-blue-200">
-          <CardContent className="pt-6">
-            <div className="flex items-start gap-3">
-              <Shield className="w-5 h-5 text-blue-600 mt-1" />
-              <div>
-                <h3 className="font-semibold text-blue-900 mb-2">Pago Seguro</h3>
-                <p className="text-sm text-blue-800">
-                  Tu pago está protegido por Clip, una plataforma segura de pagos.
-                  Tus datos financieros están encriptados y nunca son almacenados en nuestros servidores.
-                </p>
-              </div>
+        <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/20 mb-6">
+          <div className="flex items-start gap-3">
+            <Shield className="w-4 h-4 text-blue-400 mt-1" />
+            <div>
+              <h4 className="font-semibold text-blue-300 mb-1 text-sm">Pago Seguro</h4>
+              <p className="text-xs text-blue-200">
+                Tu pago está protegido por Clip, una plataforma segura de pagos.
+                Tus datos financieros están encriptados y seguros.
+              </p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Botón de Pago */}
-        <div className="text-center">
+        <div className="text-center space-y-4">
           <Button 
             size="lg"
-            className="w-full md:w-auto px-12 py-4 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold text-lg"
+            className="w-full py-4 bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold text-lg border-0 shadow-lg"
             onClick={handlePayment}
             disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
           >
@@ -329,12 +377,14 @@ export default function PaymentPage() {
             ) : (
               <>
                 <CreditCard className="w-5 h-5 mr-3" />
-                Pagar ${currentPlan.price} MXN
+                Pagar ${membershipPlans[selectedPlan as keyof typeof membershipPlans].price === 299 ? '799' : 
+                  membershipPlans[selectedPlan as keyof typeof membershipPlans].price === 799 ? '1,800' : 
+                  '2,400'} MXN
               </>
             )}
           </Button>
           
-          <p className="text-xs text-gray-600 mt-4 max-w-md mx-auto">
+          <p className="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
             Al hacer clic en "Pagar", serás redirigido a Clip para completar tu pago de forma segura.
             Tu membresía se activará inmediatamente después del pago exitoso.
           </p>
