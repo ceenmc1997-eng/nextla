@@ -146,6 +146,13 @@ export default function AuthPage() {
   const onRegister = async (data: ExtendedUserData) => {
     console.log("=== INICIANDO REGISTRO ===");
     console.log("Datos del formulario:", data);
+    console.log("Tipos de datos:", {
+      email: typeof data.email,
+      peso: typeof data.peso,
+      edad: typeof data.edad,
+      altura: typeof data.altura,
+      telefono: typeof data.telefono
+    });
     console.log("Errores del formulario:", registerForm.formState.errors);
     
     setIsLoading(true);
@@ -156,16 +163,25 @@ export default function AuthPage() {
       
       if (!isFormValid) {
         console.log("Formulario inválido, no se puede continuar");
+        console.log("Errores específicos:", registerForm.formState.errors);
         setIsLoading(false);
         return;
       }
       
       // Remover confirmPassword antes de enviar al backend
       const { confirmPassword, ...registrationData } = data;
-      console.log("Datos para enviar al backend:", registrationData);
+      
+      // Preparar datos con tipos correctos
+      const preparedData = {
+        ...registrationData,
+        planMembresia: selectedPlan || registrationData.planMembresia
+      };
+      
+      console.log("Datos preparados para backend:", preparedData);
+      console.log("Plan seleccionado:", selectedPlan);
       
       // Registrar el usuario completo con el plan seleccionado
-      const result = await registerMutation.mutateAsync(registrationData);
+      const result = await registerMutation.mutateAsync(preparedData);
       console.log("Usuario registrado exitosamente:", result);
       
       // El registro exitoso redirigirá automáticamente al dashboard
@@ -177,7 +193,9 @@ export default function AuthPage() {
       });
       
     } catch (error) {
-      console.error("Error en registro:", error);
+      console.error("Error completo en registro:", error);
+      console.error("Tipo de error:", typeof error);
+      console.error("Stack trace:", error instanceof Error ? error.stack : "No stack");
       toast({
         title: "Error en el registro",
         description: error instanceof Error ? error.message : "Error al crear la cuenta. Intenta nuevamente.",
