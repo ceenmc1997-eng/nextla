@@ -27,6 +27,7 @@ const membershipPlans = {
   mensual: {
     name: "Plan Mensual",
     price: 299,
+    displayPrice: "799",
     duration: "1 mes",
     icon: Crown,
     color: "from-blue-500 to-blue-600",
@@ -41,6 +42,7 @@ const membershipPlans = {
   trimestral: {
     name: "Plan Trimestral",
     price: 799,
+    displayPrice: "1,800",
     duration: "3 meses",
     icon: Diamond,
     color: "from-purple-500 to-purple-600",
@@ -57,6 +59,7 @@ const membershipPlans = {
   semestral: {
     name: "Plan Semestral",
     price: 1399,
+    displayPrice: "2,400",
     duration: "6 meses",
     icon: Gem,
     color: "from-orange-500 to-orange-600",
@@ -149,12 +152,20 @@ export default function PaymentPage() {
 
   const handlePlanChange = async (newPlan: string) => {
     if (newPlan !== selectedPlan) {
+      // Actualizar inmediatamente la selección local para feedback visual instantáneo
       setSelectedPlan(newPlan);
+      
+      // Nombres de planes más amigables
+      const planNames = {
+        'mensual': 'Plan Mensual ($799 MXN)',
+        'trimestral': 'Plan Trimestral ($1,800 MXN)', 
+        'semestral': 'Plan Semestral ($2,400 MXN)'
+      };
       
       // Mostrar feedback inmediato
       toast({
-        title: "Plan seleccionado",
-        description: `Has seleccionado el plan ${newPlan}`,
+        title: "Plan actualizado",
+        description: `Ahora pagarás por: ${planNames[newPlan as keyof typeof planNames]}`,
         variant: "default"
       });
       
@@ -162,9 +173,19 @@ export default function PaymentPage() {
       if (user?.planMembresia !== newPlan) {
         try {
           await changePlanMutation.mutateAsync(newPlan);
+          toast({
+            title: "Cambio guardado",
+            description: "Tu preferencia de plan ha sido guardada",
+            variant: "default"
+          });
         } catch (error) {
-          // Si falla, revertir la selección
+          // Si falla, revertir la selección y mostrar error
           setSelectedPlan(user?.planMembresia || 'mensual');
+          toast({
+            title: "Error al cambiar plan",
+            description: "No se pudo actualizar el plan. Intenta nuevamente.",
+            variant: "destructive"
+          });
         }
       }
     }
@@ -380,9 +401,7 @@ export default function PaymentPage() {
             ) : (
               <>
                 <CreditCard className="w-5 h-5 mr-3" />
-                Pagar ${membershipPlans[selectedPlan as keyof typeof membershipPlans].price === 299 ? '799' : 
-                  membershipPlans[selectedPlan as keyof typeof membershipPlans].price === 799 ? '1,800' : 
-                  '2,400'} MXN
+                Pagar ${membershipPlans[selectedPlan as keyof typeof membershipPlans]?.displayPrice || '799'} MXN
               </>
             )}
           </Button>
