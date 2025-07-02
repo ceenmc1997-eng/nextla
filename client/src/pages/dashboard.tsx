@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
@@ -315,7 +316,7 @@ export default function Dashboard() {
               <Button 
                 size="sm" 
                 className="bg-white text-orange-600 hover:bg-white/90 font-semibold"
-                onClick={() => window.location.href = `/pagar-membresia?plan=${user.planMembresia}`}
+                onClick={() => setLocation(`/pagar-membresia?plan=${user.planMembresia}`)}
               >
                 Pagar Ahora
               </Button>

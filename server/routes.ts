@@ -1051,6 +1051,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para cambiar plan de membresía
+  app.patch("/api/users/:userId/membership", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const { planMembresia } = req.body;
+
+      // Verificar que el usuario solo pueda cambiar su propia membresía
+      if (req.user!.id !== userId) {
+        return res.status(403).json({ message: "No autorizado para cambiar esta membresía" });
+      }
+
+      // Validar plan de membresía
+      const validPlans = ["mensual", "trimestral", "semestral"];
+      if (!validPlans.includes(planMembresia)) {
+        return res.status(400).json({ message: "Plan de membresía inválido" });
+      }
+
+      console.log(`Cambiando plan de membresía para usuario ${userId} a: ${planMembresia}`);
+
+      const updatedUser = await storage.updateUser(userId, { 
+        planMembresia,
+        estadoPago: "pendiente" // Resetear estado de pago al cambiar plan
+      });
+
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error al cambiar plan de membresía:", error);
+      res.status(500).json({ message: "Error al cambiar el plan de membresía" });
+    }
+  });
+
   // Ruta para obtener usuarios (solo entrenadores)
   app.get("/api/usuarios", requireTrainer, async (req, res) => {
     try {
