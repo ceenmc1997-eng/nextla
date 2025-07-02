@@ -347,4 +347,134 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
       res.status(500).json({ message: "Error interno del servidor" });
     }
   });
+
+  // Nueva ruta para crear pagos con enlaces específicos
+  app.post("/api/payments/create-with-link", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const paymentData = z.object({
+        planMembresia: z.enum(["mensual", "trimestral", "semestral"]),
+        monto: z.number(),
+        paymentId: z.string(),
+        paymentUrl: z.string()
+      }).parse(req.body);
+
+      const userId = req.user!.id;
+
+      console.log('Creando pago con enlace específico:', {
+        userId,
+        plan: paymentData.planMembresia,
+        monto: paymentData.monto,
+        paymentId: paymentData.paymentId,
+        paymentUrl: paymentData.paymentUrl
+      });
+
+      // Crear registro de pago con identificador específico
+      const pago = await storage.createPago({
+        usuarioId: userId,
+        monto: paymentData.monto,
+        estado: "pending",
+        metodoPago: "clip",
+        planMembresia: paymentData.planMembresia,
+        metadata: JSON.stringify({
+          paymentId: paymentData.paymentId,
+          paymentUrl: paymentData.paymentUrl,
+          createdAt: new Date().toISOString()
+        })
+      });
+
+      console.log('Pago creado con ID:', pago.id);
+
+      // En desarrollo, simular pago exitoso
+      const isDevelopment = process.env.NODE_ENV !== 'production';
+      
+      if (isDevelopment) {
+        console.log('🧪 Modo desarrollo: Simulando pago exitoso');
+        
+        // Calcular fechas de membresía
+        const { startDate, endDate } = calculateMembershipDates(paymentData.planMembresia);
+        
+        // Actualizar pago como completado
+        await storage.updatePago(pago.id, {
+          estado: "completed",
+          transactionId: `sim_${paymentData.paymentId}_${Date.now()}`,
+          fechaProcesado: new Date()
+        });
+        
+        // Activar membresía
+        const updatedUser = await storage.updateUserMembership(
+          userId,
+          paymentData.planMembresia,
+          "pagado",
+          startDate,
+          endDate
+        );
+
+        return res.json({
+          success: true,
+          simulatedSuccess: true,
+          paymentId: pago.id,
+          transactionId: `sim_${paymentData.paymentId}_${Date.now()}`,
+          user: updatedUser,
+          membership: getMembershipStatus(updatedUser),
+          message: `Pago simulado exitoso - Membresía ${paymentData.planMembresia} activada`
+        });
+      }
+
+      // En producción, devolver URL de pago
+      res.json({
+        success: true,
+        paymentId: pago.id,
+        paymentUrl: paymentData.paymentUrl,
+        specificPaymentId: paymentData.paymentId,
+        message: "Redirigiendo al enlace de pago específico"
+      });
+
+    } catch (error: any) {
+      console.error("Error creando pago con enlace específico:", error);
+      res.status(500).json({ 
+        message: error.message || "Error al procesar pago",
+        details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  });
+
+  // Ruta para verificar estado de pago por ID específico
+  app.get("/api/payments/verify/:paymentId", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const { paymentId } = req.params;
+      const userId = req.user!.id;
+
+      console.log(`Verificando pago ${paymentId} para usuario ${userId}`);
+
+      // En un entorno real, aquí harías una llamada a la API de Clip
+      // para verificar el estado del pago usando el paymentId
+      
+      const isDevelopment = process.env.NODE_ENV !== 'production';
+      
+      if (isDevelopment) {
+        // Simulación: devolver estado "completed" después de unos segundos
+        return res.json({
+          paymentId,
+          status: "completed",
+          verified: true,
+          message: "Pago verificado exitosamente (simulado)"
+        });
+      }
+
+      // En producción, implementar verificación real con API de Clip
+      res.json({
+        paymentId,
+        status: "pending",
+        verified: false,
+        message: "Verificación de pago en proceso"
+      });
+
+    } catch (error: any) {
+      console.error("Error verificando pago:", error);
+      res.status(500).json({ 
+        message: "Error al verificar pago",
+        details: process.env.NODE_ENV === 'development' ? error.stack : undefined
+      });
+    }
+  });
 }

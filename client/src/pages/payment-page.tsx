@@ -27,10 +27,12 @@ const membershipPlans = {
   mensual: {
     name: "Plan Mensual",
     price: 299,
-    displayPrice: "799",
+    displayPrice: "299",
     duration: "1 mes",
     icon: Crown,
     color: "from-blue-500 to-blue-600",
+    paymentId: "PLAN_MENSUAL_299",
+    paymentUrl: "https://clip.mx/payment/plan-mensual-299",
     features: [
       "Acceso completo por 30 días",
       "Planes de entrenamiento personalizados",
@@ -42,11 +44,13 @@ const membershipPlans = {
   trimestral: {
     name: "Plan Trimestral",
     price: 799,
-    displayPrice: "1,800",
+    displayPrice: "799",
     duration: "3 meses",
     icon: Diamond,
     color: "from-purple-500 to-purple-600",
     popular: true,
+    paymentId: "PLAN_TRIMESTRAL_799",
+    paymentUrl: "https://clip.mx/payment/plan-trimestral-799",
     features: [
       "Acceso completo por 90 días",
       "Todo del plan mensual",
@@ -59,10 +63,12 @@ const membershipPlans = {
   semestral: {
     name: "Plan Semestral",
     price: 1399,
-    displayPrice: "2,400",
+    displayPrice: "1,399",
     duration: "6 meses",
     icon: Gem,
     color: "from-orange-500 to-orange-600",
+    paymentId: "PLAN_SEMESTRAL_1399",
+    paymentUrl: "https://clip.mx/payment/plan-semestral-1399",
     features: [
       "Acceso completo por 180 días",
       "Todo del plan trimestral",
@@ -135,9 +141,14 @@ export default function PaymentPage() {
   const processPaymentMutation = useMutation({
     mutationFn: async () => {
       const plan = membershipPlans[selectedPlan as keyof typeof membershipPlans];
-      console.log('Iniciando pago:', { plan: selectedPlan, monto: plan.price });
+      console.log('Iniciando pago con enlace específico:', { 
+        plan: selectedPlan, 
+        monto: plan.price,
+        paymentId: plan.paymentId,
+        paymentUrl: plan.paymentUrl
+      });
       
-      const response = await fetch('/api/payments/create', {
+      const response = await fetch('/api/payments/create-with-link', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -145,7 +156,9 @@ export default function PaymentPage() {
         credentials: 'include',
         body: JSON.stringify({
           planMembresia: selectedPlan,
-          monto: plan.price
+          monto: plan.price,
+          paymentId: plan.paymentId,
+          paymentUrl: plan.paymentUrl
         })
       });
       
@@ -280,10 +293,10 @@ export default function PaymentPage() {
                   <p className="text-gray-300 text-sm">Acceso completo por 1 mes</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-gray-400 text-sm line-through">$900 MXN</p>
+                  <p className="text-gray-400 text-sm line-through">$400 MXN</p>
                   <p className={`text-lg font-bold transition-all duration-300 ${
                     selectedPlan === 'mensual' ? 'text-pink-300 scale-110' : 'text-pink-400'
-                  }`}>$799 MXN</p>
+                  }`}>$299 MXN</p>
                 </div>
               </div>
             </button>
@@ -310,11 +323,11 @@ export default function PaymentPage() {
                   <p className="text-green-400 text-xs font-medium">Ahorra $600 MXN</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-gray-400 text-sm line-through">$2,400 MXN</p>
+                  <p className="text-gray-400 text-sm line-through">$1,200 MXN</p>
                   <p className={`text-lg font-bold transition-all duration-300 ${
                     selectedPlan === 'trimestral' ? 'text-pink-300 scale-110' : 'text-pink-400'
-                  }`}>$1,800 MXN</p>
-                  <p className="text-gray-300 text-xs">$600/mes</p>
+                  }`}>$799 MXN</p>
+                  <p className="text-gray-300 text-xs">$266/mes</p>
                 </div>
               </div>
             </button>
@@ -341,11 +354,11 @@ export default function PaymentPage() {
                   <p className="text-green-400 text-xs font-medium">Ahorra $1,500 MXN</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-gray-400 text-sm line-through">$3,900 MXN</p>
+                  <p className="text-gray-400 text-sm line-through">$1,800 MXN</p>
                   <p className={`text-lg font-bold transition-all duration-300 ${
                     selectedPlan === 'semestral' ? 'text-pink-300 scale-110' : 'text-pink-400'
-                  }`}>$2,400 MXN</p>
-                  <p className="text-gray-300 text-xs">$400/mes</p>
+                  }`}>$1,399 MXN</p>
+                  <p className="text-gray-300 text-xs">$233/mes</p>
                 </div>
               </div>
             </button>
