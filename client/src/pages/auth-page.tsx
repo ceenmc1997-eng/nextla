@@ -114,6 +114,7 @@ export default function AuthPage() {
     defaultValues: {
       email: "",
       password: "",
+      confirmPassword: "",
       nombre: "",
       telefono: "",
       rol: "usuario",
@@ -145,8 +146,11 @@ export default function AuthPage() {
   const onRegister = async (data: ExtendedUserData) => {
     setIsLoading(true);
     try {
+      // Remover confirmPassword antes de enviar al backend
+      const { confirmPassword, ...registrationData } = data;
+      
       // Registrar el usuario completo con el plan seleccionado
-      const result = await registerMutation.mutateAsync(data);
+      const result = await registerMutation.mutateAsync(registrationData);
       console.log("Usuario registrado exitosamente:", result);
       
       // El registro exitoso redirigirá automáticamente al dashboard
@@ -176,7 +180,7 @@ export default function AuthPage() {
     const getFieldsForStep = (step: number) => {
       switch (step) {
         case 1:
-          return ['nombre', 'email', 'password'];
+          return ['nombre', 'email', 'telefono', 'password', 'confirmPassword'];
         case 2:
           return ['edad', 'peso', 'altura'];
         case 3:
@@ -425,7 +429,7 @@ export default function AuthPage() {
                                 <div className="relative">
                                   <Phone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                                   <Input
-                                    placeholder="Teléfono (opcional)"
+                                    placeholder="Teléfono"
                                     className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                                     {...field}
                                     value={field.value || ""}
@@ -457,6 +461,34 @@ export default function AuthPage() {
                                     className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                                   >
                                     {showRegisterPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                  </button>
+                                </div>
+                              </FormControl>
+                              <FormMessage className="text-red-400" />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={registerForm.control}
+                          name="confirmPassword"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormControl>
+                                <div className="relative">
+                                  <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                                  <Input
+                                    type={showConfirmPassword ? "text" : "password"}
+                                    placeholder="Confirmar contraseña"
+                                    className="pl-12 pr-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                                    {...field}
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                    className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
+                                  >
+                                    {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
                                   </button>
                                 </div>
                               </FormControl>
