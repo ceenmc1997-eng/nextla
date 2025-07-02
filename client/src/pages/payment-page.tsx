@@ -392,7 +392,14 @@ export default function PaymentPage() {
             variant="outline"
             size="lg"
             className="w-full py-4 border-white/30 text-white hover:bg-white/10 hover:text-white hover:border-white/50 font-semibold text-lg bg-transparent"
-            onClick={() => setLocation('/dashboard')}
+            onClick={() => {
+              // Redirigir según el rol del usuario
+              if (user?.rol === 'entrenador') {
+                setLocation('/trainer/dashboard');
+              } else {
+                setLocation('/user/dashboard');
+              }
+            }}
             disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
           >
             Cancelar
