@@ -119,11 +119,12 @@ export default function PaymentPage() {
 
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      const planName = membershipPlans[variables as keyof typeof membershipPlans]?.name;
       toast({
-        title: "Plan actualizado",
-        description: "Tu plan ha sido guardado correctamente.",
+        title: "Plan seleccionado",
+        description: `${planName} ha sido guardado correctamente.`,
       });
     },
     onError: (error: Error) => {
@@ -182,12 +183,14 @@ export default function PaymentPage() {
   }
 
   const handlePlanChange = async (planType: string) => {
-    if (user.planMembresia === planType) return;
+    // Permitir seleccionar el mismo plan para confirmación
+    console.log(`Cambiando plan de ${user?.planMembresia} a ${planType}`);
     
     try {
       await changePlanMutation.mutateAsync(planType);
     } catch (error) {
       // Error ya manejado en onError
+      console.error('Error al cambiar plan:', error);
     }
   };
 
@@ -235,7 +238,7 @@ export default function PaymentPage() {
                 disabled={changePlanMutation.isPending}
                 className={`relative p-5 rounded-2xl border-2 transition-all cursor-pointer w-full text-left ${
                   user?.planMembresia === key
-                    ? 'border-pink-500 bg-pink-500/10 shadow-lg shadow-pink-500/20'
+                    ? 'border-pink-500 bg-pink-500/10 shadow-lg shadow-pink-500/20 ring-2 ring-pink-500/30'
                     : 'border-white/20 bg-white/5 hover:border-pink-300 hover:bg-pink-500/5'
                 } ${changePlanMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
@@ -244,6 +247,17 @@ export default function PaymentPage() {
                     <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg">
                       MÁS POPULAR
                     </span>
+                  </div>
+                )}
+                
+                {/* Indicador de selección */}
+                {user?.planMembresia === key && (
+                  <div className="absolute top-4 left-4">
+                    <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center">
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                      </svg>
+                    </div>
                   </div>
                 )}
                 
