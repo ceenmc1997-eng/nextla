@@ -431,20 +431,20 @@ export default function Dashboard() {
               {/* Plan pendiente de pago */}
               {user.estadoPago === 'pendiente' && (
                 <div className="mb-6">
-                  <Card className="bg-gradient-to-r from-orange-500/20 via-amber-600/10 to-yellow-600/20 backdrop-blur-sm border border-orange-400/30 rounded-2xl shadow-xl">
+                  <Card className="bg-gradient-to-r from-purple-500/20 via-blue-600/10 to-purple-600/20 backdrop-blur-sm border border-purple-400/30 rounded-2xl shadow-xl">
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-amber-600 rounded-xl flex items-center justify-center shadow-lg border border-orange-300/50">
+                          <div className="w-12 h-12 bg-gradient-to-br from-purple-400 to-blue-600 rounded-xl flex items-center justify-center shadow-lg border border-purple-300/50">
                             <Clock className="w-6 h-6 text-white animate-pulse" />
                           </div>
                           <div>
-                            <p className="text-orange-200 text-sm font-medium">Pago Pendiente</p>
+                            <p className="text-purple-200 text-sm font-medium">Pago Pendiente</p>
                             <p className="text-lg font-bold text-white drop-shadow">
                               Plan {user.planMembresia === 'mensual' ? 'Mensual' : 
                                    user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
                             </p>
-                            <p className="text-orange-300 text-xs">
+                            <p className="text-purple-300 text-xs">
                               Completa tu pago para activar tu membresía
                             </p>
                           </div>
@@ -453,7 +453,7 @@ export default function Dashboard() {
                           <Button 
                             size="sm" 
                             onClick={() => setLocation('/payment')}
-                            className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
+                            className="bg-gradient-to-r from-purple-500 to-blue-600 hover:from-purple-600 hover:to-blue-700 text-white"
                           >
                             Pagar Ahora
                           </Button>
