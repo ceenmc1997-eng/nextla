@@ -136,19 +136,50 @@ export default function PaymentPage() {
   const processPaymentMutation = useMutation({
     mutationFn: async () => {
       const plan = membershipPlans[selectedPlan as keyof typeof membershipPlans];
-      return await apiRequest('/api/payments/create', {
+      console.log('Iniciando pago:', { plan: selectedPlan, monto: plan.price });
+      
+      const response = await fetch('/api/payments/create', {
         method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        credentials: 'include',
         body: JSON.stringify({
           planMembresia: selectedPlan,
           monto: plan.price
         })
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Error en el pago');
+      }
+      
+      return await response.json();
     },
     onSuccess: (data: any) => {
-      if (data?.paymentUrl) {
-        // Redirigir a Clip para completar el pago
+      console.log('Respuesta del pago:', data);
+      
+      if (data?.success) {
+        // Actualizar datos del usuario en cache
+        queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+        
+        toast({
+          title: "¡Pago exitoso!",
+          description: `Tu membresía ${selectedPlan} ha sido activada`,
+          variant: "default"
+        });
+        
+        // Redirigir al dashboard después de un momento
+        setTimeout(() => {
+          setLocation("/dashboard");
+        }, 2000);
+      } else if (data?.paymentUrl) {
+        // Si hay URL de Clip, redirigir
         window.location.href = data.paymentUrl;
       }
+      
+      setIsProcessing(false);
     },
     onError: (error) => {
       console.error('Error al procesar pago:', error);
