@@ -444,10 +444,16 @@ export default function AuthPage() {
                                 <div className="relative">
                                   <Phone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
                                   <Input
-                                    placeholder="Teléfono"
+                                    type="tel"
+                                    placeholder="Teléfono (10 dígitos)"
+                                    maxLength={10}
                                     className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                                     {...field}
                                     value={field.value || ""}
+                                    onChange={(e) => {
+                                      const value = e.target.value.replace(/\D/g, ''); // Solo números
+                                      field.onChange(value);
+                                    }}
                                   />
                                 </div>
                               </FormControl>
@@ -531,7 +537,12 @@ export default function AuthPage() {
                                   placeholder="25"
                                   className="h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                                   {...field}
-                                  onChange={(e) => field.onChange(parseInt(e.target.value) || 25)}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 16 && parseInt(value) <= 100)) {
+                                      field.onChange(value === '' ? undefined : parseInt(value));
+                                    }
+                                  }}
                                 />
                               </FormControl>
                               <FormMessage className="text-red-400" />
@@ -547,9 +558,20 @@ export default function AuthPage() {
                               <FormLabel className="text-white text-sm font-medium">Peso (kg)</FormLabel>
                               <FormControl>
                                 <Input
+                                  type="number"
+                                  min="30"
+                                  max="200"
+                                  step="0.1"
                                   placeholder="70"
                                   className="h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
                                   {...field}
+                                  onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Solo permitir números y un punto decimal
+                                    if (value === '' || /^\d*\.?\d*$/.test(value)) {
+                                      field.onChange(value);
+                                    }
+                                  }}
                                 />
                               </FormControl>
                               <FormMessage className="text-red-400" />
