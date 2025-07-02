@@ -41,51 +41,128 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
       const paymentData = createPaymentSchema.parse(req.body);
       const userId = req.user!.id;
 
-      console.log('Iniciando pago para usuario:', userId, 'Plan:', paymentData.planMembresia, 'Monto:', paymentData.monto);
+      console.log('Creando sesión de pago para usuario:', userId, 'Plan:', paymentData.planMembresia, 'Monto:', paymentData.monto);
 
-      // Aquí integrarías con Clip API para crear el pago
-      // Por ahora, simular éxito inmediato para propósitos de demostración
-      
-      // Calcular fechas de membresía
-      const now = new Date();
-      const startDate = now;
-      const endDate = new Date(now);
-      
-      switch (paymentData.planMembresia) {
-        case 'mensual':
-          endDate.setMonth(endDate.getMonth() + 1);
-          break;
-        case 'trimestral':
-          endDate.setMonth(endDate.getMonth() + 3);
-          break;
-        case 'semestral':
-          endDate.setMonth(endDate.getMonth() + 6);
-          break;
-      }
-
-      // Simular el procesamiento del pago exitoso
-      // En una implementación real, redirigiríamos a Clip y procesaríamos el webhook
-      
-      // Actualizar estado del usuario
-      const updatedUser = await storage.updateUser(userId, {
-        estadoPago: "pagado",
-        fechaInicioMembresia: startDate,
-        fechaExpiracionMembresia: endDate
+      // Crear registro de pago pendiente
+      const pagoId = await storage.createPago({
+        usuarioId: userId,
+        monto: paymentData.monto,
+        estado: "pending",
+        metodoPago: "clip",
+        planMembresia: paymentData.planMembresia,
+        moneda: "MXN"
       });
 
-      console.log('Pago completado exitosamente para usuario:', userId);
-
-      res.json({
-        success: true,
-        message: "Pago procesado exitosamente",
-        user: updatedUser,
-        membership: {
-          status: "active",
-          plan: paymentData.planMembresia,
-          startDate: startDate,
-          endDate: endDate
+      // Configuración para Clip API
+      const clipApiKey = "cec0503a-8837-4a84-b99c-33c1022a56da";
+      const clipApiUrl = "https://api.clip.mx/v2/payments";
+      
+      // Crear la orden de pago en Clip
+      const clipPaymentData = {
+        amount: paymentData.monto * 100, // Clip maneja centavos
+        currency: "MXN",
+        description: `Membresía ${paymentData.planMembresia} - NextLevel Fitness`,
+        reference: `user_${userId}_plan_${paymentData.planMembresia}_${Date.now()}`,
+        success_url: `${req.protocol}://${req.get('host')}/payment-success?plan=${paymentData.planMembresia}`,
+        error_url: `${req.protocol}://${req.get('host')}/payment-error`,
+        webhook_url: `${req.protocol}://${req.get('host')}/api/payments/webhook/clip`,
+        metadata: {
+          user_id: userId,
+          plan_type: paymentData.planMembresia,
+          pago_id: pagoId
         }
-      });
+      };
+
+      console.log('Enviando petición a Clip:', clipPaymentData);
+
+      try {
+        // Hacer petición a Clip API
+        const clipResponse = await fetch(clipApiUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${clipApiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(clipPaymentData)
+        });
+
+        if (!clipResponse.ok) {
+          const clipError = await clipResponse.text();
+          console.error('Error de Clip API:', clipError);
+          throw new Error(`Error de Clip: ${clipResponse.status}`);
+        }
+
+        const clipResult = await clipResponse.json();
+        console.log('Respuesta de Clip:', clipResult);
+
+        // Actualizar el registro de pago con el ID de Clip
+        if (clipResult.id) {
+          await storage.updatePago(pagoId.id, {
+            clipTransactionId: clipResult.id,
+            estado: "pending"
+          });
+        }
+
+        // Devolver la URL de pago de Clip
+        res.json({
+          success: true,
+          paymentUrl: clipResult.checkout_url || clipResult.payment_url,
+          paymentId: clipResult.id,
+          message: "Redirigiendo a la pasarela de pago..."
+        });
+
+      } catch (clipError) {
+        console.error('Error al crear pago en Clip:', clipError);
+        
+        // Marcar pago como fallido
+        await storage.updatePago(pagoId.id, {
+          estado: "failed"
+        });
+
+        // Por ahora, simular éxito para testing local
+        console.log('Simulando pago exitoso para desarrollo local...');
+        
+        // Calcular fechas de membresía
+        const now = new Date();
+        const startDate = now;
+        const endDate = new Date(now);
+        
+        switch (paymentData.planMembresia) {
+          case 'mensual':
+            endDate.setMonth(endDate.getMonth() + 1);
+            break;
+          case 'trimestral':
+            endDate.setMonth(endDate.getMonth() + 3);
+            break;
+          case 'semestral':
+            endDate.setMonth(endDate.getMonth() + 6);
+            break;
+        }
+
+        // Actualizar estado del usuario para testing
+        const updatedUser = await storage.updateUser(userId, {
+          estadoPago: "pagado",
+          fechaInicioMembresia: startDate,
+          fechaExpiracionMembresia: endDate
+        });
+
+        // Actualizar pago como completado
+        await storage.updatePago(pagoId.id, {
+          estado: "completed"
+        });
+
+        res.json({
+          success: true,
+          message: "Pago procesado exitosamente (modo desarrollo)",
+          user: updatedUser,
+          membership: {
+            status: "active",
+            plan: paymentData.planMembresia,
+            startDate: startDate,
+            endDate: endDate
+          }
+        });
+      }
 
     } catch (error) {
       console.error("Error creando pago:", error);

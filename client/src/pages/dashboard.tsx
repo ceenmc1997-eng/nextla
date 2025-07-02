@@ -394,6 +394,76 @@ export default function Dashboard() {
                 </div>
               </div>
 
+              {/* Estado de Membresía */}
+              {user.estadoPago === 'pagado' && (
+                <div className="mb-6">
+                  <Card className="bg-gradient-to-r from-emerald-500/20 via-green-600/10 to-teal-600/20 backdrop-blur-sm border border-emerald-400/30 rounded-2xl shadow-xl hover:scale-102 transition-all duration-300">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-green-600 rounded-xl flex items-center justify-center shadow-lg border border-emerald-300/50">
+                            <CheckCircle2 className="w-6 h-6 text-white" />
+                          </div>
+                          <div>
+                            <p className="text-emerald-200 text-sm font-medium">Membresía Activa</p>
+                            <p className="text-lg font-bold text-white drop-shadow">
+                              Plan {user.planMembresia === 'mensual' ? 'Mensual' : 
+                                   user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
+                            </p>
+                            {user.fechaExpiracionMembresia && (
+                              <p className="text-emerald-300 text-xs">
+                                Válida hasta {new Date(user.fechaExpiracionMembresia).toLocaleDateString('es-MX')}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <Badge variant="outline" className="border-emerald-400 text-emerald-300 bg-emerald-500/20">
+                            Activa
+                          </Badge>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              {/* Plan pendiente de pago */}
+              {user.estadoPago === 'pendiente' && (
+                <div className="mb-6">
+                  <Card className="bg-gradient-to-r from-orange-500/20 via-amber-600/10 to-yellow-600/20 backdrop-blur-sm border border-orange-400/30 rounded-2xl shadow-xl">
+                    <CardContent className="p-4">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 bg-gradient-to-br from-orange-400 to-amber-600 rounded-xl flex items-center justify-center shadow-lg border border-orange-300/50">
+                            <Clock className="w-6 h-6 text-white animate-pulse" />
+                          </div>
+                          <div>
+                            <p className="text-orange-200 text-sm font-medium">Pago Pendiente</p>
+                            <p className="text-lg font-bold text-white drop-shadow">
+                              Plan {user.planMembresia === 'mensual' ? 'Mensual' : 
+                                   user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
+                            </p>
+                            <p className="text-orange-300 text-xs">
+                              Completa tu pago para activar tu membresía
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <Button 
+                            size="sm" 
+                            onClick={() => setLocation('/payment')}
+                            className="bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700 text-white"
+                          >
+                            Pagar Ahora
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
               {/* KPIs VIP con efectos premium */}
               <div className="grid grid-cols-2 gap-4 mb-6">
                 <div className="bg-gradient-to-br from-blue-500/20 via-blue-600/10 to-indigo-600/20 backdrop-blur-sm border border-blue-400/30 rounded-2xl p-4 hover:scale-105 transition-all duration-300 shadow-xl" style={{

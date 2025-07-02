@@ -25,6 +25,8 @@ import CoachPage from "@/pages/coach";
 import UserAssignments from "./pages/user-assignments";
 import PaymentPage from "@/pages/payment-page";
 import PaymentTest from "@/pages/payment-test";
+import PaymentSuccess from "@/pages/payment-success";
+import PaymentError from "@/pages/payment-error";
 
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
@@ -66,6 +68,10 @@ function Router() {
       <ProtectedRoute path="/client/nutrition" component={Nutrition} />
       <ProtectedRoute path="/client/coach" component={CoachPage} />
       <ProtectedRoute path="/client/assignments" component={UserAssignments} />
+
+      <ProtectedRoute path="/payment" component={PaymentPage} />
+      <ProtectedRoute path="/payment-success" component={PaymentSuccess} />
+      <ProtectedRoute path="/payment-error" component={PaymentError} />
 
       <Route component={NotFound} />
     </Switch>

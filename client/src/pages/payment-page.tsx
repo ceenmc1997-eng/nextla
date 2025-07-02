@@ -115,15 +115,14 @@ export default function PaymentPage() {
       });
     },
     onSuccess: () => {
+      // Invalidación optimizada para actualizar UI instantáneamente
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-      toast({
-        title: "Plan actualizado",
-        description: "Tu plan de membresía ha sido actualizado exitosamente",
-        variant: "default"
-      });
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/me'] });
     },
     onError: (error) => {
       console.error('Error al cambiar plan:', error);
+      // Revertir selección si falla
+      setSelectedPlan(user?.planMembresia || 'mensual');
       toast({
         title: "Error",
         description: "No se pudo actualizar el plan. Intenta nuevamente.",
@@ -170,10 +169,10 @@ export default function PaymentPage() {
           variant: "default"
         });
         
-        // Redirigir al dashboard después de un momento
+        // Redirigir al dashboard inmediatamente tras pago exitoso
         setTimeout(() => {
           setLocation("/dashboard");
-        }, 2000);
+        }, 500);
       } else if (data?.paymentUrl) {
         // Si hay URL de Clip, redirigir
         window.location.href = data.paymentUrl;
@@ -192,44 +191,13 @@ export default function PaymentPage() {
     }
   });
 
-  const handlePlanChange = async (newPlan: string) => {
+  const handlePlanChange = (newPlan: string) => {
     if (newPlan !== selectedPlan) {
-      console.log(`Cambiando plan de ${selectedPlan} a ${newPlan}`);
-      
-      // Actualizar inmediatamente la selección local para feedback visual instantáneo
+      // Actualización INSTANTÁNEA de la UI
       setSelectedPlan(newPlan);
       
-      // Nombres de planes más amigables
-      const planNames = {
-        'mensual': 'Plan Mensual ($799 MXN)',
-        'trimestral': 'Plan Trimestral ($1,800 MXN)', 
-        'semestral': 'Plan Semestral ($2,400 MXN)'
-      };
-      
-      // Siempre actualizar en la base de datos para guardar la preferencia del usuario
-      try {
-        console.log('Guardando cambio de plan en base de datos...');
-        await changePlanMutation.mutateAsync(newPlan);
-        console.log('Plan guardado exitosamente en base de datos');
-        
-        // Actualizar datos del usuario en cache
-        queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-        
-        toast({
-          title: "Plan seleccionado",
-          description: `${planNames[newPlan as keyof typeof planNames]} - Guardado automáticamente`,
-          variant: "default"
-        });
-      } catch (error) {
-        console.error('Error al guardar plan:', error);
-        // Si falla, revertir la selección y mostrar error
-        setSelectedPlan(user?.planMembresia || 'mensual');
-        toast({
-          title: "Error al guardar plan",
-          description: "No se pudo actualizar el plan. Intenta nuevamente.",
-          variant: "destructive"
-        });
-      }
+      // Guardar en background sin bloquear la UI
+      changePlanMutation.mutate(newPlan);
     }
   };
 
@@ -313,7 +281,9 @@ export default function PaymentPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-gray-400 text-sm line-through">$900 MXN</p>
-                  <p className="text-pink-400 text-lg font-bold">$799 MXN</p>
+                  <p className={`text-lg font-bold transition-all duration-300 ${
+                    selectedPlan === 'mensual' ? 'text-pink-300 scale-110' : 'text-pink-400'
+                  }`}>$799 MXN</p>
                 </div>
               </div>
             </button>
@@ -341,7 +311,9 @@ export default function PaymentPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-gray-400 text-sm line-through">$2,400 MXN</p>
-                  <p className="text-pink-400 text-lg font-bold">$1,800 MXN</p>
+                  <p className={`text-lg font-bold transition-all duration-300 ${
+                    selectedPlan === 'trimestral' ? 'text-pink-300 scale-110' : 'text-pink-400'
+                  }`}>$1,800 MXN</p>
                   <p className="text-gray-300 text-xs">$600/mes</p>
                 </div>
               </div>
@@ -370,7 +342,9 @@ export default function PaymentPage() {
                 </div>
                 <div className="text-right">
                   <p className="text-gray-400 text-sm line-through">$3,900 MXN</p>
-                  <p className="text-pink-400 text-lg font-bold">$2,400 MXN</p>
+                  <p className={`text-lg font-bold transition-all duration-300 ${
+                    selectedPlan === 'semestral' ? 'text-pink-300 scale-110' : 'text-pink-400'
+                  }`}>$2,400 MXN</p>
                   <p className="text-gray-300 text-xs">$400/mes</p>
                 </div>
               </div>
@@ -405,9 +379,7 @@ export default function PaymentPage() {
             <div className="flex justify-between items-center pt-2 border-t border-white/10">
               <span className="text-gray-300 font-medium">Total a pagar:</span>
               <span className="text-pink-400 text-xl font-bold">
-                ${membershipPlans[selectedPlan as keyof typeof membershipPlans].price === 299 ? '799' : 
-                  membershipPlans[selectedPlan as keyof typeof membershipPlans].price === 799 ? '1,800' : 
-                  '2,400'} MXN
+                ${membershipPlans[selectedPlan as keyof typeof membershipPlans].price.toLocaleString()} MXN
               </span>
             </div>
           </div>
@@ -443,7 +415,7 @@ export default function PaymentPage() {
             ) : (
               <>
                 <CreditCard className="w-5 h-5 mr-3" />
-                Pagar ${membershipPlans[selectedPlan as keyof typeof membershipPlans]?.displayPrice || '799'} MXN
+                Pagar ${membershipPlans[selectedPlan as keyof typeof membershipPlans]?.price.toLocaleString() || '799'} MXN
               </>
             )}
           </Button>
