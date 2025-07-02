@@ -144,10 +144,25 @@ export default function AuthPage() {
   };
 
   const onRegister = async (data: ExtendedUserData) => {
+    console.log("=== INICIANDO REGISTRO ===");
+    console.log("Datos del formulario:", data);
+    console.log("Errores del formulario:", registerForm.formState.errors);
+    
     setIsLoading(true);
     try {
+      // Verificar validación del formulario antes de proceder
+      const isFormValid = await registerForm.trigger();
+      console.log("Formulario válido:", isFormValid);
+      
+      if (!isFormValid) {
+        console.log("Formulario inválido, no se puede continuar");
+        setIsLoading(false);
+        return;
+      }
+      
       // Remover confirmPassword antes de enviar al backend
       const { confirmPassword, ...registrationData } = data;
+      console.log("Datos para enviar al backend:", registrationData);
       
       // Registrar el usuario completo con el plan seleccionado
       const result = await registerMutation.mutateAsync(registrationData);

@@ -152,20 +152,44 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/register", async (req, res, next) => {
-    const existingUser = await storage.getUserByEmail(req.body.email);
-    if (existingUser) {
-      return res.status(400).send("El email ya está registrado");
+    console.log("=== REGISTER ENDPOINT ===");
+    console.log("Request body:", JSON.stringify(req.body, null, 2));
+    
+    try {
+      const existingUser = await storage.getUserByEmail(req.body.email);
+      if (existingUser) {
+        console.log("Email already exists:", req.body.email);
+        return res.status(400).send("El email ya está registrado");
+      }
+
+      console.log("Creating user with data:", {
+        ...req.body,
+        password: "[HIDDEN]"
+      });
+
+      const user = await storage.createUser({
+        ...req.body,
+        password: await hashPassword(req.body.password),
+      });
+
+      console.log("User created successfully:", {
+        id: user.id,
+        email: user.email,
+        nombre: user.nombre
+      });
+
+      req.login(user, (err) => {
+        if (err) {
+          console.error("Login error after registration:", err);
+          return next(err);
+        }
+        console.log("User logged in after registration");
+        res.status(201).json(user);
+      });
+    } catch (error) {
+      console.error("Registration error:", error);
+      res.status(500).json({ error: "Error interno del servidor" });
     }
-
-    const user = await storage.createUser({
-      ...req.body,
-      password: await hashPassword(req.body.password),
-    });
-
-    req.login(user, (err) => {
-      if (err) return next(err);
-      res.status(201).json(user);
-    });
   });
 
   app.post("/api/login", (req, res, next) => {
