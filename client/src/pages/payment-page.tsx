@@ -226,40 +226,40 @@ export default function PaymentPage() {
           <h3 className="text-white font-semibold text-lg mb-4">
             Selecciona tu plan
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-4">
             {Object.entries(membershipPlans).map(([key, plan]) => (
               <button
                 key={key}
                 type="button"
                 onClick={() => handlePlanChange(key)}
                 disabled={changePlanMutation.isPending}
-                className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
+                className={`relative p-5 rounded-2xl border-2 transition-all cursor-pointer w-full text-left ${
                   user?.planMembresia === key
-                    ? 'border-pink-500 bg-pink-500/10'
-                    : 'border-white/20 bg-white/5 hover:border-white/30'
+                    ? 'border-pink-500 bg-pink-500/10 shadow-lg shadow-pink-500/20'
+                    : 'border-white/20 bg-white/5 hover:border-pink-300 hover:bg-pink-500/5'
                 } ${changePlanMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-2 right-4">
-                    <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                  <div className="absolute -top-3 right-6">
+                    <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg">
                       MÁS POPULAR
                     </span>
                   </div>
                 )}
                 
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h4 className="text-white font-semibold">{plan.name}</h4>
-                    <p className="text-gray-300 text-sm">Acceso completo por {plan.duration}</p>
+                <div className="flex justify-between items-start">
+                  <div className="flex-1">
+                    <h4 className="text-white font-bold text-lg mb-1">{plan.name}</h4>
+                    <p className="text-gray-300 text-sm mb-2">Acceso completo por {plan.duration}</p>
                     {plan.originalPrice > plan.price && (
-                      <p className="text-green-400 text-xs font-medium">Ahorra ${plan.originalPrice - plan.price} MXN</p>
+                      <p className="text-green-400 text-sm font-semibold">Ahorra ${(plan.originalPrice - plan.price).toLocaleString()} MXN</p>
                     )}
                   </div>
                   <div className="text-right">
-                    <p className="text-gray-400 text-sm line-through">${plan.originalPrice} MXN</p>
-                    <p className="text-pink-400 text-lg font-bold">${plan.displayPrice} MXN</p>
-                    {key === 'trimestral' && <p className="text-gray-300 text-xs">$600/mes</p>}
-                    {key === 'semestral' && <p className="text-gray-300 text-xs">$400/mes</p>}
+                    <p className="text-gray-400 text-sm line-through">${plan.originalPrice.toLocaleString()} MXN</p>
+                    <p className="text-pink-400 text-2xl font-bold">${plan.displayPrice} MXN</p>
+                    {key === 'trimestral' && <p className="text-gray-300 text-sm">$600/mes</p>}
+                    {key === 'semestral' && <p className="text-gray-300 text-sm">$400/mes</p>}
                   </div>
                 </div>
               </button>
@@ -269,51 +269,55 @@ export default function PaymentPage() {
 
         {/* Resumen del Plan Seleccionado */}
         <div className="bg-white/5 rounded-xl p-6 mb-6 border border-white/10">
-          <h3 className="text-white font-semibold text-lg mb-4 flex items-center gap-2">
+          <h3 className="text-white font-semibold text-lg mb-6 flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-pink-400" />
             Resumen del Pago
           </h3>
           
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div className="flex justify-between items-center">
-              <span className="text-gray-300">Plan seleccionado:</span>
-              <span className="text-white font-medium">{currentPlan.name}</span>
+              <span className="text-gray-300 text-base">Plan seleccionado:</span>
+              <span className="text-white font-semibold">{currentPlan.name}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-300">Duración:</span>
+              <span className="text-gray-300 text-base">Duración:</span>
               <span className="text-white">{currentPlan.duration}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-300">Precio regular:</span>
-              <span className="text-gray-400 line-through">${currentPlan.originalPrice} MXN</span>
+              <span className="text-gray-300 text-base">Precio regular:</span>
+              <span className="text-gray-400 line-through text-base">${currentPlan.originalPrice.toLocaleString()} MXN</span>
             </div>
-            <div className="flex justify-between items-center pt-2 border-t border-white/10">
-              <span className="text-white font-semibold">Total a pagar:</span>
-              <div className="text-right">
-                <span className="text-pink-400 font-bold text-xl">${currentPlan.price} MXN</span>
-                <p className="text-green-400 text-sm">Ahorras ${currentPlan.originalPrice - currentPlan.price} MXN</p>
+            <div className="border-t border-white/20 pt-4">
+              <div className="flex justify-between items-center">
+                <span className="text-white font-bold text-lg">Total a pagar:</span>
+                <div className="text-right">
+                  <span className="text-pink-400 font-bold text-2xl">${currentPlan.price.toLocaleString()} MXN</span>
+                </div>
+              </div>
+              <div className="flex justify-end mt-2">
+                <span className="text-green-400 text-base font-semibold">Ahorras ${(currentPlan.originalPrice - currentPlan.price).toLocaleString()} MXN</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Botones de Acción */}
-        <div className="space-y-3">
+        <div className="space-y-4">
           {/* Botón de Pago Principal */}
           <button 
             onClick={handlePayment}
             disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
-            className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200 disabled:cursor-not-allowed"
+            className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40 transform hover:scale-[1.02] active:scale-[0.98]"
           >
             {isProcessing ? (
-              <div className="flex items-center justify-center gap-2">
+              <div className="flex items-center justify-center gap-3">
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 Procesando pago...
               </div>
             ) : (
-              <div className="flex items-center justify-center gap-2">
+              <div className="flex items-center justify-center gap-3">
                 <CreditCard className="w-5 h-5" />
-                Pagar ${currentPlan.price} MXN con Clip
+                Pagar ${currentPlan.price.toLocaleString()} MXN con Clip
               </div>
             )}
           </button>
@@ -325,7 +329,7 @@ export default function PaymentPage() {
               e.preventDefault();
               setLocation('/dashboard');
             }}
-            className="w-full bg-white/10 hover:bg-white/20 text-white py-3 px-6 rounded-xl font-medium transition-all duration-200 border border-white/20"
+            className="w-full bg-white/10 hover:bg-white/20 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-200 border border-white/30 hover:border-white/50 transform hover:scale-[1.01] active:scale-[0.99]"
           >
             Cancelar
           </button>
