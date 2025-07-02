@@ -145,60 +145,31 @@ export default function AuthPage() {
   const onRegister = async (data: ExtendedUserData) => {
     setIsLoading(true);
     try {
-      // Primero registrar el usuario
+      // Registrar el usuario completo con el plan seleccionado
       const result = await registerMutation.mutateAsync(data);
-      console.log("Usuario registrado, iniciando proceso de pago:", result);
+      console.log("Usuario registrado exitosamente:", result);
       
-      // Si llegamos al paso 5 y el registro fue exitoso, procesar el pago
-      if (registrationStep === 5 && result) {
-        await processPayment(result, data.planMembresia);
-      }
+      // El registro exitoso redirigirá automáticamente al dashboard
+      // donde se manejará el estado de pago de la membresía
+      toast({
+        title: "¡Registro exitoso!",
+        description: "Te estamos redirigiendo a tu dashboard...",
+        variant: "default"
+      });
+      
     } catch (error) {
       console.error("Error en registro:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const processPayment = async (user: any, planMembresia: string) => {
-    try {
-      setIsLoading(true);
-      
-      // Crear el pago con Clip
-      const paymentResponse = await fetch("/api/payments/create-payment", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          planMembresia,
-          customerEmail: user.email,
-          customerName: user.nombre,
-          userId: user.id
-        })
-      });
-
-      if (!paymentResponse.ok) {
-        throw new Error("Error al crear el pago");
-      }
-
-      const paymentData = await paymentResponse.json();
-      
-      // Redirigir a la pasarela de pago de Clip
-      window.location.href = paymentData.paymentUrl;
-      
-    } catch (error) {
-      console.error("Error procesando pago:", error);
       toast({
-        title: "Error en el pago",
-        description: error instanceof Error ? error.message : "Error al procesar el pago. Intenta nuevamente.",
+        title: "Error en el registro",
+        description: error instanceof Error ? error.message : "Error al crear la cuenta. Intenta nuevamente.",
         variant: "destructive"
       });
     } finally {
       setIsLoading(false);
     }
   };
+
+
 
   const nextStep = async () => {
     // Definir los campos requeridos para cada paso

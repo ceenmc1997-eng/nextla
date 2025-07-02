@@ -43,7 +43,8 @@ import {
   MapPin,
   Crown,
   Diamond,
-  Gem
+  Gem,
+  AlertTriangle
 } from "lucide-react";
 import { es } from "date-fns/locale";
 import { Line } from "react-chartjs-2";
@@ -292,6 +293,36 @@ export default function Dashboard() {
       </div>
 
       <MobileHeader user={user} />
+
+      {/* Banner de Pago Pendiente */}
+      {user.estadoPago === "pendiente" && user.planMembresia !== "gratuito" && (
+        <div className="px-4 pt-4 relative z-20">
+          <div className="bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl p-4 shadow-lg animate-pulse">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-white/20 rounded-full p-2">
+                  <AlertTriangle className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-white font-semibold text-sm">
+                    Membresía {user.planMembresia} pendiente
+                  </h3>
+                  <p className="text-white/90 text-xs">
+                    Completa tu pago para acceder a todas las funciones
+                  </p>
+                </div>
+              </div>
+              <Button 
+                size="sm" 
+                className="bg-white text-orange-600 hover:bg-white/90 font-semibold"
+                onClick={() => window.location.href = `/pagar-membresia?plan=${user.planMembresia}`}
+              >
+                Pagar Ahora
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main className="pb-20 relative z-10">
         {/* Header Principal VIP */}

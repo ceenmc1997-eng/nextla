@@ -23,6 +23,7 @@ import Progress from "@/pages/progress";
 import Nutrition from "@/pages/nutrition";
 import CoachPage from "@/pages/coach";
 import UserAssignments from "./pages/user-assignments";
+import PaymentPage from "@/pages/payment-page";
 
 import RoleRedirect from "@/components/role-redirect";
 import { useEffect } from "react";
@@ -36,6 +37,7 @@ function Router() {
       <Route path="/auth" component={AuthPage} />
 
       <ProtectedRoute path="/complete-registration" component={ExtendedRegistration} />
+      <ProtectedRoute path="/pagar-membresia" component={PaymentPage} />
 
       <Route path="/">
         <OnboardingPage />
