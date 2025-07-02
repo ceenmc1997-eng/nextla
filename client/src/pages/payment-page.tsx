@@ -199,17 +199,6 @@ export default function PaymentPage() {
 
       {/* Header */}
       <div className="relative z-10 p-6">
-        <div className="flex items-center gap-4 mb-4">
-          <Button 
-            variant="ghost" 
-            size="sm"
-            onClick={() => setLocation('/dashboard')}
-            className="text-white hover:bg-white/10 border border-white/20"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Volver al Dashboard
-          </Button>
-        </div>
         
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold bg-gradient-to-r from-white to-gray-200 bg-clip-text text-transparent">
@@ -382,6 +371,17 @@ export default function PaymentPage() {
                   '2,400'} MXN
               </>
             )}
+          </Button>
+
+          {/* Botón Cancelar */}
+          <Button 
+            variant="outline"
+            size="lg"
+            className="w-full py-4 border-white/20 text-white hover:bg-white/10 hover:text-white font-semibold text-lg"
+            onClick={() => setLocation('/dashboard')}
+            disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
+          >
+            Cancelar
           </Button>
           
           <p className="text-xs text-gray-400 max-w-sm mx-auto leading-relaxed">
