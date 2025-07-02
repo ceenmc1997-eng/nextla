@@ -265,23 +265,24 @@ export const extendedUserSchema = insertUserSchema.extend({
   confirmPassword: z.string().min(6, "Confirma tu contraseña"),
   nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   telefono: z.string().min(10, "El teléfono debe tener al menos 10 dígitos"),
-  edad: z.number().min(16, "Debes ser mayor de 16 años").max(100, "Edad máxima 100 años"),
-  peso: z.string().min(1, "El peso es requerido").refine((val) => !isNaN(Number(val)) && Number(val) > 0, "Peso inválido"),
-  altura: z.number().min(100, "Altura mínima 100 cm").max(250, "Altura máxima 250 cm"),
+  edad: z.number().min(16, "Debes ser mayor de 16 años").max(100, "Edad máxima 100 años").optional(),
+  peso: z.string().min(1, "El peso es requerido").refine((val) => !isNaN(Number(val)) && Number(val) > 0, "Peso inválido").optional(),
+  altura: z.number().min(100, "Altura mínima 100 cm").max(250, "Altura máxima 250 cm").optional(),
   nivelActividad: z.enum(["sedentario", "ligero", "moderado", "activo", "muy_activo"], {
     errorMap: () => ({ message: "Selecciona tu nivel de actividad" })
-  }),
+  }).optional(),
   objetivo: z.enum(["ganar_musculo", "perder_peso", "mantenimiento", "resistencia"], {
     errorMap: () => ({ message: "Selecciona tu objetivo" })
-  }),
+  }).optional(),
   experiencia: z.enum(["principiante", "intermedio", "avanzado"], {
     errorMap: () => ({ message: "Selecciona tu nivel de experiencia" })
-  }),
-  entrenamientosPorSemana: z.number().min(1, "Mínimo 1 entrenamiento").max(7, "Máximo 7 entrenamientos"),
+  }).optional(),
+  entrenamientosPorSemana: z.number().min(1, "Mínimo 1 entrenamiento").max(7, "Máximo 7 entrenamientos").optional(),
   lesiones: z.string().optional(),
   planMembresia: z.enum(["mensual", "trimestral", "semestral"], {
     errorMap: () => ({ message: "Selecciona un plan de membresía" })
-  })
+  }),
+  registroCompleto: z.boolean().optional()
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Las contraseñas no coinciden",
   path: ["confirmPassword"]

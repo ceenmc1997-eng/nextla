@@ -159,18 +159,37 @@ export function setupAuth(app: Express) {
       const existingUser = await storage.getUserByEmail(req.body.email);
       if (existingUser) {
         console.log("Email already exists:", req.body.email);
-        return res.status(400).send("El email ya está registrado");
+        return res.status(400).json({ error: "El email ya está registrado" });
       }
 
-      console.log("Creating user with data:", {
-        ...req.body,
+      // Preparar datos para inserción con valores por defecto apropiados
+      const userData = {
+        email: req.body.email,
+        password: await hashPassword(req.body.password),
+        nombre: req.body.nombre,
+        telefono: req.body.telefono || null,
+        rol: req.body.rol || "usuario",
+        planMembresia: req.body.planMembresia || "mensual",
+        estadoPago: "pendiente",
+        edad: req.body.edad || null,
+        peso: req.body.peso || null,
+        altura: req.body.altura || null,
+        nivelActividad: req.body.nivelActividad || null,
+        objetivo: req.body.objetivo || null,
+        experiencia: req.body.experiencia || null,
+        entrenamientosPorSemana: req.body.entrenamientosPorSemana || null,
+        lesiones: req.body.lesiones || null,
+        registroCompleto: req.body.registroCompleto || true,
+        fechaInicioMembresia: null,
+        fechaExpiracionMembresia: null
+      };
+
+      console.log("Creating user with prepared data:", {
+        ...userData,
         password: "[HIDDEN]"
       });
 
-      const user = await storage.createUser({
-        ...req.body,
-        password: await hashPassword(req.body.password),
-      });
+      const user = await storage.createUser(userData);
 
       console.log("User created successfully:", {
         id: user.id,
@@ -188,7 +207,7 @@ export function setupAuth(app: Express) {
       });
     } catch (error) {
       console.error("Registration error:", error);
-      res.status(500).json({ error: "Error interno del servidor" });
+      res.status(500).json({ error: "Error interno del servidor: " + error.message });
     }
   });
 
