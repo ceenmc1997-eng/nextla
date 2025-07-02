@@ -200,115 +200,127 @@ export default function PaymentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-purple-800 to-indigo-900 py-8 px-4">
       <div className="max-w-lg mx-auto">
         {/* Header */}
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl font-bold text-white mb-2">
             Completa tu Pago
           </h1>
-          <p className="text-gray-600">
+          <p className="text-gray-300">
             Activa tu membresía para comenzar tu transformación fitness
           </p>
         </div>
 
         {/* Selector de Planes */}
         <div className="mb-8">
-          <h3 className="text-gray-900 font-semibold text-lg mb-4">
+          <h3 className="text-white font-semibold text-lg mb-4">
             Selecciona tu plan
           </h3>
           <div className="space-y-3">
             {Object.entries(membershipPlans).map(([key, plan]) => (
-              <div
+              <button
                 key={key}
+                type="button"
                 onClick={() => handlePlanChange(key)}
-                className={`relative border-2 rounded-2xl p-4 cursor-pointer transition-all duration-200 ${
-                  user.planMembresia === key
-                    ? 'border-purple-500 bg-purple-50'
-                    : 'border-gray-200 bg-white hover:border-purple-300'
+                disabled={changePlanMutation.isPending}
+                className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
+                  user?.planMembresia === key
+                    ? 'border-pink-500 bg-pink-500/10'
+                    : 'border-white/20 bg-white/5 hover:border-white/30'
                 } ${changePlanMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3 left-4">
-                    <span className="bg-purple-600 text-white px-3 py-1 rounded-full text-xs font-medium">
-                      Más Popular
+                  <div className="absolute -top-2 right-4">
+                    <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                      MÁS POPULAR
                     </span>
                   </div>
                 )}
                 
                 <div className="flex justify-between items-center">
-                  <div className="flex items-center gap-3">
-                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-r ${plan.color} flex items-center justify-center`}>
-                      <plan.icon className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h4 className="font-semibold text-gray-900">{plan.name}</h4>
-                      <p className="text-sm text-gray-600">{plan.duration}</p>
-                    </div>
+                  <div>
+                    <h4 className="text-white font-semibold">{plan.name}</h4>
+                    <p className="text-gray-300 text-sm">Acceso completo por {plan.duration}</p>
+                    {plan.originalPrice > plan.price && (
+                      <p className="text-green-400 text-xs font-medium">Ahorra ${plan.originalPrice - plan.price} MXN</p>
+                    )}
                   </div>
                   <div className="text-right">
-                    <p className="text-gray-400 line-through text-sm">${plan.originalPrice}</p>
-                    <p className="text-purple-600 font-bold text-lg">${plan.displayPrice}</p>
-                    <p className="text-green-600 text-xs">Ahorra ${plan.originalPrice - plan.price}</p>
+                    <p className="text-gray-400 text-sm line-through">${plan.originalPrice} MXN</p>
+                    <p className="text-pink-400 text-lg font-bold">${plan.displayPrice} MXN</p>
+                    {key === 'trimestral' && <p className="text-gray-300 text-xs">$600/mes</p>}
+                    {key === 'semestral' && <p className="text-gray-300 text-xs">$400/mes</p>}
                   </div>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
 
         {/* Resumen del Plan Seleccionado */}
-        <div className="bg-gray-50 rounded-2xl p-6 mb-6 border border-gray-200">
-          <h3 className="text-gray-900 font-semibold text-lg mb-4 flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-purple-600" />
+        <div className="bg-white/5 rounded-xl p-6 mb-6 border border-white/10">
+          <h3 className="text-white font-semibold text-lg mb-4 flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-pink-400" />
             Resumen del Pago
           </h3>
           
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-gray-600">Plan seleccionado:</span>
-              <span className="text-gray-900 font-medium">{currentPlan.name}</span>
+              <span className="text-gray-300">Plan seleccionado:</span>
+              <span className="text-white font-medium">{currentPlan.name}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-600">Duración:</span>
-              <span className="text-gray-900">{currentPlan.duration}</span>
+              <span className="text-gray-300">Duración:</span>
+              <span className="text-white">{currentPlan.duration}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-gray-600">Precio regular:</span>
+              <span className="text-gray-300">Precio regular:</span>
               <span className="text-gray-400 line-through">${currentPlan.originalPrice} MXN</span>
             </div>
-            <div className="flex justify-between items-center pt-2 border-t border-gray-200">
-              <span className="text-gray-900 font-semibold">Total a pagar:</span>
+            <div className="flex justify-between items-center pt-2 border-t border-white/10">
+              <span className="text-white font-semibold">Total a pagar:</span>
               <div className="text-right">
-                <span className="text-purple-600 font-bold text-xl">${currentPlan.price} MXN</span>
-                <p className="text-green-600 text-sm">Ahorras ${currentPlan.originalPrice - currentPlan.price} MXN</p>
+                <span className="text-pink-400 font-bold text-xl">${currentPlan.price} MXN</span>
+                <p className="text-green-400 text-sm">Ahorras ${currentPlan.originalPrice - currentPlan.price} MXN</p>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Botón de Pago Principal */}
-        <button 
-          onClick={handlePayment}
-          disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
-          className="w-full bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-2xl font-semibold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
-        >
-          {isProcessing ? (
-            <div className="flex items-center justify-center gap-2">
-              <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              Procesando pago...
-            </div>
-          ) : (
-            <div className="flex items-center justify-center gap-2">
-              <CreditCard className="w-5 h-5" />
-              Pagar ${currentPlan.price} MXN con Clip
-            </div>
-          )}
-        </button>
+        {/* Botones de Acción */}
+        <div className="space-y-3">
+          {/* Botón de Pago Principal */}
+          <button 
+            onClick={handlePayment}
+            disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
+            className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-semibold text-lg transition-all duration-200 disabled:cursor-not-allowed"
+          >
+            {isProcessing ? (
+              <div className="flex items-center justify-center gap-2">
+                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                Procesando pago...
+              </div>
+            ) : (
+              <div className="flex items-center justify-center gap-2">
+                <CreditCard className="w-5 h-5" />
+                Pagar ${currentPlan.price} MXN con Clip
+              </div>
+            )}
+          </button>
+
+          {/* Botón Cancelar */}
+          <button 
+            onClick={() => setLocation('/dashboard')}
+            className="w-full bg-white/10 hover:bg-white/20 text-white py-3 px-6 rounded-xl font-medium transition-all duration-200 border border-white/20"
+          >
+            Cancelar
+          </button>
+        </div>
 
         {/* Información de Seguridad */}
         <div className="mt-6 text-center">
-          <p className="text-gray-500 text-sm mb-2">
+          <p className="text-gray-300 text-sm mb-2">
             Pago 100% seguro procesado por Clip
           </p>
           <div className="flex items-center justify-center gap-4 text-xs text-gray-400">
@@ -321,17 +333,6 @@ export default function PaymentPage() {
               Datos Protegidos
             </span>
           </div>
-        </div>
-
-        {/* Información adicional */}
-        <div className="mt-8 p-4 bg-blue-50 rounded-xl border border-blue-200">
-          <h4 className="text-blue-900 font-medium mb-2">¿Qué incluye tu membresía?</h4>
-          <ul className="text-blue-800 text-sm space-y-1">
-            <li>• Planes de entrenamiento personalizados</li>
-            <li>• Seguimiento nutricional completo</li>
-            <li>• Comunicación directa con tu entrenador</li>
-            <li>• Monitoreo de progreso en tiempo real</li>
-          </ul>
         </div>
       </div>
     </div>
