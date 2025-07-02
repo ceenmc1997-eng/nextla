@@ -1,173 +1,199 @@
-import { Router } from "express";
-import { ClipPaymentService } from "./services/clip-payment";
-import { IStorage } from "./storage";
-import { insertPagoSchema } from "@shared/schema";
+import { Express, Request, Response } from 'express';
+import { z } from 'zod';
+import { IStorage } from './storage';
+import { getMembershipStatus, calculateMembershipDates } from '../shared/membership-utils';
 
-export function createPaymentRoutes(storage: IStorage): Router {
-  const router = Router();
-  const clipService = new ClipPaymentService();
+// Schemas de validación
+const paymentRequestSchema = z.object({
+  planType: z.enum(["basico", "premium"]),
+  amount: z.number(),
+  paymentMethod: z.string(),
+  clipPaymentId: z.string().optional(),
+  metadata: z.record(z.any()).optional()
+});
 
-  // Crear pago para registro
-  router.post("/create-payment", async (req, res) => {
-    try {
-      const { planMembresia, customerEmail, customerName, userId } = req.body;
+const paymentCallbackSchema = z.object({
+  payment_id: z.string(),
+  status: z.enum(["approved", "failed", "pending"]),
+  amount: z.number(),
+  user_id: z.number(),
+  plan_type: z.string()
+});
 
-      if (!planMembresia || !customerEmail || !customerName || !userId) {
-        return res.status(400).json({ 
-          error: "Faltan datos requeridos para crear el pago" 
-        });
-      }
-
-      // Crear pago en Clip
-      const paymentData = await clipService.createPayment({
-        planMembresia,
-        customerEmail,
-        customerName,
-        userId
-      });
-
-      // Guardar registro de pago en base de datos
-      const pagoData = {
-        usuarioId: userId,
-        clipTransactionId: paymentData.transactionId,
-        planMembresia,
-        monto: paymentData.amount,
-        moneda: "MXN",
-        estado: "pending" as const,
-        clipPaymentUrl: paymentData.paymentUrl
-      };
-
-      const pago = await storage.createPago(pagoData);
-
-      res.json({
-        paymentUrl: paymentData.paymentUrl,
-        transactionId: paymentData.transactionId,
-        amount: paymentData.amount,
-        pagoId: pago.id
-      });
-
-    } catch (error) {
-      console.error("Error creating payment:", error);
-      res.status(500).json({ 
-        error: error instanceof Error ? error.message : "Error al crear el pago" 
-      });
+export function setupPaymentRoutes(app: Express, storage: IStorage) {
+  
+  // Middleware para verificar autenticación
+  const requireAuth = (req: any, res: any, next: any) => {
+    if (!req.isAuthenticated() || !req.user) {
+      return res.status(401).json({ message: "No autorizado" });
     }
-  });
-
-  // Webhook de Clip para confirmar pagos
-  router.post("/webhook", async (req, res) => {
+    next();
+  };
+  
+  // Ruta para procesar pagos
+  app.post("/api/payments/process", requireAuth, async (req: Request, res: Response) => {
     try {
-      const signature = req.headers['x-clip-signature'] as string;
-      const payload = JSON.stringify(req.body);
+      const paymentData = paymentRequestSchema.parse(req.body);
+      const userId = req.user.id;
 
-      // Validar firma del webhook
-      if (!clipService.validateWebhookSignature(payload, signature)) {
-        return res.status(401).json({ error: "Firma inválida" });
-      }
+      // Calcular fechas de membresía según el plan
+      const { startDate, endDate } = calculateMembershipDates(paymentData.planType);
 
-      const webhookData = req.body;
-      const { id: transactionId, status, payment_method, paid_at, metadata } = webhookData;
+      // Crear registro de pago
+      const pago = await storage.createPago({
+        usuarioId: userId,
+        monto: paymentData.amount,
+        estado: "pending",
+        metodoPago: paymentData.paymentMethod,
+        planMembresia: paymentData.planType === "basico" ? "mensual" : paymentData.planType === "premium" ? "trimestral" : "semestral",
+        clipTransactionId: paymentData.clipPaymentId,
+        moneda: "MXN"
+      });
 
-      // Buscar el pago en la base de datos
-      const pago = await storage.getPagoByTransactionId(transactionId);
-      if (!pago) {
-        return res.status(404).json({ error: "Pago no encontrado" });
-      }
+      // Si el pago se procesa exitosamente, actualizar membresía
+      const updatedUser = await storage.updateUserMembership(
+        userId,
+        paymentData.planType,
+        "pagado",
+        startDate,
+        endDate
+      );
 
       // Actualizar estado del pago
-      const updatedPago = await storage.updatePago(pago.id, {
-        estado: status,
-        metodoPago: payment_method,
-        fechaPago: status === "completed" && paid_at ? new Date(paid_at) : null,
-        clipWebhookData: webhookData
+      await storage.createPago({
+        usuarioId: userId,
+        monto: paymentData.amount,
+        estado: "completed",
+        metodoPago: paymentData.paymentMethod,
+        planMembresia: paymentData.planType === "basico" ? "mensual" : paymentData.planType === "premium" ? "trimestral" : "semestral",
+        clipTransactionId: paymentData.clipPaymentId,
+        moneda: "MXN"
       });
 
-      // Si el pago fue completado, actualizar el plan del usuario
-      if (status === "completed") {
-        await storage.updateUser(pago.usuarioId, {
-          planMembresia: pago.planMembresia,
-          registroCompleto: true
-        });
-      }
-
-      res.json({ received: true });
+      res.json({
+        success: true,
+        user: updatedUser,
+        membership: getMembershipStatus(updatedUser),
+        payment: pago
+      });
 
     } catch (error) {
-      console.error("Error processing webhook:", error);
-      res.status(500).json({ error: "Error procesando webhook" });
+      console.error("Error procesando pago:", error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ 
+          success: false, 
+          message: "Datos de pago inválidos", 
+          errors: error.errors 
+        });
+      } else {
+        res.status(500).json({ 
+          success: false, 
+          message: "Error interno del servidor" 
+        });
+      }
     }
   });
 
-  // Verificar estado de pago
-  router.get("/status/:transactionId", async (req, res) => {
+  // Ruta para obtener el estado de la membresía del usuario
+  app.get("/api/membership/status", requireAuth, async (req: Request, res: Response) => {
     try {
-      const { transactionId } = req.params;
-      
-      const pago = await storage.getPagoByTransactionId(transactionId);
-      if (!pago) {
-        return res.status(404).json({ error: "Pago no encontrado" });
+      const user = await storage.getUserByEmail(req.user.email);
+      if (!user) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
       }
 
-      // Verificar estado actual en Clip
-      try {
-        const clipData = await clipService.verifyPayment(transactionId);
+      const membershipInfo = getMembershipStatus(user);
+      res.json(membershipInfo);
+
+    } catch (error) {
+      console.error("Error obteniendo estado de membresía:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
+    }
+  });
+
+  // Webhook para callbacks de Clip (opcional)
+  app.post("/api/payments/webhook/clip", async (req: Request, res: Response) => {
+    try {
+      const callbackData = paymentCallbackSchema.parse(req.body);
+
+      if (callbackData.status === "approved") {
+        // Actualizar membresía del usuario
+        const { startDate, endDate } = calculateMembershipDates(callbackData.plan_type);
         
-        // Actualizar estado si es diferente
-        if (clipData.status !== pago.estado) {
-          await storage.updatePago(pago.id, {
-            estado: clipData.status,
-            metodoPago: clipData.payment_method,
-            fechaPago: clipData.status === "completed" && clipData.paid_at 
-              ? new Date(clipData.paid_at) 
-              : null
-          });
+        await storage.updateUserMembership(
+          callbackData.user_id,
+          callbackData.plan_type,
+          "pagado",
+          startDate,
+          endDate
+        );
 
-          // Actualizar usuario si el pago fue completado
-          if (clipData.status === "completed") {
-            await storage.updateUser(pago.usuarioId, {
-              planMembresia: pago.planMembresia,
-              registroCompleto: true
-            });
-          }
-        }
-
-        res.json({
-          status: clipData.status,
-          amount: pago.monto,
-          planMembresia: pago.planMembresia,
-          paymentMethod: clipData.payment_method,
-          paidAt: clipData.paid_at
-        });
-
-      } catch (clipError) {
-        // Si hay error con Clip, devolver estado de la base de datos
-        res.json({
-          status: pago.estado,
-          amount: pago.monto,
-          planMembresia: pago.planMembresia,
-          paymentMethod: pago.metodoPago,
-          paidAt: pago.fechaPago
+        // Registrar pago completado
+        await storage.createPago({
+          usuarioId: callbackData.user_id,
+          monto: callbackData.amount,
+          estado: "completed",
+          metodoPago: "clip",
+          planMembresia: callbackData.plan_type === "basico" ? "mensual" : callbackData.plan_type === "premium" ? "trimestral" : "semestral",
+          clipTransactionId: callbackData.payment_id,
+          moneda: "MXN"
         });
       }
 
+      res.json({ success: true, received: true });
+
     } catch (error) {
-      console.error("Error checking payment status:", error);
-      res.status(500).json({ error: "Error verificando estado del pago" });
+      console.error("Error en webhook de pago:", error);
+      res.status(400).json({ success: false, message: "Datos inválidos" });
     }
   });
 
-  // Obtener pagos de un usuario
-  router.get("/user/:userId", async (req, res) => {
+  // Ruta para renovar membresía vencida
+  app.post("/api/membership/renew", requireAuth, async (req: Request, res: Response) => {
     try {
-      const userId = parseInt(req.params.userId);
-      const pagos = await storage.getPagosUsuario(userId);
-      
-      res.json(pagos);
+      const { planType } = req.body;
+      const userId = req.user.id;
+
+      if (!["basico", "premium"].includes(planType)) {
+        return res.status(400).json({ message: "Tipo de plan inválido" });
+      }
+
+      // Obtener usuario actual
+      const user = await storage.getUserByEmail(req.user.email);
+      if (!user) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      // Verificar que la membresía esté vencida o sea gratuita
+      const membershipInfo = getMembershipStatus(user);
+      if (membershipInfo.status === "active") {
+        return res.status(400).json({ 
+          message: "La membresía aún está activa. No es necesario renovar." 
+        });
+      }
+
+      // Calcular nuevas fechas
+      const { startDate, endDate } = calculateMembershipDates(planType);
+
+      // Actualizar membresía (marcar como pendiente hasta el pago)
+      const updatedUser = await storage.updateUserMembership(
+        userId,
+        planType,
+        "pendiente",
+        startDate,
+        endDate
+      );
+
+      res.json({
+        success: true,
+        user: updatedUser,
+        membership: getMembershipStatus(updatedUser),
+        message: "Plan seleccionado. Complete el pago para activar la membresía."
+      });
+
     } catch (error) {
-      console.error("Error getting user payments:", error);
-      res.status(500).json({ error: "Error obteniendo pagos del usuario" });
+      console.error("Error renovando membresía:", error);
+      res.status(500).json({ message: "Error interno del servidor" });
     }
   });
-
-  return router;
 }

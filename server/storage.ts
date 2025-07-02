@@ -70,6 +70,10 @@ export interface IStorage {
   updateProgreso(id: number, userId: number, data: InsertProgreso): Promise<Progreso>;
   deleteProgreso(id: number, userId: number): Promise<Progreso | undefined>;
 
+  // Pagos y Membresías
+  createPago(pagoData: InsertPago): Promise<Pago>;
+  updateUserMembership(userId: number, planType: string, paymentStatus: string, startDate: Date, endDate: Date): Promise<User>;
+
   // Mensajes
   getMensajes(conversacionId: string): Promise<Mensaje[]>;
   createMensaje(mensaje: InsertMensaje): Promise<Mensaje>;
@@ -149,6 +153,7 @@ export class MemStorage implements IStorage {
   private eventos: Map<number, CalendarioEvento>;
   private notificaciones: Map<number, Notificacion>;
   private sesionesUsuario: Map<number, any>; // Map to store user sessions
+  private pagos: Map<number, Pago> = new Map();
 
   private currentUserId: number = 1;
   private currentDietaId: number = 1;
@@ -159,6 +164,7 @@ export class MemStorage implements IStorage {
   private currentEventoId: number = 1;
   private currentNotificacionId: number = 1;
   private currentSesionUsuarioId: number = 1; // ID for session
+  private nextPagoId: number = 1;
 
   constructor() {
     this.sessionStore = new MemoryStore({ checkPeriod: 86400000 });
@@ -208,6 +214,8 @@ export class MemStorage implements IStorage {
       rol: "entrenador",
       planMembresia: "premium",
       estadoPago: "pagado",
+      fechaInicioMembresia: new Date(),
+      fechaExpiracionMembresia: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000), // 3 meses
       telefono: "+34 600 000 000",
       createdAt: new Date(),
       edad: 30,
@@ -231,6 +239,8 @@ export class MemStorage implements IStorage {
       rol: "usuario",
       planMembresia: "gratuito",
       estadoPago: "pagado",
+      fechaInicioMembresia: null,
+      fechaExpiracionMembresia: null,
       telefono: null,
       createdAt: new Date(),
       edad: 25,
@@ -245,6 +255,31 @@ export class MemStorage implements IStorage {
     };
     this.users.set(1000, testUser);
 
+    // Usuario con pago pendiente para pruebas
+    const usuarioPendiente: User = {
+      id: 4,
+      email: "usuario@test.com",
+      password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "123456"
+      nombre: "Usuario Pendiente",
+      rol: "usuario",
+      planMembresia: "basico",
+      estadoPago: "pendiente",
+      fechaInicioMembresia: null,
+      fechaExpiracionMembresia: null,
+      telefono: null,
+      createdAt: new Date(),
+      edad: 30,
+      peso: "70",
+      altura: 170,
+      nivelActividad: "moderado",
+      objetivo: "perder_peso",
+      experiencia: "principiante",
+      entrenamientosPorSemana: 3,
+      lesiones: null,
+      registroCompleto: true
+    };
+    this.users.set(4, usuarioPendiente);
+
     // Crear usuario cesar para pruebas
     const cesarUser: User = {
       id: 1001,
@@ -252,8 +287,10 @@ export class MemStorage implements IStorage {
       password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "123456"
       nombre: "Cesar Usuario",
       rol: "usuario",
-      planMembresia: "premium",
-      estadoPago: "pendiente",
+      planMembresia: "basico",
+      estadoPago: "pagado",
+      fechaInicioMembresia: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000), // Hace 35 días
+      fechaExpiracionMembresia: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // Vencida hace 5 días
       telefono: null,
       createdAt: new Date(),
       edad: 28,
@@ -554,6 +591,37 @@ export class MemStorage implements IStorage {
 
     this.progresos.delete(id);
     return progreso;
+  }
+
+  // Pagos y Membresías
+  async createPago(pagoData: InsertPago): Promise<Pago> {
+    const id = this.nextPagoId++;
+    const pago: Pago = {
+      id,
+      ...pagoData,
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.pagos.set(id, pago);
+    return pago;
+  }
+
+  async updateUserMembership(userId: number, planType: string, paymentStatus: string, startDate: Date, endDate: Date): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) {
+      throw new Error('Usuario no encontrado');
+    }
+
+    const updatedUser: User = {
+      ...user,
+      planMembresia: planType,
+      estadoPago: paymentStatus,
+      fechaInicioMembresia: startDate,
+      fechaExpiracionMembresia: endDate
+    };
+
+    this.users.set(userId, updatedUser);
+    return updatedUser;
   }
 
   async getMensajes(conversacionId: string): Promise<Mensaje[]> {

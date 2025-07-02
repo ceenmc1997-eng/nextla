@@ -10,6 +10,8 @@ export const users = pgTable("users", {
   rol: text("rol").notNull().default("usuario"), // "usuario" | "entrenador"
   planMembresia: text("plan_membresia").notNull().default("gratuito"), // "gratuito" | "basico" | "premium"
   estadoPago: text("estado_pago").notNull().default("pendiente"), // "pendiente" | "pagado" | "fallido"
+  fechaInicioMembresia: timestamp("fecha_inicio_membresia"),
+  fechaExpiracionMembresia: timestamp("fecha_expiracion_membresia"),
   telefono: text("telefono"),
   createdAt: timestamp("created_at").defaultNow(),
   // Datos del formulario extendido

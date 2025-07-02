@@ -9,7 +9,7 @@ import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
 import { z } from "zod";
-import { createPaymentRoutes } from "./payment-routes";
+import { setupPaymentRoutes } from "./payment-routes";
 
 // Función para verificar y desactivar asignaciones expiradas
 async function checkExpiredAssignments() {
@@ -64,6 +64,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Configurar autenticación
   setupAuth(app);
+
+  // Configurar rutas de pago
+  setupPaymentRoutes(app, storage);
 
   // Verificar asignaciones expiradas cada hora
   setInterval(checkExpiredAssignments, 60 * 60 * 1000); // 1 hora
@@ -2299,9 +2302,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Rutas de pago con Clip
-  const paymentRoutes = createPaymentRoutes(storage);
-  app.use("/api/payments", paymentRoutes);
+  // Las rutas de pago ya están configuradas con setupPaymentRoutes arriba
 
   return httpServer;
 }
