@@ -75,7 +75,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
           planMembresia: pago.planMembresia,
           fechaInicioMembresia: startDate,
           fechaExpiracionMembresia: endDate,
-          estadoPago: 'activa' as const
+          estadoPago: 'pagado' as const
         });
 
         console.log(`✅ Membresía ${pago.planMembresia} activada para usuario ${user.id}`);
@@ -141,7 +141,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
       // Crear registro de pago pendiente
       const pagoId = await storage.createPago({
         usuarioId: userId,
-        monto: paymentData.monto,
+        monto: paymentData.monto.toString(),
         estado: "pending",
         metodoPago: "clip",
         planMembresia: paymentData.planMembresia,
@@ -466,11 +466,12 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
       // Crear registro de pago con identificador específico
       const pago = await storage.createPago({
         usuarioId: userId,
-        monto: paymentData.monto,
+        monto: paymentData.monto.toString(),
         estado: "pending",
         metodoPago: "clip",
         planMembresia: paymentData.planMembresia,
         clipPaymentUrl: paymentData.paymentUrl,
+        referenciaClip: paymentData.paymentId,
         clipWebhookData: {
           paymentId: paymentData.paymentId,
           paymentUrl: paymentData.paymentUrl,

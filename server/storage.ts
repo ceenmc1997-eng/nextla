@@ -2890,9 +2890,9 @@ export class DatabaseStorage implements IStorage {
       .update(users)
       .set({
         planMembresia: planType,
-        estadoMembresia: paymentStatus,
-        fechaInicioMembresia: startDate.toISOString(),
-        fechaFinMembresia: endDate.toISOString()
+        estadoPago: paymentStatus,
+        fechaInicioMembresia: startDate,
+        fechaExpiracionMembresia: endDate
       })
       .where(eq(users.id, userId))
       .returning();

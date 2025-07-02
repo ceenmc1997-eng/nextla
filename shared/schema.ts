@@ -493,7 +493,7 @@ export const insertPagoSchema = createInsertSchema(pagos).omit({
   createdAt: true,
   updatedAt: true
 }).extend({
-  monto: z.number().positive("El monto debe ser positivo"),
+  monto: z.string().refine((val) => !isNaN(Number(val)) && Number(val) > 0, "El monto debe ser un número positivo"),
   planMembresia: z.enum(["mensual", "trimestral", "semestral"], {
     errorMap: () => ({ message: "Plan de membresía inválido" })
   }),
