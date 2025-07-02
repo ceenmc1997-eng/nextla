@@ -76,7 +76,7 @@ const membershipPlans = {
 };
 
 export default function PaymentPage() {
-  const { user, refetchUser } = useAuth();
+  const { user } = useAuth();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -87,10 +87,22 @@ export default function PaymentPage() {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const planFromUrl = urlParams.get('plan');
+    
+    console.log('Inicializando página de pago:', {
+      planFromUrl,
+      userPlan: user?.planMembresia,
+      currentSelected: selectedPlan
+    });
+    
     if (planFromUrl && membershipPlans[planFromUrl as keyof typeof membershipPlans]) {
+      console.log(`Usando plan de URL: ${planFromUrl}`);
       setSelectedPlan(planFromUrl);
     } else if (user?.planMembresia && user.planMembresia !== "gratuito") {
+      console.log(`Usando plan del usuario: ${user.planMembresia}`);
       setSelectedPlan(user.planMembresia);
+    } else {
+      console.log('Usando plan por defecto: mensual');
+      setSelectedPlan('mensual');
     }
   }, [user]);
 
@@ -103,7 +115,6 @@ export default function PaymentPage() {
       });
     },
     onSuccess: () => {
-      refetchUser();
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       toast({
         title: "Plan actualizado",
@@ -133,8 +144,8 @@ export default function PaymentPage() {
         })
       });
     },
-    onSuccess: (data) => {
-      if (data.paymentUrl) {
+    onSuccess: (data: any) => {
+      if (data?.paymentUrl) {
         // Redirigir a Clip para completar el pago
         window.location.href = data.paymentUrl;
       }
@@ -152,6 +163,8 @@ export default function PaymentPage() {
 
   const handlePlanChange = async (newPlan: string) => {
     if (newPlan !== selectedPlan) {
+      console.log(`Cambiando plan de ${selectedPlan} a ${newPlan}`);
+      
       // Actualizar inmediatamente la selección local para feedback visual instantáneo
       setSelectedPlan(newPlan);
       
@@ -162,31 +175,29 @@ export default function PaymentPage() {
         'semestral': 'Plan Semestral ($2,400 MXN)'
       };
       
-      // Mostrar feedback inmediato
-      toast({
-        title: "Plan actualizado",
-        description: `Ahora pagarás por: ${planNames[newPlan as keyof typeof planNames]}`,
-        variant: "default"
-      });
-      
-      // Actualizar en la base de datos si es diferente al actual del usuario
-      if (user?.planMembresia !== newPlan) {
-        try {
-          await changePlanMutation.mutateAsync(newPlan);
-          toast({
-            title: "Cambio guardado",
-            description: "Tu preferencia de plan ha sido guardada",
-            variant: "default"
-          });
-        } catch (error) {
-          // Si falla, revertir la selección y mostrar error
-          setSelectedPlan(user?.planMembresia || 'mensual');
-          toast({
-            title: "Error al cambiar plan",
-            description: "No se pudo actualizar el plan. Intenta nuevamente.",
-            variant: "destructive"
-          });
-        }
+      // Siempre actualizar en la base de datos para guardar la preferencia del usuario
+      try {
+        console.log('Guardando cambio de plan en base de datos...');
+        await changePlanMutation.mutateAsync(newPlan);
+        console.log('Plan guardado exitosamente en base de datos');
+        
+        // Actualizar datos del usuario en cache
+        queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+        
+        toast({
+          title: "Plan seleccionado",
+          description: `${planNames[newPlan as keyof typeof planNames]} - Guardado automáticamente`,
+          variant: "default"
+        });
+      } catch (error) {
+        console.error('Error al guardar plan:', error);
+        // Si falla, revertir la selección y mostrar error
+        setSelectedPlan(user?.planMembresia || 'mensual');
+        toast({
+          title: "Error al guardar plan",
+          description: "No se pudo actualizar el plan. Intenta nuevamente.",
+          variant: "destructive"
+        });
       }
     }
   };
