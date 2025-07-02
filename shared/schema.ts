@@ -147,6 +147,24 @@ export const sesionesUsuario = pgTable("sesiones_usuario", {
   ultimaActividad: timestamp("ultima_actividad").defaultNow()
 });
 
+// Tabla para pagos con Clip
+export const pagos = pgTable("pagos", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  clipTransactionId: text("clip_transaction_id").unique(), // ID de transacción de Clip
+  planMembresia: text("plan_membresia").notNull(), // "mensual", "trimestral", "semestral"
+  monto: decimal("monto", { precision: 10, scale: 2 }).notNull(),
+  moneda: text("moneda").default("MXN").notNull(),
+  estado: text("estado").default("pending").notNull(), // "pending", "completed", "failed", "cancelled"
+  metodoPago: text("metodo_pago"), // "card", "cash", "oxxo", etc.
+  clipPaymentUrl: text("clip_payment_url"), // URL de pago de Clip
+  clipWebhookData: json("clip_webhook_data"), // Datos completos del webhook de Clip
+  fechaPago: timestamp("fecha_pago"),
+  fechaVencimiento: timestamp("fecha_vencimiento"), // Para pagos en efectivo
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow()
+});
+
 // Tabla para ejercicios individuales (biblioteca del entrenador)
 export const ejercicios = pgTable("ejercicios", {
   id: serial("id").primaryKey(),
@@ -458,3 +476,19 @@ export type InsertRutina = z.infer<typeof insertRutinaSchema>;
 
 export type RutinaEjercicio = typeof rutinaEjercicios.$inferSelect;
 export type RutinaAsignada = typeof rutinaAsignada.$inferSelect;
+
+// Schemas para pagos
+export const insertPagoSchema = createInsertSchema(pagos).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true
+}).extend({
+  monto: z.number().positive("El monto debe ser positivo"),
+  planMembresia: z.enum(["mensual", "trimestral", "semestral"], {
+    errorMap: () => ({ message: "Plan de membresía inválido" })
+  }),
+  estado: z.enum(["pending", "completed", "failed", "cancelled"]).default("pending")
+});
+
+export type Pago = typeof pagos.$inferSelect;
+export type InsertPago = z.infer<typeof insertPagoSchema>;

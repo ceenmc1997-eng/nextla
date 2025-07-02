@@ -9,6 +9,7 @@ import { setupAuth } from "./auth";
 import { storage } from "./storage";
 import { insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
 import { z } from "zod";
+import { createPaymentRoutes } from "./payment-routes";
 
 // Función para verificar y desactivar asignaciones expiradas
 async function checkExpiredAssignments() {
@@ -2297,6 +2298,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     }
   });
+
+  // Rutas de pago con Clip
+  const paymentRoutes = createPaymentRoutes(storage);
+  app.use("/api/payments", paymentRoutes);
 
   return httpServer;
 }

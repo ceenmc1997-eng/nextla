@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft, ArrowRight, Target, Activity, Dumbbell, Calendar } from "lucide-react";
 import { z } from "zod";
+import { useToast } from "@/hooks/use-toast";
 
 type ExtendedUserData = z.infer<typeof extendedUserSchema>;
 
@@ -26,6 +27,7 @@ export default function AuthPage() {
   const [registrationStep, setRegistrationStep] = useState(1);
   const [selectedPlan, setSelectedPlan] = useState<'mensual' | 'trimestral' | 'semestral' | null>(null);
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
+  const { toast } = useToast();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Redirigir usuarios autenticados
@@ -143,10 +145,56 @@ export default function AuthPage() {
   const onRegister = async (data: ExtendedUserData) => {
     setIsLoading(true);
     try {
+      // Primero registrar el usuario
       const result = await registerMutation.mutateAsync(data);
-      console.log("Registro exitoso:", result);
+      console.log("Usuario registrado, iniciando proceso de pago:", result);
+      
+      // Si llegamos al paso 5 y el registro fue exitoso, procesar el pago
+      if (registrationStep === 5 && result) {
+        await processPayment(result, data.planMembresia);
+      }
     } catch (error) {
       console.error("Error en registro:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const processPayment = async (user: any, planMembresia: string) => {
+    try {
+      setIsLoading(true);
+      
+      // Crear el pago con Clip
+      const paymentResponse = await fetch("/api/payments/create-payment", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          planMembresia,
+          customerEmail: user.email,
+          customerName: user.nombre,
+          userId: user.id
+        })
+      });
+
+      if (!paymentResponse.ok) {
+        throw new Error("Error al crear el pago");
+      }
+
+      const paymentData = await paymentResponse.json();
+      
+      // Redirigir a la pasarela de pago de Clip
+      window.location.href = paymentData.paymentUrl;
+      
+    } catch (error) {
+      console.error("Error procesando pago:", error);
+      toast({
+        title: "Error en el pago",
+        description: error instanceof Error ? error.message : "Error al procesar el pago. Intenta nuevamente.",
+        variant: "destructive"
+      });
     } finally {
       setIsLoading(false);
     }

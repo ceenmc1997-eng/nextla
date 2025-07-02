@@ -1,11 +1,11 @@
 import { 
   users, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, calendarioEventos, notificaciones, sesionesUsuario,
-  ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado, rutinaEjercicios,
+  ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado, rutinaEjercicios, pagos,
   type User, type InsertUser,
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
   type Mensaje, type InsertMensaje, type DietaCompletada, type CalendarioEvento,
-  type Notificacion, type InsertNotificacion, type SesionUsuario
+  type Notificacion, type InsertNotificacion, type SesionUsuario, type Pago, type InsertPago
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
@@ -97,6 +97,13 @@ export interface IStorage {
 
   // Obtener días activos del usuario
   getDiasActivos(usuarioId: number): Promise<number>;
+
+  // Pagos
+  createPago(pago: InsertPago): Promise<Pago>;
+  getPago(id: number): Promise<Pago | undefined>;
+  getPagoByTransactionId(transactionId: string): Promise<Pago | undefined>;
+  updatePago(id: number, data: Partial<Pago>): Promise<Pago>;
+  getPagosUsuario(usuarioId: number): Promise<Pago[]>;
 
   // Obtener racha de días activos (días consecutivos)
   getRachaDiasActivos(usuarioId: number): Promise<number>;
