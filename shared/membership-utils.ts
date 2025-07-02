@@ -12,6 +12,7 @@ export interface MembershipInfo {
   daysRemaining: number;
   expirationDate: Date | null;
   canAssignPlans: boolean;
+  canRenew?: boolean;
   badge: {
     text: string;
     color: "green" | "red" | "orange" | "blue";

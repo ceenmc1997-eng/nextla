@@ -4,6 +4,21 @@ import { useLocation } from "wouter";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { formatDistanceToNow } from "date-fns";
+// Utilidad para calcular estado de membresía
+const getMembershipInfo = (planMembresia: string, fechaExpiracion: Date | null) => {
+  if (!fechaExpiracion) return { daysRemaining: 0, canRenew: false, badgeText: "Sin plan", badgeColor: "gray" };
+  
+  const now = new Date();
+  const daysRemaining = Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  const canRenew = daysRemaining <= 1;
+  
+  return {
+    daysRemaining: Math.max(0, daysRemaining),
+    canRenew,
+    badgeText: canRenew ? "Renovar ahora" : `${Math.max(0, daysRemaining)} días restantes`,
+    badgeColor: canRenew ? "orange" : daysRemaining <= 7 ? "orange" : "green"
+  };
+};
 import MobileHeader from "@/components/mobile-header";
 import BottomNavigation from "@/components/bottom-navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +48,7 @@ import {
   Minus,
   Users,
   Timer,
+  RefreshCw,
   Flame,
   Weight,
   PlayCircle,
@@ -394,37 +410,63 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Estado de Membresía - Diseño mejorado como en la referencia */}
-              {user.estadoPago === 'pagado' && (
-                <div className="mb-6">
-                  <div className="bg-gradient-to-r from-cyan-50 to-teal-50 backdrop-blur-sm border-0 rounded-3xl p-5 shadow-lg">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-xl">
-                          <CheckCircle2 className="w-8 h-8 text-white" />
-                        </div>
-                        <div>
-                          <p className="text-emerald-600/80 text-sm font-medium mb-1">Membresía Activa</p>
-                          <p className="text-xl font-bold text-gray-800 mb-1">
-                            Plan {user.planMembresia === 'mensual' ? 'Mensual' : 
-                                 user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
-                          </p>
-                          {user.fechaExpiracionMembresia && (
-                            <p className="text-emerald-700/70 text-sm">
-                              Válida hasta {new Date(user.fechaExpiracionMembresia).toLocaleDateString('es-MX')}
+              {/* Estado de Membresía con lógica individual por usuario */}
+              {user.estadoPago === 'pagado' && (() => {
+                const membershipInfo = getMembershipInfo(
+                  user.planMembresia,
+                  user.fechaExpiracionMembresia ? new Date(user.fechaExpiracionMembresia) : null
+                );
+
+                return (
+                  <div className="mb-6">
+                    <div className="bg-gradient-to-r from-cyan-50 to-teal-50 backdrop-blur-sm border-0 rounded-3xl p-5 shadow-lg">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-xl">
+                            <CheckCircle2 className="w-8 h-8 text-white" />
+                          </div>
+                          <div>
+                            <p className="text-emerald-600/80 text-sm font-medium mb-1">Membresía Activa</p>
+                            <p className="text-xl font-bold text-gray-800 mb-1">
+                              Plan {user.planMembresia === 'mensual' ? 'Mensual' : 
+                                   user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
                             </p>
-                          )}
+                            {user.fechaExpiracionMembresia && (
+                              <p className="text-emerald-700/70 text-sm">
+                                Válida hasta {new Date(user.fechaExpiracionMembresia).toLocaleDateString('es-MX')}
+                              </p>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                      <div className="text-right">
-                        <div className="px-5 py-2.5 bg-emerald-500 text-white rounded-2xl font-semibold shadow-lg border-2 border-emerald-400 hover:bg-emerald-600 transition-colors">
-                          Activa
+                        <div className="text-right flex flex-col gap-2">
+                          {/* Badge con diseño similar a sesiones semanales */}
+                          <div className={`px-4 py-2 rounded-2xl font-semibold text-sm shadow-md border-2 transition-colors ${
+                            membershipInfo.badgeColor === 'green' 
+                              ? 'bg-emerald-500 text-white border-emerald-400 hover:bg-emerald-600'
+                              : membershipInfo.badgeColor === 'orange'
+                              ? 'bg-orange-500 text-white border-orange-400 hover:bg-orange-600'
+                              : 'bg-gray-500 text-white border-gray-400 hover:bg-gray-600'
+                          }`}>
+                            {membershipInfo.badgeText}
+                          </div>
+                          
+                          {/* Botón de renovación cuando sea necesario */}
+                          {membershipInfo.canRenew && (
+                            <Button
+                              onClick={() => window.location.href = '/payment'}
+                              size="sm"
+                              className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-medium rounded-xl shadow-lg border-0 transition-all duration-300 hover:scale-105"
+                            >
+                              <RefreshCw className="w-4 h-4 mr-1" />
+                              Renovar
+                            </Button>
+                          )}
                         </div>
                       </div>
                     </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* Plan pendiente de pago */}
               {user.estadoPago === 'pendiente' && (
