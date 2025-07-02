@@ -787,8 +787,9 @@ export default function AuthPage() {
                               <FormControl>
                                 <div className="space-y-3">
                                   {/* Plan Mensual */}
-                                  <div 
-                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer ${
+                                  <button
+                                    type="button"
+                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
                                       field.value === 'mensual' 
                                         ? 'border-pink-500 bg-pink-500/10' 
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
@@ -805,11 +806,12 @@ export default function AuthPage() {
                                         <p className="text-pink-400 text-lg font-bold">$799 MXN</p>
                                       </div>
                                     </div>
-                                  </div>
+                                  </button>
 
                                   {/* Plan Trimestral */}
-                                  <div 
-                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer ${
+                                  <button
+                                    type="button"
+                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
                                       field.value === 'trimestral' 
                                         ? 'border-pink-500 bg-pink-500/10' 
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
@@ -833,11 +835,12 @@ export default function AuthPage() {
                                         <p className="text-gray-300 text-xs">$600/mes</p>
                                       </div>
                                     </div>
-                                  </div>
+                                  </button>
 
                                   {/* Plan Semestral */}
-                                  <div 
-                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer ${
+                                  <button
+                                    type="button"
+                                    className={`relative p-4 rounded-xl border transition-all cursor-pointer w-full text-left ${
                                       field.value === 'semestral' 
                                         ? 'border-pink-500 bg-pink-500/10' 
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
@@ -861,7 +864,7 @@ export default function AuthPage() {
                                         <p className="text-gray-300 text-xs">$400/mes</p>
                                       </div>
                                     </div>
-                                  </div>
+                                  </button>
                                 </div>
                               </FormControl>
                               <FormMessage className="text-red-400" />
