@@ -150,8 +150,22 @@ export default function PaymentPage() {
   const handlePlanChange = async (newPlan: string) => {
     if (newPlan !== selectedPlan) {
       setSelectedPlan(newPlan);
+      
+      // Mostrar feedback inmediato
+      toast({
+        title: "Plan seleccionado",
+        description: `Has seleccionado el plan ${newPlan}`,
+        variant: "default"
+      });
+      
+      // Actualizar en la base de datos si es diferente al actual del usuario
       if (user?.planMembresia !== newPlan) {
-        await changePlanMutation.mutateAsync(newPlan);
+        try {
+          await changePlanMutation.mutateAsync(newPlan);
+        } catch (error) {
+          // Si falla, revertir la selección
+          setSelectedPlan(user?.planMembresia || 'mensual');
+        }
       }
     }
   };
@@ -377,7 +391,7 @@ export default function PaymentPage() {
           <Button 
             variant="outline"
             size="lg"
-            className="w-full py-4 border-white/20 text-white hover:bg-white/10 hover:text-white font-semibold text-lg"
+            className="w-full py-4 border-white/30 text-white hover:bg-white/10 hover:text-white hover:border-white/50 font-semibold text-lg bg-transparent"
             onClick={() => setLocation('/dashboard')}
             disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
           >
