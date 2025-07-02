@@ -26,7 +26,7 @@ export default function AuthPage() {
   const [currentView, setCurrentView] = useState<'login' | 'register'>('login');
   const [registrationStep, setRegistrationStep] = useState(1);
   const [selectedPlan, setSelectedPlan] = useState<'mensual' | 'trimestral' | 'semestral' | null>(null);
-  const [canSubmitRegistration, setCanSubmitRegistration] = useState(false);
+  // Variable eliminada - ya no necesaria con nueva lógica
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const { toast } = useToast();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -144,39 +144,64 @@ export default function AuthPage() {
     }
   };
 
-  const onRegister = async (data: ExtendedUserData) => {
-    // Solo proceder si estamos en el paso 5 y se autorizó explícitamente el envío
-    if (registrationStep !== 5 || !canSubmitRegistration) {
-      console.log("No se puede registrar - Paso:", registrationStep, "Autorizado:", canSubmitRegistration);
+  // Función mejorada para manejar el envío del registro con debounce
+  const handleRegistrationSubmit = async () => {
+    // Prevenir múltiples clics con estado detallado
+    if (isLoading || registerMutation.isPending) {
+      console.log("Registro ya en progreso, ignorando clic adicional", {
+        isLoading,
+        isPending: registerMutation.isPending
+      });
       return;
     }
-    
-    console.log("=== INICIANDO REGISTRO ===");
-    console.log("Datos del formulario:", data);
-    console.log("Tipos de datos:", {
-      email: typeof data.email,
-      peso: typeof data.peso,
-      edad: typeof data.edad,
-      altura: typeof data.altura,
-      telefono: typeof data.telefono
-    });
-    console.log("Errores del formulario:", registerForm.formState.errors);
-    
+
+    // Validar que estemos en el paso correcto
+    if (registrationStep !== 5) {
+      console.log("No en paso 5, no se puede registrar. Paso actual:", registrationStep);
+      return;
+    }
+
+    console.log("=== INICIANDO REGISTRO DESDE BOTÓN ===");
     setIsLoading(true);
+    
     try {
-      // Verificar validación del formulario antes de proceder
-      const isFormValid = await registerForm.trigger();
-      console.log("Formulario válido:", isFormValid);
+      // Validar formulario antes de proceder
+      const isValid = registerForm.formState.isValid;
+      if (!isValid) {
+        console.log("Formulario no válido, ejecutando validación...");
+        const validationResult = await registerForm.trigger();
+        console.log("Resultado de validación:", validationResult);
+        
+        if (!validationResult) {
+          console.log("Validación falló:", registerForm.formState.errors);
+          setIsLoading(false);
+          toast({
+            title: "Formulario incompleto",
+            description: "Por favor completa todos los campos requeridos",
+            variant: "destructive"
+          });
+          return;
+        }
+      }
       
-      if (!isFormValid) {
-        console.log("Formulario inválido, no se puede continuar");
-        console.log("Errores específicos:", registerForm.formState.errors);
+      // Obtener datos actuales del formulario
+      const formData = registerForm.getValues();
+      console.log("Datos actuales del formulario:", formData);
+      console.log("Plan seleccionado:", selectedPlan);
+      
+      // Validar que haya un plan seleccionado
+      if (!selectedPlan && !formData.planMembresia) {
         setIsLoading(false);
+        toast({
+          title: "Plan requerido",
+          description: "Por favor selecciona un plan de membresía",
+          variant: "destructive"
+        });
         return;
       }
       
       // Remover confirmPassword antes de enviar al backend
-      const { confirmPassword, ...registrationData } = data;
+      const { confirmPassword, ...registrationData } = formData;
       
       // Preparar datos con tipos correctos
       const preparedData = {
@@ -185,14 +210,12 @@ export default function AuthPage() {
       };
       
       console.log("Datos preparados para backend:", preparedData);
-      console.log("Plan seleccionado:", selectedPlan);
       
       // Registrar el usuario completo con el plan seleccionado
       const result = await registerMutation.mutateAsync(preparedData);
       console.log("Usuario registrado exitosamente:", result);
       
       // El registro exitoso redirigirá automáticamente al dashboard
-      // donde se manejará el estado de pago de la membresía
       toast({
         title: "¡Registro exitoso!",
         description: "Te estamos redirigiendo a tu dashboard...",
@@ -203,14 +226,33 @@ export default function AuthPage() {
       console.error("Error completo en registro:", error);
       console.error("Tipo de error:", typeof error);
       console.error("Stack trace:", error instanceof Error ? error.stack : "No stack");
+      
+      // Manejo de errores más específico
+      let errorMessage = "Error al crear la cuenta. Intenta nuevamente.";
+      if (error instanceof Error) {
+        if (error.message.includes("email")) {
+          errorMessage = "Este email ya está registrado";
+        } else if (error.message.includes("network") || error.message.includes("fetch")) {
+          errorMessage = "Error de conexión. Verifica tu internet e intenta nuevamente.";
+        } else {
+          errorMessage = error.message;
+        }
+      }
+      
       toast({
         title: "Error en el registro",
-        description: error instanceof Error ? error.message : "Error al crear la cuenta. Intenta nuevamente.",
+        description: errorMessage,
         variant: "destructive"
       });
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const onRegister = async (data: ExtendedUserData) => {
+    // Esta función ya no se usa directamente, pero la mantenemos por compatibilidad
+    console.log("onRegister llamada - redirigiendo a handleRegistrationSubmit");
+    await handleRegistrationSubmit();
   };
 
 
@@ -238,7 +280,6 @@ export default function AuthPage() {
     const isValid = await registerForm.trigger(fieldsToValidate as any);
 
     if (isValid && registrationStep < 5) {
-      setCanSubmitRegistration(false); // Resetear permisos al cambiar de paso
       setRegistrationStep(registrationStep + 1);
     } else if (!isValid) {
       // Mostrar mensaje de error si hay campos faltantes
@@ -803,8 +844,8 @@ export default function AuthPage() {
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
                                     }`}
                                     onClick={() => {
-                                      setCanSubmitRegistration(false);
                                       field.onChange('mensual');
+                                      setSelectedPlan('mensual');
                                     }}
                                   >
                                     <div className="flex justify-between items-center">
@@ -828,8 +869,8 @@ export default function AuthPage() {
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
                                     }`}
                                     onClick={() => {
-                                      setCanSubmitRegistration(false);
                                       field.onChange('trimestral');
+                                      setSelectedPlan('trimestral');
                                     }}
                                   >
                                     <div className="absolute -top-2 right-4">
@@ -860,8 +901,8 @@ export default function AuthPage() {
                                         : 'border-white/20 bg-white/5 hover:border-white/30'
                                     }`}
                                     onClick={() => {
-                                      setCanSubmitRegistration(false);
                                       field.onChange('semestral');
+                                      setSelectedPlan('semestral');
                                     }}
                                   >
                                     <div className="absolute -top-2 right-4">
@@ -926,10 +967,7 @@ export default function AuthPage() {
                     ) : (
                       <Button
                         type="button"
-                        onClick={() => {
-                          setCanSubmitRegistration(true);
-                          registerForm.handleSubmit(onRegister)();
-                        }}
+                        onClick={() => handleRegistrationSubmit()}
                         className="flex-1 h-12 bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold rounded-xl shadow-lg transform transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
                         disabled={isLoading || registerMutation.isPending}
                       >

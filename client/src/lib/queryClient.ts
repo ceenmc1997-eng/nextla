@@ -103,8 +103,12 @@ export const getQueryFn: <T>(options: {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      queryFn: getQueryFn({ on401: "throw" }),
+      queryFn: getQueryFn({ on401: "returnNull" }),
       retry: (failureCount, error) => {
+        // No reintentar para errores 401 (no autorizado)
+        if (error instanceof Error && error.message.includes("401")) {
+          return false;
+        }
         // Reintentar solo para errores de red o 500
         if (error instanceof Error) {
           if (error.message === "Failed to fetch" || 
@@ -117,18 +121,12 @@ export const queryClient = new QueryClient({
       },
       retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),
       staleTime: 5 * 60 * 1000, // 5 minutes
-      cacheTime: 10 * 60 * 1000, // 10 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes (gcTime reemplaza cacheTime en v5)
       refetchOnWindowFocus: false,
       refetchOnReconnect: true,
-      onError: (error) => {
-        console.error("Query error:", error);
-      },
     },
     mutations: {
       retry: false,
-      onError: (error) => {
-        console.error("Mutation error:", error);
-      },
     },
   },
 });
