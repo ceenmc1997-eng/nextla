@@ -17,17 +17,17 @@ interface MembershipPlan {
   popular?: boolean;
 }
 
-// Configuración de planes con enlaces específicos
+// Configuración de planes con enlaces reales de Clip
 const membershipPlans: Record<string, MembershipPlan> = {
   mensual: {
     name: "Plan Mensual",
-    price: 299,
-    displayPrice: "299",
+    price: 799,
+    displayPrice: "799",
     duration: "1 mes",
     icon: Clock,
     color: "from-blue-500 to-blue-600",
-    paymentId: "PLAN_MENSUAL_299",
-    paymentUrl: "https://clip.mx/payment/plan-mensual-299",
+    paymentId: "PLM001MS",
+    paymentUrl: "https://pago.clip.mx/v3/4e3407d5-d2cc-4df0-9231-6d5589e45b1d",
     features: [
       "Acceso completo por 30 días",
       "Rutinas personalizadas",
@@ -39,18 +39,18 @@ const membershipPlans: Record<string, MembershipPlan> = {
   },
   trimestral: {
     name: "Plan Trimestral",
-    price: 799,
-    displayPrice: "799",
+    price: 1800,
+    displayPrice: "1,800",
     duration: "3 meses",
     icon: Diamond,
     color: "from-purple-500 to-purple-600",
     popular: true,
-    paymentId: "PLAN_TRIMESTRAL_799",
-    paymentUrl: "https://clip.mx/payment/plan-trimestral-799",
+    paymentId: "PLT003MS",
+    paymentUrl: "https://pago.clip.mx/v3/[TRIMESTRAL-LINK]", // Pendiente del enlace
     features: [
       "Acceso completo por 90 días",
       "Todo del plan mensual",
-      "15% de descuento",
+      "Ahorra $600 MXN",
       "Evaluaciones mensuales",
       "Planes avanzados de nutrición",
       "Seguimiento de progreso detallado"
@@ -58,17 +58,17 @@ const membershipPlans: Record<string, MembershipPlan> = {
   },
   semestral: {
     name: "Plan Semestral",
-    price: 1399,
-    displayPrice: "1,399",
+    price: 2400,
+    displayPrice: "2,400",
     duration: "6 meses",
     icon: Gem,
     color: "from-orange-500 to-orange-600",
-    paymentId: "PLAN_SEMESTRAL_1399",
-    paymentUrl: "https://clip.mx/payment/plan-semestral-1399",
+    paymentId: "PLS006MS",
+    paymentUrl: "https://pago.clip.mx/v3/[SEMESTRAL-LINK]", // Pendiente del enlace
     features: [
       "Acceso completo por 180 días",
       "Todo del plan trimestral",
-      "25% de descuento",
+      "Ahorra $1,500 MXN",
       "Consultas nutricionales personalizadas",
       "Planes de entrenamiento avanzados",
       "Sesiones de seguimiento semanales",
@@ -237,8 +237,8 @@ export default function PaymentPage() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-gray-800 font-bold text-lg">$299 MXN</p>
-                <p className="text-gray-600 text-xs">por mes</p>
+                <p className="text-gray-500 text-sm line-through">$900 MXN</p>
+                <p className="text-pink-500 font-bold text-xl">$799 MXN</p>
               </div>
             </div>
           </div>
@@ -264,8 +264,10 @@ export default function PaymentPage() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-gray-800 font-bold text-lg">$799 MXN</p>
-                <p className="text-gray-600 text-xs">$266/mes</p>
+                <p className="text-gray-500 text-sm line-through">$2,400 MXN</p>
+                <p className="text-pink-500 font-bold text-xl">$1,800 MXN</p>
+                <p className="text-green-600 text-xs">Ahorra $600 MXN</p>
+                <p className="text-gray-600 text-xs">$600/mes</p>
               </div>
             </div>
           </div>
@@ -285,8 +287,10 @@ export default function PaymentPage() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-gray-800 font-bold text-lg">$1,399 MXN</p>
-                <p className="text-gray-600 text-xs">$233/mes</p>
+                <p className="text-gray-500 text-sm line-through">$3,900 MXN</p>
+                <p className="text-pink-500 font-bold text-xl">$2,400 MXN</p>
+                <p className="text-green-600 text-xs">Ahorra $1,500 MXN</p>
+                <p className="text-gray-600 text-xs">$400/mes</p>
               </div>
             </div>
           </div>

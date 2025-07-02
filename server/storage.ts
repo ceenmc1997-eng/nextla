@@ -72,6 +72,8 @@ export interface IStorage {
 
   // Pagos y Membresías
   createPago(pagoData: InsertPago): Promise<Pago>;
+  getPagoByReference(referenceId: string): Promise<Pago | undefined>;
+  updatePago(id: number, data: Partial<Pago>): Promise<Pago>;
   updateUserMembership(userId: number, planType: string, paymentStatus: string, startDate: Date, endDate: Date): Promise<User>;
 
   // Mensajes
@@ -2858,6 +2860,44 @@ export class DatabaseStorage implements IStorage {
   async createNotificacion(notificacion: InsertNotificacion): Promise<Notificacion> { return {} as Notificacion; }
   async marcarNotificacionLeida(notificacionId: number): Promise<void> {}
   async deleteNotificacion(notificacionId: number): Promise<void> {}
+
+  // Métodos de pago
+  async createPago(pagoData: InsertPago): Promise<Pago> {
+    const [newPago] = await db.insert(pagos).values(pagoData).returning();
+    return newPago;
+  }
+
+  async getPagoByReference(referenceId: string): Promise<Pago | undefined> {
+    const [pago] = await db
+      .select()
+      .from(pagos)
+      .where(eq(pagos.referenciaClip, referenceId))
+      .limit(1);
+    return pago;
+  }
+
+  async updatePago(id: number, data: Partial<Pago>): Promise<Pago> {
+    const [updatedPago] = await db
+      .update(pagos)
+      .set(data)
+      .where(eq(pagos.id, id))
+      .returning();
+    return updatedPago;
+  }
+
+  async updateUserMembership(userId: number, planType: string, paymentStatus: string, startDate: Date, endDate: Date): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        planMembresia: planType,
+        estadoMembresia: paymentStatus,
+        fechaInicioMembresia: startDate.toISOString(),
+        fechaFinMembresia: endDate.toISOString()
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    return updatedUser;
+  }
 }
 
 // Create mixed storage - database for diets, memory for other features

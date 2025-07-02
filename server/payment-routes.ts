@@ -34,6 +34,101 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
     }
     next();
   };
+
+  // Callback de éxito de Clip
+  app.post('/api/payment/clip/success', async (req: Request, res: Response) => {
+    try {
+      console.log('✅ Callback de éxito de Clip recibido:', req.body);
+      
+      const { reference_id, transaction_id, amount, status, payment_method } = req.body;
+      
+      if (status !== 'approved') {
+        console.log('❌ Pago no aprobado:', status);
+        return res.redirect('/payment-error?reason=not_approved');
+      }
+
+      // Buscar el pago por referencia
+      const pago = await storage.getPagoByReference(reference_id);
+      if (!pago) {
+        console.log('❌ Pago no encontrado para referencia:', reference_id);
+        return res.redirect('/payment-error?reason=payment_not_found');
+      }
+
+      // Actualizar el pago como exitoso
+      await storage.updatePago(pago.id, {
+        estado: 'pagado' as const,
+        clipTransactionId: transaction_id,
+        metodoPago: payment_method || 'clip',
+        fechaPago: new Date()
+      });
+
+      // Activar membresía del usuario
+      const user = await storage.getUserById(pago.usuarioId);
+      if (user) {
+        const startDate = new Date();
+        const endDate = new Date();
+        const planDays = pago.planMembresia === 'mensual' ? 30 : 
+                        pago.planMembresia === 'trimestral' ? 90 : 180;
+        endDate.setDate(startDate.getDate() + planDays);
+
+        await storage.updateUser(user.id, {
+          planMembresia: pago.planMembresia,
+          fechaInicioMembresia: startDate,
+          fechaExpiracionMembresia: endDate,
+          estadoPago: 'activa' as const
+        });
+
+        console.log(`✅ Membresía ${pago.planMembresia} activada para usuario ${user.id}`);
+      }
+
+      // Redirigir a página de éxito
+      res.redirect(`/payment-success?reference=${reference_id}&plan=${pago.planMembresia}`);
+    } catch (error) {
+      console.error('❌ Error en callback de éxito:', error);
+      res.redirect('/payment-error?reason=callback_error');
+    }
+  });
+
+  // Callback de fallo de Clip
+  app.post('/api/payment/clip/failure', async (req: Request, res: Response) => {
+    try {
+      console.log('❌ Callback de fallo de Clip recibido:', req.body);
+      
+      const { reference_id, error_code, error_message } = req.body;
+      
+      // Buscar el pago por referencia
+      const pago = await storage.getPagoByReference(reference_id);
+      if (pago) {
+        await storage.updatePago(pago.id, {
+          estado: 'fallido' as const,
+          errorMessage: error_message || 'Pago fallido'
+        });
+      }
+
+      // Redirigir a página de error
+      res.redirect(`/payment-error?reason=payment_failed&error=${error_code}`);
+    } catch (error) {
+      console.error('❌ Error en callback de fallo:', error);
+      res.redirect('/payment-error?reason=callback_error');
+    }
+  });
+
+  // Webhook genérico de Clip (GET y POST)
+  app.all('/api/payment/clip/webhook', async (req: Request, res: Response) => {
+    try {
+      console.log('🔔 Webhook de Clip recibido:', {
+        method: req.method,
+        body: req.body,
+        query: req.query
+      });
+      
+      // Responder OK a Clip
+      res.status(200).json({ status: 'received' });
+    } catch (error) {
+      console.error('❌ Error en webhook:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
   
   // Ruta para crear una sesión de pago
   app.post("/api/payments/create", requireAuth, async (req: Request, res: Response) => {

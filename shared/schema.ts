@@ -155,6 +155,7 @@ export const pagos = pgTable("pagos", {
   id: serial("id").primaryKey(),
   usuarioId: integer("usuario_id").references(() => users.id).notNull(),
   clipTransactionId: text("clip_transaction_id").unique(), // ID de transacción de Clip
+  referenciaClip: text("referencia_clip").unique(), // ID de referencia de Clip (PLM001MS, etc.)
   planMembresia: text("plan_membresia").notNull(), // "mensual", "trimestral", "semestral"
   monto: decimal("monto", { precision: 10, scale: 2 }).notNull(),
   moneda: text("moneda").default("MXN").notNull(),
@@ -164,6 +165,7 @@ export const pagos = pgTable("pagos", {
   clipWebhookData: json("clip_webhook_data"), // Datos completos del webhook de Clip
   fechaPago: timestamp("fecha_pago"),
   fechaVencimiento: timestamp("fecha_vencimiento"), // Para pagos en efectivo
+  errorMessage: text("error_message"), // Mensaje de error en caso de fallo
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()
 });
