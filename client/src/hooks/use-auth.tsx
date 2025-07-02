@@ -57,9 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     retryDelay: 1000,
     staleTime: 5 * 60 * 1000,
-    onError: (error) => {
-      console.error("Auth error:", error);
-    },
   });
 
   const loginMutation = useMutation({
@@ -109,19 +106,44 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const registerMutation = useMutation({
     mutationFn: async (credentials: InsertUser) => {
-      const res = await apiRequest("/api/register", {
-        method: "POST",
-        body: JSON.stringify(credentials),
-      });
-      return await res.json();
+      try {
+        console.log("Registering user with data:", credentials);
+        
+        const res = await fetch("/api/register", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+          body: JSON.stringify(credentials),
+        });
+
+        console.log("Register response status:", res.status);
+        
+        if (!res.ok) {
+          const errorText = await res.text();
+          console.error("Registration failed:", errorText);
+          throw new Error(errorText || "Error en el registro");
+        }
+        
+        const userData = await res.json();
+        console.log("Registration successful:", userData);
+        return userData;
+      } catch (error) {
+        console.error("Registration error:", error);
+        throw error;
+      }
     },
     onSuccess: (user: SelectUser) => {
+      console.log("Setting registered user data in query cache:", user);
       queryClient.setQueryData(["/api/user"], user);
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
     },
     onError: (error: Error) => {
+      console.error("Registration mutation error:", error);
       toast({
-        title: "Registration failed",
-        description: error.message,
+        title: "Error en el registro",
+        description: error.message || "No se pudo completar el registro",
         variant: "destructive",
       });
     },
@@ -129,14 +151,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/logout");
+      const res = await fetch("/api/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+      
+      if (!res.ok) {
+        throw new Error("Error al cerrar sesión");
+      }
+      
+      return res.json();
     },
     onSuccess: () => {
       queryClient.setQueryData(["/api/user"], null);
     },
     onError: (error: Error) => {
       toast({
-        title: "Logout failed",
+        title: "Error al cerrar sesión",
         description: error.message,
         variant: "destructive",
       });
