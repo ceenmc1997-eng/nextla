@@ -192,11 +192,19 @@ export default function PaymentPage() {
   }
 
   const handlePlanChange = async (planType: string) => {
-    // Permitir seleccionar el mismo plan para confirmación
+    // Solo cambiar si es diferente al plan actual
+    if (user?.planMembresia === planType) {
+      return; // No hacer nada si ya está seleccionado
+    }
+    
     console.log(`Cambiando plan de ${user?.planMembresia} a ${planType}`);
     
     try {
       await changePlanMutation.mutateAsync(planType);
+      toast({
+        title: "Plan actualizado",
+        description: `${membershipPlans[planType]?.name} seleccionado correctamente.`,
+      });
     } catch (error) {
       // Error ya manejado en onError
       console.error('Error al cambiar plan:', error);
@@ -233,9 +241,13 @@ export default function PaymentPage() {
 
         {/* Selector de Planes */}
         <div className="mb-8">
-          <h3 className="text-white font-semibold text-lg mb-4">
-            Selecciona tu plan
+          <h3 className="text-white font-semibold text-lg mb-4 flex items-center gap-2">
+            <CreditCard className="w-5 h-5 text-pink-400" />
+            Elige tu Plan de Membresía
           </h3>
+          <p className="text-gray-300 text-sm mb-6">
+            Puedes cambiar tu plan antes de proceder al pago
+          </p>
           <div className="space-y-4">
             {Object.entries(membershipPlans).map(([key, plan]) => (
               <button
@@ -243,10 +255,10 @@ export default function PaymentPage() {
                 type="button"
                 onClick={() => handlePlanChange(key)}
                 disabled={changePlanMutation.isPending}
-                className={`relative p-5 rounded-2xl border-2 transition-all cursor-pointer w-full text-left ${
+                className={`relative p-5 rounded-2xl border-2 transition-all duration-300 cursor-pointer w-full text-left transform hover:scale-[1.02] ${
                   user?.planMembresia === key
-                    ? 'border-pink-500 bg-pink-500/10 shadow-lg shadow-pink-500/20 ring-2 ring-pink-500/30'
-                    : 'border-white/20 bg-white/5 hover:border-pink-300 hover:bg-pink-500/5'
+                    ? 'border-pink-500 bg-gradient-to-r from-pink-500/20 to-purple-600/20 shadow-lg shadow-pink-500/25 ring-2 ring-pink-500/40'
+                    : 'border-white/20 bg-white/5 hover:border-pink-300 hover:bg-gradient-to-r hover:from-pink-500/10 hover:to-purple-600/10'
                 } ${changePlanMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {plan.popular && (
@@ -260,7 +272,7 @@ export default function PaymentPage() {
                 {/* Indicador de selección */}
                 {user?.planMembresia === key && (
                   <div className="absolute top-4 left-4">
-                    <div className="w-6 h-6 bg-pink-500 rounded-full flex items-center justify-center">
+                    <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg shadow-pink-500/50 animate-pulse">
                       <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
@@ -268,12 +280,29 @@ export default function PaymentPage() {
                   </div>
                 )}
                 
+                {/* Loading indicator para plan siendo cambiado */}
+                {changePlanMutation.isPending && (
+                  <div className="absolute inset-0 bg-black/20 rounded-2xl flex items-center justify-center">
+                    <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                  </div>
+                )}
+                
                 <div className="flex justify-between items-start">
-                  <div className="flex-1">
-                    <h4 className="text-white font-bold text-lg mb-1">{plan.name}</h4>
+                  <div className="flex-1 ml-8">
+                    <h4 className="text-white font-bold text-lg mb-1 flex items-center gap-2">
+                      {plan.name}
+                      {user?.planMembresia === key && (
+                        <span className="text-xs bg-pink-500 text-white px-2 py-1 rounded-full">SELECCIONADO</span>
+                      )}
+                    </h4>
                     <p className="text-gray-300 text-sm mb-2">Acceso completo por {plan.duration}</p>
                     {plan.originalPrice > plan.price && (
-                      <p className="text-green-400 text-sm font-semibold">Ahorra ${(plan.originalPrice - plan.price).toLocaleString()} MXN</p>
+                      <p className="text-green-400 text-sm font-semibold flex items-center gap-1">
+                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                        Ahorra ${(plan.originalPrice - plan.price).toLocaleString()} MXN
+                      </p>
                     )}
                   </div>
                   <div className="text-right">
