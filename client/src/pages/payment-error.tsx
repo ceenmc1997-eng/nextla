@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 export default function PaymentError() {
   const [, setLocation] = useLocation();
   const [errorReason, setErrorReason] = useState<string>("");
+  const [countdown, setCountdown] = useState(10);
 
   useEffect(() => {
     // Obtener la razón del error si está en la URL
@@ -15,7 +16,28 @@ export default function PaymentError() {
     if (reason) {
       setErrorReason(reason);
     }
-  }, []);
+
+    // Auto-redirigir al dashboard después de 10 segundos
+    const timer = setTimeout(() => {
+      setLocation('/dashboard');
+    }, 10000);
+
+    // Contador de tiempo restante
+    const countdownInterval = setInterval(() => {
+      setCountdown(prev => {
+        if (prev <= 1) {
+          clearInterval(countdownInterval);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => {
+      clearTimeout(timer);
+      clearInterval(countdownInterval);
+    };
+  }, [setLocation]);
 
   const getErrorMessage = () => {
     switch (errorReason) {
@@ -91,9 +113,12 @@ export default function PaymentError() {
               </Button>
             </div>
 
-            <div className="text-center">
+            <div className="text-center space-y-2">
               <p className="text-xs text-gray-500">
                 ¿Necesitas ayuda? Contacta nuestro soporte técnico
+              </p>
+              <p className="text-xs text-gray-400">
+                Redirigiendo al dashboard en {countdown} segundos...
               </p>
             </div>
           </CardContent>
