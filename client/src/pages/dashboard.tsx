@@ -410,7 +410,7 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Estado de Membresía con lógica individual por usuario */}
+              {/* Estado de Membresía - Diseño limpio como referencia */}
               {user.estadoPago === 'pagado' && (() => {
                 const membershipInfo = getMembershipInfo(
                   user.planMembresia,
@@ -419,48 +419,76 @@ export default function Dashboard() {
 
                 return (
                   <div className="mb-6">
-                    <div className="bg-gradient-to-r from-cyan-50 to-teal-50 backdrop-blur-sm border-0 rounded-3xl p-5 shadow-lg">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4">
-                          <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-xl">
-                            <CheckCircle2 className="w-8 h-8 text-white" />
-                          </div>
-                          <div>
-                            <p className="text-emerald-600/80 text-sm font-medium mb-1">Membresía Activa</p>
-                            <p className="text-xl font-bold text-gray-800 mb-1">
-                              Plan {user.planMembresia === 'mensual' ? 'Mensual' : 
-                                   user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
-                            </p>
-                            {user.fechaExpiracionMembresia && (
-                              <p className="text-emerald-700/70 text-sm">
-                                Válida hasta {new Date(user.fechaExpiracionMembresia).toLocaleDateString('es-MX')}
-                              </p>
-                            )}
-                          </div>
+                    {/* Contenedor con fondo morado como la referencia */}
+                    <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-xl">
+                      {/* Tarjeta blanca interna */}
+                      <div className="bg-white/95 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg">
+                        {/* Header con texto teal como la referencia */}
+                        <div className="text-center mb-4">
+                          <p className="text-teal-600 text-lg font-medium">Membresía Activa</p>
                         </div>
-                        <div className="text-right flex flex-col gap-2">
-                          {/* Badge con diseño similar a sesiones semanales */}
-                          <div className={`px-4 py-2 rounded-2xl font-semibold text-sm shadow-md border-2 transition-colors ${
-                            membershipInfo.badgeColor === 'green' 
-                              ? 'bg-emerald-500 text-white border-emerald-400 hover:bg-emerald-600'
-                              : membershipInfo.badgeColor === 'orange'
-                              ? 'bg-orange-500 text-white border-orange-400 hover:bg-orange-600'
-                              : 'bg-gray-500 text-white border-gray-400 hover:bg-gray-600'
-                          }`}>
-                            {membershipInfo.badgeText}
+                        
+                        {/* Contenido principal - Responsive layout */}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                          {/* Ícono verde y texto del plan */}
+                          <div className="flex items-center gap-3 sm:gap-4">
+                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
+                              <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <h3 className="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">
+                                Plan
+                              </h3>
+                              <h3 className="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">
+                                {user.planMembresia === 'mensual' ? 'Mensual' : 
+                                 user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
+                              </h3>
+                              {user.fechaExpiracionMembresia && (
+                                <div className="mt-1">
+                                  <p className="text-teal-600 text-xs sm:text-sm font-medium">
+                                    Válida hasta
+                                  </p>
+                                  <p className="text-teal-600 text-xs sm:text-sm font-medium">
+                                    {new Date(user.fechaExpiracionMembresia).toLocaleDateString('es-MX', {
+                                      day: 'numeric',
+                                      month: 'numeric',
+                                      year: 'numeric'
+                                    })}
+                                  </p>
+                                </div>
+                              )}
+                            </div>
                           </div>
                           
-                          {/* Botón de renovación cuando sea necesario */}
-                          {membershipInfo.canRenew && (
-                            <Button
-                              onClick={() => window.location.href = '/payment'}
-                              size="sm"
-                              className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-medium rounded-xl shadow-lg border-0 transition-all duration-300 hover:scale-105"
-                            >
-                              <RefreshCw className="w-4 h-4 mr-1" />
-                              Renovar
-                            </Button>
-                          )}
+                          {/* Badge de días restantes - estilo verde como la referencia */}
+                          <div className="flex flex-col gap-2 items-center sm:items-end">
+                            <div className={`px-4 sm:px-6 py-2 sm:py-3 rounded-2xl font-bold text-white text-center shadow-lg w-full sm:min-w-[120px] max-w-[140px] ${
+                              membershipInfo.badgeColor === 'green' 
+                                ? 'bg-gradient-to-r from-emerald-500 to-green-600'
+                                : membershipInfo.badgeColor === 'orange'
+                                ? 'bg-gradient-to-r from-orange-500 to-amber-600'
+                                : 'bg-gradient-to-r from-gray-500 to-gray-600'
+                            }`}>
+                              <div className="text-base sm:text-lg font-bold leading-tight">
+                                {membershipInfo.daysRemaining}
+                              </div>
+                              <div className="text-xs font-medium leading-tight">
+                                días restantes
+                              </div>
+                            </div>
+                            
+                            {/* Botón de renovación cuando sea necesario */}
+                            {membershipInfo.canRenew && (
+                              <Button
+                                onClick={() => window.location.href = '/payment'}
+                                size="sm"
+                                className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold rounded-xl shadow-lg border-0 transition-all duration-300 hover:scale-105 text-xs px-3 sm:px-4 py-2 w-full sm:w-auto"
+                              >
+                                <RefreshCw className="w-3 h-3 mr-1" />
+                                Renovar
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
