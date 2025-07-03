@@ -39,6 +39,8 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
     next();
   };
 
+
+
   // Ruta para crear checkout session de Stripe
   app.post('/api/payments/create-checkout-session', requireAuth, async (req: Request, res: Response) => {
     try {
