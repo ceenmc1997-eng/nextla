@@ -150,21 +150,20 @@ export const sesionesUsuario = pgTable("sesiones_usuario", {
   ultimaActividad: timestamp("ultima_actividad").defaultNow()
 });
 
-// Tabla para pagos con Clip
+// Tabla para pagos con Stripe
 export const pagos = pgTable("pagos", {
   id: serial("id").primaryKey(),
   usuarioId: integer("usuario_id").references(() => users.id).notNull(),
-  clipTransactionId: text("clip_transaction_id").unique(), // ID de transacción de Clip
-  referenciaClip: text("referencia_clip").unique(), // ID de referencia de Clip (PLM001MS, etc.)
+  stripeSessionId: text("stripe_session_id").unique(), // ID de sesión de checkout de Stripe
+  stripePaymentIntentId: text("stripe_payment_intent_id").unique(), // ID de payment intent de Stripe
   planMembresia: text("plan_membresia").notNull(), // "mensual", "trimestral", "semestral"
-  monto: decimal("monto", { precision: 10, scale: 2 }).notNull(),
+  monto: text("monto").notNull(), // Cambio a text para compatibilidad
   moneda: text("moneda").default("MXN").notNull(),
   estado: text("estado").default("pending").notNull(), // "pending", "completed", "failed", "cancelled"
-  metodoPago: text("metodo_pago"), // "card", "cash", "oxxo", etc.
-  clipPaymentUrl: text("clip_payment_url"), // URL de pago de Clip
-  clipWebhookData: json("clip_webhook_data"), // Datos completos del webhook de Clip
+  metodoPago: text("metodo_pago").default("stripe"), // "stripe", "card"
+  stripeCustomerId: text("stripe_customer_id"), // ID del cliente en Stripe
+  stripeWebhookData: json("stripe_webhook_data"), // Datos completos del webhook de Stripe
   fechaPago: timestamp("fecha_pago"),
-  fechaVencimiento: timestamp("fecha_vencimiento"), // Para pagos en efectivo
   errorMessage: text("error_message"), // Mensaje de error en caso de fallo
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow()

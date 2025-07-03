@@ -27,7 +27,7 @@ interface MembershipPlan {
   popular?: boolean;
 }
 
-// Configuración de planes con enlaces reales de Clip
+// Configuración de planes para Stripe
 const membershipPlans: Record<string, MembershipPlan> = {
   mensual: {
     name: "Plan Mensual",
@@ -37,8 +37,8 @@ const membershipPlans: Record<string, MembershipPlan> = {
     duration: "1 mes",
     icon: Clock,
     color: "from-blue-500 to-blue-600",
-    paymentId: "PLM001MS",
-    paymentUrl: "https://pago.clip.mx/v3/4e3407d5-d2cc-4df0-9231-6d5589e45b1d",
+    paymentId: "mensual",
+    paymentUrl: "",
     features: [
       "Acceso completo por 30 días",
       "Rutinas personalizadas",
@@ -57,8 +57,8 @@ const membershipPlans: Record<string, MembershipPlan> = {
     icon: Diamond,
     color: "from-purple-500 to-purple-600",
     popular: true,
-    paymentId: "PLT003MS",
-    paymentUrl: "https://pago.clip.mx/v3/[TRIMESTRAL-LINK]", // Pendiente del enlace
+    paymentId: "trimestral",
+    paymentUrl: "",
     features: [
       "Acceso completo por 90 días",
       "Todo del plan mensual",
@@ -76,8 +76,8 @@ const membershipPlans: Record<string, MembershipPlan> = {
     duration: "6 meses",
     icon: Gem,
     color: "from-orange-500 to-orange-600",
-    paymentId: "PLS006MS",
-    paymentUrl: "https://pago.clip.mx/v3/[SEMESTRAL-LINK]", // Pendiente del enlace
+    paymentId: "semestral",
+    paymentUrl: "",
     features: [
       "Acceso completo por 180 días",
       "Todo del plan trimestral",
@@ -136,10 +136,10 @@ export default function PaymentPage() {
     },
   });
 
-  // Mutación para procesar pago
-  const processPaymentMutation = useMutation({
+  // Mutación para crear sesión de checkout de Stripe
+  const createCheckoutSessionMutation = useMutation({
     mutationFn: async (paymentData: any) => {
-      const response = await fetch('/api/payments/create-with-link', {
+      const response = await fetch('/api/payments/create-checkout-session', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -148,14 +148,23 @@ export default function PaymentPage() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.message || 'Error al procesar pago');
+        throw new Error(errorData.message || 'Error al crear sesión de pago');
       }
 
       return response.json();
     },
     onSuccess: (data) => {
-      if (data.redirectUrl) {
-        window.location.href = data.redirectUrl;
+      if (data.url) {
+        // Redirigir a Stripe Checkout o página de éxito en modo desarrollo
+        window.location.href = data.url;
+      } else if (data.success && data.membership?.status === 'active') {
+        // En modo desarrollo, redirigir directamente al dashboard
+        queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+        toast({
+          title: "¡Pago exitoso!",
+          description: `Membresía ${data.membership.plan} activada correctamente.`,
+        });
+        setLocation('/dashboard');
       }
     },
     onError: (error: Error) => {
@@ -200,12 +209,10 @@ export default function PaymentPage() {
     try {
       const paymentData = {
         planMembresia: user.planMembresia,
-        monto: currentPlan.price,
-        paymentId: currentPlan.paymentId,
-        paymentUrl: currentPlan.paymentUrl
+        monto: currentPlan.price
       };
 
-      await processPaymentMutation.mutateAsync(paymentData);
+      await createCheckoutSessionMutation.mutateAsync(paymentData);
     } catch (error) {
       // Error ya manejado en onError
     }
@@ -320,7 +327,7 @@ export default function PaymentPage() {
           {/* Botón de Pago Principal */}
           <button 
             onClick={handlePayment}
-            disabled={isProcessing || changePlanMutation.isPending || processPaymentMutation.isPending}
+            disabled={isProcessing || changePlanMutation.isPending || createCheckoutSessionMutation.isPending}
             className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40 transform hover:scale-[1.02] active:scale-[0.98]"
           >
             {isProcessing ? (
@@ -331,7 +338,7 @@ export default function PaymentPage() {
             ) : (
               <div className="flex items-center justify-center gap-3">
                 <CreditCard className="w-5 h-5" />
-                Pagar ${currentPlan.price.toLocaleString()} MXN con Clip
+                Pagar ${currentPlan.price.toLocaleString()} MXN con Stripe
               </div>
             )}
           </button>

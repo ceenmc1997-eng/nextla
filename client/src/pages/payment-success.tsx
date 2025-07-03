@@ -1,106 +1,164 @@
-import { useEffect, useState } from "react";
-import { useLocation, Link } from "wouter";
-import { CheckCircle, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { useAuth } from "@/hooks/use-auth";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from 'react';
+import { useLocation } from 'wouter';
+import { useQuery } from '@tanstack/react-query';
+import { CheckCircle, ArrowRight, Calendar, CreditCard } from 'lucide-react';
+
+interface User {
+  id: number;
+  email: string;
+  nombre: string;
+  planMembresia: 'mensual' | 'trimestral' | 'semestral';
+  estadoPago: string;
+  fechaExpiracionMembresia: string;
+  rol: string;
+}
 
 export default function PaymentSuccess() {
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
-  const queryClient = useQueryClient();
-  const [planType, setPlanType] = useState<string>("");
+  const [searchParams] = useState(() => new URLSearchParams(window.location.search));
+  const sessionId = searchParams.get('session_id');
+  const plan = searchParams.get('plan');
+  const isDev = searchParams.get('dev') === 'true';
+
+  // Obtener usuario actualizado
+  const { data: user, isLoading } = useQuery<User>({
+    queryKey: ['/api/user'],
+    staleTime: 0, // Forzar actualización
+  });
 
   useEffect(() => {
-    // Obtener el plan de la URL
-    const urlParams = new URLSearchParams(window.location.search);
-    const plan = urlParams.get('plan');
-    if (plan) {
-      setPlanType(plan);
-    }
+    // Auto-redirigir al dashboard después de 5 segundos
+    const timer = setTimeout(() => {
+      setLocation('/dashboard');
+    }, 5000);
 
-    // Refrescar datos del usuario para obtener la membresía actualizada
-    queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-  }, [queryClient]);
+    return () => clearTimeout(timer);
+  }, [setLocation]);
 
   const planNames = {
-    'mensual': 'Plan Mensual',
-    'trimestral': 'Plan Trimestral', 
-    'semestral': 'Plan Semestral'
+    mensual: 'Plan Mensual',
+    trimestral: 'Plan Trimestral', 
+    semestral: 'Plan Semestral'
   };
 
-  const planPrices = {
-    'mensual': '$799 MXN',
-    'trimestral': '$1,800 MXN',
-    'semestral': '$2,400 MXN'
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('es-MX', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    });
   };
 
-  const planName = planNames[planType as keyof typeof planNames] || 'Plan seleccionado';
-  const planPrice = planPrices[planType as keyof typeof planPrices] || '';
+  const handleGoToDashboard = () => {
+    setLocation('/dashboard');
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-emerald-100">
+        <div className="animate-spin w-8 h-8 border-4 border-green-500 border-t-transparent rounded-full"></div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <Card className="shadow-xl border-0">
-          <CardHeader className="text-center pb-6">
-            <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-              <CheckCircle className="w-8 h-8 text-green-600" />
-            </div>
-            <CardTitle className="text-2xl font-bold text-gray-900">
-              ¡Pago Exitoso!
-            </CardTitle>
-            <p className="text-gray-600 mt-2">
-              Tu membresía ha sido activada correctamente
-            </p>
-          </CardHeader>
-          
-          <CardContent className="space-y-6">
-            <div className="bg-green-50 rounded-lg p-4 border border-green-200">
-              <h3 className="font-semibold text-green-800 mb-2">
-                Detalles de tu membresía
-              </h3>
-              <div className="space-y-2 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-green-700">Plan:</span>
-                  <span className="font-medium text-green-800">{planName}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-green-700">Precio:</span>
-                  <span className="font-medium text-green-800">{planPrice}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-green-700">Estado:</span>
-                  <span className="font-medium text-green-800">Activa</span>
-                </div>
-              </div>
-            </div>
+    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-100 py-8 px-4">
+      <div className="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden">
+        {/* Header de Éxito */}
+        <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-8 text-center">
+          <CheckCircle className="w-16 h-16 text-white mx-auto mb-4" />
+          <h1 className="text-2xl font-bold text-white mb-2">
+            ¡Pago Exitoso!
+          </h1>
+          <p className="text-green-100">
+            Tu membresía ha sido activada correctamente
+          </p>
+        </div>
 
-            <div className="text-center space-y-4">
-              <p className="text-gray-600 text-sm">
-                ¡Bienvenido a NextLevel Fitness! Ya puedes acceder a todas las funcionalidades de tu plan.
-              </p>
+        {/* Contenido */}
+        <div className="p-8 space-y-6">
+          {/* Información de la Transacción */}
+          <div className="bg-gray-50 rounded-xl p-6">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+              Detalles de tu Membresía
+            </h2>
+            
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600">Plan adquirido:</span>
+                <span className="font-semibold text-green-600">
+                  {plan ? planNames[plan as keyof typeof planNames] : user?.planMembresia}
+                </span>
+              </div>
               
-              <div className="space-y-3">
-                <Button 
-                  onClick={() => setLocation("/dashboard")}
-                  className="w-full bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white font-medium py-2.5"
-                >
-                  Ir al Dashboard
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
-                
-                <Button 
-                  variant="outline"
-                  onClick={() => setLocation("/dashboard")}
-                  className="w-full border-emerald-300 text-emerald-700 hover:bg-emerald-50"
-                >
-                  Explorar mis planes
-                </Button>
+              {user?.fechaExpiracionMembresia && (
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-600">Válido hasta:</span>
+                  <span className="font-semibold text-gray-800">
+                    {formatDate(user.fechaExpiracionMembresia)}
+                  </span>
+                </div>
+              )}
+              
+              <div className="flex items-center justify-between">
+                <span className="text-gray-600">Estado:</span>
+                <span className="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm font-semibold">
+                  Activa
+                </span>
+              </div>
+              
+              {sessionId && !isDev && (
+                <div className="flex items-center justify-between">
+                  <span className="text-gray-600">ID de Transacción:</span>
+                  <span className="font-mono text-sm text-gray-800">
+                    {sessionId.slice(-8)}
+                  </span>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Información Adicional */}
+          <div className="bg-blue-50 rounded-xl p-6">
+            <div className="flex items-start space-x-3">
+              <Calendar className="w-5 h-5 text-blue-500 mt-0.5" />
+              <div>
+                <h3 className="font-semibold text-blue-800 mb-1">
+                  ¿Qué sigue ahora?
+                </h3>
+                <p className="text-blue-600 text-sm">
+                  Ya puedes acceder a todas las funciones premium: rutinas personalizadas, 
+                  planes nutricionales y seguimiento de progreso.
+                </p>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+
+          {isDev && (
+            <div className="bg-yellow-50 rounded-xl p-4">
+              <div className="flex items-center space-x-2">
+                <CreditCard className="w-4 h-4 text-yellow-600" />
+                <span className="text-yellow-800 text-sm font-medium">
+                  Modo Desarrollo - Pago Simulado
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Botón de Acción */}
+          <button
+            onClick={handleGoToDashboard}
+            className="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-200 flex items-center justify-center space-x-2 group"
+          >
+            <span>Ir al Dashboard</span>
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+          </button>
+
+          {/* Auto-redirect Notice */}
+          <p className="text-center text-gray-500 text-sm">
+            Serás redirigido automáticamente en 5 segundos
+          </p>
+        </div>
       </div>
     </div>
   );
