@@ -102,6 +102,33 @@ export default function Dashboard() {
     objetivosCompletos: 0
   });
 
+  // Verificar si viene de un pago exitoso
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const paymentSuccess = urlParams.get('payment_success');
+    const plan = urlParams.get('plan');
+    const sessionId = urlParams.get('session_id');
+    
+    if (paymentSuccess === 'true') {
+      // Verificar el pago automáticamente si existe sessionId
+      if (sessionId) {
+        fetch(`/api/payments/verify/${sessionId}`, {
+          method: 'GET',
+          credentials: 'include'
+        }).then(() => {
+          // Actualizar datos del usuario después de verificar el pago
+          queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+        }).catch(console.error);
+      }
+      
+      // Limpiar la URL y mostrar notificación
+      window.history.replaceState({}, '', '/dashboard');
+      
+      // Mostrar notificación de éxito (se puede implementar toast aquí si es necesario)
+      console.log(`✅ Pago exitoso: Membresía ${plan} activada correctamente`);
+    }
+  }, [queryClient]);
+
   // WebSocket para datos en tiempo real
   const { isConnected, lastMessage } = useWebSocket(user?.id);
 

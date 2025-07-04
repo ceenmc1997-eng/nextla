@@ -132,7 +132,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
         return res.json({
           success: true,
           sessionId: `dev_session_${Date.now()}`,
-          url: `/payment-success?plan=${planMembresia}&dev=true`,
+          url: `/dashboard?payment_success=true&plan=${planMembresia}&dev=true`,
           message: "Pago procesado exitosamente (modo desarrollo)",
           user: updatedUser,
           membership: {
@@ -171,7 +171,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
           },
         ],
         mode: 'payment',
-        success_url: `${req.protocol}://${req.get('host')}/payment-success?session_id={CHECKOUT_SESSION_ID}&plan=${planMembresia}`,
+        success_url: `${req.protocol}://${req.get('host')}/dashboard?payment_success=true&session_id={CHECKOUT_SESSION_ID}&plan=${planMembresia}`,
         cancel_url: `${req.protocol}://${req.get('host')}/payment-page?cancelled=true`,
         metadata: {
           user_id: userId.toString(),
