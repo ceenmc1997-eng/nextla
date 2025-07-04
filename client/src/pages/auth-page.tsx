@@ -688,7 +688,7 @@ export default function AuthPage() {
                                     <SelectValue placeholder="Selecciona tu objetivo" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-gray-900 border-gray-700">
+                                <SelectContent className="bg-white border-gray-300 text-gray-900">
                                   <SelectItem value="ganar_musculo">Ganar músculo</SelectItem>
                                   <SelectItem value="perder_peso">Perder peso</SelectItem>
                                   <SelectItem value="mantenimiento">Mantenimiento</SelectItem>
@@ -715,7 +715,7 @@ export default function AuthPage() {
                                     <SelectValue placeholder="Selecciona tu nivel" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-gray-900 border-gray-700">
+                                <SelectContent className="bg-white border-gray-300 text-gray-900">
                                   <SelectItem value="principiante">Principiante (0-6 meses)</SelectItem>
                                   <SelectItem value="intermedio">Intermedio (6 meses - 2 años)</SelectItem>
                                   <SelectItem value="avanzado">Avanzado (2+ años)</SelectItem>
@@ -765,7 +765,7 @@ export default function AuthPage() {
                                     <SelectValue placeholder="Selecciona tu nivel de actividad" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-gray-900 border-gray-700">
+                                <SelectContent className="bg-white border-gray-300 text-gray-900">
                                   <SelectItem value="sedentario">Sedentario (trabajo de oficina, poco ejercicio)</SelectItem>
                                   <SelectItem value="ligero">Ligero (ejercicio ligero 1-3 días/semana)</SelectItem>
                                   <SelectItem value="moderado">Moderado (ejercicio moderado 3-5 días/semana)</SelectItem>
@@ -793,7 +793,7 @@ export default function AuthPage() {
                                     <SelectValue placeholder="¿Cuántos días planeas entrenar?" />
                                   </SelectTrigger>
                                 </FormControl>
-                                <SelectContent className="bg-gray-900 border-gray-700">
+                                <SelectContent className="bg-white border-gray-300 text-gray-900">
                                   <SelectItem value="1">1 día por semana</SelectItem>
                                   <SelectItem value="2">2 días por semana</SelectItem>
                                   <SelectItem value="3">3 días por semana</SelectItem>
