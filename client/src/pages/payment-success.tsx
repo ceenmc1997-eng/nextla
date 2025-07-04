@@ -51,11 +51,18 @@ export default function PaymentSuccess() {
   useEffect(() => {
     // Auto-redirigir al dashboard después de 5 segundos
     const timer = setTimeout(() => {
-      setLocation('/dashboard');
+      // Redirect to the correct dashboard based on user role
+      if (user?.rol === 'usuario') {
+        setLocation('/user/dashboard');
+      } else if (user?.rol === 'entrenador') {
+        setLocation('/trainer/dashboard');
+      } else {
+        setLocation('/user/dashboard'); // Default to user dashboard
+      }
     }, 5000);
 
     return () => clearTimeout(timer);
-  }, [setLocation]);
+  }, [setLocation, user]);
 
   const planNames = {
     mensual: 'Plan Mensual',
@@ -72,7 +79,14 @@ export default function PaymentSuccess() {
   };
 
   const handleGoToDashboard = () => {
-    setLocation('/dashboard');
+    // Redirect to the correct dashboard based on user role
+    if (user?.rol === 'usuario') {
+      setLocation('/user/dashboard');
+    } else if (user?.rol === 'entrenador') {
+      setLocation('/trainer/dashboard');
+    } else {
+      setLocation('/user/dashboard'); // Default to user dashboard
+    }
   };
 
   if (isLoading) {
