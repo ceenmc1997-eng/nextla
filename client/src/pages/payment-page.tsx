@@ -112,12 +112,6 @@ export default function PaymentPage() {
     staleTime: 5 * 60 * 1000,
   });
 
-  // Verificar estado de membresía
-  const { data: membershipStatus } = useQuery({
-    queryKey: ['/api/membership/status'],
-    staleTime: 5 * 60 * 1000,
-  });
-
   // Mutación para cambiar plan
   const changePlanMutation = useMutation({
     mutationFn: async (planType: string) => {
@@ -223,16 +217,6 @@ export default function PaymentPage() {
   };
 
   const handlePayment = async () => {
-    // Verificar si el usuario ya tiene membresía activa (prevención frontend)
-    if (membershipStatus?.active && !isRenewal) {
-      toast({
-        title: "Membresía activa",
-        description: "Ya tienes una membresía activa. No puedes realizar otro pago hasta que expire.",
-        variant: "destructive",
-      });
-      return;
-    }
-
     setIsProcessing(true);
     
     try {
@@ -259,25 +243,6 @@ export default function PaymentPage() {
             {isRenewal ? 'Continúa tu transformación fitness sin interrupciones' : 'Activa tu membresía para comenzar tu transformación fitness'}
           </p>
         </div>
-
-        {/* Banner de Membresía Activa */}
-        {membershipStatus?.active && !isRenewal && (
-          <div className="mb-8 bg-gradient-to-r from-green-500/20 to-emerald-500/20 backdrop-blur-lg rounded-2xl border border-green-400/30 p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <Shield className="w-6 h-6 text-green-400" />
-              <h3 className="text-xl font-bold text-green-100">
-                Membresía Activa
-              </h3>
-            </div>
-            <p className="text-green-100/90 text-base leading-relaxed">
-              Ya tienes una membresía activa {membershipStatus.plan}. 
-              {membershipStatus.expirationDate && (
-                <span> Expira el {new Date(membershipStatus.expirationDate).toLocaleDateString('es-MX')}.</span>
-              )}
-              {' '}No puedes realizar otro pago hasta que expire tu membresía actual.
-            </p>
-          </div>
-        )}
 
         {/* Banner de Renovación */}
         {isRenewal && (
@@ -372,6 +337,47 @@ export default function PaymentPage() {
           </div>
         </div>
 
+        {/* Información de Seguridad de Stripe */}
+        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl p-6 mb-6 border border-blue-400/30">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 1l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6z"/>
+              </svg>
+            </div>
+            <div>
+              <h4 className="text-white font-bold text-lg">Pago Seguro con Stripe</h4>
+              <p className="text-blue-200 text-sm">Protección avanzada para tus datos bancarios</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="flex items-center gap-2 text-blue-100">
+              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              Encriptación SSL 256-bit
+            </div>
+            <div className="flex items-center gap-2 text-blue-100">
+              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              PCI DSS Nivel 1
+            </div>
+            <div className="flex items-center gap-2 text-blue-100">
+              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              Protección contra fraude
+            </div>
+            <div className="flex items-center gap-2 text-blue-100">
+              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              Usado por millones
+            </div>
+          </div>
+        </div>
+
         {/* Resumen del Plan Seleccionado */}
         <div className="bg-white/5 rounded-xl p-6 mb-6 border border-white/10">
           <h3 className="text-white font-semibold text-lg mb-6 flex items-center gap-2">
@@ -411,22 +417,13 @@ export default function PaymentPage() {
           {/* Botón de Pago Principal */}
           <button 
             onClick={handlePayment}
-            disabled={isProcessing || changePlanMutation.isPending || createCheckoutSessionMutation.isPending || (membershipStatus?.active && !isRenewal)}
-            className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg transform hover:scale-[1.02] active:scale-[0.98] ${
-              membershipStatus?.active && !isRenewal
-                ? 'from-gray-400 to-gray-500 bg-gradient-to-r text-white'
-                : 'bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white shadow-pink-500/25 hover:shadow-pink-500/40'
-            }`}
+            disabled={isProcessing || changePlanMutation.isPending || createCheckoutSessionMutation.isPending}
+            className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40 transform hover:scale-[1.02] active:scale-[0.98]"
           >
             {isProcessing ? (
               <div className="flex items-center justify-center gap-3">
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 Procesando pago...
-              </div>
-            ) : membershipStatus?.active && !isRenewal ? (
-              <div className="flex items-center justify-center gap-3">
-                <Shield className="w-5 h-5" />
-                Ya tienes una membresía activa
               </div>
             ) : (
               <div className="flex items-center justify-center gap-3">
@@ -451,7 +448,22 @@ export default function PaymentPage() {
           </button>
         </div>
 
-
+        {/* Información de Seguridad */}
+        <div className="mt-6 text-center">
+          <p className="text-gray-300 text-sm mb-2">
+            Pago 100% seguro procesado por Clip
+          </p>
+          <div className="flex items-center justify-center gap-4 text-xs text-gray-400">
+            <span className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              SSL Seguro
+            </span>
+            <span className="flex items-center gap-1">
+              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+              Datos Protegidos
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );

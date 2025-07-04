@@ -2972,7 +2972,7 @@ export class DatabaseStorage implements IStorage {
           eq(seleccionesPlanes.activa, true)
         )
       )
-      .orderBy(desc(seleccionesPlanes.fechaSeleccion))
+      .orderBy(desc(seleccionesPlanes.createdAt))
       .limit(1);
 
     return seleccion || null;

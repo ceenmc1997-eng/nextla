@@ -88,32 +88,6 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
 
       console.log('Creando sesión de checkout de Stripe para usuario:', userId, 'Plan:', planMembresia, 'Monto:', monto);
 
-      // VALIDACIÓN CRÍTICA: Verificar si el usuario ya tiene un pago activo
-      const currentUser = await storage.getUser(userId);
-      if (!currentUser) {
-        return res.status(404).json({ 
-          success: false, 
-          message: "Usuario no encontrado" 
-        });
-      }
-
-      // Verificar si ya tiene una membresía activa
-      if (currentUser.estadoPago === 'pagado' && currentUser.fechaExpiracionMembresia) {
-        const now = new Date();
-        const expirationDate = new Date(currentUser.fechaExpiracionMembresia);
-        
-        if (expirationDate > now) {
-          console.log('⚠️ INTENTO DE PAGO DUPLICADO - Usuario', userId, 'ya tiene membresía activa hasta:', expirationDate);
-          return res.status(400).json({
-            success: false,
-            message: "Ya tienes una membresía activa. No puedes realizar otro pago hasta que expire tu membresía actual.",
-            membershipStatus: "active",
-            expirationDate: currentUser.fechaExpiracionMembresia,
-            currentPlan: currentUser.planMembresia
-          });
-        }
-      }
-
       // Verificar si Stripe está configurado
       if (!stripe) {
         // Modo de desarrollo sin Stripe - simular pago exitoso
@@ -158,7 +132,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
         return res.json({
           success: true,
           sessionId: `dev_session_${Date.now()}`,
-          url: `/dashboard?payment_success=true&plan=${planMembresia}&dev=true`,
+          url: `/payment-success?plan=${planMembresia}&dev=true`,
           message: "Pago procesado exitosamente (modo desarrollo)",
           user: updatedUser,
           membership: {
@@ -197,7 +171,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
           },
         ],
         mode: 'payment',
-        success_url: `${req.protocol}://${req.get('host')}/dashboard?payment_success=true&session_id={CHECKOUT_SESSION_ID}&plan=${planMembresia}`,
+        success_url: `${req.protocol}://${req.get('host')}/payment-success?session_id={CHECKOUT_SESSION_ID}&plan=${planMembresia}`,
         cancel_url: `${req.protocol}://${req.get('host')}/payment-page?cancelled=true`,
         metadata: {
           user_id: userId.toString(),
@@ -337,67 +311,6 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
     } catch (error) {
       console.error("Error obteniendo estado de membresía:", error);
       res.status(500).json({ message: "Error interno del servidor" });
-    }
-  });
-
-  // Ruta temporal para corregir pagos procesados pero no activados
-  app.post("/api/payments/manual-activation", requireAuth, async (req: Request, res: Response) => {
-    try {
-      const userId = req.user!.id;
-      
-      console.log(`🔧 Activación manual de membresía para usuario ${userId}`);
-      
-      // Obtener usuario actual
-      const user = await storage.getUser(userId);
-      if (!user) {
-        return res.status(404).json({ message: "Usuario no encontrado" });
-      }
-
-      // Calcular fechas de membresía basadas en el plan actual
-      const now = new Date();
-      const endDate = new Date(now);
-      
-      switch (user.planMembresia) {
-        case 'mensual':
-          endDate.setMonth(endDate.getMonth() + 1);
-          break;
-        case 'trimestral':
-          endDate.setMonth(endDate.getMonth() + 3);
-          break;
-        case 'semestral':
-          endDate.setMonth(endDate.getMonth() + 6);
-          break;
-        default:
-          endDate.setMonth(endDate.getMonth() + 1); // Default a mensual
-      }
-
-      // Activar membresía
-      const updatedUser = await storage.updateUser(userId, {
-        estadoPago: "pagado",
-        fechaInicioMembresia: now,
-        fechaExpiracionMembresia: endDate
-      });
-
-      console.log(`✅ Membresía activada manualmente para usuario ${userId} hasta ${endDate.toISOString()}`);
-
-      res.json({
-        success: true,
-        message: "Membresía activada correctamente",
-        user: updatedUser,
-        membership: {
-          status: "active",
-          plan: user.planMembresia,
-          startDate: now,
-          endDate: endDate
-        }
-      });
-
-    } catch (error) {
-      console.error('Error en activación manual:', error);
-      res.status(500).json({ 
-        success: false, 
-        message: "Error al activar membresía" 
-      });
     }
   });
 

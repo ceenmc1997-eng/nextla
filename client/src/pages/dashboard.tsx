@@ -102,136 +102,6 @@ export default function Dashboard() {
     objetivosCompletos: 0
   });
 
-  // Estado para controlar verificación automática de pagos
-  const [paymentVerificationActive, setPaymentVerificationActive] = useState(false);
-
-  // Mutación para activación manual de membresía
-  const manualActivationMutation = useMutation({
-    mutationFn: async () => {
-      console.log('🔧 Iniciando activación manual de membresía...');
-      try {
-        const response = await apiRequest('/api/payments/manual-activation', {
-          method: 'POST'
-        });
-        console.log('📨 Respuesta del servidor - Status:', response.status);
-        
-        const data = await response.json();
-        console.log('📊 Datos de respuesta:', data);
-        
-        if (!data.success) {
-          throw new Error(data.message || 'Error activando membresía');
-        }
-        
-        return data;
-      } catch (error) {
-        console.error('❌ Error en la solicitud:', error);
-        throw error;
-      }
-    },
-    onSuccess: (data) => {
-      console.log('✅ Membresía activada exitosamente:', data);
-      
-      // Invalidar consultas para refrescar datos del usuario
-      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/membership/status'] });
-      
-      // Mostrar mensaje de éxito
-      alert('¡Membresía activada correctamente!');
-    },
-    onError: (error) => {
-      console.error('💥 Error activando membresía:', error);
-      alert('Error al activar la membresía. Por favor inténtalo de nuevo.');
-    }
-  });
-
-  // Verificar si viene de un pago exitoso
-  useEffect(() => {
-    const urlParams = new URLSearchParams(window.location.search);
-    const paymentSuccess = urlParams.get('payment_success');
-    const plan = urlParams.get('plan');
-    const sessionId = urlParams.get('session_id');
-    
-    if (paymentSuccess === 'true') {
-      console.log(`🔄 Iniciando verificación automática de pago para sesión: ${sessionId}`);
-      
-      // Activar verificación automática por 5 minutos
-      setPaymentVerificationActive(true);
-      
-      // Verificar el pago inmediatamente
-      const verifyPayment = async () => {
-        try {
-          if (sessionId) {
-            const response = await fetch(`/api/payments/verify/${sessionId}`, {
-              method: 'GET',
-              credentials: 'include'
-            });
-            
-            if (response.ok) {
-              const result = await response.json();
-              if (result.verified) {
-                console.log(`✅ Pago verificado exitosamente: Membresía ${plan} activada`);
-                // Actualizar datos del usuario
-                queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-                queryClient.invalidateQueries({ queryKey: ['/api/membership/status'] });
-                // Detener verificación automática
-                setPaymentVerificationActive(false);
-              }
-            }
-          }
-        } catch (error) {
-          console.error('Error verificando pago:', error);
-        }
-      };
-
-      // Verificar inmediatamente
-      verifyPayment();
-      
-      // Limpiar la URL
-      window.history.replaceState({}, '', '/dashboard');
-    }
-  }, [queryClient]);
-
-  // Sistema de verificación automática cada 10 segundos cuando hay pago pendiente
-  useEffect(() => {
-    if (!paymentVerificationActive) return;
-
-    const verifyInterval = setInterval(async () => {
-      try {
-        console.log('🔄 Verificación automática de estado de membresía...');
-        
-        // Actualizar datos del usuario automáticamente
-        queryClient.invalidateQueries({ queryKey: ['/api/user'] });
-        queryClient.invalidateQueries({ queryKey: ['/api/membership/status'] });
-        
-        // Verificar si el usuario ya tiene membresía activa
-        const response = await fetch('/api/membership/status', {
-          credentials: 'include'
-        });
-        
-        if (response.ok) {
-          const membershipStatus = await response.json();
-          if (membershipStatus.isActive) {
-            console.log('✅ Membresía activada - deteniendo verificación automática');
-            setPaymentVerificationActive(false);
-          }
-        }
-      } catch (error) {
-        console.error('Error en verificación automática:', error);
-      }
-    }, 10000); // Cada 10 segundos
-
-    // Detener verificación después de 5 minutos
-    const timeout = setTimeout(() => {
-      console.log('⏰ Timeout de verificación automática (5 minutos)');
-      setPaymentVerificationActive(false);
-    }, 300000); // 5 minutos
-
-    return () => {
-      clearInterval(verifyInterval);
-      clearTimeout(timeout);
-    };
-  }, [paymentVerificationActive, queryClient]);
-
   // WebSocket para datos en tiempo real
   const { isConnected, lastMessage } = useWebSocket(user?.id);
 
@@ -240,11 +110,7 @@ export default function Dashboard() {
     return null;
   }
 
-  // No redirigir a registro si viene de un pago exitoso
-  const urlParams = new URLSearchParams(window.location.search);
-  const paymentSuccess = urlParams.get('payment_success');
-  
-  if (!user.registroCompleto && paymentSuccess !== 'true') {
+  if (!user.registroCompleto) {
     setLocation("/complete-registration");
     return null;
   }
@@ -493,37 +359,6 @@ export default function Dashboard() {
                 onClick={() => setLocation(`/pagar-membresia?plan=${user.planMembresia}`)}
               >
                 Pagar Ahora
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Botón temporal para activación manual de membresía (en caso de errores de pago) */}
-      {user.estadoPago === "pendiente" && user.planMembresia && (
-        <div className="px-4 pt-2">
-          <div className="bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl p-4 shadow-lg border border-blue-400/30">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="bg-white/20 rounded-full p-2">
-                  <AlertTriangle className="w-5 h-5 text-white" />
-                </div>
-                <div>
-                  <h3 className="text-white font-semibold text-sm">
-                    ¿Realizaste un pago que no se activó?
-                  </h3>
-                  <p className="text-white/90 text-xs">
-                    Si ya pagaste tu membresía {user.planMembresia} pero no se activó, haz clic aquí
-                  </p>
-                </div>
-              </div>
-              <Button 
-                size="sm" 
-                className="bg-white text-blue-600 hover:bg-white/90 font-semibold"
-                onClick={() => manualActivationMutation.mutate()}
-                disabled={manualActivationMutation.isPending}
-              >
-                {manualActivationMutation.isPending ? "Activando..." : "Activar Membresía"}
               </Button>
             </div>
           </div>

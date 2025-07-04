@@ -386,9 +386,9 @@ export const insertSesionUsuarioSchema = createInsertSchema(sesionesUsuario).omi
 export const insertSeleccionPlanSchema = createInsertSchema(seleccionesPlanes).omit({
   id: true,
   fechaSeleccion: true,
-  fechaExpiracion: true,
-  usuarioId: true  // Excluir usuarioId porque se toma del usuario autenticado
+  fechaExpiracion: true
 }).extend({
+  usuarioId: z.number().min(1, "ID de usuario inválido"),
   planSeleccionado: z.enum(["mensual", "trimestral", "semestral"], {
     errorMap: () => ({ message: "Plan inválido" })
   }),
