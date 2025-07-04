@@ -10,6 +10,7 @@ import { storage } from "./storage";
 import { insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@shared/schema";
 import { z } from "zod";
 import { setupPaymentRoutes } from "./payment-routes";
+import { saveSelectedPlan, getActiveSelection, cleanExpiredSelections } from "./plan-selection-routes";
 
 // Función para verificar y desactivar asignaciones expiradas
 async function checkExpiredAssignments() {
@@ -2334,6 +2335,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Las rutas de pago ya están configuradas con setupPaymentRoutes arriba
+
+  // Rutas para selección de planes en tiempo real
+  app.post("/api/plan-selection/save", requireAuth, saveSelectedPlan);
+  app.get("/api/plan-selection/active", requireAuth, getActiveSelection);
+  app.post("/api/plan-selection/clean-expired", requireAuth, cleanExpiredSelections);
 
   return httpServer;
 }

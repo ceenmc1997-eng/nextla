@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
-import { Clock, Diamond, Gem, CreditCard, RefreshCw } from 'lucide-react';
+import { usePlanSelection } from '@/hooks/usePlanSelection';
+import { Clock, Diamond, Gem, CreditCard, RefreshCw, Zap, Shield } from 'lucide-react';
 
 interface User {
   id: number;
@@ -100,6 +101,11 @@ export default function PaymentPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const isRenewal = urlParams.get('renovacion') === 'true';
 
+  // Hook para selección de planes en tiempo real
+  const { selectedPlan, selectPlan, isUpdating, isLoading } = usePlanSelection(
+    isRenewal ? 'renovacion' : 'pago_inicial'
+  );
+
   // Obtener usuario actual
   const { data: user } = useQuery<User>({
     queryKey: ['/api/user'],
@@ -189,30 +195,25 @@ export default function PaymentPage() {
     );
   }
 
-  const currentPlan = membershipPlans[user.planMembresia];
-  if (!currentPlan) {
+  // Plan actual seleccionado en tiempo real para resumen y pago
+  const currentPlan = membershipPlans[selectedPlan] || membershipPlans.mensual;
+  
+  // Verificar si el usuario no tiene plan (registro no completado)
+  if (!user.planMembresia) {
     setLocation('/extended-registration');
     return null;
   }
 
   const handlePlanChange = async (planType: string) => {
-    // Solo cambiar si es diferente al plan actual
-    if (user?.planMembresia === planType) {
+    // Solo cambiar si es diferente al plan seleccionado actualmente
+    if (selectedPlan === planType) {
       return; // No hacer nada si ya está seleccionado
     }
     
-    console.log(`Cambiando plan de ${user?.planMembresia} a ${planType}`);
+    console.log(`Cambiando plan de ${selectedPlan} a ${planType}`);
     
-    try {
-      await changePlanMutation.mutateAsync(planType);
-      toast({
-        title: "Plan actualizado",
-        description: `${membershipPlans[planType]?.name} seleccionado correctamente.`,
-      });
-    } catch (error) {
-      // Error ya manejado en onError
-      console.error('Error al cambiar plan:', error);
-    }
+    // Usar el hook de selección en tiempo real que guarda inmediatamente en la base de datos
+    selectPlan(planType);
   };
 
   const handlePayment = async () => {
@@ -220,7 +221,7 @@ export default function PaymentPage() {
     
     try {
       const paymentData = {
-        planMembresia: user.planMembresia,
+        planMembresia: selectedPlan,
         monto: currentPlan.price
       };
 
@@ -273,12 +274,12 @@ export default function PaymentPage() {
                 key={key}
                 type="button"
                 onClick={() => handlePlanChange(key)}
-                disabled={changePlanMutation.isPending}
+                disabled={isUpdating || isLoading}
                 className={`relative p-5 rounded-2xl border-2 transition-all duration-300 cursor-pointer w-full text-left transform hover:scale-[1.02] ${
-                  user?.planMembresia === key
+                  selectedPlan === key
                     ? 'border-pink-500 bg-gradient-to-r from-pink-500/20 to-purple-600/20 shadow-lg shadow-pink-500/25 ring-2 ring-pink-500/40'
                     : 'border-white/20 bg-white/5 hover:border-pink-300 hover:bg-gradient-to-r hover:from-pink-500/10 hover:to-purple-600/10'
-                } ${changePlanMutation.isPending ? 'opacity-50 cursor-not-allowed' : ''}`}
+                } ${isUpdating || isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {plan.popular && (
                   <div className="absolute -top-3 right-6">
@@ -288,8 +289,8 @@ export default function PaymentPage() {
                   </div>
                 )}
                 
-                {/* Indicador de selección */}
-                {user?.planMembresia === key && (
+                {/* Indicador de selección en tiempo real */}
+                {selectedPlan === key && (
                   <div className="absolute top-4 left-4">
                     <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg shadow-pink-500/50 animate-pulse">
                       <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -299,8 +300,8 @@ export default function PaymentPage() {
                   </div>
                 )}
                 
-                {/* Loading indicator para plan siendo cambiado */}
-                {changePlanMutation.isPending && (
+                {/* Loading indicator para plan siendo cambiado en tiempo real */}
+                {(isUpdating || isLoading) && selectedPlan === key && (
                   <div className="absolute inset-0 bg-black/20 rounded-2xl flex items-center justify-center">
                     <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                   </div>
@@ -310,7 +311,7 @@ export default function PaymentPage() {
                   <div className="flex-1 ml-8">
                     <h4 className="text-white font-bold text-lg mb-1 flex items-center gap-2">
                       {plan.name}
-                      {user?.planMembresia === key && (
+                      {selectedPlan === key && (
                         <span className="text-xs bg-pink-500 text-white px-2 py-1 rounded-full">SELECCIONADO</span>
                       )}
                     </h4>
@@ -333,6 +334,47 @@ export default function PaymentPage() {
                 </div>
               </button>
             ))}
+          </div>
+        </div>
+
+        {/* Información de Seguridad de Stripe */}
+        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl p-6 mb-6 border border-blue-400/30">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 1l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6z"/>
+              </svg>
+            </div>
+            <div>
+              <h4 className="text-white font-bold text-lg">Pago Seguro con Stripe</h4>
+              <p className="text-blue-200 text-sm">Protección avanzada para tus datos bancarios</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 text-sm">
+            <div className="flex items-center gap-2 text-blue-100">
+              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              Encriptación SSL 256-bit
+            </div>
+            <div className="flex items-center gap-2 text-blue-100">
+              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              PCI DSS Nivel 1
+            </div>
+            <div className="flex items-center gap-2 text-blue-100">
+              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              Protección contra fraude
+            </div>
+            <div className="flex items-center gap-2 text-blue-100">
+              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              </svg>
+              Usado por millones
+            </div>
           </div>
         </div>
 

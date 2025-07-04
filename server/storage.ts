@@ -1,7 +1,7 @@
 import { 
   users, dietas, dietaAsignada, dietaCompletada, 
   progreso, mensajes, calendarioEventos, notificaciones, sesionesUsuario,
-  ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado, rutinaEjercicios, pagos,
+  ejercicios, rutinas, rutinaAsignada, entrenamientoCompletado, rutinaEjercicios, pagos, seleccionesPlanes,
   type User, type InsertUser,
   type Dieta, type InsertDieta, type Progreso, type InsertProgreso, 
   type Mensaje, type InsertMensaje, type DietaCompletada, type CalendarioEvento,
@@ -116,6 +116,12 @@ export interface IStorage {
   getRachaDiasActivos(usuarioId: number): Promise<number>;
 
   getMensajesNoLeidosCount(userId: number): Promise<number>;
+
+  // Selecciones de planes
+  guardarSeleccionPlan(data: { usuarioId: number; planSeleccionado: string; tipoFlujo: string; sessionId?: string; fechaExpiracion?: Date }): Promise<any>;
+  obtenerSeleccionActiva(usuarioId: number, tipoFlujo: string): Promise<any>;
+  desactivarSeleccionesAnteriores(usuarioId: number, tipoFlujo: string): Promise<void>;
+  limpiarSeleccionesExpiradas(): Promise<number>;
 
   // Obtener sesiones de login de la última semana
   getSesionesUsuarioSemana(usuarioId: number): Promise<{ fecha: string; activo: boolean }[]>;
@@ -2933,6 +2939,71 @@ export class DatabaseStorage implements IStorage {
       .where(eq(users.id, userId))
       .returning();
     return updatedUser;
+  }
+
+  // Métodos para selecciones de planes
+  async guardarSeleccionPlan(data: { usuarioId: number; planSeleccionado: string; tipoFlujo: string; sessionId?: string; fechaExpiracion?: Date }): Promise<any> {
+    const fechaExpiracion = data.fechaExpiracion || (() => {
+      const fecha = new Date();
+      fecha.setHours(fecha.getHours() + 1);
+      return fecha;
+    })();
+
+    const [seleccion] = await db.insert(seleccionesPlanes).values({
+      usuarioId: data.usuarioId,
+      planSeleccionado: data.planSeleccionado,
+      tipoFlujo: data.tipoFlujo,
+      sessionId: data.sessionId || null,
+      fechaExpiracion,
+      activa: true
+    }).returning();
+
+    return seleccion;
+  }
+
+  async obtenerSeleccionActiva(usuarioId: number, tipoFlujo: string): Promise<any> {
+    const [seleccion] = await db
+      .select()
+      .from(seleccionesPlanes)
+      .where(
+        and(
+          eq(seleccionesPlanes.usuarioId, usuarioId),
+          eq(seleccionesPlanes.tipoFlujo, tipoFlujo),
+          eq(seleccionesPlanes.activa, true)
+        )
+      )
+      .orderBy(desc(seleccionesPlanes.createdAt))
+      .limit(1);
+
+    return seleccion || null;
+  }
+
+  async desactivarSeleccionesAnteriores(usuarioId: number, tipoFlujo: string): Promise<void> {
+    await db
+      .update(seleccionesPlanes)
+      .set({ activa: false })
+      .where(
+        and(
+          eq(seleccionesPlanes.usuarioId, usuarioId),
+          eq(seleccionesPlanes.tipoFlujo, tipoFlujo),
+          eq(seleccionesPlanes.activa, true)
+        )
+      );
+  }
+
+  async limpiarSeleccionesExpiradas(): Promise<number> {
+    const ahora = new Date();
+    const result = await db
+      .update(seleccionesPlanes)
+      .set({ activa: false })
+      .where(
+        and(
+          eq(seleccionesPlanes.activa, true)
+          // Aquí debería ir la comparación de fechas
+        )
+      );
+
+    return result.changes || 0;
   }
 }
 

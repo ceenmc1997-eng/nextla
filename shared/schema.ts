@@ -150,6 +150,18 @@ export const sesionesUsuario = pgTable("sesiones_usuario", {
   ultimaActividad: timestamp("ultima_actividad").defaultNow()
 });
 
+// Tabla para selecciones temporales de planes durante pago/renovación
+export const seleccionesPlanes = pgTable("selecciones_planes", {
+  id: serial("id").primaryKey(),
+  usuarioId: integer("usuario_id").references(() => users.id).notNull(),
+  planSeleccionado: text("plan_seleccionado").notNull(), // "mensual", "trimestral", "semestral"
+  tipoFlujo: text("tipo_flujo").notNull(), // "pago_inicial", "renovacion"
+  sessionId: text("session_id"), // ID de sesión temporal para identificar la selección
+  activa: boolean("activa").default(true),
+  fechaSeleccion: timestamp("fecha_seleccion").defaultNow(),
+  fechaExpiracion: timestamp("fecha_expiracion").defaultNow() // Expira después de 1 hora
+});
+
 // Tabla para pagos con Stripe
 export const pagos = pgTable("pagos", {
   id: serial("id").primaryKey(),
@@ -368,6 +380,22 @@ export const insertSesionUsuarioSchema = createInsertSchema(sesionesUsuario).omi
   id: true,
   fecha: true,
   ultimaActividad: true
+});
+
+// Schema para selecciones de planes
+export const insertSeleccionPlanSchema = createInsertSchema(seleccionesPlanes).omit({
+  id: true,
+  fechaSeleccion: true,
+  fechaExpiracion: true
+}).extend({
+  usuarioId: z.number().min(1, "ID de usuario inválido"),
+  planSeleccionado: z.enum(["mensual", "trimestral", "semestral"], {
+    errorMap: () => ({ message: "Plan inválido" })
+  }),
+  tipoFlujo: z.enum(["pago_inicial", "renovacion"], {
+    errorMap: () => ({ message: "Tipo de flujo inválido" })
+  }),
+  sessionId: z.string().optional()
 });
 
 // Schemas para ejercicios
