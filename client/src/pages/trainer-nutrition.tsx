@@ -8,6 +8,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertDietaSchema, type InsertDieta } from "@shared/schema";
+import { getMembershipStatus } from "@shared/membership-utils";
 
 // Utilitarias para fechas con zona horaria de México - Guadalajara
 const MEXICO_TIMEZONE = 'America/Mexico_City';
@@ -1579,7 +1580,11 @@ function ProfessionalAssignmentModal({
             {activeTab === 'assign' ? (
               usuariosDisponibles.length > 0 ? (
                 <div className="space-y-2">
-                  {usuariosDisponibles.map((usuario: any) => (
+                  {usuariosDisponibles.map((usuario: any) => {
+                    // Calcular estado de membresía para cada usuario
+                    const membershipStatus = getMembershipStatus(usuario);
+                    
+                    return (
                     <div
                       key={usuario.id}
                       className={`p-2 rounded-lg border transition-all cursor-pointer hover:shadow-md ${
@@ -1607,12 +1612,27 @@ function ProfessionalAssignmentModal({
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
+                          <div className="flex items-center gap-2">
+                            <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
+                            {/* Badge de estado de membresía en tiempo real */}
+                            <Badge 
+                              className={`text-xs px-1.5 py-0.5 ${
+                                membershipStatus.color === 'green' ? 'bg-green-100 text-green-700 border-green-300' :
+                                membershipStatus.color === 'orange' ? 'bg-orange-100 text-orange-700 border-orange-300' :
+                                membershipStatus.color === 'red' ? 'bg-red-100 text-red-700 border-red-300' :
+                                'bg-gray-100 text-gray-700 border-gray-300'
+                              }`}
+                            >
+                              <membershipStatus.icon className="w-3 h-3 mr-1" />
+                              {membershipStatus.label}
+                            </Badge>
+                          </div>
                           <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-8">
@@ -1632,6 +1652,9 @@ function ProfessionalAssignmentModal({
               usuariosConDieta.length > 0 ? (
                 <div className="space-y-3">
                   {usuariosConDieta.map((usuario: any) => {
+                    // Calcular estado de membresía para cada usuario
+                    const membershipStatus = getMembershipStatus(usuario);
+                    
                     const asignacion = asignaciones.find((a: any) => 
                       a.dietaId === selectedDiet?.id && a.usuarioId === usuario.id && a.activa
                     );
@@ -1714,7 +1737,21 @@ function ProfessionalAssignmentModal({
                               </div>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h5 className="font-bold text-gray-900 text-sm leading-tight">{usuario.nombre}</h5>
+                              <div className="flex items-center gap-2">
+                                <h5 className="font-bold text-gray-900 text-sm leading-tight">{usuario.nombre}</h5>
+                                {/* Badge de estado de membresía en tiempo real */}
+                                <Badge 
+                                  className={`text-xs px-1.5 py-0.5 ${
+                                    membershipStatus.color === 'green' ? 'bg-green-100 text-green-700 border-green-300' :
+                                    membershipStatus.color === 'orange' ? 'bg-orange-100 text-orange-700 border-orange-300' :
+                                    membershipStatus.color === 'red' ? 'bg-red-100 text-red-700 border-red-300' :
+                                    'bg-gray-100 text-gray-700 border-gray-300'
+                                  }`}
+                                >
+                                  <membershipStatus.icon className="w-3 h-3 mr-1" />
+                                  {membershipStatus.label}
+                                </Badge>
+                              </div>
                               <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
                               <div className="flex items-center gap-2 mt-1">
                                 <span className={`text-xs px-2 py-1 rounded-full font-bold ${
