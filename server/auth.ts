@@ -276,6 +276,12 @@ export function setupAuth(app: Express) {
     });
   });
 
+  // Ruta temporal para interceptar verificación de email (eliminar verificación en tiempo real)
+  app.post("/api/check-email", (req, res) => {
+    console.log("Interceptando verificación de email - esta funcionalidad ha sido deshabilitada");
+    res.json({ exists: false, message: "Verificación deshabilitada" });
+  });
+
   app.get("/api/user", (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     res.json(req.user);
