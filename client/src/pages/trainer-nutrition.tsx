@@ -1623,7 +1623,9 @@ function ProfessionalAssignmentModal({
                                 'bg-gray-100 text-gray-700 border-gray-300'
                               }`}
                             >
-                              <membershipStatus.icon className="w-3 h-3 mr-1" />
+                              {membershipStatus.icon && 
+                                <membershipStatus.icon className="w-3 h-3 mr-1" />
+                              }
                               {membershipStatus.label}
                             </Badge>
                           </div>
@@ -1748,7 +1750,9 @@ function ProfessionalAssignmentModal({
                                     'bg-gray-100 text-gray-700 border-gray-300'
                                   }`}
                                 >
-                                  <membershipStatus.icon className="w-3 h-3 mr-1" />
+                                  {membershipStatus.icon && 
+                                    <membershipStatus.icon className="w-3 h-3 mr-1" />
+                                  }
                                   {membershipStatus.label}
                                 </Badge>
                               </div>
