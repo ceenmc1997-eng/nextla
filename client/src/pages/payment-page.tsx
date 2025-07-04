@@ -119,12 +119,13 @@ export default function PaymentPage() {
 
   // Función para obtener precios dinámicos basados en precios personalizados del usuario
   const getDynamicPricing = (planType: string) => {
-    if (!user) return membershipPlans[planType];
-    
     const basePlan = membershipPlans[planType];
-    let customPrice = basePlan.price;
     
-    // Aplicar precios personalizados si existen
+    if (!user) return basePlan;
+    
+    let customPrice = null;
+    
+    // Verificar si hay precios personalizados
     switch (planType) {
       case 'mensual':
         if (user.precioMensualPersonalizado) {
@@ -143,12 +144,18 @@ export default function PaymentPage() {
         break;
     }
     
+    // Si no hay precio personalizado, devolver el plan base
+    if (!customPrice) {
+      return basePlan;
+    }
+    
+    // Si hay precio personalizado, mantener el precio original real y usar el precio personalizado
     return {
       ...basePlan,
       price: customPrice,
       displayPrice: customPrice.toLocaleString(),
-      // Recalcular ahorro si hay precio personalizado
-      originalPrice: customPrice > basePlan.originalPrice ? customPrice : basePlan.originalPrice
+      // Mantener siempre los precios originales reales para mostrar el ahorro correcto
+      originalPrice: basePlan.originalPrice
     };
   };
 
