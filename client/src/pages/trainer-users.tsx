@@ -807,6 +807,29 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                   {isNewUser() && (
                     <Badge className="bg-green-500 text-white text-xs px-1 py-0">NUEVO</Badge>
                   )}
+                  {/* Badge de estado de membresía */}
+                  {(() => {
+                    const membershipInfo = getMembershipStatus(user);
+                    return (
+                      <Badge
+                        className={
+                          membershipInfo.badge.color === "green" 
+                            ? "bg-green-100 text-green-700 border-green-200 text-xs"
+                            : membershipInfo.badge.color === "orange" 
+                            ? "bg-orange-100 text-orange-700 border-orange-200 text-xs"
+                            : membershipInfo.badge.color === "red" 
+                            ? "bg-red-100 text-red-700 border-red-200 text-xs"
+                            : "bg-gray-100 text-gray-700 border-gray-200 text-xs"
+                        }
+                      >
+                        {membershipInfo.badge.color === "green" && <CheckCircle className="w-3 h-3 mr-1" />}
+                        {membershipInfo.badge.color === "orange" && <Clock className="w-3 h-3 mr-1" />}
+                        {membershipInfo.badge.color === "red" && <AlertCircle className="w-3 h-3 mr-1" />}
+                        {membershipInfo.badge.color === "gray" && <X className="w-3 h-3 mr-1" />}
+                        {membershipInfo.badge.text}
+                      </Badge>
+                    );
+                  })()}
                 </div>
               </div>
 
