@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
 import { useToast } from '@/hooks/use-toast';
-import { Clock, Diamond, Gem, CreditCard } from 'lucide-react';
+import { Clock, Diamond, Gem, CreditCard, RefreshCw } from 'lucide-react';
 
 interface User {
   id: number;
@@ -95,6 +95,10 @@ export default function PaymentPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  // Detectar si es una renovación desde la URL
+  const urlParams = new URLSearchParams(window.location.search);
+  const isRenewal = urlParams.get('renovacion') === 'true';
 
   // Obtener usuario actual
   const { data: user } = useQuery<User>({
@@ -232,12 +236,27 @@ export default function PaymentPage() {
         {/* Header Profesional */}
         <div className="text-center mb-10">
           <h1 className="text-3xl font-bold text-white mb-3">
-            Completa tu Pago
+            {isRenewal ? 'Renovar Membresía' : 'Completa tu Pago'}
           </h1>
           <p className="text-gray-200 text-lg">
-            Activa tu membresía para comenzar tu transformación fitness
+            {isRenewal ? 'Continúa tu transformación fitness sin interrupciones' : 'Activa tu membresía para comenzar tu transformación fitness'}
           </p>
         </div>
+
+        {/* Banner de Renovación */}
+        {isRenewal && (
+          <div className="mb-8 bg-gradient-to-r from-amber-500/20 to-orange-500/20 backdrop-blur-lg rounded-2xl border border-amber-400/30 p-6">
+            <div className="flex items-center gap-3 mb-3">
+              <RefreshCw className="w-6 h-6 text-amber-400" />
+              <h3 className="text-xl font-bold text-amber-100">
+                Renovación de Membresía
+              </h3>
+            </div>
+            <p className="text-amber-100/90 text-base leading-relaxed">
+              Estás renovando tu membresía por otro período. Mantén tu acceso completo a todas las funciones premium y continúa tu progreso sin interrupciones.
+            </p>
+          </div>
+        )}
 
         {/* Selector de Planes */}
         <div className="mb-8">
@@ -366,8 +385,8 @@ export default function PaymentPage() {
               </div>
             ) : (
               <div className="flex items-center justify-center gap-3">
-                <CreditCard className="w-5 h-5" />
-                Pagar ${currentPlan.price.toLocaleString()} MXN con Stripe
+                {isRenewal ? <RefreshCw className="w-5 h-5" /> : <CreditCard className="w-5 h-5" />}
+                {isRenewal ? 'Renovar' : 'Pagar'} ${currentPlan.price.toLocaleString()} MXN con Stripe
               </div>
             )}
           </button>

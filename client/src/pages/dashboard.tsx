@@ -291,7 +291,31 @@ export default function Dashboard() {
     return null;
   };
 
+  // Verificar si se puede renovar la membresía (7 días antes del vencimiento)
+  const puedeRenovar = () => {
+    if (!user.fechaExpiracionMembresia) return false;
+    
+    const fechaExpiracion = new Date(user.fechaExpiracionMembresia);
+    const hoy = new Date();
+    const diasParaVencimiento = Math.ceil((fechaExpiracion.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24));
+    
+    return diasParaVencimiento <= 7 && diasParaVencimiento >= 0;
+  };
+
+  // Calcular días restantes para la expiración
+  const getDiasRestantes = () => {
+    if (!user.fechaExpiracionMembresia) return 0;
+    
+    const fechaExpiracion = new Date(user.fechaExpiracionMembresia);
+    const hoy = new Date();
+    const diasRestantes = Math.ceil((fechaExpiracion.getTime() - hoy.getTime()) / (1000 * 60 * 60 * 24));
+    
+    return Math.max(0, diasRestantes);
+  };
+
   const tendenciaPeso = getTendenciaPeso();
+  const mostrarRenovacion = puedeRenovar();
+  const diasRestantes = getDiasRestantes();
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800 relative overflow-hidden">
@@ -335,6 +359,39 @@ export default function Dashboard() {
                 onClick={() => setLocation(`/pagar-membresia?plan=${user.planMembresia}`)}
               >
                 Pagar Ahora
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Banner de Renovación de Membresía */}
+      {mostrarRenovacion && user.estadoPago === "pagado" && (
+        <div className="px-4 pt-4 relative z-20">
+          <div className="bg-gradient-to-r from-emerald-500 to-teal-500 rounded-2xl p-4 shadow-lg border border-emerald-400/30">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-white/20 rounded-full p-2">
+                  <RefreshCw className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-white font-semibold text-sm">
+                    ¡Renueva tu membresía {user.planMembresia}!
+                  </h3>
+                  <p className="text-white/90 text-xs">
+                    {diasRestantes === 0 
+                      ? "Tu membresía vence hoy"
+                      : `Te quedan ${diasRestantes} día${diasRestantes === 1 ? '' : 's'} de membresía`
+                    }
+                  </p>
+                </div>
+              </div>
+              <Button 
+                size="sm" 
+                className="bg-white text-emerald-600 hover:bg-white/90 font-semibold"
+                onClick={() => setLocation(`/pagar-membresia?plan=${user.planMembresia}&renovacion=true`)}
+              >
+                Renovar
               </Button>
             </div>
           </div>
