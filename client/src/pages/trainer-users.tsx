@@ -221,15 +221,17 @@ export default function TrainerUsersPage() {
       return null;
     })() : null;
 
-    // Obtener usuario para calcular última conexión
+    // Obtener usuario para calcular información de conexión (simulada hasta que se implemente)
     const usuario = usuarios.find((u: any) => u.id === usuarioId);
-    const lastConnection = usuario?.ultimaConexion ? (() => {
-      const lastConnectionDate = new Date(usuario.ultimaConexion);
+    const lastConnection = (() => {
+      // Simular última conexión basada en fecha de registro
+      if (!usuario?.createdAt) return "nunca";
+      const createdDate = new Date(usuario.createdAt);
       const now = new Date();
-      const diffInHours = Math.floor((now.getTime() - lastConnectionDate.getTime()) / (1000 * 60 * 60));
+      const diffInHours = Math.floor((now.getTime() - createdDate.getTime()) / (1000 * 60 * 60));
 
       if (diffInHours < 1) {
-        const diffInMinutes = Math.floor((now.getTime() - lastConnectionDate.getTime()) / (1000 * 60));
+        const diffInMinutes = Math.floor((now.getTime() - createdDate.getTime()) / (1000 * 60));
         return diffInMinutes < 1 ? 'Ahora' : `${diffInMinutes}m`;
       } else if (diffInHours < 24) {
         return `${diffInHours}h`;
@@ -237,7 +239,7 @@ export default function TrainerUsersPage() {
         const diffInDays = Math.floor(diffInHours / 24);
         return `${diffInDays}d`;
       }
-    })() : 'Nunca';
+    })();
 
     return {
       activeRoutines: userRoutines.length,
@@ -419,6 +421,7 @@ export default function TrainerUsersPage() {
     activos: activeUsers.length,
     pendientes: pendingUsers.length,
     nuevosHoy: totalUsers.filter(u => {
+      if (!u.createdAt) return false;
       const createdDate = new Date(u.createdAt);
       const today = new Date();
       return createdDate.toDateString() === today.toDateString();
@@ -549,9 +552,9 @@ export default function TrainerUsersPage() {
           setShowProfileModal(false);
           setSelectedUserProfile(null);
         }}
-        userProgress={userProgress}
-        userRoutines={userRoutines}
-        userDiets={userDiets}
+        userProgress={Array.isArray(userProgress) ? userProgress : []}
+        userRoutines={Array.isArray(userRoutines) ? userRoutines : []}
+        userDiets={Array.isArray(userDiets) ? userDiets : []}
         onChat={() => {
           setShowProfileModal(false);
           setSelectedUserProfile(null);
@@ -769,6 +772,7 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
   };
 
   const isNewUser = () => {
+    if (!user.createdAt) return false;
     const createdDate = new Date(user.createdAt);
     const threeDaysAgo = new Date();
     threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
@@ -866,7 +870,10 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
               )}
 
               <div className="text-xs text-gray-400">
-                Registrado {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
+                {user.createdAt ? 
+                  `Registrado ${formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}` :
+                  'Sin fecha de registro'
+                }
               </div>
 
               {/* Estadísticas en tiempo real */}
@@ -1097,9 +1104,9 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   <Target className="w-4 h-4 mr-2 text-purple-500" />
                   Objetivo
                 </h3>
-                <div className={`inline-flex items-center px-3 py-2 rounded-full text-sm font-medium border ${getObjetivoColor(user.objetivo)}`}>
-                  {getObjetivoIcon(user.objetivo)}
-                  <span className="ml-2">{getObjetivoTexto(user.objetivo)}</span>
+                <div className={`inline-flex items-center px-3 py-2 rounded-full text-sm font-medium border ${getObjetivoColor(user.objetivo || '')}`}>
+                  {getObjetivoIcon(user.objetivo || '')}
+                  <span className="ml-2">{getObjetivoTexto(user.objetivo || '')}</span>
                 </div>
               </CardContent>
             </Card>
