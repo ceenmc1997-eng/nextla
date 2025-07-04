@@ -37,15 +37,17 @@ interface SubscriptionStats {
 const COLORS = ['#8884d8', '#82ca9d', '#ffc658', '#ff7300', '#00ff00'];
 
 export function StripeDashboard() {
-  // Consultas a las APIs de Stripe
-  const { data: stats, isLoading: statsLoading } = useQuery<StripeStats>({
+  // Consultas a las APIs de Stripe con manejo de errores
+  const { data: stats, isLoading: statsLoading, error: statsError } = useQuery<StripeStats>({
     queryKey: ['/api/stripe/stats'],
-    refetchInterval: 30000 // Actualizar cada 30 segundos
+    refetchInterval: 30000, // Actualizar cada 30 segundos
+    retry: 1
   });
 
-  const { data: recentPayments, isLoading: paymentsLoading } = useQuery<PaymentRecord[]>({
+  const { data: recentPayments, isLoading: paymentsLoading, error: paymentsError } = useQuery<PaymentRecord[]>({
     queryKey: ['/api/stripe/payments/recent'],
-    refetchInterval: 10000 // Actualizar cada 10 segundos
+    refetchInterval: 10000, // Actualizar cada 10 segundos
+    retry: 1
   });
 
   const { data: subscriptionStats, isLoading: subscriptionsLoading } = useQuery<SubscriptionStats>({
@@ -64,6 +66,58 @@ export function StripeDashboard() {
             </CardHeader>
           </Card>
         ))}
+      </div>
+    );
+  }
+
+  // Manejo de errores específicos
+  if (statsError || paymentsError) {
+    return (
+      <div className="space-y-6">
+        <Card className="border-red-200 bg-red-50">
+          <CardHeader>
+            <CardTitle className="text-red-800 flex items-center">
+              <CreditCard className="w-5 h-5 mr-2" />
+              Error de Conexión con Stripe
+            </CardTitle>
+            <CardDescription className="text-red-600">
+              {statsError?.message || paymentsError?.message || 'No se pudo conectar con los servicios de Stripe'}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center space-x-2 text-sm text-red-700">
+                <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                <span>Verificar autenticación como entrenador</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-red-700">
+                <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                <span>Verificar configuración de Stripe API</span>
+              </div>
+              <div className="flex items-center space-x-2 text-sm text-red-700">
+                <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                <span>Verificar conexión a internet</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Mostrar estado de desarrollo */}
+        <Card className="border-yellow-200 bg-yellow-50">
+          <CardHeader>
+            <CardTitle className="text-yellow-800 flex items-center">
+              <Activity className="w-5 h-5 mr-2" />
+              Información de Desarrollo
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-2 text-sm text-yellow-700">
+              <p>• Las estadísticas de Stripe requieren autenticación válida</p>
+              <p>• Asegúrate de estar logueado como entrenador</p>
+              <p>• Verifica que las claves de Stripe estén configuradas correctamente</p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     );
   }
