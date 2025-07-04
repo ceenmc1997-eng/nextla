@@ -141,7 +141,8 @@ export default function StandalonePricingPage() {
   };
 
   const closeWindow = () => {
-    window.close();
+    // Volver a la página anterior en el historial
+    window.history.back();
   };
 
   if (loadingUser) {
