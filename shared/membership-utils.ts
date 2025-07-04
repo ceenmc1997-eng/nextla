@@ -1,4 +1,5 @@
 import { User } from "./schema";
+import { CheckCircle, Clock, AlertCircle, X } from "lucide-react";
 
 export type MembershipStatus = 
   | "active"    // Membresía activa y pagada
@@ -133,6 +134,21 @@ export function calculateMembershipDates(planType: string, startDate: Date = new
   }
   
   return { startDate: start, endDate: end };
+}
+
+export function getMembershipStatusIcon(status: MembershipStatus) {
+  switch (status) {
+    case "active":
+      return CheckCircle;
+    case "expired":
+      return AlertCircle;
+    case "pending":
+      return Clock;
+    case "free":
+      return X;
+    default:
+      return X;
+  }
 }
 
 export function getAvailablePlans() {

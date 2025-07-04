@@ -9,6 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertDietaSchema, type InsertDieta } from "@shared/schema";
 import { getMembershipStatus } from "@shared/membership-utils";
+import { MembershipBadge } from "@/components/ui/membership-badge";
 
 // Utilitarias para fechas con zona horaria de México - Guadalajara
 const MEXICO_TIMEZONE = 'America/Mexico_City';
@@ -1584,7 +1585,7 @@ function ProfessionalAssignmentModal({
                   {usuariosDisponibles.map((usuario: any) => (
                     <div
                       key={usuario.id}
-                      className={`p-2 rounded-lg border transition-all cursor-pointer hover:shadow-md ${
+                      className={`p-3 rounded-lg border transition-all cursor-pointer hover:shadow-md ${
                         selectedUsers.includes(usuario.id)
                           ? 'border-blue-500 bg-blue-50'
                           : 'border-gray-200 bg-white hover:border-blue-300'
@@ -1597,20 +1598,27 @@ function ProfessionalAssignmentModal({
                         }
                       }}
                     >
-                      <div className="flex items-center gap-2">
-                        <div className="relative">
-                          <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-xs">
-                            {usuario.nombre.charAt(0).toUpperCase()}
-                          </div>
-                          {selectedUsers.includes(usuario.id) && (
-                            <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
-                              <Check className="h-2 w-2 text-white" />
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="relative">
+                            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
+                              {usuario.nombre.charAt(0).toUpperCase()}
                             </div>
-                          )}
+                            {selectedUsers.includes(usuario.id) && (
+                              <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full flex items-center justify-center">
+                                <Check className="h-3 w-3 text-white" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h5 className="font-semibold text-gray-900 text-sm">{usuario.nombre}</h5>
+                            <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
+                          </div>
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
-                          <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
+                        
+                        {/* Nueva sección de membresía independiente */}
+                        <div className="flex-shrink-0">
+                          <MembershipBadge userId={usuario.id} compact={true} />
                         </div>
                       </div>
                     </div>
@@ -1716,9 +1724,17 @@ function ProfessionalAssignmentModal({
                               </div>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <h5 className="font-bold text-gray-900 text-sm leading-tight">{usuario.nombre}</h5>
-                              <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
-                              <div className="flex items-center gap-2 mt-1">
+                              <div className="flex items-center justify-between mb-2">
+                                <div className="flex-1 min-w-0">
+                                  <h5 className="font-bold text-gray-900 text-sm leading-tight">{usuario.nombre}</h5>
+                                  <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
+                                </div>
+                                {/* Nueva sección de membresía independiente */}
+                                <div className="flex-shrink-0">
+                                  <MembershipBadge userId={usuario.id} compact={true} />
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
                                 <span className={`text-xs px-2 py-1 rounded-full font-bold ${
                                   isExpired ? 'bg-red-100 text-red-700' :
                                   isAlmostExpired ? 'bg-yellow-100 text-yellow-700' :
@@ -3937,6 +3953,10 @@ export default function TrainerNutrition() {
                     <div className="flex-1 min-w-0">
                       <h4 className="font-bold text-gray-900 truncate text-lg">{usuario.nombre}</h4>
                       <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
+                      {/* Nueva sección de membresía independiente */}
+                      <div className="mt-2">
+                        <MembershipBadge userId={usuario.id} compact={false} />
+                      </div>
                     </div>
                   </div>
                   
@@ -4317,6 +4337,10 @@ export default function TrainerNutrition() {
                     <div className="flex-1 min-w-0">
                       <h4 className="font-bold text-gray-900 truncate text-lg">{usuario.nombre}</h4>
                       <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
+                      {/* Nueva sección de membresía independiente */}
+                      <div className="mt-2">
+                        <MembershipBadge userId={usuario.id} compact={false} />
+                      </div>
                     </div>
                   </div>
                   
