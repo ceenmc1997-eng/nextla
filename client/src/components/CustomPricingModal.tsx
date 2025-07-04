@@ -5,6 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useUserCustomPricing, useUpdateUserCustomPricing } from "@/hooks/useUserCustomPricing";
 import { useToast } from "@/hooks/use-toast";
+import { useQueryClient } from "@tanstack/react-query";
 import { DollarSign, Save, X } from "lucide-react";
 import { DEFAULT_PRICES, getEffectivePrice, formatPrice } from "@shared/pricing-utils";
 import type { User } from "@shared/schema";
@@ -17,6 +18,7 @@ interface CustomPricingModalProps {
 
 export function CustomPricingModal({ user, isOpen, onClose }: CustomPricingModalProps) {
   const { toast } = useToast();
+  const queryClient = useQueryClient();
   const { data: customPricing, isLoading } = useUserCustomPricing(user.id);
   const updatePricingMutation = useUpdateUserCustomPricing();
 
@@ -57,6 +59,11 @@ export function CustomPricingModal({ user, isOpen, onClose }: CustomPricingModal
         title: "Precios actualizados",
         description: `Los precios personalizados para ${user.nombre} han sido actualizados exitosamente.`,
       });
+
+      // Invalidar múltiples cachés para actualización automática
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios", user.id] });
+      queryClient.invalidateQueries({ queryKey: ["user-custom-pricing", user.id] });
 
       onClose();
     } catch (error) {

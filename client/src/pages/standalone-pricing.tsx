@@ -100,6 +100,12 @@ export default function StandalonePricingPage() {
         title: "Precios actualizados",
         description: `Los precios personalizados para ${targetUser?.nombre} han sido actualizados exitosamente.`,
       });
+      
+      // Invalidar múltiples cachés para actualización automática
+      queryClient.invalidateQueries({ queryKey: ["standalone-user", userId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios", userId] });
+      
       // Refetch inmediato de los datos del usuario
       refetchUser();
     },
