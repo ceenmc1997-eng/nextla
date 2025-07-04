@@ -113,8 +113,16 @@ export default function Dashboard() {
         const response = await apiRequest('/api/payments/manual-activation', {
           method: 'POST'
         });
-        console.log('📨 Respuesta del servidor:', response);
-        return response;
+        console.log('📨 Respuesta del servidor - Status:', response.status);
+        
+        const data = await response.json();
+        console.log('📊 Datos de respuesta:', data);
+        
+        if (!data.success) {
+          throw new Error(data.message || 'Error activando membresía');
+        }
+        
+        return data;
       } catch (error) {
         console.error('❌ Error en la solicitud:', error);
         throw error;
@@ -122,11 +130,17 @@ export default function Dashboard() {
     },
     onSuccess: (data) => {
       console.log('✅ Membresía activada exitosamente:', data);
+      
+      // Invalidar consultas para refrescar datos del usuario
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       queryClient.invalidateQueries({ queryKey: ['/api/membership/status'] });
+      
+      // Mostrar mensaje de éxito
+      alert('¡Membresía activada correctamente!');
     },
     onError: (error) => {
       console.error('💥 Error activando membresía:', error);
+      alert('Error al activar la membresía. Por favor inténtalo de nuevo.');
     }
   });
 
