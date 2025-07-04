@@ -8,7 +8,6 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { format, addDays, startOfDay } from "date-fns";
 import { es } from "date-fns/locale";
-import { getMembershipStatus } from "@shared/membership-utils";
 
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
@@ -248,13 +247,9 @@ function ProfessionalRoutineAssignmentModal({
     return Math.min(score, 5);
   };
 
-  // Filtrar usuarios disponibles (no asignados y con membresía activa)
+  // Filtrar usuarios disponibles (no asignados)
   const usuariosDisponibles = usuarios.filter((u: any) => {
     if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
-    
-    // Solo mostrar usuarios con membresía activa
-    const membershipInfo = getMembershipStatus(u);
-    if (!membershipInfo.canAssignPlans) return false;
     
     const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
                          u.email.toLowerCase().includes(searchTerm.toLowerCase());
@@ -482,21 +477,6 @@ function ProfessionalRoutineAssignmentModal({
                           <div className="flex-1">
                             <h4 className="font-semibold text-gray-900">{usuario.nombre}</h4>
                             <p className="text-sm text-gray-600">{usuario.email}</p>
-                            {/* Badge de membresía */}
-                            {(() => {
-                              const membershipInfo = getMembershipStatus(usuario);
-                              
-                              return (
-                                <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium mt-1 ${
-                                  membershipInfo.badge.color === "green" ? "bg-green-100 text-green-700" :
-                                  membershipInfo.badge.color === "red" ? "bg-red-100 text-red-700" :
-                                  membershipInfo.badge.color === "orange" ? "bg-orange-100 text-orange-700" :
-                                  "bg-blue-100 text-blue-700"
-                                }`}>
-                                  <span>{membershipInfo.badge.text}</span>
-                                </div>
-                              );
-                            })()}
                           </div>
 
                           {isSelected && (

@@ -8,7 +8,6 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertDietaSchema, type InsertDieta } from "@shared/schema";
-import { getMembershipStatus, getMembershipStatusColor, getMembershipStatusIcon } from "@shared/membership-utils";
 
 // Utilitarias para fechas con zona horaria de México - Guadalajara
 const MEXICO_TIMEZONE = 'America/Mexico_City';
@@ -1309,13 +1308,9 @@ function ProfessionalAssignmentModal({
     return Math.min(score, 5);
   };
 
-  // Filtrar usuarios disponibles (no asignados y con membresía activa)
+  // Filtrar usuarios disponibles (no asignados)
   const usuariosDisponibles = usuarios.filter((u: any) => {
     if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
-    
-    // Solo mostrar usuarios con membresía activa
-    const membershipStatus = getMembershipStatus(u.estadoPago, u.fechaExpiracionMembresia);
-    if (membershipStatus !== 'active' && membershipStatus !== 'expiring') return false;
     
     const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
                          u.email.toLowerCase().includes(searchTerm.toLowerCase());
@@ -1614,26 +1609,6 @@ function ProfessionalAssignmentModal({
                         <div className="flex-1 min-w-0">
                           <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
                           <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
-                          {/* Badge de membresía */}
-                          {(() => {
-                            const membershipStatus = getMembershipStatus(usuario.estadoPago, usuario.fechaExpiracionMembresia);
-                            const statusColor = getMembershipStatusColor(membershipStatus);
-                            const StatusIcon = getMembershipStatusIcon(membershipStatus);
-                            
-                            const statusText = {
-                              'active': 'Membresía Activa',
-                              'expiring': 'Por vencer',
-                              'expired': 'Expirada',
-                              'none': 'Sin membresía'
-                            }[membershipStatus] || 'Sin membresía';
-
-                            return (
-                              <div className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium mt-1 ${statusColor}`}>
-                                <StatusIcon className="w-3 h-3" />
-                                <span>{statusText}</span>
-                              </div>
-                            );
-                          })()}
                         </div>
                       </div>
                     </div>
