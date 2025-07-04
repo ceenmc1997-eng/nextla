@@ -107,16 +107,26 @@ export default function Dashboard() {
 
   // Mutación para activación manual de membresía
   const manualActivationMutation = useMutation({
-    mutationFn: () => apiRequest('/api/payments/manual-activation', {
-      method: 'POST'
-    }),
-    onSuccess: () => {
-      console.log('✅ Membresía activada manualmente');
+    mutationFn: async () => {
+      console.log('🔧 Iniciando activación manual de membresía...');
+      try {
+        const response = await apiRequest('/api/payments/manual-activation', {
+          method: 'POST'
+        });
+        console.log('📨 Respuesta del servidor:', response);
+        return response;
+      } catch (error) {
+        console.error('❌ Error en la solicitud:', error);
+        throw error;
+      }
+    },
+    onSuccess: (data) => {
+      console.log('✅ Membresía activada exitosamente:', data);
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       queryClient.invalidateQueries({ queryKey: ['/api/membership/status'] });
     },
     onError: (error) => {
-      console.error('Error activando membresía:', error);
+      console.error('💥 Error activando membresía:', error);
     }
   });
 
