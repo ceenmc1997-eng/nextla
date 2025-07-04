@@ -8,6 +8,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertDietaSchema, type InsertDieta } from "@shared/schema";
+import { getMembershipStatus } from "@shared/membership-utils";
 
 // Utilitarias para fechas con zona horaria de México - Guadalajara
 const MEXICO_TIMEZONE = 'America/Mexico_City';
@@ -89,7 +90,8 @@ import {
   Play,
   Square,
   Calculator,
-  Settings
+  Settings,
+  CreditCard
 } from "lucide-react";
 
 // Schema para comidas individuales
@@ -2097,6 +2099,15 @@ export default function TrainerNutrition() {
     refetchOnWindowFocus: true,
     refetchOnMount: true
   });
+
+  // Auto-actualización de badges de membresía cada 30 segundos
+  useEffect(() => {
+    const interval = setInterval(() => {
+      queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
+    }, 30000); // 30 segundos
+
+    return () => clearInterval(interval);
+  }, [queryClient]);
 
   // Schema específico para el formulario (sin el campo comidas requerido)
   const dietFormSchema = insertDietaSchema.omit({ comidas: true, creadoPor: true }).extend({
@@ -4183,6 +4194,25 @@ export default function TrainerNutrition() {
 
                   {/* Indicadores especiales */}
                   <div className="flex flex-wrap gap-2">
+                    {/* Badge de Estado de Membresía */}
+                    {(() => {
+                      const membershipInfo = getMembershipStatus(usuario);
+                      const badgeColors = {
+                        green: "bg-green-500 text-white",
+                        orange: "bg-orange-500 text-white", 
+                        red: "bg-red-500 text-white",
+                        blue: "bg-blue-500 text-white",
+                        gray: "bg-gray-500 text-white"
+                      };
+                      
+                      return (
+                        <div className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 ${badgeColors[membershipInfo.badge.color as keyof typeof badgeColors] || badgeColors.gray}`}>
+                          <CreditCard className="h-3 w-3" />
+                          {membershipInfo.badge.text}
+                        </div>
+                      );
+                    })()}
+
                     {showCompatibility && usuario.compatibilidad && (
                       <div className={`px-3 py-1 rounded-full text-xs font-bold text-white bg-gradient-to-r ${getCompatibilityColor(usuario.compatibilidad)}`}>
                         {getCompatibilityText(usuario.compatibilidad)} compatibilidad
