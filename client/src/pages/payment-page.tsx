@@ -112,6 +112,12 @@ export default function PaymentPage() {
     staleTime: 5 * 60 * 1000,
   });
 
+  // Verificar estado de membresía
+  const { data: membershipStatus } = useQuery({
+    queryKey: ['/api/membership/status'],
+    staleTime: 5 * 60 * 1000,
+  });
+
   // Mutación para cambiar plan
   const changePlanMutation = useMutation({
     mutationFn: async (planType: string) => {
@@ -217,6 +223,16 @@ export default function PaymentPage() {
   };
 
   const handlePayment = async () => {
+    // Verificar si el usuario ya tiene membresía activa (prevención frontend)
+    if (membershipStatus?.active && !isRenewal) {
+      toast({
+        title: "Membresía activa",
+        description: "Ya tienes una membresía activa. No puedes realizar otro pago hasta que expire.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setIsProcessing(true);
     
     try {
@@ -243,6 +259,25 @@ export default function PaymentPage() {
             {isRenewal ? 'Continúa tu transformación fitness sin interrupciones' : 'Activa tu membresía para comenzar tu transformación fitness'}
           </p>
         </div>
+
+        {/* Banner de Membresía Activa */}
+        {membershipStatus?.active && !isRenewal && (
+          <div className="mb-8 bg-gradient-to-r from-green-500/20 to-emerald-500/20 backdrop-blur-lg rounded-2xl border border-green-400/30 p-6">
+            <div className="flex items-center gap-3 mb-3">
+              <Shield className="w-6 h-6 text-green-400" />
+              <h3 className="text-xl font-bold text-green-100">
+                Membresía Activa
+              </h3>
+            </div>
+            <p className="text-green-100/90 text-base leading-relaxed">
+              Ya tienes una membresía activa {membershipStatus.plan}. 
+              {membershipStatus.expirationDate && (
+                <span> Expira el {new Date(membershipStatus.expirationDate).toLocaleDateString('es-MX')}.</span>
+              )}
+              {' '}No puedes realizar otro pago hasta que expire tu membresía actual.
+            </p>
+          </div>
+        )}
 
         {/* Banner de Renovación */}
         {isRenewal && (
@@ -376,13 +411,22 @@ export default function PaymentPage() {
           {/* Botón de Pago Principal */}
           <button 
             onClick={handlePayment}
-            disabled={isProcessing || changePlanMutation.isPending || createCheckoutSessionMutation.isPending}
-            className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40 transform hover:scale-[1.02] active:scale-[0.98]"
+            disabled={isProcessing || changePlanMutation.isPending || createCheckoutSessionMutation.isPending || (membershipStatus?.active && !isRenewal)}
+            className={`w-full py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg transform hover:scale-[1.02] active:scale-[0.98] ${
+              membershipStatus?.active && !isRenewal
+                ? 'from-gray-400 to-gray-500 bg-gradient-to-r text-white'
+                : 'bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white shadow-pink-500/25 hover:shadow-pink-500/40'
+            }`}
           >
             {isProcessing ? (
               <div className="flex items-center justify-center gap-3">
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 Procesando pago...
+              </div>
+            ) : membershipStatus?.active && !isRenewal ? (
+              <div className="flex items-center justify-center gap-3">
+                <Shield className="w-5 h-5" />
+                Ya tienes una membresía activa
               </div>
             ) : (
               <div className="flex items-center justify-center gap-3">

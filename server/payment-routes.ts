@@ -88,6 +88,32 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
 
       console.log('Creando sesión de checkout de Stripe para usuario:', userId, 'Plan:', planMembresia, 'Monto:', monto);
 
+      // VALIDACIÓN CRÍTICA: Verificar si el usuario ya tiene un pago activo
+      const currentUser = await storage.getUser(userId);
+      if (!currentUser) {
+        return res.status(404).json({ 
+          success: false, 
+          message: "Usuario no encontrado" 
+        });
+      }
+
+      // Verificar si ya tiene una membresía activa
+      if (currentUser.estadoPago === 'pagado' && currentUser.fechaExpiracionMembresia) {
+        const now = new Date();
+        const expirationDate = new Date(currentUser.fechaExpiracionMembresia);
+        
+        if (expirationDate > now) {
+          console.log('⚠️ INTENTO DE PAGO DUPLICADO - Usuario', userId, 'ya tiene membresía activa hasta:', expirationDate);
+          return res.status(400).json({
+            success: false,
+            message: "Ya tienes una membresía activa. No puedes realizar otro pago hasta que expire tu membresía actual.",
+            membershipStatus: "active",
+            expirationDate: currentUser.fechaExpiracionMembresia,
+            currentPlan: currentUser.planMembresia
+          });
+        }
+      }
+
       // Verificar si Stripe está configurado
       if (!stripe) {
         // Modo de desarrollo sin Stripe - simular pago exitoso
