@@ -42,6 +42,8 @@ import {
 } from "lucide-react";
 import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 import { CustomPricingModal } from "@/components/CustomPricingModal";
+import { useUserCustomPricing } from "@/hooks/useUserCustomPricing";
+import { getEffectivePrice } from "@shared/pricing-utils";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as UserType, Rutina, Dieta } from "../../../shared/schema";
@@ -85,6 +87,9 @@ export default function TrainerUsersPage() {
     queryKey: ["/api/dietas"],
     enabled: !!user
   });
+
+  // Hook para obtener precios personalizados del usuario seleccionado en el modal
+  const { data: userCustomPricing } = useUserCustomPricing(selectedUserProfile?.id || 0);
 
   // Obtener datos de progreso del usuario seleccionado
   const { data: userProgress = [], refetch: refetchProgress } = useQuery({
@@ -1385,6 +1390,74 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   {getObjetivoIcon(user.objetivo)}
                   <span className="ml-2">{getObjetivoTexto(user.objetivo)}</span>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Precios Actuales */}
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+                  <DollarSign className="w-4 h-4 mr-2 text-green-500" />
+                  Precios Actuales de Membresía
+                </h3>
+                {(() => {
+                  // Obtener precios efectivos para cada plan
+                  const precioMensual = getEffectivePrice('mensual', userCustomPricing || {});
+                  const precioTrimestral = getEffectivePrice('trimestral', userCustomPricing || {});
+                  const precioSemestral = getEffectivePrice('semestral', userCustomPricing || {});
+                  
+                  return (
+                    <div className="grid grid-cols-1 gap-3">
+                      {/* Plan Mensual */}
+                      <div className="flex items-center justify-between p-3 bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-200 rounded-lg">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="font-medium text-blue-900">Plan Mensual</span>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-lg font-bold text-blue-700">
+                            ${precioMensual.toLocaleString()} MXN
+                          </div>
+                          {userCustomPricing?.precioMensualPersonalizado && (
+                            <div className="text-xs text-blue-600">Precio personalizado</div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Plan Trimestral */}
+                      <div className="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-purple-100 border border-purple-200 rounded-lg">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          <span className="font-medium text-purple-900">Plan Trimestral</span>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-lg font-bold text-purple-700">
+                            ${precioTrimestral.toLocaleString()} MXN
+                          </div>
+                          {userCustomPricing?.precioTrimestralPersonalizado && (
+                            <div className="text-xs text-purple-600">Precio personalizado</div>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Plan Semestral */}
+                      <div className="flex items-center justify-between p-3 bg-gradient-to-r from-green-50 to-green-100 border border-green-200 rounded-lg">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <span className="font-medium text-green-900">Plan Semestral</span>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-lg font-bold text-green-700">
+                            ${precioSemestral.toLocaleString()} MXN
+                          </div>
+                          {userCustomPricing?.precioSemestralPersonalizado && (
+                            <div className="text-xs text-green-600">Precio personalizado</div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
 
