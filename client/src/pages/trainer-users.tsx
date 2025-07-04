@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
-import { useLocation } from "wouter";
+import { useLocation, useRouter } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
@@ -907,8 +907,10 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                     variant="outline"
                     onClick={(e) => {
                       e.stopPropagation();
+                      e.preventDefault();
                       // Navegar a página independiente de precios sin autenticación
-                      setLocation(`/pricing/${user.id}`);
+                      console.log('Navegando a precios para usuario:', user.id);
+                      window.location.href = `/pricing/${user.id}`;
                     }}
                     className="border-orange-200 text-orange-600 hover:bg-orange-50 hover:border-orange-300 h-9 px-3"
                     title="Gestionar precios personalizados"
