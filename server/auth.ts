@@ -16,66 +16,34 @@ declare global {
 const scryptAsync = promisify(scrypt);
 
 async function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+  const salt = randomBytes(8).toString("hex");
+  const buf = (await scryptAsync(password, salt, 32)) as Buffer;
   return `${buf.toString("hex")}.${salt}`;
 }
 
 async function comparePasswords(supplied: string, stored: string) {
-  console.log('=== PASSWORD COMPARISON DEBUG ===');
-  console.log('Supplied password length:', supplied?.length || 0);
-  console.log('Stored hash exists:', !!stored);
-  
-  if (!supplied || !stored) {
-    console.log('Missing supplied password or stored hash');
-    return false;
-  }
-  
-  if (!stored.includes('.')) {
-    console.log('Invalid stored password format - no salt separator');
-    return false;
-  }
+  if (!supplied || !stored) return false;
+  if (!stored.includes('.')) return false;
   
   const parts = stored.split(".");
-  if (parts.length !== 2) {
-    console.log('Invalid stored password format - incorrect parts count:', parts.length);
-    return false;
-  }
+  if (parts.length !== 2) return false;
   
   const [hashed, salt] = parts;
-  console.log('Hash length:', hashed?.length || 0);
-  console.log('Salt length:', salt?.length || 0);
-  
-  if (!hashed || !salt) {
-    console.log('Missing hash or salt after split');
-    return false;
-  }
+  if (!hashed || !salt) return false;
   
   try {
-    // Verificar que el hash y salt sean válidos hex strings
     if (!/^[0-9a-fA-F]+$/.test(hashed) || !/^[0-9a-fA-F]+$/.test(salt)) {
-      console.log('Invalid hex format in hash or salt');
       return false;
     }
     
     const hashedBuf = Buffer.from(hashed, "hex");
-    const suppliedBuf = (await scryptAsync(supplied.trim(), salt, 64)) as Buffer;
+    const suppliedBuf = (await scryptAsync(supplied.trim(), salt, 32)) as Buffer;
     
-    console.log('Hash buffer length:', hashedBuf.length);
-    console.log('Supplied hash buffer length:', suppliedBuf.length);
+    if (hashedBuf.length !== suppliedBuf.length) return false;
     
-    if (hashedBuf.length !== suppliedBuf.length) {
-      console.log('Buffer length mismatch');
-      return false;
-    }
-    
-    const match = timingSafeEqual(hashedBuf, suppliedBuf);
-    console.log('Password comparison result:', match);
-    console.log('=== END PASSWORD DEBUG ===');
-    return match;
+    return timingSafeEqual(hashedBuf, suppliedBuf);
   } catch (error) {
     console.error('Error comparing passwords:', error);
-    console.log('=== END PASSWORD DEBUG (ERROR) ===');
     return false;
   }
 }
@@ -101,41 +69,25 @@ export function setupAuth(app: Express) {
   passport.use(
     new LocalStrategy({ usernameField: 'email' }, async (email, password, done) => {
       try {
-        console.log('=== LOGIN ATTEMPT ===');
-        console.log('Email:', email);
-        console.log('Password provided:', !!password);
-        
         if (!email || !password) {
-          console.log('Missing email or password');
           return done(null, false, { message: 'Email y contraseña son requeridos' });
         }
         
         const user = await storage.getUserByEmail(email.toLowerCase().trim());
-        console.log('User found:', user ? 'Yes' : 'No');
         
         if (!user) {
-          console.log('Authentication failed - user not found for email:', email);
           return done(null, false, { message: 'Usuario no encontrado' });
         }
         
-        console.log('User ID:', user.id);
-        console.log('User role:', user.rol);
-        console.log('User name:', user.nombre);
-        console.log('Password hash exists:', !!user.password);
-        
         if (!user.password) {
-          console.log('User has no password hash - this should not happen');
           return done(null, false, { message: 'Cuenta no configurada correctamente. Contacta al administrador.' });
         }
         
         const passwordMatch = await comparePasswords(password, user.password);
-        console.log('Final password match result:', passwordMatch);
         
         if (passwordMatch) {
-          console.log('Authentication successful for user:', user.email);
           return done(null, user);
         } else {
-          console.log('Authentication failed - password mismatch for user:', user.email);
           return done(null, false, { message: 'Contraseña incorrecta' });
         }
       } catch (error) {
