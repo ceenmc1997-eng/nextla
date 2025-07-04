@@ -569,27 +569,49 @@ export default function AuthPage() {
                               </FormControl>
                               <FormMessage className="text-red-400" />
                               {/* Email validation messages */}
-                              <div className="min-h-[20px] mt-1">
-                                {emailStatus.isAvailable === false && (
-                                  <p className="text-red-400 text-sm animate-in fade-in duration-200">
-                                    ❌ Este correo ya está registrado. Intenta iniciar sesión.
-                                  </p>
-                                )}
-                                {emailStatus.isAvailable === true && (
-                                  <p className="text-green-400 text-sm animate-in fade-in duration-200">
-                                    ✅ Correo disponible
-                                  </p>
-                                )}
-                                {emailStatus.isChecking && (
-                                  <p className="text-blue-400 text-sm animate-pulse">
-                                    🔄 Verificando disponibilidad...
-                                  </p>
-                                )}
-                                {emailStatus.error && (
-                                  <p className="text-red-400 text-sm">
-                                    ⚠️ Error verificando el correo
-                                  </p>
-                                )}
+                              <div className="min-h-[24px] mt-2">
+                                {(() => {
+                                  console.log('Rendering email status:', emailStatus);
+                                  if (emailStatus.isChecking) {
+                                    return (
+                                      <div className="flex items-center space-x-2">
+                                        <Loader2 className="w-4 h-4 animate-spin text-blue-400" />
+                                        <p className="text-blue-400 text-sm">Verificando disponibilidad...</p>
+                                      </div>
+                                    );
+                                  }
+                                  
+                                  if (emailStatus.isAvailable === false) {
+                                    return (
+                                      <div className="flex items-center space-x-2">
+                                        <XCircle className="w-4 h-4 text-red-400" />
+                                        <p className="text-red-400 text-sm font-medium">
+                                          Este correo ya está registrado. Intenta iniciar sesión.
+                                        </p>
+                                      </div>
+                                    );
+                                  }
+                                  
+                                  if (emailStatus.isAvailable === true) {
+                                    return (
+                                      <div className="flex items-center space-x-2">
+                                        <CheckCircle className="w-4 h-4 text-green-400" />
+                                        <p className="text-green-400 text-sm font-medium">Correo disponible</p>
+                                      </div>
+                                    );
+                                  }
+                                  
+                                  if (emailStatus.error) {
+                                    return (
+                                      <div className="flex items-center space-x-2">
+                                        <XCircle className="w-4 h-4 text-red-400" />
+                                        <p className="text-red-400 text-sm">Error verificando el correo</p>
+                                      </div>
+                                    );
+                                  }
+                                  
+                                  return null;
+                                })()}
                               </div>
                             </FormItem>
                           )}

@@ -49,12 +49,17 @@ export function useEmailValidation() {
   });
 
   const checkEmail = (email: string) => {
-    if (!email || !email.includes('@')) {
+    if (!email || !email.includes('@') || email.length < 5) {
       setEmailStatus({
         isChecking: false,
         isAvailable: null,
         error: null
       });
+      return;
+    }
+
+    // Prevenir múltiples llamadas para el mismo email
+    if (checkEmailMutation.isPending) {
       return;
     }
 
