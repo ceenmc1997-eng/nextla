@@ -1949,7 +1949,25 @@ export class DatabaseStorage implements IStorage {
     // 5. Delete diet assignments  
     await db.delete(dietaAsignada).where(eq(dietaAsignada.usuarioId, userId));
     
-    // 6. Finally delete the user
+    // 6. Delete payment records
+    await db.delete(pagos).where(eq(pagos.usuarioId, userId));
+    
+    // 7. Delete plan selections
+    await db.delete(seleccionesPlanes).where(eq(seleccionesPlanes.usuarioId, userId));
+    
+    // 8. Delete calendar events
+    await db.delete(calendarioEventos).where(eq(calendarioEventos.usuarioId, userId));
+    
+    // 9. Delete diet completions
+    await db.delete(dietaCompletada).where(eq(dietaCompletada.usuarioId, userId));
+    
+    // 10. Delete workout completions
+    await db.delete(entrenamientoCompletado).where(eq(entrenamientoCompletado.usuarioId, userId));
+    
+    // 11. Delete user sessions
+    await db.delete(sesionesUsuario).where(eq(sesionesUsuario.usuarioId, userId));
+    
+    // 12. Finally delete the user
     await db.delete(users).where(eq(users.id, userId));
     
     console.log(`User ${userId} and all associated data deleted successfully`);
