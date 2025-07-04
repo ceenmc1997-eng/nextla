@@ -159,12 +159,31 @@ export default function UserPricingPage() {
         <MobileHeader user={user} />
         <main className="pb-20 px-4 py-6">
           <div className="text-center py-12">
-            <h2 className="text-xl font-bold text-gray-700 mb-2">Usuario no encontrado</h2>
-            <p className="text-gray-500 mb-4">No se pudo cargar la información del usuario</p>
-            <Button onClick={handleBack} variant="outline">
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Volver a usuarios
-            </Button>
+            <div className="mb-6">
+              <h2 className="text-xl font-bold text-gray-700 mb-2">Error de carga</h2>
+              <p className="text-gray-500 mb-4">No se pudo cargar la información del usuario</p>
+              <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
+                <p className="font-medium mb-2">Posibles causas:</p>
+                <ul className="list-disc list-inside space-y-1">
+                  <li>Sesión expirada</li>
+                  <li>Usuario no encontrado (ID: {userId})</li>
+                  <li>Permisos insuficientes</li>
+                </ul>
+              </div>
+            </div>
+            <div className="space-y-3">
+              <Button onClick={() => refetchUser()} className="w-full">
+                <RotateCcw className="w-4 h-4 mr-2" />
+                Reintentar
+              </Button>
+              <Button onClick={handleBack} variant="outline" className="w-full">
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Volver a usuarios
+              </Button>
+              <Button onClick={() => setLocation("/auth")} variant="outline" className="w-full">
+                Ir a inicio de sesión
+              </Button>
+            </div>
           </div>
         </main>
         <TrainerBottomNavigation currentPath="/trainer/users" />

@@ -218,13 +218,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   };
 
   const requireTrainer = (req: any, res: any, next: any) => {
-    console.log('Trainer auth check - isAuthenticated:', req.isAuthenticated());
-    console.log('Trainer auth check - user role:', req.user?.rol);
+    console.log('=== TRAINER AUTH CHECK ===');
+    console.log('Request URL:', req.url);
+    console.log('Request method:', req.method);
+    console.log('Session ID:', req.sessionID);
+    console.log('Session data:', req.session);
+    console.log('isAuthenticated():', req.isAuthenticated());
+    console.log('User object:', req.user);
+    console.log('User role:', req.user?.rol);
+    console.log('=== END TRAINER AUTH CHECK ===');
 
-    if (!req.isAuthenticated() || !req.user || req.user.rol !== "entrenador") {
-      console.log('Trainer authentication failed');
+    if (!req.isAuthenticated()) {
+      console.log('❌ Authentication failed - not authenticated');
+      return res.status(403).json({ message: "Acceso denegado. Sesión no válida" });
+    }
+
+    if (!req.user) {
+      console.log('❌ Authentication failed - no user object');
+      return res.status(403).json({ message: "Acceso denegado. Usuario no encontrado" });
+    }
+
+    if (req.user.rol !== "entrenador") {
+      console.log('❌ Authentication failed - wrong role:', req.user.rol);
       return res.status(403).json({ message: "Acceso denegado. Se requiere rol de entrenador" });
     }
+
+    console.log('✅ Trainer authentication successful');
     next();
   };
 
