@@ -1,32 +1,87 @@
-import { Express, Request, Response } from 'express';
-import { z } from 'zod';
-import Stripe from 'stripe';
-import { IStorage } from './storage';
-import { getMembershipStatus, calculateMembershipDates } from '../shared/membership-utils';
+import { Express, Request, Response } from "express";
+import Stripe from "stripe";
+import { z } from "zod";
+import { IStorage } from "./storage";
 
-// Schemas de validación para Stripe
+// Esquemas de validación
 const createStripeSessionSchema = z.object({
   planMembresia: z.enum(["mensual", "trimestral", "semestral"]),
-  monto: z.number()
+  monto: z.number().positive()
 });
 
-const stripeWebhookSchema = z.object({
-  id: z.string(),
-  object: z.string(),
-  type: z.string(),
-  data: z.any(),
-  created: z.number()
+const paymentCallbackSchema = z.object({
+  status: z.string(),
+  user_id: z.number(),
+  plan_type: z.string(),
+  payment_id: z.string().optional(),
+  amount: z.number().optional()
 });
+
+// Función auxiliar para calcular fechas de membresía
+function calculateMembershipDates(planType: string) {
+  const startDate = new Date();
+  const endDate = new Date();
+  
+  switch (planType) {
+    case 'mensual':
+      endDate.setMonth(endDate.getMonth() + 1);
+      break;
+    case 'trimestral':
+      endDate.setMonth(endDate.getMonth() + 3);
+      break;
+    case 'semestral':
+      endDate.setMonth(endDate.getMonth() + 6);
+      break;
+  }
+  
+  return { startDate, endDate };
+}
+
+// Función auxiliar para obtener el estado de la membresía
+function getMembershipStatus(user: any) {
+  const now = new Date();
+  const expirationDate = user.fechaExpiracionMembresia ? new Date(user.fechaExpiracionMembresia) : null;
+  
+  if (user.estadoPago === "pagado" && expirationDate && expirationDate > now) {
+    return {
+      status: "active",
+      plan: user.planMembresia,
+      expiresAt: expirationDate,
+      daysRemaining: Math.ceil((expirationDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+    };
+  } else if (user.estadoPago === "pagado" && expirationDate && expirationDate <= now) {
+    return {
+      status: "expired",
+      plan: user.planMembresia,
+      expiredAt: expirationDate,
+      daysOverdue: Math.ceil((now.getTime() - expirationDate.getTime()) / (1000 * 60 * 60 * 24))
+    };
+  } else if (user.estadoPago === "pendiente") {
+    return {
+      status: "pending",
+      plan: user.planMembresia
+    };
+  } else {
+    return {
+      status: "free",
+      plan: null
+    };
+  }
+}
 
 export function setupPaymentRoutes(app: Express, storage: IStorage) {
   
-  // Inicializar Stripe (opcional si no hay clave)
+  // Inicializar Stripe con las claves proporcionadas
   let stripe: Stripe | null = null;
   
-  if (process.env.STRIPE_SECRET_KEY) {
-    stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  // Usar las claves de Stripe directamente para pruebas
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY || 'sk_test_51RgwoCG4BmjaL48xIf5ZDPSRKqRRGExKzf5WZqt1nfhTCqdDAllaupWEIHpui7LpHujbGcU13G0mqRcx5lgZwh5900p2By6fjC';
+  
+  if (stripeSecretKey && stripeSecretKey.startsWith('sk_')) {
+    stripe = new Stripe(stripeSecretKey, {
       apiVersion: '2025-06-30.basil',
     });
+    console.log('✅ Stripe configurado correctamente con clave real');
   } else {
     console.log('⚠️ STRIPE_SECRET_KEY no configurada - modo de desarrollo sin Stripe');
   }
@@ -78,8 +133,6 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
     }
   });
 
-
-
   // Ruta para crear checkout session de Stripe
   app.post('/api/payments/create-checkout-session', requireAuth, async (req: Request, res: Response) => {
     try {
@@ -90,57 +143,10 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
 
       // Verificar si Stripe está configurado
       if (!stripe) {
-        // Modo de desarrollo sin Stripe - simular pago exitoso
-        console.log('Simulando pago exitoso en modo desarrollo...');
-        
-        // Calcular fechas de membresía
-        const now = new Date();
-        const startDate = now;
-        const endDate = new Date(now);
-        
-        switch (planMembresia) {
-          case 'mensual':
-            endDate.setMonth(endDate.getMonth() + 1);
-            break;
-          case 'trimestral':
-            endDate.setMonth(endDate.getMonth() + 3);
-            break;
-          case 'semestral':
-            endDate.setMonth(endDate.getMonth() + 6);
-            break;
-        }
-
-        // Actualizar estado del usuario directamente
-        const updatedUser = await storage.updateUser(userId, {
-          planMembresia: planMembresia,
-          estadoPago: "pagado",
-          fechaInicioMembresia: startDate,
-          fechaExpiracionMembresia: endDate
-        });
-
-        // Crear registro de pago completado
-        await storage.createPago({
-          usuarioId: userId,
-          monto: monto.toString(),
-          estado: "completed",
-          metodoPago: "stripe",
-          planMembresia: planMembresia,
-          moneda: "MXN",
-          fechaPago: new Date()
-        });
-
-        return res.json({
-          success: true,
-          sessionId: `dev_session_${Date.now()}`,
-          url: `/payment-success?plan=${planMembresia}&dev=true`,
-          message: "Pago procesado exitosamente (modo desarrollo)",
-          user: updatedUser,
-          membership: {
-            status: "active",
-            plan: planMembresia,
-            startDate: startDate,
-            endDate: endDate
-          }
+        console.log('❌ Error: Stripe no está configurado correctamente');
+        return res.status(500).json({
+          success: false,
+          error: 'Stripe no está configurado. Por favor contacte al administrador.'
         });
       }
 
