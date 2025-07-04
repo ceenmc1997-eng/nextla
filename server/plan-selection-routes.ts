@@ -9,8 +9,13 @@ export async function saveSelectedPlan(req: Request, res: Response) {
       return res.status(401).json({ message: 'No autorizado' });
     }
 
+    console.log('Datos recibidos en backend:', req.body);
+    console.log('Usuario ID:', req.user.id);
+    console.log('Session ID:', req.sessionID);
+    
     const validation = insertSeleccionPlanSchema.safeParse(req.body);
     if (!validation.success) {
+      console.log('Error de validación:', validation.error.issues);
       return res.status(400).json({ 
         message: 'Datos inválidos', 
         errors: validation.error.issues 
