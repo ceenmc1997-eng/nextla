@@ -75,7 +75,7 @@ const membershipPlans: Record<string, MembershipPlan> = {
   semestral: {
     name: "Plan Semestral",
     price: 2400,
-    originalPrice: 3600,
+    originalPrice: 3900,
     displayPrice: "2,400",
     duration: "6 meses",
     icon: Gem,
