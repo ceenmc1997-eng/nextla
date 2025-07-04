@@ -338,7 +338,52 @@
 
 
 
+@keyframes membership-glow {
+  0% {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(16, 185, 129, 0.5);
+  }
+  100% {
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+  }
+}
+
+@keyframes badge-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
 @layer utilities {
+  .membership-card-glow {
+    animation: membership-glow 3s ease-in-out infinite;
+  }
+
+  .badge-pulse-animation {
+    animation: badge-pulse 2s ease-in-out infinite;
+  }
+
+  .float-gentle-animation {
+    animation: float-gentle 4s ease-in-out infinite;
+  }
+
   .gradient-primary {
     background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
   }
