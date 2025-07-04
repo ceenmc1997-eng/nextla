@@ -1,19 +1,30 @@
 import { Request, Response } from 'express';
 import Stripe from 'stripe';
 
-if (!process.env.STRIPE_SECRET_KEY) {
-  throw new Error('Missing required Stripe secret: STRIPE_SECRET_KEY');
-}
+// Inicializar Stripe de forma opcional
+let stripe: Stripe | null = null;
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2025-06-30.basil",
-});
+if (process.env.STRIPE_SECRET_KEY) {
+  stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+    apiVersion: "2025-06-30.basil",
+  });
+} else {
+  console.log('⚠️ STRIPE_SECRET_KEY no configurada - estadísticas de Stripe no disponibles');
+}
 
 // Obtener estadísticas de ingresos de Stripe
 export async function getStripeStats(req: Request, res: Response) {
   try {
     if (!req.user || req.user.rol !== 'entrenador') {
       return res.status(403).json({ message: 'Acceso denegado' });
+    }
+
+    if (!stripe) {
+      return res.status(503).json({ 
+        message: 'Stripe no configurado',
+        error: 'STRIPE_SECRET_KEY requerida para obtener estadísticas',
+        mode: 'development'
+      });
     }
 
     // Obtener el balance actual
@@ -178,6 +189,14 @@ export async function getRecentPayments(req: Request, res: Response) {
       return res.status(403).json({ message: 'Acceso denegado' });
     }
 
+    if (!stripe) {
+      return res.status(503).json({ 
+        message: 'Stripe no configurado',
+        error: 'STRIPE_SECRET_KEY requerida para obtener pagos recientes',
+        mode: 'development'
+      });
+    }
+
     const charges = await stripe.charges.list({
       limit: 10
     });
@@ -210,6 +229,14 @@ export async function getSubscriptionStats(req: Request, res: Response) {
   try {
     if (!req.user || req.user.rol !== 'entrenador') {
       return res.status(403).json({ message: 'Acceso denegado' });
+    }
+
+    if (!stripe) {
+      return res.status(503).json({ 
+        message: 'Stripe no configurado',
+        error: 'STRIPE_SECRET_KEY requerida para obtener estadísticas de suscripciones',
+        mode: 'development'
+      });
     }
 
     const subscriptions = await stripe.subscriptions.list({
