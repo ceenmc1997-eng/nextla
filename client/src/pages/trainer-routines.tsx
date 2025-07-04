@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -491,7 +491,7 @@ function ProfessionalRoutineAssignmentModal({
                                 }`}
                               >
                                 {membershipStatus.icon && 
-                                  <membershipStatus.icon className="w-3 h-3 mr-1" />
+                                  React.createElement(membershipStatus.icon, { className: "w-3 h-3 mr-1" })
                                 }
                                 {membershipStatus.label}
                               </Badge>
@@ -605,7 +605,7 @@ function ProfessionalRoutineAssignmentModal({
                                 }`}
                               >
                                 {membershipStatus.icon && 
-                                  <membershipStatus.icon className="w-3 h-3 mr-1" />
+                                  React.createElement(membershipStatus.icon, { className: "w-3 h-3 mr-1" })
                                 }
                                 {membershipStatus.label}
                               </Badge>
