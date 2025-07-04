@@ -39,6 +39,45 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
     next();
   };
 
+  // Endpoint de prueba para verificar conexión con Stripe
+  app.get('/api/payments/stripe/test', async (req: Request, res: Response) => {
+    try {
+      if (!stripe) {
+        return res.json({
+          success: false,
+          mode: 'development',
+          message: 'Stripe no configurado - modo desarrollo activo',
+          webhook_configured: false
+        });
+      }
+
+      // Probar conexión con Stripe
+      const account = await stripe.accounts.retrieve();
+      
+      res.json({
+        success: true,
+        mode: 'production',
+        message: 'Stripe configurado y conectado correctamente',
+        account: {
+          id: account.id,
+          country: account.country,
+          default_currency: account.default_currency,
+          charges_enabled: account.charges_enabled,
+          payouts_enabled: account.payouts_enabled
+        },
+        webhook_configured: !!process.env.STRIPE_WEBHOOK_SECRET
+      });
+
+    } catch (error) {
+      console.error('Error probando conexión Stripe:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Error conectando con Stripe',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
 
 
   // Ruta para crear checkout session de Stripe
@@ -199,13 +238,23 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
     res.json({ received: true });
   });
 
-  // Ruta para verificar el estado de un pago por session ID
-  app.get('/api/payments/verify/:sessionId', requireAuth, async (req: Request, res: Response) => {
+  // Ruta pública para verificar el estado de un pago por session ID (sin autenticación)
+  app.get('/api/payments/verify/:sessionId', async (req: Request, res: Response) => {
     try {
       const { sessionId } = req.params;
-      const userId = req.user!.id;
 
-      console.log(`Verificando pago ${sessionId} para usuario ${userId}`);
+      console.log(`Verificando pago público ${sessionId}`);
+
+      // Buscar el pago por session ID para obtener el usuario
+      const pago = await storage.getPagoByStripeSession(sessionId);
+      if (!pago) {
+        return res.status(404).json({ 
+          success: false, 
+          message: 'Sesión de pago no encontrada' 
+        });
+      }
+
+      const userId = pago.usuarioId;
 
       if (!stripe) {
         // En modo desarrollo, simular verificación exitosa

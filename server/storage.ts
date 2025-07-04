@@ -108,6 +108,7 @@ export interface IStorage {
   createPago(pago: InsertPago): Promise<Pago>;
   getPago(id: number): Promise<Pago | undefined>;
   getPagoByTransactionId(transactionId: string): Promise<Pago | undefined>;
+  getPagoByStripeSession(sessionId: string): Promise<Pago | undefined>;
   updatePago(id: number, data: Partial<Pago>): Promise<Pago>;
   getPagosUsuario(usuarioId: number): Promise<Pago[]>;
 
@@ -2871,9 +2872,44 @@ export class DatabaseStorage implements IStorage {
     const [pago] = await db
       .select()
       .from(pagos)
-      .where(eq(pagos.referenciaClip, referenceId))
+      .where(eq(pagos.stripeSessionId, referenceId))
       .limit(1);
     return pago;
+  }
+
+  async getPagoByStripeSession(sessionId: string): Promise<Pago | undefined> {
+    const [pago] = await db
+      .select()
+      .from(pagos)
+      .where(eq(pagos.stripeSessionId, sessionId))
+      .limit(1);
+    return pago;
+  }
+
+  async getPago(id: number): Promise<Pago | undefined> {
+    const [pago] = await db
+      .select()
+      .from(pagos)
+      .where(eq(pagos.id, id))
+      .limit(1);
+    return pago;
+  }
+
+  async getPagoByTransactionId(transactionId: string): Promise<Pago | undefined> {
+    const [pago] = await db
+      .select()
+      .from(pagos)
+      .where(eq(pagos.stripePaymentIntentId, transactionId))
+      .limit(1);
+    return pago;
+  }
+
+  async getPagosUsuario(usuarioId: number): Promise<Pago[]> {
+    return await db
+      .select()
+      .from(pagos)
+      .where(eq(pagos.usuarioId, usuarioId))
+      .orderBy(desc(pagos.createdAt));
   }
 
   async updatePago(id: number, data: Partial<Pago>): Promise<Pago> {
