@@ -100,6 +100,14 @@ export async function getStripeStats(req: Request, res: Response) {
 
     // Balance disponible (saldo real en Stripe)
     const balanceDisponible = balance.available.reduce((sum, b) => sum + b.amount, 0) / 100;
+    
+    // Balance pendiente
+    const balancePendiente = balance.pending.reduce((sum, b) => sum + b.amount, 0) / 100;
+    
+    console.log('=== STRIPE BALANCE DETAILS ===');
+    console.log('Available balance:', balanceDisponible);
+    console.log('Pending balance:', balancePendiente);
+    console.log('Full balance object:', JSON.stringify(balance, null, 2));
 
     // Calcular comisiones del mes actual
     const transaccionesMesActual = charges.data
@@ -172,6 +180,7 @@ export async function getStripeStats(req: Request, res: Response) {
       suscripcionesActivas,
       clientesTotales,
       balanceDisponible,
+      balancePendiente,
       // Comisiones y ganancias del mes actual
       comisionesMesActual: Math.round(comisionesMesActual * 100) / 100,
       saldoNetoMesActual: Math.round(saldoNetoMesActual * 100) / 100,

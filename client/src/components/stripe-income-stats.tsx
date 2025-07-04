@@ -9,6 +9,7 @@ interface StripeStats {
   ingresosSemanales: number;
   ingresosDiarios: number;
   balanceDisponible: number;
+  balancePendiente: number;
   // Métricas del mes actual
   comisionesMesActual: number;
   saldoNetoMesActual: number;
@@ -172,23 +173,34 @@ export function StripeIncomeStats() {
         </Card>
       </div>
 
-      {/* Saldo Disponible Actual */}
-      <div className="mt-4">
+      {/* Balance de Stripe */}
+      <div className="grid grid-cols-2 gap-3 mt-4">
         <Card className="bg-gradient-to-r from-emerald-50 to-green-50 border-emerald-200">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center">
-                <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center mr-3">
-                  <DollarSign className="w-5 h-5 text-emerald-600" />
-                </div>
-                <div>
-                  <p className="text-sm text-emerald-700 font-medium">Saldo Disponible en Stripe</p>
-                  <p className="text-2xl font-bold text-emerald-700">
-                    ${stats.balanceDisponible.toLocaleString()}
-                  </p>
-                  <p className="text-xs text-emerald-600">Listo para retirar</p>
-                </div>
+          <CardContent className="p-3">
+            <div className="text-center">
+              <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                <DollarSign className="w-4 h-4 text-emerald-600" />
               </div>
+              <p className="text-xs text-emerald-700 font-medium mb-1">Disponible</p>
+              <p className="text-lg font-bold text-emerald-700">
+                ${stats.balanceDisponible.toLocaleString()}
+              </p>
+              <p className="text-xs text-emerald-600">Listo para retirar</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200">
+          <CardContent className="p-3">
+            <div className="text-center">
+              <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                <Activity className="w-4 h-4 text-amber-600" />
+              </div>
+              <p className="text-xs text-amber-700 font-medium mb-1">Pendiente</p>
+              <p className="text-lg font-bold text-amber-700">
+                ${stats.balancePendiente.toLocaleString()}
+              </p>
+              <p className="text-xs text-amber-600">En liquidación</p>
             </div>
           </CardContent>
         </Card>

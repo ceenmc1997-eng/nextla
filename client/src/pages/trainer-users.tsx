@@ -43,7 +43,7 @@ import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as UserType, Rutina, Dieta } from "../../../shared/schema";
-import { getMembershipStatus } from "@shared/membership-utils";
+import { getMembershipStatus, type MembershipStatus } from "../../../shared/membership-utils";
 
 export default function TrainerUsersPage() {
   const { user } = useAuth();
@@ -773,6 +773,32 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
     return createdDate > threeDaysAgo;
   };
 
+  const getMembershipBadge = () => {
+    const membershipInfo = getMembershipStatus(user);
+    
+    switch (membershipInfo.status) {
+      case 'active':
+        return (
+          <Badge className="bg-green-100 text-green-700 border-green-200 font-medium text-xs">
+            ✓ Con Membresía
+          </Badge>
+        );
+      case 'expired':
+        return (
+          <Badge className="bg-red-100 text-red-700 border-red-200 font-medium text-xs">
+            ⚠ Membresía Vencida
+          </Badge>
+        );
+      case 'inactive':
+      default:
+        return (
+          <Badge className="bg-gray-100 text-gray-700 border-gray-200 font-medium text-xs">
+            ○ Sin Membresía
+          </Badge>
+        );
+    }
+  };
+
   return (
     <Card 
       className="bg-white shadow-sm border border-gray-100 transition-all duration-300 hover:shadow-md hover:border-blue-200 cursor-pointer"
@@ -798,6 +824,7 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                 <div className="flex items-center space-x-2">
                   <h4 className="font-semibold text-gray-900 truncate text-base">{user.nombre}</h4>
                   {getStatusBadge()}
+                  {getMembershipBadge()}
                   {user.lesiones && user.lesiones.trim() && (
                     <Badge className="bg-amber-100 text-amber-700 border-amber-200 font-medium text-xs">
                       <ShieldAlert className="w-3 h-3 mr-1" />
