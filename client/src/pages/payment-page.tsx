@@ -12,6 +12,9 @@ interface User {
   planMembresia: 'mensual' | 'trimestral' | 'semestral';
   estadoPago: string;
   rol: string;
+  precioMensualPersonalizado?: string;
+  precioTrimestralPersonalizado?: string;
+  precioSemestralPersonalizado?: string;
 }
 
 interface MembershipPlan {
@@ -106,11 +109,48 @@ export default function PaymentPage() {
     isRenewal ? 'renovacion' : 'pago_inicial'
   );
 
-  // Obtener usuario actual
+  // Obtener usuario actual con precios personalizados
   const { data: user } = useQuery<User>({
     queryKey: ['/api/user'],
-    staleTime: 5 * 60 * 1000,
+    staleTime: 0, // Siempre obtener datos frescos para precios en tiempo real
+    refetchOnWindowFocus: true,
+    refetchInterval: 30000, // Actualizar cada 30 segundos
   });
+
+  // Función para obtener precios dinámicos basados en precios personalizados del usuario
+  const getDynamicPricing = (planType: string) => {
+    if (!user) return membershipPlans[planType];
+    
+    const basePlan = membershipPlans[planType];
+    let customPrice = basePlan.price;
+    
+    // Aplicar precios personalizados si existen
+    switch (planType) {
+      case 'mensual':
+        if (user.precioMensualPersonalizado) {
+          customPrice = parseFloat(user.precioMensualPersonalizado);
+        }
+        break;
+      case 'trimestral':
+        if (user.precioTrimestralPersonalizado) {
+          customPrice = parseFloat(user.precioTrimestralPersonalizado);
+        }
+        break;
+      case 'semestral':
+        if (user.precioSemestralPersonalizado) {
+          customPrice = parseFloat(user.precioSemestralPersonalizado);
+        }
+        break;
+    }
+    
+    return {
+      ...basePlan,
+      price: customPrice,
+      displayPrice: customPrice.toLocaleString(),
+      // Recalcular ahorro si hay precio personalizado
+      originalPrice: customPrice > basePlan.originalPrice ? customPrice : basePlan.originalPrice
+    };
+  };
 
   // Mutación para cambiar plan
   const changePlanMutation = useMutation({
@@ -195,8 +235,8 @@ export default function PaymentPage() {
     );
   }
 
-  // Plan actual seleccionado en tiempo real para resumen y pago
-  const currentPlan = membershipPlans[selectedPlan] || membershipPlans.mensual;
+  // Plan actual seleccionado en tiempo real para resumen y pago con precios personalizados
+  const currentPlan = getDynamicPricing(selectedPlan) || getDynamicPricing('mensual');
   
   // Verificar si el usuario no tiene plan (registro no completado)
   if (!user.planMembresia) {
@@ -259,6 +299,25 @@ export default function PaymentPage() {
           </div>
         )}
 
+        {/* Banner de Precios Personalizados */}
+        {user && (user.precioMensualPersonalizado || user.precioTrimestralPersonalizado || user.precioSemestralPersonalizado) && (
+          <div className="mb-6 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 backdrop-blur-lg rounded-2xl border border-emerald-400/30 p-6">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-8 h-8 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full flex items-center justify-center">
+                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-bold text-emerald-100">
+                Precios Personalizados Aplicados
+              </h3>
+            </div>
+            <p className="text-emerald-100/90 text-sm leading-relaxed">
+              Tu entrenador ha configurado precios especiales para ti. Los precios mostrados reflejan tu tarifa personalizada.
+            </p>
+          </div>
+        )}
+
         {/* Selector de Planes */}
         <div className="mb-8">
           <h3 className="text-white font-semibold text-lg mb-4 flex items-center gap-2">
@@ -269,7 +328,9 @@ export default function PaymentPage() {
             Puedes cambiar tu plan antes de proceder al pago
           </p>
           <div className="space-y-4">
-            {Object.entries(membershipPlans).map(([key, plan]) => (
+            {Object.entries(membershipPlans).map(([key]) => {
+              const plan = getDynamicPricing(key);
+              return (
               <button
                 key={key}
                 type="button"
@@ -311,6 +372,15 @@ export default function PaymentPage() {
                   <div className="flex-1 ml-8">
                     <h4 className="text-white font-bold text-lg mb-1 flex items-center gap-2">
                       {plan.name}
+                      {user && (
+                        (key === 'mensual' && user.precioMensualPersonalizado) ||
+                        (key === 'trimestral' && user.precioTrimestralPersonalizado) ||
+                        (key === 'semestral' && user.precioSemestralPersonalizado)
+                      ) && (
+                        <span className="px-2 py-1 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full text-xs font-semibold text-white">
+                          PERSONALIZADO
+                        </span>
+                      )}
                       {selectedPlan === key && (
                         <span className="text-xs bg-pink-500 text-white px-2 py-1 rounded-full">SELECCIONADO</span>
                       )}
@@ -333,7 +403,8 @@ export default function PaymentPage() {
                   </div>
                 </div>
               </button>
-            ))}
+              );
+            })}
           </div>
         </div>
 

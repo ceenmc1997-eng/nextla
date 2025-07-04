@@ -2417,6 +2417,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Ruta para obtener precios dinámicos de un usuario (aplica precios personalizados si existen)
+  app.get("/api/usuarios/:userId/precios-dinamicos", requireAuth, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "ID de usuario inválido" });
+      }
+
+      const user = await storage.getUsuario(userId);
+      
+      if (!user) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      // Precios base por defecto
+      const preciosBase = {
+        mensual: 799,
+        trimestral: 1800,
+        semestral: 2400
+      };
+
+      // Aplicar precios personalizados si existen
+      const preciosDinamicos = {
+        mensual: user.precioMensualPersonalizado ? 
+          parseFloat(user.precioMensualPersonalizado) : preciosBase.mensual,
+        trimestral: user.precioTrimestralPersonalizado ? 
+          parseFloat(user.precioTrimestralPersonalizado) : preciosBase.trimestral,
+        semestral: user.precioSemestralPersonalizado ? 
+          parseFloat(user.precioSemestralPersonalizado) : preciosBase.semestral,
+        tienePersonalizados: !!(user.precioMensualPersonalizado || 
+          user.precioTrimestralPersonalizado || user.precioSemestralPersonalizado)
+      };
+
+      res.json(preciosDinamicos);
+    } catch (error) {
+      console.error("Error obteniendo precios dinámicos:", error);
+      res.status(500).json({ message: "Error al obtener precios dinámicos" });
+    }
+  });
+
   // === RUTAS DE ESTADÍSTICAS DE STRIPE ===
   app.get("/api/stripe/stats", requireTrainer, getStripeStats);
   app.get("/api/stripe/payments/recent", requireTrainer, getRecentPayments);
