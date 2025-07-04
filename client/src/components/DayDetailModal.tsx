@@ -51,6 +51,9 @@ export function DayDetailModal({
   const [playingVideos, setPlayingVideos] = useState<{ [key: string]: boolean }>({});
   const videoRefs = useRef<{ [key: string]: HTMLVideoElement | null }>({});
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenMedia, setFullscreenMedia] = useState<{type: 'image' | 'video', url: string, title: string} | null>(null);
+  const fullscreenVideoRef = useRef<HTMLVideoElement>(null);
 
   // Real-time clock update
   useEffect(() => {
@@ -60,6 +63,32 @@ export function DayDetailModal({
 
     return () => clearInterval(timer);
   }, []);
+
+  // Fullscreen handlers
+  const openFullscreen = (type: 'image' | 'video', url: string, title: string) => {
+    setFullscreenMedia({ type, url, title });
+    setIsFullscreen(true);
+  };
+
+  const closeFullscreen = () => {
+    setIsFullscreen(false);
+    setFullscreenMedia(null);
+    if (fullscreenVideoRef.current) {
+      fullscreenVideoRef.current.pause();
+    }
+  };
+
+  // Handle escape key to close fullscreen
+  useEffect(() => {
+    const handleEscapeKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isFullscreen) {
+        closeFullscreen();
+      }
+    };
+
+    document.addEventListener('keydown', handleEscapeKey);
+    return () => document.removeEventListener('keydown', handleEscapeKey);
+  }, [isFullscreen]);
 
   // Get contextual meal message based on current time
   const getMealTimeMessage = () => {
@@ -988,7 +1017,10 @@ export function DayDetailModal({
                       </div>
                       
                       {(ejercicio.ejercicio?.videoUrl || ejercicio.video_url) ? (
-                        <div className="relative overflow-hidden rounded-2xl bg-black shadow-lg">
+                        <div 
+                          className="relative overflow-hidden rounded-2xl bg-black shadow-lg cursor-pointer hover:scale-[1.02] transition-transform duration-300"
+                          onClick={() => openFullscreen('video', ejercicio.ejercicio?.videoUrl || ejercicio.video_url, ejercicio.ejercicio?.nombre || ejercicio.nombre)}
+                        >
                           <video
                             ref={(el) => {
                               if (el) {
@@ -1009,7 +1041,6 @@ export function DayDetailModal({
                             disablePictureInPicture
                             controlsList="nodownload nofullscreen noremoteplayback"
                             style={{ 
-                              WebkitPlaysinline: true,
                               pointerEvents: 'none'
                             }}
                             onContextMenu={(e) => e.preventDefault()}
@@ -1029,7 +1060,10 @@ export function DayDetailModal({
                           <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10 pointer-events-none"></div>
                         </div>
                       ) : (ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url) ? (
-                        <div className="relative overflow-hidden rounded-2xl shadow-lg group">
+                        <div 
+                          className="relative overflow-hidden rounded-2xl shadow-lg group cursor-pointer hover:scale-[1.02] transition-transform duration-300"
+                          onClick={() => openFullscreen('image', ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url, ejercicio.ejercicio?.nombre || ejercicio.nombre)}
+                        >
                           <div className="aspect-video w-full">
                             <img
                               src={ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url}
@@ -1309,6 +1343,55 @@ export function DayDetailModal({
           </Tabs>
         </div>
       </DialogContent>
+      
+      {/* Fullscreen Media Modal */}
+      {isFullscreen && fullscreenMedia && (
+        <div 
+          className="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center"
+          onClick={closeFullscreen}
+        >
+          <button
+            onClick={closeFullscreen}
+            className="absolute top-4 right-4 w-12 h-12 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center text-white transition-all duration-300 z-10"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          
+          <div className="relative max-w-[95vw] max-h-[95vh] flex items-center justify-center">
+            {fullscreenMedia.type === 'video' ? (
+              <video
+                ref={fullscreenVideoRef}
+                src={fullscreenMedia.url}
+                className="max-w-full max-h-full object-contain"
+                controls
+                autoPlay
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <img
+                src={fullscreenMedia.url}
+                alt="Fullscreen view"
+                className="max-w-full max-h-full object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+            )}
+          </div>
+          
+          {/* Media info overlay */}
+          <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm text-white px-4 py-2 rounded-lg">
+            <div className="flex items-center gap-2">
+              {fullscreenMedia.type === 'video' ? (
+                <VideoIcon className="w-4 h-4" />
+              ) : (
+                <ImageIcon className="w-4 h-4" />
+              )}
+              <span className="text-sm font-medium">
+                {fullscreenMedia.title} - {fullscreenMedia.type === 'video' ? 'Video' : 'Imagen'}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </Dialog>
   );
 }
