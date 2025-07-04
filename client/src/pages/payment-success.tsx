@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, ArrowRight, Calendar, CreditCard } from 'lucide-react';
+import { apiRequest } from '@/lib/queryClient';
 
 interface User {
   id: number;
@@ -19,12 +20,33 @@ export default function PaymentSuccess() {
   const sessionId = searchParams.get('session_id');
   const plan = searchParams.get('plan');
   const isDev = searchParams.get('dev') === 'true';
+  const queryClient = useQueryClient();
 
   // Obtener usuario actualizado
   const { data: user, isLoading } = useQuery<User>({
     queryKey: ['/api/user'],
     staleTime: 0, // Forzar actualización
   });
+
+  // Verificar pago automáticamente si existe sessionId
+  const verifyPaymentMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      return apiRequest(`/api/payments/verify/${sessionId}`, {
+        method: 'GET',
+      });
+    },
+    onSuccess: () => {
+      // Actualizar datos del usuario después de verificar el pago
+      queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+    }
+  });
+
+  useEffect(() => {
+    // Verificar el pago automáticamente si existe sessionId y no es modo desarrollo
+    if (sessionId && !isDev && !verifyPaymentMutation.isPending) {
+      verifyPaymentMutation.mutate(sessionId);
+    }
+  }, [sessionId, isDev]);
 
   useEffect(() => {
     // Auto-redirigir al dashboard después de 5 segundos
