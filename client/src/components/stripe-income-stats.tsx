@@ -79,91 +79,91 @@ export function StripeIncomeStats() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-bold text-gray-900 flex items-center">
+    <section className="px-4 py-4">
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-lg font-semibold text-gray-900 flex items-center">
           <CreditCard className="w-5 h-5 mr-2 text-purple-600" />
           Estadísticas de Ingresos
         </h3>
         <Badge variant="outline" className="text-xs">
           <Activity className="w-3 h-3 mr-1" />
-          Actualizado: {new Date(stats.ultimaActualizacion).toLocaleTimeString()}
+          {new Date(stats.ultimaActualizacion).toLocaleTimeString()}
         </Badge>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4">
         {/* Total de Ingresos */}
-        <Card className="border-green-200 bg-green-50">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-green-800">
-              Total Ingresos
-            </CardTitle>
-            <DollarSign className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-900">
-              ${stats.totalIngresos.toLocaleString()}
+        <Card className="bg-white shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                <DollarSign className="w-5 h-5 text-green-600" />
+              </div>
+              <span className="text-xs text-green-600 font-medium">Total</span>
             </div>
-            <p className="text-xs text-green-600 mt-1">
-              Todos los tiempos
+            <h4 className="text-sm text-gray-600 mb-1">Ingresos Totales</h4>
+            <p className="text-2xl font-bold text-gray-900">
+              ${stats.totalIngresos.toLocaleString()}
             </p>
+            <p className="text-xs text-gray-500 mt-1">todos los tiempos</p>
           </CardContent>
         </Card>
 
         {/* Ingresos Mensuales */}
-        <Card className="border-blue-200 bg-blue-50">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-blue-800">
-              Este Mes
-            </CardTitle>
-            <Calendar className="h-4 w-4 text-blue-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-900">
-              ${stats.ingresosMesActual.toLocaleString()}
+        <Card className="bg-white shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                <Calendar className="w-5 h-5 text-blue-600" />
+              </div>
+              <span className="text-xs text-blue-600 font-medium">Mes</span>
             </div>
-            <p className="text-xs text-blue-600 mt-1">
-              {new Date().toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}
+            <h4 className="text-sm text-gray-600 mb-1">Este Mes</h4>
+            <p className="text-2xl font-bold text-gray-900">
+              ${stats.ingresosMesActual.toLocaleString()}
+            </p>
+            <p className="text-xs text-gray-500 mt-1">
+              {new Date().toLocaleDateString('es-MX', { month: 'long' })}
             </p>
           </CardContent>
         </Card>
 
         {/* Ingresos Semanales */}
-        <Card className="border-purple-200 bg-purple-50">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-purple-800">
-              Esta Semana
-            </CardTitle>
-            <TrendingUp className="h-4 w-4 text-purple-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-purple-900">
-              ${stats.ingresosSemanales.toLocaleString()}
+        <Card className="bg-white shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                <TrendingUp className="w-5 h-5 text-purple-600" />
+              </div>
+              <span className="text-xs text-purple-600 font-medium">Semana</span>
             </div>
-            <p className="text-xs text-purple-600 mt-1">
-              Últimos 7 días
+            <h4 className="text-sm text-gray-600 mb-1">Esta Semana</h4>
+            <p className="text-2xl font-bold text-gray-900">
+              ${stats.ingresosSemanales.toLocaleString()}
             </p>
+            <p className="text-xs text-gray-500 mt-1">últimos 7 días</p>
           </CardContent>
         </Card>
 
         {/* Ingresos Diarios */}
-        <Card className="border-orange-200 bg-orange-50">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-orange-800">
-              Hoy
-            </CardTitle>
-            <Activity className="h-4 w-4 text-orange-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-orange-900">
-              ${stats.ingresosDiarios.toLocaleString()}
+        <Card className="bg-white shadow-sm">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                <Activity className="w-5 h-5 text-orange-600" />
+              </div>
+              <span className="text-xs text-orange-600 font-medium">Hoy</span>
             </div>
-            <p className="text-xs text-orange-600 mt-1">
-              {new Date().toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric' })}
+            <h4 className="text-sm text-gray-600 mb-1">Ingresos Hoy</h4>
+            <p className="text-2xl font-bold text-gray-900">
+              ${stats.ingresosDiarios.toLocaleString()}
+            </p>
+            <p className="text-xs text-gray-500 mt-1">
+              {new Date().toLocaleDateString('es-MX', { weekday: 'long' })}
             </p>
           </CardContent>
         </Card>
       </div>
-    </div>
+    </section>
   );
 }

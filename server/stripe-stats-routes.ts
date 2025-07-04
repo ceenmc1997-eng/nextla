@@ -53,6 +53,30 @@ export async function getStripeStats(req: Request, res: Response) {
       })
       .reduce((sum, charge) => sum + charge.amount, 0) / 100;
 
+    // Ingresos semanales (últimos 7 días)
+    const fechaHace7Dias = new Date();
+    fechaHace7Dias.setDate(fechaHace7Dias.getDate() - 7);
+    
+    const ingresosSemanales = charges.data
+      .filter(charge => {
+        const chargeDate = new Date(charge.created * 1000);
+        return charge.status === 'succeeded' && chargeDate >= fechaHace7Dias;
+      })
+      .reduce((sum, charge) => sum + charge.amount, 0) / 100;
+
+    // Ingresos diarios (hoy)
+    const hoy = new Date();
+    hoy.setHours(0, 0, 0, 0);
+    const mañana = new Date(hoy);
+    mañana.setDate(mañana.getDate() + 1);
+    
+    const ingresosDiarios = charges.data
+      .filter(charge => {
+        const chargeDate = new Date(charge.created * 1000);
+        return charge.status === 'succeeded' && chargeDate >= hoy && chargeDate < mañana;
+      })
+      .reduce((sum, charge) => sum + charge.amount, 0) / 100;
+
     const suscripcionesActivas = subscriptions.data.length;
     const clientesTotales = customers.data.length;
 
@@ -96,6 +120,8 @@ export async function getStripeStats(req: Request, res: Response) {
     res.json({
       totalIngresos,
       ingresosMesActual,
+      ingresosSemanales,
+      ingresosDiarios,
       suscripcionesActivas,
       clientesTotales,
       balanceDisponible,

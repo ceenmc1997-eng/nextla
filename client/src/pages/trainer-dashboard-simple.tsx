@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import { useWebSocket } from "@/hooks/use-websocket";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
+import { StripeIncomeStats } from "@/components/stripe-income-stats";
 
 export default function TrainerDashboardSimple() {
   const { user } = useAuth();
@@ -316,6 +317,9 @@ export default function TrainerDashboardSimple() {
             
           </div>
         </section>
+
+        {/* Estadísticas de Ingresos - Stripe */}
+        <StripeIncomeStats />
 
         {/* Métricas Avanzadas */}
         <section className="px-4 py-4">
