@@ -1259,6 +1259,7 @@ function ProfessionalAssignmentModal({
   const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
   const [filterBy, setFilterBy] = useState<'all' | 'compatible' | 'beginner' | 'advanced'>('all');
   const [showFilters, setShowFilters] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   
   // Estados para las fechas de asignación usando zona horaria de México
   const [fechaInicio, setFechaInicio] = useState(() => {
@@ -1538,6 +1539,9 @@ function ProfessionalAssignmentModal({
           <div className="mt-2 flex flex-wrap gap-1">
             {[
               { value: 'all', label: 'Todos' },
+              { value: 'membership-active', label: '✅ Activas' },
+              { value: 'membership-expiring', label: '⚠️ Por vencer' },
+              { value: 'membership-expired', label: '❌ Vencidas' },
               { value: 'compatible', label: 'Compatibles' },
               { value: 'beginner', label: 'Principiantes' },
               { value: 'advanced', label: 'Avanzados' }
@@ -1607,7 +1611,23 @@ function ProfessionalAssignmentModal({
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
+                          <div className="flex items-center gap-2">
+                            <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
+                            {(() => {
+                              const membershipStatus = getMembershipStatus(usuario);
+                              const colors = {
+                                green: 'bg-green-100 text-green-800 border-green-200',
+                                orange: 'bg-orange-100 text-orange-800 border-orange-200',
+                                red: 'bg-red-100 text-red-800 border-red-200',
+                                gray: 'bg-gray-100 text-gray-600 border-gray-200'
+                              };
+                              return (
+                                <span className={`px-1.5 py-0.5 text-xs font-medium rounded border ${colors[membershipStatus.color]}`}>
+                                  {membershipStatus.label}
+                                </span>
+                              );
+                            })()}
+                          </div>
                           <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
                         </div>
                       </div>
@@ -2074,8 +2094,13 @@ export default function TrainerNutrition() {
       return response.json();
     },
     enabled: !!user,
-    staleTime: 5 * 60 * 1000,
-    retry: 2
+    staleTime: 30 * 1000, // 30 segundos para actualizaciones frecuentes de membresia
+    gcTime: 5 * 60 * 1000, // 5 minutos
+    retry: 2,
+    refetchInterval: 30 * 1000, // Refrescar cada 30 segundos para estado de membresia en tiempo real
+    refetchIntervalInBackground: true,
+    refetchOnWindowFocus: true,
+    refetchOnMount: true
   });
 
   // Query para obtener asignaciones de dietas
@@ -3459,24 +3484,58 @@ export default function TrainerNutrition() {
     const [activeTab, setActiveTab] = useState<'assign' | 'manage'>('assign');
     const [searchTerm, setSearchTerm] = useState('');
     const [isProcessing, setIsProcessing] = useState(false);
-    const [filterBy, setFilterBy] = useState<'all' | 'objective' | 'activity'>('all');
+    const [filterBy, setFilterBy] = useState<'all' | 'objective' | 'activity' | 'membership-active' | 'membership-expired' | 'membership-expiring'>('all');
     
     // Obtener usuarios asignados a esta dieta
     const usuariosAsignados = asignaciones
       .filter((a: any) => a.dietaId === selectedDiet?.id && a.activa)
       .map((a: any) => a.usuarioId);
+
+    // Función para calcular estado de membresía en tiempo real
+    const getMembershipStatus = (usuario: any) => {
+      if (!usuario.fechaExpiracionMembresia || usuario.estadoPago !== 'pagado') {
+        return { status: 'no-membership', label: 'Sin membresía', color: 'gray', daysLeft: 0 };
+      }
+
+      const now = new Date();
+      const expirationDate = new Date(usuario.fechaExpiracionMembresia);
+      const diffTime = expirationDate.getTime() - now.getTime();
+      const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (daysLeft < 0) {
+        return { status: 'expired', label: 'Expirada', color: 'red', daysLeft: 0 };
+      } else if (daysLeft <= 7) {
+        return { status: 'expiring', label: `${daysLeft} días`, color: 'orange', daysLeft };
+      } else {
+        return { status: 'active', label: `${daysLeft} días`, color: 'green', daysLeft };
+      }
+    };
     
-    // Filtrar usuarios con lógica avanzada
+    // Filtrar usuarios con lógica avanzada incluyendo estado de membresía
     const usuariosDisponibles = usuarios.filter((u: any) => {
       if (u.rol !== 'usuario' || usuariosAsignados.includes(u.id)) return false;
       
       const matchesSearch = u.nombre.toLowerCase().includes(searchTerm.toLowerCase()) || 
                            u.email.toLowerCase().includes(searchTerm.toLowerCase());
       
+      if (!matchesSearch) return false;
+
+      // Filtros de membresía en tiempo real
+      if (filterBy === 'membership-active') {
+        const membershipStatus = getMembershipStatus(u);
+        return membershipStatus.status === 'active';
+      } else if (filterBy === 'membership-expired') {
+        const membershipStatus = getMembershipStatus(u);
+        return membershipStatus.status === 'expired' || membershipStatus.status === 'no-membership';
+      } else if (filterBy === 'membership-expiring') {
+        const membershipStatus = getMembershipStatus(u);
+        return membershipStatus.status === 'expiring';
+      }
+      
       if (filterBy === 'objective') {
-        return matchesSearch && u.objetivo === 'perder_peso';
+        return u.objetivo === 'perder_peso';
       } else if (filterBy === 'activity') {
-        return matchesSearch && ['medio', 'alto', 'muy_activo'].includes(u.nivelActividad);
+        return ['medio', 'alto', 'muy_activo'].includes(u.nivelActividad);
       }
       
       return matchesSearch;
