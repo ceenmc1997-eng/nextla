@@ -128,15 +128,6 @@ This is a full-stack fitness management application built with Express.js and Re
 
 Preferred communication style: Simple, everyday language.
 
-## Cuenta de Prueba
-
-Para probar el sistema de pagos:
-- **Email:** test@fitness.com
-- **Contraseña:** test123
-- **Rol:** usuario
-- **Plan inicial:** mensual
-- **Estado de pago:** pendiente
-
 ## Changelog
 
 Changelog:

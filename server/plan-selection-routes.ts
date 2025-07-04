@@ -13,10 +13,7 @@ export async function saveSelectedPlan(req: Request, res: Response) {
     console.log('Usuario ID:', req.user.id);
     console.log('Session ID:', req.sessionID);
     
-    // Crear schema temporal sin usuarioId ya que viene de la sesión
-    const bodySchema = insertSeleccionPlanSchema.omit({ usuarioId: true });
-    const validation = bodySchema.safeParse(req.body);
-    
+    const validation = insertSeleccionPlanSchema.safeParse(req.body);
     if (!validation.success) {
       console.log('Error de validación:', validation.error.issues);
       return res.status(400).json({ 

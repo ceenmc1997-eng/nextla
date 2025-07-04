@@ -87,7 +87,6 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
       const userId = req.user!.id;
 
       console.log('Creando sesión de checkout de Stripe para usuario:', userId, 'Plan:', planMembresia, 'Monto:', monto);
-      const startTime = Date.now();
 
       // Verificar si Stripe está configurado
       if (!stripe) {
@@ -155,7 +154,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
         moneda: "MXN"
       });
 
-      // Crear sesión de checkout de Stripe con timeout optimizado
+      // Crear sesión de checkout de Stripe
       const session = await stripe.checkout.sessions.create({
         payment_method_types: ['card'],
         line_items: [
@@ -187,15 +186,11 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
         estado: "pending"
       });
 
-      const elapsedTime = Date.now() - startTime;
-      console.log(`Sesión de Stripe creada exitosamente en ${elapsedTime}ms`);
-
       res.json({
         success: true,
         sessionId: session.id,
         url: session.url,
-        message: "Redirigiendo a la pasarela de pago de Stripe...",
-        processingTime: elapsedTime
+        message: "Redirigiendo a la pasarela de pago de Stripe..."
       });
 
     } catch (error) {
