@@ -39,6 +39,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { StripeDashboard } from "@/components/stripe-dashboard";
+import { StripeIncomeStats } from "@/components/stripe-income-stats";
 import { getMembershipStatus } from "@shared/membership-utils";
 
 export default function TrainerDashboardNew() {
@@ -322,6 +323,9 @@ export default function TrainerDashboardNew() {
                   </CardContent>
                 </Card>
               </div>
+
+              {/* Estadísticas de Ingresos - Stripe */}
+              <StripeIncomeStats />
 
               {/* Acciones Rápidas */}
               <Card className="bg-white shadow-sm">
