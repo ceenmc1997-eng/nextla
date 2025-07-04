@@ -3876,14 +3876,187 @@ export default function TrainerNutrition() {
           </p>
         </div>
 
-        {/* Lista de usuarios mejorada */}
-        <UserList 
-          usuarios={usuariosConCompatibilidad} 
-          selectedUsers={selectedUsers} 
-          setSelectedUsers={setSelectedUsers} 
-          showAssigned={false}
-          showCompatibility={true}
-        />
+        {/* Lista de usuarios mejorada con badges de membresía */}
+        <div className="space-y-3 sm:grid sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 sm:gap-4 sm:space-y-0">
+          {usuariosConCompatibilidad.map((usuario: any) => (
+            <div key={usuario.id} className="group">
+              <div
+                onTouchStart={(e) => {
+                  if (!(e.target as HTMLElement).closest('button')) {
+                    e.preventDefault();
+                  }
+                }}
+                onTouchEnd={(e) => {
+                  if (!(e.target as HTMLElement).closest('button')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (selectedUsers.includes(usuario.id)) {
+                      setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
+                    } else {
+                      setSelectedUsers([...selectedUsers, usuario.id]);
+                    }
+                  }
+                }}
+                onClick={(e) => {
+                  if (!(e.target as HTMLElement).closest('button')) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (selectedUsers.includes(usuario.id)) {
+                      setSelectedUsers(selectedUsers.filter((id: number) => id !== usuario.id));
+                    } else {
+                      setSelectedUsers([...selectedUsers, usuario.id]);
+                    }
+                  }
+                }}
+                className={`block p-4 sm:p-6 rounded-xl sm:rounded-2xl border-2 transition-all duration-100 cursor-pointer select-none ${
+                  selectedUsers.includes(usuario.id)
+                    ? 'border-purple-500 bg-gradient-to-br from-purple-50 to-blue-50 shadow-lg'
+                    : 'border-gray-200 bg-white hover:border-purple-300 hover:shadow-md active:scale-[0.98] active:bg-gray-50'
+                }`}
+                style={{ 
+                  WebkitTapHighlightColor: 'transparent',
+                  WebkitUserSelect: 'none',
+                  userSelect: 'none',
+                  touchAction: 'manipulation'
+                }}
+              >
+                
+                {/* Header del usuario */}
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-teal-400 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                        {usuario.nombre.charAt(0).toUpperCase()}
+                      </div>
+                      {selectedUsers.includes(usuario.id) && (
+                        <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center shadow-lg">
+                          <Check className="h-3 w-3 text-white" />
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h4 className="font-bold text-gray-900 truncate text-lg">{usuario.nombre}</h4>
+                      <p className="text-sm text-gray-600 truncate">{usuario.email}</p>
+                    </div>
+                  </div>
+                  
+                  {usuario.compatibilidad && (
+                    <div className={`px-3 py-1 rounded-full text-xs font-bold text-white bg-gradient-to-r ${
+                      usuario.compatibilidad >= 4 ? 'from-green-500 to-emerald-500' : 
+                      usuario.compatibilidad >= 3 ? 'from-yellow-500 to-orange-500' : 
+                      'from-red-500 to-pink-500'
+                    }`}>
+                      {usuario.compatibilidad >= 4 ? 'Alta' : 
+                       usuario.compatibilidad >= 3 ? 'Media' : 'Baja'} compatibilidad
+                    </div>
+                  )}
+                </div>
+
+                {/* Información del usuario */}
+                <div className="space-y-4">
+                  {/* Datos básicos */}
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-3 text-center border border-blue-200">
+                      <div className="text-lg font-bold text-blue-700">{usuario.edad || 'N/A'}</div>
+                      <div className="text-xs text-blue-600 font-medium">Edad</div>
+                    </div>
+                    <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-3 text-center border border-green-200">
+                      <div className="text-lg font-bold text-green-700">{usuario.peso || 'N/A'}kg</div>
+                      <div className="text-xs text-green-600 font-medium">Peso</div>
+                    </div>
+                  </div>
+
+                  {/* Objetivo y actividad */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl border border-purple-200">
+                      <div className="flex items-center gap-2">
+                        <span className="text-lg">{(() => {
+                          switch (usuario.objetivo) {
+                            case 'perder_peso': return '🔥';
+                            case 'ganar_masa': return '💪';
+                            case 'mantenimiento': return '⚖️';
+                            default: return '🎯';
+                          }
+                        })()}</span>
+                        <span className="text-sm font-medium text-purple-700 capitalize">
+                          {usuario.objetivo?.replace('_', ' ') || 'No definido'}
+                        </span>
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between p-3 bg-gradient-to-r from-teal-50 to-cyan-50 rounded-xl border border-teal-200">
+                      <div className="flex items-center gap-2">
+                        <Activity className="h-4 w-4 text-teal-600" />
+                        <span className="text-sm font-medium text-teal-700">
+                          {(() => {
+                            switch (usuario.nivelActividad) {
+                              case 'bajo': return 'Bajo';
+                              case 'medio': return 'Medio';
+                              case 'alto': return 'Alto';
+                              case 'muy_activo': return 'Muy Alto';
+                              default: return 'N/A';
+                            }
+                          })()}
+                        </span>
+                      </div>
+                      <div className={`px-2 py-1 rounded-full text-xs font-bold ${(() => {
+                        switch (usuario.nivelActividad) {
+                          case 'bajo': return 'bg-gray-100 text-gray-700';
+                          case 'medio': return 'bg-blue-100 text-blue-700';
+                          case 'alto': return 'bg-green-100 text-green-700';
+                          case 'muy_activo': return 'bg-purple-100 text-purple-700';
+                          default: return 'bg-gray-100 text-gray-500';
+                        }
+                      })()}`}>
+                        {usuario.entrenamientosPorSemana || 0}/sem
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Indicadores especiales - BADGES DE MEMBRESÍA */}
+                  <div className="flex flex-wrap gap-2">
+                    {/* Badge de Estado de Membresía */}
+                    {(() => {
+                      try {
+                        const membershipInfo = getMembershipStatus(usuario);
+                        const badgeColors = {
+                          green: "bg-green-500 text-white border-green-400",
+                          orange: "bg-orange-500 text-white border-orange-400", 
+                          red: "bg-red-500 text-white border-red-400",
+                          blue: "bg-blue-500 text-white border-blue-400",
+                          gray: "bg-gray-500 text-white border-gray-400"
+                        };
+                        
+                        const colorClass = badgeColors[membershipInfo.badge.color as keyof typeof badgeColors] || badgeColors.gray;
+                        
+                        return (
+                          <div className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 border ${colorClass}`}>
+                            <CreditCard className="h-3 w-3" />
+                            {membershipInfo.badge.text}
+                          </div>
+                        );
+                      } catch (error) {
+                        console.error('Error calculando estado de membresía:', error);
+                        return (
+                          <div className="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 border bg-gray-500 text-white border-gray-400">
+                            <CreditCard className="h-3 w-3" />
+                            Sin membresía
+                          </div>
+                        );
+                      }
+                    })()}
+                    
+                    {usuario.experiencia && (
+                      <div className="px-3 py-1 rounded-full text-xs font-bold bg-yellow-100 text-yellow-700 capitalize">
+                        {usuario.experiencia}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
