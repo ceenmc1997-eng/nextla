@@ -42,46 +42,76 @@ export async function getStripeStats(req: Request, res: Response) {
       .filter(charge => charge.status === 'succeeded')
       .reduce((sum, charge) => sum + charge.amount, 0) / 100; // Convertir de centavos
 
-    const ingresosMesActual = charges.data
-      .filter(charge => {
-        const chargeDate = new Date(charge.created * 1000);
-        const currentMonth = new Date().getMonth();
-        const currentYear = new Date().getFullYear();
-        return charge.status === 'succeeded' && 
-               chargeDate.getMonth() === currentMonth && 
-               chargeDate.getFullYear() === currentYear;
-      })
-      .reduce((sum, charge) => sum + charge.amount, 0) / 100;
+    // Fecha actual en zona horaria de México (GMT-6)
+    const ahora = new Date();
+    const offsetMexico = -6 * 60; // GMT-6 en minutos
+    const ahoraLocal = new Date(ahora.getTime() + (offsetMexico * 60 * 1000));
 
-    // Ingresos semanales (últimos 7 días)
-    const fechaHace7Dias = new Date();
-    fechaHace7Dias.setDate(fechaHace7Dias.getDate() - 7);
-    
-    const ingresosSemanales = charges.data
-      .filter(charge => {
-        const chargeDate = new Date(charge.created * 1000);
-        return charge.status === 'succeeded' && chargeDate >= fechaHace7Dias;
-      })
-      .reduce((sum, charge) => sum + charge.amount, 0) / 100;
-
-    // Ingresos diarios (hoy)
-    const hoy = new Date();
-    hoy.setHours(0, 0, 0, 0);
-    const mañana = new Date(hoy);
-    mañana.setDate(mañana.getDate() + 1);
+    // Ingresos del día actual (hoy en México)
+    const inicioHoy = new Date(ahoraLocal);
+    inicioHoy.setHours(0, 0, 0, 0);
+    const finHoy = new Date(ahoraLocal);
+    finHoy.setHours(23, 59, 59, 999);
     
     const ingresosDiarios = charges.data
       .filter(charge => {
         const chargeDate = new Date(charge.created * 1000);
-        return charge.status === 'succeeded' && chargeDate >= hoy && chargeDate < mañana;
+        return charge.status === 'succeeded' && 
+               chargeDate >= inicioHoy && 
+               chargeDate <= finHoy;
+      })
+      .reduce((sum, charge) => sum + charge.amount, 0) / 100;
+
+    // Ingresos de la semana actual (lunes a domingo en México)
+    const inicioSemana = new Date(ahoraLocal);
+    const diaActual = inicioSemana.getDay(); // 0 = domingo, 1 = lunes
+    const diasHastaLunes = (diaActual === 0) ? 6 : diaActual - 1; // Ajustar para que lunes sea día 0
+    inicioSemana.setDate(inicioSemana.getDate() - diasHastaLunes);
+    inicioSemana.setHours(0, 0, 0, 0);
+    
+    const finSemana = new Date(inicioSemana);
+    finSemana.setDate(finSemana.getDate() + 6);
+    finSemana.setHours(23, 59, 59, 999);
+    
+    const ingresosSemanales = charges.data
+      .filter(charge => {
+        const chargeDate = new Date(charge.created * 1000);
+        return charge.status === 'succeeded' && 
+               chargeDate >= inicioSemana && 
+               chargeDate <= finSemana;
+      })
+      .reduce((sum, charge) => sum + charge.amount, 0) / 100;
+
+    // Ingresos del mes actual
+    const inicioMes = new Date(ahoraLocal.getFullYear(), ahoraLocal.getMonth(), 1);
+    const finMes = new Date(ahoraLocal.getFullYear(), ahoraLocal.getMonth() + 1, 0, 23, 59, 59, 999);
+    
+    const ingresosMesActual = charges.data
+      .filter(charge => {
+        const chargeDate = new Date(charge.created * 1000);
+        return charge.status === 'succeeded' && 
+               chargeDate >= inicioMes && 
+               chargeDate <= finMes;
       })
       .reduce((sum, charge) => sum + charge.amount, 0) / 100;
 
     const suscripcionesActivas = subscriptions.data.length;
     const clientesTotales = customers.data.length;
 
-    // Balance disponible
+    // Balance disponible (saldo real en Stripe)
     const balanceDisponible = balance.available.reduce((sum, b) => sum + b.amount, 0) / 100;
+
+    // Estimación de comisiones de Stripe (aproximadamente 3.6% + $3 MXN por transacción)
+    const comisionesEstimadas = charges.data
+      .filter(charge => charge.status === 'succeeded')
+      .reduce((sum, charge) => {
+        const montoMXN = charge.amount / 100;
+        const comision = (montoMXN * 0.036) + 3; // 3.6% + $3 MXN fijo
+        return sum + comision;
+      }, 0);
+
+    // Saldo neto después de comisiones estimadas
+    const saldoNetoEstimado = totalIngresos - comisionesEstimadas;
 
     // Ingresos por día (últimos 7 días)
     const ingresosPorDia = [];
@@ -125,6 +155,8 @@ export async function getStripeStats(req: Request, res: Response) {
       suscripcionesActivas,
       clientesTotales,
       balanceDisponible,
+      comisionesEstimadas: Math.round(comisionesEstimadas * 100) / 100,
+      saldoNetoEstimado: Math.round(saldoNetoEstimado * 100) / 100,
       ingresosPorDia,
       metodosPago,
       ultimaActualizacion: new Date().toISOString()
