@@ -28,7 +28,10 @@ export function ExerciseViewModal({
   exercise 
 }: ExerciseViewModalProps) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [fullscreenMedia, setFullscreenMedia] = useState<{type: 'image' | 'video', url: string} | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const fullscreenVideoRef = useRef<HTMLVideoElement>(null);
 
   const toggleVideoPlay = () => {
     if (videoRef.current) {
@@ -38,6 +41,19 @@ export function ExerciseViewModal({
         videoRef.current.play();
       }
       setIsPlaying(!isPlaying);
+    }
+  };
+
+  const openFullscreen = (type: 'image' | 'video', url: string) => {
+    setFullscreenMedia({ type, url });
+    setIsFullscreen(true);
+  };
+
+  const closeFullscreen = () => {
+    setIsFullscreen(false);
+    setFullscreenMedia(null);
+    if (fullscreenVideoRef.current) {
+      fullscreenVideoRef.current.pause();
     }
   };
 
@@ -77,7 +93,7 @@ export function ExerciseViewModal({
         {/* Header con imagen/video o placeholder */}
         <div className="relative h-64 sm:h-80 bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden flex-shrink-0">
           {exercise.videoUrl ? (
-            <div className="relative w-full h-full bg-black">
+            <div className="relative w-full h-full bg-black cursor-pointer" onClick={() => openFullscreen('video', exercise.videoUrl)}>
               <video
                 ref={videoRef}
                 src={exercise.videoUrl}
@@ -87,36 +103,30 @@ export function ExerciseViewModal({
                 onPause={() => setIsPlaying(false)}
                 poster=""
               />
-              <button
-                onClick={toggleVideoPlay}
-                className="absolute inset-0 bg-black/20 hover:bg-black/30 text-white transition-all duration-300 flex items-center justify-center"
-              >
+              <div className="absolute inset-0 bg-black/20 hover:bg-black/30 text-white transition-all duration-300 flex items-center justify-center">
                 <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
-                  {isPlaying ? (
-                    <div className="w-6 h-6 bg-white rounded-sm"></div>
-                  ) : (
-                    <div className="w-0 h-0 border-l-[12px] border-l-white border-t-[8px] border-t-transparent border-b-[8px] border-b-transparent ml-1"></div>
-                  )}
+                  <div className="w-0 h-0 border-l-[12px] border-l-white border-t-[8px] border-t-transparent border-b-[8px] border-b-transparent ml-1"></div>
                 </div>
-              </button>
+              </div>
               <div className="absolute top-4 left-4">
                 <div className="flex items-center gap-2 bg-black/50 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-sm font-medium">
                   <VideoIcon className="w-4 h-4" />
-                  Video
+                  VIDEO DEMOSTRATIVO
                 </div>
               </div>
             </div>
           ) : exercise.imagenUrl ? (
-            <div className="relative w-full h-full">
+            <div className="relative w-full h-full cursor-pointer" onClick={() => openFullscreen('image', exercise.imagenUrl)}>
               <img
                 src={exercise.imagenUrl}
                 alt={exercise.nombre}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
               />
+              <div className="absolute inset-0 bg-black/0 hover:bg-black/10 transition-all duration-300"></div>
               <div className="absolute top-4 left-4">
                 <div className="flex items-center gap-2 bg-black/50 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-sm font-medium">
                   <ImageIcon className="w-4 h-4" />
-                  Imagen
+                  IMAGEN
                 </div>
               </div>
             </div>
@@ -238,6 +248,63 @@ export function ExerciseViewModal({
               </div>
             </div>
 
+            {/* Media section */}
+            {(exercise.videoUrl || exercise.imagenUrl) && (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <VideoIcon className="w-5 h-5 text-blue-600" />
+                  <h3 className="text-lg font-bold text-gray-900">Media</h3>
+                </div>
+                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-xl p-6 border border-blue-200">
+                  <div className="grid gap-4">
+                    {exercise.videoUrl && (
+                      <div 
+                        className="relative bg-black rounded-lg overflow-hidden cursor-pointer group hover:scale-[1.02] transition-all duration-300"
+                        onClick={() => openFullscreen('video', exercise.videoUrl)}
+                      >
+                        <video
+                          src={exercise.videoUrl}
+                          className="w-full h-48 object-cover"
+                          poster=""
+                        />
+                        <div className="absolute inset-0 bg-black/40 group-hover:bg-black/60 transition-all duration-300 flex items-center justify-center">
+                          <div className="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center">
+                            <div className="w-0 h-0 border-l-[12px] border-l-white border-t-[8px] border-t-transparent border-b-[8px] border-b-transparent ml-1"></div>
+                          </div>
+                        </div>
+                        <div className="absolute top-3 left-3">
+                          <div className="bg-blue-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                            🎥 VIDEO DEMOSTRATIVO
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {exercise.imagenUrl && (
+                      <div 
+                        className="relative rounded-lg overflow-hidden cursor-pointer group hover:scale-[1.02] transition-all duration-300"
+                        onClick={() => openFullscreen('image', exercise.imagenUrl)}
+                      >
+                        <img
+                          src={exercise.imagenUrl}
+                          alt={exercise.nombre}
+                          className="w-full h-48 object-cover"
+                        />
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300"></div>
+                        <div className="absolute top-3 left-3">
+                          <div className="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                            📷 IMAGEN
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-blue-700 text-sm mt-3 font-medium">
+                    💡 Haz clic en la imagen o video para verlo a pantalla completa
+                  </p>
+                </div>
+              </div>
+            )}
+
             {/* Instrucciones */}
             {exercise.instrucciones && (
               <div className="space-y-4">
@@ -278,6 +345,55 @@ export function ExerciseViewModal({
           </div>
         </div>
       </DialogContent>
+      
+      {/* Fullscreen Media Modal */}
+      {isFullscreen && fullscreenMedia && (
+        <div 
+          className="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center"
+          onClick={closeFullscreen}
+        >
+          <button
+            onClick={closeFullscreen}
+            className="absolute top-4 right-4 w-12 h-12 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center text-white transition-all duration-300 z-10"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          
+          <div className="relative max-w-[95vw] max-h-[95vh] flex items-center justify-center">
+            {fullscreenMedia.type === 'video' ? (
+              <video
+                ref={fullscreenVideoRef}
+                src={fullscreenMedia.url}
+                className="max-w-full max-h-full object-contain"
+                controls
+                autoPlay
+                onClick={(e) => e.stopPropagation()}
+              />
+            ) : (
+              <img
+                src={fullscreenMedia.url}
+                alt="Fullscreen view"
+                className="max-w-full max-h-full object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+            )}
+          </div>
+          
+          {/* Media info overlay */}
+          <div className="absolute bottom-4 left-4 bg-black/50 backdrop-blur-sm text-white px-4 py-2 rounded-lg">
+            <div className="flex items-center gap-2">
+              {fullscreenMedia.type === 'video' ? (
+                <VideoIcon className="w-4 h-4" />
+              ) : (
+                <ImageIcon className="w-4 h-4" />
+              )}
+              <span className="text-sm font-medium">
+                {exercise.nombre} - {fullscreenMedia.type === 'video' ? 'Video' : 'Imagen'}
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
     </Dialog>
   );
 }
