@@ -4196,21 +4196,33 @@ export default function TrainerNutrition() {
                   <div className="flex flex-wrap gap-2">
                     {/* Badge de Estado de Membresía */}
                     {(() => {
-                      const membershipInfo = getMembershipStatus(usuario);
-                      const badgeColors = {
-                        green: "bg-green-500 text-white",
-                        orange: "bg-orange-500 text-white", 
-                        red: "bg-red-500 text-white",
-                        blue: "bg-blue-500 text-white",
-                        gray: "bg-gray-500 text-white"
-                      };
-                      
-                      return (
-                        <div className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 ${badgeColors[membershipInfo.badge.color as keyof typeof badgeColors] || badgeColors.gray}`}>
-                          <CreditCard className="h-3 w-3" />
-                          {membershipInfo.badge.text}
-                        </div>
-                      );
+                      try {
+                        const membershipInfo = getMembershipStatus(usuario);
+                        const badgeColors = {
+                          green: "bg-green-500 text-white border-green-400",
+                          orange: "bg-orange-500 text-white border-orange-400", 
+                          red: "bg-red-500 text-white border-red-400",
+                          blue: "bg-blue-500 text-white border-blue-400",
+                          gray: "bg-gray-500 text-white border-gray-400"
+                        };
+                        
+                        const colorClass = badgeColors[membershipInfo.badge.color as keyof typeof badgeColors] || badgeColors.gray;
+                        
+                        return (
+                          <div className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 border ${colorClass}`}>
+                            <CreditCard className="h-3 w-3" />
+                            {membershipInfo.badge.text}
+                          </div>
+                        );
+                      } catch (error) {
+                        console.error('Error calculando estado de membresía:', error);
+                        return (
+                          <div className="px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1 border bg-gray-500 text-white border-gray-400">
+                            <CreditCard className="h-3 w-3" />
+                            Sin membresía
+                          </div>
+                        );
+                      }
                     })()}
 
                     {showCompatibility && usuario.compatibilidad && (
