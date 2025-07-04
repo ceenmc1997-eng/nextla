@@ -33,10 +33,12 @@ import {
   Bell,
   UserPlus,
   Edit,
-  Trash2
+  Trash2,
+  CreditCard
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
+import { StripeDashboard } from "@/components/stripe-dashboard";
 
 export default function TrainerDashboardNew() {
   const { user } = useAuth();
@@ -278,12 +280,13 @@ export default function TrainerDashboardNew() {
         {/* Tabs de Navegación */}
         <section className="px-4 mb-6">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-5 bg-white shadow-sm">
+            <TabsList className="grid w-full grid-cols-6 bg-white shadow-sm">
               <TabsTrigger value="overview" className="text-xs">Resumen</TabsTrigger>
               <TabsTrigger value="clients" className="text-xs">Clientes</TabsTrigger>
               <TabsTrigger value="routines" className="text-xs">Rutinas</TabsTrigger>
               <TabsTrigger value="exercises" className="text-xs">Ejercicios</TabsTrigger>
               <TabsTrigger value="messages" className="text-xs">Mensajes</TabsTrigger>
+              <TabsTrigger value="stripe" className="text-xs">Ingresos</TabsTrigger>
             </TabsList>
 
             {/* Tab: Resumen */}
@@ -670,6 +673,21 @@ export default function TrainerDashboardNew() {
                   </Card>
                 )}
               </div>
+            </TabsContent>
+
+            {/* Tab: Stripe - Ingresos */}
+            <TabsContent value="stripe" className="space-y-6 mt-6">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-bold text-gray-900 flex items-center">
+                  <CreditCard className="w-5 h-5 mr-2 text-purple-600" />
+                  Estadísticas de Ingresos - Stripe
+                </h3>
+                <Badge variant="secondary" className="bg-purple-100 text-purple-700">
+                  Tiempo real
+                </Badge>
+              </div>
+
+              <StripeDashboard />
             </TabsContent>
           </Tabs>
         </section>

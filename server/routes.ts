@@ -11,6 +11,7 @@ import { insertDietaSchema, insertProgresoSchema, insertMensajeSchema } from "@s
 import { z } from "zod";
 import { setupPaymentRoutes } from "./payment-routes";
 import { saveSelectedPlan, getActiveSelection, cleanExpiredSelections } from "./plan-selection-routes";
+import { getStripeStats, getRecentPayments, getSubscriptionStats } from "./stripe-stats-routes";
 
 // Función para verificar y desactivar asignaciones expiradas
 async function checkExpiredAssignments() {
@@ -2340,6 +2341,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/plan-selection/save", requireAuth, saveSelectedPlan);
   app.get("/api/plan-selection/active", requireAuth, getActiveSelection);
   app.post("/api/plan-selection/clean-expired", requireAuth, cleanExpiredSelections);
+
+  // === RUTAS DE ESTADÍSTICAS DE STRIPE ===
+  app.get("/api/stripe/stats", requireTrainer, getStripeStats);
+  app.get("/api/stripe/payments/recent", requireTrainer, getRecentPayments);
+  app.get("/api/stripe/subscriptions/stats", requireTrainer, getSubscriptionStats);
 
   return httpServer;
 }
