@@ -410,7 +410,7 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              {/* Estado de Membresía - Diseño limpio como referencia */}
+              {/* Estado de Membresía - Diseño profesional VIP */}
               {user.estadoPago === 'pagado' && (() => {
                 const membershipInfo = getMembershipInfo(
                   user.planMembresia,
@@ -419,36 +419,45 @@ export default function Dashboard() {
 
                 return (
                   <div className="mb-6">
-                    {/* Contenedor con fondo morado como la referencia */}
-                    <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 rounded-2xl sm:rounded-3xl p-3 sm:p-4 shadow-xl">
-                      {/* Tarjeta blanca interna */}
-                      <div className="bg-white/95 backdrop-blur-sm rounded-xl sm:rounded-2xl p-4 sm:p-6 shadow-lg">
-                        {/* Header con texto teal como la referencia */}
-                        <div className="text-center mb-4">
-                          <p className="text-teal-600 text-lg font-medium">Membresía Activa</p>
+                    {/* Contenedor principal con glassmorphism */}
+                    <div className="bg-gradient-to-br from-white/10 via-white/5 to-transparent backdrop-blur-xl rounded-3xl p-6 shadow-2xl border border-white/20 hover:shadow-purple-500/20 transition-all duration-300 hover:scale-[1.02] relative overflow-hidden">
+                      
+                      {/* Efectos de glassmorphism */}
+                      <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent rounded-3xl"></div>
+                      <div className="absolute inset-0 bg-gradient-to-tr from-purple-500/10 via-transparent to-emerald-500/10 rounded-3xl"></div>
+                      
+                      {/* Brillo superior */}
+                      <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent"></div>
+
+                      <div className="relative z-10">
+                        {/* Header con título profesional */}
+                        <div className="text-center mb-6">
+                          <h2 className="text-emerald-300 text-lg font-bold drop-shadow-lg">
+                            Membresía Activa
+                          </h2>
                         </div>
                         
-                        {/* Contenido principal - Responsive layout */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                          {/* Ícono verde y texto del plan */}
-                          <div className="flex items-center gap-3 sm:gap-4">
-                            <div className="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
-                              <CheckCircle2 className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
+                        {/* Contenido principal */}
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
+                          {/* Ícono profesional y información del plan */}
+                          <div className="flex items-center gap-4">
+                            <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-xl border border-emerald-300/50 flex-shrink-0 hover:scale-110 transition-transform duration-300">
+                              <CheckCircle2 className="w-8 h-8 text-white drop-shadow-lg" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <h3 className="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">
+                              <h3 className="text-lg font-bold text-white drop-shadow-lg leading-tight">
                                 Plan
                               </h3>
-                              <h3 className="text-xl sm:text-2xl font-bold text-gray-800 leading-tight">
+                              <h3 className="text-2xl font-black text-white drop-shadow-xl leading-tight">
                                 {user.planMembresia === 'mensual' ? 'Mensual' : 
                                  user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
                               </h3>
                               {user.fechaExpiracionMembresia && (
-                                <div className="mt-1">
-                                  <p className="text-teal-600 text-xs sm:text-sm font-medium">
+                                <div className="mt-2">
+                                  <p className="text-emerald-300 text-sm font-semibold drop-shadow">
                                     Válida hasta
                                   </p>
-                                  <p className="text-teal-600 text-xs sm:text-sm font-medium">
+                                  <p className="text-emerald-300 text-sm font-semibold drop-shadow">
                                     {new Date(user.fechaExpiracionMembresia).toLocaleDateString('es-MX', {
                                       day: 'numeric',
                                       month: 'numeric',
@@ -460,31 +469,31 @@ export default function Dashboard() {
                             </div>
                           </div>
                           
-                          {/* Badge de días restantes - estilo verde como la referencia */}
-                          <div className="flex flex-col gap-2 items-center sm:items-end">
-                            <div className={`px-4 sm:px-6 py-2 sm:py-3 rounded-2xl font-bold text-white text-center shadow-lg w-full sm:min-w-[120px] max-w-[140px] ${
+                          {/* Badge de días restantes - diseño profesional */}
+                          <div className="flex flex-col gap-3 items-center sm:items-end">
+                            <div className={`px-6 py-4 rounded-2xl font-bold text-white text-center shadow-xl border-2 w-full sm:min-w-[140px] max-w-[160px] transition-all duration-300 hover:scale-105 ${
                               membershipInfo.badgeColor === 'green' 
-                                ? 'bg-gradient-to-r from-emerald-500 to-green-600'
+                                ? 'bg-gradient-to-r from-emerald-500 to-green-600 border-emerald-300/50 shadow-emerald-500/30'
                                 : membershipInfo.badgeColor === 'orange'
-                                ? 'bg-gradient-to-r from-orange-500 to-amber-600'
-                                : 'bg-gradient-to-r from-gray-500 to-gray-600'
+                                ? 'bg-gradient-to-r from-orange-500 to-amber-600 border-orange-300/50 shadow-orange-500/30'
+                                : 'bg-gradient-to-r from-gray-500 to-gray-600 border-gray-300/50 shadow-gray-500/30'
                             }`}>
-                              <div className="text-base sm:text-lg font-bold leading-tight">
+                              <div className="text-2xl font-black leading-tight drop-shadow-lg">
                                 {membershipInfo.daysRemaining}
                               </div>
-                              <div className="text-xs font-medium leading-tight">
+                              <div className="text-xs font-semibold leading-tight drop-shadow opacity-90">
                                 días restantes
                               </div>
                             </div>
                             
-                            {/* Botón de renovación cuando sea necesario */}
+                            {/* Botón de renovación premium */}
                             {membershipInfo.canRenew && (
                               <Button
                                 onClick={() => window.location.href = '/payment'}
                                 size="sm"
-                                className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold rounded-xl shadow-lg border-0 transition-all duration-300 hover:scale-105 text-xs px-3 sm:px-4 py-2 w-full sm:w-auto"
+                                className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold rounded-xl shadow-xl border-2 border-purple-300/50 transition-all duration-300 hover:scale-105 text-sm px-4 py-3 w-full sm:w-auto hover:shadow-purple-500/50"
                               >
-                                <RefreshCw className="w-3 h-3 mr-1" />
+                                <RefreshCw className="w-4 h-4 mr-2" />
                                 Renovar
                               </Button>
                             )}
