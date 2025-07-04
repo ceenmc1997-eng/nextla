@@ -100,33 +100,9 @@ export async function getStripeStats(req: Request, res: Response) {
 
     // Balance disponible (saldo real en Stripe)
     const balanceDisponible = balance.available.reduce((sum, b) => sum + b.amount, 0) / 100;
-    
-    // Balance pendiente
-    const balancePendiente = balance.pending.reduce((sum, b) => sum + b.amount, 0) / 100;
-    
-    console.log('=== STRIPE BALANCE DETAILS ===');
-    console.log('Available balance:', balanceDisponible);
-    console.log('Pending balance:', balancePendiente);
-    console.log('Full balance object:', JSON.stringify(balance, null, 2));
 
-    // Calcular comisiones del mes actual
-    const transaccionesMesActual = charges.data
-      .filter(charge => {
-        const chargeDate = new Date(charge.created * 1000);
-        return charge.status === 'succeeded' && 
-               chargeDate >= inicioMes && 
-               chargeDate <= finMes;
-      });
-
-    const comisionesMesActual = transaccionesMesActual
-      .reduce((sum, charge) => {
-        const montoMXN = charge.amount / 100;
-        const comision = (montoMXN * 0.036) + 3; // 3.6% + $3 MXN fijo
-        return sum + comision;
-      }, 0);
-
-    // Calcular comisiones totales
-    const comisionesTotales = charges.data
+    // Estimación de comisiones de Stripe (aproximadamente 3.6% + $3 MXN por transacción)
+    const comisionesEstimadas = charges.data
       .filter(charge => charge.status === 'succeeded')
       .reduce((sum, charge) => {
         const montoMXN = charge.amount / 100;
@@ -134,9 +110,8 @@ export async function getStripeStats(req: Request, res: Response) {
         return sum + comision;
       }, 0);
 
-    // Ganancias netas
-    const saldoNetoMesActual = ingresosMesActual - comisionesMesActual;
-    const saldoNetoTotal = totalIngresos - comisionesTotales;
+    // Saldo neto después de comisiones estimadas
+    const saldoNetoEstimado = totalIngresos - comisionesEstimadas;
 
     // Ingresos por día (últimos 7 días)
     const ingresosPorDia = [];
@@ -180,13 +155,8 @@ export async function getStripeStats(req: Request, res: Response) {
       suscripcionesActivas,
       clientesTotales,
       balanceDisponible,
-      balancePendiente,
-      // Comisiones y ganancias del mes actual
-      comisionesMesActual: Math.round(comisionesMesActual * 100) / 100,
-      saldoNetoMesActual: Math.round(saldoNetoMesActual * 100) / 100,
-      // Comisiones y ganancias totales
-      comisionesTotales: Math.round(comisionesTotales * 100) / 100,
-      saldoNetoTotal: Math.round(saldoNetoTotal * 100) / 100,
+      comisionesEstimadas: Math.round(comisionesEstimadas * 100) / 100,
+      saldoNetoEstimado: Math.round(saldoNetoEstimado * 100) / 100,
       ingresosPorDia,
       metodosPago,
       ultimaActualizacion: new Date().toISOString()

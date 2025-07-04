@@ -9,13 +9,8 @@ interface StripeStats {
   ingresosSemanales: number;
   ingresosDiarios: number;
   balanceDisponible: number;
-  balancePendiente: number;
-  // Métricas del mes actual
-  comisionesMesActual: number;
-  saldoNetoMesActual: number;
-  // Métricas totales
-  comisionesTotales: number;
-  saldoNetoTotal: number;
+  comisionesEstimadas: number;
+  saldoNetoEstimado: number;
   ultimaActualizacion: string;
 }
 
@@ -173,106 +168,52 @@ export function StripeIncomeStats() {
         </Card>
       </div>
 
-      {/* Balance de Stripe */}
-      <div className="grid grid-cols-2 gap-3 mt-4">
+      {/* Sección de Balance y Comisiones */}
+      <div className="grid grid-cols-3 gap-3 mt-4">
         <Card className="bg-gradient-to-r from-emerald-50 to-green-50 border-emerald-200">
           <CardContent className="p-3">
-            <div className="text-center">
-              <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+            <div className="flex items-center mb-2">
+              <div className="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center mr-2">
                 <DollarSign className="w-4 h-4 text-emerald-600" />
               </div>
-              <p className="text-xs text-emerald-700 font-medium mb-1">Disponible</p>
-              <p className="text-lg font-bold text-emerald-700">
-                ${stats.balanceDisponible.toLocaleString()}
-              </p>
-              <p className="text-xs text-emerald-600">Listo para retirar</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-r from-amber-50 to-yellow-50 border-amber-200">
-          <CardContent className="p-3">
-            <div className="text-center">
-              <div className="w-8 h-8 bg-amber-100 rounded-lg flex items-center justify-center mx-auto mb-2">
-                <Activity className="w-4 h-4 text-amber-600" />
+              <div>
+                <p className="text-xs text-emerald-700 font-medium">Saldo Disponible</p>
+                <p className="text-lg font-bold text-emerald-700">
+                  ${stats.balanceDisponible.toLocaleString()}
+                </p>
               </div>
-              <p className="text-xs text-amber-700 font-medium mb-1">Pendiente</p>
-              <p className="text-lg font-bold text-amber-700">
-                ${stats.balancePendiente.toLocaleString()}
-              </p>
-              <p className="text-xs text-amber-600">En liquidación</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Métricas del Mes Actual */}
-      <div className="grid grid-cols-3 gap-3 mt-4">
-        <Card className="bg-gradient-to-r from-blue-50 to-cyan-50 border-blue-200">
-          <CardContent className="p-3">
-            <div className="text-center">
-              <p className="text-xs text-blue-700 font-medium mb-1">Ingresos Mes</p>
-              <p className="text-lg font-bold text-blue-700">
-                ${stats.ingresosMesActual.toLocaleString()}
-              </p>
             </div>
           </CardContent>
         </Card>
 
         <Card className="bg-gradient-to-r from-red-50 to-rose-50 border-red-200">
           <CardContent className="p-3">
-            <div className="text-center">
-              <p className="text-xs text-red-700 font-medium mb-1">Comisiones Mes</p>
-              <p className="text-lg font-bold text-red-700">
-                -${stats.comisionesMesActual.toLocaleString()}
-              </p>
+            <div className="flex items-center mb-2">
+              <div className="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center mr-2">
+                <Activity className="w-4 h-4 text-red-600" />
+              </div>
+              <div>
+                <p className="text-xs text-red-700 font-medium">Comisiones</p>
+                <p className="text-lg font-bold text-red-700">
+                  -${stats.comisionesEstimadas.toLocaleString()}
+                </p>
+              </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+        <Card className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
           <CardContent className="p-3">
-            <div className="text-center">
-              <p className="text-xs text-green-700 font-medium mb-1">Ganancia Mes</p>
-              <p className="text-lg font-bold text-green-700">
-                ${stats.saldoNetoMesActual.toLocaleString()}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Métricas Totales */}
-      <div className="grid grid-cols-3 gap-3 mt-3">
-        <Card className="bg-gradient-to-r from-purple-50 to-indigo-50 border-purple-200">
-          <CardContent className="p-3">
-            <div className="text-center">
-              <p className="text-xs text-purple-700 font-medium mb-1">Ingresos Total</p>
-              <p className="text-lg font-bold text-purple-700">
-                ${stats.totalIngresos.toLocaleString()}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-r from-orange-50 to-red-50 border-orange-200">
-          <CardContent className="p-3">
-            <div className="text-center">
-              <p className="text-xs text-orange-700 font-medium mb-1">Comisiones Total</p>
-              <p className="text-lg font-bold text-orange-700">
-                -${stats.comisionesTotales.toLocaleString()}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-r from-teal-50 to-cyan-50 border-teal-200">
-          <CardContent className="p-3">
-            <div className="text-center">
-              <p className="text-xs text-teal-700 font-medium mb-1">Ganancia Total</p>
-              <p className="text-lg font-bold text-teal-700">
-                ${stats.saldoNetoTotal.toLocaleString()}
-              </p>
+            <div className="flex items-center mb-2">
+              <div className="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-2">
+                <TrendingUp className="w-4 h-4 text-blue-600" />
+              </div>
+              <div>
+                <p className="text-xs text-blue-700 font-medium">Ganancia Neta</p>
+                <p className="text-lg font-bold text-blue-700">
+                  ${stats.saldoNetoEstimado.toLocaleString()}
+                </p>
+              </div>
             </div>
           </CardContent>
         </Card>

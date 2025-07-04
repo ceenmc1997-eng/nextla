@@ -43,7 +43,7 @@ import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as UserType, Rutina, Dieta } from "../../../shared/schema";
-import { getMembershipStatus, type MembershipStatus } from "../../../shared/membership-utils";
+import { getMembershipStatus } from "@shared/membership-utils";
 
 export default function TrainerUsersPage() {
   const { user } = useAuth();
@@ -146,27 +146,25 @@ export default function TrainerUsersPage() {
 
   // Función para obtener estadísticas de un usuario
   const getUserStats = (usuarioId: number) => {
-    const routineAssignments = Array.isArray(allRoutineAssignments) ? allRoutineAssignments : [];
-    const dietAssignments = Array.isArray(allDietAssignments) ? allDietAssignments : [];
-
-    const userRoutines = routineAssignments.filter(
+    const userRoutines = allRoutineAssignments.filter(
       (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
     );
 
-    const userDiets = dietAssignments.filter(
+    const userDiets = allDietAssignments.filter(
       (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
     );
 
-    // Función para calcular días restantes
-    const calculateDaysLeftUnified = (fechaFinAsignacion: Date | string | null) => {
-      if (!fechaFinAsignacion) return 0;
-      
+    // Función para calcular días restantes EXACTAMENTE igual que en los modales de asignación
+    const calculateDaysLeftUnified = (fechaFinAsignacion: Date) => {
+      // Usar timezone de Guadalajara para cálculos precisos - igual que modales
       const hoy = new Date();
-      hoy.setHours(0, 0, 0, 0);
+      hoy.setHours(0, 0, 0, 0); // Normalizar hora para comparación exacta
       
+      // Normalizar fecha de fin también para comparación precisa
       const fechaFin = new Date(fechaFinAsignacion);
       fechaFin.setHours(0, 0, 0, 0);
       
+      // Calcular diferencia en días - corregir el cálculo para que coincida con la duración real
       const diferenciaMilisegundos = fechaFin.getTime() - hoy.getTime();
       const diasRestantes = Math.max(0, Math.floor(diferenciaMilisegundos / (1000 * 60 * 60 * 24)));
       
@@ -221,17 +219,15 @@ export default function TrainerUsersPage() {
       return null;
     })() : null;
 
-    // Obtener usuario para calcular información de conexión (simulada hasta que se implemente)
+    // Obtener usuario para calcular última conexión
     const usuario = usuarios.find((u: any) => u.id === usuarioId);
-    const lastConnection = (() => {
-      // Simular última conexión basada en fecha de registro
-      if (!usuario?.createdAt) return "nunca";
-      const createdDate = new Date(usuario.createdAt);
+    const lastConnection = usuario?.ultimaConexion ? (() => {
+      const lastConnectionDate = new Date(usuario.ultimaConexion);
       const now = new Date();
-      const diffInHours = Math.floor((now.getTime() - createdDate.getTime()) / (1000 * 60 * 60));
+      const diffInHours = Math.floor((now.getTime() - lastConnectionDate.getTime()) / (1000 * 60 * 60));
 
       if (diffInHours < 1) {
-        const diffInMinutes = Math.floor((now.getTime() - createdDate.getTime()) / (1000 * 60));
+        const diffInMinutes = Math.floor((now.getTime() - lastConnectionDate.getTime()) / (1000 * 60));
         return diffInMinutes < 1 ? 'Ahora' : `${diffInMinutes}m`;
       } else if (diffInHours < 24) {
         return `${diffInHours}h`;
@@ -239,7 +235,7 @@ export default function TrainerUsersPage() {
         const diffInDays = Math.floor(diffInHours / 24);
         return `${diffInDays}d`;
       }
-    })();
+    })() : 'Nunca';
 
     return {
       activeRoutines: userRoutines.length,
@@ -421,7 +417,6 @@ export default function TrainerUsersPage() {
     activos: activeUsers.length,
     pendientes: pendingUsers.length,
     nuevosHoy: totalUsers.filter(u => {
-      if (!u.createdAt) return false;
       const createdDate = new Date(u.createdAt);
       const today = new Date();
       return createdDate.toDateString() === today.toDateString();
@@ -552,9 +547,9 @@ export default function TrainerUsersPage() {
           setShowProfileModal(false);
           setSelectedUserProfile(null);
         }}
-        userProgress={Array.isArray(userProgress) ? userProgress : []}
-        userRoutines={Array.isArray(userRoutines) ? userRoutines : []}
-        userDiets={Array.isArray(userDiets) ? userDiets : []}
+        userProgress={userProgress}
+        userRoutines={userRoutines}
+        userDiets={userDiets}
         onChat={() => {
           setShowProfileModal(false);
           setSelectedUserProfile(null);
@@ -772,36 +767,10 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
   };
 
   const isNewUser = () => {
-    if (!user.createdAt) return false;
     const createdDate = new Date(user.createdAt);
     const threeDaysAgo = new Date();
     threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
     return createdDate > threeDaysAgo;
-  };
-
-  const getMembershipBadge = () => {
-    const membershipInfo = getMembershipStatus(user);
-    const { badge } = membershipInfo;
-    
-    const colorClasses = {
-      green: "bg-green-100 text-green-700 border-green-200",
-      red: "bg-red-100 text-red-700 border-red-200", 
-      orange: "bg-orange-100 text-orange-700 border-orange-200",
-      blue: "bg-blue-100 text-blue-700 border-blue-200"
-    };
-    
-    const statusIcons = {
-      active: "✓",
-      expired: "⚠",
-      pending: "⏳",
-      free: "○"
-    };
-    
-    return (
-      <Badge className={`${colorClasses[badge.color]} font-medium text-xs`}>
-        {statusIcons[membershipInfo.status]} {badge.text}
-      </Badge>
-    );
   };
 
   return (
@@ -829,7 +798,6 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                 <div className="flex items-center space-x-2">
                   <h4 className="font-semibold text-gray-900 truncate text-base">{user.nombre}</h4>
                   {getStatusBadge()}
-                  {getMembershipBadge()}
                   {user.lesiones && user.lesiones.trim() && (
                     <Badge className="bg-amber-100 text-amber-700 border-amber-200 font-medium text-xs">
                       <ShieldAlert className="w-3 h-3 mr-1" />
@@ -870,10 +838,7 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
               )}
 
               <div className="text-xs text-gray-400">
-                {user.createdAt ? 
-                  `Registrado ${formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}` :
-                  'Sin fecha de registro'
-                }
+                Registrado {formatDistanceToNow(new Date(user.createdAt), { addSuffix: true, locale: es })}
               </div>
 
               {/* Estadísticas en tiempo real */}
@@ -1104,9 +1069,9 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   <Target className="w-4 h-4 mr-2 text-purple-500" />
                   Objetivo
                 </h3>
-                <div className={`inline-flex items-center px-3 py-2 rounded-full text-sm font-medium border ${getObjetivoColor(user.objetivo || '')}`}>
-                  {getObjetivoIcon(user.objetivo || '')}
-                  <span className="ml-2">{getObjetivoTexto(user.objetivo || '')}</span>
+                <div className={`inline-flex items-center px-3 py-2 rounded-full text-sm font-medium border ${getObjetivoColor(user.objetivo)}`}>
+                  {getObjetivoIcon(user.objetivo)}
+                  <span className="ml-2">{getObjetivoTexto(user.objetivo)}</span>
                 </div>
               </CardContent>
             </Card>
