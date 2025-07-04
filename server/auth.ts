@@ -59,7 +59,7 @@ async function comparePasswords(supplied: string, stored: string) {
     }
     
     const hashedBuf = Buffer.from(hashed, "hex");
-    const suppliedBuf = (await scryptAsync(supplied.trim(), salt, 64)) as Buffer;
+    const suppliedBuf = (await scryptAsync(supplied.trim(), Buffer.from(salt, "hex"), 32)) as Buffer;
     
     console.log('Hash buffer length:', hashedBuf.length);
     console.log('Supplied hash buffer length:', suppliedBuf.length);
