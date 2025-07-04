@@ -37,9 +37,11 @@ import {
   Eye,
   X,
   Trash2,
-  ShieldAlert
+  ShieldAlert,
+  DollarSign
 } from "lucide-react";
 import { ChatNotificationBadge } from "@/components/chat-notification-badge";
+import { CustomPricingModal } from "@/components/CustomPricingModal";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as UserType, Rutina, Dieta } from "../../../shared/schema";
@@ -59,6 +61,8 @@ export default function TrainerUsersPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [userToDelete, setUserToDelete] = useState<UserType | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [showPricingModal, setShowPricingModal] = useState(false);
+  const [selectedUserForPricing, setSelectedUserForPricing] = useState<UserType | null>(null);
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -713,6 +717,18 @@ export default function TrainerUsersPage() {
         </DialogContent>
       </Dialog>
 
+      {/* Modal de Precios Personalizados */}
+      {selectedUserForPricing && (
+        <CustomPricingModal
+          user={selectedUserForPricing}
+          isOpen={showPricingModal}
+          onClose={() => {
+            setShowPricingModal(false);
+            setSelectedUserForPricing(null);
+          }}
+        />
+      )}
+
       <TrainerBottomNavigation currentPath="/trainer/users" />
     </div>
   );
@@ -893,6 +909,19 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                   >
                     <Eye className="w-4 h-4 mr-2" />
                     Ver Perfil
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedUserForPricing(user);
+                      setShowPricingModal(true);
+                    }}
+                    className="border-orange-200 text-orange-600 hover:bg-orange-50 hover:border-orange-300 h-9 px-3"
+                    title="Gestionar precios personalizados"
+                  >
+                    <DollarSign className="w-4 h-4" />
                   </Button>
                   <Button
                     size="sm"

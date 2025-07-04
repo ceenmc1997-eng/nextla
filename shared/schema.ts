@@ -13,6 +13,10 @@ export const users = pgTable("users", {
   fechaInicioMembresia: timestamp("fecha_inicio_membresia"),
   fechaExpiracionMembresia: timestamp("fecha_expiracion_membresia"),
   telefono: text("telefono"),
+  // Precios personalizados por usuario
+  precioMensualPersonalizado: decimal("precio_mensual_personalizado", { precision: 10, scale: 2 }),
+  precioTrimestralPersonalizado: decimal("precio_trimestral_personalizado", { precision: 10, scale: 2 }),
+  precioSemestralPersonalizado: decimal("precio_semestral_personalizado", { precision: 10, scale: 2 }),
   createdAt: timestamp("created_at").defaultNow(),
   // Datos del formulario extendido
   edad: integer("edad"),

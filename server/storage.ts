@@ -25,6 +25,8 @@ export interface IStorage {
   updateUser(id: number, data: Partial<User>): Promise<User>;
   getUsuarios(): Promise<User[]>;
   deleteUser(userId: number): Promise<void>;
+  updateUserCustomPricing(userId: number, pricing: { precioMensualPersonalizado?: number | null; precioTrimestralPersonalizado?: number | null; precioSemestralPersonalizado?: number | null; }): Promise<User>;
+  getUserCustomPricing(userId: number): Promise<{ precioMensualPersonalizado?: number | null; precioTrimestralPersonalizado?: number | null; precioSemestralPersonalizado?: number | null; } | null>;
 
   // Dietas
   getDietas(): Promise<Dieta[]>;
@@ -428,6 +430,43 @@ export class MemStorage implements IStorage {
 
   async getUsuarios(): Promise<User[]> {
     return Array.from(this.users.values());
+  }
+
+  async updateUserCustomPricing(userId: number, pricing: { 
+    precioMensualPersonalizado?: number | null; 
+    precioTrimestralPersonalizado?: number | null; 
+    precioSemestralPersonalizado?: number | null; 
+  }): Promise<User> {
+    const user = this.users.get(userId);
+    if (!user) {
+      throw new Error("Usuario no encontrado");
+    }
+
+    const updatedUser = { 
+      ...user, 
+      precioMensualPersonalizado: pricing.precioMensualPersonalizado?.toString() || null,
+      precioTrimestralPersonalizado: pricing.precioTrimestralPersonalizado?.toString() || null,
+      precioSemestralPersonalizado: pricing.precioSemestralPersonalizado?.toString() || null
+    };
+    this.users.set(userId, updatedUser);
+    return updatedUser;
+  }
+
+  async getUserCustomPricing(userId: number): Promise<{ 
+    precioMensualPersonalizado?: number | null; 
+    precioTrimestralPersonalizado?: number | null; 
+    precioSemestralPersonalizado?: number | null; 
+  } | null> {
+    const user = this.users.get(userId);
+    if (!user) {
+      return null;
+    }
+
+    return {
+      precioMensualPersonalizado: user.precioMensualPersonalizado ? parseFloat(user.precioMensualPersonalizado) : null,
+      precioTrimestralPersonalizado: user.precioTrimestralPersonalizado ? parseFloat(user.precioTrimestralPersonalizado) : null,
+      precioSemestralPersonalizado: user.precioSemestralPersonalizado ? parseFloat(user.precioSemestralPersonalizado) : null
+    };
   }
 
   async getDietas(): Promise<Dieta[]> {
@@ -3004,6 +3043,54 @@ export class DatabaseStorage implements IStorage {
       );
 
     return result.changes || 0;
+  }
+
+  // Métodos para gestión de precios personalizados
+  async updateUserCustomPricing(userId: number, pricing: { 
+    precioMensualPersonalizado?: number | null; 
+    precioTrimestralPersonalizado?: number | null; 
+    precioSemestralPersonalizado?: number | null; 
+  }): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        precioMensualPersonalizado: pricing.precioMensualPersonalizado?.toString() || null,
+        precioTrimestralPersonalizado: pricing.precioTrimestralPersonalizado?.toString() || null,
+        precioSemestralPersonalizado: pricing.precioSemestralPersonalizado?.toString() || null
+      })
+      .where(eq(users.id, userId))
+      .returning();
+
+    if (!updatedUser) {
+      throw new Error("Usuario no encontrado");
+    }
+
+    return updatedUser;
+  }
+
+  async getUserCustomPricing(userId: number): Promise<{ 
+    precioMensualPersonalizado?: number | null; 
+    precioTrimestralPersonalizado?: number | null; 
+    precioSemestralPersonalizado?: number | null; 
+  } | null> {
+    const [user] = await db
+      .select({
+        precioMensualPersonalizado: users.precioMensualPersonalizado,
+        precioTrimestralPersonalizado: users.precioTrimestralPersonalizado,
+        precioSemestralPersonalizado: users.precioSemestralPersonalizado
+      })
+      .from(users)
+      .where(eq(users.id, userId));
+
+    if (!user) {
+      return null;
+    }
+
+    return {
+      precioMensualPersonalizado: user.precioMensualPersonalizado ? parseFloat(user.precioMensualPersonalizado) : null,
+      precioTrimestralPersonalizado: user.precioTrimestralPersonalizado ? parseFloat(user.precioTrimestralPersonalizado) : null,
+      precioSemestralPersonalizado: user.precioSemestralPersonalizado ? parseFloat(user.precioSemestralPersonalizado) : null
+    };
   }
 }
 

@@ -2342,6 +2342,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/plan-selection/active", requireAuth, getActiveSelection);
   app.post("/api/plan-selection/clean-expired", requireAuth, cleanExpiredSelections);
 
+  // === RUTAS DE PRECIOS PERSONALIZADOS ===
+  // Schema de validación para precios personalizados
+  const customPricingSchema = z.object({
+    precioMensualPersonalizado: z.number().nullable().optional(),
+    precioTrimestralPersonalizado: z.number().nullable().optional(),
+    precioSemestralPersonalizado: z.number().nullable().optional()
+  });
+
+  // Actualizar precios personalizados de un usuario
+  app.put("/api/usuarios/:userId/pricing", requireTrainer, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "ID de usuario inválido" });
+      }
+
+      const validatedData = customPricingSchema.parse(req.body);
+      
+      const updatedUser = await storage.updateUserCustomPricing(userId, validatedData);
+      
+      res.json({ 
+        message: "Precios personalizados actualizados exitosamente",
+        user: updatedUser 
+      });
+    } catch (error) {
+      console.error("Error updating custom pricing:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Datos de precios inválidos", errors: error.errors });
+      }
+      res.status(500).json({ message: "Error al actualizar precios personalizados" });
+    }
+  });
+
+  // Obtener precios personalizados de un usuario
+  app.get("/api/usuarios/:userId/pricing", requireTrainer, async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      
+      if (isNaN(userId)) {
+        return res.status(400).json({ message: "ID de usuario inválido" });
+      }
+
+      const customPricing = await storage.getUserCustomPricing(userId);
+      
+      if (!customPricing) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      res.json(customPricing);
+    } catch (error) {
+      console.error("Error getting custom pricing:", error);
+      res.status(500).json({ message: "Error al obtener precios personalizados" });
+    }
+  });
+
   // === RUTAS DE ESTADÍSTICAS DE STRIPE ===
   app.get("/api/stripe/stats", requireTrainer, getStripeStats);
   app.get("/api/stripe/payments/recent", requireTrainer, getRecentPayments);
