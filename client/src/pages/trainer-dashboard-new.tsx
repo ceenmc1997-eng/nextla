@@ -39,6 +39,7 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import { StripeDashboard } from "@/components/stripe-dashboard";
+import { getMembershipStatus } from "@shared/membership-utils";
 
 export default function TrainerDashboardNew() {
   const { user } = useAuth();
@@ -441,6 +442,22 @@ export default function TrainerDashboardNew() {
                             <Badge variant={cliente.registroCompleto ? "default" : "secondary"}>
                               {cliente.registroCompleto ? "Activo" : "Pendiente"}
                             </Badge>
+                            {(() => {
+                              const membershipInfo = getMembershipStatus(cliente);
+                              return (
+                                <Badge 
+                                  variant={membershipInfo.badge.variant}
+                                  className={
+                                    membershipInfo.badge.color === "green" ? "bg-green-100 text-green-700" :
+                                    membershipInfo.badge.color === "red" ? "bg-red-100 text-red-700" :
+                                    membershipInfo.badge.color === "orange" ? "bg-orange-100 text-orange-700" :
+                                    "bg-blue-100 text-blue-700"
+                                  }
+                                >
+                                  {membershipInfo.badge.text}
+                                </Badge>
+                              );
+                            })()}
                           </div>
                           <p className="text-sm text-gray-500">{cliente.email}</p>
                           {cliente.registroCompleto && (
@@ -451,6 +468,13 @@ export default function TrainerDashboardNew() {
                               {cliente.experiencia && (
                                 <span className="capitalize">{cliente.experiencia}</span>
                               )}
+                              {(() => {
+                                const membershipInfo = getMembershipStatus(cliente);
+                                if (membershipInfo.status === 'active' && membershipInfo.expirationDate) {
+                                  return <span>Vence: {membershipInfo.expirationDate.toLocaleDateString()}</span>;
+                                }
+                                return null;
+                              })()}
                             </div>
                           )}
                         </div>

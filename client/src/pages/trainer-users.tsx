@@ -43,6 +43,7 @@ import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as UserType, Rutina, Dieta } from "../../../shared/schema";
+import { getMembershipStatus } from "@shared/membership-utils";
 
 export default function TrainerUsersPage() {
   const { user } = useAuth();
@@ -1072,6 +1073,68 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
                   {getObjetivoIcon(user.objetivo)}
                   <span className="ml-2">{getObjetivoTexto(user.objetivo)}</span>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* Estado de Membresía */}
+            <Card className="bg-white shadow-sm">
+              <CardContent className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+                  <Award className="w-4 h-4 mr-2 text-yellow-500" />
+                  Estado de Membresía
+                </h3>
+                {(() => {
+                  const membershipInfo = getMembershipStatus(user);
+                  return (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center space-x-2">
+                          <Badge 
+                            variant={membershipInfo.badge.variant}
+                            className={
+                              membershipInfo.badge.color === "green" ? "bg-green-100 text-green-700" :
+                              membershipInfo.badge.color === "red" ? "bg-red-100 text-red-700" :
+                              membershipInfo.badge.color === "orange" ? "bg-orange-100 text-orange-700" :
+                              "bg-blue-100 text-blue-700"
+                            }
+                          >
+                            {membershipInfo.badge.text}
+                          </Badge>
+                          <span className="text-sm text-gray-600 capitalize">
+                            Plan {user.planMembresia}
+                          </span>
+                        </div>
+                      </div>
+                      
+                      {membershipInfo.status === 'active' && membershipInfo.expirationDate && (
+                        <div className="text-sm text-gray-600">
+                          <div className="flex items-center space-x-2">
+                            <Calendar className="w-4 h-4 text-gray-400" />
+                            <span>Vence: {membershipInfo.expirationDate.toLocaleDateString()}</span>
+                          </div>
+                          {membershipInfo.daysRemaining !== undefined && (
+                            <div className="flex items-center space-x-2 mt-1">
+                              <Clock className="w-4 h-4 text-gray-400" />
+                              <span>{membershipInfo.daysRemaining} días restantes</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {membershipInfo.status === 'inactive' && (
+                        <div className="text-sm text-red-600 bg-red-50 p-2 rounded-lg">
+                          Este usuario no tiene una membresía activa. Contacta al administrador para activar su plan.
+                        </div>
+                      )}
+
+                      {membershipInfo.status === 'expired' && (
+                        <div className="text-sm text-orange-600 bg-orange-50 p-2 rounded-lg">
+                          La membresía de este usuario ha expirado. Necesita renovar su plan para continuar.
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
 
