@@ -13,16 +13,27 @@ export async function saveSelectedPlan(req: Request, res: Response) {
     console.log('Usuario ID:', req.user.id);
     console.log('Session ID:', req.sessionID);
     
-    const validation = insertSeleccionPlanSchema.safeParse(req.body);
-    if (!validation.success) {
-      console.log('Error de validación:', validation.error.issues);
+    // Validación simplificada sin esquema complejo
+    const { planSeleccionado, tipoFlujo } = req.body;
+    
+    if (!planSeleccionado || !tipoFlujo) {
+      console.log('Faltan campos requeridos:', { planSeleccionado, tipoFlujo });
       return res.status(400).json({ 
-        message: 'Datos inválidos', 
-        errors: validation.error.issues 
+        message: 'planSeleccionado y tipoFlujo son requeridos'
       });
     }
-
-    const { planSeleccionado, tipoFlujo } = validation.data;
+    
+    if (!['mensual', 'trimestral', 'semestral'].includes(planSeleccionado)) {
+      return res.status(400).json({ 
+        message: 'Plan inválido. Debe ser mensual, trimestral o semestral'
+      });
+    }
+    
+    if (!['pago_inicial', 'renovacion'].includes(tipoFlujo)) {
+      return res.status(400).json({ 
+        message: 'Tipo de flujo inválido. Debe ser pago_inicial o renovacion'
+      });
+    }
     const usuarioId = req.user.id;
 
     // Desactivar selecciones anteriores para este usuario y tipo de flujo

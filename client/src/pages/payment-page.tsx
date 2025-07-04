@@ -448,11 +448,18 @@ export default function PaymentPage() {
           </button>
         </div>
 
-        {/* Información de Seguridad */}
+        {/* Información de Seguridad con Stripe */}
         <div className="mt-6 text-center">
-          <p className="text-gray-300 text-sm mb-2">
-            Pago 100% seguro procesado por Clip
-          </p>
+          <div className="flex items-center justify-center gap-2 mb-3">
+            <p className="text-gray-300 text-sm">
+              Pago 100% seguro procesado por
+            </p>
+            <img 
+              src="/attached_assets/Stripe_(company)-Logo.wine_1751608885004.png" 
+              alt="Stripe" 
+              className="h-4 brightness-0 invert opacity-80"
+            />
+          </div>
           <div className="flex items-center justify-center gap-4 text-xs text-gray-400">
             <span className="flex items-center gap-1">
               <div className="w-2 h-2 bg-green-500 rounded-full"></div>
