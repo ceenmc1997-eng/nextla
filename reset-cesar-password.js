@@ -6,8 +6,8 @@ const { Pool } = pkg;
 const scryptAsync = promisify(scrypt);
 
 async function hashPassword(password) {
-  const salt = randomBytes(16).toString("hex");
-  const buf = await scryptAsync(password, salt, 64);
+  const salt = randomBytes(8).toString("hex");
+  const buf = await scryptAsync(password, salt, 32);
   return `${buf.toString("hex")}.${salt}`;
 }
 
