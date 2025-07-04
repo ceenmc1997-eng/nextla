@@ -146,25 +146,27 @@ export default function TrainerUsersPage() {
 
   // Función para obtener estadísticas de un usuario
   const getUserStats = (usuarioId: number) => {
-    const userRoutines = allRoutineAssignments.filter(
+    const routineAssignments = Array.isArray(allRoutineAssignments) ? allRoutineAssignments : [];
+    const dietAssignments = Array.isArray(allDietAssignments) ? allDietAssignments : [];
+
+    const userRoutines = routineAssignments.filter(
       (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
     );
 
-    const userDiets = allDietAssignments.filter(
+    const userDiets = dietAssignments.filter(
       (assignment: any) => assignment.usuarioId === usuarioId && assignment.activa
     );
 
-    // Función para calcular días restantes EXACTAMENTE igual que en los modales de asignación
-    const calculateDaysLeftUnified = (fechaFinAsignacion: Date) => {
-      // Usar timezone de Guadalajara para cálculos precisos - igual que modales
-      const hoy = new Date();
-      hoy.setHours(0, 0, 0, 0); // Normalizar hora para comparación exacta
+    // Función para calcular días restantes
+    const calculateDaysLeftUnified = (fechaFinAsignacion: Date | string | null) => {
+      if (!fechaFinAsignacion) return 0;
       
-      // Normalizar fecha de fin también para comparación precisa
+      const hoy = new Date();
+      hoy.setHours(0, 0, 0, 0);
+      
       const fechaFin = new Date(fechaFinAsignacion);
       fechaFin.setHours(0, 0, 0, 0);
       
-      // Calcular diferencia en días - corregir el cálculo para que coincida con la duración real
       const diferenciaMilisegundos = fechaFin.getTime() - hoy.getTime();
       const diasRestantes = Math.max(0, Math.floor(diferenciaMilisegundos / (1000 * 60 * 60 * 24)));
       
