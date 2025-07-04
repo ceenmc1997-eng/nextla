@@ -13,7 +13,13 @@ export async function saveSelectedPlan(req: Request, res: Response) {
     console.log('Usuario ID:', req.user.id);
     console.log('Session ID:', req.sessionID);
     
-    const validation = insertSeleccionPlanSchema.safeParse(req.body);
+    // Agregar usuarioId del usuario autenticado a los datos para validación
+    const dataWithUserId = {
+      ...req.body,
+      usuarioId: req.user.id
+    };
+    
+    const validation = insertSeleccionPlanSchema.safeParse(dataWithUserId);
     if (!validation.success) {
       console.log('Error de validación:', validation.error.issues);
       return res.status(400).json({ 
@@ -22,8 +28,7 @@ export async function saveSelectedPlan(req: Request, res: Response) {
       });
     }
 
-    const { planSeleccionado, tipoFlujo } = validation.data;
-    const usuarioId = req.user.id;
+    const { planSeleccionado, tipoFlujo, usuarioId } = validation.data;
 
     // Desactivar selecciones anteriores para este usuario y tipo de flujo
     await storage.desactivarSeleccionesAnteriores(usuarioId, tipoFlujo);

@@ -272,14 +272,14 @@ export default function PaymentPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-purple-800 to-indigo-900 py-8 px-4">
-      <div className="max-w-lg mx-auto bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl border border-white/20 p-8">
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-purple-800 to-indigo-900 py-4 px-4">
+      <div className="max-w-md mx-auto bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl border border-white/20 p-6">
         {/* Header Profesional */}
-        <div className="text-center mb-10">
-          <h1 className="text-3xl font-bold text-white mb-3">
+        <div className="text-center mb-8">
+          <h1 className="text-2xl font-bold text-white mb-2">
             {isRenewal ? 'Renovar Membresía' : 'Completa tu Pago'}
           </h1>
-          <p className="text-gray-200 text-lg">
+          <p className="text-gray-200 text-sm">
             {isRenewal ? 'Continúa tu transformación fitness sin interrupciones' : 'Activa tu membresía para comenzar tu transformación fitness'}
           </p>
         </div>
@@ -301,105 +301,104 @@ export default function PaymentPage() {
 
         {/* Banner de Precios Personalizados */}
         {user && (user.precioMensualPersonalizado || user.precioTrimestralPersonalizado || user.precioSemestralPersonalizado) && (
-          <div className="mb-6 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 backdrop-blur-lg rounded-2xl border border-emerald-400/30 p-6">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-8 h-8 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full flex items-center justify-center">
-                <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+          <div className="mb-4 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 backdrop-blur-lg rounded-xl border border-emerald-400/30 p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-6 h-6 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full flex items-center justify-center">
+                <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M3.293 9.707a1 1 0 010-1.414l6-6a1 1 0 011.414 0l6 6a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L4.707 9.707a1 1 0 01-1.414 0z" clipRule="evenodd" />
                 </svg>
               </div>
-              <h3 className="text-lg font-bold text-emerald-100">
-                Precios Personalizados Aplicados
+              <h3 className="text-sm font-bold text-emerald-100">
+                Precios Personalizados
               </h3>
             </div>
-            <p className="text-emerald-100/90 text-sm leading-relaxed">
+            <p className="text-emerald-100/90 text-xs leading-relaxed">
               Tu entrenador ha configurado precios especiales para ti. Los precios mostrados reflejan tu tarifa personalizada.
             </p>
           </div>
         )}
 
         {/* Selector de Planes */}
-        <div className="mb-8">
-          <h3 className="text-white font-semibold text-lg mb-4 flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-pink-400" />
-            Elige tu Plan de Membresía
-          </h3>
-          <p className="text-gray-300 text-sm mb-6">
+        <div className="mb-6">
+          <div className="mb-4 flex items-center">
+            <CreditCard className="w-5 h-5 text-pink-400 mr-2" />
+            <h3 className="text-white font-semibold text-base">
+              Elige tu Plan de Membresía
+            </h3>
+          </div>
+          <p className="text-gray-300 text-xs mb-4">
             Puedes cambiar tu plan antes de proceder al pago
           </p>
-          <div className="space-y-4">
+          <div className="space-y-3">
             {Object.entries(membershipPlans).map(([key]) => {
               const plan = getDynamicPricing(key);
+              const isSelected = selectedPlan === key;
               return (
               <button
                 key={key}
                 type="button"
                 onClick={() => handlePlanChange(key)}
                 disabled={isUpdating || isLoading}
-                className={`relative p-5 rounded-2xl border-2 transition-all duration-300 cursor-pointer w-full text-left transform hover:scale-[1.02] ${
-                  selectedPlan === key
-                    ? 'border-pink-500 bg-gradient-to-r from-pink-500/20 to-purple-600/20 shadow-lg shadow-pink-500/25 ring-2 ring-pink-500/40'
-                    : 'border-white/20 bg-white/5 hover:border-pink-300 hover:bg-gradient-to-r hover:from-pink-500/10 hover:to-purple-600/10'
+                className={`relative p-4 rounded-xl border-2 transition-all duration-200 w-full text-left ${
+                  isSelected
+                    ? 'border-pink-500 bg-pink-500/10'
+                    : 'border-white/20 bg-white/5 hover:border-pink-300'
                 } ${isUpdating || isLoading ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3 right-6">
-                    <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-3 py-1.5 rounded-full font-bold shadow-lg">
+                  <div className="absolute -top-2 right-4">
+                    <span className="bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs px-2 py-1 rounded-full font-bold">
                       MÁS POPULAR
                     </span>
                   </div>
                 )}
                 
-                {/* Indicador de selección en tiempo real */}
-                {selectedPlan === key && (
-                  <div className="absolute top-4 left-4">
-                    <div className="w-6 h-6 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg shadow-pink-500/50 animate-pulse">
-                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                {/* Indicador de selección */}
+                {isSelected && (
+                  <div className="absolute top-3 right-3">
+                    <div className="w-5 h-5 bg-pink-500 rounded-full flex items-center justify-center">
+                      <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
                         <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                       </svg>
                     </div>
                   </div>
                 )}
                 
-                {/* Loading indicator para plan siendo cambiado en tiempo real */}
-                {(isUpdating || isLoading) && selectedPlan === key && (
-                  <div className="absolute inset-0 bg-black/20 rounded-2xl flex items-center justify-center">
-                    <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  </div>
-                )}
-                
-                <div className="flex justify-between items-start">
-                  <div className="flex-1 ml-8">
-                    <h4 className="text-white font-bold text-lg mb-1 flex items-center gap-2">
-                      {plan.name}
+                <div className="flex justify-between items-center">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h4 className="text-white font-bold text-base">
+                        {plan.name}
+                      </h4>
                       {user && (
                         (key === 'mensual' && user.precioMensualPersonalizado) ||
                         (key === 'trimestral' && user.precioTrimestralPersonalizado) ||
                         (key === 'semestral' && user.precioSemestralPersonalizado)
                       ) && (
-                        <span className="px-2 py-1 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full text-xs font-semibold text-white">
+                        <span className="px-2 py-0.5 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full text-xs font-semibold text-white">
                           PERSONALIZADO
                         </span>
                       )}
-                      {selectedPlan === key && (
-                        <span className="text-xs bg-pink-500 text-white px-2 py-1 rounded-full">SELECCIONADO</span>
+                      {isSelected && (
+                        <span className="text-xs bg-pink-500 text-white px-2 py-0.5 rounded-full">SELECCIONADO</span>
                       )}
-                    </h4>
-                    <p className="text-gray-300 text-sm mb-2">Acceso completo por {plan.duration}</p>
+                    </div>
+                    <p className="text-gray-300 text-sm">Acceso completo por {plan.duration}</p>
                     {plan.originalPrice > plan.price && (
-                      <p className="text-green-400 text-sm font-semibold flex items-center gap-1">
-                        <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <p className="text-green-400 text-sm font-semibold flex items-center gap-1 mt-1">
+                        <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
                           <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                         </svg>
                         Ahorra ${(plan.originalPrice - plan.price).toLocaleString()} MXN
                       </p>
                     )}
                   </div>
-                  <div className="text-right">
-                    <p className="text-gray-400 text-sm line-through">${plan.originalPrice.toLocaleString()} MXN</p>
-                    <p className="text-pink-400 text-2xl font-bold">${plan.displayPrice} MXN</p>
-                    {key === 'trimestral' && <p className="text-gray-300 text-sm">$600/mes</p>}
-                    {key === 'semestral' && <p className="text-gray-300 text-sm">$400/mes</p>}
+                  <div className="text-right ml-4">
+                    <p className="text-gray-400 text-sm line-through">${plan.originalPrice.toLocaleString()}</p>
+                    <p className="text-pink-400 text-2xl font-bold">${plan.displayPrice}</p>
+                    <p className="text-gray-400 text-xs">MXN</p>
+                    {key === 'trimestral' && <p className="text-gray-300 text-xs">$600/mes</p>}
+                    {key === 'semestral' && <p className="text-gray-300 text-xs">$400/mes</p>}
                   </div>
                 </div>
               </button>
@@ -408,98 +407,72 @@ export default function PaymentPage() {
           </div>
         </div>
 
-        {/* Información de Seguridad de Stripe */}
-        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl p-6 mb-6 border border-blue-400/30">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
-              <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M12 1l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6z"/>
-              </svg>
+        {/* Resumen del Plan Seleccionado */}
+        <div className="bg-white/5 rounded-xl p-4 mb-4 border border-white/10">
+          <h3 className="text-white font-semibold text-base mb-4 flex items-center gap-2">
+            <CreditCard className="w-4 h-4 text-pink-400" />
+            Resumen del Pago
+          </h3>
+          
+          <div className="space-y-3">
+            <div className="flex justify-between items-center">
+              <span className="text-gray-300 text-sm">Plan seleccionado:</span>
+              <span className="text-white font-semibold text-sm">{currentPlan.name}</span>
             </div>
-            <div>
-              <h4 className="text-white font-bold text-lg">Pago Seguro con Stripe</h4>
-              <p className="text-blue-200 text-sm">Protección avanzada para tus datos bancarios</p>
+            <div className="flex justify-between items-center">
+              <span className="text-gray-300 text-sm">Duración:</span>
+              <span className="text-white text-sm">{currentPlan.duration}</span>
             </div>
-          </div>
-          <div className="grid grid-cols-2 gap-4 text-sm">
-            <div className="flex items-center gap-2 text-blue-100">
-              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Encriptación SSL 256-bit
+            <div className="flex justify-between items-center">
+              <span className="text-gray-300 text-sm">Precio regular:</span>
+              <span className="text-gray-400 line-through text-sm">${currentPlan.originalPrice.toLocaleString()} MXN</span>
             </div>
-            <div className="flex items-center gap-2 text-blue-100">
-              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              PCI DSS Nivel 1
-            </div>
-            <div className="flex items-center gap-2 text-blue-100">
-              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Protección contra fraude
-            </div>
-            <div className="flex items-center gap-2 text-blue-100">
-              <svg className="w-4 h-4 text-green-400" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              Usado por millones
+            <div className="border-t border-white/20 pt-3">
+              <div className="flex justify-between items-center">
+                <span className="text-white font-bold text-base">Total a pagar:</span>
+                <div className="text-right">
+                  <span className="text-pink-400 font-bold text-xl">${currentPlan.price.toLocaleString()} MXN</span>
+                </div>
+              </div>
+              <div className="flex justify-end mt-1">
+                <span className="text-green-400 text-sm font-semibold">Ahorras ${(currentPlan.originalPrice - currentPlan.price).toLocaleString()} MXN</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* Resumen del Plan Seleccionado */}
-        <div className="bg-white/5 rounded-xl p-6 mb-6 border border-white/10">
-          <h3 className="text-white font-semibold text-lg mb-6 flex items-center gap-2">
-            <CreditCard className="w-5 h-5 text-pink-400" />
-            Resumen del Pago
-          </h3>
-          
-          <div className="space-y-4">
-            <div className="flex justify-between items-center">
-              <span className="text-gray-300 text-base">Plan seleccionado:</span>
-              <span className="text-white font-semibold">{currentPlan.name}</span>
+        {/* Información de Seguridad de Stripe */}
+        <div className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 rounded-xl p-4 mb-4 border border-blue-400/30">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+              <svg className="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 1l3 6 6 3-6 3-3 6-3-6-6-3 6-3 3-6z"/>
+              </svg>
             </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-300 text-base">Duración:</span>
-              <span className="text-white">{currentPlan.duration}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-gray-300 text-base">Precio regular:</span>
-              <span className="text-gray-400 line-through text-base">${currentPlan.originalPrice.toLocaleString()} MXN</span>
-            </div>
-            <div className="border-t border-white/20 pt-4">
-              <div className="flex justify-between items-center">
-                <span className="text-white font-bold text-lg">Total a pagar:</span>
-                <div className="text-right">
-                  <span className="text-pink-400 font-bold text-2xl">${currentPlan.price.toLocaleString()} MXN</span>
-                </div>
-              </div>
-              <div className="flex justify-end mt-2">
-                <span className="text-green-400 text-base font-semibold">Ahorras ${(currentPlan.originalPrice - currentPlan.price).toLocaleString()} MXN</span>
-              </div>
+            <div>
+              <h4 className="text-white font-bold text-base">Pago Seguro con Stripe</h4>
+              <p className="text-blue-200 text-xs">Protección avanzada para tus datos bancarios</p>
             </div>
           </div>
         </div>
 
         {/* Botones de Acción */}
-        <div className="space-y-4">
+        <div className="space-y-3">
           {/* Botón de Pago Principal */}
           <button 
             onClick={handlePayment}
             disabled={isProcessing || changePlanMutation.isPending || createCheckoutSessionMutation.isPending}
-            className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40 transform hover:scale-[1.02] active:scale-[0.98]"
+            className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-bold text-base transition-all duration-200 disabled:cursor-not-allowed shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40"
           >
             {isProcessing ? (
-              <div className="flex items-center justify-center gap-3">
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+              <div className="flex items-center justify-center gap-2">
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                 Procesando pago...
               </div>
             ) : (
-              <div className="flex items-center justify-center gap-3">
-                {isRenewal ? <RefreshCw className="w-5 h-5" /> : <CreditCard className="w-5 h-5" />}
-                {isRenewal ? 'Renovar' : 'Pagar'} ${currentPlan.price.toLocaleString()} MXN con Stripe
+              <div className="flex items-center justify-center gap-2">
+                {isRenewal ? <RefreshCw className="w-4 h-4" /> : <CreditCard className="w-4 h-4" />}
+                {isRenewal ? 'Renovar' : 'Pagar'} ${currentPlan.price.toLocaleString()} MXN
               </div>
             )}
           </button>
@@ -513,16 +486,16 @@ export default function PaymentPage() {
               console.log('Botón cancelar presionado - navegando a dashboard');
               setLocation('/user/dashboard');
             }}
-            className="w-full bg-white/10 hover:bg-white/20 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-200 border border-white/30 hover:border-white/50 transform hover:scale-[1.01] active:scale-[0.99]"
+            className="w-full bg-white/10 hover:bg-white/20 text-white py-3 px-6 rounded-xl font-semibold transition-all duration-200 border border-white/30 hover:border-white/50"
           >
             Cancelar
           </button>
         </div>
 
         {/* Información de Seguridad */}
-        <div className="mt-6 text-center">
-          <p className="text-gray-300 text-sm mb-2">
-            Pago 100% seguro procesado por Clip
+        <div className="mt-4 text-center">
+          <p className="text-gray-300 text-xs mb-2">
+            Pago 100% seguro procesado por Stripe
           </p>
           <div className="flex items-center justify-center gap-4 text-xs text-gray-400">
             <span className="flex items-center gap-1">
