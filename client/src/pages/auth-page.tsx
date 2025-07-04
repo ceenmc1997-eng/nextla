@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { useOnboarding } from "@/hooks/use-onboarding";
+import { useEmailValidation } from "@/hooks/useEmailValidation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
@@ -10,7 +11,7 @@ import { loginSchema, extendedUserSchema, type LoginData } from "@shared/schema"
 import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft, ArrowRight, Target, Activity, Dumbbell, Calendar } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, User, Phone, ArrowLeft, ArrowRight, Target, Activity, Dumbbell, Calendar, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 
@@ -30,6 +31,7 @@ export default function AuthPage() {
   const { hasSeenOnboarding, resetOnboarding } = useOnboarding();
   const { toast } = useToast();
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const { emailStatus, checkEmail, resetEmailStatus } = useEmailValidation();
 
   // Redirigir usuarios autenticados
   useEffect(() => {
@@ -43,6 +45,11 @@ export default function AuthPage() {
       return;
     }
   }, [user, setLocation, loginMutation.isPending, registerMutation.isPending]);
+
+  // Limpiar estado de email cuando cambie la vista
+  useEffect(() => {
+    resetEmailStatus();
+  }, [currentView, resetEmailStatus]);
 
   // Verificar si ha visto el onboarding
   useEffect(() => {
@@ -279,6 +286,44 @@ export default function AuthPage() {
     const fieldsToValidate = getFieldsForStep(registrationStep);
     const isValid = await registerForm.trigger(fieldsToValidate as any);
 
+    // Validación especial para el paso 1: verificar disponibilidad de email
+    if (registrationStep === 1) {
+      const email = registerForm.getValues('email');
+      
+      // Si el email no está disponible, no permitir avanzar
+      if (emailStatus.isAvailable === false) {
+        toast({
+          variant: "destructive",
+          title: "Email no disponible",
+          description: "Este correo ya está registrado. Usa un email diferente o inicia sesión.",
+          duration: 4000
+        });
+        return;
+      }
+
+      // Si aún estamos verificando el email, no permitir avanzar
+      if (emailStatus.isChecking) {
+        toast({
+          variant: "destructive",
+          title: "Verificando email",
+          description: "Por favor espera mientras verificamos el email.",
+          duration: 3000
+        });
+        return;
+      }
+
+      // Si no sabemos si el email está disponible, verificarlo
+      if (emailStatus.isAvailable === null && email && email.includes('@')) {
+        checkEmail(email);
+        toast({
+          title: "Verificando email",
+          description: "Verificando disponibilidad del correo...",
+          duration: 2000
+        });
+        return;
+      }
+    }
+
     if (isValid && registrationStep < 5) {
       setRegistrationStep(registrationStep + 1);
     } else if (!isValid) {
@@ -492,12 +537,53 @@ export default function AuthPage() {
                                   <Input
                                     type="email"
                                     placeholder="Correo electrónico"
-                                    className="pl-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
+                                    className={`pl-12 pr-12 h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all ${
+                                      emailStatus.isAvailable === false ? 'border-red-500 focus:border-red-500' : 
+                                      emailStatus.isAvailable === true ? 'border-green-500 focus:border-green-500' : ''
+                                    }`}
                                     {...field}
+                                    onChange={(e) => {
+                                      field.onChange(e);
+                                      const email = e.target.value;
+                                      if (timeoutRef.current) {
+                                        clearTimeout(timeoutRef.current);
+                                      }
+                                      timeoutRef.current = setTimeout(() => {
+                                        checkEmail(email);
+                                      }, 500);
+                                    }}
                                   />
+                                  {/* Email validation status icon */}
+                                  <div className="absolute right-4 top-1/2 transform -translate-y-1/2">
+                                    {emailStatus.isChecking && (
+                                      <Loader2 className="w-5 h-5 text-gray-400 animate-spin" />
+                                    )}
+                                    {!emailStatus.isChecking && emailStatus.isAvailable === true && (
+                                      <CheckCircle className="w-5 h-5 text-green-500" />
+                                    )}
+                                    {!emailStatus.isChecking && emailStatus.isAvailable === false && (
+                                      <XCircle className="w-5 h-5 text-red-500" />
+                                    )}
+                                  </div>
                                 </div>
                               </FormControl>
                               <FormMessage className="text-red-400" />
+                              {/* Email validation messages */}
+                              {emailStatus.isAvailable === false && (
+                                <p className="text-red-400 text-sm mt-1">
+                                  Este correo ya está registrado. Intenta iniciar sesión.
+                                </p>
+                              )}
+                              {emailStatus.isAvailable === true && (
+                                <p className="text-green-400 text-sm mt-1">
+                                  ✓ Correo disponible
+                                </p>
+                              )}
+                              {emailStatus.error && (
+                                <p className="text-red-400 text-sm mt-1">
+                                  Error verificando el correo
+                                </p>
+                              )}
                             </FormItem>
                           )}
                         />
