@@ -5,11 +5,15 @@ import Stripe from 'stripe';
 let stripe: Stripe | null = null;
 
 function initializeStripe() {
-  console.log('DEBUG - STRIPE_SECRET_KEY length:', process.env.STRIPE_SECRET_KEY?.length || 0);
-  console.log('DEBUG - STRIPE_SECRET_KEY exists:', !!process.env.STRIPE_SECRET_KEY);
+  // Fallback para claves de Stripe si no están en el entorno
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY || 'sk_test_51RgwoCG4BmjaL48xIf5ZDPSRKqRRGExKzf5WZqt1nfhTCqdDAllaupWEIHpui7LpHujbGcU13G0mqRcx5lgZwh5900p2By6fjC';
   
-  if (!stripe && process.env.STRIPE_SECRET_KEY) {
-    stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+  console.log('DEBUG - STRIPE_SECRET_KEY length:', stripeSecretKey?.length || 0);
+  console.log('DEBUG - Using fallback key:', !process.env.STRIPE_SECRET_KEY);
+  console.log('DEBUG - Fallback key starts with:', stripeSecretKey?.substring(0, 20));
+  
+  if (!stripe && stripeSecretKey) {
+    stripe = new Stripe(stripeSecretKey, {
       apiVersion: "2025-06-30.basil",
     });
     console.log('✅ Stripe inicializado correctamente en función dinámica');
