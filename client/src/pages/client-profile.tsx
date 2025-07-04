@@ -161,10 +161,15 @@ export default function ClientProfilePage() {
 
   // Calcular estado de membresía con actualizaciones en tiempo real
   const membershipStatus = useMemo(() => {
-    if (!cliente) return null;
+    console.log("Calculando membershipStatus para cliente:", cliente);
+    if (!cliente) {
+      console.log("No hay cliente, retornando null");
+      return null;
+    }
 
     const now = new Date();
     const { estadoPago, fechaExpiracionMembresia, fechaInicioMembresia, planMembresia } = cliente;
+    console.log("Datos de membresía:", { estadoPago, fechaExpiracionMembresia, fechaInicioMembresia, planMembresia });
 
     let statusColor = "";
     let statusText = "";
