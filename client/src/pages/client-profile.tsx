@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import * as React from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation, useRoute } from "wouter";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,7 +29,9 @@ import {
   MessageCircle,
   ChevronRight,
   ShieldAlert,
-  CheckCircle
+  CheckCircle,
+  CreditCard,
+  X
 } from "lucide-react";
 import { es } from "date-fns/locale";
 import type { User as UserType } from "../../../shared/schema";
@@ -39,8 +42,18 @@ export default function ClientProfilePage() {
   const [match, params] = useRoute("/trainer/client/:userId");
   const queryClient = useQueryClient();
   const userId = parseInt(params?.userId || '0');
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   console.log("Cliente profile debug:", { match, params, userId });
+
+  // Actualización en tiempo real cada 30 segundos
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setRefreshTrigger(prev => prev + 1);
+    }, 30000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -146,7 +159,78 @@ export default function ClientProfilePage() {
     }
   });
 
+  // Calcular estado de membresía con actualizaciones en tiempo real
+  const membershipStatus = useMemo(() => {
+    if (!cliente) return null;
 
+    const now = new Date();
+    const { estadoPago, fechaExpiracionMembresia, fechaInicioMembresia, planMembresia } = cliente;
+
+    let statusColor = "";
+    let statusText = "";
+    let StatusIcon = CreditCard;
+    let statusBg = "";
+    let statusBorder = "";
+    let daysText = "";
+    let planText = "";
+
+    if (estadoPago === "pagado" && fechaExpiracionMembresia) {
+      const fechaExpiracion = new Date(fechaExpiracionMembresia);
+      const diffTime = fechaExpiracion.getTime() - now.getTime();
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays > 7) {
+        // Activa
+        statusColor = "text-green-600";
+        statusText = "Membresía Activa";
+        StatusIcon = CheckCircle;
+        statusBg = "bg-green-50";
+        statusBorder = "border-green-200";
+        daysText = `${diffDays} días restantes`;
+      } else if (diffDays > 0) {
+        // Por vencer
+        statusColor = "text-orange-600";
+        statusText = "Por Vencer";
+        StatusIcon = Clock;
+        statusBg = "bg-orange-50";
+        statusBorder = "border-orange-200";
+        daysText = `${diffDays} días restantes`;
+      } else {
+        // Expirada
+        statusColor = "text-red-600";
+        statusText = "Membresía Expirada";
+        StatusIcon = AlertCircle;
+        statusBg = "bg-red-50";
+        statusBorder = "border-red-200";
+        daysText = `Expiró hace ${Math.abs(diffDays)} días`;
+      }
+
+      planText = planMembresia === "mensual" ? "Plan Mensual" :
+                planMembresia === "trimestral" ? "Plan Trimestral" :
+                planMembresia === "semestral" ? "Plan Semestral" : planMembresia;
+    } else {
+      // Sin membresía
+      statusColor = "text-gray-600";
+      statusText = "Sin Membresía";
+      StatusIcon = X;
+      statusBg = "bg-gray-50";
+      statusBorder = "border-gray-200";
+      daysText = "No hay plan activo";
+      planText = "Sin plan seleccionado";
+    }
+    
+    return {
+      statusColor,
+      statusText,
+      StatusIcon,
+      statusBg,
+      statusBorder,
+      daysText,
+      planText,
+      diffDays: fechaExpiracionMembresia ? Math.ceil((new Date(fechaExpiracionMembresia).getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) : null,
+      fechaExpiracion: fechaExpiracionMembresia
+    };
+  }, [cliente?.estadoPago, cliente?.fechaExpiracionMembresia, cliente?.fechaInicioMembresia, cliente?.planMembresia, refreshTrigger]);
 
   const handleBack = () => {
     setLocation("/trainer/users");
@@ -268,6 +352,86 @@ export default function ClientProfilePage() {
             </div>
           </div>
         </section>
+
+        {/* Información de Membresía */}
+        {membershipStatus && (
+          <section className="px-4 mb-6">
+            <Card className={`${membershipStatus.statusBg} ${membershipStatus.statusBorder} border shadow-sm`}>
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <CreditCard className="w-5 h-5 mr-2 text-purple-600" />
+                  Estado de Membresía
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  {/* Estado principal */}
+                  <div className={`flex items-center gap-3 p-4 rounded-xl ${membershipStatus.statusBg} ${membershipStatus.statusBorder} border`}>
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      membershipStatus.statusText === "Membresía Activa" ? "bg-green-500" :
+                      membershipStatus.statusText === "Por Vencer" ? "bg-orange-500" :
+                      membershipStatus.statusText === "Membresía Expirada" ? "bg-red-500" : "bg-gray-500"
+                    }`}>
+                      <membershipStatus.StatusIcon className="w-5 h-5 text-white" />
+                    </div>
+                    <div className="flex-1">
+                      <h3 className={`font-semibold ${membershipStatus.statusColor}`}>
+                        {membershipStatus.statusText}
+                      </h3>
+                      <p className="text-sm text-gray-600">
+                        {membershipStatus.daysText}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-medium text-gray-700">
+                        {membershipStatus.planText}
+                      </p>
+                      {membershipStatus.fechaExpiracion && (
+                        <p className="text-xs text-gray-500">
+                          Vence: {new Date(membershipStatus.fechaExpiracion).toLocaleDateString('es-MX')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Detalles adicionales */}
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <span className="text-gray-600 block">Estado de Pago</span>
+                      <span className={`font-medium ${
+                        cliente.estadoPago === "pagado" ? "text-green-600" : "text-red-600"
+                      }`}>
+                        {cliente.estadoPago === "pagado" ? "Pagado" : "Pendiente"}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-gray-600 block">Tipo de Plan</span>
+                      <span className="font-medium capitalize">
+                        {membershipStatus.planText}
+                      </span>
+                    </div>
+                    {cliente.fechaInicioMembresia && (
+                      <div>
+                        <span className="text-gray-600 block">Fecha de Inicio</span>
+                        <span className="font-medium">
+                          {new Date(cliente.fechaInicioMembresia).toLocaleDateString('es-MX')}
+                        </span>
+                      </div>
+                    )}
+                    {membershipStatus.fechaExpiracion && (
+                      <div>
+                        <span className="text-gray-600 block">Fecha de Vencimiento</span>
+                        <span className="font-medium">
+                          {new Date(membershipStatus.fechaExpiracion).toLocaleDateString('es-MX')}
+                        </span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </section>
+        )}
 
         {/* Información personal */}
         <section className="px-4 mb-6">

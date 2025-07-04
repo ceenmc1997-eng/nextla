@@ -1048,6 +1048,86 @@ interface UserProfileModalProps {
 function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, userDiets, onChat }: UserProfileModalProps) {
   if (!user) return null;
 
+  // Estado para actualización en tiempo real de la membresía
+  const [refreshTrigger, setRefreshTrigger] = React.useState(0);
+
+  // Actualizar estadísticas de membresía cada 30 segundos
+  React.useEffect(() => {
+    const interval = setInterval(() => {
+      setRefreshTrigger(prev => prev + 1);
+    }, 30000); // 30 segundos
+
+    return () => clearInterval(interval);
+  }, []);
+
+  // Actualizar cuando se abre el modal
+  React.useEffect(() => {
+    if (isOpen) {
+      setRefreshTrigger(prev => prev + 1);
+    }
+  }, [isOpen]);
+
+  // Función para calcular información de membresía en tiempo real
+  const calcularMembershipInfo = React.useMemo(() => {
+    const now = new Date();
+    const estadoPago = user.estadoPago;
+    const fechaExpiracion = user.fechaExpiracionMembresia ? new Date(user.fechaExpiracionMembresia) : null;
+    const fechaInicio = user.fechaInicioMembresia ? new Date(user.fechaInicioMembresia) : null;
+    const planMembresia = user.planMembresia;
+    
+    let statusColor = "gray";
+    let statusText = "Sin Membresía";
+    let StatusIcon = X;
+    let statusBg = "bg-gray-50";
+    let statusBorder = "border-gray-200";
+    let daysText = "—";
+    let planText = "No asignado";
+    
+    if (estadoPago === "pagado" && fechaExpiracion) {
+      const diffDays = Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (diffDays > 7) {
+        statusColor = "green";
+        statusText = "Membresía Activa";
+        StatusIcon = CheckCircle;
+        statusBg = "bg-green-50";
+        statusBorder = "border-green-200";
+        daysText = `${diffDays} días restantes`;
+      } else if (diffDays > 0) {
+        statusColor = "orange";
+        statusText = "Por Vencer";
+        StatusIcon = Clock;
+        statusBg = "bg-orange-50";
+        statusBorder = "border-orange-200";
+        daysText = `${diffDays} días restantes`;
+      } else {
+        statusColor = "red";
+        statusText = "Membresía Vencida";
+        StatusIcon = AlertCircle;
+        statusBg = "bg-red-50";
+        statusBorder = "border-red-200";
+        daysText = `Vencida hace ${Math.abs(diffDays)} días`;
+      }
+      
+      // Formatear nombre del plan
+      planText = planMembresia === "mensual" ? "Plan Mensual" :
+                planMembresia === "trimestral" ? "Plan Trimestral" :
+                planMembresia === "semestral" ? "Plan Semestral" : planMembresia;
+    }
+    
+    return {
+      statusColor,
+      statusText,
+      StatusIcon,
+      statusBg,
+      statusBorder,
+      daysText,
+      planText,
+      diffDays: fechaExpiracion ? Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) : null,
+      fechaExpiracion
+    };
+  }, [user.estadoPago, user.fechaExpiracionMembresia, user.fechaInicioMembresia, user.planMembresia, refreshTrigger]);
+
   // Calcular estadísticas del progreso
   const calcularEstadisticasProgreso = (progreso: any[]) => {
     if (!progreso || progreso.length === 0) return null;
@@ -1149,6 +1229,90 @@ function UserProfileModal({ user, isOpen, onClose, userProgress, userRoutines, u
 
           {/* Contenido scrolleable */}
           <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-50">
+            {/* Información de Membresía */}
+            {(() => {
+              const membershipInfo = calcularMembershipInfo();
+              return (
+                <Card className={`${membershipInfo.statusBg} ${membershipInfo.statusBorder} border shadow-sm`}>
+                  <CardContent className="p-4">
+                    {/* Header con estado */}
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <membershipInfo.StatusIcon className={`w-5 h-5 ${
+                          membershipInfo.statusColor === "green" ? "text-green-600" :
+                          membershipInfo.statusColor === "orange" ? "text-orange-600" :
+                          membershipInfo.statusColor === "red" ? "text-red-600" :
+                          "text-gray-600"
+                        }`} />
+                        <span className={`font-semibold ${
+                          membershipInfo.statusColor === "green" ? "text-green-700" :
+                          membershipInfo.statusColor === "orange" ? "text-orange-700" :
+                          membershipInfo.statusColor === "red" ? "text-red-700" :
+                          "text-gray-700"
+                        }`}>
+                          {membershipInfo.statusText}
+                        </span>
+                      </div>
+                      {user.estadoPago === "pagado" && (
+                        <Badge className={`
+                          ${membershipInfo.statusColor === "green" ? "bg-green-100 text-green-700 border-green-300" :
+                            membershipInfo.statusColor === "orange" ? "bg-orange-100 text-orange-700 border-orange-300" :
+                            membershipInfo.statusColor === "red" ? "bg-red-100 text-red-700 border-red-300" :
+                            "bg-gray-100 text-gray-700 border-gray-300"
+                          } text-xs px-2 py-1
+                        `}>
+                          {membershipInfo.planText}
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    {/* Grid de información */}
+                    <div className="grid grid-cols-2 gap-4">
+                      {/* Tiempo restante/vencimiento */}
+                      <div className="text-center">
+                        <div className={`text-lg font-bold ${
+                          membershipInfo.statusColor === "green" ? "text-green-600" :
+                          membershipInfo.statusColor === "orange" ? "text-orange-600" :
+                          membershipInfo.statusColor === "red" ? "text-red-600" :
+                          "text-gray-600"
+                        }`}>
+                          {user.estadoPago === "pagado" && membershipInfo.fechaExpiracion ? 
+                            Math.abs(membershipInfo.diffDays || 0) :
+                            "—"
+                          }
+                        </div>
+                        <div className="text-xs text-gray-600">
+                          {user.estadoPago === "pagado" && membershipInfo.fechaExpiracion ? 
+                            ((membershipInfo.diffDays || 0) > 0 ? "días restantes" : "días vencido") :
+                            "días"
+                          }
+                        </div>
+                      </div>
+                      
+                      {/* Fecha de vencimiento */}
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-gray-800">
+                          {membershipInfo.fechaExpiracion ? 
+                            membershipInfo.fechaExpiracion.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit' }) :
+                            "—"
+                          }
+                        </div>
+                        <div className="text-xs text-gray-600">vencimiento</div>
+                      </div>
+                    </div>
+
+                    {/* Indicador de actualización en tiempo real */}
+                    <div className="flex items-center justify-center mt-3 pt-2 border-t border-gray-200">
+                      <div className="flex items-center text-xs text-gray-500">
+                        <div className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                        Actualización en tiempo real
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })()}
+
             {/* Información del Usuario */}
             <Card className="bg-white shadow-sm">
               <CardContent className="p-4">
