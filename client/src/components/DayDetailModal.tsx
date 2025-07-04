@@ -31,7 +31,8 @@ import {
   CheckCircle2,
   ArrowRight,
   Zap,
-  Heart
+  Heart,
+  Expand
 } from "lucide-react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
@@ -1019,7 +1020,11 @@ export function DayDetailModal({
                       {(ejercicio.ejercicio?.videoUrl || ejercicio.video_url) ? (
                         <div 
                           className="relative overflow-hidden rounded-2xl bg-black shadow-lg cursor-pointer hover:scale-[1.02] transition-transform duration-300"
-                          onClick={() => openFullscreen('video', ejercicio.ejercicio?.videoUrl || ejercicio.video_url, ejercicio.ejercicio?.nombre || ejercicio.nombre)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openFullscreen('video', ejercicio.ejercicio?.videoUrl || ejercicio.video_url, ejercicio.ejercicio?.nombre || ejercicio.nombre);
+                          }}
                         >
                           <video
                             ref={(el) => {
@@ -1032,7 +1037,7 @@ export function DayDetailModal({
                                 });
                               }
                             }}
-                            className="w-full h-56 object-cover"
+                            className="w-full h-56 object-cover pointer-events-none"
                             autoPlay
                             muted
                             loop
@@ -1040,9 +1045,6 @@ export function DayDetailModal({
                             preload="auto"
                             disablePictureInPicture
                             controlsList="nodownload nofullscreen noremoteplayback"
-                            style={{ 
-                              pointerEvents: 'none'
-                            }}
                             onContextMenu={(e) => e.preventDefault()}
                           >
                             <source src={ejercicio.ejercicio?.videoUrl || ejercicio.video_url} type="video/mp4" />
@@ -1056,13 +1058,24 @@ export function DayDetailModal({
                             </Badge>
                           </div>
                           
+                          {/* Fullscreen indicator */}
+                          <div className="absolute top-2 right-2 z-10">
+                            <div className="w-6 h-6 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center transition-all duration-300">
+                              <Expand className="w-3 h-3 text-white" />
+                            </div>
+                          </div>
+                          
                           {/* Professional video overlay gradient */}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10 pointer-events-none"></div>
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10 pointer-events-none group-hover:from-black/40 group-hover:to-black/20 transition-all duration-300"></div>
                         </div>
                       ) : (ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url) ? (
                         <div 
                           className="relative overflow-hidden rounded-2xl shadow-lg group cursor-pointer hover:scale-[1.02] transition-transform duration-300"
-                          onClick={() => openFullscreen('image', ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url, ejercicio.ejercicio?.nombre || ejercicio.nombre)}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            openFullscreen('image', ejercicio.ejercicio?.imagenUrl || ejercicio.imagen_url, ejercicio.ejercicio?.nombre || ejercicio.nombre);
+                          }}
                         >
                           <div className="aspect-video w-full">
                             <img
@@ -1080,8 +1093,15 @@ export function DayDetailModal({
                             </Badge>
                           </div>
                           
+                          {/* Fullscreen indicator */}
+                          <div className="absolute top-2 right-2 z-10">
+                            <div className="w-6 h-6 bg-black/20 hover:bg-black/30 backdrop-blur-sm rounded-full flex items-center justify-center transition-all duration-300">
+                              <Expand className="w-3 h-3 text-white" />
+                            </div>
+                          </div>
+                          
                           {/* Professional image overlay gradient */}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-black/5 pointer-events-none"></div>
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/15 via-transparent to-black/5 pointer-events-none group-hover:from-black/30 group-hover:to-black/10 transition-all duration-300"></div>
                         </div>
                       ) : null}
                     </div>
