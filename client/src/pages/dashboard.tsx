@@ -441,18 +441,18 @@ export default function Dashboard() {
                           </h2>
                         </div>
                         
-                        {/* Layout ultra-compacto y responsive */}
-                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-                          {/* Ícono y texto optimizado para móvil */}
+                        {/* Layout horizontal optimizado */}
+                        <div className="flex items-center justify-between gap-4">
+                          {/* Ícono y texto lado izquierdo */}
                           <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg border border-emerald-300/50 flex-shrink-0 hover:scale-110 hover:rotate-3 transition-all duration-300 group-hover:shadow-emerald-500/50">
-                              <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-white drop-shadow-lg" />
+                            <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg border border-emerald-300/50 flex-shrink-0 hover:scale-110 hover:rotate-3 transition-all duration-300 group-hover:shadow-emerald-500/50">
+                              <CheckCircle2 className="w-6 h-6 text-white drop-shadow-lg" />
                             </div>
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs sm:text-sm font-semibold text-white/90 drop-shadow leading-tight">
+                              <p className="text-sm font-semibold text-white/90 drop-shadow leading-tight">
                                 Plan
                               </p>
-                              <h3 className="text-base sm:text-lg font-black text-white drop-shadow-lg leading-tight truncate">
+                              <h3 className="text-lg font-black text-white drop-shadow-lg leading-tight truncate">
                                 {user.planMembresia === 'mensual' ? 'Mensual' : 
                                  user.planMembresia === 'trimestral' ? 'Trimestral' : 'Semestral'}
                               </h3>
@@ -470,16 +470,16 @@ export default function Dashboard() {
                             </div>
                           </div>
                           
-                          {/* Badge ultra-compacto para móvil */}
-                          <div className="flex flex-row sm:flex-col gap-2 items-center justify-between sm:justify-center">
-                            <div className={`px-3 py-2 sm:px-4 sm:py-3 rounded-lg sm:rounded-xl font-bold text-white text-center shadow-lg border transition-all duration-300 hover:scale-110 hover:-rotate-1 min-w-[85px] sm:min-w-[100px] badge-pulse-animation ${
+                          {/* Badge lado derecho - una sola columna */}
+                          <div className="flex flex-col gap-2 items-center">
+                            <div className={`px-4 py-3 rounded-xl font-bold text-white text-center shadow-lg border transition-all duration-300 hover:scale-110 hover:-rotate-1 min-w-[100px] badge-pulse-animation ${
                               membershipInfo.badgeColor === 'green' 
                                 ? 'bg-gradient-to-br from-emerald-500 to-green-600 border-emerald-300/60 shadow-emerald-500/40 hover:shadow-emerald-500/60'
                                 : membershipInfo.badgeColor === 'orange'
                                 ? 'bg-gradient-to-br from-orange-500 to-amber-600 border-orange-300/60 shadow-orange-500/40 hover:shadow-orange-500/60'
                                 : 'bg-gradient-to-br from-gray-500 to-gray-600 border-gray-300/60 shadow-gray-500/40'
                             }`}>
-                              <div className="text-lg sm:text-xl font-black leading-tight drop-shadow-lg">
+                              <div className="text-xl font-black leading-tight drop-shadow-lg">
                                 {membershipInfo.daysRemaining}
                               </div>
                               <div className="text-xs font-semibold leading-tight drop-shadow opacity-95">
@@ -487,15 +487,15 @@ export default function Dashboard() {
                               </div>
                             </div>
                             
-                            {/* Botón de renovación ultra-compacto */}
+                            {/* Botón de renovación */}
                             {membershipInfo.canRenew && (
                               <Button
                                 onClick={() => window.location.href = '/payment'}
                                 size="sm"
-                                className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold rounded-lg shadow-lg border border-purple-300/50 transition-all duration-300 hover:scale-105 text-xs px-2 py-1.5 sm:px-3 sm:py-2 hover:shadow-purple-500/50 h-auto"
+                                className="bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white font-bold rounded-lg shadow-lg border border-purple-300/50 transition-all duration-300 hover:scale-105 text-xs px-3 py-2 hover:shadow-purple-500/50"
                               >
-                                <RefreshCw className="w-3 h-3 sm:mr-1" />
-                                <span className="hidden sm:inline">Renovar</span>
+                                <RefreshCw className="w-3 h-3 mr-1" />
+                                Renovar
                               </Button>
                             )}
                           </div>
