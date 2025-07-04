@@ -8,7 +8,7 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { insertDietaSchema, type InsertDieta } from "@shared/schema";
-import { getMembershipStatus } from "@shared/membership-utils";
+import { getMembershipStatus, getMembershipStatusIcon } from "@shared/membership-utils";
 
 // Utilitarias para fechas con zona horaria de México - Guadalajara
 const MEXICO_TIMEZONE = 'America/Mexico_City';
@@ -1581,40 +1581,63 @@ function ProfessionalAssignmentModal({
             {activeTab === 'assign' ? (
               usuariosDisponibles.length > 0 ? (
                 <div className="space-y-2">
-                  {usuariosDisponibles.map((usuario: any) => (
-                    <div
-                      key={usuario.id}
-                      className={`p-2 rounded-lg border transition-all cursor-pointer hover:shadow-md ${
-                        selectedUsers.includes(usuario.id)
-                          ? 'border-blue-500 bg-blue-50'
-                          : 'border-gray-200 bg-white hover:border-blue-300'
-                      }`}
-                      onClick={() => {
-                        if (selectedUsers.includes(usuario.id)) {
-                          setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
-                        } else {
-                          setSelectedUsers([...selectedUsers, usuario.id]);
-                        }
-                      }}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div className="relative">
-                          <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-xs">
-                            {usuario.nombre.charAt(0).toUpperCase()}
-                          </div>
-                          {selectedUsers.includes(usuario.id) && (
-                            <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
-                              <Check className="h-2 w-2 text-white" />
+                  {usuariosDisponibles.map((usuario: any) => {
+                    // Calculate membership status for each user
+                    const membershipInfo = getMembershipStatus(usuario);
+                    
+                    return (
+                      <div
+                        key={usuario.id}
+                        className={`p-2 rounded-lg border transition-all cursor-pointer hover:shadow-md ${
+                          selectedUsers.includes(usuario.id)
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-gray-200 bg-white hover:border-blue-300'
+                        }`}
+                        onClick={() => {
+                          if (selectedUsers.includes(usuario.id)) {
+                            setSelectedUsers(selectedUsers.filter(id => id !== usuario.id));
+                          } else {
+                            setSelectedUsers([...selectedUsers, usuario.id]);
+                          }
+                        }}
+                      >
+                        <div className="flex items-center gap-2">
+                          <div className="relative">
+                            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-xs">
+                              {usuario.nombre.charAt(0).toUpperCase()}
                             </div>
-                          )}
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
-                          <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
+                            {selectedUsers.includes(usuario.id) && (
+                              <div className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full flex items-center justify-center">
+                                <Check className="h-2 w-2 text-white" />
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <h5 className="font-semibold text-gray-900 text-sm truncate">{usuario.nombre}</h5>
+                            <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
+                            
+                            {/* Membership Status Badge */}
+                            <div className="mt-1">
+                              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                                membershipInfo.status === 'active' 
+                                  ? 'bg-green-100 text-green-800'
+                                  : membershipInfo.status === 'expired'
+                                  ? 'bg-red-100 text-red-800'
+                                  : membershipInfo.status === 'pending'
+                                  ? 'bg-orange-100 text-orange-800'
+                                  : 'bg-blue-100 text-blue-800'
+                              }`}>
+                                <span className="mr-1">
+                                  {getMembershipStatusIcon(membershipInfo.status)}
+                                </span>
+                                {membershipInfo.badge.text}
+                              </span>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               ) : (
                 <div className="text-center py-8">
@@ -1718,6 +1741,30 @@ function ProfessionalAssignmentModal({
                             <div className="flex-1 min-w-0">
                               <h5 className="font-bold text-gray-900 text-sm leading-tight">{usuario.nombre}</h5>
                               <p className="text-xs text-gray-600 truncate">{usuario.email}</p>
+                              
+                              {/* Membership Status Badge */}
+                              <div className="mt-1 mb-1">
+                                {(() => {
+                                  const membershipInfo = getMembershipStatus(usuario);
+                                  return (
+                                    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
+                                      membershipInfo.status === 'active' 
+                                        ? 'bg-green-100 text-green-800'
+                                        : membershipInfo.status === 'expired'
+                                        ? 'bg-red-100 text-red-800'
+                                        : membershipInfo.status === 'pending'
+                                        ? 'bg-orange-100 text-orange-800'
+                                        : 'bg-blue-100 text-blue-800'
+                                    }`}>
+                                      <span className="mr-1">
+                                        {getMembershipStatusIcon(membershipInfo.status)}
+                                      </span>
+                                      {membershipInfo.badge.text}
+                                    </span>
+                                  );
+                                })()}
+                              </div>
+                              
                               <div className="flex items-center gap-2 mt-1">
                                 <span className={`text-xs px-2 py-1 rounded-full font-bold ${
                                   isExpired ? 'bg-red-100 text-red-700' :
