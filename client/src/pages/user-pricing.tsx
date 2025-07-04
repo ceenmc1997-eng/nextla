@@ -37,15 +37,28 @@ export default function UserPricingPage() {
     return null;
   }
 
-  // Query para obtener información del usuario
-  const { data: targetUser, isLoading: loadingUser } = useQuery<User>({
+  // Query para obtener información del usuario con refetch automático
+  const { data: targetUser, isLoading: loadingUser, refetch: refetchUser } = useQuery<User>({
     queryKey: ["/api/usuarios", userId],
     queryFn: async () => {
-      const response = await fetch(`/api/usuarios/${userId}`);
-      if (!response.ok) throw new Error("Usuario no encontrado");
-      return response.json();
+      console.log(`Fetching user data for ID: ${userId}`);
+      const response = await fetch(`/api/usuarios/${userId}`, {
+        credentials: 'include', // Para incluir cookies de sesión
+      });
+      console.log(`Response status: ${response.status}`);
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error(`Error fetching user: ${response.status} - ${errorText}`);
+        throw new Error(`Error ${response.status}: Usuario no encontrado`);
+      }
+      const userData = await response.json();
+      console.log("User data fetched:", userData);
+      return userData;
     },
     enabled: !!userId && userId > 0,
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
+    staleTime: 0, // Los datos siempre son considerados obsoletos para forzar refetch
   });
 
   // Cargar precios personalizados actuales
@@ -72,8 +85,10 @@ export default function UserPricingPage() {
         title: "Precios actualizados",
         description: `Los precios personalizados para ${targetUser?.nombre} han sido actualizados exitosamente.`,
       });
+      // Invalidar cache y refetch inmediato para datos actualizados
       queryClient.invalidateQueries({ queryKey: ["/api/usuarios"] });
       queryClient.invalidateQueries({ queryKey: ["/api/usuarios", userId] });
+      refetchUser(); // Refetch inmediato de los datos del usuario
     },
     onError: () => {
       toast({
@@ -178,6 +193,14 @@ export default function UserPricingPage() {
                   className="text-white hover:bg-white/20 p-2 backdrop-blur-sm rounded-xl transition-all duration-200"
                 >
                   <ArrowLeft className="w-5 h-5" />
+                </Button>
+                <Button 
+                  variant="ghost" 
+                  size="sm"
+                  onClick={() => refetchUser()}
+                  className="text-white hover:bg-white/20 p-2 backdrop-blur-sm rounded-xl transition-all duration-200"
+                >
+                  <RotateCcw className="w-5 h-5" />
                 </Button>
               </div>
 
