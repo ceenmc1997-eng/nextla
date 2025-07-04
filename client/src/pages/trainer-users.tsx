@@ -41,8 +41,7 @@ import {
   DollarSign
 } from "lucide-react";
 import { ChatNotificationBadge } from "@/components/chat-notification-badge";
-import { CustomPricingModal } from "@/components/CustomPricingModal";
-import { useUserCustomPricing } from "@/hooks/useUserCustomPricing";
+
 import { getEffectivePrice } from "@shared/pricing-utils";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
@@ -63,8 +62,7 @@ export default function TrainerUsersPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [userToDelete, setUserToDelete] = useState<UserType | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
-  const [showPricingModal, setShowPricingModal] = useState(false);
-  const [selectedUserForPricing, setSelectedUserForPricing] = useState<UserType | null>(null);
+
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -88,8 +86,7 @@ export default function TrainerUsersPage() {
     enabled: !!user
   });
 
-  // Hook para obtener precios personalizados del usuario seleccionado en el modal
-  const { data: userCustomPricing } = useUserCustomPricing(selectedUserProfile?.id || 0);
+
 
   // Obtener datos de progreso del usuario seleccionado
   const { data: userProgress = [], refetch: refetchProgress } = useQuery({
@@ -722,17 +719,7 @@ export default function TrainerUsersPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Modal de Precios Personalizados */}
-      {selectedUserForPricing && (
-        <CustomPricingModal
-          user={selectedUserForPricing}
-          isOpen={showPricingModal}
-          onClose={() => {
-            setShowPricingModal(false);
-            setSelectedUserForPricing(null);
-          }}
-        />
-      )}
+
 
       <TrainerBottomNavigation currentPath="/trainer/users" />
     </div>
@@ -920,8 +907,7 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                     variant="outline"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setSelectedUserForPricing(user);
-                      setShowPricingModal(true);
+                      setLocation(`/trainer/users/${user.id}/pricing`);
                     }}
                     className="border-orange-200 text-orange-600 hover:bg-orange-50 hover:border-orange-300 h-9 px-3"
                     title="Gestionar precios personalizados"
