@@ -1368,10 +1368,18 @@ export function DayDetailModal({
       {isFullscreen && fullscreenMedia && (
         <div 
           className="fixed inset-0 bg-black/95 z-[100] flex items-center justify-center"
-          onClick={closeFullscreen}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeFullscreen();
+          }}
         >
           <button
-            onClick={closeFullscreen}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              closeFullscreen();
+            }}
             className="absolute top-4 right-4 w-12 h-12 bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full flex items-center justify-center text-white transition-all duration-300 z-10"
           >
             <X className="w-6 h-6" />
