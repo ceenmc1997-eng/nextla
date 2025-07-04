@@ -340,6 +340,67 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
     }
   });
 
+  // Ruta temporal para corregir pagos procesados pero no activados
+  app.post("/api/payments/manual-activation", requireAuth, async (req: Request, res: Response) => {
+    try {
+      const userId = req.user!.id;
+      
+      console.log(`🔧 Activación manual de membresía para usuario ${userId}`);
+      
+      // Obtener usuario actual
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "Usuario no encontrado" });
+      }
+
+      // Calcular fechas de membresía basadas en el plan actual
+      const now = new Date();
+      const endDate = new Date(now);
+      
+      switch (user.planMembresia) {
+        case 'mensual':
+          endDate.setMonth(endDate.getMonth() + 1);
+          break;
+        case 'trimestral':
+          endDate.setMonth(endDate.getMonth() + 3);
+          break;
+        case 'semestral':
+          endDate.setMonth(endDate.getMonth() + 6);
+          break;
+        default:
+          endDate.setMonth(endDate.getMonth() + 1); // Default a mensual
+      }
+
+      // Activar membresía
+      const updatedUser = await storage.updateUser(userId, {
+        estadoPago: "pagado",
+        fechaInicioMembresia: now,
+        fechaExpiracionMembresia: endDate
+      });
+
+      console.log(`✅ Membresía activada manualmente para usuario ${userId} hasta ${endDate.toISOString()}`);
+
+      res.json({
+        success: true,
+        message: "Membresía activada correctamente",
+        user: updatedUser,
+        membership: {
+          status: "active",
+          plan: user.planMembresia,
+          startDate: now,
+          endDate: endDate
+        }
+      });
+
+    } catch (error) {
+      console.error('Error en activación manual:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: "Error al activar membresía" 
+      });
+    }
+  });
+
   // Ruta para renovar membresía vencida
   app.post("/api/membership/renew", requireAuth, async (req: Request, res: Response) => {
     try {
