@@ -34,9 +34,9 @@ interface MembershipPlan {
 // Configuración de planes para Stripe
 const membershipPlans: Record<string, MembershipPlan> = {
   mensual: {
-    name: "Plan Mensual",
+    name: "Plan Mensual", 
     price: 799,
-    originalPrice: 999,
+    originalPrice: 900,
     displayPrice: "799",
     duration: "1 mes",
     icon: Clock,
