@@ -8,7 +8,6 @@ import { z } from "zod";
 import { useToast } from "@/hooks/use-toast";
 import { format, addDays, startOfDay } from "date-fns";
 import { es } from "date-fns/locale";
-import { getMembershipStatus, getMembershipStatusIcon } from "@shared/membership-utils";
 
 import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";

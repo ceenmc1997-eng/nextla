@@ -135,21 +135,6 @@ export function calculateMembershipDates(planType: string, startDate: Date = new
   return { startDate: start, endDate: end };
 }
 
-export function getMembershipStatusIcon(status: MembershipStatus): string {
-  switch (status) {
-    case "active":
-      return "✓";
-    case "expired":
-      return "⚠️";
-    case "pending":
-      return "🕒";
-    case "free":
-      return "🆓";
-    default:
-      return "❓";
-  }
-}
-
 export function getAvailablePlans() {
   return [
     {
