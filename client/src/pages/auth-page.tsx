@@ -550,7 +550,7 @@ export default function AuthPage() {
                                       }
                                       timeoutRef.current = setTimeout(() => {
                                         checkEmail(email);
-                                      }, 500);
+                                      }, 800);
                                     }}
                                   />
                                   {/* Email validation status icon */}
@@ -569,21 +569,28 @@ export default function AuthPage() {
                               </FormControl>
                               <FormMessage className="text-red-400" />
                               {/* Email validation messages */}
-                              {emailStatus.isAvailable === false && (
-                                <p className="text-red-400 text-sm mt-1">
-                                  Este correo ya está registrado. Intenta iniciar sesión.
-                                </p>
-                              )}
-                              {emailStatus.isAvailable === true && (
-                                <p className="text-green-400 text-sm mt-1">
-                                  ✓ Correo disponible
-                                </p>
-                              )}
-                              {emailStatus.error && (
-                                <p className="text-red-400 text-sm mt-1">
-                                  Error verificando el correo
-                                </p>
-                              )}
+                              <div className="min-h-[20px] mt-1">
+                                {emailStatus.isAvailable === false && (
+                                  <p className="text-red-400 text-sm animate-in fade-in duration-200">
+                                    ❌ Este correo ya está registrado. Intenta iniciar sesión.
+                                  </p>
+                                )}
+                                {emailStatus.isAvailable === true && (
+                                  <p className="text-green-400 text-sm animate-in fade-in duration-200">
+                                    ✅ Correo disponible
+                                  </p>
+                                )}
+                                {emailStatus.isChecking && (
+                                  <p className="text-blue-400 text-sm animate-pulse">
+                                    🔄 Verificando disponibilidad...
+                                  </p>
+                                )}
+                                {emailStatus.error && (
+                                  <p className="text-red-400 text-sm">
+                                    ⚠️ Error verificando el correo
+                                  </p>
+                                )}
+                              </div>
                             </FormItem>
                           )}
                         />
