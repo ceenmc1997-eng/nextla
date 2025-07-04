@@ -164,6 +164,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     onSuccess: () => {
       queryClient.setQueryData(["/api/user"], null);
+      queryClient.clear(); // Limpiar toda la cache de queries
+      // Redirigir automáticamente al onboarding
+      window.location.href = "/onboarding";
     },
     onError: (error: Error) => {
       toast({
