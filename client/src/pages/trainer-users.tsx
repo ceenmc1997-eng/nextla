@@ -810,125 +810,6 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                 </div>
               </div>
 
-              {/* Sección de Información de Membresía */}
-              {(() => {
-                const now = new Date();
-                const estadoPago = user.estadoPago;
-                const fechaExpiracion = user.fechaExpiracionMembresia ? new Date(user.fechaExpiracionMembresia) : null;
-                const fechaInicio = user.fechaInicioMembresia ? new Date(user.fechaInicioMembresia) : null;
-                const planMembresia = user.planMembresia;
-                
-                let statusColor = "gray";
-                let statusText = "Sin Membresía";
-                let StatusIcon = X;
-                let statusBg = "bg-gray-50";
-                let statusBorder = "border-gray-200";
-                let daysText = "—";
-                let planText = "No asignado";
-                
-                if (estadoPago === "pagado" && fechaExpiracion) {
-                  const diffDays = Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-                  
-                  if (diffDays > 7) {
-                    statusColor = "green";
-                    statusText = "Membresía Activa";
-                    StatusIcon = CheckCircle;
-                    statusBg = "bg-green-50";
-                    statusBorder = "border-green-200";
-                    daysText = `${diffDays} días restantes`;
-                  } else if (diffDays > 0) {
-                    statusColor = "orange";
-                    statusText = "Por Vencer";
-                    StatusIcon = Clock;
-                    statusBg = "bg-orange-50";
-                    statusBorder = "border-orange-200";
-                    daysText = `${diffDays} días restantes`;
-                  } else {
-                    statusColor = "red";
-                    statusText = "Membresía Vencida";
-                    StatusIcon = AlertCircle;
-                    statusBg = "bg-red-50";
-                    statusBorder = "border-red-200";
-                    daysText = `Vencida hace ${Math.abs(diffDays)} días`;
-                  }
-                  
-                  // Formatear nombre del plan
-                  planText = planMembresia === "mensual" ? "Plan Mensual" :
-                            planMembresia === "trimestral" ? "Plan Trimestral" :
-                            planMembresia === "semestral" ? "Plan Semestral" : planMembresia;
-                }
-                
-                return (
-                  <div className={`${statusBg} ${statusBorder} border rounded-xl p-4 mb-4`}>
-                    {/* Header con estado */}
-                    <div className="flex items-center justify-between mb-3">
-                      <div className="flex items-center gap-2">
-                        <StatusIcon className={`w-5 h-5 ${
-                          statusColor === "green" ? "text-green-600" :
-                          statusColor === "orange" ? "text-orange-600" :
-                          statusColor === "red" ? "text-red-600" :
-                          "text-gray-600"
-                        }`} />
-                        <span className={`font-semibold ${
-                          statusColor === "green" ? "text-green-700" :
-                          statusColor === "orange" ? "text-orange-700" :
-                          statusColor === "red" ? "text-red-700" :
-                          "text-gray-700"
-                        }`}>
-                          {statusText}
-                        </span>
-                      </div>
-                      {estadoPago === "pagado" && (
-                        <Badge className={`
-                          ${statusColor === "green" ? "bg-green-100 text-green-700 border-green-300" :
-                            statusColor === "orange" ? "bg-orange-100 text-orange-700 border-orange-300" :
-                            statusColor === "red" ? "bg-red-100 text-red-700 border-red-300" :
-                            "bg-gray-100 text-gray-700 border-gray-300"
-                          } text-xs px-2 py-1
-                        `}>
-                          {planText}
-                        </Badge>
-                      )}
-                    </div>
-                    
-                    {/* Grid de información */}
-                    <div className="grid grid-cols-2 gap-4">
-                      {/* Tiempo restante/vencimiento */}
-                      <div className="text-center">
-                        <div className={`text-lg font-bold ${
-                          statusColor === "green" ? "text-green-600" :
-                          statusColor === "orange" ? "text-orange-600" :
-                          statusColor === "red" ? "text-red-600" :
-                          "text-gray-600"
-                        }`}>
-                          {estadoPago === "pagado" && fechaExpiracion ? 
-                            Math.abs(Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) :
-                            "—"
-                          }
-                        </div>
-                        <div className="text-xs text-gray-600">
-                          {estadoPago === "pagado" && fechaExpiracion ? 
-                            (Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) > 0 ? "días restantes" : "días vencido") :
-                            "días"
-                          }
-                        </div>
-                      </div>
-                      
-                      {/* Fecha de vencimiento */}
-                      <div className="text-center">
-                        <div className="text-lg font-bold text-gray-800">
-                          {fechaExpiracion ? 
-                            fechaExpiracion.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit' }) :
-                            "—"
-                          }
-                        </div>
-                        <div className="text-xs text-gray-600">vencimiento</div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
             <div className="space-y-1">
               <div className="flex items-center text-sm text-gray-600">
                 <Mail className="w-3 h-3 mr-1 flex-shrink-0" />
@@ -1026,6 +907,125 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                   </Button>
                 </div>
               </div>
+
+              {/* Sección de Información de Membresía */}
+              {(() => {
+                const now = new Date();
+                const estadoPago = user.estadoPago;
+                const fechaExpiracion = user.fechaExpiracionMembresia ? new Date(user.fechaExpiracionMembresia) : null;
+                const fechaInicio = user.fechaInicioMembresia ? new Date(user.fechaInicioMembresia) : null;
+                const planMembresia = user.planMembresia;
+                
+                let statusColor = "gray";
+                let statusText = "Sin Membresía";
+                let StatusIcon = X;
+                let statusBg = "bg-gray-50";
+                let statusBorder = "border-gray-200";
+                let daysText = "—";
+                let planText = "No asignado";
+                
+                if (estadoPago === "pagado" && fechaExpiracion) {
+                  const diffDays = Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                  
+                  if (diffDays > 7) {
+                    statusColor = "green";
+                    statusText = "Membresía Activa";
+                    StatusIcon = CheckCircle;
+                    statusBg = "bg-green-50";
+                    statusBorder = "border-green-200";
+                    daysText = `${diffDays} días restantes`;
+                  } else if (diffDays > 0) {
+                    statusColor = "orange";
+                    statusText = "Por Vencer";
+                    StatusIcon = Clock;
+                    statusBg = "bg-orange-50";
+                    statusBorder = "border-orange-200";
+                    daysText = `${diffDays} días restantes`;
+                  } else {
+                    statusColor = "red";
+                    statusText = "Membresía Vencida";
+                    StatusIcon = AlertCircle;
+                    statusBg = "bg-red-50";
+                    statusBorder = "border-red-200";
+                    daysText = `Vencida hace ${Math.abs(diffDays)} días`;
+                  }
+                  
+                  // Formatear nombre del plan
+                  planText = planMembresia === "mensual" ? "Plan Mensual" :
+                            planMembresia === "trimestral" ? "Plan Trimestral" :
+                            planMembresia === "semestral" ? "Plan Semestral" : planMembresia;
+                }
+                
+                return (
+                  <div className={`${statusBg} ${statusBorder} border rounded-xl p-4 mt-4`}>
+                    {/* Header con estado */}
+                    <div className="flex items-center justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        <StatusIcon className={`w-5 h-5 ${
+                          statusColor === "green" ? "text-green-600" :
+                          statusColor === "orange" ? "text-orange-600" :
+                          statusColor === "red" ? "text-red-600" :
+                          "text-gray-600"
+                        }`} />
+                        <span className={`font-semibold ${
+                          statusColor === "green" ? "text-green-700" :
+                          statusColor === "orange" ? "text-orange-700" :
+                          statusColor === "red" ? "text-red-700" :
+                          "text-gray-700"
+                        }`}>
+                          {statusText}
+                        </span>
+                      </div>
+                      {estadoPago === "pagado" && (
+                        <Badge className={`
+                          ${statusColor === "green" ? "bg-green-100 text-green-700 border-green-300" :
+                            statusColor === "orange" ? "bg-orange-100 text-orange-700 border-orange-300" :
+                            statusColor === "red" ? "bg-red-100 text-red-700 border-red-300" :
+                            "bg-gray-100 text-gray-700 border-gray-300"
+                          } text-xs px-2 py-1
+                        `}>
+                          {planText}
+                        </Badge>
+                      )}
+                    </div>
+                    
+                    {/* Grid de información */}
+                    <div className="grid grid-cols-2 gap-4">
+                      {/* Tiempo restante/vencimiento */}
+                      <div className="text-center">
+                        <div className={`text-lg font-bold ${
+                          statusColor === "green" ? "text-green-600" :
+                          statusColor === "orange" ? "text-orange-600" :
+                          statusColor === "red" ? "text-red-600" :
+                          "text-gray-600"
+                        }`}>
+                          {estadoPago === "pagado" && fechaExpiracion ? 
+                            Math.abs(Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))) :
+                            "—"
+                          }
+                        </div>
+                        <div className="text-xs text-gray-600">
+                          {estadoPago === "pagado" && fechaExpiracion ? 
+                            (Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)) > 0 ? "días restantes" : "días vencido") :
+                            "días"
+                          }
+                        </div>
+                      </div>
+                      
+                      {/* Fecha de vencimiento */}
+                      <div className="text-center">
+                        <div className="text-lg font-bold text-gray-800">
+                          {fechaExpiracion ? 
+                            fechaExpiracion.toLocaleDateString('es-MX', { day: '2-digit', month: '2-digit' }) :
+                            "—"
+                          }
+                        </div>
+                        <div className="text-xs text-gray-600">vencimiento</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
