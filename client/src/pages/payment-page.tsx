@@ -164,9 +164,17 @@ export default function PaymentPage() {
       return response.json();
     },
     onSuccess: (data) => {
+      console.log('Respuesta exitosa de checkout session:', data);
+      
+      // Mostrar mensaje inmediato de éxito antes de redirección
+      toast({
+        title: "Redirigiendo...",
+        description: `Conectando con Stripe (${data.processingTime || 'N/A'}ms)`,
+      });
+      
       if (data.url) {
         // Redirigir a Stripe Checkout o página de éxito en modo desarrollo
-        window.location.href = data.url;
+        setTimeout(() => window.location.href = data.url, 500); // Delay mínimo para mostrar feedback
       } else if (data.success && data.membership?.status === 'active') {
         // En modo desarrollo, redirigir directamente al dashboard
         queryClient.invalidateQueries({ queryKey: ['/api/user'] });
@@ -381,10 +389,10 @@ export default function PaymentPage() {
             disabled={isProcessing || changePlanMutation.isPending || createCheckoutSessionMutation.isPending}
             className="w-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 disabled:from-gray-400 disabled:to-gray-500 text-white py-4 px-6 rounded-xl font-bold text-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40 transform hover:scale-[1.02] active:scale-[0.98]"
           >
-            {isProcessing ? (
+            {(isProcessing || createCheckoutSessionMutation.isPending) ? (
               <div className="flex items-center justify-center gap-3">
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                Procesando pago...
+                {createCheckoutSessionMutation.isPending ? 'Conectando con Stripe...' : 'Procesando pago...'}
               </div>
             ) : (
               <div className="flex items-center justify-center gap-3">
