@@ -2,8 +2,7 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express } from "express";
 import session from "express-session";
-import { scrypt, randomBytes, timingSafeEqual } from "crypto";
-import { promisify } from "util";
+import bcrypt from "bcrypt";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
 
@@ -13,72 +12,18 @@ declare global {
   }
 }
 
-const scryptAsync = promisify(scrypt);
 
-async function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
-  const buf = (await scryptAsync(password, salt, 64)) as Buffer;
-  return `${buf.toString("hex")}.${salt}`;
+
+async function hashPassword(password: string): Promise<string> {
+  const saltRounds = 12;
+  return await bcrypt.hash(password, saltRounds);
 }
 
-async function comparePasswords(supplied: string, stored: string) {
-  console.log('=== PASSWORD COMPARISON DEBUG ===');
-  console.log('Supplied password length:', supplied?.length || 0);
-  console.log('Stored hash exists:', !!stored);
-  
-  if (!supplied || !stored) {
-    console.log('Missing supplied password or stored hash');
-    return false;
-  }
-  
-  if (!stored.includes('.')) {
-    console.log('Invalid stored password format - no salt separator');
-    return false;
-  }
-  
-  const parts = stored.split(".");
-  if (parts.length !== 2) {
-    console.log('Invalid stored password format - incorrect parts count:', parts.length);
-    return false;
-  }
-  
-  const [salt, hashed] = parts;
-  console.log('Hash length:', hashed?.length || 0);
-  console.log('Salt length:', salt?.length || 0);
-  
-  if (!hashed || !salt) {
-    console.log('Missing hash or salt after split');
-    return false;
-  }
-  
+async function comparePasswords(supplied: string, stored: string): Promise<boolean> {
   try {
-    // Verificar que el hash y salt sean válidos hex strings
-    if (!/^[0-9a-fA-F]+$/.test(hashed) || !/^[0-9a-fA-F]+$/.test(salt)) {
-      console.log('Invalid hex format in hash or salt');
-      return false;
-    }
-    
-    const hashedBuf = Buffer.from(hashed, "hex");
-    const suppliedBuf = (await scryptAsync(supplied.trim(), Buffer.from(salt, "hex"), 64)) as Buffer;
-    
-    console.log('Hash buffer length:', hashedBuf.length);
-    console.log('Supplied hash buffer length:', suppliedBuf.length);
-    console.log('Stored hash (hex):', hashed);
-    console.log('Generated hash (hex):', suppliedBuf.toString('hex'));
-    console.log('Hashes match exactly:', hashed === suppliedBuf.toString('hex'));
-    
-    if (hashedBuf.length !== suppliedBuf.length) {
-      console.log('Buffer length mismatch');
-      return false;
-    }
-    
-    const match = timingSafeEqual(hashedBuf, suppliedBuf);
-    console.log('Password comparison result:', match);
-    console.log('=== END PASSWORD DEBUG ===');
-    return match;
+    return await bcrypt.compare(supplied, stored);
   } catch (error) {
     console.error('Error comparing passwords:', error);
-    console.log('=== END PASSWORD DEBUG (ERROR) ===');
     return false;
   }
 }
