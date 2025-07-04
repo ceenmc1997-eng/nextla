@@ -13,6 +13,7 @@ import MobileHeader from "@/components/mobile-header";
 import TrainerBottomNavigation from "@/components/trainer-bottom-navigation";
 import { ExerciseModal } from "@/components/ExerciseModal";
 import { RoutinePreview } from "@/components/RoutinePreview";
+import { MembershipBadge } from "@/components/ui/membership-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -475,8 +476,16 @@ function ProfessionalRoutineAssignmentModal({
                           </div>
                           
                           <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900">{usuario.nombre}</h4>
-                            <p className="text-sm text-gray-600">{usuario.email}</p>
+                            <div className="flex items-center justify-between mb-1">
+                              <div className="flex-1 min-w-0">
+                                <h4 className="font-semibold text-gray-900">{usuario.nombre}</h4>
+                                <p className="text-sm text-gray-600">{usuario.email}</p>
+                              </div>
+                              {/* Nueva sección de membresía independiente */}
+                              <div className="flex-shrink-0 ml-2">
+                                <MembershipBadge userId={usuario.id} compact={true} />
+                              </div>
+                            </div>
                           </div>
 
                           {isSelected && (
@@ -571,8 +580,16 @@ function ProfessionalRoutineAssignmentModal({
                           </div>
                           
                           <div className="flex-1">
-                            <h3 className="font-semibold text-gray-900">{usuario.nombre}</h3>
-                            <p className="text-sm text-gray-600">{usuario.email}</p>
+                            <div className="flex items-center justify-between mb-1">
+                              <div className="flex-1 min-w-0">
+                                <h3 className="font-semibold text-gray-900">{usuario.nombre}</h3>
+                                <p className="text-sm text-gray-600">{usuario.email}</p>
+                              </div>
+                              {/* Nueva sección de membresía independiente */}
+                              <div className="flex-shrink-0 ml-2">
+                                <MembershipBadge userId={usuario.id} compact={true} />
+                              </div>
+                            </div>
                           </div>
                           
                           <div className="bg-blue-100 px-3 py-2 rounded-full text-center min-w-[90px]">
@@ -4984,8 +5001,16 @@ export default function TrainerRoutines() {
                                 {usuario.nombre.charAt(0).toUpperCase()}
                               </div>
                               <div className="flex-1">
-                                <h4 className="font-medium">{usuario.nombre}</h4>
-                                <p className="text-sm text-gray-600">{usuario.email}</p>
+                                <div className="flex items-center justify-between">
+                                  <div className="flex-1 min-w-0">
+                                    <h4 className="font-medium">{usuario.nombre}</h4>
+                                    <p className="text-sm text-gray-600">{usuario.email}</p>
+                                  </div>
+                                  {/* Nueva sección de membresía independiente */}
+                                  <div className="flex-shrink-0 ml-2">
+                                    <MembershipBadge userId={usuario.id} compact={true} />
+                                  </div>
+                                </div>
                               </div>
                             </div>
                           </Card>
