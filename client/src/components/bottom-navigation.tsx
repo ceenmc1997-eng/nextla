@@ -13,19 +13,23 @@ export default function BottomNavigation({ currentPath }: BottomNavigationProps)
 
   const handleLogout = async () => {
     try {
+      console.log('Iniciando logout...');
       await logoutMutation.mutateAsync();
+      console.log('Logout completado');
     } catch (error) {
       console.error('Error al cerrar sesión:', error);
+      // Redireccionar manualmente en caso de error
+      window.location.href = '/onboarding';
     }
   };
 
   const leftNavItems = [
-    { icon: Home, label: "Inicio", path: "/" },
-    { icon: Apple, label: "Dietas", path: "/user/assignments" }
+    { icon: Home, label: "Inicio", path: "/", action: null },
+    { icon: Apple, label: "Dietas", path: "/user/assignments", action: null }
   ];
 
   const rightNavItems = [
-    { icon: BarChart3, label: "Progreso", path: "/user/progress" },
+    { icon: BarChart3, label: "Progreso", path: "/user/progress", action: null },
     { icon: Power, label: "Salir", path: null, action: handleLogout }
   ];
 

@@ -151,29 +151,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
+      console.log('Executing logout mutation...');
       const res = await fetch("/api/logout", {
         method: "POST",
         credentials: "include",
       });
       
       if (!res.ok) {
+        const errorText = await res.text();
+        console.error('Logout API failed:', errorText);
         throw new Error("Error al cerrar sesión");
       }
       
-      return res.json();
+      const result = await res.json();
+      console.log('Logout API successful:', result);
+      return result;
     },
     onSuccess: () => {
+      console.log('Logout mutation successful, cleaning up...');
       queryClient.setQueryData(["/api/user"], null);
       queryClient.clear(); // Limpiar toda la cache de queries
-      // Redirigir automáticamente al onboarding
-      window.location.href = "/onboarding";
+      console.log('Redirecting to onboarding...');
+      // Forzar la redirección
+      setTimeout(() => {
+        window.location.href = "/onboarding";
+      }, 100);
     },
     onError: (error: Error) => {
+      console.error('Logout mutation error:', error);
       toast({
         title: "Error al cerrar sesión",
         description: error.message,
         variant: "destructive",
       });
+      // Redireccionar incluso si hay error
+      setTimeout(() => {
+        window.location.href = "/onboarding";
+      }, 1000);
     },
   });
 
