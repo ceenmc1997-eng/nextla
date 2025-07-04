@@ -1,15 +1,20 @@
 import { Request, Response } from 'express';
 import Stripe from 'stripe';
 
-// Inicializar Stripe de forma opcional
+// Inicializar Stripe de forma dinámica
 let stripe: Stripe | null = null;
 
-if (process.env.STRIPE_SECRET_KEY) {
-  stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-    apiVersion: "2025-06-30.basil",
-  });
-} else {
-  console.log('⚠️ STRIPE_SECRET_KEY no configurada - estadísticas de Stripe no disponibles');
+function initializeStripe() {
+  console.log('DEBUG - STRIPE_SECRET_KEY length:', process.env.STRIPE_SECRET_KEY?.length || 0);
+  console.log('DEBUG - STRIPE_SECRET_KEY exists:', !!process.env.STRIPE_SECRET_KEY);
+  
+  if (!stripe && process.env.STRIPE_SECRET_KEY) {
+    stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
+      apiVersion: "2025-06-30.basil",
+    });
+    console.log('✅ Stripe inicializado correctamente en función dinámica');
+  }
+  return stripe;
 }
 
 // Obtener estadísticas de ingresos de Stripe
@@ -19,7 +24,8 @@ export async function getStripeStats(req: Request, res: Response) {
       return res.status(403).json({ message: 'Acceso denegado' });
     }
 
-    if (!stripe) {
+    const stripeInstance = initializeStripe();
+    if (!stripeInstance) {
       return res.status(503).json({ 
         message: 'Stripe no configurado',
         error: 'STRIPE_SECRET_KEY requerida para obtener estadísticas',
@@ -28,23 +34,23 @@ export async function getStripeStats(req: Request, res: Response) {
     }
 
     // Obtener el balance actual
-    const balance = await stripe.balance.retrieve();
+    const balance = await stripeInstance.balance.retrieve();
 
     // Obtener transacciones de los últimos 30 días
     const thirtyDaysAgo = Math.floor(Date.now() / 1000) - (30 * 24 * 60 * 60);
-    const charges = await stripe.charges.list({
+    const charges = await stripeInstance.charges.list({
       created: { gte: thirtyDaysAgo },
       limit: 100
     });
 
     // Obtener suscripciones activas
-    const subscriptions = await stripe.subscriptions.list({
+    const subscriptions = await stripeInstance.subscriptions.list({
       status: 'active',
       limit: 100
     });
 
     // Obtener clientes totales
-    const customers = await stripe.customers.list({
+    const customers = await stripeInstance.customers.list({
       limit: 100
     });
 
@@ -189,7 +195,8 @@ export async function getRecentPayments(req: Request, res: Response) {
       return res.status(403).json({ message: 'Acceso denegado' });
     }
 
-    if (!stripe) {
+    const stripeInstance = initializeStripe();
+    if (!stripeInstance) {
       return res.status(503).json({ 
         message: 'Stripe no configurado',
         error: 'STRIPE_SECRET_KEY requerida para obtener pagos recientes',
@@ -197,7 +204,7 @@ export async function getRecentPayments(req: Request, res: Response) {
       });
     }
 
-    const charges = await stripe.charges.list({
+    const charges = await stripeInstance.charges.list({
       limit: 10
     });
 
@@ -231,7 +238,8 @@ export async function getSubscriptionStats(req: Request, res: Response) {
       return res.status(403).json({ message: 'Acceso denegado' });
     }
 
-    if (!stripe) {
+    const stripeInstance = initializeStripe();
+    if (!stripeInstance) {
       return res.status(503).json({ 
         message: 'Stripe no configurado',
         error: 'STRIPE_SECRET_KEY requerida para obtener estadísticas de suscripciones',
@@ -239,7 +247,7 @@ export async function getSubscriptionStats(req: Request, res: Response) {
       });
     }
 
-    const subscriptions = await stripe.subscriptions.list({
+    const subscriptions = await stripeInstance.subscriptions.list({
       limit: 100
     });
 
