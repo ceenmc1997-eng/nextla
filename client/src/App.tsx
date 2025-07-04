@@ -16,6 +16,7 @@ import TrainerDashboardSimple from "@/pages/trainer-dashboard-simple";
 import TrainerUsersPage from "@/pages/trainer-users";
 import ClientProfilePage from "@/pages/client-profile";
 import UserPricingPage from "@/pages/user-pricing";
+import StandalonePricingPage from "@/pages/standalone-pricing";
 import TrainerNutrition from "@/pages/trainer-nutrition";
 import TrainerProgress from "@/pages/trainer-progress";
 import TrainerRoutines from "@/pages/trainer-routines";
@@ -59,6 +60,7 @@ function Router() {
       <ProtectedRoute path="/trainer/dashboard" component={TrainerDashboardSimple} />
       <ProtectedRoute path="/trainer/users" component={TrainerUsersPage} />
       <ProtectedRoute path="/trainer/users/:userId/pricing" component={UserPricingPage} />
+      <Route path="/pricing/:userId" component={StandalonePricingPage} />
       <ProtectedRoute path="/trainer/client/:userId" component={ClientProfilePage} />
       <ProtectedRoute path="/trainer/nutrition-plans" component={TrainerNutrition} />
       <ProtectedRoute path="/trainer/nutrition" component={TrainerNutrition} />

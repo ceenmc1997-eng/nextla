@@ -907,10 +907,12 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                     variant="outline"
                     onClick={(e) => {
                       e.stopPropagation();
-                      setLocation(`/trainer/users/${user.id}/pricing`);
+                      // Abrir página de precios en nueva pestaña para evitar problemas de sesión
+                      const url = `${window.location.origin}/pricing/${user.id}`;
+                      window.open(url, '_blank', 'noopener,noreferrer');
                     }}
                     className="border-orange-200 text-orange-600 hover:bg-orange-50 hover:border-orange-300 h-9 px-3"
-                    title="Gestionar precios personalizados"
+                    title="Gestionar precios personalizados (Nueva pestaña)"
                   >
                     <DollarSign className="w-4 h-4" />
                   </Button>
