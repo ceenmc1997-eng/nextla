@@ -42,7 +42,7 @@ async function comparePasswords(supplied: string, stored: string) {
     return false;
   }
   
-  const [hashed, salt] = parts;
+  const [salt, hashed] = parts;
   console.log('Hash length:', hashed?.length || 0);
   console.log('Salt length:', salt?.length || 0);
   
@@ -59,10 +59,13 @@ async function comparePasswords(supplied: string, stored: string) {
     }
     
     const hashedBuf = Buffer.from(hashed, "hex");
-    const suppliedBuf = (await scryptAsync(supplied.trim(), Buffer.from(salt, "hex"), 32)) as Buffer;
+    const suppliedBuf = (await scryptAsync(supplied.trim(), Buffer.from(salt, "hex"), 64)) as Buffer;
     
     console.log('Hash buffer length:', hashedBuf.length);
     console.log('Supplied hash buffer length:', suppliedBuf.length);
+    console.log('Stored hash (hex):', hashed);
+    console.log('Generated hash (hex):', suppliedBuf.toString('hex'));
+    console.log('Hashes match exactly:', hashed === suppliedBuf.toString('hex'));
     
     if (hashedBuf.length !== suppliedBuf.length) {
       console.log('Buffer length mismatch');
