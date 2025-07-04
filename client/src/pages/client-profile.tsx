@@ -31,6 +31,7 @@ import {
   ShieldAlert,
   CheckCircle,
   CreditCard,
+  DollarSign,
   X
 } from "lucide-react";
 import { es } from "date-fns/locale";
@@ -432,6 +433,139 @@ export default function ClientProfilePage() {
             </Card>
           </section>
         )}
+
+        {/* Precios de Membresía */}
+        <section className="px-4 mb-6">
+          <Card className="bg-white shadow-sm">
+            <CardHeader>
+              <CardTitle className="flex items-center text-lg">
+                <DollarSign className="w-5 h-5 mr-2 text-green-600" />
+                Precios de Membresía
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {/* Precios por Defecto del Sistema */}
+                <div>
+                  <h4 className="text-sm font-medium text-gray-700 mb-3">Precios por Defecto del Sistema</h4>
+                  <div className="grid grid-cols-1 gap-2">
+                    {/* Plan Mensual Defecto */}
+                    <div className="flex items-center justify-between p-2 bg-gray-50 border border-gray-200 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                        <span className="text-sm font-medium text-gray-700">Plan Mensual</span>
+                      </div>
+                      <div className="text-sm font-bold text-gray-700">$799 MXN</div>
+                    </div>
+
+                    {/* Plan Trimestral Defecto */}
+                    <div className="flex items-center justify-between p-2 bg-gray-50 border border-gray-200 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                        <span className="text-sm font-medium text-gray-700">Plan Trimestral</span>
+                      </div>
+                      <div className="text-sm font-bold text-gray-700">$1,800 MXN</div>
+                    </div>
+
+                    {/* Plan Semestral Defecto */}
+                    <div className="flex items-center justify-between p-2 bg-gray-50 border border-gray-200 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                        <span className="text-sm font-medium text-gray-700">Plan Semestral</span>
+                      </div>
+                      <div className="text-sm font-bold text-gray-700">$2,400 MXN</div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Precios Personalizados del Usuario */}
+                <div>
+                  <h4 className="text-sm font-medium text-gray-700 mb-3">Precios Personalizados del Usuario</h4>
+                  {(cliente.precioMensualPersonalizado || 
+                    cliente.precioTrimestralPersonalizado || 
+                    cliente.precioSemestralPersonalizado) ? (
+                    <div className="grid grid-cols-1 gap-2">
+                      {/* Plan Mensual Personalizado */}
+                      {cliente.precioMensualPersonalizado ? (
+                        <div className="flex items-center justify-between p-2 bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-300 rounded-lg">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
+                            <span className="text-sm font-medium text-blue-900">Plan Mensual</span>
+                          </div>
+                          <div className="text-sm font-bold text-blue-700">
+                            ${parseFloat(cliente.precioMensualPersonalizado).toLocaleString()} MXN
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between p-2 bg-gray-50 border border-gray-200 rounded-lg opacity-50">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-1.5 h-1.5 bg-gray-300 rounded-full"></div>
+                            <span className="text-sm text-gray-500">Plan Mensual</span>
+                          </div>
+                          <div className="text-xs text-gray-500">Sin personalizar</div>
+                        </div>
+                      )}
+
+                      {/* Plan Trimestral Personalizado */}
+                      {cliente.precioTrimestralPersonalizado ? (
+                        <div className="flex items-center justify-between p-2 bg-gradient-to-r from-purple-50 to-purple-100 border border-purple-300 rounded-lg">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-1.5 h-1.5 bg-purple-500 rounded-full"></div>
+                            <span className="text-sm font-medium text-purple-900">Plan Trimestral</span>
+                          </div>
+                          <div className="text-sm font-bold text-purple-700">
+                            ${parseFloat(cliente.precioTrimestralPersonalizado).toLocaleString()} MXN
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between p-2 bg-gray-50 border border-gray-200 rounded-lg opacity-50">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-1.5 h-1.5 bg-gray-300 rounded-full"></div>
+                            <span className="text-sm text-gray-500">Plan Trimestral</span>
+                          </div>
+                          <div className="text-xs text-gray-500">Sin personalizar</div>
+                        </div>
+                      )}
+
+                      {/* Plan Semestral Personalizado */}
+                      {cliente.precioSemestralPersonalizado ? (
+                        <div className="flex items-center justify-between p-2 bg-gradient-to-r from-green-50 to-green-100 border border-green-300 rounded-lg">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-1.5 h-1.5 bg-green-500 rounded-full"></div>
+                            <span className="text-sm font-medium text-green-900">Plan Semestral</span>
+                          </div>
+                          <div className="text-sm font-bold text-green-700">
+                            ${parseFloat(cliente.precioSemestralPersonalizado).toLocaleString()} MXN
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between p-2 bg-gray-50 border border-gray-200 rounded-lg opacity-50">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-1.5 h-1.5 bg-gray-300 rounded-full"></div>
+                            <span className="text-sm text-gray-500">Plan Semestral</span>
+                          </div>
+                          <div className="text-xs text-gray-500">Sin personalizar</div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="p-3 bg-orange-50 border border-orange-200 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <AlertCircle className="w-4 h-4 text-orange-500" />
+                        <span className="text-sm font-medium text-orange-700">
+                          Este usuario no tiene precios personalizados
+                        </span>
+                      </div>
+                      <p className="text-xs text-orange-600 mt-1">
+                        Se aplicarán los precios por defecto del sistema
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </section>
 
         {/* Información personal */}
         <section className="px-4 mb-6">
