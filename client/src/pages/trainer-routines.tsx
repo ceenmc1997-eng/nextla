@@ -339,80 +339,109 @@ function ProfessionalRoutineAssignmentModal({
     }
   };
 
-  return (
-    <div className="flex flex-col h-full w-full bg-gray-100">
-      {/* Header que coincide exactamente con las imágenes */}
-      <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 p-4 text-white relative overflow-hidden flex-shrink-0">
-        <div className="relative z-10">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center gap-3 flex-1 min-w-0">
-              <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center flex-shrink-0">
-                <User className="h-4 w-4 text-white" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-lg font-bold leading-tight">
-                  Gestión de Asignaciones
-                </h3>
-                <p className="text-white/80 text-sm truncate">
-                  "{selectedRoutine?.nombre}"
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={onClose}
-              className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300"
-            >
-              <X className="w-4 h-4 text-white" />
-            </button>
-          </div>
-
-          {/* Estadísticas que coinciden con las imágenes */}
-          <div className="grid grid-cols-4 gap-3 mb-4">
-            <div className="bg-white/20 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-white">{selectedRoutine?.tiempoEstimado || 45}</div>
-              <div className="text-xs text-white/80">min/día</div>
-            </div>
-            <div className="bg-white/20 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-white">{selectedRoutine?.duracionDias || 15}</div>
-              <div className="text-xs text-white/80">días</div>
-            </div>
-            <div className="bg-white/20 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-white">{usuariosAsignados.length}</div>
-              <div className="text-xs text-white/80">asignados</div>
-            </div>
-            <div className="bg-white/20 rounded-xl p-3 text-center">
-              <div className="text-2xl font-bold text-white">{usuariosDisponibles.length}</div>
-              <div className="text-xs text-white/80">disponibles</div>
-            </div>
-          </div>
-
-          {/* Navegación de pestañas que coincide con las imágenes */}
-          <div className="flex">
-            <button
-              onClick={() => setActiveTab('assign')}
-              className={`flex-1 py-3 px-4 text-sm font-medium transition-all flex items-center justify-center gap-2 ${
-                activeTab === 'assign' 
-                  ? 'text-blue-400 border-b-2 border-blue-400' 
-                  : 'text-white/60 hover:text-white'
-              }`}
-            >
-              <Plus className="h-4 w-4" />
-              Asignar ({usuariosDisponibles.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('manage')}
-              className={`flex-1 py-3 px-4 text-sm font-medium transition-all flex items-center justify-center gap-2 ${
-                activeTab === 'manage' 
-                  ? 'text-blue-400 border-b-2 border-blue-400' 
-                  : 'text-white/60 hover:text-white'
-              }`}
-            >
-              <Users className="h-4 w-4" />
-              Gestionar ({usuariosAsignados.length})
-            </button>
-          </div>
+  // Manejo de errores para depuración
+  if (!selectedRoutine) {
+    return (
+      <div className="flex flex-col h-full w-full bg-gray-100 p-4">
+        <div className="text-center">
+          <p className="text-red-600">Error: selectedRoutine es null o undefined</p>
+          <button onClick={onClose} className="mt-4 px-4 py-2 bg-blue-500 text-white rounded">
+            Cerrar
+          </button>
         </div>
       </div>
+    );
+  }
+
+  if (!usuarios || !Array.isArray(usuarios)) {
+    return (
+      <div className="flex flex-col h-full w-full bg-gray-100 p-4">
+        <div className="text-center">
+          <p className="text-red-600">Error: usuarios no es un array válido</p>
+          <p className="text-sm text-gray-600">usuarios: {JSON.stringify(usuarios)}</p>
+          <button onClick={onClose} className="mt-4 px-4 py-2 bg-blue-500 text-white rounded">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  try {
+    return (
+      <div className="flex flex-col h-full w-full bg-gray-100">
+        {/* Header que coincide exactamente con las imágenes */}
+        <div className="bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 p-4 text-white relative overflow-hidden flex-shrink-0">
+          <div className="relative z-10">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                <div className="w-8 h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center flex-shrink-0">
+                  <User className="h-4 w-4 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-lg font-bold leading-tight">
+                    Gestión de Asignaciones
+                  </h3>
+                  <p className="text-white/80 text-sm truncate">
+                    "{selectedRoutine?.nombre}"
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={onClose}
+                className="w-8 h-8 bg-white/10 hover:bg-white/20 rounded-full flex items-center justify-center transition-all duration-300"
+              >
+                <X className="w-4 h-4 text-white" />
+              </button>
+            </div>
+
+            {/* Estadísticas que coinciden con las imágenes */}
+            <div className="grid grid-cols-4 gap-3 mb-4">
+              <div className="bg-white/20 rounded-xl p-3 text-center">
+                <div className="text-2xl font-bold text-white">{selectedRoutine?.tiempoEstimado || 45}</div>
+                <div className="text-xs text-white/80">min/día</div>
+              </div>
+              <div className="bg-white/20 rounded-xl p-3 text-center">
+                <div className="text-2xl font-bold text-white">{selectedRoutine?.duracionDias || 15}</div>
+                <div className="text-xs text-white/80">días</div>
+              </div>
+              <div className="bg-white/20 rounded-xl p-3 text-center">
+                <div className="text-2xl font-bold text-white">{usuariosAsignados.length}</div>
+                <div className="text-xs text-white/80">asignados</div>
+              </div>
+              <div className="bg-white/20 rounded-xl p-3 text-center">
+                <div className="text-2xl font-bold text-white">{usuariosDisponibles.length}</div>
+                <div className="text-xs text-white/80">disponibles</div>
+              </div>
+            </div>
+
+            {/* Navegación de pestañas que coincide con las imágenes */}
+            <div className="flex">
+              <button
+                onClick={() => setActiveTab('assign')}
+                className={`flex-1 py-3 px-4 text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+                  activeTab === 'assign' 
+                    ? 'text-blue-400 border-b-2 border-blue-400' 
+                    : 'text-white/60 hover:text-white'
+                }`}
+              >
+                <Plus className="h-4 w-4" />
+                Asignar ({usuariosDisponibles.length})
+              </button>
+              <button
+                onClick={() => setActiveTab('manage')}
+                className={`flex-1 py-3 px-4 text-sm font-medium transition-all flex items-center justify-center gap-2 ${
+                  activeTab === 'manage' 
+                    ? 'text-blue-400 border-b-2 border-blue-400' 
+                    : 'text-white/60 hover:text-white'
+                }`}
+              >
+                <Users className="h-4 w-4" />
+                Gestionar ({usuariosAsignados.length})
+              </button>
+            </div>
+          </div>
+        </div>
 
 
 
@@ -451,9 +480,38 @@ function ProfessionalRoutineAssignmentModal({
                   </div>
                 ) : (
                   usuariosDisponibles.map((usuario: any) => {
-                    // Calcular estado de membresía para cada usuario
-                    const membershipStatus = getMembershipStatus(usuario);
                     const isSelected = selectedUsers.includes(usuario.id);
+                    
+                    // Calcular estado de membresía de forma segura
+                    let membershipBadge = null;
+                    try {
+                      const membershipStatus = getMembershipStatus(usuario);
+                      if (membershipStatus) {
+                        membershipBadge = (
+                          <Badge 
+                            className={`text-xs px-1.5 py-0.5 ${
+                              membershipStatus.color === 'green' ? 'bg-green-100 text-green-700 border-green-300' :
+                              membershipStatus.color === 'orange' ? 'bg-orange-100 text-orange-700 border-orange-300' :
+                              membershipStatus.color === 'red' ? 'bg-red-100 text-red-700 border-red-300' :
+                              'bg-gray-100 text-gray-700 border-gray-300'
+                            }`}
+                          >
+                            {membershipStatus.icon && 
+                              React.createElement(membershipStatus.icon, { className: "w-3 h-3 mr-1" })
+                            }
+                            {membershipStatus.label}
+                          </Badge>
+                        );
+                      }
+                    } catch (error) {
+                      console.error('Error calculating membership status:', error);
+                      // Mostrar un badge básico en caso de error
+                      membershipBadge = (
+                        <Badge className="text-xs px-1.5 py-0.5 bg-gray-100 text-gray-700 border-gray-300">
+                          Estado desconocido
+                        </Badge>
+                      );
+                    }
                     
                     return (
                       <div
@@ -481,20 +539,7 @@ function ProfessionalRoutineAssignmentModal({
                           <div className="flex-1">
                             <div className="flex items-center gap-2">
                               <h4 className="font-semibold text-gray-900">{usuario.nombre}</h4>
-                              {/* Badge de estado de membresía en tiempo real */}
-                              <Badge 
-                                className={`text-xs px-1.5 py-0.5 ${
-                                  membershipStatus.color === 'green' ? 'bg-green-100 text-green-700 border-green-300' :
-                                  membershipStatus.color === 'orange' ? 'bg-orange-100 text-orange-700 border-orange-300' :
-                                  membershipStatus.color === 'red' ? 'bg-red-100 text-red-700 border-red-300' :
-                                  'bg-gray-100 text-gray-700 border-gray-300'
-                                }`}
-                              >
-                                {membershipStatus.icon && 
-                                  React.createElement(membershipStatus.icon, { className: "w-3 h-3 mr-1" })
-                                }
-                                {membershipStatus.label}
-                              </Badge>
+                              {membershipBadge}
                             </div>
                             <p className="text-sm text-gray-600">{usuario.email}</p>
                           </div>
@@ -776,6 +821,20 @@ function ProfessionalRoutineAssignmentModal({
       </div>
     </div>
   );
+  } catch (error) {
+    console.error('Error en modal de asignación de rutinas:', error);
+    return (
+      <div className="flex flex-col h-full w-full bg-gray-100 p-4">
+        <div className="text-center">
+          <p className="text-red-600">Error en el modal de asignación</p>
+          <p className="text-sm text-gray-600">Error: {error?.toString()}</p>
+          <button onClick={onClose} className="mt-4 px-4 py-2 bg-blue-500 text-white rounded">
+            Cerrar
+          </button>
+        </div>
+      </div>
+    );
+  }
 }
 
 // Componente para vista de calendario semanal
