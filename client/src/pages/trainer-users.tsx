@@ -43,7 +43,6 @@ import { ChatNotificationBadge } from "@/components/chat-notification-badge";
 import { formatDistanceToNow } from "date-fns";
 import { es } from "date-fns/locale";
 import type { User as UserType, Rutina, Dieta } from "../../../shared/schema";
-import { getMembershipStatus } from "@shared/membership-utils";
 
 export default function TrainerUsersPage() {
   const { user } = useAuth();
@@ -809,24 +808,47 @@ function UserCard({ user, onViewProfile, onDeleteUser, stats }: UserCardProps) {
                   )}
                   {/* Badge de estado de membresía */}
                   {(() => {
-                    const membershipInfo = getMembershipStatus(user);
+                    // Lógica simple para determinar estado de membresía
+                    const now = new Date();
+                    const estadoPago = user.estadoPago;
+                    const fechaExpiracion = user.fechaExpiracionMembresia ? new Date(user.fechaExpiracionMembresia) : null;
+                    
+                    let badgeColor = "gray";
+                    let badgeText = "Sin Membresía";
+                    let BadgeIcon = X;
+                    
+                    if (estadoPago === "pagado" && fechaExpiracion) {
+                      const diffDays = Math.ceil((fechaExpiracion.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+                      
+                      if (diffDays > 7) {
+                        badgeColor = "green";
+                        badgeText = "Activa";
+                        BadgeIcon = CheckCircle;
+                      } else if (diffDays > 0) {
+                        badgeColor = "orange";
+                        badgeText = "Por Vencer";
+                        BadgeIcon = Clock;
+                      } else {
+                        badgeColor = "red";
+                        badgeText = "Vencida";
+                        BadgeIcon = AlertCircle;
+                      }
+                    }
+                    
                     return (
                       <Badge
                         className={
-                          membershipInfo.badge.color === "green" 
+                          badgeColor === "green" 
                             ? "bg-green-100 text-green-700 border-green-200 text-xs"
-                            : membershipInfo.badge.color === "orange" 
+                            : badgeColor === "orange" 
                             ? "bg-orange-100 text-orange-700 border-orange-200 text-xs"
-                            : membershipInfo.badge.color === "red" 
+                            : badgeColor === "red" 
                             ? "bg-red-100 text-red-700 border-red-200 text-xs"
                             : "bg-gray-100 text-gray-700 border-gray-200 text-xs"
                         }
                       >
-                        {membershipInfo.badge.color === "green" && <CheckCircle className="w-3 h-3 mr-1" />}
-                        {membershipInfo.badge.color === "orange" && <Clock className="w-3 h-3 mr-1" />}
-                        {membershipInfo.badge.color === "red" && <AlertCircle className="w-3 h-3 mr-1" />}
-                        {membershipInfo.badge.color === "gray" && <X className="w-3 h-3 mr-1" />}
-                        {membershipInfo.badge.text}
+                        <BadgeIcon className="w-3 h-3 mr-1" />
+                        {badgeText}
                       </Badge>
                     );
                   })()}
