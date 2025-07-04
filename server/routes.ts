@@ -1240,25 +1240,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Routine functionality removed - nutrition-only focus
 
-  // Endpoint para verificar si un email ya existe
-  app.post("/api/check-email", async (req, res) => {
-    try {
-      const { email } = req.body;
-      
-      if (!email) {
-        return res.status(400).json({ error: "Email es requerido" });
-      }
-
-      const existingUser = await storage.getUserByEmail(email);
-      const exists = !!existingUser;
-      
-      res.json({ exists, available: !exists });
-    } catch (error) {
-      console.error("Error verificando email:", error);
-      res.status(500).json({ error: "Error interno del servidor" });
-    }
-  });
-
   // Authentication route modification to track session and active days
   app.post("/api/auth/login", async (req: any, res) => {
     const { email, password } = req.body;
