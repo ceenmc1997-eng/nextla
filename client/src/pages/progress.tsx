@@ -45,7 +45,11 @@ import {
   Edit,
   Trash2,
   Save,
-  X
+  X,
+  Camera,
+  Upload,
+  Image,
+  AlertTriangle
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -103,6 +107,9 @@ export default function Progress() {
   const [currentPath] = useLocation();
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProgreso, setEditingProgreso] = useState<ProgresoData | null>(null);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [fileInputKey, setFileInputKey] = useState(0);
 
   if (!user) {
     setLocation("/auth");
@@ -281,26 +288,153 @@ export default function Progress() {
     }
   });
 
-  const onSubmit = (data: ProgresoForm) => {
-    if (editingProgreso) {
-      updateProgresoMutation.mutate({ id: editingProgreso.id, data });
-    } else {
-      createProgresoMutation.mutate(data);
+  // Funciones para manejar archivos
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(event.target.files || []);
+    
+    // Validar que no se excedan 5 archivos
+    if (selectedFiles.length + files.length > 5) {
+      toast({
+        title: "Máximo 5 fotos",
+        description: "Solo puedes subir máximo 5 fotos por registro",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Validar que sean imágenes
+    const validFiles = files.filter(file => {
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Archivo no válido",
+          description: `${file.name} no es una imagen válida`,
+          variant: "destructive"
+        });
+        return false;
+      }
+      
+      // Validar tamaño (máximo 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "Archivo muy grande",
+          description: `${file.name} es demasiado grande (máximo 5MB)`,
+          variant: "destructive"
+        });
+        return false;
+      }
+      
+      return true;
+    });
+    
+    if (validFiles.length > 0) {
+      setSelectedFiles(prev => [...prev, ...validFiles]);
+    }
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const clearAllFiles = () => {
+    setSelectedFiles([]);
+    setFileInputKey(prev => prev + 1);
+  };
+
+  const onSubmit = async (data: ProgresoForm) => {
+    console.log("=== INICIANDO ENVÍO DE PROGRESO ===");
+    console.log("Datos del formulario:", data);
+    console.log("Archivos seleccionados:", selectedFiles.length);
+    
+    // Preparar FormData para envío con archivos
+    const formData = new FormData();
+    
+    // Agregar datos del formulario
+    formData.append('peso', data.peso);
+    if (data.porcentajeGrasa) formData.append('porcentajeGrasa', data.porcentajeGrasa);
+    if (data.masaMuscular) formData.append('masaMuscular', data.masaMuscular);
+    if (data.notas) formData.append('notas', data.notas);
+    
+    // Agregar medidas como JSON
+    if (data.medidas) {
+      formData.append('medidas', JSON.stringify(data.medidas));
+    }
+    
+    // Agregar fotos
+    selectedFiles.forEach((file, index) => {
+      formData.append('fotos', file);
+      console.log(`Foto ${index + 1}:`, file.name, `(${file.size} bytes)`);
+    });
+    
+    try {
+      if (editingProgreso) {
+        // Para edición, usar PATCH con FormData
+        const response = await fetch(`/api/progreso/${editingProgreso.id}`, {
+          method: 'PATCH',
+          credentials: 'include',
+          body: formData
+        });
+        
+        if (!response.ok) {
+          throw new Error('Error al actualizar el progreso');
+        }
+        
+        const result = await response.json();
+        console.log("Progreso actualizado:", result);
+        
+        // Invalidar caché y mostrar success
+        queryClient.invalidateQueries({ queryKey: ['/api/progreso', user?.id] });
+        toast({ 
+          title: "Progreso actualizado", 
+          description: "Tu registro ha sido actualizado correctamente" 
+        });
+        setDialogOpen(false);
+        setSelectedFiles([]);
+        setFileInputKey(prev => prev + 1);
+        setEditingProgreso(null);
+        
+      } else {
+        // Para creación, usar POST con FormData
+        const response = await fetch('/api/progreso', {
+          method: 'POST',
+          credentials: 'include',
+          body: formData
+        });
+        
+        if (!response.ok) {
+          throw new Error('Error al crear el progreso');
+        }
+        
+        const result = await response.json();
+        console.log("Progreso creado:", result);
+        
+        // Invalidar caché y mostrar success
+        queryClient.invalidateQueries({ queryKey: ['/api/progreso', user?.id] });
+        toast({ 
+          title: "Progreso registrado", 
+          description: "Tu registro ha sido guardado correctamente" 
+        });
+        setDialogOpen(false);
+        setSelectedFiles([]);
+        setFileInputKey(prev => prev + 1);
+        form.reset();
+      }
+    } catch (error) {
+      console.error("Error al enviar progreso:", error);
+      toast({ 
+        title: "Error", 
+        description: error instanceof Error ? error.message : "Error al procesar el registro", 
+        variant: "destructive" 
+      });
     }
   };
 
   // Función para editar progreso
   const handleEdit = (record: ProgresoData) => {
-    console.log("=== INICIANDO EDICIÓN ===");
-    console.log("Registro original completo:", JSON.stringify(record, null, 2));
-    console.log("Campos individuales:");
-    console.log("- peso:", record.peso);
-    console.log("- porcentajeGrasa:", record.porcentajeGrasa);
-    console.log("- masa_muscular:", record.masa_muscular);
-    console.log("- notas:", record.notas);
-    console.log("- medidas:", record.medidas);
-    
     setEditingProgreso(record);
+    
+    // Limpiar archivos seleccionados
+    setSelectedFiles([]);
+    setFileInputKey(prev => prev + 1);
     
     // Preparar datos para el formulario con conversión segura
     const formData = {
@@ -317,19 +451,12 @@ export default function Progress() {
       }
     };
     
-    console.log("Datos preparados para formulario:", formData);
-    
     // Abrir modal primero
     setDialogOpen(true);
     
     // Usar setTimeout para asegurar que el formulario se ha renderizado
     setTimeout(() => {
-      console.log("Aplicando valores al formulario...");
       form.reset(formData);
-      
-      // Verificar que los valores se aplicaron
-      const currentValues = form.getValues();
-      console.log("Valores actuales del formulario después del reset:", currentValues);
     }, 100);
   };
 
@@ -468,6 +595,8 @@ export default function Progress() {
                   
                   // Asegurar que el formulario esté limpio para nuevo registro
                   setEditingProgreso(null);
+                  setSelectedFiles([]);
+                  setFileInputKey(prev => prev + 1);
                   form.reset({
                     peso: "",
                     porcentajeGrasa: "",
@@ -792,6 +921,113 @@ export default function Progress() {
                             </FormItem>
                           )}
                         />
+                      </div>
+                    </div>
+
+                    {/* Fotos de Progreso */}
+                    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+                      <div className="flex items-center gap-3 mb-6">
+                        <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-md">
+                          <Camera className="w-5 h-5 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h3 className="font-semibold text-gray-900 text-lg">Fotos de Progreso</h3>
+                          <p className="text-gray-500 text-sm">Máximo 5 fotos (frente, perfil, espalda)</p>
+                        </div>
+                        <Badge variant="outline" className="border-gray-300 text-gray-600">
+                          Opcional
+                        </Badge>
+                      </div>
+
+                      {/* Alerta informativa */}
+                      <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+                        <div className="flex items-start gap-3">
+                          <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <Camera className="w-3 h-3 text-white" />
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-medium text-blue-900 mb-1">Fotos recomendadas para seguimiento 360°</h4>
+                            <p className="text-blue-700 text-sm">
+                              Para un mejor seguimiento de tu progreso, te recomendamos tomar fotos de:
+                            </p>
+                            <ul className="text-blue-700 text-sm mt-2 space-y-1">
+                              <li>• <strong>Frente:</strong> Pose frontal con brazos a los costados</li>
+                              <li>• <strong>Perfil:</strong> Vista lateral (izquierda o derecha)</li>
+                              <li>• <strong>Espalda:</strong> Vista posterior completa</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Selector de archivos */}
+                      <div className="space-y-4">
+                        <div className="flex items-center gap-3">
+                          <input
+                            key={fileInputKey}
+                            type="file"
+                            id="photo-upload"
+                            accept="image/*"
+                            multiple
+                            onChange={handleFileSelect}
+                            className="hidden"
+                          />
+                          <label
+                            htmlFor="photo-upload"
+                            className="flex-1 h-12 bg-gray-50 border-2 border-dashed border-gray-300 hover:border-green-400 hover:bg-green-50 rounded-xl flex items-center justify-center cursor-pointer transition-all duration-200 group"
+                          >
+                            <Upload className="w-5 h-5 text-gray-400 group-hover:text-green-500 mr-2" />
+                            <span className="text-gray-600 group-hover:text-green-600 font-medium">
+                              Seleccionar fotos
+                            </span>
+                          </label>
+                          {selectedFiles.length > 0 && (
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={clearAllFiles}
+                              className="h-12 px-4 border-red-200 text-red-600 hover:bg-red-50"
+                            >
+                              <X className="w-4 h-4 mr-2" />
+                              Limpiar
+                            </Button>
+                          )}
+                        </div>
+
+                        {/* Contador de archivos */}
+                        <div className="flex items-center justify-between text-sm text-gray-500">
+                          <span>{selectedFiles.length}/5 fotos seleccionadas</span>
+                          <span>Máximo 5MB por foto</span>
+                        </div>
+
+                        {/* Preview de fotos seleccionadas */}
+                        {selectedFiles.length > 0 && (
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            {selectedFiles.map((file, index) => (
+                              <div key={index} className="relative group">
+                                <div className="aspect-square bg-gray-100 rounded-xl overflow-hidden border border-gray-200">
+                                  <img
+                                    src={URL.createObjectURL(file)}
+                                    alt={`Preview ${index + 1}`}
+                                    className="w-full h-full object-cover"
+                                  />
+                                </div>
+                                <Button
+                                  type="button"
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() => removeFile(index)}
+                                  className="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full shadow-lg"
+                                >
+                                  <X className="w-3 h-3" />
+                                </Button>
+                                <div className="absolute bottom-2 left-2 right-2 bg-black/60 text-white text-xs p-1 rounded text-center truncate">
+                                  {file.name}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
 

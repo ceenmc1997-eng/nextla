@@ -398,6 +398,36 @@ export default function Dashboard() {
         </div>
       )}
 
+      {/* Banner de Primer Progreso */}
+      {metricas.registrosProgreso === 0 && (
+        <div className="px-4 pt-4 relative z-20">
+          <div className="bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-4 shadow-lg border border-blue-400/30">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="bg-white/20 rounded-full p-2">
+                  <BarChart3 className="w-5 h-5 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-white font-semibold text-sm">
+                    ¡Completa tu primer progreso!
+                  </h3>
+                  <p className="text-white/90 text-xs">
+                    Registra fotos frontales, laterales y de espalda para tu seguimiento 360°
+                  </p>
+                </div>
+              </div>
+              <Button 
+                size="sm" 
+                className="bg-white text-blue-600 hover:bg-white/90 font-semibold"
+                onClick={() => setLocation('/progress')}
+              >
+                Registrar
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <main className="pb-20 relative z-10">
         {/* Header Principal VIP */}
         <section className="px-4 pt-4 pb-6">

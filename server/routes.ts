@@ -88,6 +88,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const categoriesDir = path.join(process.cwd(), 'uploads', 'categories');
   const chatDir = path.join(process.cwd(), 'uploads', 'chat');
   const exercisesDir = path.join(process.cwd(), 'uploads', 'exercises');
+  const progressDir = path.join(process.cwd(), 'uploads', 'progress');
 
   if (!fs.existsSync(categoriesDir)) {
     fs.mkdirSync(categoriesDir, { recursive: true });
@@ -98,6 +99,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   if (!fs.existsSync(exercisesDir)) {
     fs.mkdirSync(exercisesDir, { recursive: true });
   }
+  if (!fs.existsSync(progressDir)) {
+    fs.mkdirSync(progressDir, { recursive: true });
+  }
+
+  // Servir archivos estáticos
+  app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
   const storageConfig = multer.diskStorage({
     destination: (req, file, cb) => {
@@ -718,14 +725,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/progreso", requireAuth, async (req, res) => {
+  app.post("/api/progreso", requireAuth, upload.array('fotos', 5), async (req, res) => {
     try {
       console.log("Datos recibidos para progreso:", req.body);
+      console.log("Archivos recibidos:", req.files);
       console.log("Usuario ID:", req.user.id);
+
+      // Procesar archivos subidos
+      const fotosUrls: string[] = [];
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files) {
+          const fileName = `progress_${req.user.id}_${Date.now()}_${file.originalname}`;
+          const filePath = path.join('uploads', 'progress', fileName);
+          
+          // Crear directorio si no existe
+          await fs.mkdir(path.dirname(filePath), { recursive: true });
+          
+          // Guardar archivo
+          await fs.writeFile(filePath, file.buffer);
+          fotosUrls.push(`/uploads/progress/${fileName}`);
+          
+          console.log(`Foto guardada: ${filePath}`);
+        }
+      }
 
       const progresoData = insertProgresoSchema.parse({
         ...req.body,
-        usuarioId: req.user.id
+        usuarioId: req.user.id,
+        fotos: fotosUrls
       });
 
       console.log("Datos validados:", progresoData);
@@ -737,7 +764,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         usuarioId: req.user!.id,
         tipo: "progreso",
         titulo: "Progreso registrado",
-        mensaje: `Has registrado un nuevo progreso con peso ${progresoData.peso}kg. ¡Excelente trabajo!`,
+        mensaje: `Has registrado un nuevo progreso con peso ${progresoData.peso}kg${fotosUrls.length > 0 ? ` y ${fotosUrls.length} foto${fotosUrls.length > 1 ? 's' : ''}` : ''}. ¡Excelente trabajo!`,
         leida: false
       });
 
@@ -753,13 +780,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/progreso/:id", requireAuth, async (req, res) => {
+  app.put("/api/progreso/:id", requireAuth, upload.array('fotos', 5), async (req, res) => {
     try {
       const progresoId = parseInt(req.params.id);
+
+      // Procesar archivos subidos
+      const fotosUrls: string[] = [];
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files) {
+          const fileName = `progress_${req.user.id}_${Date.now()}_${file.originalname}`;
+          const filePath = path.join('uploads', 'progress', fileName);
+          
+          // Crear directorio si no existe
+          await fs.mkdir(path.dirname(filePath), { recursive: true });
+          
+          // Guardar archivo
+          await fs.writeFile(filePath, file.buffer);
+          fotosUrls.push(`/uploads/progress/${fileName}`);
+          
+          console.log(`Foto actualizada guardada: ${filePath}`);
+        }
+      }
+
+      // Si hay fotos nuevas, las incluimos; si no, mantenemos las existentes
+      const updateData = fotosUrls.length > 0 
+        ? { ...req.body, fotos: fotosUrls }
+        : req.body;
+
       const progresoData = insertProgresoSchema.parse({
-        ...req.body,
+        ...updateData,
         usuarioId: req.user.id
       });
+
       const progreso = await storage.updateProgreso(progresoId, req.user.id, progresoData);
       res.json(progreso);
     } catch (error) {

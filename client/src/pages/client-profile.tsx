@@ -1156,6 +1156,42 @@ export default function ClientProfilePage() {
                         </div>
                       )}
 
+                      {/* Fotos de progreso */}
+                      {ultimoProgreso.fotos && ultimoProgreso.fotos.length > 0 && (
+                        <div className="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg p-4 border border-blue-200 mb-4">
+                          <div className="text-xs font-medium text-blue-600 mb-3 flex items-center">
+                            <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                              <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+                            </svg>
+                            Fotos de progreso ({ultimoProgreso.fotos.length})
+                          </div>
+                          <div className="grid grid-cols-3 gap-2">
+                            {ultimoProgreso.fotos.slice(0, 6).map((foto: string, index: number) => (
+                              <div key={index} className="relative aspect-square rounded-lg overflow-hidden border border-blue-300 shadow-sm">
+                                <img 
+                                  src={foto} 
+                                  alt={`Foto progreso ${index + 1}`}
+                                  className="w-full h-full object-cover hover:scale-105 transition-transform duration-200 cursor-pointer"
+                                  onClick={() => window.open(foto, '_blank')}
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 hover:opacity-100 transition-opacity duration-200">
+                                  <div className="absolute bottom-1 left-1 right-1 text-center">
+                                    <span className="text-white text-xs bg-black/50 px-2 py-1 rounded">Ver</span>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          {ultimoProgreso.fotos.length > 6 && (
+                            <div className="mt-2 text-center">
+                              <span className="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">
+                                +{ultimoProgreso.fotos.length - 6} fotos más
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
                       {/* Botón de acción principal */}
                       <Button 
                         onClick={() => setLocation("/trainer/progress")}

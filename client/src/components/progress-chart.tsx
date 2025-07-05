@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User, BarChart3, ArrowLeft, ArrowRight, CheckCircle, X } from "lucide-react";
+import { Plus, TrendingUp, TrendingDown, Edit2, Trash2, Scale, Target, Calendar, Activity, Zap, Timer, User, BarChart3, ArrowLeft, ArrowRight, CheckCircle, X, Camera, Image, Eye, Upload, AlertTriangle } from "lucide-react";
 import { Line } from "react-chartjs-2";
 import {
   Chart as ChartJS,
@@ -55,6 +55,11 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     muslo: "",
     notas: ""
   });
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [imagePreviewModal, setImagePreviewModal] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<string>("");
+  const [fileInputKey, setFileInputKey] = useState(0);
 
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -390,6 +395,8 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     setCurrentStep(1);
     setIsEditMode(false);
     setEditingProgress(null);
+    setSelectedFiles([]);
+    setFileInputKey(prev => prev + 1);
   };
 
   const handleEditRecent = () => {
@@ -428,6 +435,10 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     const fechaStr = fechaDate.toISOString().split('T')[0];
     setSelectedDate(fechaStr);
 
+    // Limpiar archivos seleccionados en modo edición
+    setSelectedFiles([]);
+    setFileInputKey(prev => prev + 1);
+
     console.log('About to open dialog...');
     // Usar setTimeout para asegurar que el estado se actualice antes de abrir
     setTimeout(() => {
@@ -436,7 +447,7 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
     }, 10);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!formData.peso || formData.peso.trim() === "") {
@@ -468,16 +479,120 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
 
     const hasMeasurements = Object.values(medidas).some(val => val !== null);
 
+    // Subir fotos si hay archivos seleccionados
+    let fotosUrls: string[] = [];
+    if (selectedFiles.length > 0) {
+      try {
+        setUploading(true);
+        fotosUrls = await uploadFiles(selectedFiles);
+      } catch (error) {
+        console.error('Error al subir fotos:', error);
+        toast({
+          title: "Error al subir fotos",
+          description: "Hubo un problema al subir las fotos. Intenta nuevamente.",
+          variant: "destructive"
+        });
+        setUploading(false);
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
+
     const progressData = {
       peso: formData.peso.trim(),
       porcentajeGrasa: formData.porcentajeGrasa.trim() || null,
       masa_muscular: formData.masa_muscular.trim() || null,
       medidas: hasMeasurements ? medidas : null,
       notas: formData.notas.trim() || null,
-      fecha: selectedDate
+      fecha: selectedDate,
+      fotos: fotosUrls
     };
 
     addProgressMutation.mutate(progressData);
+  };
+
+  // Funciones para manejo de archivos de fotos
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const files = event.target.files;
+    if (!files) return;
+
+    const selectedFileArray = Array.from(files);
+    
+    // Validar máximo 5 archivos
+    if (selectedFileArray.length > 5) {
+      toast({
+        title: "Límite de archivos",
+        description: "Solo puedes subir máximo 5 fotos por progreso",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validar que todos sean imágenes
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+    const invalidFiles = selectedFileArray.filter(file => !allowedTypes.includes(file.type));
+    
+    if (invalidFiles.length > 0) {
+      toast({
+        title: "Tipo de archivo inválido",
+        description: "Solo se permiten archivos JPG, PNG y WebP",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validar tamaño máximo de 10MB por archivo
+    const maxSize = 10 * 1024 * 1024; // 10MB
+    const largeFiles = selectedFileArray.filter(file => file.size > maxSize);
+    
+    if (largeFiles.length > 0) {
+      toast({
+        title: "Archivo muy grande",
+        description: "Cada foto debe ser menor a 10MB",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSelectedFiles(selectedFileArray);
+  };
+
+  const removeFile = (index: number) => {
+    setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const clearFiles = () => {
+    setSelectedFiles([]);
+    setFileInputKey(prev => prev + 1);
+  };
+
+  const uploadFiles = async (files: File[]): Promise<string[]> => {
+    const uploadPromises = files.map(async (file) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('userId', userId.toString());
+
+      const response = await fetch('/api/upload/progress-photos', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include'
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error al subir ${file.name}`);
+      }
+
+      const result = await response.json();
+      return result.url;
+    });
+
+    return Promise.all(uploadPromises);
+  };
+
+  const openImageModal = (imageUrl: string) => {
+    setSelectedImage(imageUrl);
+    setImagePreviewModal(true);
   };
 
   const getProgressMetrics = () => {
@@ -984,6 +1099,109 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                 {/* Step 4: Notas */}
                 {currentStep === 4 && (
                   <div className="space-y-4">
+                    {/* Alerta instructiva */}
+                    <div className="bg-gradient-to-r from-orange-50 to-amber-50 border-2 border-orange-200 rounded-xl p-4">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-amber-500 rounded-xl flex items-center justify-center shrink-0">
+                          <AlertTriangle className="w-4 h-4 text-white" />
+                        </div>
+                        <div className="flex-1">
+                          <h4 className="font-bold text-orange-800 text-sm mb-1">📸 Fotos para tu entrenador</h4>
+                          <p className="text-orange-700 text-xs leading-relaxed">
+                            Para que tu entrenador pueda ver tu progreso físico, sube fotos de <strong>frente</strong>, <strong>espalda</strong> y de los <strong>lados</strong> de tu cuerpo (estilo 360°). Esto le ayudará a evaluar mejor tu evolución.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Sección de subida de fotos */}
+                    <div className="space-y-3">
+                      <Label className="text-sm font-bold text-gray-900 flex items-center gap-2">
+                        <Camera className="w-4 h-4 text-blue-500" />
+                        Fotos de progreso (opcional - hasta 5 fotos)
+                      </Label>
+                      
+                      {/* Input de archivos */}
+                      <div className="relative">
+                        <input
+                          key={fileInputKey}
+                          type="file"
+                          multiple
+                          accept="image/*"
+                          onChange={handleFileSelect}
+                          className="hidden"
+                          id="photo-upload"
+                        />
+                        <label
+                          htmlFor="photo-upload"
+                          className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-xl cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors"
+                        >
+                          <div className="flex flex-col items-center justify-center pt-5 pb-6">
+                            <Upload className="w-8 h-8 mb-2 text-gray-400" />
+                            <p className="mb-2 text-sm text-gray-500">
+                              <span className="font-semibold">Haz clic para subir</span> o arrastra las fotos
+                            </p>
+                            <p className="text-xs text-gray-400">JPG, PNG, WebP (máx. 10MB cada una)</p>
+                          </div>
+                        </label>
+                      </div>
+
+                      {/* Lista de archivos seleccionados */}
+                      {selectedFiles.length > 0 && (
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <span className="text-sm font-medium text-gray-700">
+                              {selectedFiles.length} foto{selectedFiles.length > 1 ? 's' : ''} seleccionada{selectedFiles.length > 1 ? 's' : ''}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={clearFiles}
+                              className="h-8 px-3 text-xs"
+                            >
+                              Limpiar todo
+                            </Button>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-2">
+                            {selectedFiles.map((file, index) => (
+                              <div key={index} className="relative group">
+                                <div className="bg-white border border-gray-200 rounded-lg p-2 flex items-center gap-2">
+                                  <Image className="w-4 h-4 text-blue-500 shrink-0" />
+                                  <span className="text-xs text-gray-600 truncate flex-1">
+                                    {file.name}
+                                  </span>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => removeFile(index)}
+                                    className="h-6 w-6 p-0 text-red-500 hover:text-red-700 hover:bg-red-50"
+                                  >
+                                    <X className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {uploading && (
+                        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
+                          <div className="flex items-center gap-2">
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
+                            <span className="text-sm text-blue-700">Subiendo fotos...</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {currentStep === 5 && (
+                  <div className="space-y-4">
                     <div className="space-y-3">
                       <Label className="text-sm font-bold text-gray-900">Notas y observaciones</Label>
                       <Textarea
@@ -1019,6 +1237,12 @@ export default function ProgressChart({ userId }: ProgressChartProps) {
                           <div className="flex justify-between">
                             <span>Masa muscular:</span>
                             <span className="font-semibold">{formData.masa_muscular} kg</span>
+                          </div>
+                        )}
+                        {selectedFiles.length > 0 && (
+                          <div className="flex justify-between">
+                            <span>Fotos:</span>
+                            <span className="font-semibold">{selectedFiles.length} imagen{selectedFiles.length > 1 ? 'es' : ''}</span>
                           </div>
                         )}
                       </div>
