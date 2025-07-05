@@ -11,6 +11,8 @@ import session from "express-session";
 import createMemoryStore from "memorystore";
 import { and, eq, desc, or } from "drizzle-orm";
 import { db } from "./db";
+import fs from "fs";
+import path from "path";
 
 const MemoryStore = createMemoryStore(session);
 
@@ -2330,16 +2332,66 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateEjercicio(id: number, ejercicioData: any): Promise<any> {
+    // First, get the current exercise to check for existing media files
+    const [currentEjercicio] = await db
+      .select()
+      .from(ejercicios)
+      .where(eq(ejercicios.id, id));
+    
+    if (!currentEjercicio) {
+      throw new Error(`Exercise with id ${id} not found`);
+    }
+    
+    // Check if new media files are being uploaded and delete old ones
+    if (ejercicioData.videoUrl && currentEjercicio.videoUrl && ejercicioData.videoUrl !== currentEjercicio.videoUrl) {
+      try {
+        const oldVideoPath = currentEjercicio.videoUrl.replace('/uploads/', '');
+        const fullOldVideoPath = path.join(process.cwd(), 'uploads', oldVideoPath);
+        if (fs.existsSync(fullOldVideoPath)) {
+          fs.unlinkSync(fullOldVideoPath);
+          console.log(`✅ Deleted old video file: ${fullOldVideoPath}`);
+        }
+      } catch (error) {
+        console.warn(`❌ Could not delete old video file:`, error);
+      }
+    }
+    
+    if (ejercicioData.imagenUrl && currentEjercicio.imagenUrl && ejercicioData.imagenUrl !== currentEjercicio.imagenUrl) {
+      try {
+        const oldImagePath = currentEjercicio.imagenUrl.replace('/uploads/', '');
+        const fullOldImagePath = path.join(process.cwd(), 'uploads', oldImagePath);
+        if (fs.existsSync(fullOldImagePath)) {
+          fs.unlinkSync(fullOldImagePath);
+          console.log(`✅ Deleted old image file: ${fullOldImagePath}`);
+        }
+      } catch (error) {
+        console.warn(`❌ Could not delete old image file:`, error);
+      }
+    }
+    
+    // Update the exercise with new data
     const [updatedEjercicio] = await db
       .update(ejercicios)
       .set(ejercicioData)
       .where(eq(ejercicios.id, id))
       .returning();
+    
     return updatedEjercicio;
   }
 
   async deleteEjercicio(id: number): Promise<any> {
     console.log(`Deleting exercise ${id} and all associated references`);
+    
+    // First, get the exercise to access its media files
+    const [ejercicioToDelete] = await db
+      .select()
+      .from(ejercicios)
+      .where(eq(ejercicios.id, id))
+      .limit(1);
+    
+    if (!ejercicioToDelete) {
+      throw new Error("Ejercicio no encontrado");
+    }
     
     // Delete in order to respect foreign key constraints
     
@@ -2349,7 +2401,38 @@ export class DatabaseStorage implements IStorage {
     // 2. Delete exercise assignments from routines
     await db.delete(rutinaEjercicios).where(eq(rutinaEjercicios.ejercicioId, id));
     
-    // 3. Finally mark the exercise as inactive
+    // 3. Delete associated media files from filesystem
+    if (ejercicioToDelete.videoUrl) {
+      try {
+        const videoPath = ejercicioToDelete.videoUrl.replace('/uploads/', '');
+        const fullVideoPath = path.join(process.cwd(), 'uploads', videoPath);
+        if (fs.existsSync(fullVideoPath)) {
+          fs.unlinkSync(fullVideoPath);
+          console.log(`✅ Deleted video file: ${fullVideoPath}`);
+        } else {
+          console.log(`⚠️ Video file not found: ${fullVideoPath}`);
+        }
+      } catch (error) {
+        console.warn(`❌ Could not delete video file for exercise ${id}:`, error);
+      }
+    }
+    
+    if (ejercicioToDelete.imagenUrl) {
+      try {
+        const imagePath = ejercicioToDelete.imagenUrl.replace('/uploads/', '');
+        const fullImagePath = path.join(process.cwd(), 'uploads', imagePath);
+        if (fs.existsSync(fullImagePath)) {
+          fs.unlinkSync(fullImagePath);
+          console.log(`✅ Deleted image file: ${fullImagePath}`);
+        } else {
+          console.log(`⚠️ Image file not found: ${fullImagePath}`);
+        }
+      } catch (error) {
+        console.warn(`❌ Could not delete image file for exercise ${id}:`, error);
+      }
+    }
+    
+    // 4. Finally mark the exercise as inactive
     const [deletedEjercicio] = await db
       .update(ejercicios)
       .set({ activo: false })
