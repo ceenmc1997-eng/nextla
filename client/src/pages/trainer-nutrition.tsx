@@ -5230,7 +5230,7 @@ export default function TrainerNutrition() {
                         // Validaciones por step antes de avanzar
                         if (currentStep === 1) {
                           const formValues = dietForm.getValues();
-                          const isValid = await dietForm.trigger(['nombre', 'duracionDias', 'objetivoCaloriasdiarias', 'descripcion']);
+                          const isValid = await dietForm.trigger(['nombre', 'duracionDias', 'descripcion']);
                           
                           if (!isValid) {
                             const errors = dietForm.formState.errors;
@@ -5242,10 +5242,7 @@ export default function TrainerNutrition() {
                               toast({ title: "⚠️ Duración requerida", description: "Por favor selecciona la duración del plan (15 o 30 días)", variant: "destructive" });
                               return;
                             }
-                            if (errors.objetivoCaloriasdiarias) {
-                              toast({ title: "⚠️ Objetivo calórico requerido", description: "Por favor define el objetivo calórico diario", variant: "destructive" });
-                              return;
-                            }
+
                             return;
                           }
                         }

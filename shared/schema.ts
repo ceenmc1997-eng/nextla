@@ -322,10 +322,10 @@ export const insertDietaSchema = createInsertSchema(dietas).omit({
       errorMap: () => ({ message: "Tipo de comida inválido" })
     }),
     nombre: z.string().min(1, "El nombre de la comida es requerido"),
-    calorias: z.number().min(0, "Las calorías no pueden ser negativas"),
-    proteinas: z.number().min(0, "Las proteínas no pueden ser negativas"),
-    carbohidratos: z.number().min(0, "Los carbohidratos no pueden ser negativas"),
-    grasas: z.number().min(0, "Las grasas no pueden ser negativas"),
+    calorias: z.number().min(0, "Las calorías no pueden ser negativas").optional().default(0),
+    proteinas: z.number().min(0, "Las proteínas no pueden ser negativas").optional().default(0),
+    carbohidratos: z.number().min(0, "Los carbohidratos no pueden ser negativas").optional().default(0),
+    grasas: z.number().min(0, "Las grasas no pueden ser negativas").optional().default(0),
     ingredientes: z.array(z.string()).default([]),
     instrucciones: z.string().optional().default(""),
     dia: z.number().min(1, "Día inválido").max(30, "Día inválido")
