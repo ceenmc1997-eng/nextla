@@ -74,8 +74,8 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
   // Inicializar Stripe con las claves proporcionadas
   let stripe: Stripe | null = null;
   
-  // Usar las claves de Stripe directamente para pruebas
-  const stripeSecretKey = process.env.STRIPE_SECRET_KEY || 'sk_test_51RgwoCG4BmjaL48xIf5ZDPSRKqRRGExKzf5WZqt1nfhTCqdDAllaupWEIHpui7LpHujbGcU13G0mqRcx5lgZwh5900p2By6fjC';
+  // Usar las claves de Stripe directamente (ahora en modo live)
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY || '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';
   
   if (stripeSecretKey && stripeSecretKey.startsWith('sk_')) {
     stripe = new Stripe(stripeSecretKey, {

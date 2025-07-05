@@ -5,8 +5,8 @@ import Stripe from 'stripe';
 let stripe: Stripe | null = null;
 
 function initializeStripe() {
-  // Fallback para claves de Stripe si no están en el entorno
-  const stripeSecretKey = process.env.STRIPE_SECRET_KEY || 'sk_test_51RgwoCG4BmjaL48xIf5ZDPSRKqRRGExKzf5WZqt1nfhTCqdDAllaupWEIHpui7LpHujbGcU13G0mqRcx5lgZwh5900p2By6fjC';
+  // Fallback para claves de Stripe si no están en el entorno (ahora en modo live)
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY || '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';
   
   console.log('DEBUG - STRIPE_SECRET_KEY length:', stripeSecretKey?.length || 0);
   console.log('DEBUG - Using fallback key:', !process.env.STRIPE_SECRET_KEY);
