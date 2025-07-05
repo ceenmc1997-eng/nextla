@@ -2339,11 +2339,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteEjercicio(id: number): Promise<any> {
+    console.log(`Deleting exercise ${id} and all associated references`);
+    
+    // Delete in order to respect foreign key constraints
+    
+    // 1. Delete completed workouts that reference this exercise
+    await db.delete(entrenamientoCompletado).where(eq(entrenamientoCompletado.ejercicioId, id));
+    
+    // 2. Delete exercise assignments from routines
+    await db.delete(rutinaEjercicios).where(eq(rutinaEjercicios.ejercicioId, id));
+    
+    // 3. Finally mark the exercise as inactive
     const [deletedEjercicio] = await db
       .update(ejercicios)
       .set({ activo: false })
       .where(eq(ejercicios.id, id))
       .returning();
+    
+    console.log(`Exercise ${id} and all associated references deleted successfully`);
     return deletedEjercicio;
   }
 
