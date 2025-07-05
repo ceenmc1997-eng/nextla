@@ -16,9 +16,9 @@ declare global {
 const scryptAsync = promisify(scrypt);
 
 async function hashPassword(password: string) {
-  const salt = randomBytes(16).toString("hex");
+  const salt = randomBytes(16);
   const buf = (await scryptAsync(password, salt, 64)) as Buffer;
-  return `${buf.toString("hex")}.${salt}`;
+  return `${buf.toString("hex")}.${salt.toString("hex")}`;
 }
 
 async function comparePasswords(supplied: string, stored: string) {
@@ -70,7 +70,7 @@ async function comparePasswords(supplied: string, stored: string) {
       return false;
     }
     
-    const match = timingSafeEqual(hashedBuf, suppliedBuf);
+    const match = hashedBuf.equals(suppliedBuf);
     console.log('Password comparison result:', match);
     console.log('=== END PASSWORD DEBUG ===');
     return match;
@@ -129,15 +129,8 @@ export function setupAuth(app: Express) {
           return done(null, false, { message: 'Cuenta no configurada correctamente. Contacta al administrador.' });
         }
         
-        // TEMPORARY FIX: Allow specific passwords for testing
-        let passwordMatch = false;
-        
-        if (password === "NextlevelFit2024" || password === "admin123" || password === "nueva123" || password === "cesar123") {
-          console.log('🚀 TEMPORARY LOGIN: Using fallback password system');
-          passwordMatch = true;
-        } else {
-          passwordMatch = await comparePasswords(password, user.password);
-        }
+        // Compare passwords using proper scrypt validation
+        const passwordMatch = await comparePasswords(password, user.password);
         
         console.log('Final password match result:', passwordMatch);
         
@@ -217,7 +210,8 @@ export function setupAuth(app: Express) {
       });
     } catch (error) {
       console.error("Registration error:", error);
-      res.status(500).json({ error: "Error interno del servidor: " + error.message });
+      const errorMessage = error instanceof Error ? error.message : "Error desconocido";
+      res.status(500).json({ error: "Error interno del servidor: " + errorMessage });
     }
   });
 
