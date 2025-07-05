@@ -3203,27 +3203,27 @@ export default function TrainerRoutines() {
 
                       <div className="space-y-4">
                         {/* Mostrar multimedia existente al editar */}
-                        {editingExercise && (editingExercise.imagen_url || editingExercise.video_url) && !ejercicioForm.watch('mediaFile') && (
+                        {editingExercise && (editingExercise.imagenUrl || editingExercise.videoUrl) && !ejercicioForm.watch('mediaFile') && (
                           <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-200">
                             <div className="flex items-center gap-3 mb-3">
                               <div className="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
-                                {editingExercise.video_url ? <Video className="w-4 h-4 text-white" /> : <ImageIcon className="w-4 h-4 text-white" />}
+                                {editingExercise.videoUrl ? <Video className="w-4 h-4 text-white" /> : <ImageIcon className="w-4 h-4 text-white" />}
                               </div>
                               <h5 className="font-semibold text-blue-900">
-                                {editingExercise.video_url ? 'Video actual' : 'Imagen actual'}
+                                {editingExercise.videoUrl ? 'Video actual' : 'Imagen actual'}
                               </h5>
                             </div>
                             
                             <div className="relative bg-white rounded-lg overflow-hidden">
-                              {editingExercise.video_url ? (
+                              {editingExercise.videoUrl ? (
                                 <video 
-                                  src={editingExercise.video_url} 
+                                  src={editingExercise.videoUrl} 
                                   controls 
                                   className="w-full h-48 object-cover"
                                 />
                               ) : (
                                 <img 
-                                  src={editingExercise.imagen_url} 
+                                  src={editingExercise.imagenUrl} 
                                   alt="Imagen actual" 
                                   className="w-full h-48 object-cover"
                                 />
@@ -3620,8 +3620,8 @@ export default function TrainerRoutines() {
                                     onClick={() => {
                                       ejercicioForm.setValue('mediaFile', null);
                                       ejercicioForm.setValue('mediaType', null);
-                                      ejercicioForm.setValue('videoUrl', editingExercise?.videoUrl || '');
-                                      ejercicioForm.setValue('imagenUrl', editingExercise?.imagenUrl || '');
+                                      ejercicioForm.setValue('videoUrl', editingExercise?.video_url || '');
+                                      ejercicioForm.setValue('imagenUrl', editingExercise?.imagen_url || '');
                                       const input1 = document.getElementById('media-upload') as HTMLInputElement;
                                       const input2 = document.getElementById('media-upload-change') as HTMLInputElement;
                                       if (input1) input1.value = "";
