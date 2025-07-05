@@ -1375,6 +1375,129 @@
   }
 }
 
+/* ========================================
+   OPTIMIZACIONES ESPECÍFICAS PARA iOS Y MÓVILES 
+   ======================================== */
+
+/* Prevenir interferencia con menú nativo de iOS */
+* {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+/* Permitir selección de texto solo donde es necesario */
+input, textarea, [contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Optimización táctil para botones críticos */
+button, 
+.touch-optimized,
+[role="button"] {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  min-height: 44px !important;
+  min-width: 44px !important;
+  cursor: pointer !important;
+}
+
+/* Mejoras específicas para modales en iOS */
+[data-radix-dialog-content] {
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+}
+
+/* Optimización de eventos touch para navegación de modales */
+.modal-navigation-button {
+  touch-action: manipulation !important;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+/* Feedback visual mejorado para touch */
+.modal-navigation-button:active {
+  transform: scale(0.95) !important;
+  transition: transform 0.1s ease !important;
+}
+
+/* Prevenir zoom en inputs para iOS */
+@media screen and (max-width: 767px) {
+  input[type="text"],
+  input[type="number"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="url"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px !important;
+    transform: translateZ(0) !important;
+    -webkit-appearance: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+/* Optimización de scroll para contenido largo en modales */
+.mobile-scroll-container {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  scroll-behavior: smooth !important;
+  will-change: scroll-position !important;
+}
+
+/* Prevenir interferencia de gestos de navegación */
+.diet-modal-content,
+.routine-modal-content {
+  overscroll-behavior: contain !important;
+  touch-action: pan-y !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+
+/* Optimización específica para navegación step-by-step */
+.step-navigation-container {
+  isolation: isolate !important;
+  position: relative !important;
+  z-index: 100 !important;
+}
+
+.step-navigation-button {
+  transform: translateZ(0) !important;
+  backface-visibility: hidden !important;
+  -webkit-font-smoothing: antialiased !important;
+  will-change: transform !important;
+}
+
+/* Mejorar rendimiento en dispositivos iOS */
+.performance-optimized {
+  -webkit-transform: translate3d(0, 0, 0) !important;
+  transform: translate3d(0, 0, 0) !important;
+  -webkit-backface-visibility: hidden !important;
+  backface-visibility: hidden !important;
+  will-change: transform !important;
+}
+
+/* Safe areas para dispositivos con notch */
+.safe-area-inset-top {
+  padding-top: max(env(safe-area-inset-top), 1rem) !important;
+}
+
+.safe-area-inset-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 1rem) !important;
+}
+
 /* Estilos para botones de progreso */
 .progress-button {
   @apply bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-lg transition-all duration-200 transform hover:scale-105;

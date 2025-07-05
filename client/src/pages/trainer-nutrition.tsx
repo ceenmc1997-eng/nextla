@@ -5029,26 +5029,51 @@ export default function TrainerNutrition() {
 
                 {/* Botones de navegación en el header - SIEMPRE VISIBLES */}
                 <div className="flex gap-3 mt-4">
-                  {/* Botón Anterior */}
+                  {/* Botón Anterior - OPTIMIZADO PARA MÓVIL */}
                   {currentStep > 1 && (
                     <button
                       type="button"
-                      onClick={() => setCurrentStep(prev => prev - 1)}
-                      className="flex-1 py-2.5 px-4 bg-white/10 backdrop-blur border border-white/20 text-white rounded-lg font-medium hover:bg-white/20 transition-all duration-200 flex items-center justify-center gap-2 min-h-[44px]"
+                      onTouchStart={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onTouchEnd={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setCurrentStep(prev => prev - 1);
+                      }}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        // Fallback para desktop
+                        setCurrentStep(prev => prev - 1);
+                      }}
+                      className="flex-1 py-2.5 px-4 bg-white/10 backdrop-blur border border-white/20 text-white rounded-lg font-medium hover:bg-white/20 transition-all duration-200 flex items-center justify-center gap-2 min-h-[44px] active:scale-95"
+                      style={{ 
+                        WebkitTapHighlightColor: 'transparent',
+                        WebkitUserSelect: 'none',
+                        userSelect: 'none',
+                        touchAction: 'manipulation'
+                      }}
                     >
                       <ArrowLeft className="h-4 w-4" />
                       Anterior
                     </button>
                   )}
 
-                  {/* Botón Siguiente/Crear - SIEMPRE VISIBLE */}
+                  {/* Botón Siguiente/Crear - OPTIMIZADO PARA MÓVIL */}
                   <button
                     type="button"
-                    onClick={async (e) => {
+                    onTouchStart={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      console.log("Touch start - botón siguiente/crear");
+                    }}
+                    onTouchEnd={async (e) => {
                       e.preventDefault();
                       e.stopPropagation();
                       
-                      console.log("Botón siguiente presionado - currentStep:", currentStep, "isEditMode:", isEditMode);
+                      console.log("Touch end - currentStep:", currentStep, "isEditMode:", isEditMode);
                       
                       if (currentStep < totalSteps) {
                         // Validaciones por step antes de avanzar
@@ -5059,8 +5084,8 @@ export default function TrainerNutrition() {
                           const formValues = dietForm.getValues();
                           console.log("Form values:", formValues);
                           
-                          // Validar campos requeridos del paso 1
-                          const isValid = await dietForm.trigger(['nombre', 'duracionDias', 'objetivoCaloriasdiarias', 'descripcion']);
+                          // Validar campos requeridos del paso 1 (calorías ahora opcional)
+                          const isValid = await dietForm.trigger(['nombre', 'duracionDias', 'descripcion']);
                           
                           if (!isValid) {
                             const errors = dietForm.formState.errors;
@@ -5085,14 +5110,7 @@ export default function TrainerNutrition() {
                               return;
                             }
                             
-                            if (errors.objetivoCaloriasdiarias) {
-                              toast({
-                                title: "⚠️ Objetivo calórico requerido",
-                                description: "Por favor define el objetivo calórico diario",
-                                variant: "destructive"
-                              });
-                              return;
-                            }
+
                             
                             if (errors.descripcion) {
                               toast({
@@ -5201,12 +5219,80 @@ export default function TrainerNutrition() {
                         }
                       }
                     }}
+                    onClick={async (e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      
+                      console.log("Click fallback - currentStep:", currentStep, "isEditMode:", isEditMode);
+                      
+                      // DUPLICAR LA MISMA LÓGICA DEL TOUCH PARA DESKTOP
+                      if (currentStep < totalSteps) {
+                        // Validaciones por step antes de avanzar
+                        if (currentStep === 1) {
+                          const formValues = dietForm.getValues();
+                          const isValid = await dietForm.trigger(['nombre', 'duracionDias', 'objetivoCaloriasdiarias', 'descripcion']);
+                          
+                          if (!isValid) {
+                            const errors = dietForm.formState.errors;
+                            if (errors.nombre) {
+                              toast({ title: "⚠️ Nombre requerido", description: "Por favor ingresa un nombre para la dieta", variant: "destructive" });
+                              return;
+                            }
+                            if (errors.duracionDias) {
+                              toast({ title: "⚠️ Duración requerida", description: "Por favor selecciona la duración del plan (15 o 30 días)", variant: "destructive" });
+                              return;
+                            }
+                            if (errors.objetivoCaloriasdiarias) {
+                              toast({ title: "⚠️ Objetivo calórico requerido", description: "Por favor define el objetivo calórico diario", variant: "destructive" });
+                              return;
+                            }
+                            return;
+                          }
+                        }
+                        
+                        if (currentStep === 2) {
+                          if (planSemanal.size === 0) {
+                            toast({ title: "⚠️ Plan semanal vacío", description: "Por favor agrega al menos una comida al plan semanal", variant: "destructive" });
+                            return;
+                          }
+                        }
+                        
+                        setCurrentStep(prev => prev + 1);
+                        toast({ title: `✅ Paso ${currentStep} completado`, description: `Avanzando al paso ${currentStep + 1}` });
+                      } else {
+                        // Procesar dieta final
+                        const formData = dietForm.getValues();
+                        try {
+                          const dietaCompleta = {
+                            ...formData,
+                            creadoPor: user.id,
+                            duracionDias: formData.duracionDias || 15,
+                            comidas: Array.from(planSemanal.values()).map(comida => ({ ...comida, instrucciones: comida.instrucciones || "" }))
+                          };
+                          
+                          if (isEditMode && editingDiet) {
+                            updateDietMutation.mutate({ ...dietaCompleta, id: editingDiet.id });
+                          } else {
+                            createDietMutation.mutate(dietaCompleta);
+                          }
+                        } catch (error) {
+                          console.error("Error al procesar dieta:", error);
+                          toast({ title: "❌ Error", description: "Hubo un problema al procesar la dieta", variant: "destructive" });
+                        }
+                      }
+                    }}
                     disabled={(createDietMutation.isPending || updateDietMutation.isPending) && currentStep === totalSteps}
-                    className={`${currentStep > 1 ? 'flex-1' : 'flex-[2]'} py-2.5 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[44px] ${
+                    className={`${currentStep > 1 ? 'flex-1' : 'flex-[2]'} py-2.5 px-4 rounded-lg font-medium transition-all flex items-center justify-center gap-2 min-h-[44px] active:scale-95 ${
                       currentStep < totalSteps
                         ? "bg-white/90 text-purple-600 hover:bg-white"
                         : "bg-white/90 text-green-700 hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
                     }`}
+                    style={{ 
+                      WebkitTapHighlightColor: 'transparent',
+                      WebkitUserSelect: 'none',
+                      userSelect: 'none',
+                      touchAction: 'manipulation'
+                    }}
                   >
                     {currentStep < totalSteps ? (
                       <>

@@ -391,7 +391,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "El nombre de la dieta es requerido" });
       }
 
-      if (!req.body.objetivoCaloriasdiarias || req.body.objetivoCaloriasdiarias <= 0) {
+      // Las calorías ahora son opcionales
+      if (req.body.objetivoCaloriasdiarias && req.body.objetivoCaloriasdiarias <= 0) {
         return res.status(400).json({ message: "El objetivo calórico debe ser mayor a 0" });
       }
 
@@ -420,7 +421,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const dietaData = {
         nombre: req.body.nombre.trim(),
         descripcion: req.body.descripcion?.trim() || "",
-        objetivoCaloriasdiarias: parseInt(req.body.objetivoCaloriasdiarias),
+        objetivoCaloriasdiarias: req.body.objetivoCaloriasdiarias ? parseInt(req.body.objetivoCaloriasdiarias) : undefined,
         duracionDias: parseInt(req.body.duracionDias) || 15, // Default a 15 si no viene
         notasAdicionales: req.body.notasAdicionales ? req.body.notasAdicionales.trim() : null,
         comidas: comidas,

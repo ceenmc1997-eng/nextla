@@ -494,7 +494,8 @@ export class MemStorage implements IStorage {
       throw new Error("El nombre de la dieta es requerido");
     }
 
-    if (!insertDieta.objetivoCaloriasdiarias || insertDieta.objetivoCaloriasdiarias <= 0) {
+    // Las calorías ahora son opcionales
+    if (insertDieta.objetivoCaloriasdiarias && insertDieta.objetivoCaloriasdiarias <= 0) {
       throw new Error("El objetivo calórico debe ser mayor a 0");
     }
 
