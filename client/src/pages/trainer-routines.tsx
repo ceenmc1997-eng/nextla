@@ -1341,70 +1341,90 @@ export default function TrainerRoutines() {
       
       let finalData = { ...data };
 
-      // Upload media file if exists
-      if (data.mediaFile) {
-        console.log("Uploading media file:", data.mediaFile.name, data.mediaFile.size);
-        
-        const formData = new FormData();
-        formData.append('media', data.mediaFile);
+      try {
+        // Upload media file if exists
+        if (data.mediaFile) {
+          console.log("Uploading media file:", data.mediaFile.name, data.mediaFile.size);
+          
+          const formData = new FormData();
+          formData.append('media', data.mediaFile);
 
-        const uploadResponse = await fetch('/api/ejercicios/upload', {
-          method: 'POST',
-          body: formData,
-          credentials: 'include'
+          const uploadResponse = await fetch('/api/ejercicios/upload', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include',
+            // Add timeout and signal for better error handling
+            signal: AbortSignal.timeout(120000) // 2 minute timeout for large files
+          });
+
+          console.log("Upload response status:", uploadResponse.status);
+
+          if (!uploadResponse.ok) {
+            let errorMessage = 'Error uploading file';
+            try {
+              const errorData = await uploadResponse.json();
+              console.error("Upload error:", errorData);
+              errorMessage = errorData.message || errorMessage;
+            } catch (parseError) {
+              console.error("Could not parse error response:", parseError);
+              errorMessage = `Upload failed with status ${uploadResponse.status}`;
+            }
+            throw new Error(errorMessage);
+          }
+          
+          const uploadResult = await uploadResponse.json();
+          console.log("Upload result:", uploadResult);
+
+          if (!uploadResult.success) {
+            throw new Error(uploadResult.message || 'Upload failed');
+          }
+
+          // Set the appropriate URL based on file type
+          if (data.mediaType === 'video' || uploadResult.type === 'video') {
+            finalData.videoUrl = uploadResult.url;
+            finalData.imagenUrl = ""; // Clear image URL
+          } else {
+            finalData.imagenUrl = uploadResult.url;
+            finalData.videoUrl = ""; // Clear video URL
+          }
+          
+          console.log("Media URLs set:", {
+            videoUrl: finalData.videoUrl,
+            imagenUrl: finalData.imagenUrl
+          });
+        }
+
+        // Remove media-related fields from final data
+        const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
+        
+        console.log("Final exercise data to send:", exerciseData);
+
+        const response = await fetch("/api/ejercicios", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(exerciseData),
+          credentials: "include"
         });
-
-        console.log("Upload response status:", uploadResponse.status);
-
-        if (!uploadResponse.ok) {
-          const errorData = await uploadResponse.json();
-          console.error("Upload error:", errorData);
-          throw new Error(errorData.message || 'Error uploading file');
+        
+        if (!response.ok) {
+          let errorMessage = "Error al crear ejercicio";
+          try {
+            const errorData = await response.text();
+            console.error("Exercise creation error:", errorData);
+            errorMessage = errorData || errorMessage;
+          } catch (parseError) {
+            console.error("Could not parse creation error:", parseError);
+          }
+          throw new Error(errorMessage);
         }
         
-        const uploadResult = await uploadResponse.json();
-        console.log("Upload result:", uploadResult);
-
-        if (!uploadResult.success) {
-          throw new Error(uploadResult.message || 'Upload failed');
-        }
-
-        // Set the appropriate URL based on file type
-        if (data.mediaType === 'video' || uploadResult.type === 'video') {
-          finalData.videoUrl = uploadResult.url;
-          finalData.imagenUrl = ""; // Clear image URL
-        } else {
-          finalData.imagenUrl = uploadResult.url;
-          finalData.videoUrl = ""; // Clear video URL
-        }
-        
-        console.log("Media URLs set:", {
-          videoUrl: finalData.videoUrl,
-          imagenUrl: finalData.imagenUrl
-        });
+        const result = await response.json();
+        console.log("Exercise created successfully:", result);
+        return result;
+      } catch (error) {
+        console.error("Error in createEjercicioMutation:", error);
+        throw error;
       }
-
-      // Remove media-related fields from final data
-      const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
-      
-      console.log("Final exercise data to send:", exerciseData);
-
-      const response = await fetch("/api/ejercicios", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(exerciseData),
-        credentials: "include"
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.text();
-        console.error("Exercise creation error:", errorData);
-        throw new Error("Error al crear ejercicio");
-      }
-      
-      const result = await response.json();
-      console.log("Exercise created successfully:", result);
-      return result;
     },
     onSuccess: () => {
       console.log("Ejercicio creado exitosamente, reseteando estados...");
@@ -1460,70 +1480,90 @@ export default function TrainerRoutines() {
       
       let finalData = { ...data };
 
-      // Upload media file if exists (new file)
-      if (data.mediaFile) {
-        console.log("Uploading new media file:", data.mediaFile.name, data.mediaFile.size);
-        
-        const formData = new FormData();
-        formData.append('media', data.mediaFile);
+      try {
+        // Upload media file if exists (new file)
+        if (data.mediaFile) {
+          console.log("Uploading new media file:", data.mediaFile.name, data.mediaFile.size);
+          
+          const formData = new FormData();
+          formData.append('media', data.mediaFile);
 
-        const uploadResponse = await fetch('/api/ejercicios/upload', {
-          method: 'POST',
-          body: formData,
-          credentials: 'include'
+          const uploadResponse = await fetch('/api/ejercicios/upload', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include',
+            // Add timeout and signal for better error handling
+            signal: AbortSignal.timeout(120000) // 2 minute timeout for large files
+          });
+
+          console.log("Upload response status:", uploadResponse.status);
+
+          if (!uploadResponse.ok) {
+            let errorMessage = 'Error uploading file';
+            try {
+              const errorData = await uploadResponse.json();
+              console.error("Upload error:", errorData);
+              errorMessage = errorData.message || errorMessage;
+            } catch (parseError) {
+              console.error("Could not parse error response:", parseError);
+              errorMessage = `Upload failed with status ${uploadResponse.status}`;
+            }
+            throw new Error(errorMessage);
+          }
+          
+          const uploadResult = await uploadResponse.json();
+          console.log("Upload result:", uploadResult);
+
+          if (!uploadResult.success) {
+            throw new Error(uploadResult.message || 'Upload failed');
+          }
+
+          // Set the appropriate URL based on file type, replacing existing media
+          if (data.mediaType === 'video' || uploadResult.type === 'video') {
+            finalData.videoUrl = uploadResult.url;
+            finalData.imagenUrl = ""; // Clear image URL when setting video
+          } else {
+            finalData.imagenUrl = uploadResult.url;
+            finalData.videoUrl = ""; // Clear video URL when setting image
+          }
+          
+          console.log("New media URLs set:", {
+            videoUrl: finalData.videoUrl,
+            imagenUrl: finalData.imagenUrl
+          });
+        }
+
+        // Remove media-related fields from final data
+        const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
+        
+        console.log("Final exercise data to update:", exerciseData);
+
+        const response = await fetch(`/api/ejercicios/${data.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(exerciseData),
+          credentials: "include"
         });
-
-        console.log("Upload response status:", uploadResponse.status);
-
-        if (!uploadResponse.ok) {
-          const errorData = await uploadResponse.json();
-          console.error("Upload error:", errorData);
-          throw new Error(errorData.message || 'Error uploading file');
+        
+        if (!response.ok) {
+          let errorMessage = "Error al actualizar ejercicio";
+          try {
+            const errorData = await response.text();
+            console.error("Exercise update error:", errorData);
+            errorMessage = errorData || errorMessage;
+          } catch (parseError) {
+            console.error("Could not parse update error:", parseError);
+          }
+          throw new Error(errorMessage);
         }
         
-        const uploadResult = await uploadResponse.json();
-        console.log("Upload result:", uploadResult);
-
-        if (!uploadResult.success) {
-          throw new Error(uploadResult.message || 'Upload failed');
-        }
-
-        // Set the appropriate URL based on file type, replacing existing media
-        if (data.mediaType === 'video' || uploadResult.type === 'video') {
-          finalData.videoUrl = uploadResult.url;
-          finalData.imagenUrl = ""; // Clear image URL when setting video
-        } else {
-          finalData.imagenUrl = uploadResult.url;
-          finalData.videoUrl = ""; // Clear video URL when setting image
-        }
-        
-        console.log("New media URLs set:", {
-          videoUrl: finalData.videoUrl,
-          imagenUrl: finalData.imagenUrl
-        });
+        const result = await response.json();
+        console.log("Exercise updated successfully:", result);
+        return result;
+      } catch (error) {
+        console.error("Error in updateEjercicioMutation:", error);
+        throw error;
       }
-
-      // Remove media-related fields from final data
-      const { mediaFile, mediaType, videoDuration, ...exerciseData } = finalData;
-      
-      console.log("Final exercise data to update:", exerciseData);
-
-      const response = await fetch(`/api/ejercicios/${data.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(exerciseData),
-        credentials: "include"
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.text();
-        console.error("Exercise update error:", errorData);
-        throw new Error("Error al actualizar ejercicio");
-      }
-      
-      const result = await response.json();
-      console.log("Exercise updated successfully:", result);
-      return result;
     },
     onSuccess: () => {
       console.log("Ejercicio actualizado exitosamente, reseteando estados...");
