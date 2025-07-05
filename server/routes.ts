@@ -64,6 +64,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(200).json({ status: "OK", timestamp: new Date().toISOString() });
   });
 
+  // Configurar Express para manejar archivos grandes
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ 
+    limit: '50mb', 
+    extended: true,
+    parameterLimit: 50000 
+  }));
+
   // Configurar autenticación
   setupAuth(app);
 
@@ -186,7 +194,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   const exerciseUpload = multer({
     storage: exerciseStorageConfig,
-    limits: { fileSize: 50 * 1024 * 1024 }, // 50MB para videos de ejercicios
+    limits: { 
+      fileSize: 50 * 1024 * 1024, // 50MB para videos de ejercicios
+      fieldSize: 50 * 1024 * 1024,
+      parts: 1000,
+      fields: 1000
+    },
     fileFilter: (req, file, cb) => {
       const allowedImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
       const allowedVideoTypes = ['video/mp4', 'video/mov', 'video/quicktime', 'video/avi', 'video/webm'];
