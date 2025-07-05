@@ -25,6 +25,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, data: Partial<User>): Promise<User>;
+  updateUserPassword(id: number, password: string): Promise<User>;
   getUsuarios(): Promise<User[]>;
   deleteUser(userId: number): Promise<void>;
   updateUserCustomPricing(userId: number, pricing: { precioMensualPersonalizado?: number | null; precioTrimestralPersonalizado?: number | null; precioSemestralPersonalizado?: number | null; }): Promise<User>;
@@ -1920,6 +1921,11 @@ export class DatabaseStorage implements IStorage {
 
   async updateUser(id: number, data: Partial<User>): Promise<User> {
     const [user] = await db.update(users).set(data).where(eq(users.id, id)).returning();
+    return user;
+  }
+
+  async updateUserPassword(id: number, password: string): Promise<User> {
+    const [user] = await db.update(users).set({ password }).where(eq(users.id, id)).returning();
     return user;
   }
 
