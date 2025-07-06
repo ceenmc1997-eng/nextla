@@ -67,6 +67,18 @@ interface ProgresoData {
   peso: number;
   fecha: string;
   notas?: string;
+  fotos?: string[];
+  porcentajeGrasa?: number;
+  masaMuscular?: number;
+  pecho?: number;
+  cintura?: number;
+  cadera?: number;
+  brazoDerecho?: number;
+  brazoIzquierdo?: number;
+  piernaDerecha?: number;
+  piernaIzquierda?: number;
+  cuello?: number;
+  muslo?: number;
 }
 
 interface SesionData {
@@ -85,6 +97,14 @@ export default function TrainerProgress() {
   const [galleryPhotos, setGalleryPhotos] = useState<string[]>([]);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const queryClient = useQueryClient();
+
+  // Helper para normalizar URLs de fotos
+  const normalizePhotoUrl = (url: string): string => {
+    if (!url) return '';
+    // Remover comillas si existen y asegurar que empiece con /
+    const cleanUrl = url.replace(/^["']|["']$/g, '');
+    return cleanUrl.startsWith('/') ? cleanUrl : `/${cleanUrl}`;
+  };
 
   // Manejo de teclas para navegación y cierre
   useEffect(() => {
@@ -1069,29 +1089,34 @@ export default function TrainerProgress() {
                                     </span>
                                   </div>
                                   <div className="flex gap-1 flex-wrap">
-                                    {registro.fotos.slice(0, 4).map((foto: string, fotoIndex: number) => (
-                                      <div
-                                        key={fotoIndex}
-                                        className="relative w-8 h-8 rounded bg-purple-100 border border-purple-200 overflow-hidden cursor-pointer hover:scale-105 transition-transform"
-                                        onClick={() => openPhotoGallery(registro.fotos, fotoIndex)}
-                                      >
-                                        <img
-                                          src={foto}
-                                          alt={`Progreso ${fotoIndex + 1}`}
-                                          className="w-full h-full object-cover"
-                                          onError={(e) => {
-                                            e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yMCAyNkM5LjUgMjYgMSAyMC41IDEgMTRTOS41IDIgMjAgMlMzOSA3LjUgMzkgMTRTMzAuNSAyNiAyMCAyNloiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+';
-                                          }}
-                                        />
-                                        {registro.fotos.length > 4 && fotoIndex === 3 && (
-                                          <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-                                            <span className="text-white text-xs font-medium">
-                                              +{registro.fotos.length - 4}
-                                            </span>
-                                          </div>
-                                        )}
-                                      </div>
-                                    ))}
+                                    {registro.fotos.slice(0, 4).map((foto: string, fotoIndex: number) => {
+                                      const normalizedUrl = normalizePhotoUrl(foto);
+                                      const normalizedPhotos = registro.fotos.map(normalizePhotoUrl);
+                                      return (
+                                        <div
+                                          key={fotoIndex}
+                                          className="relative w-8 h-8 rounded bg-purple-100 border border-purple-200 overflow-hidden cursor-pointer hover:scale-105 transition-transform"
+                                          onClick={() => openPhotoGallery(normalizedPhotos, fotoIndex)}
+                                        >
+                                          <img
+                                            src={normalizedUrl}
+                                            alt={`Progreso ${fotoIndex + 1}`}
+                                            className="w-full h-full object-cover"
+                                            onError={(e) => {
+                                              console.log('Error loading image:', normalizedUrl);
+                                              e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yMCAyNkM5LjUgMjYgMSAyMC41IDEgMTRTOS41IDIgMjAgMlMzOSA3LjUgMzkgMTRTMzAuNSAyNiAyMCAyNloiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+';
+                                            }}
+                                          />
+                                          {registro.fotos.length > 4 && fotoIndex === 3 && (
+                                            <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+                                              <span className="text-white text-xs font-medium">
+                                                +{registro.fotos.length - 4}
+                                              </span>
+                                            </div>
+                                          )}
+                                        </div>
+                                      );
+                                    })}
                                   </div>
                                 </div>
                               )}
