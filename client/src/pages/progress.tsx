@@ -90,6 +90,7 @@ interface ProgresoData {
   masa_muscular?: string | null;
   masaMuscular?: number | null; // Backend transformation field
   notas?: string | null;
+  fotos?: string[] | null;
   medidas?: {
     brazo?: number | string | null;
     pecho?: number | string | null;
@@ -959,6 +960,84 @@ export default function Progress() {
                         </div>
                       </div>
 
+                      {/* Fotos existentes (modo edición) */}
+                      {editingProgreso && editingProgreso.fotos && editingProgreso.fotos.length > 0 && (
+                        <div className="mb-4">
+                          <div className="flex items-center gap-2 mb-3">
+                            <span className="text-sm font-medium text-gray-700">Fotos actuales</span>
+                            <Badge variant="outline" className="text-xs">
+                              {editingProgreso.fotos.length} foto{editingProgreso.fotos.length > 1 ? 's' : ''}
+                            </Badge>
+                          </div>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            {editingProgreso.fotos.map((foto: string, index: number) => (
+                              <div key={index} className="relative aspect-square rounded-lg overflow-hidden border border-gray-300 shadow-sm">
+                                <img 
+                                  src={foto} 
+                                  alt={`Foto actual ${index + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                                <div className="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
+                                  <div className="w-8 h-8 bg-white bg-opacity-0 hover:bg-opacity-90 rounded-full flex items-center justify-center transition-all duration-200 cursor-pointer"
+                                    onClick={() => {
+                                      // Abrir modal de fullscreen
+                                      const modal = document.createElement('div');
+                                      modal.className = 'fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50';
+                                      modal.innerHTML = `
+                                        <div class="relative max-w-4xl max-h-4xl w-full h-full flex items-center justify-center p-4">
+                                          <img src="${foto}" alt="Foto progreso" class="max-w-full max-h-full object-contain rounded-lg">
+                                          <button class="absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full p-2 hover:bg-opacity-75 transition-all">
+                                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                            </svg>
+                                          </button>
+                                        </div>
+                                      `;
+                                      document.body.appendChild(modal);
+                                      
+                                      // Cerrar modal
+                                      const closeModal = () => {
+                                        document.body.removeChild(modal);
+                                      };
+                                      
+                                      modal.addEventListener('click', closeModal);
+                                      modal.querySelector('button')?.addEventListener('click', closeModal);
+                                      
+                                      // Cerrar con escape
+                                      const handleEscape = (e: KeyboardEvent) => {
+                                        if (e.key === 'Escape') {
+                                          closeModal();
+                                          document.removeEventListener('keydown', handleEscape);
+                                        }
+                                      };
+                                      document.addEventListener('keydown', handleEscape);
+                                    }}
+                                  >
+                                    <svg className="w-4 h-4 text-gray-600 opacity-0 hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                                    </svg>
+                                  </div>
+                                </div>
+                                <div className="absolute bottom-1 left-1 right-1 bg-black bg-opacity-60 text-white text-xs p-1 rounded text-center">
+                                  Actual {index + 1}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                          <div className="mt-3 p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                            <div className="flex items-start gap-2">
+                              <svg className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                              </svg>
+                              <div className="flex-1">
+                                <p className="text-xs text-amber-700 font-medium mb-1">Reemplazar fotos</p>
+                                <p className="text-xs text-amber-600">Si seleccionas nuevas fotos, reemplazarán completamente las actuales.</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+
                       {/* Selector de archivos */}
                       <div className="space-y-4">
                         <div className="flex items-center gap-3">
@@ -977,7 +1056,7 @@ export default function Progress() {
                           >
                             <Upload className="w-5 h-5 text-gray-400 group-hover:text-green-500 mr-2" />
                             <span className="text-gray-600 group-hover:text-green-600 font-medium">
-                              Seleccionar fotos
+                              {editingProgreso ? "Seleccionar nuevas fotos" : "Seleccionar fotos"}
                             </span>
                           </label>
                           {selectedFiles.length > 0 && (
@@ -1654,6 +1733,67 @@ export default function Progress() {
                                     </div>
                                   );
                                 })}
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Fotos de progreso */}
+                          {registro.fotos && registro.fotos.length > 0 && (
+                            <div className="bg-gradient-to-br from-emerald-50 to-green-50 rounded-lg p-3 border border-emerald-200">
+                              <div className="flex items-center gap-2 mb-3">
+                                <Camera className="w-4 h-4 text-emerald-600" />
+                                <span className="text-sm font-medium text-emerald-700">Fotos de progreso ({registro.fotos.length})</span>
+                              </div>
+                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                                {registro.fotos.map((foto: string, index: number) => (
+                                  <div key={index} className="relative aspect-square rounded-lg overflow-hidden border border-emerald-300 shadow-sm group">
+                                    <img 
+                                      src={foto} 
+                                      alt={`Foto progreso ${index + 1}`}
+                                      className="w-full h-full object-cover hover:scale-105 transition-transform duration-200 cursor-pointer"
+                                      onClick={() => {
+                                        // Abrir modal de fullscreen
+                                        const modal = document.createElement('div');
+                                        modal.className = 'fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center z-50';
+                                        modal.innerHTML = `
+                                          <div class="relative max-w-4xl max-h-4xl w-full h-full flex items-center justify-center p-4">
+                                            <img src="${foto}" alt="Foto progreso" class="max-w-full max-h-full object-contain rounded-lg">
+                                            <button class="absolute top-4 right-4 text-white bg-black bg-opacity-50 rounded-full p-2 hover:bg-opacity-75 transition-all">
+                                              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                              </svg>
+                                            </button>
+                                          </div>
+                                        `;
+                                        document.body.appendChild(modal);
+                                        
+                                        // Cerrar modal
+                                        const closeModal = () => {
+                                          document.body.removeChild(modal);
+                                        };
+                                        
+                                        modal.addEventListener('click', closeModal);
+                                        modal.querySelector('button')?.addEventListener('click', closeModal);
+                                        
+                                        // Cerrar con escape
+                                        const handleEscape = (e: KeyboardEvent) => {
+                                          if (e.key === 'Escape') {
+                                            closeModal();
+                                            document.removeEventListener('keydown', handleEscape);
+                                          }
+                                        };
+                                        document.addEventListener('keydown', handleEscape);
+                                      }}
+                                    />
+                                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-20 transition-all duration-200 flex items-center justify-center">
+                                      <div className="w-8 h-8 bg-white bg-opacity-0 group-hover:bg-opacity-90 rounded-full flex items-center justify-center transition-all duration-200">
+                                        <svg className="w-4 h-4 text-gray-600 opacity-0 group-hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"></path>
+                                        </svg>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
                               </div>
                             </div>
                           )}
