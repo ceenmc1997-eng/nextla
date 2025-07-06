@@ -762,8 +762,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
+      // Parsear medidas si viene como string JSON
+      const bodyData = { ...req.body };
+      if (bodyData.medidas && typeof bodyData.medidas === 'string') {
+        try {
+          bodyData.medidas = JSON.parse(bodyData.medidas);
+        } catch (error) {
+          console.log("Error parseando medidas JSON:", error);
+          bodyData.medidas = null;
+        }
+      }
+
       const progresoData = insertProgresoSchema.parse({
-        ...req.body,
+        ...bodyData,
         usuarioId: req.user.id,
         fotos: fotosUrls
       });
@@ -793,9 +804,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.put("/api/progreso/:id", requireAuth, upload.array('fotos', 5), async (req, res) => {
+  const updateProgressHandler = async (req: Request, res: Response) => {
     try {
       const progresoId = parseInt(req.params.id);
+      
+      console.log(`=== ACTUALIZANDO PROGRESO ${progresoId} ===`);
+      console.log("Datos recibidos:", req.body);
+      console.log("Archivos recibidos:", req.files ? req.files.length : 0);
 
       // Procesar archivos subidos
       const fotosUrls: string[] = [];
@@ -808,11 +823,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await fs.mkdir(path.dirname(filePath), { recursive: true });
           
           // Leer archivo temporal y moverlo a la ubicación correcta
+          console.log(`Procesando archivo: ${file.path}`);
           const fileData = await fs.readFile(file.path);
+          console.log(`Archivo leído, tamaño: ${fileData.length} bytes`);
           await fs.writeFile(filePath, fileData);
           
           // Eliminar archivo temporal
-          await fs.unlink(file.path);
+          try {
+            await fs.unlink(file.path);
+            console.log(`Archivo temporal eliminado: ${file.path}`);
+          } catch (error) {
+            console.log(`Error eliminando archivo temporal: ${error}`);
+          }
           
           fotosUrls.push(`/uploads/progress/${fileName}`);
           
@@ -825,21 +847,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? { ...req.body, fotos: fotosUrls }
         : req.body;
 
+      // Parsear medidas si viene como string JSON
+      if (updateData.medidas && typeof updateData.medidas === 'string') {
+        try {
+          updateData.medidas = JSON.parse(updateData.medidas);
+        } catch (error) {
+          console.log("Error parseando medidas JSON:", error);
+          updateData.medidas = null;
+        }
+      }
+
       const progresoData = insertProgresoSchema.parse({
         ...updateData,
         usuarioId: req.user.id
       });
 
       const progreso = await storage.updateProgreso(progresoId, req.user.id, progresoData);
+      console.log(`Progreso ${progresoId} actualizado exitosamente`);
       res.json(progreso);
     } catch (error) {
+      console.error("Error al actualizar progreso:", error);
       if (error instanceof z.ZodError) {
         res.status(400).json({ message: "Datos inválidos", errors: error.errors });
       } else {
         res.status(500).json({ message: "Error al actualizar progreso" });
       }
     }
-  });
+  };
+
+  // Usar el mismo handler para PUT y PATCH
+  app.put("/api/progreso/:id", requireAuth, upload.array('fotos', 5), updateProgressHandler);
+  app.patch("/api/progreso/:id", requireAuth, upload.array('fotos', 5), updateProgressHandler);
 
   app.delete("/api/progreso/:id", requireAuth, async (req, res) => {
     try {
