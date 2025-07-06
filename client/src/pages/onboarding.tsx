@@ -73,7 +73,7 @@ export default function OnboardingPage() {
   useEffect(() => {
     if (!isAutoPlaying) return;
 
-    const duration = currentSlide === 0 ? 15000 : 2000; // 15 seconds for plans slide, 2 seconds for others
+    const duration = currentSlide === 0 ? 8000 : 2000; // 8 seconds for plans slide, 2 seconds for others
 
     const timer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -238,78 +238,83 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-            {/* Plans Section - Only for first slide - Mobile optimized */}
+            {/* Plans Section - Exact match to reference image */}
             {currentSlideData.isPlansSlide && (
               <div className="space-y-3 mb-4">
-                {/* Plan Mensual - Compact */}
-                <div className="bg-gradient-to-r from-purple-900/95 to-pink-900/95 rounded-lg p-3 border border-pink-500/60 backdrop-blur-sm transform hover:scale-105 transition-all duration-300 shadow-lg">
-                  <div className="flex justify-between items-center">
-                    <div className="flex-1">
-                      <h3 className="text-white font-bold text-base">Plan Mensual</h3>
-                      <p className="text-white/70 text-xs">1 mes completo</p>
+                {/* Plan Mensual - Exact style match */}
+                <div className="relative bg-gradient-to-r from-purple-800 to-pink-800 rounded-xl p-4 border border-pink-500/30 backdrop-blur-sm transform hover:scale-[1.02] transition-all duration-500 shadow-xl animate-fade-in">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="text-white font-bold text-lg">Plan Mensual</h3>
+                      <p className="text-white/80 text-sm">Acceso completo por 1 mes</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-gray-400 text-xs line-through">$900</p>
-                      <p className="text-pink-400 text-lg font-bold">$799</p>
+                      <p className="text-gray-300 text-sm line-through">$900 MXN</p>
+                      <p className="text-white text-xl font-bold">$799 MXN</p>
                     </div>
                   </div>
-                  <div className="mt-2">
-                    <span className="bg-pink-500 text-white text-xs px-2 py-1 rounded-full font-semibold animate-pulse">
+                  <div className="mt-3">
+                    <span className="bg-pink-500 text-white text-xs px-3 py-1 rounded-full font-bold animate-bounce">
                       MÁS POPULAR
                     </span>
                   </div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-pink-500/10 to-purple-500/10 rounded-xl animate-pulse"></div>
                 </div>
 
-                {/* Plan Trimestral - Compact */}
-                <div className="bg-gradient-to-r from-green-900/95 to-emerald-900/95 rounded-lg p-3 border border-green-500/60 backdrop-blur-sm transform hover:scale-105 transition-all duration-300 shadow-lg">
-                  <div className="flex justify-between items-center">
-                    <div className="flex-1">
-                      <h3 className="text-white font-bold text-base">Plan Trimestral</h3>
-                      <p className="text-white/70 text-xs">3 meses • Ahorra $600</p>
+                {/* Plan Trimestral - Exact style match */}
+                <div className="relative bg-gradient-to-r from-green-800 to-emerald-800 rounded-xl p-4 border border-green-500/30 backdrop-blur-sm transform hover:scale-[1.02] transition-all duration-500 shadow-xl animate-fade-in animation-delay-150">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="text-white font-bold text-lg">Plan Trimestral</h3>
+                      <p className="text-white/80 text-sm">Acceso completo por 3 meses</p>
+                      <p className="text-green-400 text-xs font-semibold">Ahorra $600 MXN</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-gray-400 text-xs line-through">$2,400</p>
-                      <p className="text-green-400 text-lg font-bold">$1,800</p>
-                      <p className="text-white/50 text-xs">$600/mes</p>
+                      <p className="text-gray-300 text-sm line-through">$2,400 MXN</p>
+                      <p className="text-white text-xl font-bold">$1,800 MXN</p>
+                      <p className="text-green-300 text-xs">$600/mes</p>
                     </div>
                   </div>
-                  <div className="mt-2">
-                    <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                  <div className="mt-3">
+                    <span className="bg-green-500 text-white text-xs px-3 py-1 rounded-full font-bold">
                       MEJOR VALOR
                     </span>
                   </div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-green-500/10 to-emerald-500/10 rounded-xl animate-pulse"></div>
                 </div>
 
-                {/* Plan Semestral - Compact */}
-                <div className="bg-gradient-to-r from-blue-900/95 to-indigo-900/95 rounded-lg p-3 border border-blue-500/60 backdrop-blur-sm transform hover:scale-105 transition-all duration-300 shadow-lg">
-                  <div className="flex justify-between items-center">
-                    <div className="flex-1">
-                      <h3 className="text-white font-bold text-base">Plan Semestral</h3>
-                      <p className="text-white/70 text-xs">6 meses • Ahorra $1,500</p>
+                {/* Plan Semestral - Exact style match */}
+                <div className="relative bg-gradient-to-r from-blue-800 to-indigo-800 rounded-xl p-4 border border-blue-500/30 backdrop-blur-sm transform hover:scale-[1.02] transition-all duration-500 shadow-xl animate-fade-in animation-delay-300">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="text-white font-bold text-lg">Plan Semestral</h3>
+                      <p className="text-white/80 text-sm">Acceso completo por 6 meses</p>
+                      <p className="text-blue-400 text-xs font-semibold">Ahorra $1,500 MXN</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-gray-400 text-xs line-through">$3,900</p>
-                      <p className="text-blue-400 text-lg font-bold">$2,400</p>
-                      <p className="text-white/50 text-xs">$400/mes</p>
+                      <p className="text-gray-300 text-sm line-through">$3,900 MXN</p>
+                      <p className="text-white text-xl font-bold">$2,400 MXN</p>
+                      <p className="text-blue-300 text-xs">$400/mes</p>
                     </div>
                   </div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-indigo-500/10 rounded-xl animate-pulse"></div>
                 </div>
 
-                {/* Included Features - Compact */}
-                <div className="bg-black/95 rounded-lg p-3 border border-gray-600/60">
-                  <h4 className="text-white font-semibold text-sm mb-2">✨ Incluye todo:</h4>
-                  <div className="grid grid-cols-1 gap-1">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
-                      <span className="text-white/90 text-xs">Rutinas personalizadas</span>
+                {/* Included Features - Exact style match */}
+                <div className="bg-gray-900/90 rounded-xl p-4 border border-gray-600/40 backdrop-blur-sm animate-fade-in animation-delay-450">
+                  <h4 className="text-white font-semibold text-base mb-3">Incluido en todos los planes:</h4>
+                  <div className="space-y-2">
+                    <div className="flex items-center space-x-3 animate-slide-right animation-delay-500">
+                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <span className="text-white/90 text-sm">Rutinas de entrenamiento personalizadas</span>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
-                      <span className="text-white/90 text-xs">Planes nutricionales</span>
+                    <div className="flex items-center space-x-3 animate-slide-right animation-delay-600">
+                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <span className="text-white/90 text-sm">Planes nutricionales completos</span>
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
-                      <span className="text-white/90 text-xs">Seguimiento completo</span>
+                    <div className="flex items-center space-x-3 animate-slide-right animation-delay-700">
+                      <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                      <span className="text-white/90 text-sm">Seguimiento de progreso detallado</span>
                     </div>
                   </div>
                 </div>
