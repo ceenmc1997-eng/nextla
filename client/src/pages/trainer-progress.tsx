@@ -1239,7 +1239,7 @@ export default function TrainerProgress() {
       {/* Modal para imagen individual en pantalla completa */}
       {fullscreenImage && (
         <div 
-          className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black bg-opacity-90 z-[9999] flex items-center justify-center p-4"
           onClick={closeImageModals}
         >
           <div className="relative max-w-full max-h-full">
@@ -1262,12 +1262,12 @@ export default function TrainerProgress() {
       {/* Modal de galería de fotos */}
       {showPhotoGallery && galleryPhotos.length > 0 && (
         <div 
-          className="fixed inset-0 bg-black bg-opacity-95 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black bg-opacity-95 z-[9999] flex items-center justify-center p-2 sm:p-4"
           onClick={closeImageModals}
         >
-          <div className="relative w-full max-w-4xl h-full flex flex-col">
+          <div className="relative w-full max-w-4xl h-full flex flex-col max-h-screen">
             {/* Header con información */}
-            <div className="flex items-center justify-between p-4 text-white">
+            <div className="flex items-center justify-between p-2 sm:p-4 text-white">
               <div className="flex items-center gap-4">
                 <span className="text-lg font-semibold">
                   {currentPhotoIndex + 1} de {galleryPhotos.length}
@@ -1285,11 +1285,12 @@ export default function TrainerProgress() {
             </div>
 
             {/* Imagen principal */}
-            <div className="flex-1 flex items-center justify-center relative">
+            <div className="flex-1 flex items-center justify-center relative min-h-0">
               <img
                 src={galleryPhotos[currentPhotoIndex]}
                 alt={`Foto de progreso ${currentPhotoIndex + 1}`}
-                className="max-w-full max-h-full object-contain"
+                className="max-w-full max-h-full w-auto h-auto object-contain"
+                style={{ maxHeight: 'calc(100vh - 160px)', maxWidth: 'calc(100vw - 20px)' }}
                 onClick={(e) => e.stopPropagation()}
               />
 
@@ -1324,7 +1325,7 @@ export default function TrainerProgress() {
 
             {/* Miniaturas en la parte inferior */}
             {galleryPhotos.length > 1 && (
-              <div className="p-4">
+              <div className="p-2 sm:p-4">
                 <div className="flex justify-center gap-2 max-w-full overflow-x-auto">
                   {galleryPhotos.map((photo, index) => (
                     <button
