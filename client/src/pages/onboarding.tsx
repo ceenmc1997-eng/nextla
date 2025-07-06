@@ -7,6 +7,16 @@ import { useAuth } from "@/hooks/use-auth";
 
 const slides = [
   {
+    icon: Star,
+    title: "Planes de Membresía",
+    subtitle: "Selecciona tu Plan Ideal",
+    description: "Acceso completo a entrenamientos, dietas y seguimiento personalizado",
+    features: ["Planes flexibles", "Mejor valor", "Acceso total"],
+    bgGradient: "from-slate-900 via-indigo-900 to-slate-900",
+    accentColor: "from-pink-400 to-pink-600",
+    isPlansSlide: true
+  },
+  {
     icon: Dumbbell,
     title: "Entrenamiento Profesional",
     subtitle: "Plataforma NextLevel Fitness",
@@ -59,13 +69,15 @@ export default function OnboardingPage() {
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
 
-  // Auto-progression logic - every 2 seconds
+  // Auto-progression logic - 15 seconds for first slide, 2 seconds for others
   useEffect(() => {
     if (!isAutoPlaying) return;
 
+    const duration = currentSlide === 0 ? 15000 : 2000; // 15 seconds for plans slide, 2 seconds for others
+
     const timer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 2000);
+    }, duration);
 
     return () => clearTimeout(timer);
   }, [currentSlide, isAutoPlaying]);
@@ -226,34 +238,121 @@ export default function OnboardingPage() {
               </p>
             </div>
 
-
-
-            {/* Professional Features List - compact with high visibility */}
-            <div className="space-y-2 mb-6">
-              {currentSlideData.features.map((feature, index) => (
-                <div
-                  key={`${currentSlide}-feature-${index}`}
-                  className="flex items-center space-x-3 bg-black/90 backdrop-blur-md rounded-lg py-3 px-4 border border-pink-500/60 shadow-xl"
-                >
-                  <Star className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                  <span className="text-xs font-bold text-white" style={{ 
-                    textShadow: '0 0 8px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
-                    filter: 'drop-shadow(0 0 2px #000)' 
-                  }}>
-                    {feature}
-                  </span>
+            {/* Plans Section - Only for first slide - Mobile optimized */}
+            {currentSlideData.isPlansSlide && (
+              <div className="space-y-3 mb-4">
+                {/* Plan Mensual - Compact */}
+                <div className="bg-gradient-to-r from-purple-900/95 to-pink-900/95 rounded-lg p-3 border border-pink-500/60 backdrop-blur-sm transform hover:scale-105 transition-all duration-300 shadow-lg">
+                  <div className="flex justify-between items-center">
+                    <div className="flex-1">
+                      <h3 className="text-white font-bold text-base">Plan Mensual</h3>
+                      <p className="text-white/70 text-xs">1 mes completo</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-gray-400 text-xs line-through">$900</p>
+                      <p className="text-pink-400 text-lg font-bold">$799</p>
+                    </div>
+                  </div>
+                  <div className="mt-2">
+                    <span className="bg-pink-500 text-white text-xs px-2 py-1 rounded-full font-semibold animate-pulse">
+                      MÁS POPULAR
+                    </span>
+                  </div>
                 </div>
-              ))}
-            </div>
 
-            {/* Professional CTA Button - matching login style */}
+                {/* Plan Trimestral - Compact */}
+                <div className="bg-gradient-to-r from-green-900/95 to-emerald-900/95 rounded-lg p-3 border border-green-500/60 backdrop-blur-sm transform hover:scale-105 transition-all duration-300 shadow-lg">
+                  <div className="flex justify-between items-center">
+                    <div className="flex-1">
+                      <h3 className="text-white font-bold text-base">Plan Trimestral</h3>
+                      <p className="text-white/70 text-xs">3 meses • Ahorra $600</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-gray-400 text-xs line-through">$2,400</p>
+                      <p className="text-green-400 text-lg font-bold">$1,800</p>
+                      <p className="text-white/50 text-xs">$600/mes</p>
+                    </div>
+                  </div>
+                  <div className="mt-2">
+                    <span className="bg-green-500 text-white text-xs px-2 py-1 rounded-full font-semibold">
+                      MEJOR VALOR
+                    </span>
+                  </div>
+                </div>
+
+                {/* Plan Semestral - Compact */}
+                <div className="bg-gradient-to-r from-blue-900/95 to-indigo-900/95 rounded-lg p-3 border border-blue-500/60 backdrop-blur-sm transform hover:scale-105 transition-all duration-300 shadow-lg">
+                  <div className="flex justify-between items-center">
+                    <div className="flex-1">
+                      <h3 className="text-white font-bold text-base">Plan Semestral</h3>
+                      <p className="text-white/70 text-xs">6 meses • Ahorra $1,500</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-gray-400 text-xs line-through">$3,900</p>
+                      <p className="text-blue-400 text-lg font-bold">$2,400</p>
+                      <p className="text-white/50 text-xs">$400/mes</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Included Features - Compact */}
+                <div className="bg-black/95 rounded-lg p-3 border border-gray-600/60">
+                  <h4 className="text-white font-semibold text-sm mb-2">✨ Incluye todo:</h4>
+                  <div className="grid grid-cols-1 gap-1">
+                    <div className="flex items-center space-x-2">
+                      <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
+                      <span className="text-white/90 text-xs">Rutinas personalizadas</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
+                      <span className="text-white/90 text-xs">Planes nutricionales</span>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <div className="w-1.5 h-1.5 bg-green-400 rounded-full animate-pulse"></div>
+                      <span className="text-white/90 text-xs">Seguimiento completo</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Professional Features List - show only for non-plans slides */}
+            {!currentSlideData.isPlansSlide && (
+              <div className="space-y-2 mb-6">
+                {currentSlideData.features.map((feature, index) => (
+                  <div
+                    key={`${currentSlide}-feature-${index}`}
+                    className="flex items-center space-x-3 bg-black/90 backdrop-blur-md rounded-lg py-3 px-4 border border-pink-500/60 shadow-xl"
+                  >
+                    <Star className="w-4 h-4 text-pink-400 flex-shrink-0" />
+                    <span className="text-xs font-bold text-white" style={{ 
+                      textShadow: '0 0 8px rgba(0,0,0,1), 2px 2px 4px rgba(0,0,0,1)', 
+                      filter: 'drop-shadow(0 0 2px #000)' 
+                    }}>
+                      {feature}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Professional CTA Button - different style for plans slide */}
             <div className="mb-6">
-              <Button
-                onClick={handleGetStarted}
-                className="w-full h-12 text-base font-bold rounded-xl bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-xl hover:from-pink-600 hover:to-pink-700 transition-all duration-300 border-0"
-              >
-                {currentSlide === slides.length - 1 ? 'COMENZAR AHORA' : 'CONTINUAR'}
-              </Button>
+              {currentSlideData.isPlansSlide ? (
+                <Button
+                  onClick={nextSlide}
+                  className="w-full h-14 text-base font-bold rounded-xl bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-xl hover:from-pink-600 hover:to-pink-700 transition-all duration-300 border-0"
+                >
+                  CONTINUAR
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleGetStarted}
+                  className="w-full h-12 text-base font-bold rounded-xl bg-gradient-to-r from-pink-500 to-pink-600 text-white shadow-xl hover:from-pink-600 hover:to-pink-700 transition-all duration-300 border-0"
+                >
+                  {currentSlide === slides.length - 1 ? 'COMENZAR AHORA' : 'CONTINUAR'}
+                </Button>
+              )}
             </div>
           </div>
         </div>

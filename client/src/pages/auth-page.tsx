@@ -120,9 +120,9 @@ export default function AuthPage() {
       telefono: "",
       rol: "usuario",
       planMembresia: "mensual",
-      edad: 25,
-      peso: "70",
-      altura: 170,
+      edad: undefined,
+      peso: "",
+      altura: undefined,
       nivelActividad: "moderado",
       objetivo: "mantenimiento",
       experiencia: "principiante",
@@ -638,7 +638,7 @@ export default function AuthPage() {
                                     const value = e.target.value;
                                     // Solo permitir números y un punto decimal
                                     if (value === '' || /^\d*\.?\d*$/.test(value)) {
-                                      field.onChange(value);
+                                      field.onChange(value === '' ? '' : value);
                                     }
                                   }}
                                 />
