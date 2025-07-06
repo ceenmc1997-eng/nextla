@@ -96,6 +96,9 @@ export default function TrainerProgress() {
   const [showPhotoGallery, setShowPhotoGallery] = useState(false);
   const [galleryPhotos, setGalleryPhotos] = useState<string[]>([]);
   const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchEnd, setTouchEnd] = useState<number | null>(null);
+  const [swipeDirection, setSwipeDirection] = useState<'left' | 'right' | null>(null);
   const queryClient = useQueryClient();
 
   // Helper para normalizar URLs de fotos
@@ -157,6 +160,40 @@ export default function TrainerProgress() {
 
   const prevPhoto = () => {
     setCurrentPhotoIndex((prev) => (prev - 1 + galleryPhotos.length) % galleryPhotos.length);
+  };
+
+  // Constantes para detectar swipe
+  const minSwipeDistance = 50;
+
+  // Funciones para manejar swipe
+  const onTouchStart = (e: React.TouchEvent) => {
+    setTouchEnd(null);
+    setTouchStart(e.targetTouches[0].clientX);
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    setTouchEnd(e.targetTouches[0].clientX);
+  };
+
+  const onTouchEnd = () => {
+    if (!touchStart || !touchEnd) return;
+
+    const distance = touchStart - touchEnd;
+    const isLeftSwipe = distance > minSwipeDistance;
+    const isRightSwipe = distance < -minSwipeDistance;
+
+    if (showPhotoGallery && galleryPhotos.length > 1) {
+      if (isLeftSwipe) {
+        setSwipeDirection('left');
+        setTimeout(() => setSwipeDirection(null), 200);
+        nextPhoto();
+      }
+      if (isRightSwipe) {
+        setSwipeDirection('right');
+        setTimeout(() => setSwipeDirection(null), 200);
+        prevPhoto();
+      }
+    }
   };
 
   if (!user || user.rol !== "entrenador") {
@@ -1242,12 +1279,18 @@ export default function TrainerProgress() {
           className="fixed inset-0 bg-black bg-opacity-90 z-[9999] flex items-center justify-center p-4"
           onClick={closeImageModals}
         >
-          <div className="relative max-w-full max-h-full">
+          <div 
+            className="relative max-w-full max-h-full"
+            onTouchStart={onTouchStart}
+            onTouchMove={onTouchMove}
+            onTouchEnd={onTouchEnd}
+          >
             <img
               src={fullscreenImage}
               alt="Imagen en pantalla completa"
               className="max-w-full max-h-full object-contain"
               onClick={(e) => e.stopPropagation()}
+              draggable={false}
             />
             <button
               onClick={closeImageModals}
@@ -1285,14 +1328,29 @@ export default function TrainerProgress() {
             </div>
 
             {/* Imagen principal */}
-            <div className="flex-1 flex items-center justify-center relative min-h-0">
+            <div 
+              className="flex-1 flex items-center justify-center relative min-h-0"
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
+              onTouchEnd={onTouchEnd}
+            >
               <img
                 src={galleryPhotos[currentPhotoIndex]}
                 alt={`Foto de progreso ${currentPhotoIndex + 1}`}
                 className="max-w-full max-h-full w-auto h-auto object-contain"
                 style={{ maxHeight: 'calc(100vh - 160px)', maxWidth: 'calc(100vw - 20px)' }}
                 onClick={(e) => e.stopPropagation()}
+                draggable={false}
               />
+
+              {/* Indicador de swipe temporal */}
+              {swipeDirection && (
+                <div className={`absolute top-1/2 transform -translate-y-1/2 pointer-events-none ${
+                  swipeDirection === 'left' ? 'right-8' : 'left-8'
+                } text-white text-4xl opacity-80 animate-ping`}>
+                  {swipeDirection === 'left' ? '→' : '←'}
+                </div>
+              )}
 
               {/* Botones de navegación */}
               {galleryPhotos.length > 1 && (
