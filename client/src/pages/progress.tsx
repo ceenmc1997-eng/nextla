@@ -382,8 +382,11 @@ export default function Progress() {
         const result = await response.json();
         console.log("Progreso actualizado:", result);
         
-        // Invalidar caché y mostrar success
-        queryClient.invalidateQueries({ queryKey: ['/api/progreso', user?.id] });
+        // Invalidar caché y forzar refetch
+        await queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user?.id}`] });
+        await queryClient.invalidateQueries({ queryKey: ["/api/dashboard/user-stats", user?.id] });
+        // Forzar refetch inmediato
+        await queryClient.refetchQueries({ queryKey: [`/api/progreso/${user?.id}`] });
         toast({ 
           title: "Progreso actualizado", 
           description: "Tu registro ha sido actualizado correctamente" 
@@ -408,8 +411,11 @@ export default function Progress() {
         const result = await response.json();
         console.log("Progreso creado:", result);
         
-        // Invalidar caché y mostrar success
-        queryClient.invalidateQueries({ queryKey: ['/api/progreso', user?.id] });
+        // Invalidar caché y forzar refetch
+        await queryClient.invalidateQueries({ queryKey: [`/api/progreso/${user?.id}`] });
+        await queryClient.invalidateQueries({ queryKey: ["/api/dashboard/user-stats", user?.id] });
+        // Forzar refetch inmediato
+        await queryClient.refetchQueries({ queryKey: [`/api/progreso/${user?.id}`] });
         toast({ 
           title: "Progreso registrado", 
           description: "Tu registro ha sido guardado correctamente" 

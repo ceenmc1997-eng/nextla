@@ -2837,7 +2837,7 @@ export class DatabaseStorage implements IStorage {
         }
       }
       
-      console.log(`Progreso ${record.id}: fotos originales:`, record.fotos, "parseadas:", fotosArray);
+
       
       return {
         ...record,
