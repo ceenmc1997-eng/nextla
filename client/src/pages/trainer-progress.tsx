@@ -80,7 +80,64 @@ export default function TrainerProgress() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedUser, setSelectedUser] = useState<Usuario | null>(null);
   const [showProgressDialog, setShowProgressDialog] = useState(false);
+  const [fullscreenImage, setFullscreenImage] = useState<string | null>(null);
+  const [showPhotoGallery, setShowPhotoGallery] = useState(false);
+  const [galleryPhotos, setGalleryPhotos] = useState<string[]>([]);
+  const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
   const queryClient = useQueryClient();
+
+  // Manejo de teclas para navegación y cierre
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (showPhotoGallery || fullscreenImage) {
+        switch (e.key) {
+          case 'Escape':
+            closeImageModals();
+            break;
+          case 'ArrowLeft':
+            if (showPhotoGallery) {
+              e.preventDefault();
+              prevPhoto();
+            }
+            break;
+          case 'ArrowRight':
+            if (showPhotoGallery) {
+              e.preventDefault();
+              nextPhoto();
+            }
+            break;
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [showPhotoGallery, fullscreenImage]);
+
+  // Funciones para manejar fotos
+  const openPhotoGallery = (photos: string[], index = 0) => {
+    setGalleryPhotos(photos);
+    setCurrentPhotoIndex(index);
+    setShowPhotoGallery(true);
+  };
+
+  const openFullscreenImage = (imageUrl: string) => {
+    setFullscreenImage(imageUrl);
+  };
+
+  const closeImageModals = () => {
+    setFullscreenImage(null);
+    setShowPhotoGallery(false);
+  };
+
+  // Navegación en galería
+  const nextPhoto = () => {
+    setCurrentPhotoIndex((prev) => (prev + 1) % galleryPhotos.length);
+  };
+
+  const prevPhoto = () => {
+    setCurrentPhotoIndex((prev) => (prev - 1 + galleryPhotos.length) % galleryPhotos.length);
+  };
 
   if (!user || user.rol !== "entrenador") {
     setLocation("/auth");
@@ -999,6 +1056,45 @@ export default function TrainerProgress() {
                                   "{registro.notas}"
                                 </div>
                               )}
+
+                              {/* Miniaturas de fotos */}
+                              {registro.fotos && registro.fotos.length > 0 && (
+                                <div className="mt-2 border-t border-purple-200 pt-2">
+                                  <div className="flex items-center gap-1 mb-1">
+                                    <svg className="w-3 h-3 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                                      <path fillRule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clipRule="evenodd" />
+                                    </svg>
+                                    <span className="text-xs text-purple-600 font-medium">
+                                      {registro.fotos.length} foto{registro.fotos.length > 1 ? 's' : ''}
+                                    </span>
+                                  </div>
+                                  <div className="flex gap-1 flex-wrap">
+                                    {registro.fotos.slice(0, 4).map((foto: string, fotoIndex: number) => (
+                                      <div
+                                        key={fotoIndex}
+                                        className="relative w-8 h-8 rounded bg-purple-100 border border-purple-200 overflow-hidden cursor-pointer hover:scale-105 transition-transform"
+                                        onClick={() => openPhotoGallery(registro.fotos, fotoIndex)}
+                                      >
+                                        <img
+                                          src={foto}
+                                          alt={`Progreso ${fotoIndex + 1}`}
+                                          className="w-full h-full object-cover"
+                                          onError={(e) => {
+                                            e.currentTarget.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0yMCAyNkM5LjUgMjYgMSAyMC41IDEgMTRTOS41IDIgMjAgMlMzOSA3LjUgMzkgMTRTMzAuNSAyNiAyMCAyNloiIGZpbGw9IiM5Q0EzQUYiLz4KPC9zdmc+';
+                                          }}
+                                        />
+                                        {registro.fotos.length > 4 && fotoIndex === 3 && (
+                                          <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center">
+                                            <span className="text-white text-xs font-medium">
+                                              +{registro.fotos.length - 4}
+                                            </span>
+                                          </div>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           ))}
                       </div>
@@ -1114,6 +1210,123 @@ export default function TrainerProgress() {
           )}
         </DialogContent>
       </Dialog>
+
+      {/* Modal para imagen individual en pantalla completa */}
+      {fullscreenImage && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-90 z-50 flex items-center justify-center p-4"
+          onClick={closeImageModals}
+        >
+          <div className="relative max-w-full max-h-full">
+            <img
+              src={fullscreenImage}
+              alt="Imagen en pantalla completa"
+              className="max-w-full max-h-full object-contain"
+              onClick={(e) => e.stopPropagation()}
+            />
+            <button
+              onClick={closeImageModals}
+              className="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors"
+            >
+              <X className="w-6 h-6" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Modal de galería de fotos */}
+      {showPhotoGallery && galleryPhotos.length > 0 && (
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-95 z-50 flex items-center justify-center p-4"
+          onClick={closeImageModals}
+        >
+          <div className="relative w-full max-w-4xl h-full flex flex-col">
+            {/* Header con información */}
+            <div className="flex items-center justify-between p-4 text-white">
+              <div className="flex items-center gap-4">
+                <span className="text-lg font-semibold">
+                  {currentPhotoIndex + 1} de {galleryPhotos.length}
+                </span>
+                <div className="text-sm opacity-75">
+                  Fotos de progreso
+                </div>
+              </div>
+              <button
+                onClick={closeImageModals}
+                className="w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Imagen principal */}
+            <div className="flex-1 flex items-center justify-center relative">
+              <img
+                src={galleryPhotos[currentPhotoIndex]}
+                alt={`Foto de progreso ${currentPhotoIndex + 1}`}
+                className="max-w-full max-h-full object-contain"
+                onClick={(e) => e.stopPropagation()}
+              />
+
+              {/* Botones de navegación */}
+              {galleryPhotos.length > 1 && (
+                <>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      prevPhoto();
+                    }}
+                    className="absolute left-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                    </svg>
+                  </button>
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      nextPhoto();
+                    }}
+                    className="absolute right-4 top-1/2 transform -translate-y-1/2 w-12 h-12 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors"
+                  >
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                    </svg>
+                  </button>
+                </>
+              )}
+            </div>
+
+            {/* Miniaturas en la parte inferior */}
+            {galleryPhotos.length > 1 && (
+              <div className="p-4">
+                <div className="flex justify-center gap-2 max-w-full overflow-x-auto">
+                  {galleryPhotos.map((photo, index) => (
+                    <button
+                      key={index}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setCurrentPhotoIndex(index);
+                      }}
+                      className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all ${
+                        index === currentPhotoIndex 
+                          ? 'border-purple-400 scale-110' 
+                          : 'border-white border-opacity-30 hover:border-opacity-60'
+                      }`}
+                    >
+                      <img
+                        src={photo}
+                        alt={`Miniatura ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <TrainerBottomNavigation currentPath="/trainer/progress" />
     </div>
