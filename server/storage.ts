@@ -2806,14 +2806,48 @@ export class DatabaseStorage implements IStorage {
       .orderBy(progreso.fecha);
     
     console.log(`Encontrados ${progresoRecords.length} registros de progreso para usuario ${usuarioId}`);
-    return progresoRecords.map(record => ({
-      ...record,
-      peso: parseFloat(record.peso || '0'),
-      porcentajeGrasa: parseFloat(record.porcentajeGrasa || '0'),
-      masaMuscular: parseFloat(record.masa_muscular || '0'),
-      fotos: record.fotos || [],
-      medidas: record.medidas || {}
-    }));
+    return progresoRecords.map(record => {
+      // Parsear fotos si viene como string JSON
+      let fotosArray = [];
+      if (record.fotos) {
+        if (typeof record.fotos === 'string') {
+          try {
+            fotosArray = JSON.parse(record.fotos);
+          } catch (error) {
+            console.log("Error parseando fotos JSON:", error);
+            fotosArray = [];
+          }
+        } else if (Array.isArray(record.fotos)) {
+          fotosArray = record.fotos;
+        }
+      }
+      
+      // Parsear medidas si viene como string JSON
+      let medidasObj = {};
+      if (record.medidas) {
+        if (typeof record.medidas === 'string') {
+          try {
+            medidasObj = JSON.parse(record.medidas);
+          } catch (error) {
+            console.log("Error parseando medidas JSON:", error);
+            medidasObj = {};
+          }
+        } else if (typeof record.medidas === 'object') {
+          medidasObj = record.medidas;
+        }
+      }
+      
+      console.log(`Progreso ${record.id}: fotos originales:`, record.fotos, "parseadas:", fotosArray);
+      
+      return {
+        ...record,
+        peso: parseFloat(record.peso || '0'),
+        porcentajeGrasa: parseFloat(record.porcentajeGrasa || '0'),
+        masaMuscular: parseFloat(record.masa_muscular || '0'),
+        fotos: fotosArray,
+        medidas: medidasObj
+      };
+    });
   }
 
   async createProgreso(insertProgreso: InsertProgreso): Promise<Progreso> {
