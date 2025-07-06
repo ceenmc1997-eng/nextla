@@ -3,7 +3,8 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import multer from "multer";
 import path from "path";
-import fs from "fs";
+import fs from "fs/promises";
+import fsSync from "fs";
 import ffmpeg from "fluent-ffmpeg";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
@@ -90,17 +91,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const exercisesDir = path.join(process.cwd(), 'uploads', 'exercises');
   const progressDir = path.join(process.cwd(), 'uploads', 'progress');
 
-  if (!fs.existsSync(categoriesDir)) {
-    fs.mkdirSync(categoriesDir, { recursive: true });
+  if (!fsSync.existsSync(categoriesDir)) {
+    fsSync.mkdirSync(categoriesDir, { recursive: true });
   }
-  if (!fs.existsSync(chatDir)) {
-    fs.mkdirSync(chatDir, { recursive: true });
+  if (!fsSync.existsSync(chatDir)) {
+    fsSync.mkdirSync(chatDir, { recursive: true });
   }
-  if (!fs.existsSync(exercisesDir)) {
-    fs.mkdirSync(exercisesDir, { recursive: true });
+  if (!fsSync.existsSync(exercisesDir)) {
+    fsSync.mkdirSync(exercisesDir, { recursive: true });
   }
-  if (!fs.existsSync(progressDir)) {
-    fs.mkdirSync(progressDir, { recursive: true });
+  if (!fsSync.existsSync(progressDir)) {
+    fsSync.mkdirSync(progressDir, { recursive: true });
   }
 
   // Servir archivos estáticos
@@ -741,8 +742,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Crear directorio si no existe
           await fs.mkdir(path.dirname(filePath), { recursive: true });
           
-          // Guardar archivo
-          await fs.writeFile(filePath, file.buffer);
+          // Leer archivo temporal y moverlo a la ubicación correcta
+          console.log(`Leyendo archivo temporal: ${file.path}`);
+          const fileData = await fs.readFile(file.path);
+          console.log(`Datos del archivo leídos, tamaño: ${fileData.length} bytes`);
+          await fs.writeFile(filePath, fileData);
+          
+          // Eliminar archivo temporal
+          try {
+            await fs.unlink(file.path);
+            console.log(`Archivo temporal eliminado: ${file.path}`);
+          } catch (error) {
+            console.log(`Error eliminando archivo temporal: ${error}`);
+          }
+          
           fotosUrls.push(`/uploads/progress/${fileName}`);
           
           console.log(`Foto guardada: ${filePath}`);
@@ -794,8 +807,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Crear directorio si no existe
           await fs.mkdir(path.dirname(filePath), { recursive: true });
           
-          // Guardar archivo
-          await fs.writeFile(filePath, file.buffer);
+          // Leer archivo temporal y moverlo a la ubicación correcta
+          const fileData = await fs.readFile(file.path);
+          await fs.writeFile(filePath, fileData);
+          
+          // Eliminar archivo temporal
+          await fs.unlink(file.path);
+          
           fotosUrls.push(`/uploads/progress/${fileName}`);
           
           console.log(`Foto actualizada guardada: ${filePath}`);
@@ -966,7 +984,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                     console.log("✅ Conversión a MP3 completada");
                     // Eliminar archivo WebM original
                     try {
-                      fs.unlinkSync(inputPath);
+                      fsSync.unlinkSync(inputPath);
                     } catch (unlinkError) {
                       console.log("Archivo original ya eliminado o no encontrado");
                     }
@@ -2373,8 +2391,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const exercisePath = path.join(process.cwd(), 'uploads', 'exercises');
 
         // Crear directorio si no existe
-        if (!fs.existsSync(exercisePath)) {
-          fs.mkdirSync(exercisePath, { recursive: true });
+        if (!fsSync.existsSync(exercisePath)) {
+          fsSync.mkdirSync(exercisePath, { recursive: true });
         }
 
         // Mover archivo a la carpeta de ejercicios
@@ -2382,8 +2400,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const newPath = path.join(exercisePath, exerciseFileName);
 
         // Verificar que el archivo original existe antes de moverlo
-        if (fs.existsSync(oldPath)) {
-          fs.renameSync(oldPath, newPath);
+        if (fsSync.existsSync(oldPath)) {
+          fsSync.renameSync(oldPath, newPath);
           fileUrl = `/uploads/exercises/${exerciseFileName}`;
         } else {
           throw new Error('El archivo temporal no fue encontrado');
@@ -2405,9 +2423,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Error processing uploaded file:", error);
 
       // Limpiar archivo temporal si existe
-      if (req.file && fs.existsSync(req.file.path)) {
+      if (req.file && fsSync.existsSync(req.file.path)) {
         try {
-          fs.unlinkSync(req.file.path);
+          fsSync.unlinkSync(req.file.path);
         } catch (unlinkError) {
           console.error("Error cleaning up temporary file:", unlinkError);
         }
