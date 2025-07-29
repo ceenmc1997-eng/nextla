@@ -4699,30 +4699,31 @@ export default function TrainerRoutines() {
 
         {/* Modal profesional de selección de ejercicios */}
         <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
-          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-6xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-white border-0 shadow-2xl sm:rounded-2xl overflow-hidden fixed inset-0 sm:relative sm:inset-auto touch-manipulation" style={{ WebkitOverflowScrolling: 'touch' }}>
-            {/* Header profesional */}
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 border-b">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
-                    <Dumbbell className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <DialogTitle className="text-xl font-bold text-white">
-                      Seleccionar Ejercicio
-                    </DialogTitle>
-                    <p className="text-blue-100 text-sm">
-                      Elige un ejercicio para {getDayName(selectedDay)}
-                    </p>
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-6xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-white border-0 shadow-2xl sm:rounded-2xl overflow-hidden fixed inset-0 sm:relative sm:inset-auto touch-manipulation" style={{ WebkitOverflowScrolling: 'touch', height: '100vh', maxHeight: '100vh' }}>
+            <div className="flex flex-col h-full">
+              {/* Header profesional */}
+              <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 border-b flex-shrink-0">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                      <Dumbbell className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <DialogTitle className="text-xl font-bold text-white">
+                        Seleccionar Ejercicio
+                      </DialogTitle>
+                      <p className="text-blue-100 text-sm">
+                        Elige un ejercicio para {getDayName(selectedDay)}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Contenido principal - Optimizado para scroll móvil */}
-            <div className="flex-1 flex flex-col overflow-hidden touch-pan-y">
-              {/* Barra de búsqueda y filtros */}
-              <div className="p-6 bg-gray-50 border-b space-y-4">
+              {/* Contenido principal - Optimizado para scroll móvil */}
+              <div className="flex-1 flex flex-col overflow-hidden touch-pan-y min-h-0">
+                {/* Barra de búsqueda y filtros */}
+                <div className="p-6 bg-gray-50 border-b space-y-4 flex-shrink-0">
                 <div className="relative">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <Input
@@ -4824,10 +4825,10 @@ export default function TrainerRoutines() {
                     <ChevronRight className="w-3 h-3" />
                   </p>
                 </div>
-              </div>
+                </div>
 
-              {/* Lista de ejercicios - Optimizada para scroll móvil */}
-              <div className="flex-1 overflow-y-auto p-6 overscroll-behavior-y-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
+                {/* Lista de ejercicios - Optimizada para scroll móvil */}
+                <div className="flex-1 overflow-y-auto p-6 overscroll-behavior-y-contain min-h-0" style={{ WebkitOverflowScrolling: 'touch', touchAction: 'pan-y' }}>
                 {ejerciciosLoading ? (
                   <div className="flex items-center justify-center h-64">
                     <div className="text-center">
@@ -4896,16 +4897,17 @@ export default function TrainerRoutines() {
                 )}
               </div>
 
-              {/* Footer con botones de acción - Optimizado para móvil */}
-              <div className="p-6 bg-gray-50 border-t flex-shrink-0">
-                <div className="flex gap-3">
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowExerciseSelector(false)}
-                    className="flex-1 touch-manipulation"
-                  >
-                    Cancelar
-                  </Button>
+                {/* Footer con botones de acción - Optimizado para móvil */}
+                <div className="p-6 bg-gray-50 border-t flex-shrink-0">
+                  <div className="flex gap-3">
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowExerciseSelector(false)}
+                      className="flex-1 touch-manipulation"
+                    >
+                      Cancelar
+                    </Button>
+                  </div>
                 </div>
               </div>
             </div>
