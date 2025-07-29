@@ -4565,6 +4565,31 @@ export default function TrainerRoutines() {
                                   src={selectedExercise.imagenUrl} 
                                   alt={selectedExercise.nombre}
                                   className="w-full h-auto max-h-48 sm:max-h-80 object-cover"
+                                  onError={(e) => {
+                                    console.error('Error cargando imagen en modal de rutina:', selectedExercise.imagenUrl);
+                                    const target = e.target as HTMLImageElement;
+                                    target.style.display = 'none';
+                                    // Mostrar placeholder
+                                    const parent = target.parentElement;
+                                    if (parent) {
+                                      parent.innerHTML = `
+                                        <div class="flex items-center justify-center h-48 sm:h-80 bg-gradient-to-br from-gray-200 to-gray-300 rounded-lg sm:rounded-xl">
+                                          <div class="text-center space-y-3">
+                                            <div class="w-16 h-16 bg-gray-400 rounded-full flex items-center justify-center mx-auto">
+                                              <svg class="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 002 2v12a2 2 0 002 2z"></path>
+                                              </svg>
+                                            </div>
+                                            <p class="text-gray-600 text-sm font-medium">Imagen no disponible</p>
+                                            <p class="text-gray-500 text-xs">El archivo multimedia ya no está disponible</p>
+                                          </div>
+                                        </div>
+                                      `;
+                                    }
+                                  }}
+                                  onLoad={() => {
+                                    console.log('Imagen cargada correctamente en modal de rutina:', selectedExercise.imagenUrl);
+                                  }}
                                 />
                               </div>
                             </div>
