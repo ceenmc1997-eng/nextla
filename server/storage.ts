@@ -2325,12 +2325,30 @@ export class DatabaseStorage implements IStorage {
   // Ejercicios  
   async getEjercicios(): Promise<any[]> {
     const results = await db.select().from(ejercicios).where(eq(ejercicios.activo, true));
-    return results;
+    
+    // Map database column names to JavaScript property names
+    return results.map(ejercicio => ({
+      ...ejercicio,
+      imagenUrl: ejercicio.imagen_url, // Map database column to JS property
+      // Remove the database column name to avoid confusion
+      imagen_url: undefined
+    }));
   }
 
   async getEjercicio(id: number): Promise<any | null> {
     const [ejercicio] = await db.select().from(ejercicios).where(eq(ejercicios.id, id));
-    return ejercicio || null;
+    
+    if (!ejercicio) {
+      return null;
+    }
+    
+    // Map database column names to JavaScript property names
+    return {
+      ...ejercicio,
+      imagenUrl: ejercicio.imagen_url, // Map database column to JS property
+      // Remove the database column name to avoid confusion
+      imagen_url: undefined
+    };
   }
 
   async createEjercicio(ejercicioData: any): Promise<any> {
