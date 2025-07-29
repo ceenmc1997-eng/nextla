@@ -4,3 +4,12 @@ dist
 server/public
 vite.config.ts.*
 *.tar.gz
+
+# Archivos temporales de desarrollo
+*.log
+.env.local
+.env.development
+.env.test
+
+# NO ignorar uploads/ - estos archivos deben persistir en producción
+# uploads/ contiene archivos multimedia importantes del usuario
