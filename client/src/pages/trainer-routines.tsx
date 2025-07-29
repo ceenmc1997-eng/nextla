@@ -4699,7 +4699,7 @@ export default function TrainerRoutines() {
 
         {/* Modal profesional de selección de ejercicios */}
         <Dialog open={showExerciseSelector} onOpenChange={setShowExerciseSelector}>
-          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-6xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-white border-0 shadow-2xl sm:rounded-2xl overflow-hidden fixed inset-0 sm:relative sm:inset-auto">
+          <DialogContent className="w-full h-full max-w-none max-h-none sm:max-w-6xl sm:h-auto sm:max-h-[95vh] p-0 gap-0 bg-white border-0 shadow-2xl sm:rounded-2xl overflow-hidden fixed inset-0 sm:relative sm:inset-auto touch-manipulation" style={{ WebkitOverflowScrolling: 'touch' }}>
             {/* Header profesional */}
             <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 border-b">
               <div className="flex items-center justify-between">
@@ -4719,8 +4719,8 @@ export default function TrainerRoutines() {
               </div>
             </div>
 
-            {/* Contenido principal */}
-            <div className="flex-1 flex flex-col overflow-hidden">
+            {/* Contenido principal - Optimizado para scroll móvil */}
+            <div className="flex-1 flex flex-col overflow-hidden touch-pan-y">
               {/* Barra de búsqueda y filtros */}
               <div className="p-6 bg-gray-50 border-b space-y-4">
                 <div className="relative">
@@ -4741,12 +4741,12 @@ export default function TrainerRoutines() {
                   {/* Indicador de scroll derecho */}
                   <div className="absolute right-0 top-0 bottom-0 w-4 bg-gradient-to-l from-gray-50 to-transparent z-10 pointer-events-none"></div>
                   
-                  {/* Contenedor de scroll horizontal */}
-                  <div className="overflow-x-auto scrollbar-hide pb-2" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                  {/* Contenedor de scroll horizontal - Optimizado para móvil */}
+                  <div className="overflow-x-auto scrollbar-hide pb-2 touch-pan-x" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
                     <div className="flex gap-2 min-w-max px-4">
                       <button
                         onClick={() => setCategoryFilter("all")}
-                        className={`flex items-center gap-2 py-2 px-3 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-fit ${
+                        className={`flex items-center gap-2 py-2 px-3 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-fit touch-manipulation ${
                           categoryFilter === "all"
                             ? "bg-gradient-to-br from-blue-500 to-indigo-600 border-white/30 text-white shadow-lg transform scale-105"
                             : "bg-white/80 border-gray-200/60 text-gray-700 hover:bg-white hover:border-gray-300/80 shadow-sm hover:shadow-md"
@@ -4773,16 +4773,23 @@ export default function TrainerRoutines() {
                         { id: "hombros", label: "HOMBROS", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
                         { id: "biceps", label: "BÍCEPS", initial: "B", gradient: "from-blue-400 to-blue-600" },
                         { id: "triceps", label: "TRÍCEPS", initial: "T", gradient: "from-purple-400 to-purple-600" },
-                        { id: "cuadriceps", label: "CUÁDRI", initial: "C", gradient: "from-orange-400 to-orange-600" },
+                        { id: "antebrazos", label: "ANTEBR", initial: "A", gradient: "from-gray-400 to-gray-600" },
+                        { id: "abdomen", label: "ABDOMEN", initial: "A", gradient: "from-cyan-400 to-cyan-600" },
+                        { id: "oblicuos", label: "OBLICU", initial: "O", gradient: "from-violet-400 to-violet-600" },
+                        { id: "zona_lumbar", label: "LUMBAR", initial: "L", gradient: "from-amber-400 to-amber-600" },
                         { id: "gluteos", label: "GLÚTEOS", initial: "G", gradient: "from-teal-400 to-teal-600" },
-                        { id: "cardio", label: "CARDIO", initial: "C", gradient: "from-rose-400 to-rose-600" }
+                        { id: "cuadriceps", label: "CUÁDRI", initial: "C", gradient: "from-orange-400 to-orange-600" },
+                        { id: "isquiotibiales", label: "ISQUIO", initial: "I", gradient: "from-pink-400 to-pink-600" },
+                        { id: "pantorrillas", label: "PANT", initial: "P", gradient: "from-lime-400 to-lime-600" },
+                        { id: "cardio", label: "CARDIO", initial: "C", gradient: "from-rose-400 to-rose-600" },
+                        { id: "core", label: "CORE", initial: "C", gradient: "from-indigo-400 to-indigo-600" }
                       ].map((categoria) => {
                         const isSelected = categoryFilter === categoria.id;
                         return (
                           <button
                             key={categoria.id}
                             onClick={() => setCategoryFilter(categoria.id)}
-                            className={`flex items-center gap-2 py-2 px-3 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-fit ${
+                            className={`flex items-center gap-2 py-2 px-3 rounded-xl border-2 transition-all duration-200 hover:scale-105 active:scale-95 flex-shrink-0 min-w-fit touch-manipulation ${
                               isSelected
                                 ? `bg-gradient-to-br ${categoria.gradient} border-white/30 text-white shadow-lg transform scale-105`
                                 : "bg-white/80 border-gray-200/60 text-gray-700 hover:bg-white hover:border-gray-300/80 shadow-sm hover:shadow-md"
@@ -4819,8 +4826,8 @@ export default function TrainerRoutines() {
                 </div>
               </div>
 
-              {/* Lista de ejercicios */}
-              <div className="flex-1 overflow-y-auto p-6">
+              {/* Lista de ejercicios - Optimizada para scroll móvil */}
+              <div className="flex-1 overflow-y-auto p-6 overscroll-behavior-y-contain" style={{ WebkitOverflowScrolling: 'touch' }}>
                 {ejerciciosLoading ? (
                   <div className="flex items-center justify-center h-64">
                     <div className="text-center">
@@ -4889,13 +4896,13 @@ export default function TrainerRoutines() {
                 )}
               </div>
 
-              {/* Footer con botones de acción */}
-              <div className="p-6 bg-gray-50 border-t">
+              {/* Footer con botones de acción - Optimizado para móvil */}
+              <div className="p-6 bg-gray-50 border-t flex-shrink-0">
                 <div className="flex gap-3">
                   <Button
                     variant="outline"
                     onClick={() => setShowExerciseSelector(false)}
-                    className="flex-1"
+                    className="flex-1 touch-manipulation"
                   >
                     Cancelar
                   </Button>
