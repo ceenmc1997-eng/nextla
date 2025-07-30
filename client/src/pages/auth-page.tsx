@@ -601,14 +601,18 @@ export default function AuthPage() {
                                   type="number"
                                   min="16"
                                   max="100"
-                                  placeholder="25"
+                                  placeholder="Ej: 25"
                                   className="h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
-                                  {...field}
                                   value={field.value || ""}
                                   onChange={(e) => {
                                     const value = e.target.value;
-                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 16 && parseInt(value) <= 100)) {
-                                      field.onChange(value === '' ? undefined : parseInt(value));
+                                    if (value === '') {
+                                      field.onChange(undefined);
+                                    } else if (/^\d+$/.test(value)) {
+                                      const numValue = parseInt(value);
+                                      if (numValue >= 1 && numValue <= 120) { // Rango más amplio durante escritura
+                                        field.onChange(numValue);
+                                      }
                                     }
                                   }}
                                 />
@@ -630,15 +634,14 @@ export default function AuthPage() {
                                   min="30"
                                   max="200"
                                   step="0.1"
-                                  placeholder="70"
+                                  placeholder="Ej: 70.5"
                                   className="h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
-                                  {...field}
                                   value={field.value || ""}
                                   onChange={(e) => {
                                     const value = e.target.value;
-                                    // Solo permitir números y un punto decimal
+                                    // Permitir números y punto decimal sin restricciones inmediatas
                                     if (value === '' || /^\d*\.?\d*$/.test(value)) {
-                                      field.onChange(value === '' ? '' : value);
+                                      field.onChange(value === '' ? undefined : value);
                                     }
                                   }}
                                 />
@@ -659,14 +662,18 @@ export default function AuthPage() {
                                   type="number"
                                   min="100"
                                   max="250"
-                                  placeholder="170"
+                                  placeholder="Ej: 170"
                                   className="h-12 bg-white/10 border-white/20 text-white placeholder:text-gray-400 rounded-xl backdrop-blur-sm focus:bg-white/15 focus:border-white/30 transition-all"
-                                  {...field}
                                   value={field.value || ""}
                                   onChange={(e) => {
                                     const value = e.target.value;
-                                    if (value === '' || (/^\d+$/.test(value) && parseInt(value) >= 100 && parseInt(value) <= 250)) {
-                                      field.onChange(value === '' ? undefined : parseInt(value));
+                                    if (value === '') {
+                                      field.onChange(undefined);
+                                    } else if (/^\d+$/.test(value)) {
+                                      const numValue = parseInt(value);
+                                      if (numValue >= 1 && numValue <= 300) { // Rango más amplio durante escritura
+                                        field.onChange(numValue);
+                                      }
                                     }
                                   }}
                                 />
