@@ -606,13 +606,18 @@ export default function AuthPage() {
                                   value={field.value || ""}
                                   onChange={(e) => {
                                     const value = e.target.value;
+                                    // Solo permitir números
                                     if (value === '') {
                                       field.onChange(undefined);
                                     } else if (/^\d+$/.test(value)) {
                                       const numValue = parseInt(value);
-                                      if (numValue >= 1 && numValue <= 120) { // Rango más amplio durante escritura
-                                        field.onChange(numValue);
-                                      }
+                                      field.onChange(numValue);
+                                    }
+                                  }}
+                                  onKeyPress={(e) => {
+                                    // Bloquear cualquier tecla que no sea número
+                                    if (!/\d/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Delete' && e.key !== 'Tab' && e.key !== 'Enter') {
+                                      e.preventDefault();
                                     }
                                   }}
                                 />
@@ -639,9 +644,15 @@ export default function AuthPage() {
                                   value={field.value || ""}
                                   onChange={(e) => {
                                     const value = e.target.value;
-                                    // Permitir números y punto decimal sin restricciones inmediatas
+                                    // Solo permitir números y punto decimal
                                     if (value === '' || /^\d*\.?\d*$/.test(value)) {
                                       field.onChange(value === '' ? undefined : value);
+                                    }
+                                  }}
+                                  onKeyPress={(e) => {
+                                    // Bloquear cualquier tecla que no sea número o punto decimal
+                                    if (!/[\d.]/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Delete' && e.key !== 'Tab' && e.key !== 'Enter') {
+                                      e.preventDefault();
                                     }
                                   }}
                                 />
@@ -667,13 +678,18 @@ export default function AuthPage() {
                                   value={field.value || ""}
                                   onChange={(e) => {
                                     const value = e.target.value;
+                                    // Solo permitir números
                                     if (value === '') {
                                       field.onChange(undefined);
                                     } else if (/^\d+$/.test(value)) {
                                       const numValue = parseInt(value);
-                                      if (numValue >= 1 && numValue <= 300) { // Rango más amplio durante escritura
-                                        field.onChange(numValue);
-                                      }
+                                      field.onChange(numValue);
+                                    }
+                                  }}
+                                  onKeyPress={(e) => {
+                                    // Bloquear cualquier tecla que no sea número
+                                    if (!/\d/.test(e.key) && e.key !== 'Backspace' && e.key !== 'Delete' && e.key !== 'Tab' && e.key !== 'Enter') {
+                                      e.preventDefault();
                                     }
                                   }}
                                 />
