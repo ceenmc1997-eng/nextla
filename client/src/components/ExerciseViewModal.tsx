@@ -102,6 +102,7 @@ export function ExerciseViewModal({
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
                 poster=""
+                preload="metadata"
               />
               <div className="absolute inset-0 bg-black/20 hover:bg-black/30 text-white transition-all duration-300 flex items-center justify-center">
                 <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
@@ -415,6 +416,7 @@ export function ExerciseViewModal({
                 className="max-w-full max-h-full object-contain"
                 controls
                 autoPlay
+                preload="metadata"
                 onClick={(e) => e.stopPropagation()}
               />
             ) : (

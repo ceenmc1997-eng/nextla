@@ -3259,6 +3259,7 @@ export default function TrainerRoutines() {
                                 <video 
                                   src={editingExercise.videoUrl} 
                                   controls 
+                                  preload="metadata"
                                   className="w-full h-48 object-cover"
                                 />
                               ) : (
@@ -3679,6 +3680,7 @@ export default function TrainerRoutines() {
                                   <video 
                                     src={ejercicioForm.watch('videoUrl')} 
                                     controls 
+                                    preload="metadata"
                                     className="w-full h-48 object-cover rounded-lg"
                                   />
                                 ) : (

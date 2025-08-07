@@ -1039,10 +1039,9 @@ export function DayDetailModal({
                             }}
                             className="w-full h-56 object-cover pointer-events-none"
                             autoPlay
-                            muted
                             loop
                             playsInline
-                            preload="auto"
+                            preload="metadata"
                             disablePictureInPicture
                             controlsList="nodownload nofullscreen noremoteplayback"
                             onContextMenu={(e) => e.preventDefault()}
@@ -1393,6 +1392,7 @@ export function DayDetailModal({
                 className="max-w-full max-h-full object-contain"
                 controls
                 autoPlay
+                preload="metadata"
                 onClick={(e) => e.stopPropagation()}
               />
             ) : (
