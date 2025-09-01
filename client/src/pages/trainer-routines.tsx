@@ -1312,22 +1312,22 @@ export default function TrainerRoutines() {
   });
 
   // Queries
-  const { data: rutinas = [], isLoading: rutinasLoading } = useQuery({
+  const { data: rutinas = [], isLoading: rutinasLoading } = useQuery<Routine[]>({
     queryKey: ["/api/rutinas"],
     enabled: !!user && user.rol === "entrenador"
   });
 
-  const { data: ejercicios = [], isLoading: ejerciciosLoading } = useQuery({
+  const { data: ejercicios = [], isLoading: ejerciciosLoading } = useQuery<Exercise[]>({
     queryKey: ["/api/ejercicios"],
     enabled: !!user && user.rol === "entrenador"
   });
 
-  const { data: usuarios = [], isLoading: usuariosLoading } = useQuery({
+  const { data: usuarios = [], isLoading: usuariosLoading } = useQuery<any[]>({
     queryKey: ["/api/usuarios"],
     enabled: !!user && user.rol === "entrenador"
   });
 
-  const { data: asignaciones = [], isLoading: asignacionesLoading } = useQuery({
+  const { data: asignaciones = [], isLoading: asignacionesLoading } = useQuery<any[]>({
     queryKey: ["/api/rutinas/asignaciones"],
     enabled: !!user && user.rol === "entrenador"
   });
@@ -2296,7 +2296,7 @@ export default function TrainerRoutines() {
                   <Target className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {ejerciciosLoading ? "..." : new Set(ejercicios.map((e: any) => e.categoria)).size}
+                  {ejerciciosLoading ? "..." : new Set(ejercicios.map(e => e.categoria)).size}
                 </div>
                 <div className="text-blue-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Categorías</div>
               </div>
@@ -2316,7 +2316,7 @@ export default function TrainerRoutines() {
                   <Users className="h-5 w-5 sm:h-6 sm:w-6 text-white drop-shadow-lg" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold text-white drop-shadow-lg mb-1">
-                  {asignacionesLoading ? "..." : new Set(asignaciones.filter((a: any) => a.activa).map((a: any) => a.usuarioId)).size}
+                  {asignacionesLoading ? "..." : new Set(asignaciones.filter(a => a.activa).map(a => a.usuarioId)).size}
                 </div>
                 <div className="text-orange-100 text-sm sm:text-base font-semibold tracking-wide drop-shadow">Usuarios</div>
               </div>
@@ -2808,7 +2808,7 @@ export default function TrainerRoutines() {
 
                     const totalEjercicios = rutina.ejercicios?.length || 0;
                     const diasEntrenamiento = rutina.ejercicios ? 
-                      [...new Set(rutina.ejercicios.map((ej: any) => ej.dia))].length : 0;
+                      Array.from(new Set(rutina.ejercicios.map(ej => ej.dia))).length : 0;
                     const completudPorcentaje = Math.round((diasEntrenamiento / (rutina.duracionDias || 1)) * 100);
 
                     return (
@@ -3652,7 +3652,7 @@ export default function TrainerRoutines() {
                                         {ejercicioForm.watch('mediaType') === 'video' ? 'Video seleccionado' : 'Imagen seleccionada'}
                                       </h5>
                                       <p className="text-xs text-green-700">
-                                        {ejercicioForm.watch('mediaFile')?.name} ({(ejercicioForm.watch('mediaFile')?.size / 1024 / 1024).toFixed(1)} MB)
+                                        {ejercicioForm.watch('mediaFile')?.name} ({ejercicioForm.watch('mediaFile')?.size ? (ejercicioForm.watch('mediaFile')!.size / 1024 / 1024).toFixed(1) : '0'} MB)
                                       </p>
                                     </div>
                                   </div>
@@ -3678,14 +3678,14 @@ export default function TrainerRoutines() {
                               <div className="p-4">
                                 {ejercicioForm.watch('mediaType') === 'video' ? (
                                   <video 
-                                    src={ejercicioForm.watch('videoUrl')} 
+                                    src={ejercicioForm.watch('videoUrl') || ''} 
                                     controls 
                                     preload="metadata"
                                     className="w-full h-48 object-cover rounded-lg"
                                   />
                                 ) : (
                                   <img 
-                                    src={ejercicioForm.watch('imagenUrl')} 
+                                    src={ejercicioForm.watch('imagenUrl') || ''} 
                                     alt="Vista previa" 
                                     className="w-full h-48 object-cover rounded-lg"
                                   />
