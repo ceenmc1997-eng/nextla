@@ -79,7 +79,7 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
   
   if (stripeSecretKey && stripeSecretKey.startsWith('sk_')) {
     stripe = new Stripe(stripeSecretKey, {
-      apiVersion: '2025-06-30.basil',
+      apiVersion: '2024-06-20',
     });
     console.log('✅ Stripe configurado correctamente con clave real');
   } else {

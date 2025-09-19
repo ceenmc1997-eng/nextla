@@ -8,13 +8,10 @@ function initializeStripe() {
   // Usar solo las claves de Stripe del environment (modo limpio)
   const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
   
-  console.log('DEBUG - STRIPE_SECRET_KEY length:', stripeSecretKey?.length || 0);
-  console.log('DEBUG - Using fallback key:', !process.env.STRIPE_SECRET_KEY);
-  console.log('DEBUG - Fallback key starts with:', stripeSecretKey?.substring(0, 20));
   
   if (!stripe && stripeSecretKey) {
     stripe = new Stripe(stripeSecretKey, {
-      apiVersion: "2025-06-30.basil",
+      apiVersion: "2024-06-20",
     });
     console.log('✅ Stripe inicializado correctamente en función dinámica');
   }
