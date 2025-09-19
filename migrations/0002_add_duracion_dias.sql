@@ -1,2 +1,0 @@
-
-ALTER TABLE dietas ADD COLUMN duracion_dias INTEGER DEFAULT 15;
