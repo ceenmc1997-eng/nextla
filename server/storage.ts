@@ -17,7 +17,7 @@ import path from "path";
 const MemoryStore = createMemoryStore(session);
 
 export interface IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any;
 
   // Usuarios
   getUser(id: number): Promise<User | undefined>;
@@ -77,8 +77,12 @@ export interface IStorage {
 
   // Pagos y Membresías
   createPago(pagoData: InsertPago): Promise<Pago>;
+  getPago(id: number): Promise<Pago | undefined>;
   getPagoByReference(referenceId: string): Promise<Pago | undefined>;
+  getPagoByTransactionId(transactionId: string): Promise<Pago | undefined>;
+  getPagoByStripeSession(sessionId: string): Promise<Pago | undefined>;
   updatePago(id: number, data: Partial<Pago>): Promise<Pago>;
+  getPagosUsuario(usuarioId: number): Promise<Pago[]>;
   updateUserMembership(userId: number, planType: string, paymentStatus: string, startDate: Date, endDate: Date): Promise<User>;
 
   // Mensajes
@@ -108,14 +112,6 @@ export interface IStorage {
 
   // Obtener días activos del usuario
   getDiasActivos(usuarioId: number): Promise<number>;
-
-  // Pagos
-  createPago(pago: InsertPago): Promise<Pago>;
-  getPago(id: number): Promise<Pago | undefined>;
-  getPagoByTransactionId(transactionId: string): Promise<Pago | undefined>;
-  getPagoByStripeSession(sessionId: string): Promise<Pago | undefined>;
-  updatePago(id: number, data: Partial<Pago>): Promise<Pago>;
-  getPagosUsuario(usuarioId: number): Promise<Pago[]>;
 
   // Obtener racha de días activos (días consecutivos)
   getRachaDiasActivos(usuarioId: number): Promise<number>;
@@ -156,7 +152,7 @@ export interface IStorage {
 }
 
 export class MemStorage implements IStorage {
-  sessionStore: session.SessionStore;
+  sessionStore: any;
 
   private users: Map<number, User>;
   private dietas: Map<number, Dieta>;
@@ -231,6 +227,9 @@ export class MemStorage implements IStorage {
       fechaInicioMembresia: new Date(),
       fechaExpiracionMembresia: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000), // 3 meses
       telefono: "+34 600 000 000",
+      precioMensualPersonalizado: null,
+      precioTrimestralPersonalizado: null,
+      precioSemestralPersonalizado: null,
       createdAt: new Date(),
       edad: 30,
       peso: "75.0",
@@ -256,6 +255,9 @@ export class MemStorage implements IStorage {
       fechaInicioMembresia: null,
       fechaExpiracionMembresia: null,
       telefono: null,
+      precioMensualPersonalizado: null,
+      precioTrimestralPersonalizado: null,
+      precioSemestralPersonalizado: null,
       createdAt: new Date(),
       edad: 25,
       peso: "70",
@@ -281,6 +283,9 @@ export class MemStorage implements IStorage {
       fechaInicioMembresia: null,
       fechaExpiracionMembresia: null,
       telefono: null,
+      precioMensualPersonalizado: null,
+      precioTrimestralPersonalizado: null,
+      precioSemestralPersonalizado: null,
       createdAt: new Date(),
       edad: 30,
       peso: "70",
@@ -306,6 +311,9 @@ export class MemStorage implements IStorage {
       fechaInicioMembresia: new Date(Date.now() - 35 * 24 * 60 * 60 * 1000), // Hace 35 días
       fechaExpiracionMembresia: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // Vencida hace 5 días
       telefono: null,
+      precioMensualPersonalizado: null,
+      precioTrimestralPersonalizado: null,
+      precioSemestralPersonalizado: null,
       createdAt: new Date(),
       edad: 28,
       peso: "75",
@@ -332,14 +340,14 @@ export class MemStorage implements IStorage {
         remitenteId: 999,
         destinatarioId: 1000,
         mensaje: "¡Hola! Soy tu entrenador personal. Estoy aquí para ayudarte a alcanzar tus objetivos fitness.",
-        tipo: "texto"
+        tipo: "texto" as "texto" | "imagen" | "video"
       },
       {
         conversacionId: "1000-999",
         remitenteId: 999,
         destinatarioId: 1000,
         mensaje: "He revisado tu perfil y veo que quieres perder peso. Te ayudaré a crear un plan personalizado.",
-        tipo: "texto"
+        tipo: "texto" as "texto" | "imagen" | "video"
       }
     ];
 
@@ -433,6 +441,24 @@ export class MemStorage implements IStorage {
 
   async getUsuarios(): Promise<User[]> {
     return Array.from(this.users.values());
+  }
+
+  async getUserById(id: number): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async updateUserPassword(id: number, password: string): Promise<User> {
+    const user = this.users.get(id);
+    if (!user) {
+      throw new Error("Usuario no encontrado");
+    }
+    const updatedUser = { ...user, password };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  async deleteUser(userId: number): Promise<void> {
+    this.users.delete(userId);
   }
 
   async updateUserCustomPricing(userId: number, pricing: { 
