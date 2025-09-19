@@ -1,0 +1,2 @@
+-- RESPALDO DE RUTINA_EJERCICIOS (109 registros)
+-- Relaciones críticas entre rutinas y ejercicios
