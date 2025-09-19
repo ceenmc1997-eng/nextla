@@ -2450,14 +2450,8 @@ export default function TrainerRoutines() {
                           { id: "all", label: "TODO", initial: "T", gradient: "from-slate-400 to-slate-600" },
                           { id: "pecho", label: "PECHO", initial: "P", gradient: "from-red-400 to-red-600" },
                           { id: "espalda", label: "ESPALDA", initial: "E", gradient: "from-green-400 to-green-600" },
-                          { id: "hombros", label: "HOMBROS", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
-                          { id: "biceps", label: "BÍCEPS", initial: "B", gradient: "from-blue-400 to-blue-600" },
-                          { id: "triceps", label: "TRÍCEPS", initial: "T", gradient: "from-purple-400 to-purple-600" },
-                          { id: "cuadriceps", label: "CUÁDRI", initial: "C", gradient: "from-orange-400 to-orange-600" },
-                          { id: "isquiotibiales", label: "ISQUIO", initial: "I", gradient: "from-pink-400 to-pink-600" },
-                          { id: "gluteos", label: "GLÚTEOS", initial: "G", gradient: "from-teal-400 to-teal-600" },
-                          { id: "pantorrillas", label: "PANTORR", initial: "P", gradient: "from-indigo-400 to-indigo-600" },
-                          { id: "abdomen", label: "ABDOMEN", initial: "A", gradient: "from-emerald-400 to-emerald-600" },
+                          { id: "piernas", label: "PIERNAS", initial: "P", gradient: "from-blue-400 to-blue-600" },
+                          { id: "brazos", label: "BRAZOS", initial: "B", gradient: "from-purple-400 to-purple-600" },
                           { id: "core", label: "CORE", initial: "C", gradient: "from-cyan-400 to-cyan-600" },
                           { id: "cardio", label: "CARDIO", initial: "C", gradient: "from-rose-400 to-rose-600" }
                         ].map((categoria) => {
@@ -4798,17 +4792,8 @@ export default function TrainerRoutines() {
                       {[
                         { id: "pecho", label: "PECHO", initial: "P", gradient: "from-red-400 to-red-600" },
                         { id: "espalda", label: "ESPALDA", initial: "E", gradient: "from-green-400 to-green-600" },
-                        { id: "hombros", label: "HOMBROS", initial: "H", gradient: "from-yellow-400 to-yellow-600" },
-                        { id: "biceps", label: "BÍCEPS", initial: "B", gradient: "from-blue-400 to-blue-600" },
-                        { id: "triceps", label: "TRÍCEPS", initial: "T", gradient: "from-purple-400 to-purple-600" },
-                        { id: "antebrazos", label: "ANTEBR", initial: "A", gradient: "from-gray-400 to-gray-600" },
-                        { id: "abdomen", label: "ABDOMEN", initial: "A", gradient: "from-cyan-400 to-cyan-600" },
-                        { id: "oblicuos", label: "OBLICU", initial: "O", gradient: "from-violet-400 to-violet-600" },
-                        { id: "zona_lumbar", label: "LUMBAR", initial: "L", gradient: "from-amber-400 to-amber-600" },
-                        { id: "gluteos", label: "GLÚTEOS", initial: "G", gradient: "from-teal-400 to-teal-600" },
-                        { id: "cuadriceps", label: "CUÁDRI", initial: "C", gradient: "from-orange-400 to-orange-600" },
-                        { id: "isquiotibiales", label: "ISQUIO", initial: "I", gradient: "from-pink-400 to-pink-600" },
-                        { id: "pantorrillas", label: "PANT", initial: "P", gradient: "from-lime-400 to-lime-600" },
+                        { id: "piernas", label: "PIERNAS", initial: "P", gradient: "from-blue-400 to-blue-600" },
+                        { id: "brazos", label: "BRAZOS", initial: "B", gradient: "from-purple-400 to-purple-600" },
                         { id: "cardio", label: "CARDIO", initial: "C", gradient: "from-rose-400 to-rose-600" },
                         { id: "core", label: "CORE", initial: "C", gradient: "from-indigo-400 to-indigo-600" }
                       ].map((categoria) => {
