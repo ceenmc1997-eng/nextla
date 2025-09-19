@@ -3125,70 +3125,31 @@ export default function TrainerNutrition() {
     console.log("Duración seleccionada:", duracion, "días");
     console.log("Plan semanal base:", planSemanalBase);
 
-    const comidasCompletas: z.infer<typeof comidaSchema>[] = [];
-    const comidasBase = Array.from(planSemanalBase.values());
+    // Devolver el plan semanal base sin modificar (mantener dia como día de semana 1-7)
+    // El CalendarView se encarga de repetir las comidas semanales a través de toda la duración
+    const comidasCompletas = Array.from(planSemanalBase.values());
 
-    if (duracion === 15) {
-      // 15 días: Exactamente 2 semanas completas (14 días) + 1 día adicional
-      console.log("Generando plan de 15 días (2 semanas completas + 1 día)");
-      
-      for (let diaActual = 1; diaActual <= 15; diaActual++) {
-        // Calcular el día de la semana (1-7) basado en el día actual
-        const diaSemana = ((diaActual - 1) % 7) + 1;
-        
-        const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
-        
-        comidasDelDia.forEach(comida => {
-          comidasCompletas.push({
-            ...comida,
-            dia: diaActual
-          });
-        });
-      }
-    } else if (duracion === 30) {
-      // 30 días: 4 semanas completas (lunes a domingo)
-      console.log("Generando plan de 30 días (4 semanas completas)");
-      
-      for (let diaActual = 1; diaActual <= 30; diaActual++) {
-        // Calcular el día de la semana (1-7) basado en el día actual
-        const diaSemana = ((diaActual - 1) % 7) + 1;
-        
-        const comidasDelDia = comidasBase.filter(c => c.dia === diaSemana);
-        
-        comidasDelDia.forEach(comida => {
-          comidasCompletas.push({
-            ...comida,
-            dia: diaActual
-          });
-        });
-      }
-    } else {
-      // Plan semanal normal (7 días)
-      console.log("Manteniendo plan semanal base");
-      comidasCompletas.push(...comidasBase);
+    console.log("Plan completo generado (base semanal):", comidasCompletas.length, "comidas únicas");
+    console.log("Días de semana en el plan:", [...new Set(comidasCompletas.map(c => c.dia))].sort((a, b) => a - b));
+    console.log("El patrón semanal se repetirá durante", duracion, "días");
+
+    // Validación: asegurar que todos los días están en rango 1-7
+    const diasInvalidos = comidasCompletas.filter(c => c.dia < 1 || c.dia > 7);
+    if (diasInvalidos.length > 0) {
+      console.warn("Comidas con días inválidos encontradas:", diasInvalidos);
+      // Normalizar días inválidos al rango 1-7
+      diasInvalidos.forEach(comida => {
+        const diaOriginal = comida.dia;
+        comida.dia = ((comida.dia - 1) % 7) + 1;
+        console.log(`Día normalizado: ${diaOriginal} -> ${comida.dia}`);
+      });
     }
-
-    console.log("Plan completo generado:", comidasCompletas.length, "comidas");
-    console.log("Días únicos en el plan:", new Set(comidasCompletas.map(c => c.dia)).size);
-    console.log("Distribución de días:", comidasCompletas.map(c => c.dia).sort((a, b) => a - b));
     
-    // Validación adicional para plan de 15 días
-    if (duracion === 15) {
-      const diasUnicos = new Set(comidasCompletas.map(c => c.dia));
-      const diasEsperados = Array.from({length: 15}, (_, i) => i + 1);
-      const diasConComidas = diasEsperados.filter(dia => diasUnicos.has(dia));
-      
-      console.log("Validación plan 15 días:");
-      console.log("- Días esperados:", diasEsperados);
-      console.log("- Días con comidas:", Array.from(diasUnicos).sort((a, b) => a - b));
-      console.log("- Cobertura:", Math.round((diasUnicos.size / 15) * 100) + "%");
-      
-      if (diasUnicos.size > 0) {
-        toast({
-          title: "✅ Plan de 15 días generado",
-          description: `Se crearon ${comidasCompletas.length} comidas distribuidas en ${diasUnicos.size} días únicos del plan de 15 días.`
-        });
-      }
+    if (comidasCompletas.length > 0) {
+      toast({
+        title: "✅ Plan semanal configurado",
+        description: `Se configuraron ${comidasCompletas.length} comidas que se repetirán durante ${duracion} días.`
+      });
     }
     
     return comidasCompletas;
