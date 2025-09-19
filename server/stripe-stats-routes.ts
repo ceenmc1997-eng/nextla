@@ -5,8 +5,8 @@ import Stripe from 'stripe';
 let stripe: Stripe | null = null;
 
 function initializeStripe() {
-  // Fallback para claves de Stripe si no están en el entorno (ahora en modo live)
-  const stripeSecretKey = process.env.STRIPE_SECRET_KEY || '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';
+  // Usar solo las claves de Stripe del environment (modo limpio)
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
   
   console.log('DEBUG - STRIPE_SECRET_KEY length:', stripeSecretKey?.length || 0);
   console.log('DEBUG - Using fallback key:', !process.env.STRIPE_SECRET_KEY);

@@ -74,8 +74,8 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
   // Inicializar Stripe con las claves proporcionadas
   let stripe: Stripe | null = null;
   
-  // Usar las claves de Stripe directamente (ahora en modo live)
-  const stripeSecretKey = process.env.STRIPE_SECRET_KEY || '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';
+  // Usar solo las claves de Stripe del environment (modo limpio)
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
   
   if (stripeSecretKey && stripeSecretKey.startsWith('sk_')) {
     stripe = new Stripe(stripeSecretKey, {
