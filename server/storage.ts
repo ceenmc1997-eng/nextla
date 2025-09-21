@@ -215,12 +215,12 @@ export class MemStorage implements IStorage {
 
   private initializeDefaultData() {
     // Crear cuenta de entrenador por defecto
-    // Contraseña: trainer123 (será hasheada correctamente)
+    // Contraseña: password123 (será hasheada correctamente)
     const trainerUser: User = {
       id: 999,
-      email: "entrenador@nextlevelfitness.com",
-      password: "bb56e4c31dc84ce81d391bd6bdcae8d0588a9c27bf9732a465a81838189b2d707ab3b8e98a29fa2534c8261d83b0dd10457ba7d41d8cc78c010d01cc2ccc866a.d4f939d200b976ae7467560a01a43933", // hash de "admin123"
-      nombre: "Entrenador NextLevel",
+      email: "trainer@demo.com",
+      password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "password123"
+      nombre: "Demo Trainer",
       rol: "entrenador",
       planMembresia: "premium",
       estadoPago: "pagado",
@@ -243,12 +243,12 @@ export class MemStorage implements IStorage {
     };
     this.users.set(999, trainerUser);
 
-    // Crear usuario de prueba con tu email
+    // Crear usuario cliente demo
     const testUser: User = {
       id: 1000,
-      email: "cmojarro.enrique@icloud.com",
-      password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "123456"
-      nombre: "Usuario Prueba",
+      email: "client@demo.com",
+      password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "password123"
+      nombre: "Demo Client",
       rol: "usuario",
       planMembresia: "gratuito",
       estadoPago: "pagado",
@@ -299,12 +299,12 @@ export class MemStorage implements IStorage {
     };
     this.users.set(4, usuarioPendiente);
 
-    // Crear usuario cesar para pruebas
-    const cesarUser: User = {
+    // Crear usuario cliente adicional para pruebas
+    const clientUser2: User = {
       id: 1001,
-      email: "cesar@test.com",
-      password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "123456"
-      nombre: "Cesar Usuario",
+      email: "client2@demo.com",
+      password: "ad3119f2844bf9ca3b9ea84cc6580b96674fdb0ad9b788e13abbc3eda1438c7a8b0439177d3e335a61c528aa69c9313706cddbfc207b45d1b2a716c560223596.2cad6a72bf0250a9a4acf69df3b8b1fb", // hash de "password123"
+      nombre: "Demo Client 2",
       rol: "usuario",
       planMembresia: "basico",
       estadoPago: "pagado",
