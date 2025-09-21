@@ -325,7 +325,7 @@ export class MemStorage implements IStorage {
       lesiones: null,
       registroCompleto: true
     };
-    this.users.set(1001, cesarUser);
+    this.users.set(1001, clientUser2);
 
     // Initialization completed - exercise and category functionality removed
 
