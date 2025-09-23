@@ -9,7 +9,7 @@ import {
 } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
-import { and, eq, desc, or } from "drizzle-orm";
+import { and, eq, desc, or, gte } from "drizzle-orm";
 import { db } from "./db";
 import fs from "fs";
 import path from "path";
@@ -42,7 +42,7 @@ export interface IStorage {
   asignarDieta(data: { usuarioId: number; dietaId: number; entrenadorId: number; fechaInicio?: Date; fechaFin?: Date }): Promise<any>;
   updateDietaAsignacion(id: number, data: { fechaFin?: string }): Promise<any>;
   desasignarDieta(usuarioId: number, dietaId: number): Promise<any>;
-  actualizarDieta(id: number, data: any): Promise<any>;
+  actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta>;
 
   // Dietas completadas
   getDietasCompletadas(usuarioId: number): Promise<any[]>;
@@ -138,11 +138,6 @@ export interface IStorage {
   desactivarTodasDietasAsignadas(usuarioId: number, dietaId: number): Promise<any>;
   desactivarTodasRutinasAsignadas(usuarioId: number, rutinaId: number): Promise<any>;
 
-  actualizarDieta(dietaId: number, data: Partial<Pick<Dieta, 'nombre' | 'descripcion' | 'objetivoCaloriasdiarias' | 'duracionDias' | 'comidas'| 'notasAdicionales'>>): Promise<Dieta>;
-  getDietasAsignaciones(): Promise<any[]>;
-  desasignarDieta(usuarioId: number, dietaId: number): Promise<any>;
-
-  getDietaAsignadaActiva(usuarioId: number, dietaId: number): Promise<any>;
 
   // Actualizar fechas de asignación de rutina
   actualizarFechasAsignacionRutina(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any>;
@@ -189,7 +184,7 @@ export class MemStorage implements IStorage {
     this.sesionesUsuario = new Map();
     this.ejercicios = new Map();
     this.rutinas = new Map();
-    this.rutinasAsignadas = new Map();
+    this.rutinaAsignada = new Map();
     this.entrenamientosCompletados = new Map();
 
     this.initializeDefaultData();
@@ -399,8 +394,25 @@ export class MemStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentUserId++;
     const user: User = { 
-      ...insertUser, 
+      ...insertUser,
       id,
+      rol: insertUser.rol || "usuario",
+      planMembresia: insertUser.planMembresia || "gratuito",
+      estadoPago: insertUser.estadoPago || "pendiente",
+      fechaInicioMembresia: insertUser.fechaInicioMembresia || null,
+      fechaExpiracionMembresia: insertUser.fechaExpiracionMembresia || null,
+      telefono: insertUser.telefono || null,
+      precioMensualPersonalizado: insertUser.precioMensualPersonalizado || null,
+      precioTrimestralPersonalizado: insertUser.precioTrimestralPersonalizado || null,
+      precioSemestralPersonalizado: insertUser.precioSemestralPersonalizado || null,
+      edad: insertUser.edad || null,
+      peso: insertUser.peso || null,
+      altura: insertUser.altura || null,
+      nivelActividad: insertUser.nivelActividad || null,
+      objetivo: insertUser.objetivo || null,
+      experiencia: insertUser.experiencia || null,
+      entrenamientosPorSemana: insertUser.entrenamientosPorSemana || null,
+      lesiones: insertUser.lesiones || null,
       createdAt: new Date(),
       registroCompleto: false
     };
@@ -551,7 +563,7 @@ export class MemStorage implements IStorage {
       ...insertDieta,
       nombre: insertDieta.nombre.trim(),
       descripcion: insertDieta.descripcion?.trim() || null,
-      objetivoCaloriasdiarias: insertDieta.objetivoCaloriasdiarias,
+      objetivoCaloriasdiarias: insertDieta.objetivoCaloriasdiarias || null,
       creadoPor: insertDieta.creadoPor,
       comidas: insertDieta.comidas,
       createdAt: new Date(),
@@ -1027,38 +1039,6 @@ export class MemStorage implements IStorage {
     console.log(`Actualizadas ${asignacionesActualizadas} asignaciones automáticamente por cambio de duración`);
   }
 
-  async createNotificacion(insertNotificacion: InsertNotificacion): Promise<Notificacion> {
-    const notificacion: Notificacion = {
-      id: this.currentNotificacionId++,
-      ...insertNotificacion,
-      leida: insertNotificacion.leida ?? false,
-      accionUrl: insertNotificacion.accionUrl ?? null,
-      metadata: insertNotificacion.metadata ?? null,
-      createdAt: new Date()
-    };
-    this.notificaciones.set(notificacion.id, notificacion.id);
-    return notificacion;
-  }
-
-  async marcarNotificacionLeida(id: number, usuarioId: number): Promise<void> {
-    const notificacion = this.notificaciones.get(id);
-    if (notificacion && notificacion.usuarioId === usuarioId) {
-      notificacion.leida = true;
-      this.notificaciones.set(id, notificacion);
-    }
-  }
-
-  async eliminarNotificacion(id: number, usuarioId: number): Promise<void> {
-    const notificacion = this.notificaciones.get(id);
-    if (notificacion && notificacion.usuarioId === usuarioId) {
-      this.notificaciones.delete(id);
-    }
-  }
-
-  async contarNotificacionesNoLeidas(usuarioId: number): Promise<number> {
-    return Array.from(this.notificaciones.values())
-      .filter(n => n.usuarioId === usuarioId && !n.leida).length;
-  }
 
     // Crear o actualizar sesión de usuario
   async registrarSesionUsuario(usuarioId: number) {
@@ -1457,7 +1437,7 @@ export class MemStorage implements IStorage {
   }
 
   async actualizarFechasAsignacionRutina(asignacionId: number, fechas: { fechaInicio: Date; fechaFin: Date }): Promise<any> {
-    const asignacion = this.rutinasAsignadas.get(asignacionId);
+    const asignacion = this.rutinaAsignada.get(asignacionId);
     if (!asignacion) {
       throw new Error("Asignación de rutina no encontrada");
     }
@@ -1466,7 +1446,7 @@ export class MemStorage implements IStorage {
     asignacion.fechaFin = fechas.fechaFin;
     asignacion.fechaActualizacion = new Date();
     
-    this.rutinasAsignadas.set(asignacionId, asignacion);
+    this.rutinaAsignada.set(asignacionId, asignacion);
     console.log(`Fechas de asignación de rutina ${asignacionId} actualizadas: ${fechas.fechaInicio.toISOString().split('T')[0]} → ${fechas.fechaFin.toISOString().split('T')[0]}`);
     
     return asignacion;
@@ -1475,7 +1455,7 @@ export class MemStorage implements IStorage {
   // === FUNCIONES PARA EJERCICIOS ===
   private ejercicios: Map<number, any>;
   private rutinas: Map<number, any>;
-  private rutinasAsignadas: Map<number, any>;
+  private rutinaAsignada: Map<number, any>;
   private entrenamientosCompletados: Map<number, any>;
 
   private currentEjercicioId: number = 1;
@@ -1745,10 +1725,10 @@ export class MemStorage implements IStorage {
       this.rutinas.set(id, rutina);
 
       // También desactivar asignaciones activas
-      Array.from(this.rutinasAsignadas.values()).forEach(asignacion => {
+      Array.from(this.rutinaAsignada.values()).forEach(asignacion => {
         if (asignacion.rutinaId === id && asignacion.activa) {
           asignacion.activa = false;
-          this.rutinasAsignadas.set(asignacion.id, asignacion);
+          this.rutinaAsignada.set(asignacion.id, asignacion);
         }
       });
 
@@ -1772,7 +1752,7 @@ export class MemStorage implements IStorage {
       }
 
       // Verificar si ya existe una asignación activa
-      const asignacionExistente = Array.from(this.rutinasAsignadas.values()).find(a => 
+      const asignacionExistente = Array.from(this.rutinaAsignada.values()).find(a => 
         a.usuarioId === asignacionData.usuarioId && 
         a.rutinaId === asignacionData.rutinaId && 
         a.activa === true
@@ -1800,7 +1780,7 @@ export class MemStorage implements IStorage {
         }
       };
 
-      this.rutinasAsignadas.set(id, asignacion);
+      this.rutinaAsignada.set(id, asignacion);
       console.log("Rutina asignada exitosamente:", asignacion);
       return asignacion;
     } catch (error) {
@@ -1811,7 +1791,7 @@ export class MemStorage implements IStorage {
 
   async getRutinasAsignaciones() {
     try {
-      const asignaciones = Array.from(this.rutinasAsignadas.values());
+      const asignaciones = Array.from(this.rutinaAsignada.values());
 
       // Enriquecer con datos de usuario y rutina
       const asignacionesConDatos = asignaciones.map(asignacion => {
@@ -1840,7 +1820,7 @@ export class MemStorage implements IStorage {
 
   async getRutinasUsuario(usuarioId: number) {
     try {
-      const asignaciones = Array.from(this.rutinasAsignadas.values())
+      const asignaciones = Array.from(this.rutinaAsignada.values())
         .filter(a => a.usuarioId === usuarioId && a.activa === true);
 
       // Enriquecer con datos de rutina
@@ -1863,7 +1843,7 @@ export class MemStorage implements IStorage {
 
   async desasignarRutina(usuarioId: number, rutinaId: number) {
     try {
-      const asignaciones = Array.from(this.rutinasAsignadas.values());
+      const asignaciones = Array.from(this.rutinaAsignada.values());
       const asignacionToUpdate = asignaciones.find(asignacion => 
         asignacion.usuarioId === usuarioId && 
         asignacion.rutinaId === rutinaId && 
@@ -1877,7 +1857,7 @@ export class MemStorage implements IStorage {
 
       asignacionToUpdate.activa = false;
       asignacionToUpdate.fechaDesasignacion = new Date();
-      this.rutinasAsignadas.set(asignacionToUpdate.id, asignacionToUpdate);
+      this.rutinaAsignada.set(asignacionToUpdate.id, asignacionToUpdate);
 
       console.log(`Rutina ${rutinaId} desasignada del usuario ${usuarioId}`);
       return asignacionToUpdate;
@@ -2355,9 +2335,9 @@ export class DatabaseStorage implements IStorage {
     // Map database column names to JavaScript property names
     return results.map(ejercicio => ({
       ...ejercicio,
-      imagenUrl: ejercicio.imagen_url, // Map database column to JS property
+      imagenUrl: ejercicio.imagenUrl, // Map database column to JS property
       // Remove the database column name to avoid confusion
-      imagen_url: undefined
+      imagenUrl: undefined
     }));
   }
 
@@ -2371,9 +2351,9 @@ export class DatabaseStorage implements IStorage {
     // Map database column names to JavaScript property names
     return {
       ...ejercicio,
-      imagenUrl: ejercicio.imagen_url, // Map database column to JS property
+      imagenUrl: ejercicio.imagenUrl, // Map database column to JS property
       // Remove the database column name to avoid confusion
-      imagen_url: undefined
+      imagenUrl: undefined
     };
   }
 
@@ -3074,16 +3054,16 @@ export class DatabaseStorage implements IStorage {
 
   async updateRutinaAsignacion(id: number, updates: { fechaFin?: Date }): Promise<void> {
     await db
-      .update(rutinasAsignadas)
+      .update(rutinaAsignada)
       .set(updates)
-      .where(eq(rutinasAsignadas.id, id));
+      .where(eq(rutinaAsignada.id, id));
   }
 
   async getRutinaAsignaciones(rutinaId: number): Promise<any[]> {
     const results = await db
       .select()
-      .from(rutinasAsignadas)
-      .where(eq(rutinasAsignadas.rutinaId, rutinaId));
+      .from(rutinaAsignada)
+      .where(eq(rutinaAsignada.rutinaId, rutinaId));
 
     return results;
   }
