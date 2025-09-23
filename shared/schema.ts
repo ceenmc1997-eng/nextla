@@ -409,7 +409,12 @@ export const insertEjercicioSchema = createInsertSchema(ejercicios).omit({
 }).extend({
   nombre: z.string().min(1, "El nombre es requerido").max(100, "El nombre es muy largo"),
   descripcion: z.string().optional(),
-  categoria: z.enum(["pecho", "espalda", "piernas", "brazos", "core", "cardio"], {
+  categoria: z.enum([
+    "pecho", "espalda", "hombros", 
+    "biceps", "triceps", "antebrazos",
+    "cuadriceps", "isquiotibiales", "gluteos", "pantorrillas",
+    "abdomen", "oblicuos", "zona_lumbar", "core", "cardio"
+  ], {
     errorMap: () => ({ message: "Categoría inválida" })
   }),
   tipoEjercicio: z.enum(["fuerza", "cardio", "flexibilidad", "resistencia"], {
