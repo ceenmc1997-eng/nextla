@@ -85,6 +85,53 @@ export function setupPaymentRoutes(app: Express, storage: IStorage) {
   } else {
     console.log('⚠️ STRIPE_SECRET_KEY no configurada - modo de desarrollo sin Stripe');
   }
+
+  // Endpoint de prueba para verificar conexión con Stripe API
+  app.get('/api/payments/test-connection', async (req: Request, res: Response) => {
+    try {
+      if (!stripe) {
+        return res.status(500).json({
+          success: false,
+          error: 'Stripe no está configurado',
+          connected: false
+        });
+      }
+
+      // Hacer una prueba simple con la API de Stripe
+      const account = await stripe.accounts.retrieve();
+      
+      console.log('🔗 Prueba de conexión con Stripe API exitosa');
+      console.log(`📧 Cuenta Stripe: ${account.email || 'No email'}`);
+      console.log(`🏢 País: ${account.country}`);
+      console.log(`💳 Pagos habilitados: ${account.charges_enabled}`);
+      console.log(`💰 Transferencias habilitadas: ${account.payouts_enabled}`);
+
+      return res.json({
+        success: true,
+        connected: true,
+        account: {
+          id: account.id,
+          email: account.email,
+          country: account.country,
+          charges_enabled: account.charges_enabled,
+          payouts_enabled: account.payouts_enabled,
+          business_profile: account.business_profile
+        },
+        message: 'Conexión con Stripe API verificada exitosamente'
+      });
+
+    } catch (error: any) {
+      console.error('❌ Error verificando conexión con Stripe:', error.message);
+      
+      return res.status(500).json({
+        success: false,
+        connected: false,
+        error: error.message,
+        type: error.type || 'unknown_error',
+        message: 'Error al conectar con Stripe API'
+      });
+    }
+  });
   
   // Middleware para verificar autenticación
   const requireAuth = (req: any, res: any, next: any) => {
