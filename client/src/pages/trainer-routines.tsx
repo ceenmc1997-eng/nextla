@@ -1477,6 +1477,8 @@ export default function TrainerRoutines() {
       console.log("=== UPDATING EXERCISE ===");
       console.log("Form data:", data);
       console.log("Media file present:", !!data.mediaFile);
+      console.log("Existing videoUrl:", data.videoUrl);
+      console.log("Existing imagenUrl:", data.imagenUrl);
       
       let finalData = { ...data };
 
@@ -1531,6 +1533,10 @@ export default function TrainerRoutines() {
             videoUrl: finalData.videoUrl,
             imagenUrl: finalData.imagenUrl
           });
+        } else {
+          // No new file uploaded, preserve existing URLs
+          console.log("No new file uploaded, preserving existing media URLs");
+          // URLs are already in finalData from the form data, so we keep them as-is
         }
 
         // Remove media-related fields from final data
