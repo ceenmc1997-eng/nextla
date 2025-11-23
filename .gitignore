@@ -5,11 +5,28 @@ server/public
 vite.config.ts.*
 *.tar.gz
 
+# Archivos de entorno y secretos - NUNCA commitear
+.env
+.env.*
+!.env.example
+
 # Archivos temporales de desarrollo
 *.log
-.env.local
-.env.development
-.env.test
+.vscode
+.idea
 
-# NO ignorar uploads/ - estos archivos deben persistir en producción
-# uploads/ contiene archivos multimedia importantes del usuario
+# Replit específicos
+.replit
+.upm
+replit_zip_error_log.txt
+
+# Uploads y archivos adjuntos de usuarios
+uploads/
+
+# Archivos de caché
+.eslintcache
+.cache
+*.tsbuildinfo
+
+# Sistema operativo
+Thumbs.db
