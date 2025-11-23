@@ -2,6 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import dotenv from "dotenv";
+import { obfuscateHtmlMiddleware, obfuscateJavaScript } from "./obfuscation";
 
 // Load environment variables
 dotenv.config();
@@ -85,6 +86,41 @@ app.get("/ready", (req, res) => {
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Security middleware - Remove Replit headers and hide metadata
+app.use((req, res, next) => {
+  // Remover headers de Replit que podrían revelar la plataforma
+  res.removeHeader('X-Replit');
+  res.removeHeader('X-Replit-User');
+  res.removeHeader('X-Powered-By');
+  
+  // Agregar headers de seguridad
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  
+  // Ocultar información del servidor
+  res.setHeader('Server', 'Application');
+  
+  // Interceptar respuestas HTML y JS para ofuscación
+  const originalSend = res.send;
+  res.send = function(data: any) {
+    const contentType = res.getHeader('content-type') as string || '';
+    
+    if (typeof data === 'string') {
+      if (contentType.includes('text/html')) {
+        data = obfuscateHtmlMiddleware(res, data);
+      } else if (contentType.includes('application/javascript') || contentType.includes('text/javascript')) {
+        data = obfuscateJavaScript(data);
+      }
+    }
+    
+    return originalSend.call(this, data);
+  };
+  
+  next();
+});
 
 app.use((req, res, next) => {
   const start = Date.now();
