@@ -54,7 +54,12 @@ async function checkExpiredAssignments() {
         });
       }
     }
-  } catch (error) {
+  } catch (error: any) {
+    // Silently handle database connection errors during startup
+    if (error?.code === 'XX000' && error?.message?.includes('endpoint has been disabled')) {
+      // Database endpoint temporarily unavailable - will retry on next interval
+      return;
+    }
     console.error("Error checking expired assignments:", error);
   }
 }
