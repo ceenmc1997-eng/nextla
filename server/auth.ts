@@ -298,4 +298,73 @@ export function setupAuth(app: Express) {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     res.json(req.user);
   });
+
+  // Admin endpoint para crear usuario entrenador único
+  app.post("/api/admin/create-trainer", async (req, res) => {
+    try {
+      const adminKey = process.env.ADMIN_KEY || "admin123";
+      const { key } = req.body;
+
+      if (key !== adminKey) {
+        return res.status(403).json({ error: "Acceso denegado" });
+      }
+
+      const trainerData = {
+        email: "jluis@nextlevelfitnessjl.com",
+        password: await hashPassword("NextLv2025@,,"),
+        nombre: "J Luis",
+        telefono: null,
+        rol: "entrenador",
+        planMembresia: "gratuito",
+        estadoPago: "pendiente",
+        edad: null,
+        peso: null,
+        altura: null,
+        nivelActividad: null,
+        objetivo: null,
+        experiencia: null,
+        entrenamientosPorSemana: null,
+        lesiones: null,
+        registroCompleto: true,
+        fechaInicioMembresia: null,
+        fechaExpiracionMembresia: null
+      };
+
+      // Verificar si el usuario ya existe
+      const existingUser = await storage.getUserByEmail(trainerData.email);
+      if (existingUser) {
+        return res.json({
+          message: "El usuario entrenador ya existe",
+          user: {
+            id: existingUser.id,
+            email: existingUser.email,
+            nombre: existingUser.nombre,
+            rol: existingUser.rol
+          }
+        });
+      }
+
+      const user = await storage.createUser(trainerData);
+
+      console.log("✅ Usuario entrenador creado exitosamente:");
+      console.log(`   Email: ${user.email}`);
+      console.log(`   Nombre: ${user.nombre}`);
+      console.log(`   Rol: ${user.rol}`);
+      console.log(`   ID: ${user.id}`);
+
+      res.status(201).json({
+        message: "Usuario entrenador creado exitosamente",
+        user: {
+          id: user.id,
+          email: user.email,
+          nombre: user.nombre,
+          rol: user.rol
+        }
+      });
+    } catch (error) {
+      console.error("Error creando usuario entrenador:", error);
+      const errorMessage = error instanceof Error ? error.message : "Error desconocido";
+      res.status(500).json({ error: "Error al crear usuario entrenador: " + errorMessage });
+    }
+  });
 }
