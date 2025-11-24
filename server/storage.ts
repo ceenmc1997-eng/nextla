@@ -1802,6 +1802,21 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async authenticateUser(email: string, password: string): Promise<User | null> {
+    const user = await this.getUserByEmail(email);
+    if (!user) {
+      return null;
+    }
+
+    // En un entorno real, aquí verificarías el hash de la contraseña
+    // Por simplicidad en desarrollo, comparamos directamente
+    if (user.password === password) {
+      return user;
+    }
+
+    return null;
+  }
+
   async getUsuarios(): Promise<User[]> {
     return await db.select().from(users);
   }
